@@ -1,13 +1,9 @@
 // Installs `ctx.if(condition, then).elif(...).else(...)`.
 import { ExpressionNode, FunctionNode } from "../../ir/node";
-import { VersionProfile } from "../../../versions/profile";
 import { FunctionContext } from "../../frontend/context";
 import { runInContext } from "../../frontend/context/ambient";
 import { ExecuteBuilder } from "../execute/builder";
 import { ExecuteNode } from "../execute/types";
-import { supportsCommand } from "../../../versions/capabilities";
-import { allocLocal } from "../local";
-import { toChains } from "./normalize";
 import {
   AndNode,
   ClausesNode,
@@ -56,34 +52,27 @@ FunctionContext.prototype.if = function (
   const newChild = (fn: FunctionNode): FunctionContext =>
     new (this.constructor as new (
       fn: FunctionNode,
-      v: VersionProfile,
-    ) => FunctionContext)(fn, this.version);
+    ) => FunctionContext)(fn);
 
   const thenBody = this.createChildFunction("if");
   runInContext(newChild(thenBody), thenFn);
 
   const node = new IfElseNode(resolveCondition(this, condition), thenBody);
   this.emit(node);
-  // Without `return run`, an or() or elif/else records the branch that ran in a local.
-  const tracks = !supportsCommand(this.version, ["return", "run"]);
-  const track = () => {
-    if (tracks) node.taken ??= allocLocal(this.fn);
-  };
-  if (tracks && toChains(node.condition).length > 1) track();
+  // An or() or elif/else may need its branch recorded; the IR decides per version.
+  this.fn.root.branchRecords.push(node);
 
   const builder: IfBuilder = {
     elif: (cond, fn) => {
       const body = this.createChildFunction("elif");
       runInContext(newChild(body), fn);
       node.elifs.push({ condition: resolveCondition(this, cond), body });
-      track();
       return builder;
     },
     else: (fn) => {
       const body = this.createChildFunction("else");
       runInContext(newChild(body), fn);
       node.elseBody = body;
-      track();
     },
   };
 

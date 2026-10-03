@@ -1,10 +1,11 @@
 // Base AST node classes. Each command's own node lives with its handler in
 // src/core/commands/.
-import { CommandValue } from "../values/value";
+import type { ArgInput } from "../values/value";
 import type { FunctionLayout } from "../private-fn";
 import { captureSource } from "../debug/sources";
 import type { Effect } from "./line-info";
 import type { LintRule } from "../report/cost/types";
+import type { IfElseNode } from "../commands/if/nodes";
 
 export abstract class ASTNode {
   abstract type: string;
@@ -25,6 +26,11 @@ export class FunctionNode extends ASTNode {
   refs = 0;
   /** Lint rules silenced for this function and what it calls, with why. Set on the root by `ctx.allow`. */
   readonly allows = new Map<LintRule, string>();
+  /**
+   * If chains under this root that record their branch in a local when the target lacks
+   * `return run`. The IR allocates those locals before codegen.
+   */
+  readonly branchRecords: IfElseNode[] = [];
   /** Where this function's control-flow children are named; set by the pack on the root. */
   layout: FunctionLayout = "split";
   constructor(public name: string) {
@@ -104,7 +110,7 @@ export function bandsFromTargets(targets: readonly number[]): Range[] {
 /** A command part: a literal token or an argument rendered later for the target version. */
 export type CommandPart =
   | { kind: "literal"; value: string }
-  | { kind: "arg"; value: CommandValue };
+  | { kind: "arg"; value: ArgInput };
 
 /**
  * Base for every command node. Each command has its own subclass so it can have its own

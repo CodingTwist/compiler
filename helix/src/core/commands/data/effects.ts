@@ -1,4 +1,5 @@
 // What a `data` command reads and writes, for output passes such as execute grouping.
+import { nbtKeys } from "../../ir/lower/nbt/values";
 import {
   Effect,
   entityMergeEffect,
@@ -42,7 +43,7 @@ export function dataEffect(a: DataArgs, v: VersionProfile): Effect {
     case "modifyEntitySetFromBlock":
       return entityWriteEffect(a.targetPath);
     case "mergeEntity":
-      return entityMergeEffect(a.value, v);
+      return entityMergeEffect(nbtKeys(a.value, v));
     default:
       return Effect.MOVES;
   }

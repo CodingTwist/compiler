@@ -1,10 +1,9 @@
 // Facts each handler records about the lines it emits, for passes that rewrite rendered
 // output (grouping, inlining) without re-parsing command text.
 import type { SelectorNode } from "../commands/selector";
-import { NbtPath, NbtPathValue, type NbtValue } from "../values/nbt";
-import type { VersionProfile } from "../../versions/profile";
+import { NbtPath, NbtPathValue } from "../values/nbt";
 import { Path } from "../values/paths";
-import type { CommandValue } from "../values/value";
+import type { ArgInput, CommandValue } from "../values/value";
 
 /**
  * What a shared `execute` clause depends on.
@@ -191,23 +190,24 @@ export const pureClause = (text: string): SharedClause => ({
 });
 
 /** Whether a command's `args` point at nothing but the executing entity. */
-export const onlySelf = (args: CommandValue[]): boolean =>
-  args.every((a) => a.reach?.() !== "world");
+export const onlySelf = (args: ArgInput[]): boolean =>
+  args.every(
+    (a) => typeof a !== "object" || (a as CommandValue).reach?.() !== "world",
+  );
 
 /** Effect of writing NBT `path` on an entity. A path that isn't a plain {@link NbtPathValue} may be anything. */
-export function entityWriteEffect(path: CommandValue): Effect {
+export function entityWriteEffect(path: ArgInput): Effect {
   if (!(path instanceof NbtPathValue)) return Effect.MOVES;
   return [Path.Entity.Pos, Path.Entity.Rotation].some((p) => path.within(p))
     ? Effect.MOVES
     : Effect.EDITS;
 }
 
-/** Effect of merging `value` into an entity. Raw SNBT may hold `Pos` or `Rotation`. */
-export function entityMergeEffect(
-  value: NbtValue,
-  version: VersionProfile,
-): Effect {
-  const keys = value.keys(version);
+/**
+ * Effect of merging a compound with these top-level `keys` into an entity. Unknown keys
+ * (raw SNBT) may hold `Pos` or `Rotation`.
+ */
+export function entityMergeEffect(keys: string[] | undefined): Effect {
   return keys
     ? worst(...keys.map((k) => entityWriteEffect(NbtPath(k))))
     : Effect.MOVES;

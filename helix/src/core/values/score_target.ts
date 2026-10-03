@@ -1,5 +1,4 @@
-import { VersionProfile } from "../../versions/profile";
-import { CommandValue } from "./value";
+import { ArgInput, LoweredValue } from "./value";
 
 /**
  * A score holder: a selector or a fake-player name like `#math`.
@@ -7,17 +6,13 @@ import { CommandValue } from "./value";
  *   ScoreTarget("#total")        -> "#total"
  *   ScoreTarget(Selector.self()) -> "@s"
  */
-export class ScoreTargetValue implements CommandValue {
-  constructor(private readonly target: string | CommandValue) {}
-
-  render(version: VersionProfile): string {
-    return typeof this.target === "string"
-      ? this.target
-      : this.target.render(version);
+export class ScoreTargetValue extends LoweredValue {
+  constructor(readonly target: string | ArgInput) {
+    super();
   }
 }
 
 export type ScoreTarget = ScoreTargetValue;
 
-export const ScoreTarget = (target: string | CommandValue): ScoreTargetValue =>
+export const ScoreTarget = (target: string | ArgInput): ScoreTargetValue =>
   new ScoreTargetValue(target);

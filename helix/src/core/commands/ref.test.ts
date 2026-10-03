@@ -3,6 +3,7 @@ import { Datapack } from "../ir/datapack";
 import { Selector } from "../frontend/nodes/selector";
 import { EntityType } from "../values/resource.generated";
 import { v1_21_4 } from "../../versions/profiles";
+import { renderValue } from "../ir/lower/render";
 
 /** Every function file, joined, after a full report build. */
 function output(dp: Datapack): string {
@@ -17,7 +18,7 @@ describe("ctx.ref", () => {
       ctx.ref(Selector.self(), (c, mob) => {
         c.execute()
           .as(Selector.allPlayers())
-          .run((b) => b.say(`${mob().render(v1_21_4)}`));
+          .run((b) => b.say(`${renderValue(mob(), v1_21_4)}`));
       }),
     );
     output(dp);

@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { renderValue } from "../ir/lower/render";
 import { Datapack } from "../ir/datapack";
 import { buildResourcePack } from "../codegen/resource-pack";
 import { buildPackMcmeta } from "../codegen/mcmeta";
@@ -143,25 +144,25 @@ describe("block models + blockstates", () => {
 describe("Item.model version-aware lowering", () => {
   it("renders the item_model component on 1.21.4+", () => {
     const ref = new ModelRef("testpack:web");
-    expect(Item.CARROT_ON_A_STICK.model(ref).render(v1_21_4)).toBe(
+    expect(renderValue(Item.CARROT_ON_A_STICK.model(ref), v1_21_4)).toBe(
       'minecraft:carrot_on_a_stick[item_model="testpack:web"]',
     );
     expect(
-      Item.CARROT_ON_A_STICK.model("testpack:web").render(v26_2),
+      renderValue(Item.CARROT_ON_A_STICK.model("testpack:web"), v26_2),
     ).toContain('item_model="testpack:web"');
   });
 
   it("falls back to custom_model_data NBT on pre-components versions when a legacy number is given", () => {
     const ref = new ModelRef("testpack:web", 470030);
-    expect(Item.CARROT_ON_A_STICK.model(ref).render(v1_20_4)).toBe(
+    expect(renderValue(Item.CARROT_ON_A_STICK.model(ref), v1_20_4)).toBe(
       "minecraft:carrot_on_a_stick{CustomModelData:470030}",
     );
   });
 
   it("throws on a legacy version when the handle carries no fallback number", () => {
     const ref = new ModelRef("testpack:web");
-    expect(() => Item.CARROT_ON_A_STICK.model(ref).render(v1_20_4)).toThrow(
-      /predates the item_model component/,
-    );
+    expect(() =>
+      renderValue(Item.CARROT_ON_A_STICK.model(ref), v1_20_4),
+    ).toThrow(/predates the item_model component/);
   });
 });

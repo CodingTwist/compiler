@@ -1,55 +1,35 @@
-// Field encoders: how one camelCase field becomes SNBT keys on a version.
-import type { VersionProfile } from "../../../versions/profile";
+// Field specs: how one camelCase field maps to SNBT keys, and on which versions.
 import { Byte, Double, Float } from "../nbt";
 import type { NbtInput } from "../nbt";
 import type { ItemValue } from "../item";
-// dataVersion for each version the schemas mention. Generated with them.
-import { DV } from "../entity-versions.generated";
+import type { BlockValue } from "../block";
+import { LoweredValue } from "../value";
+import type { EntityNbtSchema } from "./define";
+// The versions the schemas mention. Generated with them.
+import type { DV } from "../entity-versions.generated";
 
 export type McVersion = keyof typeof DV;
 
 /**
- * Whether `version` is `at` or newer, counting `at`'s pre-releases.
- * Unreleased versions have a placeholder dataVersion in DV, so pre-releases match by id.
+ * One field's SNBT key, the versions it exists on, and how its value is encoded. The IR
+ * picks the key and drops absent fields for each version.
  */
-export const atLeast = (version: VersionProfile, at: McVersion): boolean =>
-  // ponytail: early snapshots of `at` match too; gate by dataVersion once one needs the old format
-  version.dataVersion >= DV[at] || version.id.startsWith(`${at}-`);
-
-/**
- * How one field becomes SNBT keys on a version. Returns a record so a field can be absent
- * or
- * write into a shared compound.
- */
-export type FieldEncoder<T> = (
-  value: T,
-  version: VersionProfile,
-) => Record<string, NbtInput>;
-
-/** The ordinary field: one key, optionally renamed at or introduced at a version. */
-export function field<T>(spec: {
+export interface FieldSpec<T> {
   /** The modern vanilla key. */
   key: string;
   /** JS value -> NBT value. Defaults to passing the value straight through. */
-  encode?: (value: T, version: VersionProfile) => NbtInput;
-  /** The older spelling, used on versions before `until`. */
-  was?: { key: string; until: McVersion };
+  encode?: (value: T) => NbtInput;
+  /** The older spelling (and encoding), used on versions before `until`. */
+  was?: { key: string; until: McVersion; encode?: (value: T) => NbtInput };
   /** The field does not exist before this version, and is dropped rather than emitted. */
   since?: McVersion;
   /** The field was removed at this version, and is dropped from it on. */
   until?: McVersion;
-}): FieldEncoder<T> {
-  return (value, version) => {
-    if (spec.since !== undefined && !atLeast(version, spec.since)) return {};
-    if (spec.until !== undefined && atLeast(version, spec.until)) return {};
-    const key =
-      spec.was !== undefined && !atLeast(version, spec.was.until)
-        ? spec.was.key
-        : spec.key;
-    return {
-      [key]: spec.encode ? spec.encode(value, version) : (value as NbtInput),
-    };
-  };
+}
+
+/** The ordinary field: one key, optionally renamed at or introduced at a version. */
+export function field<T>(spec: FieldSpec<T>): FieldSpec<T> {
+  return spec;
 }
 
 export const asByte = (v: boolean): NbtInput => Byte(v ? 1 : 0);
@@ -83,6 +63,38 @@ export const asEquipment = (v: EquipmentInput): NbtInput =>
     ]),
   );
 
-/** A plain-string display name. A JSON string before 1.21.5, a text compound after. */
-export const asText = (v: string, version: VersionProfile): NbtInput =>
-  atLeast(version, "1.21.5") ? { text: v } : JSON.stringify({ text: v });
+/** A plain-string display name: a JSON string before 1.21.5, a text compound after. */
+export class NbtText extends LoweredValue {
+  constructor(readonly text: string) {
+    super();
+  }
+}
+
+export const asText = (v: string): NbtInput => new NbtText(v);
+
+/** A field that is itself a typed compound, e.g. `VillagerData`. */
+export class NestedNbt extends LoweredValue {
+  constructor(
+    readonly schema: Record<string, FieldSpec<never>>,
+    readonly fields: Record<string, unknown>,
+  ) {
+    super();
+  }
+}
+
+export const nested =
+  <F extends object>(schema: EntityNbtSchema<F>) =>
+  (value: F): NbtInput =>
+    new NestedNbt(
+      schema as unknown as Record<string, FieldSpec<never>>,
+      value as Record<string, unknown>,
+    );
+
+/** A block as a `block_state` compound: `{Name, Properties}`, or `{id, properties}` from 26.3. */
+export class BlockStateNbt extends LoweredValue {
+  constructor(readonly block: BlockValue) {
+    super();
+  }
+}
+
+export const asBlockState = (b: BlockValue): NbtInput => new BlockStateNbt(b);

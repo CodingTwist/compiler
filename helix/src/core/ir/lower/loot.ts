@@ -1,0 +1,82 @@
+// Lowers loot tables, loot functions and item modifiers to JSON for a version.
+import type { VersionProfile } from "../../../versions/profile";
+import type { ItemModifier } from "../../values/item-modifier";
+import { LootFunction } from "../../values/loot-function";
+import type {
+  LootEntry,
+  LootPool,
+  LootTableDef,
+} from "../../values/loot-table";
+import { normalizeId } from "../../../versions/registry";
+import { itemComponents } from "./item/forms";
+
+/** The function JSON for `f` on `v`. */
+export function lootFunctionJson(
+  f: LootFunction,
+  v: VersionProfile,
+): Record<string, unknown> {
+  const s = f.spec;
+  return s.kind === "json"
+    ? s.json
+    : {
+        function: "minecraft:set_components",
+        components: itemComponents(s.item, v),
+      };
+}
+
+const functionsField = (fns: LootFunction[] | undefined, v: VersionProfile) =>
+  fns?.length ? { functions: fns.map((f) => lootFunctionJson(f, v)) } : {};
+
+function entryJson(e: LootEntry, v: VersionProfile): Record<string, unknown> {
+  switch (e.kind) {
+    case "item": {
+      const fns: LootFunction[] = [];
+      const count = e.item.getCount();
+      if (count !== undefined) fns.push(LootFunction.setCount(count));
+      if (Object.keys(itemComponents(e.item, v)).length)
+        fns.push(LootFunction.setComponents(e.item));
+      fns.push(...(e.opts.functions ?? []));
+      return {
+        type: "minecraft:item",
+        name: e.item.baseId(),
+        ...(e.opts.weight !== undefined ? { weight: e.opts.weight } : {}),
+        ...functionsField(fns, v),
+      };
+    }
+    case "loot_table":
+      return {
+        type: "minecraft:loot_table",
+        value: e.id,
+        ...(e.opts.weight !== undefined ? { weight: e.opts.weight } : {}),
+        ...functionsField(e.opts.functions, v),
+      };
+    case "empty":
+      return { type: "minecraft:empty", weight: e.weight };
+  }
+}
+
+function poolJson(p: LootPool, v: VersionProfile): Record<string, unknown> {
+  return {
+    rolls: p.rollsValue,
+    entries: p.entriesList.map((e) => entryJson(e, v)),
+    ...functionsField(p.functionsList, v),
+  };
+}
+
+/** The loot-table JSON for `t` on `v`. */
+export function lootTableJson(
+  t: LootTableDef,
+  v: VersionProfile,
+): Record<string, unknown> {
+  return {
+    ...(t.type !== undefined ? { type: normalizeId(t.type) } : {}),
+    pools: t.pools.map((p) => poolJson(p, v)),
+    ...functionsField(t.functionsList, v),
+  };
+}
+
+/** The item-modifier JSON: a single function object, or an array of them. */
+export function itemModifierJson(m: ItemModifier, v: VersionProfile): unknown {
+  const out = m.functions.map((f) => lootFunctionJson(f, v));
+  return out.length === 1 ? out[0] : out;
+}

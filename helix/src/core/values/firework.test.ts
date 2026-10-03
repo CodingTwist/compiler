@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { renderValue } from "../ir/lower/render";
 import { v1_21_4 } from "../../versions/profiles";
 import { Firework, FireworkShape } from "./firework";
 import { Item } from "./item";
@@ -16,7 +17,7 @@ describe("Firework", () => {
         },
       ],
     });
-    expect(fw.render(v1_21_4)).toBe(
+    expect(renderValue(fw, v1_21_4)).toBe(
       '{explosions:[{shape:"small_ball",colors:[I;16711680],fade_colors:[I;65280],has_trail:true}],flight_duration:1b}',
     );
   });
@@ -29,7 +30,7 @@ describe("Firework", () => {
         }),
       ),
     );
-    expect(bow.render(v1_21_4)).toBe(
+    expect(renderValue(bow, v1_21_4)).toBe(
       'minecraft:crossbow[charged_projectiles=[{id:"minecraft:firework_rocket",count:1,' +
         'components:{"minecraft:fireworks":{explosions:[{shape:"small_ball",colors:[I;16711680]}]}}}]]',
     );
@@ -41,7 +42,7 @@ describe("Firework", () => {
         explosions: [{ shape: FireworkShape.BURST, colors: [0xffffff] }],
       }),
     );
-    expect(stack.render(v1_21_4)).toBe(
+    expect(renderValue(stack, v1_21_4)).toBe(
       'minecraft:firework_rocket[fireworks={explosions:[{shape:"burst",colors:[I;16777215]}]}]',
     );
   });

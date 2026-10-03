@@ -1,4 +1,3 @@
-import { VersionProfile } from "../../versions/profile";
 import { CommandValue } from "./value";
 import { LootFunction } from "./loot-function";
 
@@ -10,18 +9,12 @@ import { LootFunction } from "./loot-function";
  *     new ItemModifier().apply(LootFunction.of("set_name", { name: "Sharpened" })));
  */
 export class ItemModifier {
-  private readonly functions: LootFunction[] = [];
+  readonly functions: LootFunction[] = [];
 
   /** Append a function to the modifier chain (applied in order). */
   apply(fn: LootFunction): this {
     this.functions.push(fn);
     return this;
-  }
-
-  /** The item-modifier JSON: a single function object, or an array of them. */
-  toJson(version: VersionProfile): unknown {
-    const out = this.functions.map((f) => f.toJson(version));
-    return out.length === 1 ? out[0] : out;
   }
 }
 

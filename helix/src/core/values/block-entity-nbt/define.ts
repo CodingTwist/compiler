@@ -1,10 +1,10 @@
 // `defineBlockEntityNbt`: a typed block-entity NBT factory from a field schema.
 import { BlockEntityNbtValue } from "./value";
-import type { FieldEncoder } from "./fields";
+import type { FieldSpec } from "./fields";
 
-/** One {@link FieldEncoder} per author-facing field of `F`. */
+/** One {@link FieldSpec} per author-facing field of `F`. */
 export type BlockEntityNbtSchema<F> = {
-  readonly [K in keyof F]-?: FieldEncoder<NonNullable<F[K]>>;
+  readonly [K in keyof F]-?: FieldSpec<NonNullable<F[K]>>;
 };
 
 /** A {@link BlockEntityNbtValue} whose schema named its block_entity_type. */
@@ -33,7 +33,7 @@ export function defineBlockEntityNbt<F extends object>(
 ): (fields: F) => BlockEntityNbtValue {
   return (fields) =>
     new BlockEntityNbtValue(
-      schema as unknown as Record<string, FieldEncoder<never>>,
+      schema as unknown as Record<string, FieldSpec<never>>,
       fields as Record<string, unknown>,
       blockEntityType,
     );

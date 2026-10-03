@@ -2,8 +2,8 @@
 import { Range } from "../../ir/node";
 import { VersionProfile } from "../../../versions/profile";
 import { Selector } from "../../frontend/nodes/selector";
-import { toCommandValue } from "../../values/value";
-import { renderExistence } from "../selector";
+import { renderArg } from "../../ir/command-builder";
+import { renderExistence } from "../../ir/lower/selector";
 import { clause } from "../execute/render";
 import type { ChainLink } from "./links";
 
@@ -27,12 +27,12 @@ function nearLinkText(
   link: Extract<ChainLink, { kind: "near" }>,
   version: VersionProfile,
 ): string {
-  const posStr = toCommandValue(link.pos).render(version);
+  const posStr = renderArg(link.pos, version);
   const near = Selector.allPlayers().distance(
     new Range(undefined, link.radius),
   );
   const nearStr = link.perPlayer
-    ? toCommandValue(near).render(version)
+    ? renderArg(near, version)
     : renderExistence(near, version);
   const guard = link.unlessSelector
     ? ` unless entity ${renderExistence(link.unlessSelector, version)}`

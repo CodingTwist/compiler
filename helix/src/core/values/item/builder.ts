@@ -1,13 +1,12 @@
 // The item setters: name, model, enchantments, lore, components.
 import { normalizeId } from "../../../versions/registry";
-import { VersionProfile } from "../../../versions/profile";
 import { TellrawPart } from "../../frontend/nodes/tellraw_part";
 import { FireworkValue } from "../firework";
 import { ModelRef } from "../model";
-import { CommandValue } from "../value";
+import { CommandValue, LoweredValue } from "../value";
 import type { Enchantment } from "../resource.generated";
 import type { ItemState } from "./state";
-import type { TextComponent } from "./text";
+import type { TextComponent } from "./state";
 import type { ItemValue } from "./value";
 
 /** A block id or `#tag`, normalized to its namespaced form (`#minecraft:stone_bricks`). */
@@ -18,10 +17,12 @@ function normalizeBlockRef(ref: string): string {
 }
 
 /** The setters of {@link ItemValue}; each returns the item for chaining. */
-export class ItemBuilder {
-  protected readonly s: ItemState;
+export class ItemBuilder extends LoweredValue {
+  /** The item's settings, read by the IR when it renders the item. */
+  readonly s: ItemState;
 
   constructor(id: string) {
+    super();
     this.s = {
       id,
       enchantments: [],
@@ -110,10 +111,8 @@ export class ItemBuilder {
    * render loaded.
    */
   chargedProjectiles(...items: ItemValue[]): this {
-    return this.component("charged_projectiles", {
-      render: (version: VersionProfile) =>
-        `[${items.map((i) => i.toStackNbt(version)).join(",")}]`,
-    });
+    this.s.extraComponents.push({ name: "charged_projectiles", value: items });
+    return this;
   }
 
   /** The `minecraft:fireworks` component - see {@link Firework}. */
@@ -127,14 +126,12 @@ export class ItemBuilder {
    */
   component(
     name: string,
-    stackValue: string | CommandValue,
+    stackValue: string | CommandValue | LoweredValue,
     predicate?: { key: string; json: unknown },
   ): this {
     this.s.extraComponents.push({
-      stack:
-        typeof stackValue === "string"
-          ? `${name}=${stackValue}`
-          : (version) => `${name}=${stackValue.render(version)}`,
+      name,
+      value: stackValue,
       key: predicate?.key,
       json: predicate?.json,
     });

@@ -16,10 +16,8 @@ with **typed domain concepts**, not with strings.
 This is already the rationale behind the value layer
 ([src/core/values/value.ts](src/core/values/value.ts)):
 
-> A domain concept ... renders to a single command token ... Rendering is deferred to
-> codegen and given the target version, so a concept can encode itself differently per
-> version (e.g. item data components vs NBT) - **the author programs with the concept,
-> not the string.**
+> A value is input only; the IR (`ir/lower/`) renders it for each version - **the author
+> programs with the concept, not the string.**
 
 A `Selector` object knows it is a selector. The compiler can validate it, render it
 differently for different versions, and refactor it. A `string` like
@@ -57,7 +55,7 @@ same cop-out as a `string`, just one level up.
 
 **The `| string` escape hatch is the anti-pattern, not a feature.**
 [`ArgInput`](src/core/values/value.ts) is currently
-`CommandValue | string | number | boolean`; the `string` arm exists for convenience and
+`CommandValue | LoweredValue | string | number | boolean`; the `string` arm exists for convenience and
 it is exactly what this principle is fighting. It must **shrink over time, never grow**.
 The target end-state is an `ArgInput` with no concept-replacing `string` arm.
 
@@ -92,12 +90,22 @@ branching at construction time. Building the same source twice builds the same t
   Handlers are **stateless singletons** - never pass a version into a handler
   constructor, never rebuild the handler map per version (see "Core invariant" in
   [CLAUDE.md](CLAUDE.md)).
-- `CommandValue.render(version)` is the **single** place a concept turns into a string,
-  and it must stay a pure function of `(value, version)`.
+- Values (`src/core/values/`) and the frontend are **input**: they hold what the author
+  asked for and never look at a version. A concept whose output differs by version is
+  plain data (often a `LoweredValue` with a `kind` tag), not a closure over the version.
+- The IR picks what each version gets. Every version decision lives in
+  [src/core/ir/lower/](src/core/ir/lower/) (`renderValue`, `advancementJson`,
+  `predicateJson`, `lowerNbt`, …), or in a handler. The `no-restricted-imports` lint
+  stops `values/` and `frontend/` importing the version profile.
+- `CommandValue.render()` takes no version; it is only for values that read the same on
+  every version (`Id`, `Pos`, `Range`, `NbtPath`, …).
+- The AST is the same for every version. A node never changes shape because of the
+  target; the handler lowers it differently instead (e.g. `if` branch locals are
+  allocated before codegen only when the target lacks `return run`).
 - Corollary: no validation and no string emission at authoring time. Both are deferred
   to codegen, where the target version is known.
 
-This is _why_ Principle 1 matters: a concept can only render itself correctly per version
+This is _why_ Principle 1 matters: a concept can only be rendered correctly per version
 if it reached codegen as a concept. A string baked in at authoring time has already
 thrown that away.
 
@@ -129,7 +137,7 @@ this list - new code must comply.**
 - [x] `atEntity` (now a clause on [src/core/commands/execute/](src/core/commands/execute/)) and
       [src/core/commands/near_guard.ts](src/core/commands/near_guard.ts) - the
       `atEntity`/`whenPlayerNear` sugar took raw selector/position strings; now
-      `Selector` and `Pos`. (Handlers render via `toCommandValue(x).render(version)`.)
+      `Selector` and `Pos`. (Handlers render via `renderArg(x, version)`.)
 - [x] [src/core/values/paths.ts](src/core/values/paths.ts) - the `Path.*` curated NBT-path
       constants were bare strings; each is now a real `NbtPath`, so they drop straight
       into the typed `data` API (free-form paths use `NbtPath("...")`).
@@ -144,7 +152,7 @@ this list - new code must comply.**
       [`ScoreTarget`](src/core/values/score_target.ts) (selector or fake-player name).
       The IR score nodes (`score_set/add/remove`, `score_range`/`score_compare`,
       `store_score`, `score_set_score`) carry `ScoreTarget` through to codegen and
-      render via `toCommandValue(x).render(version)`.
+      render via `renderArg(x, version)`.
 - [x] [src/core/commands/give.ts](src/core/commands/give.ts) - `playerGive`'s
       `item: ItemSpec | string` is now `ItemSpec | Item`; `ItemSpec.id` is an `Item`
       and `enchantments` keys on the branded `Enchantment` resource type (reusing the

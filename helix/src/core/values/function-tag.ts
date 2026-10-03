@@ -1,4 +1,3 @@
-import { VersionProfile } from "../../versions/profile";
 import { CommandValue } from "./value";
 
 /**
@@ -16,7 +15,7 @@ export class FunctionTagRefValue implements CommandValue {
     return `${this.namespace}:${this.name}`;
   }
 
-  render(_version: VersionProfile): string {
+  render(): string {
     return `#${this.id}`;
   }
 }

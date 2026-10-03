@@ -1,10 +1,9 @@
 import { ASTNode, FunctionNode } from "../../ir/node";
 import { FunctionRef } from "../../function_ref";
-import { VersionProfile } from "../../../versions/profile";
 import { privateChild } from "../../private-fn";
 
 /**
- * The core of FunctionContext: the function, target version, and emit/call plumbing.
+ * The core of FunctionContext: the function, and emit/call plumbing.
  * Each `ctx.<command>()` is added by its own file in src/core/commands/.
  */
 export class ContextBase {
@@ -13,13 +12,7 @@ export class ContextBase {
   constructor(
     // Public so command augmentations can reach it; not intended API.
     public fn: FunctionNode,
-    protected _version: VersionProfile,
   ) {}
-
-  /** The target version, so child contexts and helpers can gate on it. */
-  get version(): VersionProfile {
-    return this._version;
-  }
 
   emit(node: ASTNode) {
     this.fn.push(node);

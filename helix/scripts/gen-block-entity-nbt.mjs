@@ -396,14 +396,18 @@ function fieldSource(f) {
   return `field({ ${parts.join(", ")} })`;
 }
 
+/** A key renamed at a version: both spellings live, and the IR picks one per version. */
 function renameSource(older, newer) {
-  const wrap = (f, v) => (f.enc ? `${f.enc}(${v})` : v);
-  const at = JSON.stringify(newer.since);
-  return (
-    `(v, version): Record<string, NbtInput> =>\n    atLeast(version, ${at})\n` +
-    `      ? { ${newer.key}: ${wrap(newer, "v")} }\n` +
-    `      : { ${older.key}: ${wrap(older, "v")} }`
-  );
+  const parts = [`key: ${JSON.stringify(newer.key)}`];
+  if (newer.enc) parts.push(`encode: ${newer.enc}`);
+  const was = [`key: ${JSON.stringify(older.key)}`, `until: ${JSON.stringify(newer.since)}`];
+  if (older.enc !== newer.enc) {
+    // Without its own encoder the older key would fall back to the newer one's.
+    if (!older.enc) throw new Error(`rename ${older.key} -> ${newer.key}: unencoded older key`);
+    was.push(`encode: ${older.enc}`);
+  }
+  parts.push(`was: { ${was.join(", ")} }`);
+  return `field({ ${parts.join(", ")} })`;
 }
 
 function main(structDefs, typeDispatches, blockToType, blockToStruct, dataVersions) {
@@ -565,7 +569,6 @@ import {
   asFloats,
   asList,
   asText,
-  atLeast,
   defineBlockEntityNbt,
   field,
   type BlockEntityNbtSchema,

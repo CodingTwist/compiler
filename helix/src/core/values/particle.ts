@@ -1,52 +1,39 @@
 import { ResourceId } from "./resource";
-import { Float, toSnbt } from "./nbt";
-import { atLeast } from "./entity-nbt";
-import type { VersionProfile } from "../../versions/profile";
+
+/** A particle's options; the IR renders them per version. */
+export type ParticleOptions =
+  | { kind: "dust"; color: number; scale: number }
+  | { kind: "dust_color_transition"; from: number; to: number; scale: number };
 
 /**
  * A particle id plus options, e.g. `dust` with a colour and size. Works anywhere a
- * `Particle` does.
- *
- * 1.20.5 moved options from arguments into SNBT:
- *
- *   1.20.4 and older  ->  `dust 1.0 0.0 0.0 1.5`
- *   1.20.5 and newer  ->  `dust{color:[1.0f,0.0f,0.0f],scale:1.5f}`
- *
- * Colours are packed RGB, emitted as a float triple, which every version accepts.
+ * `Particle` does; the IR renders the options for each version.
  */
 export class ParticleOptionsValue extends ResourceId<"minecraft:particle_type"> {
+  /** Marks it as rendered by the IR (see `isLowered`). */
+  protected readonly lowered = true;
+
   constructor(
     id: string,
-    /** Rendered options for a version, INCLUDING its leading `{` or ` `. */
-    private readonly options: (version: VersionProfile) => string,
+    readonly options: ParticleOptions,
   ) {
     super(id, "minecraft:particle_type");
   }
 
-  render(version?: VersionProfile): string {
+  render(): string {
     // Throw instead of dropping options: a bare id wouldn't parse.
-    if (!version) {
-      throw new Error(
-        `${super.render()} carries particle options, which render differently per ` +
-          `version - render it with a version (a biome's ambient particle wants ` +
-          `\`particleRaw\` instead).`,
-      );
-    }
-    return super.render() + this.options(version);
+    throw new Error(
+      `${super.render()} carries particle options, which render differently per ` +
+        `version - pass it to a command (a biome's ambient particle wants ` +
+        `\`particleRaw\` instead).`,
+    );
+  }
+
+  /** The bare particle id, without options. */
+  baseId(): string {
+    return super.render();
   }
 }
-
-/** A packed-RGB int (`0xff0000`) as the `[r,g,b]` float triple every version takes. */
-// 4 decimal places; a channel only has 256 steps.
-const rgb = (color: number) =>
-  [(color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff].map(
-    (c) => Math.round((c / 255) * 1e4) / 1e4,
-  );
-
-/** `1.0f` in SNBT, `1.0` as a bare 1.20.4-era command argument. */
-const plain = (n: number) => (Number.isInteger(n) ? `${n}.0` : String(n));
-
-const modern = (version: VersionProfile) => atLeast(version, "1.20.5");
 
 /**
  * Coloured dust particle, any colour and size.
@@ -58,31 +45,17 @@ const modern = (version: VersionProfile) => atLeast(version, "1.20.5");
  * `scale` is clamped by vanilla to `0.01..4`.
  */
 export const Dust = (color: number, scale = 1): ParticleOptionsValue =>
-  new ParticleOptionsValue("dust", (version) =>
-    modern(version)
-      ? toSnbt({ color: rgb(color).map(Float), scale: Float(scale) }, version)
-      : ` ${rgb(color).map(plain).join(" ")} ${plain(scale)}`,
-  );
+  new ParticleOptionsValue("dust", { kind: "dust", color, scale });
 
-/**
- * Dust that fades from one colour to another.
- *
- * ponytail: pre-1.20.5 argument order is `from scale to`.
- */
+/** Dust that fades from one colour to another. */
 export const DustTransition = (
   from: number,
   to: number,
   scale = 1,
 ): ParticleOptionsValue =>
-  new ParticleOptionsValue("dust_color_transition", (version) =>
-    modern(version)
-      ? toSnbt(
-          {
-            from_color: rgb(from).map(Float),
-            to_color: rgb(to).map(Float),
-            scale: Float(scale),
-          },
-          version,
-        )
-      : ` ${rgb(from).map(plain).join(" ")} ${plain(scale)} ${rgb(to).map(plain).join(" ")}`,
-  );
+  new ParticleOptionsValue("dust_color_transition", {
+    kind: "dust_color_transition",
+    from,
+    to,
+    scale,
+  });

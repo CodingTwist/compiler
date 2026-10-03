@@ -1,7 +1,6 @@
 // `AdvancementDef`: criteria, reward, parent and display for `dp.advancement`.
-import { VersionProfile } from "../../../versions/profile";
 import { ItemValue, TextComponent } from "../item";
-import type { CriterionJson, Trigger } from "./trigger";
+import type { Trigger } from "./trigger";
 
 /** `display.frame` - the advancement's toast/tree shape. */
 export type AdvancementFrame = "task" | "goal" | "challenge";
@@ -29,10 +28,10 @@ export interface AdvancementDisplay {
  *       .reward("mypack:zzz/item/wand/on_attack"));
  */
 export class AdvancementDef {
-  private readonly criteria: Record<string, Trigger> = {};
-  private rewardFn?: string;
-  private parentId?: string;
-  private displaySpec?: AdvancementDisplay;
+  readonly criteria: Record<string, Trigger> = {};
+  rewardFn?: string;
+  parentId?: string;
+  displaySpec?: AdvancementDisplay;
 
   /** Adds a named criterion. */
   criterion(name: string, trigger: Trigger): this {
@@ -56,30 +55,5 @@ export class AdvancementDef {
   display(spec: AdvancementDisplay): this {
     this.displaySpec = spec;
     return this;
-  }
-
-  /** The advancement JSON, with embedded values rendered for `version`. */
-  toJson(version: VersionProfile): Record<string, unknown> {
-    const criteria: Record<string, CriterionJson> = {};
-    for (const [name, trigger] of Object.entries(this.criteria)) {
-      criteria[name] = trigger.toJson(version);
-    }
-    const out: Record<string, unknown> = { criteria };
-    if (this.parentId !== undefined) out.parent = this.parentId;
-    if (this.displaySpec) {
-      const d = this.displaySpec;
-      out.display = {
-        icon: { id: d.icon.baseId() },
-        title: d.title,
-        description: d.description,
-        frame: d.frame ?? "task",
-        show_toast: d.showToast ?? true,
-        announce_to_chat: d.announceToChat ?? true,
-        hidden: d.hidden ?? false,
-        ...(d.background !== undefined ? { background: d.background } : {}),
-      };
-    }
-    if (this.rewardFn !== undefined) out.rewards = { function: this.rewardFn };
-    return out;
   }
 }

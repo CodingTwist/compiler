@@ -64,7 +64,7 @@ export class DatapackFunctions extends DatapackCore {
     fn.layout = this.layout;
     this.functions.set(name, fn);
     this.tagFunction(name, tags);
-    return new FunctionRef(fn, this.version);
+    return new FunctionRef(fn);
   }
 
   /**
@@ -94,7 +94,7 @@ export class DatapackFunctions extends DatapackCore {
       returns = true;
       ctx.returnRun(() => void result.get());
     });
-    return new CallableFn(ref.node, this.version, params, returns);
+    return new CallableFn(ref.node, params, returns);
   }
 
   /**
@@ -110,13 +110,13 @@ export class DatapackFunctions extends DatapackCore {
     const fn = this.functions.get(name);
     if (!fn) return this.newFunction(name, tags);
     this.tagFunction(name, tags);
-    return new FunctionRef(fn, this.version);
+    return new FunctionRef(fn);
   }
 
   /** A ref to the function with output name `name`, or `undefined` if none exists. */
   functionRef(name: string): FunctionRef | undefined {
     const fn = this.functions.get(name);
-    return fn ? new FunctionRef(fn, this.version) : undefined;
+    return fn ? new FunctionRef(fn) : undefined;
   }
 
   /** Removes `name` from a function tag without deleting the function. */

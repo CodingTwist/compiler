@@ -1,7 +1,6 @@
 import { ASTNode, Range } from "../ir/node";
 import { CodegenContext, CommandHandler } from "../ir/commandhandler";
 import { buildCommand } from "../ir/command-builder";
-import { requireCommand } from "../../versions/capabilities";
 import { FunctionContext } from "../frontend/context";
 import { commandLine, Effect } from "../ir/line-info";
 
@@ -33,7 +32,7 @@ export class RandomCommand extends CommandHandler<RandomValueNode> {
 declare module "../frontend/context" {
   interface FunctionContext {
     /**
-     * Rolls a random value. `random` needs 1.20.3+, so older targets throw here.
+     * Rolls a random value. `random` needs 1.20.3+, so building for an older target throws.
      * Returns a node for other commands (e.g. score storeResult) to consume.
      */
     random(min: number, max: number): RandomValueNode;
@@ -45,6 +44,5 @@ FunctionContext.prototype.random = function (
   min: number,
   max: number,
 ) {
-  requireCommand(this.version, ["random", "value"], "ctx.random()");
   return new RandomValueNode(min, max);
 };

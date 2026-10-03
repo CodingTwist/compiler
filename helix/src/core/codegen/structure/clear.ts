@@ -3,6 +3,7 @@ import zlib from "zlib";
 import { Reader } from "./reader";
 import { comp, COMPOUND, END, INT, list, LIST, STRING, type Tag } from "./tags";
 import { Writer } from "./writer";
+import type { BlockValue } from "../../values/block";
 
 const AIR_NAMES = new Set([
   "minecraft:air",
@@ -10,19 +11,17 @@ const AIR_NAMES = new Set([
   "minecraft:void_air",
 ]);
 
-/**
- * The author-chosen fill for a `_clear` variant (see `Clip.clearWith`), as
- * `Block.toBlockState()` renders it - either key spelling (see `paletteKeys`).
- */
-export type ClearFill = Record<string, string | Record<string, string>>;
+/** The author-chosen fill block for a `_clear` variant (see `Clip.clearWith`). */
+export type ClearFill = BlockValue;
 
-/** The fill's block id and properties, whichever spelling it was rendered with. */
+/** The fill's block id and properties. */
 function fillParts(fill: ClearFill) {
+  const entries = Object.entries(fill.states);
   return {
-    name: (fill.Name ?? fill.id) as string,
-    props: (fill.Properties ?? fill.properties) as
-      | Record<string, string>
-      | undefined,
+    name: fill.baseId(),
+    props: entries.length
+      ? Object.fromEntries(entries.map(([k, v]) => [k, String(v)]))
+      : undefined,
   };
 }
 

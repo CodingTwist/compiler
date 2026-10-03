@@ -37,11 +37,11 @@ function shortHash(s: string): string {
 export function holdingPredicateName(
   item: ItemValue,
   opts: HoldingOptions,
-  dp: Datapack,
+  _dp: Datapack,
 ): string {
   const base = slugify(item.baseId());
   return opts.exact
-    ? `zzz/holding/${base}_${shortHash(item.render(dp.version))}`
+    ? `zzz/holding/${base}_${shortHash(JSON.stringify(item.s))}`
     : `zzz/holding/${base}`;
 }
 

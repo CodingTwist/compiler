@@ -9,8 +9,9 @@ import {
 } from "../../ir/line-info";
 import { Score } from "../../frontend/nodes/score";
 import { Relation } from "../../values";
-import { toCommandValue } from "../../values/value";
-import { renderExistence } from "../selector";
+import { renderArg } from "../../ir/command-builder";
+import { renderValue } from "../../ir/lower/render";
+import { renderExistence } from "../../ir/lower/selector";
 import type { Clause } from "./types";
 
 /** `c` as a clause other lines may share, given its rendered `text`. */
@@ -57,7 +58,7 @@ export function effect(c: Clause): Effect {
 }
 
 function score(s: Score, v: VersionProfile): string {
-  return `${toCommandValue(s.target).render(v)} ${s.objective.objective}`;
+  return `${renderArg(s.target, v)} ${s.objective.objective}`;
 }
 
 /** The command text of `c`. `existence` lets entity tests stop at the first match. */
@@ -69,23 +70,23 @@ export function clause(
 ): string {
   switch (c.k) {
     case "as":
-      return `as ${toCommandValue(c.sel).render(v)}`;
+      return `as ${renderArg(c.sel, v)}`;
     case "at":
-      return `at ${toCommandValue(c.sel).render(v)}`;
+      return `at ${renderArg(c.sel, v)}`;
     case "in":
       return `in ${c.dim.render()}`;
     case "positioned":
-      return `positioned ${toCommandValue(c.pos).render(v)}`;
+      return `positioned ${renderArg(c.pos, v)}`;
     case "positionedAs":
-      return `positioned as ${toCommandValue(c.sel).render(v)}`;
+      return `positioned as ${renderArg(c.sel, v)}`;
     case "rotated":
-      return `rotated ${toCommandValue(c.rot).render(v)}`;
+      return `rotated ${renderArg(c.rot, v)}`;
     case "rotatedAs":
-      return `rotated as ${toCommandValue(c.sel).render(v)}`;
+      return `rotated as ${renderArg(c.sel, v)}`;
     case "facing":
-      return `facing ${toCommandValue(c.pos).render(v)}`;
+      return `facing ${renderArg(c.pos, v)}`;
     case "facingEntity":
-      return `facing entity ${toCommandValue(c.sel).render(v)} ${c.anchor}`;
+      return `facing entity ${renderArg(c.sel, v)} ${c.anchor}`;
     case "anchored":
       return `anchored ${c.anchor}`;
     case "on":
@@ -98,12 +99,12 @@ export function clause(
       return `${c.mode} score ${score(c.a, v)} ${c.op} ${score(c.b, v)}`;
     case "entity":
       return `${c.mode} entity ${
-        existence ? renderExistence(c.sel, v) : toCommandValue(c.sel).render(v)
+        existence ? renderExistence(c.sel, v) : renderArg(c.sel, v)
       }`;
     case "items":
-      return `${c.mode} items entity ${toCommandValue(c.sel).render(v)} ${c.slot} ${c.item.render(v)}`;
+      return `${c.mode} items entity ${renderArg(c.sel, v)} ${c.slot} ${renderValue(c.item, v)}`;
     case "block":
-      return `${c.mode} block ${toCommandValue(c.pos).render(v)} ${c.block.render(v)}`;
+      return `${c.mode} block ${renderArg(c.pos, v)} ${renderValue(c.block, v)}`;
     case "predicate":
       return `${c.mode} predicate ${c.id}`;
     case "callFunction":
@@ -111,7 +112,7 @@ export function clause(
     case "storeScore":
       return `store ${c.mode} score ${score(c.score, v)}`;
     case "storeEntity":
-      return `store ${c.mode} entity ${toCommandValue(c.sel).render(v)} ${c.path.render()} ${c.type} ${c.scale}`;
+      return `store ${c.mode} entity ${renderArg(c.sel, v)} ${c.path.render()} ${c.type} ${c.scale}`;
     case "storeStorage":
       return `store ${c.mode} storage ${c.id.render()} ${c.path.render()} ${c.type} ${c.scale}`;
     case "storeBossbar":

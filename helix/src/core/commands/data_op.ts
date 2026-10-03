@@ -1,5 +1,7 @@
+import { nbtKeys } from "../ir/lower/nbt/values";
 import { ASTNode } from "../ir/node";
-import { CommandValue } from "../values/value";
+import type { ArgInput } from "../values/value";
+import { renderArg } from "../ir/command-builder";
 import { CodegenContext, CommandHandler } from "../ir/commandhandler";
 import { VersionProfile } from "../../versions/profile";
 import { Token, lit, arg, buildTokens } from "../ir/command-builder";
@@ -17,17 +19,17 @@ export type NbtKind = "storage" | "entity" | "block";
 /** A holder plus the rendered locator (storage id / entity selector / block pos). */
 export interface NbtTargetSpec {
   kind: NbtKind;
-  locator: CommandValue;
+  locator: ArgInput;
 }
 
 /** Where a copy/modify operation pulls its data from. */
 export type DataSourceSpec =
-  | { via: "value"; value: CommandValue }
-  | { via: "from"; target: NbtTargetSpec; path?: CommandValue }
+  | { via: "value"; value: ArgInput }
+  | { via: "from"; target: NbtTargetSpec; path?: ArgInput }
   | {
       via: "string";
       target: NbtTargetSpec;
-      path?: CommandValue;
+      path?: ArgInput;
       start?: number;
       end?: number;
     };
@@ -37,15 +39,15 @@ export type ModifyAction = "set" | "merge" | "append" | "prepend" | "insert";
 
 /** A single `data` operation, modelled as a domain action rather than a grammar path. */
 export type DataOp =
-  | { op: "get"; target: NbtTargetSpec; path?: CommandValue; scale?: number }
-  | { op: "remove"; target: NbtTargetSpec; path: CommandValue }
-  | { op: "mergeAll"; target: NbtTargetSpec; value: CommandValue }
+  | { op: "get"; target: NbtTargetSpec; path?: ArgInput; scale?: number }
+  | { op: "remove"; target: NbtTargetSpec; path: ArgInput }
+  | { op: "mergeAll"; target: NbtTargetSpec; value: ArgInput }
   | {
       op: "modify";
       action: ModifyAction;
       index?: number; // only for "insert"
       target: NbtTargetSpec;
-      path: CommandValue;
+      path: ArgInput;
       source: DataSourceSpec;
     };
 
@@ -62,25 +64,25 @@ export class DataOpNode extends ASTNode {
 
 /** `<kind> <locator>`, e.g. `storage example:state` or `entity @s`. */
 function targetTokens(t: NbtTargetSpec, v: VersionProfile): Token[] {
-  return [lit(t.kind), arg(t.locator.render(v))];
+  return [lit(t.kind), arg(renderArg(t.locator, v))];
 }
 
 /** The `value … | from … | string …` tail of a `data modify`. */
 function sourceTokens(s: DataSourceSpec, v: VersionProfile): Token[] {
   switch (s.via) {
     case "value":
-      return [lit("value"), arg(s.value.render(v))];
+      return [lit("value"), arg(renderArg(s.value, v))];
     case "from":
       return [
         lit("from"),
         ...targetTokens(s.target, v),
-        ...(s.path ? [arg(s.path.render(v))] : []),
+        ...(s.path ? [arg(renderArg(s.path, v))] : []),
       ];
     case "string":
       return [
         lit("string"),
         ...targetTokens(s.target, v),
-        ...(s.path ? [arg(s.path.render(v))] : []),
+        ...(s.path ? [arg(renderArg(s.path, v))] : []),
         ...(s.start !== undefined ? [arg(s.start)] : []),
         ...(s.end !== undefined ? [arg(s.end)] : []),
       ];
@@ -101,7 +103,7 @@ export class DataOpCommand extends CommandHandler<DataOpNode> {
           lit("data"),
           lit("get"),
           ...targetTokens(op.target, v),
-          ...(op.path ? [arg(op.path.render(v))] : []),
+          ...(op.path ? [arg(renderArg(op.path, v))] : []),
           ...(op.scale !== undefined ? [arg(op.scale)] : []),
         ];
         break;
@@ -110,7 +112,7 @@ export class DataOpCommand extends CommandHandler<DataOpNode> {
           lit("data"),
           lit("remove"),
           ...targetTokens(op.target, v),
-          arg(op.path.render(v)),
+          arg(renderArg(op.path, v)),
         ];
         break;
       case "mergeAll":
@@ -118,7 +120,7 @@ export class DataOpCommand extends CommandHandler<DataOpNode> {
           lit("data"),
           lit("merge"),
           ...targetTokens(op.target, v),
-          arg(op.value.render(v)),
+          arg(renderArg(op.value, v)),
         ];
         break;
       case "modify":
@@ -126,7 +128,7 @@ export class DataOpCommand extends CommandHandler<DataOpNode> {
           lit("data"),
           lit("modify"),
           ...targetTokens(op.target, v),
-          arg(op.path.render(v)),
+          arg(renderArg(op.path, v)),
           lit(op.action),
           ...(op.action === "insert" ? [arg(op.index ?? 0)] : []),
           ...sourceTokens(op.source, v),
@@ -145,7 +147,7 @@ function dataOpEffect(op: DataOp, version: VersionProfile): Effect {
   // A merged compound may hold `Pos` or `Rotation`.
   if (op.op === "mergeAll")
     return op.value instanceof NbtValue
-      ? entityMergeEffect(op.value, version)
+      ? entityMergeEffect(nbtKeys(op.value, version))
       : Effect.MOVES;
   return entityWriteEffect(op.path);
 }

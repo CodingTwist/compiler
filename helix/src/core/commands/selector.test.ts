@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Selector } from "../frontend/nodes/selector";
-import { renderSelector, renderExistence } from "./selector";
+import { renderSelector, renderExistence } from "../ir/lower/selector";
 import { Range } from "../ir/node";
 import { Objective } from "../frontend/nodes/objective";
 import { Nbt } from "../values/nbt";
@@ -32,7 +32,7 @@ describe("Selector rendering", () => {
     const sel = Selector.allPlayers()
       .volume([0, 64, 0], [4, 66, 4])
       .nbt(Nbt({ SelectedItem: { id: "minecraft:lantern" } }));
-    expect(sel.render(v1_21_4)).toBe(
+    expect(renderSelector(sel.build(), v1_21_4)).toBe(
       '@a[x=0,y=64,z=0,dx=4,dy=2,dz=4,nbt={SelectedItem:{id:"minecraft:lantern"}}]',
     );
   });

@@ -1,9 +1,7 @@
 // `BiomeEffects`: the atmosphere setters (colours, particles, sounds, music).
-import { VersionProfile } from "../../../versions/profile";
 import { Particle } from "../resource.generated";
 import { SoundEvent } from "../sound";
 import type { GrassColorModifier } from "./enums";
-import { attributesJson, effectsJson } from "./effects-json";
 import type {
   BiomeColor,
   EffectsState,
@@ -27,7 +25,8 @@ function packColor(color: BiomeColor): number {
  * Where each setting lands in the file depends on the version; see `ATTRIBUTES_DATA_VERSION`.
  */
 export class BiomeEffects {
-  private readonly s: EffectsState = { colors: {}, musicList: [] };
+  /** The effect settings, read by the IR. */
+  readonly s: EffectsState = { colors: {}, musicList: [] };
 
   /** Fog colour seen at distance. Moves to `visual/fog_color` on 1.21.11+. */
   fogColor(color: BiomeColor): this {
@@ -121,18 +120,5 @@ export class BiomeEffects {
   musicVolume(volume: number): this {
     this.s.volume = volume;
     return this;
-  }
-
-  /** The `effects` object for `version` (pre-1.21.11 shape includes ambience). */
-  toJson(version: VersionProfile): Record<string, unknown> {
-    return effectsJson(this.s, version);
-  }
-
-  /**
-   * The `attributes` entries for 1.21.11+; empty on older versions, where {@link toJson}
-   * has them.
-   */
-  attributesJson(version: VersionProfile): Record<string, unknown> {
-    return attributesJson(this.s, version);
   }
 }

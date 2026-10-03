@@ -1,5 +1,4 @@
 // `DisplayValue`: a summonable display group, plus the `Display` factory.
-import { VersionProfile } from "../../../versions/profile";
 import type { FunctionContext } from "../../frontend/context";
 // Only used inside methods, so this value import doesn't trip the frontend/values cycle.
 import { Selector } from "../../frontend/nodes/selector";
@@ -7,7 +6,6 @@ import { BlockValue } from "../block";
 import type { IdentifiedEntityNbt } from "../entity-nbt";
 import type { ItemValue } from "../item";
 import type { ItemDisplayFields } from "../entities.generated";
-import { CommandValue } from "../value";
 import { Pos, PosValue } from "../pos";
 import { Relation } from "../enums";
 import { Range } from "../../ir/node";
@@ -24,7 +22,7 @@ import type { EntityCondition, Transform, Vec3 } from "./types";
  *     .add(Block.WAXED_COPPER_BLOCK, { translation: [-0.5, -3.5, -0.5] });
  *   ctx.summon("minecraft:block_display", Pos.rel(0, 10, 0), d);
  */
-export class DisplayValue extends DisplayBuilder implements CommandValue {
+export class DisplayValue extends DisplayBuilder {
   /** The entity id to summon this with (`ctx.summon(Display.id, ...)`). */
   static readonly id = EntityType.BLOCK_DISPLAY;
   /**
@@ -156,10 +154,6 @@ export class DisplayValue extends DisplayBuilder implements CommandValue {
   /** The `block_display` NBT to summon, built through the entity schema. */
   toNbt(): IdentifiedEntityNbt {
     return groupNbt(this.members(), this.s);
-  }
-
-  render(version: VersionProfile): string {
-    return this.toNbt().render(version);
   }
 }
 

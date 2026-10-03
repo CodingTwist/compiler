@@ -34,6 +34,30 @@ export default defineConfig([
     },
   },
   {
+    // Values and the frontend are input only; the IR (`core/ir/lower/`) picks each version's shape.
+    files: ["src/core/values/**/*.ts", "src/core/frontend/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              // The registry and id lists are the same for every version, so stay allowed.
+              group: [
+                "**/versions/profile",
+                "**/versions/profiles",
+                "**/versions/capabilities",
+                "**/versions/index",
+              ],
+              message: "Version choices belong in core/ir/lower/.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Tests probe internals and shapes; `any` there is a tool, not a smell.
     files: ["**/*.test.ts"],
     rules: { "@typescript-eslint/no-explicit-any": "off" },

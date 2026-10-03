@@ -1,10 +1,9 @@
 // What an item has been told, before it is rendered for a version or use.
 import { normalizeId } from "../../../versions/registry";
-import { VersionProfile } from "../../../versions/profile";
 import { TellrawPart } from "../../frontend/nodes/tellraw_part";
 import { ModelRef } from "../model";
-import { CommandValue } from "../value";
-import type { TextComponent } from "./text";
+import type { CommandValue, LoweredValue } from "../value";
+import type { ItemValue } from "./value";
 
 /** The settings behind an `ItemValue`. */
 export interface ItemState {
@@ -22,8 +21,10 @@ export interface ItemState {
     author: string;
     pages: (TellrawPart | string | TellrawPart[])[];
   };
+  /** Raw components: `value` is raw SNBT, a value, or items as a stack-NBT list. */
   extraComponents: {
-    stack: string | ((version: VersionProfile) => string);
+    name: string;
+    value: string | CommandValue | LoweredValue | ItemValue[];
     key?: string;
     json?: unknown;
   }[];
@@ -50,3 +51,12 @@ export function baseId(s: ItemState): string {
     ? "#" + normalizeId(s.id.slice(1))
     : normalizeId(s.id);
 }
+
+/**
+ * Text for item names and lore: a string or a styled text component object.
+ *
+ *   item.named("Excalibur")
+ *   item.named(text("Time Lantern").color(Color.AQUA).italic(false))
+ *   item.named({ text: "Time Lantern", color: "aqua", italic: false })
+ */
+export type TextComponent = string | TellrawPart | Record<string, unknown>;

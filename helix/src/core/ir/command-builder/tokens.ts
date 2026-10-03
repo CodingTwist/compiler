@@ -1,15 +1,36 @@
 // Builds a command from an explicit token list, validated against the version's tree until a raw tail.
 import { BrigadierNode } from "../../commandtree/tree";
 import { VersionProfile } from "../../../versions/profile";
-import { ArgInput, toCommandValue } from "../../values/value";
+import type { ArgInput } from "../../values/value";
+import type { CodegenContext } from "../commandhandler";
 import { hasCommandTree, literalChildren } from "../command-validator";
 import { pickArgChild } from "./tree";
 
 export type ArgValue = string | number;
 
+type ArgRenderer = (
+  value: ArgInput,
+  version: VersionProfile,
+  ctx?: CodegenContext,
+) => string;
+
+// Set by ir/lower/render; importing it here would close an import cycle through commands/.
+let renderer: ArgRenderer | undefined;
+
+/** Installs the IR's argument renderer; called once by `ir/lower/render`. */
+export function setArgRenderer(fn: ArgRenderer): void {
+  renderer = fn;
+}
+
 /** Renders an argument for the target version. Handlers call this at codegen. */
-export const renderArg = (value: ArgInput, version: VersionProfile): string =>
-  toCommandValue(value).render(version);
+export function renderArg(
+  value: ArgInput,
+  version: VersionProfile,
+  ctx?: CodegenContext,
+): string {
+  if (!renderer) throw new Error("No argument renderer; import ir/lower first");
+  return renderer(value, version, ctx);
+}
 
 /**
  * An explicit token list for commands named arguments can't express: literals after

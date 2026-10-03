@@ -1,5 +1,5 @@
 import { CommandNodeBase, CommandPart } from "../ir/node";
-import { ArgInput, toCommandValue } from "../values/value";
+import type { ArgInput } from "../values/value";
 
 export const litPart = (value: string): CommandPart => ({
   kind: "literal",
@@ -29,7 +29,7 @@ export function single<T extends { build(): { picksOne(): boolean } }>(
  */
 export const argPart = (value: ArgInput): CommandPart => ({
   kind: "arg",
-  value: toCommandValue(value),
+  value,
 });
 
 /**

@@ -1,10 +1,28 @@
-// Renders an item for each use: give-stack data, item predicate, components map, stack NBT.
-import { normalizeId } from "../../../versions/registry";
-import { VersionProfile } from "../../../versions/profile";
+// Lowers an item for each use: give-stack data, item predicate, components map, stack NBT.
+import { normalizeId } from "../../../../versions/registry";
+import { VersionProfile } from "../../../../versions/profile";
 import { modernComponents } from "./components";
 import { legacyNbt } from "./legacy";
-import { baseId, hasStructuredData, type ItemState } from "./state";
+import {
+  baseId,
+  hasStructuredData,
+  type ItemState,
+} from "../../../values/item/state";
+import type { ItemValue } from "../../../values/item";
 import { COMPONENTS_DATA_VERSION } from "./versions";
+
+/** The full item-stack string (`id` + data) for `item`. */
+export function itemStack(item: ItemValue, version: VersionProfile): string {
+  return baseId(item.s) + renderData(item.s, version);
+}
+
+/** `item` as `item_predicate` JSON. */
+export const itemPredicate = (item: ItemValue, version: VersionProfile) =>
+  toPredicate(item.s, version);
+
+/** `item`'s components as a `{ "minecraft:custom_name": ... }` map. */
+export const itemComponents = (item: ItemValue, version: VersionProfile) =>
+  componentsJson(item.s, version);
 
 /** Just the data fragment appended to the id in stack form (`[...]`/`{...}`/`""`). */
 export function renderData(s: ItemState, version: VersionProfile): string {
@@ -111,3 +129,7 @@ export function toStackNbt(s: ItemState, version: VersionProfile): string {
 
   return `{${parts.join(",")}}`;
 }
+
+/** `item` as an item-stack NBT compound. */
+export const itemStackNbt = (item: ItemValue, version: VersionProfile) =>
+  toStackNbt(item.s, version);

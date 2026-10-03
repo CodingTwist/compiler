@@ -17,10 +17,12 @@ import { sharedOps } from "./shared";
 import {
   ContextFloatProvider,
   ContextIntProvider,
-  jsonOf,
+  fields,
+  lit,
+  op,
   type FloatRef,
   type IntRef,
-  type ProviderJson,
+  type ProviderNode,
 } from "./types";
 
 export {
@@ -30,8 +32,8 @@ export {
   type IntRef,
 } from "./types";
 
-const int = (json: ProviderJson) => new ContextIntProvider(json);
-const float = (json: ProviderJson) => new ContextFloatProvider(json);
+const int = (node: ProviderNode) => new ContextIntProvider(node);
+const float = (node: ProviderNode) => new ContextFloatProvider(node);
 
 const intShared = sharedOps<ContextIntProvider, IntRef>(int);
 const floatShared = sharedOps<ContextFloatProvider, FloatRef>(float);
@@ -47,11 +49,11 @@ export const ContextInt = {
 
   /** `n` coin flips at probability `p`, counting successes. */
   binomial: (n: IntRef, p: FloatRef): ContextIntProvider =>
-    int((v) => ({ type: "binomial", n: jsonOf(n)(v), p: jsonOf(p)(v) })),
+    int(fields({ type: lit("binomial"), n: op(n), p: op(p) })),
 
   /** Truncate a float expression to an int (rounds toward `0`). */
   fromFloat: (input: FloatRef): ContextIntProvider =>
-    int((v) => ({ type: "from_float", input: jsonOf(input)(v) })),
+    int(fields({ type: lit("from_float"), input: op(input) })),
 };
 
 /** Float `/compute` expressions. Alias it: `import { ContextFloat as f }`. */
@@ -73,5 +75,5 @@ export const ContextFloat = {
 
   /** Widen an int expression to a float. */
   fromInt: (input: IntRef): ContextFloatProvider =>
-    float((v) => ({ type: "from_int", input: jsonOf(input)(v) })),
+    float(fields({ type: lit("from_int"), input: op(input) })),
 };

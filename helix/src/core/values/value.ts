@@ -1,17 +1,6 @@
-import { VersionProfile } from "../../versions/profile";
-import type { CodegenContext } from "../ir/commandhandler";
-
-/**
- * A typed value that renders to one command token at codegen, for the target version.
- *
- * `ctx` is only ever supplied by a caller that already has one (a dedicated command
- * handler, or an author rendering explicitly) - most values ignore it and only need
- * `version`. It exists so a value that legitimately needs more than the version (e.g. a
- * `Component()` holding a click event, which resolves through `textJson`) can opt in
- * without every other `CommandValue` in helix carrying that cost.
- */
+/** A typed value that renders to one command token the same way on every version. */
 export interface CommandValue {
-  render(version: VersionProfile, ctx?: CodegenContext): string;
+  render(): string;
   /**
    * What the value points at: only the executing entity, or something every entity shares.
    * Values that point at neither leave it out.
@@ -19,10 +8,16 @@ export interface CommandValue {
   reach?(): "self" | "world";
 }
 
-/** A builder argument: a typed value, or a raw primitive passed through as-is. */
-export type ArgInput = CommandValue | string | number | boolean;
+/** A value that is input only; the IR (`ir/lower/`) renders it for each version. */
+export abstract class LoweredValue {
+  /** Tells lowered values apart from plain objects (e.g. NBT compounds). */
+  protected readonly lowered = true;
+}
 
-function isCommandValue(x: ArgInput): x is CommandValue {
+/** A builder argument: a typed value, or a raw primitive passed through as-is. */
+export type ArgInput = CommandValue | LoweredValue | string | number | boolean;
+
+export function isCommandValue(x: unknown): x is CommandValue {
   return (
     typeof x === "object" &&
     x !== null &&
@@ -30,9 +25,9 @@ function isCommandValue(x: ArgInput): x is CommandValue {
   );
 }
 
-/** Coerce any accepted argument into a `CommandValue` (primitives pass through). */
-export function toCommandValue(x: ArgInput): CommandValue {
-  if (isCommandValue(x)) return x;
-  const text = String(x);
-  return { render: () => text };
-}
+/**
+ * Whether the IR renders `x`. Checks the marker rather than the class, so a value that
+ * must extend something else (e.g. a particle id with options) can opt in.
+ */
+export const isLowered = (x: unknown): boolean =>
+  typeof x === "object" && x !== null && "lowered" in x;

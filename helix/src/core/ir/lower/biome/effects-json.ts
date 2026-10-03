@@ -1,6 +1,6 @@
 // Shapes a biome's effects for a version: the old `effects` object, or 1.21.11+ `attributes`.
-import { VersionProfile } from "../../../versions/profile";
-import type { EffectsState, MusicEntry } from "./types";
+import { VersionProfile } from "../../../../versions/profile";
+import type { EffectsState, MusicEntry } from "../../../values/biome/types";
 import {
   ATTRIBUTES_DATA_VERSION,
   DRY_FOLIAGE_DATA_VERSION,

@@ -1,6 +1,9 @@
 import type { VersionProfile } from "../../../../versions/profile";
-import type { DamageSourceSpec, PredicateJson } from "../types";
-import { CONDITION_TYPE_DATA_VERSION } from "../versions";
+import type {
+  DamageSourceSpec,
+  PredicateJson,
+} from "../../../values/predicate/types";
+import { CONDITION_TYPE_DATA_VERSION } from "./versions";
 import { idStr, since } from "./common";
 import { renderEntitySpec } from "./entity";
 
@@ -17,12 +20,15 @@ export function renderDamageSource(
       const id = idStr(t.id);
       // Before 26.3 the id is always a tag, written without `#`.
       // ponytail: gated on the 26.3 condition-format snapshot; the exact one is unchecked.
-      const bare = version.dataVersion < CONDITION_TYPE_DATA_VERSION && id.startsWith("#");
+      const bare =
+        version.dataVersion < CONDITION_TYPE_DATA_VERSION && id.startsWith("#");
       return { id: bare ? id.slice(1) : id, expected: t.expected };
     });
   }
-  if (spec.sourceEntity) out.source_entity = renderEntitySpec(spec.sourceEntity, version);
-  if (spec.directEntity) out.direct_entity = renderEntitySpec(spec.directEntity, version);
+  if (spec.sourceEntity)
+    out.source_entity = renderEntitySpec(spec.sourceEntity, version);
+  if (spec.directEntity)
+    out.direct_entity = renderEntitySpec(spec.directEntity, version);
   if (spec.isDirect !== undefined) {
     since(version, "1.21", "isDirect");
     out.is_direct = spec.isDirect;

@@ -9,7 +9,6 @@ import { CodegenContext, CommandHandler } from "../ir/commandhandler";
 import { commitLines, functionCall } from "../ir/generate";
 import { callLine } from "../ir/line-info";
 import { supportsCommand } from "../../versions/capabilities";
-import { VersionProfile } from "../../versions/profile";
 import { FunctionContext } from "../frontend/context";
 import { runInContext } from "../frontend/context/ambient";
 import type { Score } from "../frontend/nodes/score";
@@ -45,6 +44,12 @@ export class LoopHandler extends CommandHandler<LoopNode> {
   type = "loop";
 
   generate(node: LoopNode, ctx: CodegenContext): void {
+    // Without `return run` the exit branch can't be skipped once a deeper pass has run.
+    if (!supportsCommand(ctx.version, ["return", "run"])) {
+      throw new Error(
+        `ctx.while needs \`return run\`, which ${ctx.version.id} lacks`,
+      );
+    }
     const { name } = node.loop;
     // A body can be rendered more than once (folding tries it), but the function is written once.
     if (!ctx.datapack.files.has(name))
@@ -84,17 +89,10 @@ FunctionContext.prototype.while = function (
   body: (ctx: FunctionContext) => void,
   opts: LoopOptions = {},
 ): LoopBuilder {
-  // Without `return run` the exit branch can't be skipped once a deeper pass has run.
-  if (!supportsCommand(this.version, ["return", "run"])) {
-    throw new Error(
-      `ctx.while needs \`return run\`, which ${this.version.id} lacks`,
-    );
-  }
   const child = (fn: FunctionNode): FunctionContext =>
     new (this.constructor as new (
       fn: FunctionNode,
-      v: VersionProfile,
-    ) => FunctionContext)(fn, this.version);
+    ) => FunctionContext)(fn);
   const loop = this.createChildFunction("while");
   const loopCtx = child(loop);
 

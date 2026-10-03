@@ -1,10 +1,13 @@
 // Lowers an item's settings to data components (1.20.5+), each in stack and predicate form.
-import { normalizeId } from "../../../versions/registry";
-import { VersionProfile } from "../../../versions/profile";
-import { ModelRef } from "../model";
-import { toSnbt, NbtInput } from "../nbt";
-import { CommandValue } from "../value";
-import type { ItemState } from "./state";
+import { normalizeId } from "../../../../versions/registry";
+import { VersionProfile } from "../../../../versions/profile";
+import { ModelRef } from "../../../values/model";
+import type { NbtInput } from "../../../values/nbt";
+import { toSnbt } from "../nbt/snbt";
+import type { ArgInput } from "../../../values/value";
+import { renderValue } from "../render";
+import { toStackNbt } from "./forms";
+import type { ItemState } from "../../../values/item/state";
 import { pageJson, textCompound, textJson } from "./text";
 import {
   CUSTOM_MODEL_DATA_STRUCT_DATA_VERSION,
@@ -25,11 +28,10 @@ export interface ComponentLowering {
   json?: unknown;
 }
 
-export function renderEnchId(
-  ench: string | CommandValue,
-  version: VersionProfile,
-): string {
-  return typeof ench === "string" ? normalizeId(ench) : ench.render(version);
+export function renderEnchId(ench: ArgInput, version: VersionProfile): string {
+  return typeof ench === "string"
+    ? normalizeId(ench)
+    : renderValue(ench, version);
 }
 
 /** The `<ns>:name` id a model handle points at (for the `item_model` component). */
@@ -140,11 +142,13 @@ export function modernComponents(
     const value: NbtInput = { title, author, resolved: true, pages: pagesNbt };
     out.push({ stack: `written_book_content=${toSnbt(value, version)}` });
   }
-  out.push(
-    ...s.extraComponents.map((c) => ({
-      ...c,
-      stack: typeof c.stack === "string" ? c.stack : c.stack(version),
-    })),
-  );
+  for (const c of s.extraComponents) {
+    const value = Array.isArray(c.value)
+      ? `[${c.value.map((i) => toStackNbt(i.s, version)).join(",")}]`
+      : typeof c.value === "string"
+        ? c.value
+        : renderValue(c.value, version);
+    out.push({ stack: `${c.name}=${value}`, key: c.key, json: c.json });
+  }
   return out;
 }

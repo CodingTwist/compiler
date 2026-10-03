@@ -1,7 +1,7 @@
 // Lowers an item's settings to pre-1.20.5 NBT.
-import { VersionProfile } from "../../../versions/profile";
+import { VersionProfile } from "../../../../versions/profile";
 import { legacyModelData, renderEnchId } from "./components";
-import type { ItemState } from "./state";
+import type { ItemState } from "../../../values/item/state";
 import { textSnbt } from "./text";
 
 /** Pre-1.20.5 NBT fragments (between the `{}`). */

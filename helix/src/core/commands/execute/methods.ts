@@ -68,7 +68,7 @@ FunctionContext.prototype.returnRun = function (
   const node = new ReturnRunNode();
   this.emit(node);
   const body = this.createChildFunction("return");
-  runInContext(new FunctionContext(body, this.version), build);
+  runInContext(new FunctionContext(body), build);
   node.runBody = body;
 };
 

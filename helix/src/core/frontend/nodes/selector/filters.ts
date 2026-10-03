@@ -1,6 +1,6 @@
 // The filter setters of `Selector` (`tag=`, `distance=`, `type=`…); each returns the selector.
 import { Range } from "../../../ir/node";
-import { SelectorBase } from "../../../commands/selector";
+import { SelectorBase, SelectorSource } from "../../../commands/selector";
 import { Nbt } from "../../../values/nbt";
 import { PredicateRef } from "../../../values/predicate";
 import { Id } from "../../../values/id";
@@ -10,7 +10,7 @@ import { Objective } from "../objective";
 import type { SelectorVolume } from "./types";
 
 /** Selector filters. Builders mutate in place, so don't share one across clauses. */
-export class SelectorFilters {
+export abstract class SelectorFilters extends SelectorSource {
   protected scores = new Map<Objective, Range>();
   protected tags: string[] = [];
   protected limitValue?: number;
@@ -29,7 +29,9 @@ export class SelectorFilters {
   protected entityTypeValue?: string;
   protected yBandValue?: { y: number; dy: number };
 
-  constructor(protected base: SelectorBase) {}
+  constructor(protected base: SelectorBase) {
+    super();
+  }
 
   score(objective: Objective, range: Range): this {
     this.scores.set(objective, range);

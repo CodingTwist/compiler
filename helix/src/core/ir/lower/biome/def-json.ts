@@ -1,19 +1,21 @@
 // Shapes a `BiomeDef` into the biome JSON a version expects.
-import { VersionProfile } from "../../../versions/profile";
-import { CarveStep } from "./enums";
-import type { DefState } from "./types";
+import { VersionProfile } from "../../../../versions/profile";
+import { attributesJson, effectsJson } from "./effects-json";
+import { CarveStep } from "../../../values/biome/enums";
+import type { BiomeDef } from "../../../values/biome";
 import { ATTRIBUTES_DATA_VERSION, CARVER_LIST_DATA_VERSION } from "./versions";
 
 /** The biome JSON, in the shape `version` expects. */
 export function biomeJson(
-  s: DefState,
+  def: BiomeDef,
   version: VersionProfile,
 ): Record<string, unknown> {
+  const s = def.s;
   const out: Record<string, unknown> = {
     has_precipitation: s.precipitation,
     temperature: s.temperature,
     downfall: s.downfall,
-    effects: s.effects.toJson(version),
+    effects: effectsJson(s.effects.s, version),
   };
   if (s.temperatureModifier !== undefined) {
     out.temperature_modifier = s.temperatureModifier;
@@ -23,7 +25,7 @@ export function biomeJson(
   }
 
   const attributes = {
-    ...s.effects.attributesJson(version),
+    ...attributesJson(s.effects.s, version),
     ...(version.dataVersion >= ATTRIBUTES_DATA_VERSION
       ? s.attributeOverrides
       : {}),

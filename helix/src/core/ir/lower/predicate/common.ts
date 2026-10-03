@@ -1,14 +1,22 @@
 import type { VersionProfile } from "../../../../versions/profile";
-import { DV } from "../../entity-versions.generated";
-import { Id } from "../../id";
-import { CONDITION_TYPE_DATA_VERSION } from "../versions";
-import type { Bound, IdList, PredicateJson } from "../types";
+import { DV } from "../../../values/entity-versions.generated";
+import { Id } from "../../../values/id";
+import { CONDITION_TYPE_DATA_VERSION } from "./versions";
+import type {
+  Bound,
+  IdList,
+  PredicateJson,
+} from "../../../values/predicate/types";
 
 /** A version key from vanilla-mcdoc's `#[since]` tags. */
 export type Since = keyof typeof DV;
 
 /** Throws when the pack targets a version before `since`, naming the field. */
-export function since(version: VersionProfile, from: Since, what: string): void {
+export function since(
+  version: VersionProfile,
+  from: Since,
+  what: string,
+): void {
   if (version.dataVersion < DV[from]) {
     throw new Error(
       `Predicate ${what} needs ${from}+, but the pack targets ${version.id}`,
@@ -52,7 +60,10 @@ export function bound(b: Bound): unknown {
 }
 
 /** Copies the set `keys` of `spec` (bounds or booleans) under their snake_case names. */
-export function fields<T extends object>(spec: T, keys: (keyof T)[]): PredicateJson {
+export function fields<T extends object>(
+  spec: T,
+  keys: (keyof T)[],
+): PredicateJson {
   const out: PredicateJson = {};
   for (const k of keys) {
     const v = spec[k] as Bound | boolean | undefined;

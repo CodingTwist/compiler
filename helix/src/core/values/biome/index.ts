@@ -1,7 +1,6 @@
 // Biome definitions for `dp.biome(name, new BiomeDef()...)`.
 //
-// Settings are version-agnostic; `BiomeDef.toJson` shapes them for the target version (see
-// `versions.ts` for where each format change landed).
+// Settings are version-agnostic; the IR (`ir/lower/biome/`) shapes them for the target version.
 export { BiomeDef } from "./def";
 export { BiomeEffects } from "./effects";
 export {

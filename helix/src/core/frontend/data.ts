@@ -9,7 +9,7 @@ import {
   ModifyAction,
   NbtTargetSpec,
 } from "../commands/data_op";
-import { CommandValue, toCommandValue } from "../values/value";
+import type { ArgInput } from "../values/value";
 import { Id, Nbt, NbtPath, Pos } from "../values";
 import { Selector } from "./nodes/selector";
 import { NbtRef } from "./nodes/nbt_ref";
@@ -17,8 +17,8 @@ import { FunctionContext } from "./context";
 
 export { NbtRef };
 
-const opt = (x: NbtPath | undefined): CommandValue | undefined =>
-  x !== undefined ? toCommandValue(x) : undefined;
+const opt = (x: NbtPath | undefined): ArgInput | undefined =>
+  x !== undefined ? x : undefined;
 
 /** A copy/modify source: a literal value, or a reference to other NBT. */
 export type DataSource = Nbt | NbtRef | DataSourceSpec;
@@ -27,7 +27,7 @@ function toSource(s: DataSource): DataSourceSpec {
   if (s instanceof NbtRef)
     return { via: "from", target: s.target, path: s.path };
   if (typeof s === "object" && s !== null && "via" in s) return s;
-  return { via: "value", value: toCommandValue(s) };
+  return { via: "value", value: s };
 }
 
 /**
@@ -63,7 +63,7 @@ export class NbtHolder {
       new DataOpNode({
         op: "remove",
         target: this.target,
-        path: toCommandValue(path),
+        path: path,
       }),
     );
   }
@@ -74,7 +74,7 @@ export class NbtHolder {
       new DataOpNode({
         op: "mergeAll",
         target: this.target,
-        value: toCommandValue(value),
+        value: value,
       }),
     );
   }
@@ -112,7 +112,7 @@ export class NbtHolder {
         action,
         index,
         target: this.target,
-        path: toCommandValue(path),
+        path: path,
         source: toSource(source),
       }),
     );
@@ -131,7 +131,7 @@ declare module "./context" {
 }
 
 FunctionContext.prototype.storage = function (this: FunctionContext, id: Id) {
-  return new NbtHolder(this, { kind: "storage", locator: toCommandValue(id) });
+  return new NbtHolder(this, { kind: "storage", locator: id });
 };
 FunctionContext.prototype.entity = function (
   this: FunctionContext,
@@ -139,9 +139,9 @@ FunctionContext.prototype.entity = function (
 ) {
   return new NbtHolder(this, {
     kind: "entity",
-    locator: toCommandValue(target),
+    locator: target,
   });
 };
 FunctionContext.prototype.block = function (this: FunctionContext, pos: Pos) {
-  return new NbtHolder(this, { kind: "block", locator: toCommandValue(pos) });
+  return new NbtHolder(this, { kind: "block", locator: pos });
 };

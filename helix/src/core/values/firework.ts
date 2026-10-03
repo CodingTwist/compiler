@@ -1,6 +1,4 @@
-import { CommandValue } from "./value";
-import { Byte, IntArray, toSnbt } from "./nbt";
-import { VersionProfile } from "../../versions/profile";
+import { Byte, IntArray, NbtValue } from "./nbt";
 
 /** The five firework shapes. Use `FireworkShape.SMALL_BALL`. */
 export const FireworkShape = {
@@ -40,24 +38,19 @@ export interface FireworkInput {
  *     Firework({ flight: 1, explosions: [{ shape: FireworkShape.SMALL_BALL, colors: [0xff0000] }] }),
  *   )
  */
-export class FireworkValue implements CommandValue {
-  constructor(private readonly input: FireworkInput) {}
-
-  render(version: VersionProfile): string {
-    const { flight, explosions = [] } = this.input;
-    return toSnbt(
-      {
-        explosions: explosions.map((e) => ({
-          shape: e.shape,
-          colors: IntArray(e.colors),
-          ...(e.fadeColors ? { fade_colors: IntArray(e.fadeColors) } : {}),
-          ...(e.trail !== undefined ? { has_trail: e.trail } : {}),
-          ...(e.twinkle !== undefined ? { has_twinkle: e.twinkle } : {}),
-        })),
-        ...(flight !== undefined ? { flight_duration: Byte(flight) } : {}),
-      },
-      version,
-    );
+export class FireworkValue extends NbtValue {
+  constructor(input: FireworkInput) {
+    const { flight, explosions = [] } = input;
+    super({
+      explosions: explosions.map((e) => ({
+        shape: e.shape,
+        colors: IntArray(e.colors),
+        ...(e.fadeColors ? { fade_colors: IntArray(e.fadeColors) } : {}),
+        ...(e.trail !== undefined ? { has_trail: e.trail } : {}),
+        ...(e.twinkle !== undefined ? { has_twinkle: e.twinkle } : {}),
+      })),
+      ...(flight !== undefined ? { flight_duration: Byte(flight) } : {}),
+    });
   }
 }
 

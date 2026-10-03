@@ -1,6 +1,9 @@
 import type { VersionProfile } from "../../../../versions/profile";
-import type { PredicateJson, TypeSpecificSpec } from "../types";
-import { ENTITY_TYPE_KEY_DATA_VERSION } from "../versions";
+import type {
+  PredicateJson,
+  TypeSpecificSpec,
+} from "../../../values/predicate/types";
+import { ENTITY_TYPE_KEY_DATA_VERSION } from "./versions";
 import { atLeast, fields, since, type Since } from "./common";
 import { renderPlayer, type RenderEntity } from "./player";
 
@@ -61,7 +64,8 @@ function body(
       return fields(spec, ["inOpenWater"]);
     case "lightning": {
       const out = fields(spec, ["blocksSetOnFire"]);
-      if (spec.entityStruck) out.entity_struck = entity(spec.entityStruck, version);
+      if (spec.entityStruck)
+        out.entity_struck = entity(spec.entityStruck, version);
       return out;
     }
     case "raider":
@@ -69,7 +73,9 @@ function body(
     case "sheep":
       if (spec.color !== undefined) {
         if (atLeast(version, "1.21.5")) {
-          throw new Error(`Predicate sheep color was removed in 1.21.5; the pack targets ${version.id}`);
+          throw new Error(
+            `Predicate sheep color was removed in 1.21.5; the pack targets ${version.id}`,
+          );
         }
         return { ...fields(spec, ["sheared"]), color: spec.color };
       }
@@ -103,6 +109,8 @@ export function renderTypeSpecific(
     const name = spec.type === "slime" ? "cube_mob" : spec.type;
     return [`type_specific/${name}`, json];
   }
-  const type = atLeast(version, "1.20.5") ? `minecraft:${spec.type}` : spec.type;
+  const type = atLeast(version, "1.20.5")
+    ? `minecraft:${spec.type}`
+    : spec.type;
   return ["type_specific", { type, ...json }];
 }

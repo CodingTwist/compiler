@@ -169,7 +169,7 @@ export class ExecuteBuilder extends ExecuteShifts {
   /** Ends the chain with `run <body>`. One command inlines; more go in a child function. */
   run(build: (ctx: FunctionContext) => void): void {
     const body = this.ctx.createChildFunction("exec");
-    runInContext(new FunctionContext(body, this.ctx.version), build);
+    runInContext(new FunctionContext(body), build);
     this.node.runBody = body;
   }
 

@@ -1,8 +1,15 @@
 import type { VersionProfile } from "../../../../versions/profile";
-import type { EntityPredicateSpec, PlayerSpec, PredicateJson } from "../types";
+import type {
+  EntityPredicateSpec,
+  PlayerSpec,
+  PredicateJson,
+} from "../../../values/predicate/types";
 import { atLeast, bound, fields, idStr, since } from "./common";
 
-export type RenderEntity = (spec: EntityPredicateSpec, version: VersionProfile) => PredicateJson;
+export type RenderEntity = (
+  spec: EntityPredicateSpec,
+  version: VersionProfile,
+) => PredicateJson;
 
 /** Namespaces the keys of an id-keyed map. */
 const byId = <V>(m: Record<string, V>) =>

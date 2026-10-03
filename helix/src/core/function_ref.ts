@@ -1,17 +1,13 @@
 import { FunctionContext } from "./frontend";
 import type { Score } from "./frontend/nodes/score";
 import { FunctionNode } from "./ir/node";
-import { VersionProfile } from "../versions/profile";
 import { runInContext } from "./frontend/context/ambient";
 
 export class FunctionRef {
-  constructor(
-    public node: FunctionNode,
-    public version: VersionProfile,
-  ) {}
+  constructor(public node: FunctionNode) {}
 
   build(builder: (ctx: FunctionContext) => void) {
-    const ctx = new FunctionContext(this.node, this.version);
+    const ctx = new FunctionContext(this.node);
     runInContext(ctx, builder);
   }
 
@@ -23,10 +19,9 @@ export class FunctionRef {
 export class CallableFn<P extends Score[] = Score[]> extends FunctionRef {
   constructor(
     node: FunctionNode,
-    version: VersionProfile,
     public readonly params: P,
     public readonly returns: boolean,
   ) {
-    super(node, version);
+    super(node);
   }
 }

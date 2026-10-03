@@ -1,16 +1,22 @@
-// The `/compute` provider value types, and turning an operand into deferred JSON.
-import { VersionProfile } from "../../../versions/profile";
-import { CommandValue } from "../value";
+// The `/compute` provider value types: a tree of fields the IR turns into JSON.
+import type { Score } from "../../frontend/nodes/score";
+import { LoweredValue } from "../value";
 
-/** Deferred JSON: a provider's shape can depend on the target version, like {@link PredicateRef}. */
-export type ProviderJson = (version: VersionProfile) => unknown;
+/** One field of a provider's JSON object. */
+export type ProviderField =
+  | { kind: "json"; value: unknown }
+  | { kind: "operand"; value: number | ProviderBase }
+  | { kind: "operands"; value: (number | ProviderBase)[] }
+  | { kind: "holder"; score: Score };
 
-export abstract class ProviderBase implements CommandValue {
-  constructor(readonly toJson: ProviderJson) {}
+/** A provider's JSON: its fields in order, or raw JSON. */
+export type ProviderNode =
+  | { kind: "fields"; fields: Record<string, ProviderField> }
+  | { kind: "raw"; json: unknown };
 
-  /** The whole tree as one compact command token. */
-  render(version: VersionProfile): string {
-    return JSON.stringify(this.toJson(version));
+export abstract class ProviderBase extends LoweredValue {
+  constructor(readonly node: ProviderNode) {
+    super();
   }
 }
 
@@ -30,5 +36,19 @@ export type IntRef = number | ContextIntProvider;
 /** Anywhere a float operand is accepted: a bare number is a constant. */
 export type FloatRef = number | ContextFloatProvider;
 
-export const jsonOf = (x: number | ProviderBase): ProviderJson =>
-  typeof x === "number" ? () => x : x.toJson;
+/** A literal field value. */
+export const lit = (value: unknown): ProviderField => ({ kind: "json", value });
+/** An operand field. */
+export const op = (value: number | ProviderBase): ProviderField => ({
+  kind: "operand",
+  value,
+});
+
+/** A provider node from its fields; `undefined` fields are left out. */
+export function fields(
+  f: Record<string, ProviderField | undefined>,
+): ProviderNode {
+  const out: Record<string, ProviderField> = {};
+  for (const [k, v] of Object.entries(f)) if (v !== undefined) out[k] = v;
+  return { kind: "fields", fields: out };
+}

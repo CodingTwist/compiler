@@ -6,7 +6,6 @@ import {
   asFloats,
   asList,
   asText,
-  atLeast,
   defineBlockEntityNbt,
   field,
   type BlockEntityNbtSchema,
@@ -44,10 +43,7 @@ export interface BannerFields extends BlockEntityFields, NameableFields {
 export const BANNER: BlockEntityNbtSchema<BannerFields> = {
   ...BLOCK_ENTITY,
   ...NAMEABLE,
-  patterns: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.20.5")
-      ? { patterns: asList(v) }
-      : { Patterns: asList(v) },
+  patterns: field({ key: "patterns", encode: asList, was: { key: "Patterns", until: "1.20.5" } }),
 };
 
 export interface LockableFields {
@@ -89,10 +85,7 @@ export interface BeehiveFields extends BlockEntityFields {
 export const BEEHIVE: BlockEntityNbtSchema<BeehiveFields> = {
   ...BLOCK_ENTITY,
   flowerPos: field({ key: "flower_pos", encode: IntArray, since: "1.20.5", until: "1.20.5" }),
-  bees: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.20.5")
-      ? { bees: asList(v) }
-      : { Bees: asList(v) },
+  bees: field({ key: "bees", encode: asList, was: { key: "Bees", until: "1.20.5" } }),
 };
 
 export interface BrewingStandFields extends BlockEntityFields, NameableFields, LockableFields {

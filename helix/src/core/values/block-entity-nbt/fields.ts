@@ -1,20 +1,19 @@
-// Block-entity-only field encoders. Reuses entity-nbt's version-gated encoder vocabulary
-// (field/atLeast/asByte/asDoubles/asFloats/asList/asText) rather than duplicating it.
-import { atLeast } from "../entity-nbt/fields";
-import type { VersionProfile } from "../../../versions/profile";
+// Block-entity-only field encoders. Reuses entity-nbt's field vocabulary
+// (field/asByte/asDoubles/asFloats/asList/asText) rather than duplicating it.
+import { asText } from "../entity-nbt/fields";
 import { Byte } from "../nbt";
+import { LoweredValue } from "../value";
 import type { NbtInput } from "../nbt";
 import type { ItemValue } from "../item";
 
 export {
   field,
-  atLeast,
   asByte,
   asDoubles,
   asFloats,
   asList,
   asText,
-  type FieldEncoder,
+  type FieldSpec,
   type McVersion,
 } from "../entity-nbt/fields";
 
@@ -30,17 +29,18 @@ export interface SlottedItem {
 export type SlottedItems = readonly SlottedItem[];
 
 /**
- * A chest/dispenser/hopper/shelf `Items` list. Each element renders through the item's own
- * `toStackNbt`, so the item stack keeps its normal 1.20.5+ components / legacy NBT split -
- * only the sibling `Slot` key is spliced in ahead of it.
+ * One item stack with its `Slot` key spliced in ahead of the stack's own keys, so the
+ * stack keeps its normal 1.20.5+ components / legacy NBT split.
  */
-export const asItems = (v: SlottedItems, version: VersionProfile): NbtInput =>
-  v.map(({ slot, item }): NbtInput => {
-    const stack = item.toStackNbt(version); // "{id:...,count:...}" or "{id:...,tag:{...}}"
-    return slot === undefined
-      ? { render: () => stack }
-      : { render: () => `{Slot:${Byte(slot).render()},${stack.slice(1)}` };
-  });
+export class SlottedStack extends LoweredValue {
+  constructor(readonly entry: SlottedItem) {
+    super();
+  }
+}
+
+/** A chest/dispenser/hopper/shelf `Items` list. */
+export const asItems = (v: SlottedItems): NbtInput =>
+  v.map((entry) => new SlottedStack(entry));
 
 /** A sign face's `front_text`/`back_text`. */
 export interface SignTextInput {
@@ -52,19 +52,14 @@ export interface SignTextInput {
   readonly hasGlowingText?: boolean;
 }
 
-// Sign text switched from a JSON string per line to a text compound in 1.21.5 - same gate
-// `asText` uses for other display names.
-const signLine = (line: string, version: VersionProfile): NbtInput =>
-  atLeast(version, "1.21.5") ? { text: line } : JSON.stringify({ text: line });
-
-export const asSignText = (v: SignTextInput, version: VersionProfile): NbtInput => {
-  const out: Record<string, NbtInput> = {
-    messages: v.messages.map((l) => signLine(l, version)),
-  };
-  if (v.filteredMessages)
-    out.filtered_messages = v.filteredMessages.map((l) => signLine(l, version));
+// Sign text switched from a JSON string per line to a text compound in 1.21.5 - same as
+// `asText` for other display names.
+export const asSignText = (v: SignTextInput): NbtInput => {
+  const out: Record<string, NbtInput> = { messages: v.messages.map(asText) };
+  if (v.filteredMessages) out.filtered_messages = v.filteredMessages.map(asText);
   if (v.color !== undefined) out.color = v.color;
-  if (v.hasGlowingText !== undefined) out.has_glowing_text = Byte(v.hasGlowingText ? 1 : 0);
+  if (v.hasGlowingText !== undefined)
+    out.has_glowing_text = Byte(v.hasGlowingText ? 1 : 0);
   return out;
 };
 
@@ -77,16 +72,18 @@ export interface PotDecorationsInput {
 }
 
 /**
- * 26.3+ `sherds` is a per-side compound; before that it was a plain list of up to 4 item
- * ids. Decorated pots have no real usage in this codebase yet, so the pre-26.3 shape is
+ * Decorated-pot `sherds`: a per-side compound on 26.3+, a list of item ids before.
+ *
+ * Decorated pots have no real usage in this codebase yet, so the pre-26.3 shape is
  * intentionally not modeled - falls back to whichever sides are given, in list form.
  * ponytail: pre-26.3 fidelity unverified in-game; verify against a real 1.20.x pot before
  * relying on it for an old-version target.
  */
-export const asPotDecorations = (
-  v: PotDecorationsInput,
-  version: VersionProfile,
-): NbtInput =>
-  atLeast(version, "26.3")
-    ? { ...v }
-    : [v.back, v.left, v.right, v.front].filter((x): x is string => x !== undefined);
+export class PotDecorations extends LoweredValue {
+  constructor(readonly sides: PotDecorationsInput) {
+    super();
+  }
+}
+
+export const asPotDecorations = (v: PotDecorationsInput): NbtInput =>
+  new PotDecorations(v);

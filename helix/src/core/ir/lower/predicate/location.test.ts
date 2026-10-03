@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { v1_20_1, v1_21_4 } from "../../../../versions/profiles";
-import { Block } from "../../block";
-import { Biome } from "../../resource.generated";
+import { Block } from "../../../values/block";
+import { Biome } from "../../../values/resource.generated";
 import { renderLocation } from "./location";
 
 describe("renderLocation", () => {
@@ -15,7 +15,9 @@ describe("renderLocation", () => {
       biome: "minecraft:plains",
       structure: "minecraft:village_plains",
     });
-    expect(() => renderLocation({ biome: "#is_ocean" }, v1_20_1)).toThrow("biome tag needs 1.20.5+");
+    expect(() => renderLocation({ biome: "#is_ocean" }, v1_20_1)).toThrow(
+      "biome tag needs 1.20.5+",
+    );
   });
 
   it("renders blocks with state, fluids, light and sky", () => {
@@ -35,10 +37,14 @@ describe("renderLocation", () => {
       light: { light: { min: 8, max: undefined } },
       can_see_sky: true,
     });
-    expect(renderLocation({ block: "#logs", fluid: { fluids: "#water" } }, v1_20_1)).toEqual({
+    expect(
+      renderLocation({ block: "#logs", fluid: { fluids: "#water" } }, v1_20_1),
+    ).toEqual({
       block: { tag: "minecraft:logs" },
       fluid: { tag: "minecraft:water" },
     });
-    expect(() => renderLocation({ canSeeSky: true }, v1_20_1)).toThrow("canSeeSky needs 1.21+");
+    expect(() => renderLocation({ canSeeSky: true }, v1_20_1)).toThrow(
+      "canSeeSky needs 1.21+",
+    );
   });
 });

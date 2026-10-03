@@ -1,5 +1,4 @@
 // `BiomeDef`: climate, spawns, carvers and features, shaped into biome JSON per version.
-import { VersionProfile } from "../../../versions/profile";
 import { IdValue } from "../id";
 import { EntityType } from "../resource.generated";
 import { BiomeEffects } from "./effects";
@@ -16,14 +15,13 @@ import type {
   SpawnerOpts,
   WorldgenRef,
 } from "./types";
-import { biomeJson } from "./def-json";
 
 const renderRef = (ref: WorldgenRef): string =>
   (typeof ref === "string" ? new IdValue(ref) : ref).render();
 
 /**
  * A biome definition, registered with `Datapack.biome`. Settings are version-agnostic;
- * `toJson` shapes them for the target.
+ * the IR shapes them for the target.
  *
  *   dp.biome("minecraft:plains",                 // override a vanilla biome
  *     new BiomeDef()
@@ -36,7 +34,8 @@ const renderRef = (ref: WorldgenRef): string =>
  *       .feature(DecorationStep.VEGETAL_DECORATION, "minecraft:patch_grass_plain"));
  */
 export class BiomeDef {
-  private readonly s: DefState = {
+  /** The biome settings, read by the IR when it renders the biome. */
+  readonly s: DefState = {
     temperature: 0.8,
     downfall: 0.4,
     precipitation: true,
@@ -136,10 +135,5 @@ export class BiomeDef {
   raw(json: Record<string, unknown>): this {
     this.s.rawJson = { ...this.s.rawJson, ...json };
     return this;
-  }
-
-  /** The biome JSON, in the shape `version` expects. */
-  toJson(version: VersionProfile): Record<string, unknown> {
-    return biomeJson(this.s, version);
   }
 }

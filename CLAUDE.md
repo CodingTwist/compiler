@@ -33,8 +33,8 @@ the **built `dist/`**, symlinked into `node_modules`, not the source. So:
 ## Conventions shared across every package
 
 - **Typed concepts, not strings.** Build domain values with their typed classes
-  (`Selector`, `Pos`, `Block`, `Item`, `Nbt`, `Id`, `Score`) and let them render
-  version-aware - never string-interpolate command fragments. If the typed API can't yet
+  (`Selector`, `Pos`, `Block`, `Item`, `Nbt`, `Id`, `Score`) and let helix's IR render
+  them per version - never string-interpolate command fragments. If the typed API can't yet
   express a concept, **add it to the API first**, then compose. The only sanctioned raw
   JSON is data resources via `dp.registryFile(...)`.
 - **Advancement triggers before tick polling.** For anything a _player_ does (use/consume

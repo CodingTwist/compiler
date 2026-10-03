@@ -1,16 +1,8 @@
 // Item text (names, lore, book pages) in each form a version or use needs.
-import { NbtInput } from "../nbt";
+import type { NbtInput } from "../../../values/nbt";
+import type { TextComponent } from "../../../values/item/state";
 import { textJson as tellrawJson } from "../text-json";
-import { TellrawPart } from "../../frontend/nodes/tellraw_part";
-
-/**
- * Text for item names and lore: a string or a styled text component object.
- *
- *   item.named("Excalibur")
- *   item.named(text("Time Lantern").color(Color.AQUA).italic(false))
- *   item.named({ text: "Time Lantern", color: "aqua", italic: false })
- */
-export type TextComponent = string | TellrawPart | Record<string, unknown>;
+import { TellrawPart } from "../../../frontend/nodes/tellraw_part";
 
 /** Normalize every form to a text-component object. */
 function textObj(value: TextComponent): Record<string, unknown> {

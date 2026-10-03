@@ -1,6 +1,13 @@
+import { renderValue } from "../ir/lower/render";
 import { ASTNode, FunctionNode } from "../ir/node";
 import { CodegenContext, CommandHandler } from "../ir/commandhandler";
-import { buildCommand, buildTokens, lit, arg } from "../ir/command-builder";
+import {
+  buildCommand,
+  buildTokens,
+  lit,
+  arg,
+  renderArg,
+} from "../ir/command-builder";
 import { callLine, UNKNOWN_LINE } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
 import { FunctionTagRef } from "../values/function-tag";
@@ -36,7 +43,7 @@ export class FunctionTagCallCommand extends CommandHandler<FunctionTagCallNode> 
   generate(node: FunctionTagCallNode, ctx: CodegenContext): void {
     ctx.emit(
       buildCommand(ctx.version, ["function"], {
-        name: node.tag.render(ctx.version),
+        name: node.tag.render(),
       }),
       // Tag members aren't followed.
       UNKNOWN_LINE,
@@ -69,10 +76,10 @@ export class MacroCallCommand extends CommandHandler<MacroCallNode> {
           ? [
               lit("with"),
               lit(src.target.kind),
-              arg(src.target.locator.render(v)),
-              ...(src.path ? [arg(src.path.render(v))] : []),
+              arg(renderArg(src.target.locator, v)),
+              ...(src.path ? [arg(renderArg(src.path, v))] : []),
             ]
-          : [arg(src.render(v))]),
+          : [arg(renderValue(src, v))]),
       ]),
       callLine(node.name),
     );

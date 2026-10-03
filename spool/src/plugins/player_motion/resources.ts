@@ -3,7 +3,7 @@
  * consuming pack's namespace `ns`.
  */
 
-import { Predicate, type VersionProfile } from "helix";
+import { Predicate, predicateJson, type VersionProfile } from "helix";
 
 /** The dummy marker entity's fixed UUID (`d4bd74a7-4e82-4a07-8850-dfc4d89f9e2f`). */
 export const MARKER_UUID = "d4bd74a7-4e82-4a07-8850-dfc4d89f9e2f";
@@ -34,7 +34,7 @@ export function enchantmentJson(resetFn: string, v: VersionProfile): unknown {
   for (const [axis, direction] of axes) {
     for (let bit = 31; bit >= 0; bit--) {
       effects.push({
-        requirements: Predicate.scoreValue(`#${axis}.${bit}`, STORE, 1).toJson(v),
+        requirements: predicateJson(Predicate.scoreValue(`#${axis}.${bit}`, STORE, 1), v),
         effect: {
           type: "minecraft:apply_impulse",
           direction,

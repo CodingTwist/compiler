@@ -3,39 +3,30 @@ import { PredicateRef } from "../predicate";
 import { Id } from "../id";
 import { NbtPath } from "../nbt";
 import type { Score } from "../../frontend/nodes/score";
-import { jsonOf, type ProviderBase, type ProviderJson } from "./types";
-
-/** Whether a rendered score holder is a selector `/compute` can't read (anything but `@s`). */
-export const unreadableHolder = (holder: string): boolean =>
-  holder.startsWith("@") && holder !== "@s";
-
-/** The `score` provider's `target` for a rendered holder. */
-function scoreHolderJson(holder: string): unknown {
-  if (holder === "@s") return { type: "context", target: "this" };
-  if (unreadableHolder(holder))
-    throw new Error(
-      `/compute can't read the score of \`${holder}\`: it only reads fake players and @s. ` +
-        `Run it under \`execute as ${holder}\` and read @s, or copy the score to a fake player first.`,
-    );
-  return { type: "fixed", name: holder };
-}
+import {
+  fields,
+  lit,
+  op,
+  type ProviderBase,
+  type ProviderNode,
+} from "./types";
 
 /** The ops both languages share, built once and specialised by `wrap`. */
 export function sharedOps<P extends ProviderBase, R extends number | P>(
-  wrap: (json: ProviderJson) => P,
+  wrap: (node: ProviderNode) => P,
 ) {
   const agg =
     (type: string) =>
     (...inputs: R[]): P =>
-      wrap((v) => ({ type, inputs: inputs.map((i) => jsonOf(i)(v)) }));
+      wrap(fields({ type: lit(type), inputs: { kind: "operands", value: inputs } }));
   const bin =
     (type: string) =>
     (left: R, right: R): P =>
-      wrap((v) => ({ type, left: jsonOf(left)(v), right: jsonOf(right)(v) }));
+      wrap(fields({ type: lit(type), left: op(left), right: op(right) }));
   const un =
     (type: string) =>
     (input: R): P =>
-      wrap((v) => ({ type, input: jsonOf(input)(v) }));
+      wrap(fields({ type: lit(type), input: op(input) }));
 
   return {
     agg,
@@ -63,19 +54,11 @@ export function sharedOps<P extends ProviderBase, R extends number | P>(
 
     /** `base ** exponent`. */
     pow: (base: R, exponent: R): P =>
-      wrap((v) => ({
-        type: "pow",
-        base: jsonOf(base)(v),
-        exponent: jsonOf(exponent)(v),
-      })),
+      wrap(fields({ type: lit("pow"), base: op(base), exponent: op(exponent) })),
 
     /** A uniform random draw in `[min, max]` - a real roll, evaluated by the game. */
     uniform: (min: R, max: R): P =>
-      wrap((v) => ({
-        type: "uniform",
-        min: jsonOf(min)(v),
-        max: jsonOf(max)(v),
-      })),
+      wrap(fields({ type: lit("uniform"), min: op(min), max: op(max) })),
 
     /** Pick `onTrue` or `onFalse` (default `0`) by a predicate. */
     conditional: (
@@ -83,12 +66,14 @@ export function sharedOps<P extends ProviderBase, R extends number | P>(
       onTrue: R,
       onFalse?: R,
     ): P =>
-      wrap((v) => ({
-        type: "conditional",
-        condition: predicateId(condition),
-        on_true: jsonOf(onTrue)(v),
-        ...(onFalse === undefined ? {} : { on_false: jsonOf(onFalse)(v) }),
-      })),
+      wrap(
+        fields({
+          type: lit("conditional"),
+          condition: lit(predicateId(condition)),
+          on_true: op(onTrue),
+          on_false: onFalse === undefined ? undefined : op(onFalse),
+        }),
+      ),
 
     /**
      * Reads a score into the expression. The holder must be a fake player or `@s`.
@@ -96,25 +81,30 @@ export function sharedOps<P extends ProviderBase, R extends number | P>(
      * selectors can't be read at all.
      */
     score: (score: Score, fallback?: R): P =>
-      wrap((v) => ({
-        type: "score",
-        target: scoreHolderJson(score.target.render(v)),
-        score: score.objective.getName(),
-        ...(fallback === undefined ? {} : { fallback: jsonOf(fallback)(v) }),
-      })),
+      wrap(
+        fields({
+          type: lit("score"),
+          target: { kind: "holder", score },
+          score: lit(score.objective.getName()),
+          fallback: fallback === undefined ? undefined : op(fallback),
+        }),
+      ),
 
     /** Read a number out of command storage. */
     storage: (storage: Id | string, path: NbtPath | string, fallback?: R): P =>
-      wrap((v) => ({
-        type: "storage",
-        storage:
-          typeof storage === "string" ? Id(storage).render() : storage.render(),
-        path: typeof path === "string" ? path : path.render(),
-        ...(fallback === undefined ? {} : { fallback: jsonOf(fallback)(v) }),
-      })),
+      wrap(
+        fields({
+          type: lit("storage"),
+          storage: lit(
+            typeof storage === "string" ? Id(storage).render() : storage.render(),
+          ),
+          path: lit(typeof path === "string" ? path : path.render()),
+          fallback: fallback === undefined ? undefined : op(fallback),
+        }),
+      ),
 
     /** Escape hatch for providers not modelled yet, or one referenced by id. */
-    raw: (json: unknown): P => wrap(() => json),
+    raw: (json: unknown): P => wrap({ kind: "raw", json }),
   };
 }
 

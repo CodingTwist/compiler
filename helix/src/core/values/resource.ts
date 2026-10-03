@@ -1,5 +1,4 @@
 import { IdValue } from "./id";
-import type { VersionProfile } from "../../versions/profile";
 
 /**
  * A resource id typed by its registry, so a `Biome` can't be passed where an `Enchantment`
@@ -18,11 +17,5 @@ export class ResourceId<R extends string = string> extends IdValue {
     readonly registry: R,
   ) {
     super(id);
-  }
-
-  // `version` is unused here but declared so subclasses like `ParticleOptionsValue` can use
-  // it.
-  render(_version?: VersionProfile): string {
-    return super.render();
   }
 }

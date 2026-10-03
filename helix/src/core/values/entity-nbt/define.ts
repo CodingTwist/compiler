@@ -1,10 +1,10 @@
 // `defineEntityNbt`: a typed entity NBT factory from a field schema.
 import { EntityNbtValue } from "./value";
-import type { FieldEncoder } from "./fields";
+import type { FieldSpec } from "./fields";
 
-/** One {@link FieldEncoder} per author-facing field of `F`. */
+/** One {@link FieldSpec} per author-facing field of `F`. */
 export type EntityNbtSchema<F> = {
-  readonly [K in keyof F]-?: FieldEncoder<NonNullable<F[K]>>;
+  readonly [K in keyof F]-?: FieldSpec<NonNullable<F[K]>>;
 };
 
 /** An {@link EntityNbtValue} whose schema named its entity, so `summon` can infer the type. */
@@ -35,7 +35,7 @@ export function defineEntityNbt<F extends object>(
 ): (fields: F) => EntityNbtValue {
   return (fields) =>
     new EntityNbtValue(
-      schema as unknown as Record<string, FieldEncoder<never>>,
+      schema as unknown as Record<string, FieldSpec<never>>,
       fields as Record<string, unknown>,
       entity,
     );

@@ -1,6 +1,12 @@
+import { blockPredicate } from "../block";
 import type { VersionProfile } from "../../../../versions/profile";
-import { Block } from "../../block";
-import type { FluidSpec, IdList, LocationSpec, PredicateJson } from "../types";
+import { Block } from "../../../values/block";
+import type {
+  FluidSpec,
+  IdList,
+  LocationSpec,
+  PredicateJson,
+} from "../../../values/predicate/types";
 import { atLeast, bound, idList, idStr, since } from "./common";
 
 /** A pre-1.20.5 single-id field, where tags and lists throw. */
@@ -53,8 +59,9 @@ export function renderLocation(
   }
   if (spec.dimension !== undefined) out.dimension = idStr(spec.dimension);
   if (spec.block !== undefined) {
-    const block = typeof spec.block === "string" ? Block(spec.block) : spec.block;
-    out.block = block.toPredicate(version);
+    const block =
+      typeof spec.block === "string" ? Block(spec.block) : spec.block;
+    out.block = blockPredicate(block, version);
   }
   if (spec.fluid) out.fluid = renderFluid(spec.fluid, version);
   if (spec.light !== undefined) out.light = { light: bound(spec.light) };

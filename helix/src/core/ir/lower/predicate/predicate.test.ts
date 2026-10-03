@@ -1,23 +1,32 @@
 import { describe, it, expect } from "vitest";
-import { Predicate, PredicateRef } from ".";
-import { Nbt, Short } from "../nbt";
-import { Item } from "../item";
-import { Datapack } from "../../ir/datapack";
-import { buildDatapack } from "../../codegen/codegen";
-import { Selector } from "../../frontend/nodes/selector";
-import { Dispatcher, CodegenContext } from "../../ir/commandhandler";
-import { createHandlerMap } from "../../codegen/codegen";
-import { IfElseNode, predicateCheck } from "../../commands/if";
-import { FunctionNode } from "../../ir/node";
-import { FunctionContext } from "../../frontend/context";
-import { v1_21_4 } from "../../../versions/profiles";
-import { v1_20_1, v26_3_rc_2 } from "../../../versions/profiles";
+import { renderValue } from "../render";
+import { itemPredicate } from "../item/forms";
+import { predicateJson } from ".";
+import { Predicate, PredicateRef } from "../../../values/predicate";
+import { Nbt, Short } from "../../../values/nbt";
+import { Item } from "../../../values/item";
+import { Datapack } from "../../datapack";
+import { buildDatapack } from "../../../codegen/codegen";
+import { Selector } from "../../../frontend/nodes/selector";
+import { Dispatcher, CodegenContext } from "../../commandhandler";
+import { createHandlerMap } from "../../../codegen/codegen";
+import { IfElseNode, predicateCheck } from "../../../commands/if";
+import { FunctionNode } from "../../node";
+import { FunctionContext } from "../../../frontend/context";
+import { v1_21_4 } from "../../../../versions/profiles";
+import { v1_20_1, v26_3_rc_2 } from "../../../../versions/profiles";
 
 describe("Predicate builder", () => {
   it("renders scoreValue as value_check before 26.3 and int_value_check since", () => {
     const p = Predicate.scoreValue("#x", "obj", 1);
-    expect(p.toJson(v1_21_4)).toMatchObject({ condition: "minecraft:value_check", range: 1 });
-    expect(p.toJson(v26_3_rc_2)).toMatchObject({ type: "minecraft:int_value_check", test: 1 });
+    expect(predicateJson(p, v1_21_4)).toMatchObject({
+      condition: "minecraft:value_check",
+      range: 1,
+    });
+    expect(predicateJson(p, v26_3_rc_2)).toMatchObject({
+      type: "minecraft:int_value_check",
+      test: 1,
+    });
   });
 
   it("renders an entity_properties check with an embedded NBT match", () => {
@@ -25,7 +34,7 @@ describe("Predicate builder", () => {
       type: "zombie",
       nbt: Nbt({ SleepTimer: Short(100) }),
     });
-    expect(p.toJson(v1_21_4)).toEqual({
+    expect(predicateJson(p, v1_21_4)).toEqual({
       condition: "minecraft:entity_properties",
       entity: "this",
       predicate: {
@@ -39,7 +48,7 @@ describe("Predicate builder", () => {
     const onFire = Predicate.entity({ flags: { is_on_fire: true } });
     const sneaking = Predicate.entity({ flags: { is_sneaking: true } });
     const combined = onFire.and(sneaking.not());
-    const json = combined.toJson(v1_21_4) as Record<string, unknown>;
+    const json = predicateJson(combined, v1_21_4) as Record<string, unknown>;
     expect(json.condition).toBe("minecraft:all_of");
     const terms = json.terms as Record<string, unknown>[];
     expect(terms[0].condition).toBe("minecraft:entity_properties");
@@ -48,15 +57,17 @@ describe("Predicate builder", () => {
 
   it("gates newer flags by version", () => {
     const grounded = Predicate.entity({ flags: { is_on_ground: true } });
-    expect((grounded.toJson(v1_21_4) as any).predicate.flags).toEqual({
+    expect((predicateJson(grounded, v1_21_4) as any).predicate.flags).toEqual({
       is_on_ground: true,
     });
-    expect(() => grounded.toJson(v1_20_1)).toThrow("is_on_ground needs 1.21+");
+    expect(() => predicateJson(grounded, v1_20_1)).toThrow(
+      "is_on_ground needs 1.21+",
+    );
   });
 
   it("renders entity_scores bounds", () => {
     const p = Predicate.scores({ kills: { min: 5 }, deaths: 0 });
-    expect(p.toJson(v1_21_4)).toEqual({
+    expect(predicateJson(p, v1_21_4)).toEqual({
       condition: "minecraft:entity_scores",
       entity: "this",
       scores: { kills: { min: 5, max: undefined }, deaths: 0 },
@@ -104,12 +115,12 @@ describe("Item as single source of truth (give <-> predicate)", () => {
       .modelData(1234);
 
     // Give form: the item-stack string.
-    expect(excalibur.render(v1_21_4)).toBe(
+    expect(renderValue(excalibur, v1_21_4)).toBe(
       `minecraft:diamond_sword[custom_name={"text":"Excalibur"},custom_model_data={floats:[1234]},enchantments={"minecraft:sharpness":5}]`,
     );
 
     // Predicate form: built from the SAME components, no redefinition.
-    expect(Predicate.matchTool(excalibur).toJson(v1_21_4)).toEqual({
+    expect(predicateJson(Predicate.matchTool(excalibur), v1_21_4)).toEqual({
       condition: "minecraft:match_tool",
       predicate: {
         items: "minecraft:diamond_sword",
@@ -126,10 +137,10 @@ describe("Item as single source of truth (give <-> predicate)", () => {
     const item = Item("diamond_sword")
       .named("Excalibur")
       .enchant("sharpness", 5);
-    expect(item.render(v1_20_1)).toBe(
+    expect(renderValue(item, v1_20_1)).toBe(
       `minecraft:diamond_sword{display:{Name:'{"text":"Excalibur"}'},Enchantments:[{id:"minecraft:sharpness",lvl:5}]}`,
     );
-    expect(item.toPredicate(v1_20_1)).toEqual({
+    expect(itemPredicate(item, v1_20_1)).toEqual({
       items: "minecraft:diamond_sword",
       nbt: `{display:{Name:'{"text":"Excalibur"}'},Enchantments:[{id:"minecraft:sharpness",lvl:5}]}`,
     });
@@ -144,12 +155,12 @@ describe("Selector.predicate integration", () => {
       Predicate.entity({ flags: { is_sneaking: true } }),
     );
     const sel = Selector.allPlayers().predicate(ref);
-    expect(sel.render(v1_21_4)).toBe("@a[predicate=mypack:hider]");
+    expect(renderValue(sel, v1_21_4)).toBe("@a[predicate=mypack:hider]");
   });
 
   it("accepts a raw id string and normalizes the namespace", () => {
     const sel = Selector.allEntities().predicate("mypack:hider");
-    expect(sel.render(v1_21_4)).toBe("@e[predicate=mypack:hider]");
+    expect(renderValue(sel, v1_21_4)).toBe("@e[predicate=mypack:hider]");
   });
 });
 

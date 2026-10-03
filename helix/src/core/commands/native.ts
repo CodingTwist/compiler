@@ -1,8 +1,8 @@
 import { ASTNode, FunctionNode } from "../ir/node";
 import { CodegenContext, CommandHandler } from "../ir/commandhandler";
-import { ArgInput, CommandValue, toCommandValue } from "../values/value";
+import type { ArgInput } from "../values/value";
+import { renderArg } from "../ir/command-builder";
 import { Id, IdValue } from "../values/id";
-import { VersionProfile } from "../../versions/profile";
 import { FunctionContext } from "../frontend/context";
 
 /**
@@ -17,8 +17,8 @@ export class NativeCallNode extends ASTNode {
   type = "native";
 
   constructor(
-    public name: CommandValue,
-    public args: CommandValue[],
+    public name: ArgInput,
+    public args: ArgInput[],
     /** Vanilla commands to run when this build isn't targeting the plugin. */
     public fallback?: FunctionNode,
   ) {
@@ -41,8 +41,7 @@ export class NativeCall {
     const body = this.ctx.createChildFunction("native");
     const child = new (this.ctx.constructor as new (
       fn: FunctionNode,
-      v: VersionProfile,
-    ) => FunctionContext)(body, this.ctx.version);
+    ) => FunctionContext)(body);
     builder(child);
     this.node.fallback = body;
     return this;
@@ -67,7 +66,7 @@ FunctionContext.prototype.native = function (
   ...args: ArgInput[]
 ): NativeCall {
   const id = name instanceof IdValue ? name : Id(name);
-  const node = new NativeCallNode(id, args.map(toCommandValue));
+  const node = new NativeCallNode(id, args);
   this.emit(node);
   return new NativeCall(this, node);
 };
@@ -78,8 +77,8 @@ export class NativeCallHandler extends CommandHandler<NativeCallNode> {
   generate(node: NativeCallNode, ctx: CodegenContext): void {
     if (ctx.target === "paper") {
       const parts = [
-        node.name.render(ctx.version),
-        ...node.args.map((a) => a.render(ctx.version)),
+        renderArg(node.name, ctx.version),
+        ...node.args.map((a) => renderArg(a, ctx.version)),
       ].filter((p) => p.length > 0);
       ctx.emitExternal(parts.join(" "));
       return;
@@ -89,7 +88,7 @@ export class NativeCallHandler extends CommandHandler<NativeCallNode> {
     // fail if there's none.
     if (!node.fallback) {
       throw new Error(
-        `Native op "${node.name.render(ctx.version)}" has no vanilla fallback; ` +
+        `Native op "${renderArg(node.name, ctx.version)}" has no vanilla fallback; ` +
           `it is server-only and cannot be compiled for target "${ctx.target}". ` +
           `Add a .fallback(...) or build with target "paper".`,
       );

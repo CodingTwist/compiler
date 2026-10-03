@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { renderValue } from "./render";
 import {
   ContextFloat as f,
   ContextInt as i,
@@ -6,10 +7,10 @@ import {
   Objective,
   ScoreTarget,
   Selector,
-} from "../../index";
-import { v26_2, v26_3_rc_2 } from "../../versions/profiles";
-import { buildDatapack } from "../codegen/codegen";
-import { supportsCommand } from "../../versions/capabilities";
+} from "../../../index";
+import { v26_2, v26_3_rc_2 } from "../../../versions/profiles";
+import { buildDatapack } from "../../codegen/codegen";
+import { supportsCommand } from "../../../versions/capabilities";
 
 const dummy = new Objective("d");
 const D = (n: string) => dummy.score(ScoreTarget(n));
@@ -30,51 +31,51 @@ describe("compute capability", () => {
 
 describe("context provider JSON", () => {
   it("renders a bare number operand as a constant, not a wrapper object", () => {
-    expect(f.mul(2, 3).render(v26_3_rc_2)).toBe(
+    expect(renderValue(f.mul(2, 3), v26_3_rc_2)).toBe(
       '{"type":"mul","inputs":[2,3]}',
     );
   });
 
   it("nests recursively - the whole formula is one value", () => {
     const dist = f.sqrt(f.add(f.mul(3, 3), f.mul(4, 4)));
-    expect(dist.render(v26_3_rc_2)).toBe(
+    expect(renderValue(dist, v26_3_rc_2)).toBe(
       '{"type":"sqrt","input":{"type":"add","inputs":' +
         '[{"type":"mul","inputs":[3,3]},{"type":"mul","inputs":[4,4]}]}}',
     );
   });
 
   it("reads a score by its holder and objective", () => {
-    expect(i.score(D("#vx")).render(v26_3_rc_2)).toBe(
+    expect(renderValue(i.score(D("#vx")), v26_3_rc_2)).toBe(
       '{"type":"score","target":{"type":"fixed","name":"#vx"},"score":"d"}',
     );
   });
 
   it("reads @s through the context, since a fixed name is taken literally", () => {
-    expect(i.score(dummy.score(Selector.self())).render(v26_3_rc_2)).toContain(
+    expect(renderValue(i.score(dummy.score(Selector.self())), v26_3_rc_2)).toContain(
       '"target":{"type":"context","target":"this"}',
     );
   });
 
   it("rejects selectors other than @s", () => {
     expect(() =>
-      i.score(dummy.score(Selector.nearest())).render(v26_3_rc_2),
+      renderValue(i.score(dummy.score(Selector.nearest())), v26_3_rc_2),
     ).toThrow("can't read the score of `@p`");
   });
 
   it("carries a fallback only when one is given", () => {
-    expect(i.score(D("#vx"), 0).render(v26_3_rc_2)).toContain('"fallback":0');
+    expect(renderValue(i.score(D("#vx"), 0), v26_3_rc_2)).toContain('"fallback":0');
   });
 
   it("keeps the int-only and float-only vocabularies apart", () => {
-    expect(i.floorMod(-5, 2).render(v26_3_rc_2)).toBe(
+    expect(renderValue(i.floorMod(-5, 2), v26_3_rc_2)).toBe(
       '{"type":"floor_mod","left":-5,"right":2}',
     );
-    expect(f.length(1, 2, 3).render(v26_3_rc_2)).toBe(
+    expect(renderValue(f.length(1, 2, 3), v26_3_rc_2)).toBe(
       '{"type":"length","inputs":[1,2,3]}',
     );
     // @ts-expect-error a float expression is not an int operand - from_int/from_float are the crossings
     i.add(f.sqrt(2));
-    expect(i.fromFloat(f.sqrt(2)).render(v26_3_rc_2)).toBe(
+    expect(renderValue(i.fromFloat(f.sqrt(2)), v26_3_rc_2)).toBe(
       '{"type":"from_float","input":{"type":"sqrt","input":2}}',
     );
   });

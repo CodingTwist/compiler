@@ -6,6 +6,12 @@ import { createCommandHandlers } from "../commands";
 import { generateFunction, generateSingleNode } from "../ir/generate";
 import { inlineSingleCommandFunctions } from "./inline";
 import { groupExecutePrefixes } from "./group";
+import "../ir/lower/render"; // installs the value renderer
+import { advancementJson } from "../ir/lower/advancement";
+import { predicateJson } from "../ir/lower/predicate";
+import { itemModifierJson, lootTableJson } from "../ir/lower/loot";
+import { recipeJson } from "../ir/lower/recipe";
+import { biomeJson } from "../ir/lower/biome/def-json";
 
 // Re-exported from their leaf home so existing importers keep working.
 export { generateFunction, generateSingleNode };
@@ -37,7 +43,7 @@ export function buildDatapack(dp: Datapack): Map<string, string> {
   for (const [name, predicate] of dp.predicateDefs) {
     files.set(
       `data/${dp.name}/${dp.version.paths.predicate}/${name}.json`,
-      JSON.stringify(predicate.toJson(dp.version), null, 2),
+      JSON.stringify(predicateJson(predicate, dp.version), null, 2),
     );
   }
 
@@ -45,7 +51,7 @@ export function buildDatapack(dp: Datapack): Map<string, string> {
   for (const [name, advancement] of dp.advancementDefs) {
     files.set(
       `data/${dp.name}/${dp.version.paths.advancement}/${name}.json`,
-      JSON.stringify(advancement.toJson(dp.version), null, 2),
+      JSON.stringify(advancementJson(advancement, dp.version), null, 2),
     );
   }
 
@@ -53,19 +59,19 @@ export function buildDatapack(dp: Datapack): Map<string, string> {
   for (const [name, table] of dp.lootTableDefs) {
     files.set(
       `data/${dp.name}/${dp.version.paths.lootTable}/${name}.json`,
-      JSON.stringify(table.toJson(dp.version), null, 2),
+      JSON.stringify(lootTableJson(table, dp.version), null, 2),
     );
   }
   for (const [name, modifier] of dp.itemModifierDefs) {
     files.set(
       `data/${dp.name}/${dp.version.paths.itemModifier}/${name}.json`,
-      JSON.stringify(modifier.toJson(dp.version), null, 2),
+      JSON.stringify(itemModifierJson(modifier, dp.version), null, 2),
     );
   }
   for (const [name, recipe] of dp.recipeDefs) {
     files.set(
       `data/${dp.name}/${dp.version.paths.recipe}/${name}.json`,
-      JSON.stringify(recipe.toJson(dp.version), null, 2),
+      JSON.stringify(recipeJson(recipe, dp.version), null, 2),
     );
   }
 
@@ -74,7 +80,7 @@ export function buildDatapack(dp: Datapack): Map<string, string> {
     const { namespace, path } = splitDefName(dp, name);
     files.set(
       `data/${namespace}/${dp.version.paths.worldgen}/biome/${path}.json`,
-      JSON.stringify(biome.toJson(dp.version), null, 2),
+      JSON.stringify(biomeJson(biome, dp.version), null, 2),
     );
   }
 

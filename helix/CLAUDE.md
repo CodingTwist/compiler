@@ -79,14 +79,22 @@ the `vscode/` extension), `profile [dump.json]`
   value node lives in `commands/selector.ts`; the score _expression_ nodes (`ScoreCompareNode`,
   `ScoreRangeNode`, conditions with no command of their own) live in `commands/if/`.
 - **`src/core/frontend/`** - the author-facing fluent API.
-  - `context/` - only `base.ts` (`ContextBase`: emit/call/version/child-function plumbing) and
+  - `context/` - only `base.ts` (`ContextBase`: emit/call/child-function plumbing; no version) and
     `index.ts` (`FunctionContext extends ContextBase`). **No command methods live here.** Every
     `ctx.<command>()` - sugar (`say`, `tellraw`, score ops, `if`, `give`, `random`, `trigger`) and
     vanilla alike - is a `FunctionContext.prototype` augmentation in its own `commands/<cmd>.ts`,
     installed via `import "../commands"` (done by the frontend barrel).
   - `nodes/*.ts` - builder/value classes (Selector, Text, Score, tellraw parts, `NbtRef`).
   - `values/` lives under `src/core/values/` - domain value types (`Pos`, `Block`, `Nbt`, `Item`,
-    `Id`, `Path`) that render version-aware at codegen.
+    `Id`, `Path`). They are input only and never read the version.
+- **`src/core/ir/lower/`** - every per-version decision about a value: `renderValue` (one
+  command token), plus the data-resource lowerers (`advancementJson`, `predicateJson`,
+  `lootTableJson`, `recipeJson`, `biomeJson`, `lowerNbt`, `textJson`, …). Handlers render
+  arguments with `renderArg(x, ctx.version)`, which `render.ts` installs through
+  `setArgRenderer` (a direct import from `ir/commandhandler` would cycle through
+  `commands/`). Values must not import from here; commands and codegen may. A value
+  with version-dependent output is a `LoweredValue`; `CommandValue.render()` (no version)
+  is only for values that read the same everywhere.
 - **`src/core/ir/`** - codegen infrastructure: `commandhandler.ts` (`CommandHandler` base,
   `CodegenContext`, `Dispatcher`, and the shared `TreeCommandHandler` every mechanical command
   renders through), `command-builder/`, `command-validator.ts`, `generate.ts`
@@ -221,7 +229,7 @@ passengers`, multi-entity `as`) are shared only when every line is `local` (touc
   arrived in 1.21.5 (4316), and in 1.21.11 / 25w42a (4654) the ambience fields left `effects`
   for the **environment-attribute map** (`attributes`, keyed `minecraft:visual/fog_color`,
   `minecraft:audio/ambient_sounds`, …). The author-facing setters are version-agnostic;
-  `toJson` decides the half. Biomes are also the one registry whose registered name is
+  `ir/lower/biome/` decides the half. Biomes are also the one registry whose registered name is
   **namespace-aware** (`dp.biome("minecraft:plains", …)` overrides vanilla) - see
   `splitDefName` in `ir/datapack/data.ts`.
 - **`src/core/codegen/write/`** - the **disk** half, and the _only_ codegen module that imports
@@ -415,7 +423,7 @@ rebuild the handler map per version.
 
 - **No hand-built command fragments in handlers ("typed concepts not strings").** Domain values -
   selectors, positions, blocks, items, nbt, ids - must be constructed via their typed value/builder
-  classes (`Selector`, `Pos`, `Block`, `Nbt`, …) and rendered version-aware (`toCommandValue(x).render(ctx.version)`),
+  classes (`Selector`, `Pos`, `Block`, `Nbt`, …) and rendered through the IR (`renderArg(x, ctx.version)`),
   never string-interpolated (`@a[distance=..6]`, `0 64 0`, `{Health:20f}`, …). If a handler needs a
   concept the typed API can't yet express, **add it to that API first** (e.g. `Selector.distance()`
   was added so `near_guard` didn't hand-build `@a[distance=..r]`), then compose it. The only allowed

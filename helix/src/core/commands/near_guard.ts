@@ -7,13 +7,12 @@ import { chainLine, pureClause } from "../ir/line-info";
 import { ASTNode, FunctionNode, Range } from "../ir/node";
 import { CodegenContext, CommandHandler } from "../ir/commandhandler";
 import { arg, buildTokens, lit, raw } from "../ir/command-builder";
-import { toCommandValue } from "../values/value";
+import { renderArg } from "../ir/command-builder";
 import { FunctionContext } from "../frontend/context";
 import { Selector } from "../frontend/nodes/selector";
-import { renderExistence } from "./selector";
+import { renderExistence } from "../ir/lower/selector";
 import { runInContext } from "../frontend/context/ambient";
 import { Pos } from "../values";
-import { VersionProfile } from "../../versions/profile";
 
 export class NearGuardNode extends ASTNode {
   type = "near_guard" as const;
@@ -49,7 +48,7 @@ export class NearGuardHandler extends CommandHandler<NearGuardNode> {
       new Range(undefined, node.radius),
     );
     const nearStr = node.perPlayer
-      ? toCommandValue(near).render(ctx.version)
+      ? renderArg(near, ctx.version)
       : renderExistence(near, ctx.version);
     const guard = node.unlessSelector
       ? ` unless entity ${renderExistence(node.unlessSelector, ctx.version)}`
@@ -60,7 +59,7 @@ export class NearGuardHandler extends CommandHandler<NearGuardNode> {
       : `if entity ${nearStr}${guard}`;
     // `positioned <pos>` is validated; the rest is raw since the validator can't follow
     // execute's redirect.
-    const pos = toCommandValue(node.pos).render(ctx.version);
+    const pos = renderArg(node.pos, ctx.version);
     ctx.emit(
       buildTokens(ctx.version, [
         lit("execute"),
@@ -108,8 +107,7 @@ FunctionContext.prototype.whenPlayerNear = function (
   tmp.root = this.fn.root;
   const child = new (this.constructor as new (
     fn: FunctionNode,
-    v: VersionProfile,
-  ) => FunctionContext)(tmp, this.version);
+  ) => FunctionContext)(tmp);
   runInContext(child, (c) => build(c, Selector.self()));
   for (const inner of tmp.nodes) {
     this.emit(new NearGuardNode(pos, radius, unlessSelector, inner, perPlayer));

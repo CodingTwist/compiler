@@ -1,14 +1,10 @@
-// `Selector`: the typed entity selector (`@a`, `@e[type=…,tag=…]`), rendered per version.
+// `Selector`: the typed entity selector (`@a`, `@e[type=…,tag=…]`); the IR renders it.
 import { FunctionNode } from "../../../ir/node";
 import { ExecuteAsNode } from "../../../commands/execute_as";
-import {
-  SelectorBase,
-  SelectorNode,
-  renderSelector,
-} from "../../../commands/selector";
+import { SelectorBase, SelectorNode } from "../../../commands/selector";
+import { renderSelector } from "../../../ir/lower/selector";
 import { FunctionContext } from "../../context";
 import { runInContext } from "../../context/ambient";
-import { VersionProfile } from "../../../../versions/profile";
 import { SelectorFilters } from "./filters";
 
 export class Selector extends SelectorFilters {
@@ -65,17 +61,12 @@ export class Selector extends SelectorFilters {
     return this.base === SelectorBase.SELF ? "self" : "world";
   }
 
-  /** Renders for a version, since an `nbt={…}` filter is version-dependent. */
-  render(version?: VersionProfile): string {
-    return renderSelector(this.build(), version);
-  }
-
   run(fn: (ctx: FunctionContext) => void): (ctx: FunctionContext) => void {
     return (ctx: FunctionContext) => {
       // build a scratch function to capture the inner commands
       const inner = new FunctionNode(`__execute_as`);
       inner.root = ctx.fn.root;
-      const innerCtx = new FunctionContext(inner, ctx.version);
+      const innerCtx = new FunctionContext(inner);
       runInContext(innerCtx, fn);
 
       // each inner node gets wrapped in execute as

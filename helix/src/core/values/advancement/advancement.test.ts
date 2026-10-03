@@ -6,56 +6,6 @@ import { buildDatapack } from "../../codegen/codegen";
 import { v1_21_4 } from "../../../versions/profiles";
 import { v1_20_1 } from "../../../versions/profiles";
 
-describe("AdvancementDef", () => {
-  it("renders criteria + reward function", () => {
-    const wand = Item("stick").named("Frost Wand");
-    const def = new AdvancementDef()
-      .criterion("trigger", Trigger.usingItem(wand))
-      .reward("mypack:zzz/item/stick/on_use");
-    expect(def.toJson(v1_21_4)).toEqual({
-      criteria: { trigger: Trigger.usingItem(wand).toJson(v1_21_4) },
-      rewards: { function: "mypack:zzz/item/stick/on_use" },
-    });
-  });
-
-  it("omits rewards when none is set", () => {
-    const def = new AdvancementDef().criterion(
-      "t",
-      Trigger.of("minecraft:tick"),
-    );
-    expect(def.toJson(v1_21_4)).toEqual({
-      criteria: { t: { trigger: "minecraft:tick" } },
-    });
-  });
-
-  it("renders parent and a full display block", () => {
-    const icon = Item("stone_bricks");
-    const def = new AdvancementDef()
-      .criterion("t", Trigger.impossible())
-      .parent("mypack:core/root")
-      .display({
-        title: { text: "Title", color: "white" },
-        description: { text: "Desc", color: "dark_gray" },
-        icon,
-        frame: "challenge",
-        hidden: true,
-      });
-    expect(def.toJson(v1_21_4)).toEqual({
-      criteria: { t: { trigger: "minecraft:impossible" } },
-      parent: "mypack:core/root",
-      display: {
-        icon: { id: "minecraft:stone_bricks" },
-        title: { text: "Title", color: "white" },
-        description: { text: "Desc", color: "dark_gray" },
-        frame: "challenge",
-        show_toast: true,
-        announce_to_chat: true,
-        hidden: true,
-      },
-    });
-  });
-});
-
 describe("Datapack.advancement registration", () => {
   it("emits JSON under the 1.21 singular folder and returns a referenceable id", () => {
     const dp = new Datapack("mypack", v1_21_4);

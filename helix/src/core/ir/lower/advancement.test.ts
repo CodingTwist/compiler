@@ -1,34 +1,42 @@
 import { describe, it, expect } from "vitest";
-import { Trigger } from ".";
-import { Item } from "../item";
-import { Block } from "../block";
-import { Dimension } from "../resource.generated";
-import { Predicate } from "../predicate";
+import { itemPredicate } from "./item/forms";
+import { predicateJson } from "./predicate";
+import { AdvancementDef, Trigger } from "../../values/advancement";
+import { Item } from "../../values/item";
+import { Block } from "../../values/block";
+import { Dimension } from "../../values/resource.generated";
+import { Predicate } from "../../values/predicate";
 import { v1_21_4, v26_3_rc_2 } from "../../../versions/profiles";
+import { advancementJson, criterionJson } from "./advancement";
 
 describe("Trigger", () => {
   it("renders using_item with the item's predicate form", () => {
     const wand = Item("stick").named("Frost Wand").modelData(7);
-    expect(Trigger.usingItem(wand).toJson(v1_21_4)).toEqual({
+    expect(criterionJson(Trigger.usingItem(wand), v1_21_4)).toEqual({
       trigger: "minecraft:using_item",
-      conditions: { item: wand.toPredicate(v1_21_4) },
+      conditions: { item: itemPredicate(wand, v1_21_4) },
     });
   });
 
   it("renders player_hurt_entity gated by holding the item (reuses Predicate.holding)", () => {
     const wand = Item("stick").named("Frost Wand");
-    const json = Trigger.playerHurtEntity(wand).toJson(v1_21_4);
+    const json = criterionJson(Trigger.playerHurtEntity(wand), v1_21_4);
     expect(json.trigger).toBe("minecraft:player_hurt_entity");
     const player = (json.conditions as Record<string, unknown>)
       .player as Record<string, unknown>[];
     expect(player[0].condition).toBe("minecraft:entity_properties");
     expect((player[0].predicate as Record<string, unknown>).equipment).toEqual({
-      mainhand: wand.toPredicate(v1_21_4),
+      mainhand: itemPredicate(wand, v1_21_4),
     });
   });
 
   it("renders player_hurt_entity gated by the attacked entity", () => {
-    expect(Trigger.playerHurtEntityMatching({ type: "minecraft:interaction" }).toJson(v26_3_rc_2)).toEqual({
+    expect(
+      criterionJson(
+        Trigger.playerHurtEntityMatching({ type: "minecraft:interaction" }),
+        v26_3_rc_2,
+      ),
+    ).toEqual({
       trigger: "minecraft:player_hurt_entity",
       conditions: {
         entity: {
@@ -47,7 +55,7 @@ describe("Trigger location/entity/block helpers", () => {
       dimension: "minecraft:the_end",
       position: { x: { min: 1, max: 2 } },
     });
-    expect(t.toJson(v1_21_4)).toEqual({
+    expect(criterionJson(t, v1_21_4)).toEqual({
       trigger: "minecraft:location",
       conditions: {
         player: {
@@ -61,18 +69,21 @@ describe("Trigger location/entity/block helpers", () => {
   });
 
   it("enterBlock renders the block id", () => {
-    expect(Trigger.enterBlock("minecraft:end_gateway").toJson(v1_21_4)).toEqual(
-      {
-        trigger: "minecraft:enter_block",
-        conditions: { block: "minecraft:end_gateway" },
-      },
-    );
+    expect(
+      criterionJson(Trigger.enterBlock("minecraft:end_gateway"), v1_21_4),
+    ).toEqual({
+      trigger: "minecraft:enter_block",
+      conditions: { block: "minecraft:end_gateway" },
+    });
   });
 
   it("placedBlock takes a Block, and a typed Dimension in its location", () => {
-    const json = Trigger.placedBlock(Block.STONE_BUTTON, {
-      dimension: Dimension.THE_END,
-    }).toJson(v1_21_4);
+    const json = criterionJson(
+      Trigger.placedBlock(Block.STONE_BUTTON, {
+        dimension: Dimension.THE_END,
+      }),
+      v1_21_4,
+    );
     expect(json.conditions?.block).toBe("minecraft:stone_button");
     expect(JSON.stringify(json.conditions?.location)).toContain(
       '"dimension":"minecraft:the_end"',
@@ -81,37 +92,42 @@ describe("Trigger location/entity/block helpers", () => {
 
   it("consumeItem renders the item's predicate form", () => {
     const fruit = Item("chorus_fruit");
-    expect(Trigger.consumeItem(fruit).toJson(v1_21_4)).toEqual({
+    expect(criterionJson(Trigger.consumeItem(fruit), v1_21_4)).toEqual({
       trigger: "minecraft:consume_item",
-      conditions: { item: fruit.toPredicate(v1_21_4) },
+      conditions: { item: itemPredicate(fruit, v1_21_4) },
     });
   });
 
   it("playerKilledEntity renders the entity spec, or omits conditions entirely", () => {
     expect(
-      Trigger.playerKilledEntity({ type: "minecraft:ender_dragon" }).toJson(
+      criterionJson(
+        Trigger.playerKilledEntity({ type: "minecraft:ender_dragon" }),
         v1_21_4,
       ),
     ).toEqual({
       trigger: "minecraft:player_killed_entity",
       conditions: { entity: { type: "minecraft:ender_dragon" } },
     });
-    expect(Trigger.playerKilledEntity().toJson(v1_21_4)).toEqual({
+    expect(criterionJson(Trigger.playerKilledEntity(), v1_21_4)).toEqual({
       trigger: "minecraft:player_killed_entity",
     });
   });
 
   it("placedBlock renders block plus an optional location_check list", () => {
     expect(
-      Trigger.placedBlock("minecraft:stone_button", {
-        dimension: "minecraft:the_end",
-      }).toJson(v1_21_4),
+      criterionJson(
+        Trigger.placedBlock("minecraft:stone_button", {
+          dimension: "minecraft:the_end",
+        }),
+        v1_21_4,
+      ),
     ).toEqual({
       trigger: "minecraft:placed_block",
       conditions: {
         block: "minecraft:stone_button",
         location: [
-          Predicate.location({ dimension: "minecraft:the_end" }).toJson(
+          predicateJson(
+            Predicate.location({ dimension: "minecraft:the_end" }),
             v1_21_4,
           ),
         ],
@@ -120,10 +136,10 @@ describe("Trigger location/entity/block helpers", () => {
   });
 
   it("inventoryChanged and impossible take no conditions", () => {
-    expect(Trigger.inventoryChanged().toJson(v1_21_4)).toEqual({
+    expect(criterionJson(Trigger.inventoryChanged(), v1_21_4)).toEqual({
       trigger: "minecraft:inventory_changed",
     });
-    expect(Trigger.impossible().toJson(v1_21_4)).toEqual({
+    expect(criterionJson(Trigger.impossible(), v1_21_4)).toEqual({
       trigger: "minecraft:impossible",
     });
   });
@@ -131,7 +147,9 @@ describe("Trigger location/entity/block helpers", () => {
 
 describe("Trigger on 26.3", () => {
   it("location takes one entity_properties condition keyed by type", () => {
-    expect(Trigger.location({ position: { x: 1 } }).toJson(v26_3_rc_2)).toEqual({
+    expect(
+      criterionJson(Trigger.location({ position: { x: 1 } }), v26_3_rc_2),
+    ).toEqual({
       trigger: "minecraft:location",
       conditions: {
         player: {
@@ -139,6 +157,56 @@ describe("Trigger on 26.3", () => {
           entity: "this",
           predicate: { location: { position: { x: 1 } } },
         },
+      },
+    });
+  });
+});
+
+describe("AdvancementDef", () => {
+  it("renders criteria + reward function", () => {
+    const wand = Item("stick").named("Frost Wand");
+    const def = new AdvancementDef()
+      .criterion("trigger", Trigger.usingItem(wand))
+      .reward("mypack:zzz/item/stick/on_use");
+    expect(advancementJson(def, v1_21_4)).toEqual({
+      criteria: { trigger: criterionJson(Trigger.usingItem(wand), v1_21_4) },
+      rewards: { function: "mypack:zzz/item/stick/on_use" },
+    });
+  });
+
+  it("omits rewards when none is set", () => {
+    const def = new AdvancementDef().criterion(
+      "t",
+      Trigger.of("minecraft:tick"),
+    );
+    expect(advancementJson(def, v1_21_4)).toEqual({
+      criteria: { t: { trigger: "minecraft:tick" } },
+    });
+  });
+
+  it("renders parent and a full display block", () => {
+    const icon = Item("stone_bricks");
+    const def = new AdvancementDef()
+      .criterion("t", Trigger.impossible())
+      .parent("mypack:core/root")
+      .display({
+        title: { text: "Title", color: "white" },
+        description: { text: "Desc", color: "dark_gray" },
+        icon,
+        frame: "challenge",
+        hidden: true,
+      });
+    expect(advancementJson(def, v1_21_4)).toEqual({
+      criteria: { t: { trigger: "minecraft:impossible" } },
+      parent: "mypack:core/root",
+      display: {
+        icon: { id: "minecraft:stone_bricks" },
+        title: { text: "Title", color: "white" },
+        description: { text: "Desc", color: "dark_gray" },
+        frame: "challenge",
+        show_toast: true,
+        announce_to_chat: true,
+        hidden: true,
       },
     });
   });

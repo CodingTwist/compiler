@@ -11,10 +11,8 @@ import { CommandPart, TreeCommandNode } from "../ir/node";
 import { litPart, argPart } from "./base";
 import { DisplayValue, EntityCondition } from "../values/display";
 import { Selector } from "../frontend/nodes/selector";
-import { renderExistence } from "./selector";
+import { renderExistence } from "../ir/lower/selector";
 import { runInContext } from "../frontend/context/ambient";
-import { toCommandValue } from "../values/value";
-import { VersionProfile } from "../../versions/profile";
 
 export class EntityGuardNode extends ASTNode {
   type = "entity_guard" as const;
@@ -98,8 +96,7 @@ FunctionContext.prototype.whenEntity = function (
   tmp.root = this.fn.root;
   const child = new (this.constructor as new (
     fn: FunctionNode,
-    v: VersionProfile,
-  ) => FunctionContext)(tmp, this.version);
+  ) => FunctionContext)(tmp);
   runInContext(child, build);
   for (const inner of tmp.nodes) {
     this.emit(new EntityGuardNode(mode, selector, inner));

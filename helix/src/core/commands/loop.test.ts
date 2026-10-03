@@ -69,10 +69,7 @@ describe("ctx.while / ctx.repeat", () => {
   it("refuses versions without return run", () => {
     const dp = new Datapack("p", v1_20_1);
     const s = dp.objective("s").score("#s");
-    expect(() =>
-      dp
-        .public("f")
-        .build((ctx) => void ctx.while(s.equal(1), () => {})),
-    ).toThrow(/return run/);
+    dp.public("f").build((ctx) => void ctx.while(s.equal(1), () => {}));
+    expect(() => dp.report()).toThrow(/return run/);
   });
 });

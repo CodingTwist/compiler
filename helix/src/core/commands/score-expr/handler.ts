@@ -6,7 +6,8 @@ import { supportsCommand } from "../../../versions/capabilities";
 import { VersionProfile } from "../../../versions/profile";
 import { BrigadierNode } from "../../commandtree/tree";
 import { ExprNode, isComputeOnly } from "../../frontend/nodes/expr";
-import { unreadableHolder } from "../../values/context-provider/shared";
+import { unreadableHolder } from "../../ir/lower/provider";
+import { renderValue } from "../../ir/lower/render";
 import { ScoreExprNode } from "./node";
 import { toProvider } from "./provider";
 import { toScoreOps } from "./score-ops";
@@ -47,7 +48,7 @@ const readsSelector = (e: ExprNode, version: VersionProfile): boolean =>
   some(
     e,
     (n) =>
-      n.kind === "score" && unreadableHolder(n.score.target.render(version)),
+      n.kind === "score" && unreadableHolder(renderValue(n.score.target, version)),
   );
 
 export class ScoreExprCommand extends CommandHandler<ScoreExprNode> {
@@ -70,13 +71,13 @@ export class ScoreExprCommand extends CommandHandler<ScoreExprNode> {
       lit("compute"),
       lit("default"),
       lit("integer"),
-      arg(toProvider(expr).render(version)),
+      arg(renderValue(toProvider(expr), version)),
     ]);
     ctx.emit(
       buildTokens(version, [
         lit("execute"),
         raw(
-          `store result score ${dest.target.render(version)} ` +
+          `store result score ${renderValue(dest.target, version)} ` +
             `${dest.objective.getName()} run ${compute}`,
         ),
       ]),

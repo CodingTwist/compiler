@@ -1,6 +1,6 @@
 import type { Datapack } from "./datapack";
 import { ASTNode, TreeCommandNode } from "./node";
-import { Token, lit, arg, buildTokens } from "./command-builder";
+import { Token, lit, arg, buildTokens, renderArg } from "./command-builder";
 import type { SourceLoc } from "../debug/sources";
 import {
   commandLine,
@@ -75,7 +75,7 @@ export class TreeCommandHandler extends CommandHandler<TreeCommandNode> {
 
   generate(node: TreeCommandNode, ctx: CodegenContext): void {
     const tokens: Token[] = node.parts.map((p) =>
-      p.kind === "literal" ? lit(p.value) : arg(p.value.render(ctx.version)),
+      p.kind === "literal" ? lit(p.value) : arg(renderArg(p.value, ctx.version, ctx)),
     );
     const { effect, exits = false, local = false } = node.traits;
     const onSelf =

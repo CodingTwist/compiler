@@ -2,6 +2,9 @@
 // Split across files for size only; it's one class to authors.
 import { Objective } from "../../frontend";
 import { FunctionNode } from "../node";
+import { allocLocal } from "../../commands/local";
+import { toChains } from "../../commands/if/normalize";
+import { supportsCommand } from "../../../versions/capabilities";
 import { VersionProfile } from "../../../versions/profile";
 import type { ClearFill } from "../../codegen/structure";
 import { ScoreboardTiming } from "../../timing/scoreboard-timing";
@@ -158,10 +161,10 @@ export class DatapackCore {
       ? structureId.slice(structureId.indexOf(":") + 1)
       : structureId;
     const existing = this.clearVariants.get(key);
-    if (existing && existing.Name !== fill.Name) {
+    if (existing && existing.baseId() !== fill.baseId()) {
       throw new Error(
-        `Structure "${key}" already has a _clear fill of ${existing.Name}; ` +
-          `cannot also clear it with ${fill.Name}.`,
+        `Structure "${key}" already has a _clear fill of ${existing.baseId()}; ` +
+          `cannot also clear it with ${fill.baseId()}.`,
       );
     }
     this.clearVariants.set(key, fill);
@@ -191,6 +194,21 @@ export class DatapackCore {
     if (this.finalizersRun) return;
     this.finalizersRun = true;
     for (const fn of this.finalizers) fn();
+    this.allocBranchRecords();
+  }
+
+  /** Without `return run`, an or() or elif/else records the branch that ran in a local. */
+  private allocBranchRecords() {
+    if (supportsCommand(this.version, ["return", "run"])) return;
+    const roots = new Set([...this.functions.values()].map((fn) => fn.root));
+    for (const root of roots)
+      for (const node of root.branchRecords)
+        if (
+          node.elifs.length ||
+          node.elseBody ||
+          toChains(node.condition).length > 1
+        )
+          node.taken ??= allocLocal(root);
   }
 
   /** Registers `def` under `name`. The same object twice is fine; a different one throws. */

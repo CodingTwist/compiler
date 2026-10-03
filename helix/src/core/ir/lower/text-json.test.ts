@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { Component } from "./component";
-import { text } from "../frontend/nodes/text";
-import { Color } from "./enums";
+import { Component } from "../../values/component";
+import { text } from "../../frontend/nodes/text";
+import { Color } from "../../values/enums";
+import { componentString } from "./text-json";
 
 describe("Component", () => {
   it("renders a plain string as {text}", () => {
-    expect(Component("hi").render(undefined as never)).toBe('{"text":"hi"}');
+    expect(componentString(Component("hi"))).toBe('{"text":"hi"}');
   });
 
   it("renders a styled part", () => {
     expect(
-      Component(text("hi").bold().color(Color.GOLD)).render(undefined as never),
+      componentString(Component(text("hi").bold().color(Color.GOLD))),
     ).toBe('{"text":"hi","bold":true,"color":"gold"}');
   });
 });

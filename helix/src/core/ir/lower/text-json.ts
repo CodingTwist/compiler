@@ -1,13 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { CodegenContext } from "../ir/commandhandler";
-import { ClickEvent } from "../frontend/nodes/click";
-import { HoverEvent } from "../frontend/nodes/hover";
-import { NbtRef } from "../frontend/nodes/nbt_ref";
-import { Score } from "../frontend/nodes/score";
-import { SelectorText } from "../frontend/nodes/selector_text";
-import { TellrawPart } from "../frontend/nodes/tellraw_part";
-import { Text } from "../frontend/nodes/text";
-import { generateSingleNode } from "../ir/generate";
+import type { CodegenContext } from "../commandhandler";
+import { ClickEvent } from "../../frontend/nodes/click";
+import { HoverEvent } from "../../frontend/nodes/hover";
+import { NbtRef } from "../../frontend/nodes/nbt_ref";
+import { Score } from "../../frontend/nodes/score";
+import { SelectorText } from "../../frontend/nodes/selector_text";
+import { TellrawPart } from "../../frontend/nodes/tellraw_part";
+import { TellrawText } from "../../frontend/nodes/tellraw_text";
+import { Text } from "../../frontend/nodes/text";
+import type { ComponentValue } from "../../values/component";
+import { generateSingleNode } from "../generate";
+import { renderValue } from "./render";
 
 /**
  * A text span as vanilla JSON, for tellraw, signs, books, item names and lore.
@@ -21,14 +24,8 @@ export function textJson(part: TellrawPart, ctx?: CodegenContext): any {
   if (part instanceof Text) {
     json.text = part.text;
   } else if (part instanceof Score) {
-    const target = part.target as unknown;
     json.score = {
-      name:
-        typeof target === "string"
-          ? target
-          : (target as { render(v: any): string }).render(
-              needs(ctx, "a score's target").version,
-            ),
+      name: renderValue(part.target, needs(ctx, "a score's target").version),
       objective: part.objective.objective,
     };
   } else if (part instanceof SelectorText) {
@@ -45,8 +42,8 @@ export function textJson(part: TellrawPart, ctx?: CodegenContext): any {
       );
     }
     const c = needs(ctx, "an NBT reference");
-    json.nbt = part.path.render(c.version);
-    json[part.target.kind] = part.target.locator.render(c.version);
+    json.nbt = renderValue(part.path, c.version);
+    json[part.target.kind] = renderValue(part.target.locator, c.version);
   } else {
     throw new Error(`Unknown TellrawPart type: ${part.constructor.name}`);
   }
@@ -57,6 +54,19 @@ export function textJson(part: TellrawPart, ctx?: CodegenContext): any {
   if (part.hoverEvent) json.hover_event = hoverJson(part.hoverEvent, ctx);
 
   return json;
+}
+
+/** A `Component` as its JSON text, a single span or an array of them. */
+export function componentString(
+  c: ComponentValue,
+  ctx?: CodegenContext,
+): string {
+  const parts =
+    c.value instanceof TellrawText
+      ? c.value.parts
+      : [typeof c.value === "string" ? new Text(c.value) : c.value];
+  const json = parts.map((p) => textJson(p, ctx));
+  return JSON.stringify(json.length === 1 ? json[0] : json);
 }
 
 /**

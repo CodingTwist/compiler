@@ -7,7 +7,7 @@ import {
   asFloats,
   asList,
   asText,
-  atLeast,
+  asBlockState,
   defineEntityNbt,
   field,
   nested,
@@ -16,7 +16,6 @@ import {
 } from "./entity-nbt";
 import { Byte, Double, Float, IntArray, Long, Short, type NbtInput } from "./nbt";
 import type { BlockValue } from "./block";
-import type { VersionProfile } from "../../versions/profile";
 import type { Attribute, Dimension, EntityType, MobEffect } from "./resource.generated";
 
 /** `minecraft:fishing_bobber`, `minecraft:lightning_bolt` */
@@ -71,10 +70,7 @@ export const ENTITY: EntityNbtSchema<EntityFields> = {
   pos: field({ key: "Pos", encode: asDoubles }),
   motion: field({ key: "Motion", encode: asDoubles }),
   rotation: field({ key: "Rotation", encode: asFloats }),
-  fallDistance: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.21.5")
-      ? { fall_distance: Double(v) }
-      : { FallDistance: Float(v) },
+  fallDistance: field({ key: "fall_distance", encode: Double, was: { key: "FallDistance", until: "1.21.5", encode: Float } }),
   fire: field({ key: "Fire", encode: Short }),
   air: field({ key: "Air", encode: Short }),
   hasVisualFire: field({ key: "HasVisualFire", encode: asByte, since: "1.17" }),
@@ -152,10 +148,7 @@ export const AREA_EFFECT_CLOUD: EntityNbtSchema<AreaEffectCloudFields> = {
   particle: field({ key: "Particle", until: "1.21.6" }),
   customParticle: field({ key: "custom_particle", since: "1.21.6" }),
   potion: field({ key: "Potion", until: "1.20.5" }),
-  effects: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.20.2")
-      ? { effects: asList(v) }
-      : { Effects: asList(v) },
+  effects: field({ key: "effects", encode: asList, was: { key: "Effects", until: "1.20.2" } }),
   potionContents: field({ key: "potion_contents", since: "1.20.5" }),
   potionDurationScale: field({ key: "potion_duration_scale", encode: Float, since: "1.21.5" }),
 };
@@ -307,7 +300,7 @@ export interface BlockDisplayFields extends DisplayBaseFields {
 
 export const BLOCK_DISPLAY: EntityNbtSchema<BlockDisplayFields> = {
   ...DISPLAY_BASE,
-  blockState: field({ key: "block_state", encode: (b: BlockValue, v: VersionProfile) => b.toBlockState(v) }),
+  blockState: field({ key: "block_state", encode: asBlockState }),
 };
 
 /** `minecraft:item_display` */
@@ -353,10 +346,7 @@ export const TEXT_DISPLAY: EntityNbtSchema<TextDisplayFields> = {
   defaultBackground: field({ key: "default_background", encode: asByte }),
   shadow: field({ key: "shadow", encode: asByte }),
   seeThrough: field({ key: "see_through", encode: asByte }),
-  alignment: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.21.5")
-      ? { alignment: v }
-      : { alignment: v },
+  alignment: field({ key: "alignment", was: { key: "alignment", until: "1.21.5" } }),
 };
 
 /** `minecraft:end_crystal` */
@@ -463,7 +453,7 @@ export interface FallingBlockFields extends EntityFields {
 export const FALLING_BLOCK: EntityNbtSchema<FallingBlockFields> = {
   ...ENTITY,
   tileEntityData: field({ key: "TileEntityData" }),
-  blockState: field({ key: "BlockState", encode: (b: BlockValue, v: VersionProfile) => b.toBlockState(v) }),
+  blockState: field({ key: "BlockState", encode: asBlockState }),
   time: field({ key: "Time" }),
   dropItem: field({ key: "DropItem", encode: asByte }),
   hurtEntities: field({ key: "HurtEntities", encode: asByte }),
@@ -725,10 +715,7 @@ export interface FallDamageLogicDataFields {
 
 export const FALL_DAMAGE_LOGIC_DATA: EntityNbtSchema<FallDamageLogicDataFields> = {
   currentExplosionImpactPos: field({ key: "current_explosion_impact_pos", encode: asDoubles, since: "1.20.3" }),
-  currentImpulseContextResetGraceTime: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.21.5")
-      ? { current_impulse_context_reset_grace_time: v }
-      : { current_impulse_context_reset_grace_time: v },
+  currentImpulseContextResetGraceTime: field({ key: "current_impulse_context_reset_grace_time", was: { key: "current_impulse_context_reset_grace_time", until: "1.21.5" } }),
 };
 
 export interface WaypointIconFields {
@@ -791,14 +778,8 @@ export const LIVING: EntityNbtSchema<LivingFields> = {
   sleepingZ: field({ key: "SleepingZ", until: "1.21.5" }),
   sleepingPos: field({ key: "sleeping_pos", encode: IntArray, since: "1.21.5" }),
   brain: field({ key: "Brain" }),
-  attributes: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.21")
-      ? { attributes: asList(v) }
-      : { Attributes: asList(v) },
-  activeEffects: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.20.2")
-      ? { active_effects: asList(v) }
-      : { ActiveEffects: asList(v) },
+  attributes: field({ key: "attributes", encode: asList, was: { key: "Attributes", until: "1.21" } }),
+  activeEffects: field({ key: "active_effects", encode: asList, was: { key: "ActiveEffects", until: "1.20.2" } }),
   team: field({ key: "Team", until: "26.3" }),
   lastHurtByPlayer: field({ key: "last_hurt_by_player", encode: IntArray, since: "1.21.4" }),
   lastHurtByPlayerMemoryTime: field({ key: "last_hurt_by_player_memory_time", since: "1.21.4" }),
@@ -861,10 +842,7 @@ export const MOB: EntityNbtSchema<MobFields> = {
   persistenceRequired: field({ key: "PersistenceRequired", encode: asByte }),
   leftHanded: field({ key: "LeftHanded", encode: asByte }),
   noAI: field({ key: "NoAI", encode: asByte }),
-  leash: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.20.5")
-      ? { leash: v }
-      : { Leash: v },
+  leash: field({ key: "leash", was: { key: "Leash", until: "1.20.5" } }),
   homeRadius: field({ key: "home_radius", since: "1.21.6" }),
   homePos: field({ key: "home_pos", encode: IntArray, since: "1.21.6" }),
 };
@@ -1039,10 +1017,7 @@ export interface NeutralMobFields {
 export const NEUTRAL_MOB: EntityNbtSchema<NeutralMobFields> = {
   angerTime: field({ key: "AngerTime", until: "1.21.11" }),
   angerEndTime: field({ key: "anger_end_time", encode: Long, since: "1.21.11" }),
-  angryAt: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.21.11")
-      ? { angry_at: IntArray(v) }
-      : { AngryAt: IntArray(v) },
+  angryAt: field({ key: "angry_at", encode: IntArray, was: { key: "AngryAt", until: "1.21.11" } }),
 };
 
 /** `minecraft:bee` */
@@ -1502,10 +1477,7 @@ export interface TurtleFields extends BreedableFields {
 
 export const TURTLE: EntityNbtSchema<TurtleFields> = {
   ...BREEDABLE,
-  hasEgg: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.21.5")
-      ? { has_egg: asByte(v) }
-      : { HasEgg: asByte(v) },
+  hasEgg: field({ key: "has_egg", encode: asByte, was: { key: "HasEgg", until: "1.21.5" } }),
   homePosX: field({ key: "HomePosX", until: "1.21.5" }),
   homePosY: field({ key: "HomePosY", until: "1.21.5" }),
   homePosZ: field({ key: "HomePosZ", until: "1.21.5" }),
@@ -1908,14 +1880,8 @@ export interface AttributeInstanceFields {
 
 export const ATTRIBUTE_INSTANCE: EntityNbtSchema<AttributeInstanceFields> = {
   name: field({ key: "Name", encode: (v: Attribute) => v.render(), until: "1.21" }),
-  base: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.21")
-      ? { base: Double(v) }
-      : { Base: Double(v) },
-  modifiers: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.21")
-      ? { modifiers: asList(v) }
-      : { Modifiers: asList(v) },
+  base: field({ key: "base", encode: Double, was: { key: "Base", until: "1.21" } }),
+  modifiers: field({ key: "modifiers", encode: asList, was: { key: "Modifiers", until: "1.21" } }),
   id: field({ key: "id", encode: (v: Attribute) => v.render(), since: "1.21" }),
 };
 
@@ -1989,10 +1955,7 @@ export const PHANTOM: EntityNbtSchema<PhantomFields> = {
   ay: field({ key: "AY", until: "1.21.5" }),
   az: field({ key: "AZ", until: "1.21.5" }),
   anchorPos: field({ key: "anchor_pos", encode: IntArray, since: "1.21.5" }),
-  size: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.21.5")
-      ? { size: v }
-      : { Size: v },
+  size: field({ key: "size", was: { key: "Size", until: "1.21.5" } }),
 };
 
 /** `minecraft:piglin_brute` */
@@ -2275,10 +2238,7 @@ export const PLAYER: EntityNbtSchema<PlayerFields> = {
   wardenSpawnTracker: field({ key: "warden_spawn_tracker", encode: nested(WARDEN_SPAWN_TRACKER), since: "1.19" }),
   enderPearls: field({ key: "ender_pearls", encode: asList, since: "1.21.2" }),
   postEffects: field({ key: "post_effects", encode: asList, since: "26.3" }),
-  ignoreFallDamageFromCurrentExplosion: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.21.5")
-      ? { ignore_fall_damage_from_current_explosion: asByte(v) }
-      : { ignore_fall_damage_from_current_explosion: asByte(v) },
+  ignoreFallDamageFromCurrentExplosion: field({ key: "ignore_fall_damage_from_current_explosion", encode: asByte, was: { key: "ignore_fall_damage_from_current_explosion", until: "1.21.5" } }),
   lastExplosionImpactPos: field({ key: "last_explosion_impact_pos", encode: asDoubles, since: "26.2" }),
   spawnExtraParticlesOnFall: field({ key: "spawn_extra_particles_on_fall", encode: asByte, since: "1.20.5" }),
   customName: field({ key: "CustomName" }),
@@ -2507,10 +2467,7 @@ export const VEX: EntityNbtSchema<VexFields> = {
   boundY: field({ key: "BoundY", until: "1.21.5" }),
   boundZ: field({ key: "BoundZ", until: "1.21.5" }),
   boundPos: field({ key: "bound_pos", encode: IntArray, since: "1.21.5" }),
-  lifeTicks: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.21.5")
-      ? { life_ticks: v }
-      : { LifeTicks: v },
+  lifeTicks: field({ key: "life_ticks", was: { key: "LifeTicks", until: "1.21.5" } }),
   owner: field({ key: "owner", encode: IntArray, since: "1.21.6" }),
 };
 
@@ -2663,10 +2620,7 @@ export interface PaintingFields extends BlockAttachedEntityFields {
 
 export const PAINTING: EntityNbtSchema<PaintingFields> = {
   ...BLOCK_ATTACHED_ENTITY,
-  facing: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.19")
-      ? { facing: v }
-      : { Facing: v },
+  facing: field({ key: "facing", was: { key: "Facing", until: "1.19" } }),
   motive: field({ key: "Motive", until: "1.19" }),
   variant: field({ key: "variant", since: "1.19" }),
 };
@@ -2753,10 +2707,7 @@ export interface ArrowFields extends ArrowBaseFields {
 export const ARROW: EntityNbtSchema<ArrowFields> = {
   ...ARROW_BASE,
   color: field({ key: "Color", until: "1.20.5" }),
-  customPotionEffects: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.20.2")
-      ? { custom_potion_effects: asList(v) }
-      : { CustomPotionEffects: asList(v) },
+  customPotionEffects: field({ key: "custom_potion_effects", encode: asList, was: { key: "CustomPotionEffects", until: "1.20.2" } }),
   potion: field({ key: "Potion", encode: (v: MobEffect) => v.render(), until: "1.20.5" }),
 };
 
@@ -2992,11 +2943,8 @@ export interface TntFields extends EntityFields {
 
 export const TNT: EntityNbtSchema<TntFields> = {
   ...ENTITY,
-  fuse: (v, version): Record<string, NbtInput> =>
-    atLeast(version, "1.20.3")
-      ? { fuse: Short(v) }
-      : { Fuse: Short(v) },
-  blockState: field({ key: "block_state", encode: (b: BlockValue, v: VersionProfile) => b.toBlockState(v), since: "1.20.3" }),
+  fuse: field({ key: "fuse", encode: Short, was: { key: "Fuse", until: "1.20.3" } }),
+  blockState: field({ key: "block_state", encode: asBlockState, since: "1.20.3" }),
   explosionPower: field({ key: "explosion_power", encode: Float, since: "1.21.2" }),
   owner: field({ key: "owner", encode: IntArray, since: "1.21.6" }),
 };

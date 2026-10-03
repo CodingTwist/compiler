@@ -1,5 +1,5 @@
 import { TellrawPart } from "./tellraw_part";
-import type { CommandValue } from "../../values/value";
+import type { ArgInput } from "../../values/value";
 import type { NbtTargetSpec, DataSourceSpec } from "../../commands/data_op";
 
 /**
@@ -11,7 +11,7 @@ import type { NbtTargetSpec, DataSourceSpec } from "../../commands/data_op";
 export class NbtRef extends TellrawPart {
   constructor(
     readonly target: NbtTargetSpec,
-    readonly path?: CommandValue,
+    readonly path?: ArgInput,
   ) {
     super();
   }
