@@ -3,6 +3,7 @@ import type { Datapack, FunctionContext, FunctionRef, Id } from "helix";
 import type { ModuleRef } from "../module.interface";
 import type { Graph, Node } from "../graph";
 import type { ActiveFlags } from "../flags";
+import type { Room } from "../rooms";
 import type { EventLatches } from "../events";
 
 /** One thing a module contributes to a tick, already bound to its instance. */
@@ -17,6 +18,10 @@ export interface Wiring {
   needsTick: (ref: ModuleRef) => boolean;
   activateOf: Map<ModuleRef, FunctionRef>;
   deactivateOf: Map<ModuleRef, FunctionRef>;
+  /** Each `entrances` area's `<name>/enter`. */
+  enterOf: Map<ModuleRef, FunctionRef>;
+  /** Each `entrances` area's membership slot. */
+  rooms: Map<ModuleRef, Room>;
   /** Each area's effective dimension (own or inherited); `undefined` if none. */
   dims: Map<ModuleRef, Id | undefined>;
   /** A module's fire phase at a period; an explicit phase is used as-is. */

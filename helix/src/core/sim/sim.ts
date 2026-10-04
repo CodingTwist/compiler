@@ -35,6 +35,10 @@ export class Sim {
   /** Blocks placed by `setblock`/`fill`, over `options.block`. */
   private readonly placed = new Map<string, string>();
   private nextUuid = 1;
+  /** Game ticks run so far. */
+  private time = 0;
+  /** Functions waiting on `schedule`, by the tick they run at. */
+  private readonly scheduled: { id: string; at: number }[] = [];
 
   constructor(
     readonly files: ReadonlyMap<string, string>,
@@ -46,9 +50,26 @@ export class Sim {
     this.callTag("minecraft:load");
   }
 
-  /** Runs one game tick: the `#minecraft:tick` functions. */
+  /** Runs one game tick: the `#minecraft:tick` functions, then any scheduled ones now due. */
   tick(): void {
+    this.time++;
     this.callTag("minecraft:tick");
+    const due = this.scheduled.filter((s) => s.at <= this.time);
+    this.scheduled.splice(0, this.scheduled.length, ...this.scheduled.filter((s) => s.at > this.time));
+    for (const s of due) this.run(`function ${s.id}`);
+  }
+
+  /** Queues `id` to run `ticks` from now; `replace` drops its earlier entries first. */
+  schedule(id: string, ticks: number, replace: boolean): void {
+    if (replace) this.unschedule(id);
+    this.scheduled.push({ id, at: this.time + ticks });
+  }
+
+  /** Drops every queued run of `id`; returns how many there were. */
+  unschedule(id: string): number {
+    const before = this.scheduled.length;
+    this.scheduled.splice(0, before, ...this.scheduled.filter((s) => s.id !== id));
+    return before - this.scheduled.length;
   }
 
   /** Runs one command as the server, at the world origin unless `source` says otherwise. */

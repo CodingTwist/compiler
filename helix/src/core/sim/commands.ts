@@ -108,6 +108,8 @@ export function runCommand(sim: Sim, line: string, src: SimSource): number {
         for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) sim.setBlock([x, y, z], t[7]);
       return count;
     }
+    case "schedule":
+      return schedule(sim, t);
     case "say":
       sim.said.push(line.slice(4));
       return 1;
@@ -121,6 +123,18 @@ export function runCommand(sim: Sim, line: string, src: SimSource): number {
     default:
       throw new Error(`unsupported command: ${line}`);
   }
+}
+
+const TICKS: Record<string, number> = { t: 1, s: 20, d: 24000 };
+
+/** `schedule function <id> <time> [append|replace]` and `schedule clear <id>`. */
+function schedule(sim: Sim, t: string[]): number {
+  if (t[1] === "clear") return sim.unschedule(t[2]);
+  const [, n, unit] = /^([\d.]+)([tsd]?)$/.exec(t[3]) ?? fail(`bad time: ${t[3]}`);
+  const ticks = Math.round(+n * (TICKS[unit] ?? 1));
+  if (ticks < 1) fail("time must be positive");
+  sim.schedule(t[2], ticks, t[4] !== "append");
+  return 1;
 }
 
 const computeSource = (sim: Sim, src: SimSource) => ({

@@ -7,6 +7,8 @@ export interface Line {
   text: string;
   source: SourceLoc | undefined;
   info: LineInfo;
+  /** The line as rendered, when grouping rewrote it to join a run. */
+  original?: Line;
 }
 
 /** Consecutive lines that start with the same clauses. */

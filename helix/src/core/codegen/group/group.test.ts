@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  Block,
   Datapack,
   Id,
   Item,
@@ -33,6 +34,10 @@ const o = new Objective("o");
 const holder = o.score(ScoreTarget("#n"));
 
 /** Three `execute <clauses> run say …` lines. */
+/** A pack that keeps forked lines in their written order. */
+const ordered = () =>
+  new Datapack("p", v1_21_4, undefined, { optimize: { reorderForks: false } });
+
 const says =
   (start: (c: FunctionContext) => ReturnType<FunctionContext["execute"]>) =>
   (c: FunctionContext) => {
@@ -114,7 +119,7 @@ test("a fork groups when every line only touches `@s`", () => {
     c.execute()
       .on(Relation.PASSENGERS)
       .run((b) => b.tag().add(self(), "y"));
-  });
+  }, ordered());
   expect(Object.fromEntries(files)).toMatchInlineSnapshot(`
     {
       "f": "execute on passengers run function p:zzzprivate/f/group_0
@@ -126,8 +131,37 @@ test("a fork groups when every line only touches `@s`", () => {
   `);
 });
 
+test("a position fork groups when every line only changes blocks around it", () => {
+  const camp = () => Selector.allEntities().tag("camp");
+  const files = build((c) => {
+    c.execute()
+      .at(camp())
+      .ifBlock(Pos.here(), Block.STONE)
+      .run((b) => b.setblock(Pos.here(), Block.DIRT));
+    c.execute()
+      .at(camp())
+      .run((b) => b.setblock(Pos.rel(0, 1, 0), Block.GLASS));
+    // Every campfire writes the same block, so order matters.
+    c.execute()
+      .at(camp())
+      .run((b) => b.setblock(Pos(0, 64, 0), Block.STONE));
+    c.execute()
+      .at(camp())
+      .run((b) => b.setblock(Pos.here(), Block.STONE).destroy());
+  }, ordered());
+  expect(Object.fromEntries(files)).toMatchInlineSnapshot(`
+    {
+      "f": "execute at @e[tag=camp] run function p:zzzprivate/f/group_0
+    execute at @e[tag=camp] run setblock 0 64 0 minecraft:stone
+    execute at @e[tag=camp] run setblock ~ ~ ~ minecraft:stone destroy",
+      "zzzprivate/f/group_0": "execute if block ~ ~ ~ minecraft:stone run setblock ~ ~ ~ minecraft:dirt
+    setblock ~ ~1 ~ minecraft:glass",
+    }
+  `);
+});
+
 test("lines that could change what the prefix picks are left apart", () => {
-  const mover = new Datapack("p", v1_21_4);
+  const mover = ordered();
   const cases: Record<string, (c: FunctionContext) => void> = {
     // Each would group if its lines didn't share the flaw named.
     // Forks: grouping would reorder per-entity work.

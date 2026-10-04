@@ -35,7 +35,9 @@ describe("ctx.execute() chain builder", () => {
         .execute()
         .ifBlock(
           Pos(1, 2, 3),
-          Block.JUKEBOX.data(Jukebox({ recordItem: Item.MUSIC_DISC_11.count(1) })),
+          Block.JUKEBOX.data(
+            Jukebox({ recordItem: Item.MUSIC_DISC_11.count(1) }),
+          ),
         )
         .run((b: any) => b.say("x")),
     );

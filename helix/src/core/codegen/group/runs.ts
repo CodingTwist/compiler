@@ -1,22 +1,110 @@
 // Finds runs of lines sharing `execute` clauses, and where they must split.
-import { Effect, type SharedClause } from "../../ir/line-info";
+import { Effect, staysPut, type SharedClause } from "../../ir/line-info";
+import { renderSel, selectorsIn } from "../../report/cost/selectors";
 import type { Line, Run } from "./types";
 import type { ReachOf } from "./reach";
+import { clauseDeps, conflicts, type TouchOf } from "./touch";
 
 /**
  * Clauses `line` may share: none once it holds a `return`, which would exit the group
- * instead, and none from a forking clause on unless it's local.
+ * instead, and none from a forking clause on unless the line stays on `@s` (or on its
+ * position, for a fork that moves), or `reorder` says entities don't depend on each
+ * other's order.
  */
-function shareable(line: Line, reachOf: ReachOf): SharedClause[] {
+function shareable(
+  line: Line,
+  reachOf: ReachOf,
+  reorder: boolean,
+): SharedClause[] {
   if (line.info.exits) return [];
-  const fork = line.info.clauses.findIndex((c) => c.forks);
-  return fork < 0 || reachOf(line.info).local
-    ? line.info.clauses
-    : line.info.clauses.slice(0, fork);
+  const clauses = line.info.clauses;
+  const fork = clauses.findIndex((c) => c.forks);
+  if (fork < 0 || reorder) return clauses;
+  const reach = reachOf(line.info);
+  const stays = clauses[fork].perPosition
+    ? reach.placed && staysPut(clauses.slice(fork + 1))
+    : reach.local;
+  return stays ? clauses : clauses.slice(0, fork);
+}
+
+/** Selector arguments an `if entity @s[…]` can test in place of the `as` that had them. */
+const INTRINSIC = new Set([
+  "tag",
+  "type",
+  "team",
+  "name",
+  "gamemode",
+  "level",
+  "advancements",
+  "x_rotation",
+  "y_rotation",
+]);
+
+/**
+ * `line` with its `as @e[A,B]` turned into the run's `as @e[A]` and an `if entity @s[B]`
+ * after the clauses it shares, or `line` itself when that isn't the same. On `@s`, `as` and
+ * `if entity` mix.
+ */
+export function narrow(line: Line, shared: SharedClause[]): Line {
+  const own = line.info.clauses;
+  let i = 0;
+  while (i < own.length && i < shared.length && own[i].text === shared[i].text)
+    i++;
+  if (i >= own.length || i >= shared.length) return line;
+  const form = (t: string) =>
+    t.startsWith("as ") ? "as" : t.startsWith("if entity @s") ? "if" : "";
+  const forms = [form(own[i].text), form(shared[i].text)];
+  if (!forms[0] || !forms[1]) return line;
+  const [wide] = selectorsIn(shared[i].text);
+  const [mine] = selectorsIn(own[i].text);
+  if (mine.kind !== wide.kind) return line;
+  // On `@s`, `as` and `if entity` test the same one entity, so either stands in for the other.
+  if (wide.kind !== "@s" && forms.includes("if")) return line;
+  // `limit`/`sort` (and `@n`'s own) pick from the whole set, so a filter after them differs.
+  if (!/@[eas]/.test(wide.kind)) return line;
+  if (wide.args.some(([k]) => k === "limit" || k === "sort")) return line;
+  const extra = mine.args.map(([k, v]) => `${k}=${v}`);
+  for (const [k, v] of wide.args) {
+    const at = extra.indexOf(`${k}=${v}`);
+    if (at < 0) return line;
+    extra.splice(at, 1);
+  }
+  const args = extra.map((a): [string, string] => {
+    const eq = a.indexOf("=");
+    return [a.slice(0, eq), a.slice(eq + 1)];
+  });
+  if (!args.every(([k]) => INTRINSIC.has(k))) return line;
+
+  // The filter goes after the shared clauses that keep `@s`, so they still match.
+  let k = i + 1;
+  while (
+    k < own.length &&
+    k < shared.length &&
+    own[k].text === shared[k].text &&
+    !/^(as|on|summon) /.test(own[k].text)
+  )
+    k++;
+  const head = `execute ${own
+    .slice(0, k)
+    .map((c) => c.text)
+    .join(" ")} `;
+  if (!line.text.startsWith(head)) return line;
+  const clauses = [...shared.slice(0, i + 1), ...own.slice(i + 1, k)];
+  const filter = args.length ? [`if entity ${renderSel("@s", args)}`] : [];
+  return {
+    ...line,
+    text: `execute ${[...clauses.map((c) => c.text), ...filter].join(" ")} ${line.text.slice(head.length)}`,
+    info: { ...line.info, clauses, open: false },
+    original: line,
+  };
 }
 
 /** Splits `lines` into runs; a line that shares nothing is a run of its own. */
-export function findRuns(lines: Line[], reachOf: ReachOf): Run[] {
+export function findRuns(
+  lines: Line[],
+  reachOf: ReachOf,
+  reorder: boolean,
+): Run[] {
   const runs: Run[] = [];
   let run: Run = { lines: [], shared: [] };
   // Comments after the run's last command, which only join if another command does.
@@ -29,19 +117,20 @@ export function findRuns(lines: Line[], reachOf: ReachOf): Run[] {
     pending = [];
   };
 
-  for (const line of lines) {
-    if (line.info.comment) {
-      pending.push(line);
+  for (const plain of lines) {
+    if (plain.info.comment) {
+      pending.push(plain);
       continue;
     }
-    const shared = commonPrefix(run.shared, shareable(line, reachOf));
+    const line = run.lines.length ? narrow(plain, run.shared) : plain;
+    const shared = commonPrefix(run.shared, shareable(line, reachOf, reorder));
     if (run.lines.length && shared.length) {
       run.lines.push(...pending, line);
       run.shared = shared;
       pending = [];
     } else {
       close();
-      run = { lines: [line], shared: shareable(line, reachOf) };
+      run = { lines: [plain], shared: shareable(plain, reachOf, reorder) };
     }
   }
   close();
@@ -49,9 +138,12 @@ export function findRuns(lines: Line[], reachOf: ReachOf): Run[] {
 }
 
 /** Splits `run` after each line that could change what its shared clauses pick. */
-export function splitAtBlockers(run: Run, reachOf: ReachOf): Run[] {
-  const self = run.shared.some((c) => c.kind === "self");
-  const other = run.shared.some((c) => c.kind === "other");
+export function splitAtBlockers(
+  run: Run,
+  reachOf: ReachOf,
+  touchOf: TouchOf,
+  deps: ReturnType<typeof clauseDeps>,
+): Run[] {
   const lastCommand = run.lines.filter((l) => !l.info.comment).at(-1);
 
   const parts: Run[] = [];
@@ -60,12 +152,11 @@ export function splitAtBlockers(run: Run, reachOf: ReachOf): Run[] {
     part.push(line);
     // Nothing re-reads the prefix after the last line, so it may do anything.
     if (line.info.comment || line === lastCommand) continue;
-    const { effect } = reachOf(line.info);
-    // A selector may pick another entity after any change; `@s` only moves with its entity.
-    if (
-      (other && effect !== Effect.NONE) ||
-      (self && effect === Effect.MOVES)
-    ) {
+    const reach = reachOf(line.info);
+    // A placed line changes only blocks, which no shareable selector reads.
+    if (reach.placed || reach.effect === Effect.NONE) continue;
+    const changes = touchOf(line.text, line.info);
+    if (changes.some((c) => deps.some((d) => conflicts(c, d)))) {
       parts.push({ lines: part, shared: run.shared });
       part = [];
     }
@@ -74,11 +165,17 @@ export function splitAtBlockers(run: Run, reachOf: ReachOf): Run[] {
   return parts;
 }
 
-/** Whether a call saves work: it costs one command, and a scan or fork costs more. */
+/**
+ * Whether a call saves work: it costs one command, and a scan, fork or filter costs more.
+ * A filter (`if entity @s[tag=x]`) usually fails, and then one check stands in for each line's.
+ */
 export function worthGrouping(part: Run): boolean {
   if (!part.shared.length) return false;
   const commands = part.lines.filter((l) => !l.info.comment).length;
-  return commands >= (part.shared.some((c) => c.scans || c.forks) ? 2 : 3);
+  const costly = part.shared.some(
+    (c) => c.scans || c.forks || c.kind === "other",
+  );
+  return commands >= (costly ? 2 : 3);
 }
 
 /** The longest run of clauses `a` and `b` both start with. */

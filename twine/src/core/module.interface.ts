@@ -2,7 +2,7 @@ import type { Datapack, FunctionRef, Id } from "helix";
 import type { FunctionContext } from "helix";
 import type { AreaTrigger } from "./area";
 
-export type { AreaTrigger, Vec3, Zone } from "./area";
+export type { AreaTrigger, EntrancesTrigger, Vec3, Zone } from "./area";
 
 /**
  * What a module knows about itself in {@link DatapackModule.register}.
@@ -67,6 +67,12 @@ export interface DatapackModule {
     name: string,
     body: (ctx: FunctionContext) => void,
   ): FunctionRef;
+
+  /**
+   * Runs as the player each time they walk into this area (`entrances` triggers only). Emitted
+   * into `<name>/enter`; `<name>/place` moves a player in without it.
+   */
+  onEnter?(ctx: FunctionContext): void;
 
   /**
    * Runs once when this module's area becomes inactive, e.g. to clean up. Emitted into

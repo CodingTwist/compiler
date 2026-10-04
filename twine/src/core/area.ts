@@ -18,6 +18,7 @@ export type Zone =
 /**
  * How an `area` switches itself on.
  *
+ * - `entrances`: a room entered through doorways; see {@link EntrancesTrigger}.
  * - `region`: one sphere.
  * - `cuboid`: one box.
  * - `zones`: a union of spheres and boxes, for irregular areas.
@@ -25,16 +26,35 @@ export type Zone =
  * - `players`: while any player matches a {@link Selector} (tagged, scored, holding
  * something...).
  *
- * Presence triggers (`region`, `cuboid`, `zones`, `players`) turn the area off when nobody
- * matches. `score` latches on until something calls `deactivate`.
+ * Presence triggers (`entrances`, `region`, `cuboid`, `zones`, `players`) turn the area off when
+ * nobody matches. `score` latches on until something calls `deactivate`.
  * Areas with no trigger are activated with `/function <ns>:<name>/activate`.
  */
 export type AreaTrigger =
   | { kind: "region"; center: Vec3; radius: number }
   | { kind: "cuboid"; from: Vec3; to: Vec3 }
   | { kind: "zones"; zones: Zone[] }
+  | EntrancesTrigger
   | PlayersTrigger
   | ScoreTrigger;
+
+/**
+ * A room entered through doorways, for places too irregular or overlapping to bound.
+ *
+ * A player is in the room from walking into one of its `zones` until they walk into another
+ * room's in the same `group`, or something calls `<name>/place` as them. The area is on while
+ * anyone is in it. Walking in runs `onEnter` as the player.
+ *
+ * Membership is a per-player score in the objective named `group`, so a pack can copy it (to
+ * restore it on respawn, say). Entry is armed by `location` advancements; a dormant room still
+ * costs one `if entity` per tick, since the score can change without an entrance.
+ */
+export interface EntrancesTrigger {
+  kind: "entrances";
+  zones: Zone[];
+  /** Rooms sharing a group are exclusive per player. Also the objective's name. Default `room`. */
+  group?: string;
+}
 
 /**
  * Activates an area while any player matches {@link selector}.

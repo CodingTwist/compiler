@@ -1,5 +1,6 @@
 // `AdvancementDef`: criteria, reward, parent and display for `dp.advancement`.
 import { ItemValue, TextComponent } from "../item";
+import type { Advancement, FunctionId } from "../resource.generated";
 import type { Trigger } from "./trigger";
 
 /** `display.frame` - the advancement's toast/tree shape. */
@@ -42,8 +43,8 @@ export class AdvancementDef {
   }
 
   /** Set `rewards.function` to the function resource id (`<ns>:name`). */
-  reward(functionId: string): this {
-    this.rewardFn = functionId;
+  reward(functionId: string | FunctionId): this {
+    this.rewardFn = typeof functionId === "string" ? functionId : functionId.render();
     return this;
   }
 
@@ -68,8 +69,8 @@ export class AdvancementDef {
   }
 
   /** Set `parent` to another advancement's resource id (`<ns>:name`). */
-  parent(advancementId: string): this {
-    this.parentId = advancementId;
+  parent(advancementId: string | Advancement): this {
+    this.parentId = typeof advancementId === "string" ? advancementId : advancementId.render();
     return this;
   }
 

@@ -9,9 +9,11 @@ import {
 } from "../../ir/line-info";
 import { Score } from "../../frontend/nodes/score";
 import { Relation } from "../../values";
+import { isRelativePos } from "../../values/pos";
 import { renderArg } from "../../ir/command-builder";
 import { renderValue } from "../../ir/lower/render";
 import { renderExistence } from "../../ir/lower/selector";
+import { SelectorBase } from "../selector";
 import type { Clause } from "./types";
 
 /** `c` as a clause other lines may share, given its rendered `text`. */
@@ -21,15 +23,21 @@ export function shared(c: Clause, text: string): SharedClause | undefined {
     case "at":
     case "positionedAs":
     case "rotatedAs":
-    case "facingEntity":
-      return selectorClause(text, c.sel.build(), c.k === "as");
+    case "facingEntity": {
+      const moves = c.k === "at" || c.k === "positionedAs";
+      const s = selectorClause(text, c.sel.build(), c.k === "as", moves);
+      return s && moves ? { ...s, relocates: true } : s;
+    }
     case "on":
       // Only a move, dismount or kill changes who rides `@s`.
       return c.relation === Relation.PASSENGERS
         ? { text, kind: "self", scans: false, forks: true }
         : { text, kind: "other", scans: false, forks: false };
-    case "in":
     case "positioned":
+      return isRelativePos(c.pos)
+        ? pureClause(text)
+        : { ...pureClause(text), relocates: true };
+    case "in":
     case "positionedOver":
     case "rotated":
     case "facing":
@@ -38,9 +46,15 @@ export function shared(c: Clause, text: string): SharedClause | undefined {
       return pureClause(text);
     // Conditions and stores belong to their own line. No `default`, so a new clause kind
     // must be decided here.
+    case "entity": {
+      // On `@s` it filters the executor just as `as @s[…]` does.
+      const sel = c.sel.build();
+      return c.mode === "if" && sel.base === SelectorBase.SELF
+        ? selectorClause(text, sel, true)
+        : undefined;
+    }
     case "scoreMatches":
     case "scoreCompare":
-    case "entity":
     case "items":
     case "block":
     case "itemsBlock":
@@ -52,6 +66,46 @@ export function shared(c: Clause, text: string): SharedClause | undefined {
     case "storeStorage":
     case "storeBossbar":
       return undefined;
+  }
+}
+
+/**
+ * Whether `c` keeps a line where it runs and writes nothing, so a line built from such
+ * clauses can be `placed`.
+ */
+export function staysPlaced(c: Clause): boolean {
+  switch (c.k) {
+    case "positioned":
+    case "block":
+    case "itemsBlock":
+      return isRelativePos(c.pos);
+    case "as":
+    case "on":
+    case "rotated":
+    case "rotatedAs":
+    case "facing":
+    case "facingEntity":
+    case "anchored":
+    case "align":
+    case "in":
+    case "positionedOver":
+    case "scoreMatches":
+    case "scoreCompare":
+    case "entity":
+    case "items":
+    case "dimension":
+      return true;
+    // `at`/`positioned as` move every position to the same entity; predicates may read
+    // blocks anywhere; the rest run code or write.
+    case "at":
+    case "positionedAs":
+    case "predicate":
+    case "callFunction":
+    case "storeScore":
+    case "storeEntity":
+    case "storeStorage":
+    case "storeBossbar":
+      return false;
   }
 }
 

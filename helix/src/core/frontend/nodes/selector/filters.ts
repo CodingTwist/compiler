@@ -5,7 +5,7 @@ import { Nbt } from "../../../values/nbt";
 import { PredicateRef } from "../../../values/predicate";
 import { Id } from "../../../values/id";
 import { Gamemode, Sort } from "../../../values/enums";
-import type { EntityType } from "../../../values/resource.generated";
+import type { Advancement, EntityType } from "../../../values/resource.generated";
 import { Objective } from "../objective";
 import type { SelectorVolume } from "./types";
 
@@ -162,6 +162,12 @@ export abstract class SelectorFilters extends SelectorSource {
   advancements(done: Record<string, boolean>): this {
     for (const [id, value] of Object.entries(done))
       this.advancementMap.set(Id(id).render(), value);
+    return this;
+  }
+
+  /** Matches players who have (or, with `done = false`, haven't) completed `advancement`. */
+  advancement(advancement: Advancement, done = true): this {
+    this.advancementMap.set(advancement.render(), done);
     return this;
   }
 

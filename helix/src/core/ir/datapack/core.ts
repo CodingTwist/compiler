@@ -30,6 +30,13 @@ export interface OptimizeOptions {
   inline?: boolean;
   /** Move runs of lines with the same `execute` prefix into one function call. */
   group?: boolean;
+  /**
+   * Let grouping run a forked `execute` prefix's lines whole per entity even when they reach
+   * past `@s`, assuming no entity depends on another's order.
+   */
+  reorderForks?: boolean;
+  /** Add `type=` to `@e`/`@n` selectors whose tags the pack only gives one entity type. */
+  inferTypes?: boolean;
 }
 
 export class DatapackCore {

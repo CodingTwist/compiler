@@ -4,12 +4,14 @@ import type { ModuleRef } from "../module.interface";
 import { triggerZones, whenPlayerInZones } from "../regions";
 import type { Wiring } from "./types";
 import { scoreOf, scoreRange } from "./score";
+import { membersOf } from "../rooms";
 
 /**
  * The leave check for a presence area, inside its `active == 1` block: deactivate once nobody
  * matches.
  *
- * `score` triggers only get one with `latch: false`; `players` triggers get one by default.
+ * `score` triggers only get one with `latch: false`; `players` and `entrances` triggers always
+ * do (`players` unless latched).
  */
 export function emitPresence(
   w: Wiring,
@@ -25,6 +27,10 @@ export function emitPresence(
       .execute()
       .unlessScoreMatches(scoreOf(w, trigger), scoreRange(trigger))
       .run((gone) => gone.call(deactivate));
+    return;
+  }
+  if (trigger.kind === "entrances") {
+    ctx.whenEntity(membersOf(w.rooms.get(ref)!), (gone) => gone.call(deactivate), "unless");
     return;
   }
   if (trigger.kind === "players") {

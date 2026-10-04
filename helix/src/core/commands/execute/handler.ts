@@ -4,7 +4,7 @@ import { CodegenContext, CommandHandler } from "../../ir/commandhandler";
 import { generateRunTargetLine, runClause } from "../../ir/generate";
 import { chainLine, worst } from "../../ir/line-info";
 import { buildTokens, lit, raw } from "../../ir/command-builder";
-import { clause, effect, shared as sharedClause } from "./render";
+import { clause, effect, shared as sharedClause, staysPlaced } from "./render";
 import { ExecuteNode } from "./types";
 
 export class ExecuteHandler extends CommandHandler<ExecuteNode> {
@@ -37,9 +37,11 @@ export class ExecuteHandler extends CommandHandler<ExecuteNode> {
       parts.push(runClause(target.cmd));
       body = target.info;
     }
+    const cut = shared.indexOf(undefined);
+    const placed = cut < 0 || node.clauses.slice(cut).every(staysPlaced);
     ctx.emit(
       buildTokens(v, [lit("execute"), raw(parts.join(" "))]),
-      chainLine(shared, body, own, calls),
+      chainLine(shared, body, own, calls, placed),
     );
   }
 }

@@ -11,8 +11,8 @@ export interface Sel {
   args: [string, string][];
 }
 
-/** Split on top-level commas, skipping nested `[]{}` and quoted strings. */
-export function splitTop(s: string): string[] {
+/** Split on top-level commas (or `sep`), skipping nested `[]{}` and quoted strings. */
+export function splitTop(s: string, sep = ","): string[] {
   const out: string[] = [];
   let depth = 0;
   let quote = "";
@@ -25,7 +25,7 @@ export function splitTop(s: string): string[] {
     } else if (c === '"' || c === "'") quote = c;
     else if (c === "[" || c === "{") depth++;
     else if (c === "]" || c === "}") depth--;
-    else if (c === "," && depth === 0) {
+    else if (c === sep && depth === 0) {
       out.push(s.slice(from, i));
       from = i + 1;
     }

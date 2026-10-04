@@ -2,6 +2,7 @@ import type { Datapack } from "./datapack";
 import { ASTNode, TreeCommandNode } from "./node";
 import { Token, lit, arg, buildTokens, renderArg } from "./command-builder";
 import type { SourceLoc } from "../debug/sources";
+import { PosValue } from "../values/pos";
 import {
   commandLine,
   onlySelf,
@@ -60,11 +61,15 @@ export class CodegenContext {
     // Lines that read a macro arg need a leading `$`; added here for every handler. Only
     // the generating function's own args count, so a literal "$(" in text stays literal.
     const text = line.toString();
-    const macro = [...(macroParams ?? [])].some((p) => text.includes(`$(${p})`));
+    const macro = [...(macroParams ?? [])].some((p) =>
+      text.includes(`$(${p})`),
+    );
     this.lines.push(macro ? `$${text}` : text);
     // A macro line's text isn't known until it runs, so nothing may be shared from it.
     this.infos.push(
-      macro ? { ...info, clauses: [], open: false, local: false } : info,
+      macro
+        ? { ...info, clauses: [], open: false, local: false, placed: false }
+        : info,
     );
     this.sources.push(this.current);
   }
@@ -95,15 +100,26 @@ export class TreeCommandHandler extends CommandHandler<TreeCommandNode> {
 
   generate(node: TreeCommandNode, ctx: CodegenContext): void {
     const tokens: Token[] = node.parts.map((p) =>
-      p.kind === "literal" ? lit(p.value) : arg(renderArg(p.value, ctx.version, ctx)),
+      p.kind === "literal"
+        ? lit(p.value)
+        : arg(renderArg(p.value, ctx.version, ctx)),
     );
-    const { effect, exits = false, local = false } = node.traits;
-    const onSelf =
-      local &&
-      onlySelf(node.parts.flatMap((p) => (p.kind === "arg" ? [p.value] : [])));
+    const {
+      effect,
+      exits = false,
+      local = false,
+      placed = false,
+    } = node.traits;
+    const args = node.parts.flatMap((p) => (p.kind === "arg" ? [p.value] : []));
+    const onSelf = local && onlySelf(args);
+    // `destroy` drops items, which are entities.
+    const inPlace =
+      placed &&
+      args.every((a) => !(a instanceof PosValue) || a.isRelative()) &&
+      !node.parts.some((p) => p.kind === "literal" && p.value === "destroy");
     ctx.emit(
       buildTokens(ctx.version, tokens),
-      commandLine(effect, { exits, local: onSelf }),
+      commandLine(effect, { exits, local: onSelf, placed: inPlace }),
     );
   }
 }

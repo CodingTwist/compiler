@@ -205,11 +205,25 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   `anchored`/`on`) become `execute <prefix> run function <fn>/zzz/group_<n>`, read entirely from
   `dp.lineInfo`. Only when sound: every prefix selector picks one entity, never randomly, and
   tests no scores/NBT/predicates; no `return`/macro lines; and no line before the last can
-  change what the prefix resolves to - `at @s`-style clauses block on `Effect.MOVES`, other
-  selectors on anything but `Effect.NONE` (calls followed through their bodies). Forks (`on
-passengers`, multi-entity `as`) are shared only when every line is `local` (touches only `@s`),
-  since the group then runs whole per entity. Needs ≥3 lines, or ≥2 when the prefix scans or forks. Runs declined as unsafe still show up as the `group-execute` lint.
-- **Turning passes off**: `new Datapack(..., { optimize: { inline: false, group: false } })` or
+  change what the prefix resolves to. That last check (`group/touch.ts`) reads each line's text,
+  following calls, as typed changes (`tag:<name>`, kills, summons with their tags, moves, edits)
+  and splits only where one could change a shared selector's tags, fields or existence, with
+  types from `type=`, `@a`, the `as` before `@s`, or `tagTypes`. Forks (`on passengers`,
+  multi-entity `as`/`at`) group whole per entity, which reorders work across entities;
+  `optimize.reorderForks` (default on) accepts that, and `false` brings back the old rule:
+  forked lines must be `local` (touch only `@s`), or `placed` for `at`/`positioned as`. A line
+  whose `as @e[A,B]` narrows the run's `as @e[A]` joins as `… if entity @s[B]` (only tag/type/
+  team/name/player/rotation args, no `limit`/`sort`); if it ends up alone it keeps its original
+  text (`Line.original`). Needs ≥3 lines, or ≥2 when the prefix scans or forks. Runs declined as
+  unsafe still show up as the `group-execute` lint.
+- **Selector type inference** (`codegen/infer-types.ts`, last pass): an `@e`/`@n` with no
+  `type=` gets one when its required tags resolve to a single type. A tag resolves when typed
+  selectors, `summon … {Tags:[…]}` and `tag <typed sel> add` only ever pair it with that type.
+  `tag @s add T`, a second type, or `data merge/modify entity … Tags` leave it unresolved, and any
+  macro line that tags gives up on the whole pack. Entities tagged outside the pack's commands
+  (world save, structures, other packs) are assumed to be the same type; if one isn't, it stops
+  matching, so turn the pass off.
+- **Turning passes off**: `new Datapack(..., { optimize: { inline: false, group: false, reorderForks: false, inferTypes: false } })` or
   `optimize` in `helix.config.ts` (every mode) skips that pass in `buildDatapack`.
 - **Entity-test limit** (`commands/selector.ts` `renderExistence`): every `if`/`unless entity`
   rendered by the execute chain, `if` links, and the entity/near guards gives an unbounded
@@ -263,7 +277,7 @@ passengers`, multi-entity `as`) are shared only when every line is `local` (touc
 ### Simulator (`src/core/sim/`)
 
 `new Sim(buildDatapack(dp), { block, blockTags })` runs a built pack's commands without the game,
-for tests: `load()`, `tick()`, `run(cmd)`, scores/storage/entities, `errors` for commands that
+for tests: `load()`, `tick()` (tick functions, then any `schedule`d ones now due), `run(cmd)`, scores/storage/entities, `errors` for commands that
 would fail in game. It reads rendered files, like the report. It covers the commands helix packs
 emit and throws `unsupported` on anything else; extend it there, never in a consumer.
 `/compute` follows the 26.3 jar: floats are 32-bit, int overflow / division by zero / a missing
@@ -400,7 +414,8 @@ rebuild the handler map per version.
   `TreeCommandNode`'s traits (`{ effect, exits?, local? }`). Generation throws for a command
   missing from it, so a new Minecraft command must be classified; pick `MOVES` when unsure (it
   only costs grouping). `LOCAL` lists commands that act only on their entity arguments; add one
-  only if it never reaches another entity or the world. Hand-refined and
+  only if it never reaches another entity or the world. `PLACED` lists commands that change
+  only blocks at their position arguments, or nothing. Hand-refined and
   hand-written handlers pass their own `LineInfo` to `ctx.emit`.
 - **`HAND_WRITTEN_ELSEWHERE`** = vanilla command names whose frontend is the sugar layer; not
   generated.

@@ -5,7 +5,7 @@ import { Range } from "../ir/node";
 import { Objective } from "../frontend/nodes/objective";
 import { Nbt } from "../values/nbt";
 import { v1_21_4 } from "../../versions/profiles";
-import { EntityType } from "../values/resource.generated";
+import { Advancement, EntityType } from "../values/resource.generated";
 import { Gamemode, Sort } from "../values/enums";
 import { Datapack } from "../ir/datapack";
 import { buildDatapack } from "../codegen/codegen";
@@ -158,6 +158,11 @@ describe("advancements and quoted names", () => {
     expect(renderSelector(sel.build())).toBe(
       "@a[advancements={p:a/b=true,p:c=false}]",
     );
+  });
+
+  it("takes typed advancements", () => {
+    const sel = Selector.allPlayers().advancement(Advancement("p:a")).advancement(Advancement("p:c"), false);
+    expect(renderSelector(sel.build())).toBe("@a[advancements={p:a=true,p:c=false}]");
   });
 
   it("quotes a name with spaces or quotes", () => {

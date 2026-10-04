@@ -91,6 +91,11 @@ A `DatapackModule` may implement any of:
   for free when dormant. Put per-tick work here.
 - `onActivate(ctx)` / `onDeactivate(ctx)` - edge functions for an `area` module
   (`<name>/activate` / `<name>/deactivate`), e.g. summon / despawn a level's entities.
+- `onEnter(ctx)` - for an `entrances` area only: runs as the player who walks in
+  (`<name>/enter`). An `entrances` area is a room with doorways, for places too irregular to
+  bound: a player is in it from walking through one of its zones until they walk through
+  another room's in the same `group` (a per-player score in the objective named `group`).
+  `<name>/place` moves a player in without `onEnter`, e.g. after a teleport.
 - `defineFunction(group, name, body)` - optional: how an `@On({ own })` body becomes a
   function, so a pack can apply its own conventions (trace line, tag). Defaults to
   `group.createFunction(name)`.
@@ -101,6 +106,11 @@ under `<name>/`. Functions are private (`zzzprivate/<name>/...`) unless created 
 enter_N, dispatch, and activate/deactivate of triggered areas) is private; an area with no
 trigger gets public `activate`/`deactivate`, and item give / `debug/*` commands are public.
 Private one-command functions get inlined, so tests should expect the inlined line.
+
+A function one module owns and others call is a `moduleFn(Owner, name, { public? })` handle
+exported beside the owner: `handle(dp)` returns `<owner>/<name>`, created on first use, so module
+order doesn't matter. The owner builds it through the handle too, never `createFunction`, which
+would replace the node callers already hold.
 
 `@Module({ name, area?, activeByDefault?, imports?, env? })` declares the module; an
 `area: true` module gates its subtree's tick cost behind a presence/region check. The

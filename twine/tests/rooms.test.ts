@@ -1,0 +1,51 @@
+import "reflect-metadata";
+import { describe, expect, it } from "vitest";
+import { buildDatapack, type FunctionContext } from "helix";
+import { Module, defineModule } from "../src/core/module.decorator";
+import { DatapackFactory } from "../src/core/factory";
+
+const door = (x: number) => ({ shape: "cuboid" as const, from: [x, 0, 0] as [number, number, number], to: [x + 1, 2, 0] as [number, number, number] });
+const hall = defineModule(
+  { name: "hall", area: true, trigger: { kind: "entrances", zones: [door(0), door(10)], group: "where" } },
+  { onEnter: (ctx: FunctionContext) => ctx.say("hi"), onTick: (ctx: FunctionContext) => ctx.say("tick") },
+);
+const yard = defineModule({ name: "yard", area: true, trigger: { kind: "entrances", zones: [door(20)], group: "where" } }, {});
+
+@Module({ name: "root", imports: [hall, yard] })
+class Root {}
+
+const files = buildDatapack(DatapackFactory.create(Root as never, { name: "t" }));
+const fn = (path: string) => [...files].find(([p]) => p.endsWith(`zzzprivate/${path}.mcfunction`))?.[1] ?? "";
+const all = [...files.values()].join("\n");
+
+describe("entrances areas", () => {
+  it("numbers rooms within their group", () => {
+    expect(fn("hall/place")).toContain("scoreboard players set @s where 1");
+    expect(fn("yard/place")).toContain("scoreboard players set @s where 2");
+  });
+
+  it("walking in someone not already inside runs enter, which places them and runs onEnter", () => {
+    expect(fn("hall/enter_1")).toContain("unless score @s where matches 1 run function t:zzzprivate/hall/enter");
+    expect(fn("hall/enter")).toContain("function t:zzzprivate/hall/place");
+    expect(fn("hall/enter")).toContain("say hi");
+    expect([...files.keys()].some((p) => p.endsWith("zzzprivate/hall/enter_1.json"))).toBe(true);
+  });
+
+  it("is on while anyone is a member", () => {
+    expect(all).toContain("if score #hall active matches 0 if entity @a[scores={where=1},limit=1] run scoreboard players set #hall active 1");
+    expect(fn("hall/tick")).toContain("unless entity @a[scores={where=1},limit=1] run scoreboard players set #hall active 0");
+    expect(fn("hall/place")).toContain("if score #hall active matches 0 run scoreboard players set #hall active 1");
+  });
+});
+
+describe("entrances area names", () => {
+  it("refuses a function of the module's own with a room function's name", () => {
+    const clash = defineModule(
+      { name: "den", area: true, trigger: { kind: "entrances", zones: [door(0)] } },
+      { register: (dp) => dp.getOrCreateFunction("enter").build((ctx) => ctx.say("mine")) },
+    );
+    @Module({ name: "root2", imports: [clash] })
+    class Root2 {}
+    expect(() => DatapackFactory.create(Root2 as never, { name: "t" })).toThrow(/den\/enter/);
+  });
+});

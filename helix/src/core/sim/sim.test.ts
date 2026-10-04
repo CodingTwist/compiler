@@ -23,6 +23,20 @@ function tickOnce(version: VersionProfile, a: number, b: number, formula: (a: Sc
 }
 
 describe("Sim", () => {
+  it("runs scheduled functions on the tick they're due, replacing by default", () => {
+    const sim = new Sim(new Map([["data/t/function/f.mcfunction", "say hi"]]));
+    sim.run("schedule function t:f 2t");
+    sim.run("schedule function t:f 2t");
+    sim.run("schedule function t:f 1t append");
+    sim.tick();
+    expect(sim.said).toEqual(["hi"]);
+    sim.tick();
+    expect(sim.said).toEqual(["hi", "hi"]);
+    sim.tick();
+    expect(sim.said).toHaveLength(2);
+    expect(sim.errors).toEqual([]);
+  });
+
   it("reads ^ coordinates along the executing entity's rotation, from its eyes when anchored", () => {
     const sim = new Sim(buildDatapack(new Datapack("test", v26_3_rc_2)));
     const player = sim.summon("minecraft:player", [0, 70, 0], { Rotation: [90, 0] });

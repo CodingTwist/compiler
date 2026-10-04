@@ -227,7 +227,10 @@ FunctionContext.prototype.playsound = function (
   sound?: SoundEvent,
   options?: SoundOptions,
 ) {
-  const node = new TreeCommandNode("playsound", { effect: Effect.NONE });
+  const node = new TreeCommandNode("playsound", {
+    effect: Effect.NONE,
+    placed: true,
+  });
   this.emit(node);
   const parts: CommandPart[] = [litPart("playsound")];
   if (sound !== undefined) parts.push(argPart(sound));

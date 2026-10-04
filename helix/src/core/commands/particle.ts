@@ -92,7 +92,10 @@ FunctionContext.prototype.particle = function (
   speed?: number,
   count?: number,
 ) {
-  const node = new TreeCommandNode("particle", { effect: Effect.NONE });
+  const node = new TreeCommandNode("particle", {
+    effect: Effect.NONE,
+    placed: true,
+  });
   this.emit(node);
   const parts: CommandPart[] = [litPart("particle")];
   if (name !== undefined) parts.push(argPart(name));

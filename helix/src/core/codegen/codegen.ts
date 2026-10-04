@@ -6,6 +6,7 @@ import { createCommandHandlers } from "../commands";
 import { generateFunction, generateSingleNode } from "../ir/generate";
 import { inlineSingleCommandFunctions } from "./inline";
 import { groupExecutePrefixes } from "./group";
+import { inferSelectorTypes } from "./infer-types";
 import "../ir/lower/render"; // installs the value renderer
 import { advancementJson } from "../ir/lower/advancement";
 import { predicateJson } from "../ir/lower/predicate";
@@ -106,6 +107,7 @@ export function buildDatapack(dp: Datapack): Map<string, string> {
   if (dp.optimize.inline !== false)
     inlineSingleCommandFunctions(dp, files.values());
   if (dp.optimize.group !== false) groupExecutePrefixes(dp);
+  if (dp.optimize.inferTypes !== false) inferSelectorTypes(dp);
   const out = new Map<string, string>();
   for (const [name, content] of dp.files) {
     out.set(

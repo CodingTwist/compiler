@@ -12,6 +12,7 @@ export function triggerZones(trigger: AreaTrigger): Zone[] {
     case "cuboid":
       return [{ shape: "cuboid", from: trigger.from, to: trigger.to }];
     case "zones":
+    case "entrances":
       return trigger.zones;
     case "score":
     case "players":

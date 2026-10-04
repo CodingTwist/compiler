@@ -140,7 +140,10 @@ FunctionContext.prototype.fill = function (
   to?: Pos,
   block?: Block,
 ) {
-  const node = new TreeCommandNode("fill", { effect: Effect.EDITS });
+  const node = new TreeCommandNode("fill", {
+    effect: Effect.EDITS,
+    placed: true,
+  });
   this.emit(node);
   const parts: CommandPart[] = [litPart("fill")];
   if (from !== undefined) parts.push(argPart(from));

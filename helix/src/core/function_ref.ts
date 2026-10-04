@@ -6,9 +6,11 @@ import { runInContext } from "./frontend/context/ambient";
 export class FunctionRef {
   constructor(public node: FunctionNode) {}
 
-  build(builder: (ctx: FunctionContext) => void) {
+  /** Appends `builder`'s commands to the function; returns the ref. */
+  build(builder: (ctx: FunctionContext) => void): this {
     const ctx = new FunctionContext(this.node);
     runInContext(ctx, builder);
+    return this;
   }
 
   getName() {

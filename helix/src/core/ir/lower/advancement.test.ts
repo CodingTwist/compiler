@@ -4,7 +4,7 @@ import { predicateJson } from "./predicate";
 import { AdvancementDef, Trigger } from "../../values/advancement";
 import { Item } from "../../values/item";
 import { Block } from "../../values/block";
-import { Dimension } from "../../values/resource.generated";
+import { Advancement, Dimension, FunctionId } from "../../values/resource.generated";
 import { Predicate } from "../../values/predicate";
 import { v1_21_4, v26_3_rc_2 } from "../../../versions/profiles";
 import { advancementJson, criterionJson } from "./advancement";
@@ -172,6 +172,14 @@ describe("AdvancementDef", () => {
       criteria: { trigger: criterionJson(Trigger.usingItem(wand), v1_21_4) },
       rewards: { function: "mypack:zzz/item/stick/on_use" },
     });
+  });
+
+  it("takes a typed parent and reward", () => {
+    const def = new AdvancementDef()
+      .criterion("t", Trigger.impossible())
+      .parent(Advancement("p:root"))
+      .reward(FunctionId("p:go"));
+    expect(advancementJson(def, v1_21_4)).toMatchObject({ parent: "p:root", rewards: { function: "p:go" } });
   });
 
   it("omits rewards when none is set", () => {

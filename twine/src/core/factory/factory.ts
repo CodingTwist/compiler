@@ -11,6 +11,7 @@ import { buildGraph, needsTickMemo, resolveDimensions } from "../graph";
 import { emitArea, wireTick, type Wiring } from "../tick-wiring";
 import { consolidateTick } from "./consolidate";
 import { buildLifecycle } from "./lifecycle";
+import { assignRooms } from "../rooms";
 import type { FactoryOptions } from "./options";
 import { makePhaseAllocator } from "./phase";
 import { scopeFor } from "./scope";
@@ -79,13 +80,15 @@ export class DatapackFactory {
       });
     }
 
-    const { activateOf, deactivateOf } = buildLifecycle({
+    const rooms = assignRooms(dp, graph, areas);
+    const { activateOf, deactivateOf, enterOf } = buildLifecycle({
       dp,
       graph,
       flags,
       latches,
       dims,
       areas,
+      rooms,
     });
 
     // tick: one tree walk. An area's ticks, its children's ticks, and its children's triggers are
@@ -98,6 +101,8 @@ export class DatapackFactory {
       needsTick: needsTickMemo(graph),
       activateOf,
       deactivateOf,
+      enterOf,
+      rooms,
       dims,
       phaseOf: makePhaseAllocator(),
       ticks: new Map(),

@@ -5,6 +5,7 @@ export {
   isConfiguredModule,
 } from "./core/module.decorator";
 export { DatapackFactory, consolidateTick } from "./core/factory";
+export { moduleFn } from "./core/module-fn";
 export type { FactoryOptions } from "./core/factory";
 export { ActiveFlags, ACTIVE_OBJECTIVE } from "./core/flags";
 export {
@@ -62,6 +63,7 @@ export type {
 } from "./core/module.interface";
 export type {
   AreaTrigger,
+  EntrancesTrigger,
   PlayersTrigger,
   ScoreTrigger,
   Vec3,

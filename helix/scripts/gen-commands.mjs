@@ -170,11 +170,15 @@ const LOCAL = new Set([
   "tag",
 ]);
 
+// Commands that change nothing but blocks at their position arguments (or nothing at all),
+// so they're placed when every position is relative.
+const PLACED = new Set(["fill", "particle", "playsound"]);
+
 /** The \`new TreeCommandNode(...)\` arguments for \`cmd\`. */
 function nodeArgs(cmd) {
   const effect = EFFECT_OF.get(cmd);
   if (!effect) throw new Error(`gen-commands: add "${cmd}" to EFFECTS`);
-  const flags = `${EXITS.has(cmd) ? ", exits: true" : ""}${LOCAL.has(cmd) ? ", local: true" : ""}`;
+  const flags = `${EXITS.has(cmd) ? ", exits: true" : ""}${LOCAL.has(cmd) ? ", local: true" : ""}${PLACED.has(cmd) ? ", placed: true" : ""}`;
   return `"${cmd}", { effect: Effect.${effect}${flags} }`;
 }
 

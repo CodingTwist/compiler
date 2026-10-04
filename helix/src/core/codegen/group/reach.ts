@@ -1,11 +1,12 @@
 // What a line can do to entities, following the functions it calls.
 import type { Datapack } from "../../ir/datapack";
-import { Effect, worst, type LineInfo } from "../../ir/line-info";
+import { Effect, staysPut, worst, type LineInfo } from "../../ir/line-info";
 
-/** What a line can do to entities, and whether it stays on `@s`, counting what it calls. */
+/** What a line can do to entities, and whether it stays on `@s` or its position, counting what it calls. */
 export interface Reach {
   effect: Effect;
   local: boolean;
+  placed: boolean;
 }
 
 export type ReachOf = (info: LineInfo) => Reach;
@@ -22,10 +23,11 @@ export function reaches(dp: Datapack): ReachOf {
     if (known) return [known, Infinity];
     const depth = visiting.get(name);
     if (depth !== undefined)
-      return [{ effect: Effect.NONE, local: true }, depth];
+      return [{ effect: Effect.NONE, local: true, placed: true }, depth];
     const infos = dp.lineInfo.get(name);
     // A call we can't read might do anything.
-    if (!infos) return [{ effect: Effect.MOVES, local: false }, Infinity];
+    if (!infos)
+      return [{ effect: Effect.MOVES, local: false, placed: false }, Infinity];
 
     const own = visiting.size;
     visiting.set(name, own);
@@ -37,9 +39,11 @@ export function reaches(dp: Datapack): ReachOf {
         return {
           effect: worst(acc.effect, r.effect),
           local: acc.local && r.local,
+          // A called line's own clauses run in the caller's place too.
+          placed: acc.placed && r.placed && staysPut(info.clauses),
         };
       },
-      { effect: Effect.NONE, local: true },
+      { effect: Effect.NONE, local: true, placed: true },
     );
     visiting.delete(name);
     // Inside a loop through a caller, the result is missing that caller's lines.
@@ -49,13 +53,18 @@ export function reaches(dp: Datapack): ReachOf {
 
   /** A line's own reach joined with its callees'. */
   const combine = (info: LineInfo): [Reach, number] => {
-    let reach: Reach = { effect: info.effect, local: info.local };
+    let reach: Reach = {
+      effect: info.effect,
+      local: info.local,
+      placed: info.placed,
+    };
     let low = Infinity;
     for (const callee of info.calls) {
       const [r, l] = visit(callee);
       reach = {
         effect: worst(reach.effect, r.effect),
         local: reach.local && r.local,
+        placed: reach.placed && r.placed,
       };
       low = Math.min(low, l);
     }

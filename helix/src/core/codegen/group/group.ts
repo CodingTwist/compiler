@@ -6,11 +6,16 @@ import { callLine, chainLine } from "../../ir/line-info";
 import type { Line, Run } from "./types";
 import { reaches } from "./reach";
 import { findRuns, splitAtBlockers, worthGrouping } from "./runs";
+import { clauseDeps, touches } from "./touch";
+import { tagTypes } from "../infer-types";
 
 /** Groups repeated `execute` prefixes in every function file of `dp`. */
 export function groupExecutePrefixes(dp: Datapack): void {
   // Allowed functions are grouped too: an allow covers what its function calls.
   const reachOf = reaches(dp);
+  const tagType = tagTypes(dp);
+  const touchOf = touches(dp, tagType);
+  const reorder = dp.optimize.reorderForks !== false;
 
   const queue = [...dp.files.keys()];
   // Group files are queued too, so a group can hold a smaller group.
@@ -69,9 +74,14 @@ export function groupExecutePrefixes(dp: Datapack): void {
     };
 
     const out: Line[] = [];
-    for (const run of findRuns(lines, reachOf)) {
-      for (const part of splitAtBlockers(run, reachOf)) {
-        out.push(...(worthGrouping(part) ? call(part) : part.lines));
+    for (const run of findRuns(lines, reachOf, reorder)) {
+      const deps = clauseDeps(run.shared, tagType);
+      for (const part of splitAtBlockers(run, reachOf, touchOf, deps)) {
+        out.push(
+          ...(worthGrouping(part)
+            ? call(part)
+            : part.lines.map((l) => l.original ?? l)),
+        );
       }
     }
     if (out.length === lines.length && out.every((l, i) => l === lines[i]))

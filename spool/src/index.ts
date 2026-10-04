@@ -71,3 +71,6 @@ export type { Mob, MobBuilder, MobOptions, MobStates } from "./plugins/mob";
 
 // The level type for `difficulty(dp)`; it needs no install.
 export type { Difficulty } from "./plugins/difficulty";
+
+// Types for `sequence(dp, ...)` results; it needs no install.
+export type { Sequence, SequenceOpts, Step as SequenceStep } from "./plugins/sequence";

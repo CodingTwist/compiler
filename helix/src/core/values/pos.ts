@@ -50,6 +50,14 @@ export class PosValue implements CommandValue {
     );
   }
 
+  /** Whether every axis is `~` or `^`, so it moves with the execution position. */
+  isRelative(): boolean {
+    return (
+      this.parts.length === 3 &&
+      this.parts.every((c) => c.mode === "relative" || c.mode === "local")
+    );
+  }
+
   /** The numeric coordinates. Throws unless every axis is absolute. */
   coords(): [number, number, number] {
     if (!this.isAbsolute()) {
@@ -107,6 +115,10 @@ class RawPos extends PosValue {
 }
 
 export type Pos = PosValue;
+
+/** Whether `p` is a typed position with every axis `~` or `^`. Raw strings and macro args aren't. */
+export const isRelativePos = (p: unknown): boolean =>
+  p instanceof PosValue && p.isRelative();
 
 export const Pos = Object.assign(
   (...coords: CoordArg[]): PosValue => new PosValue(coords, "absolute"),

@@ -49,7 +49,7 @@ is the helix prototype, and each plugin only ever writes its own slot on it.
   `plugins/<name>/` folder whose `index.ts` is the plugin entry (the `KitPlugin` + its
   `declare module` augmentation). Current: `holding`, `clip`, `entity_set`, `native`,
   `player_motion` and more. Plugins that are per-use values rather than methods (`locator`,
-  `rig`, `mob`, `difficulty`) skip the `KitPlugin` and export plain functions. A plugin's
+  `rig`, `mob`, `difficulty`, `sequence`) skip the `KitPlugin` and export plain functions. A plugin's
   whole implementation - engine code, concern files, its own `*.test.ts` - lives inside its folder and nowhere else, so the folder is the unit you
   read, move, or delete. There are **no flat files** under `plugins/` - a loose file
   would not resolve through the `./plugins/*` → `*/index.js` subpath mapping.

@@ -144,4 +144,6 @@ export interface CommandTraits {
   exits?: boolean;
   /** It only acts on its entity arguments, so it's local when they're all `@s`. */
   local?: boolean;
+  /** It changes nothing but blocks at its position arguments, so it's placed when they're all relative. */
+  placed?: boolean;
 }

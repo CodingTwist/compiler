@@ -1,9 +1,11 @@
 // Per-area `activate`/`deactivate` functions, and per-module `rearm` functions.
+import { Range, Selector } from "helix";
 import type { Datapack, FunctionContext, FunctionRef, Id } from "helix";
 import type { ModuleRef } from "../module.interface";
 import type { ActiveFlags } from "../flags";
 import { getEventHandlers, type EventLatches } from "../events";
 import type { Graph } from "../graph";
+import type { Room } from "../rooms";
 
 /** What the lifecycle functions are built from. */
 export interface LifecycleDeps {
@@ -13,9 +15,13 @@ export interface LifecycleDeps {
   latches: EventLatches;
   dims: Map<ModuleRef, Id | undefined>;
   areas: ModuleRef[];
+  rooms: Map<ModuleRef, Room>;
 }
 
-/** Builds every area's activate/deactivate and every latched module's rearm function. */
+/**
+ * Builds every area's activate/deactivate, each room's enter/place, and every latched module's
+ * rearm function.
+ */
 export function buildLifecycle({
   dp,
   graph,
@@ -23,11 +29,13 @@ export function buildLifecycle({
   latches,
   dims,
   areas,
+  rooms,
 }: LifecycleDeps) {
   // activate / deactivate functions per area. Only the user's lifecycle body runs in the
   // area's dimension; the flag write doesn't need it.
   const activateOf = new Map<ModuleRef, FunctionRef>();
   const deactivateOf = new Map<ModuleRef, FunctionRef>();
+  const enterOf = new Map<ModuleRef, FunctionRef>();
   const inDimension = (
     ref: ModuleRef,
     ctx: FunctionContext,
@@ -57,6 +65,32 @@ export function buildLifecycle({
       flags.score(meta.name).set(0);
     });
     deactivateOf.set(ref, deactivate);
+
+    // A room's `place` and `enter` run as the player.
+    const room = rooms.get(ref);
+    if (!room) continue;
+    // Get-or-create, since the pack may call these (e.g. from a warp) before this runs, but a
+    // body already there is the pack's own function of the same name.
+    const own = (name: string) => {
+      const fn = group.getOrCreateFunction(name);
+      if (fn.node.nodes.length > 0)
+        throw new Error(`Area "${meta.name}": \`${meta.name}/${name}\` already exists; rename yours`);
+      return fn;
+    };
+    const place = own("place");
+    place.build((ctx) => {
+      room.objective.score(Selector.self()).set(room.id);
+      ctx
+        .execute()
+        .ifScoreMatches(flags.score(meta.name), Range.exactly(0))
+        .run((c) => c.call(activate));
+    });
+    const enter = own("enter");
+    enter.build((ctx) => {
+      ctx.call(place);
+      if (instance.onEnter) inDimension(ref, ctx, (c) => instance.onEnter!(c));
+    });
+    enterOf.set(ref, enter);
   }
 
   // `<name>/rearm` for modules with latched handlers, clearing their latches.
@@ -73,5 +107,5 @@ export function buildLifecycle({
     });
   }
 
-  return { activateOf, deactivateOf };
+  return { activateOf, deactivateOf, enterOf };
 }
