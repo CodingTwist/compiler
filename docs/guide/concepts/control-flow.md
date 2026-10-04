@@ -110,5 +110,15 @@ dp.createFunction("heal").build((ctx) => {
 });
 ```
 
-Parameters and results are integer scores. For NBT arguments, use a macro function with
-`callWith`.
+Parameters and results are integer scores. Where a value has to land somewhere a score
+can't go, such as a coordinate, use a macro function instead:
+
+```ts
+const mark = dp.macro("mark", (ctx, a: { dist: number }) => {
+  ctx.setblock(Pos.local(0, 0, a.dist), Block.GLOWSTONE); // $setblock ^ ^ ^$(dist) …
+});
+ctx.invoke(mark, { dist: range }); // a score: copied into storage, then `function … with storage`
+```
+
+Args are checked against the body's type. Constant args are passed inline, and score args go
+through storage. Macro lines are re-parsed on every call, so use `dp.fn` where scores will do.

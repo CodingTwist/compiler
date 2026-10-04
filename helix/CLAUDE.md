@@ -126,17 +126,21 @@ and inserts`from_int`/`from_float` at the boundaries only, so an int-only formul
 exactly as before and a float one truncates once, at the destination (`toFloatProvider`is the
 variant that skips that last truncation, behind`MathExpr.provider`/`.floatProvider`for a
 non-score`/compute`destination).`Fixed`and`ScoreVec3.dot`route through it, so every pack gets`/compute`on 26.3 without opting in.
-Temps are`#\_t<depth>` fake players on the destination's own objective - a **reserved prefix**.
-  **Scaled slots:** `score.scaled(k)` / `ScoreVec3.scaled(k)` store `k` units per real unit;
-  `emitScoreExpr` rewrites through `score-expr/units.ts` so formulas, literals, `set` and
-  compares use real values. Same-scale `+ - min max abs` stays integer; anything else goes
-  float and rounds at the destination. Scoreboard ops across scales throw.
-- **Function macros.** `Macro<T>("name")` (`values/macro.ts`) is a `CommandValue` rendering
-  `$(name)`; `CodegenContext.emit` prefixes any line containing `$(` with `$`, so every
-  handler gets macro lines right without knowing about them (`generateRunTarget` strips the
-  `$` when inlining a body so the prefix ends up on the composed `execute … run` line, and
-  the validator skips a leading `$`). Call one with `ctx.callWith(fn, Nbt({…}) | NbtRef)`
-  (`MacroCallNode` in `commands/function.ts`).
+Temps are`#\_t<depth>`fake players on the destination's own objective - a **reserved prefix**.
+  **Scaled slots:**`score.scaled(k)`/`ScoreVec3.scaled(k)`store`k`units per real unit;
+ `emitScoreExpr`rewrites through`score-expr/units.ts`so formulas, literals,`set`and
+  compares use real values. Same-scale`+ - min max abs` stays integer; anything else goes
+     float and rounds at the destination. Scoreboard ops across scales throw.
+- **Function macros.** `dp.macro(name, (ctx, args: A) => …)` builds a macro function: `args` is
+  a Proxy whose fields are `$(name)` placeholders (`values/macro.ts`), typed by `A`;
+  `CodegenContext.emit` prefixes any line containing `$(` with `$`, so every handler gets macro
+  lines right without knowing about them (`generateRunTarget` strips the `$` when inlining a
+  body so the prefix ends up on the composed `execute … run` line, and the validator skips a
+  leading `$`). `ctx.invoke(fn, { … })` (`commands/macro.ts`) type-checks args against `A`;
+  constants go inline, and any `Score` arg stages everything in storage `helix:macro args`
+  first. There's no untyped `Macro()`/`callWith` any more. Number args reach handlers as
+  placeholder objects, so a handler doing arithmetic on one breaks (`Pos` renders them, but
+  `offset` throws).
 - **Run-clause peepholes** (`ir/generate.ts`): `generateRunTarget` inlines a one-line body, and
   `runClause` splices a body that is itself an `execute` chain into the parent's clauses
   (`execute A run execute B run c` → `execute A B run c`). An empty body renders `""` and the

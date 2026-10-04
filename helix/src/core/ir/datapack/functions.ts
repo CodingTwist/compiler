@@ -1,7 +1,8 @@
 // `Datapack` layer: objectives, functions and the load/tick function tags.
 import { Objective, ObjectiveKind } from "../../frontend";
 import { FunctionNode } from "../node";
-import { CallableFn, FunctionRef } from "../../function_ref";
+import { CallableFn, FunctionRef, MacroFn } from "../../function_ref";
+import { macroArg } from "../../values/macro";
 import type { FunctionContext, Score } from "../../frontend";
 import { supportsCommand } from "../../../versions/capabilities";
 import { FunctionId } from "../../values/resource.generated";
@@ -95,6 +96,30 @@ export class DatapackFunctions extends DatapackCore {
       ctx.returnRun(() => void result.get());
     });
     return new CallableFn(ref.node, params, returns);
+  }
+
+  /**
+   * A macro function: `body` reads each arg as a `$(name)` placeholder, typed by `A`.
+   *
+   * Args are placeholders, so use them only as command arguments, not in TS logic. Prefer
+   * {@link fn} where scores will do: a macro line is re-parsed on every call.
+   */
+  macro<A extends object>(
+    name: string,
+    body: (ctx: FunctionContext, args: A) => void,
+    opts: { public?: boolean } = {},
+  ): MacroFn<A> {
+    const ref = opts.public ? this.public(name) : this.createFunction(name);
+    const params = new Set<string>();
+    const args = new Proxy({} as A, {
+      get: (_, key) => {
+        if (typeof key !== "string") return undefined;
+        params.add(key);
+        return macroArg(key);
+      },
+    });
+    ref.build((ctx) => body(ctx, args));
+    return new MacroFn<A>(ref.node, params);
   }
 
   /**

@@ -27,8 +27,9 @@ export class PosValue implements CommandValue {
   private readonly parts: Coord[];
 
   constructor(coords: CoordArg[], mode: Mode = "absolute") {
+    // A `dp.macro` number arg isn't a Coord; it renders as its `$(name)` placeholder.
     this.parts = coords.map((c) =>
-      typeof c === "number" ? { n: c, mode } : c,
+      typeof c === "number" || !("mode" in c) ? { n: c as number, mode } : c,
     );
   }
 
@@ -60,6 +61,10 @@ export class PosValue implements CommandValue {
   /** A new position shifted by `(dx, dy, dz)`, keeping each axis' mode. */
   offset(dx: number, dy: number, dz: number): PosValue {
     const d = [dx, dy, dz];
+    if (this.parts.some((c) => typeof c.n !== "number"))
+      throw new Error(
+        `Pos "${this.render()}" has a macro arg, so it can't be offset`,
+      );
     return new PosValue(
       this.parts.map((c, i) => ({ n: c.n + (d[i] ?? 0), mode: c.mode })),
     );

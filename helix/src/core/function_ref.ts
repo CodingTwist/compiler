@@ -25,3 +25,17 @@ export class CallableFn<P extends Score[] = Score[]> extends FunctionRef {
     super(node);
   }
 }
+
+/** A function built by `dp.macro`: its body reads `args` as `$(name)` placeholders. Call it with `ctx.invoke`. */
+export class MacroFn<A extends object = object> extends FunctionRef {
+  /** Only carries `A` for `ctx.invoke` to check args against. */
+  declare readonly args?: A;
+
+  constructor(
+    node: FunctionNode,
+    /** The arg names the body reads. */
+    public readonly params: ReadonlySet<string>,
+  ) {
+    super(node);
+  }
+}
