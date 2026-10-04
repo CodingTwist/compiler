@@ -163,3 +163,16 @@ it("tellraw click event", () => {
     'tellraw @a {"text":"Test","click_event":{"action":"run_command","command":"say hi"},"hover_event":{"action":"show_text","value":[{"text":"hello"}]}}',
   );
 });
+
+it("tellraw click runs a function", () => {
+  const { dp, ctx } = createCommandTestEnv();
+  const rules = dp.public("rules");
+  const message = new TellrawText([text("x").onClick(click.function(rules))]);
+  new TellrawCommand().generate(
+    new TellrawNode(new Selector("@a").build(), message),
+    ctx,
+  );
+  expect(ctx.lines[0]).toBe(
+    'tellraw @a {"text":"x","click_event":{"action":"run_command","command":"function testpack:rules"}}',
+  );
+});

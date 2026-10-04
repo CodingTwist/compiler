@@ -31,7 +31,7 @@ export default definePack((dp) => {
   dp.lootTable(
     "chests/clinic",
     new LootTableDef("chest").pool(
-      new LootPool().rolls(2).item(healApple, { weight: 1 }).empty(3),
+      new LootPool().rolls(2).item(healApple).empty(3),
     ),
   );
 
@@ -48,6 +48,7 @@ export default definePack((dp) => {
     );
   });
 
+  // A plain advancement: a record in the player's advancement screen, no reward.
   dp.advancement(
     "first_apple",
     new AdvancementDef().criterion("ate", Trigger.consumeItem(healApple)),

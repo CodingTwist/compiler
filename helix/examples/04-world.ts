@@ -14,7 +14,7 @@ import {
 
 export default definePack((dp) => {
   const arena = dp.group("arena");
-  const inArena = (sel: Selector) => sel.distance(new Range(undefined, 10));
+  const inArena = (sel: Selector) => sel.distance(Range.atMost(10));
 
   arena.public("build").build((ctx) => {
     ctx.fill(Pos.rel(-8, -1, -8), Pos.rel(8, -1, 8), Block.SMOOTH_STONE);
@@ -33,17 +33,18 @@ export default definePack((dp) => {
   });
 
   arena.public("finish").build((ctx) => {
-    // Crown the last player standing, then clean up leftover TNT.
-    ctx.ref(inArena(Selector.random()), (ctx, winner) => {
-      ctx.tellraw(Selector.allPlayers(), [
-        selectorText(winner()),
-        text(" wins!").color(Color.GOLD),
-      ]);
-      ctx
-        .execute()
-        .at(winner())
-        .run((ctx) => ctx.summon(EntityType.FIREWORK_ROCKET, Pos.here()));
-    });
+    // Crown a random player still in the arena, then clean up leftover TNT.
+    ctx
+      .execute()
+      .as(inArena(Selector.random()))
+      .at(Selector.self())
+      .run((ctx) => {
+        ctx.tellraw(Selector.allPlayers(), [
+          selectorText(Selector.self()),
+          text(" wins!").color(Color.GOLD),
+        ]);
+        ctx.summon(EntityType.FIREWORK_ROCKET, Pos.here());
+      });
     ctx.kill(Selector.allEntities().type(EntityType.TNT));
   });
 });

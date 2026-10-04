@@ -12,7 +12,7 @@ npx tsx examples/build.ts   # writes out/examples/<name>/
 | `01-hello.ts`     | Join greeting with styled, clickable text                                |
 | `02-scores.ts`    | Kill-streak tracker: objectives, if/elif, `math`, locals, a trigger menu |
 | `03-functions.ts` | Self-closing door and a raycast: `schedule`, loops, `dp.fn`, `dp.macro`  |
-| `04-world.ts`     | Arena builder: fill/setblock, typed TNT NBT, execute chains, `ctx.ref`   |
+| `04-world.ts`     | Arena builder: fill/setblock, typed TNT NBT, execute chains              |
 | `05-events.ts`    | Custom item, recipe, loot table, predicate, `dp.event` trigger           |
 | `06-versions.ts`  | One source built for 1.20.4 and 26.3 (`/compute` vs scoreboard ops)      |
 | `07-physics.ts`   | Marker under gravity in real block units (`scaled`, `ScoreVec3`)         |
@@ -33,16 +33,14 @@ Bugs:
 
 Rough edges:
 
-- `definePack(opts, fn)` mutates `fn`, so reusing one body for two versions makes both
-  builds use the last version (`06-versions` wraps the body to avoid this).
 - `ctx.fill(a, b, block).hollow()` doesn't work; it's `ctx.fill().hollow(a, b, block)`.
   The "args then mode" shape a reader expects is a type error.
+- `effect().give(sel, effect, 10, 1)` takes bare seconds and amplifier (`05-events`).
+- `summon` can't run commands as the new entity, so `07-physics` tags it "fresh" to find it.
 - `schedule().function_(dp.idOf(fn), …)` takes an id, not the `FunctionRef`, and the
   method has a trailing underscore.
 - `fn.build(...)` returns `void`, so a function can't be declared and built in one
   statement (`const f = dp.createFunction("f").build(...)`).
-- "Within 10 blocks" is `distance(new Range(undefined, 10))`; there's no `Range.atMost`
-  like `NumRange` has.
 - Every pack gets a `load` + empty `init_objectives` even with no objectives (`04-world`).
 - In `02-scores`, one `say` in the elif chain stays a separate function while its
   siblings are inlined.

@@ -1,4 +1,6 @@
 import { ASTNode } from "../../ir/node";
+// Type-only, or it would close the command-file import cycle.
+import type { FunctionRef } from "../../function_ref";
 
 export type ClickAction =
   | "run_command"
@@ -15,6 +17,9 @@ export class ClickEvent {
 
 export const click = {
   command: (node: ASTNode): ClickEvent => new ClickEvent("run_command", node),
+  /** Runs `function <fn>`. Non-op players can't; give them a trigger instead. */
+  function: (fn: FunctionRef): ClickEvent =>
+    new ClickEvent("run_command", fn.node),
   suggest: (text: string): ClickEvent =>
     new ClickEvent("suggest_command", text),
   url: (url: string): ClickEvent => new ClickEvent("open_url", url),

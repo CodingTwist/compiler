@@ -30,6 +30,6 @@ const body: PackEntry = (dp) => {
 };
 
 export const packs = {
-  "1.20.4": definePack({ version: v1_20_4 }, (dp, b) => body(dp, b)),
-  "26.3": definePack({ version: v26_3_rc_2 }, (dp, b) => body(dp, b)),
+  "1.20.4": definePack({ version: v1_20_4 }, body),
+  "26.3": definePack({ version: v26_3_rc_2 }, body),
 };

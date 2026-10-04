@@ -27,7 +27,7 @@ export default definePack((dp) => {
       .run((ctx) => {
         // Fold this tick's kills into the streak.
         ctx.if(kills.atLeast(1), (ctx) => {
-          math`${streak} + ${kills}`.into(streak, ctx);
+          streak.plus(kills);
           kills.set(0);
           best.max(streak);
 
@@ -56,6 +56,7 @@ export default definePack((dp) => {
           ]);
           asked.set(0);
         });
+        // A trigger locks after each use, so re-arm it every tick.
         asked.enable();
       });
   });

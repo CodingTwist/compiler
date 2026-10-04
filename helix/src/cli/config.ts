@@ -64,5 +64,7 @@ export function definePack(
   a: PackOptions | PackEntry,
   b?: PackEntry,
 ): PackEntry {
-  return typeof a === "function" ? a : Object.assign(b!, a);
+  if (typeof a === "function") return a;
+  // A copy, so one body can be defined for several versions.
+  return Object.assign((dp: Datapack, build: BuildInfo) => b!(dp, build), a);
 }
