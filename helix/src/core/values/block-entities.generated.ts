@@ -18,6 +18,7 @@ import type {
 } from "./block-entity-nbt/fields";
 import { Byte, Double, Float, IntArray, Long, Short, type NbtInput } from "./nbt";
 import type { ItemValue } from "./item";
+import type { TextComponent } from "./item/state";
 
 export interface BlockEntityFields {
   components?: NbtInput;
@@ -29,7 +30,7 @@ export const BLOCK_ENTITY: BlockEntityNbtSchema<BlockEntityFields> = {
 
 export interface NameableFields {
   /** The custom name of this block. */
-  customName?: string;
+  customName?: TextComponent;
 }
 
 export const NAMEABLE: BlockEntityNbtSchema<NameableFields> = {
@@ -167,7 +168,7 @@ export interface BaseCommandBlockFields {
   /** Success count of the last command. */
   successCount?: number;
   /** Output of the last command. */
-  lastOutput?: string;
+  lastOutput?: TextComponent;
   /** Whether to record command output. */
   trackOutput?: boolean;
   /** Whether to record the tick of the latest command execution. */
@@ -690,7 +691,7 @@ export const TEST_BLOCK: BlockEntityNbtSchema<TestBlockFields> = {
 };
 
 export interface TestInstanceBlockFields extends BlockEntityFields {
-  data?: string;
+  data?: TextComponent;
   errors?: readonly NbtInput[];
 }
 

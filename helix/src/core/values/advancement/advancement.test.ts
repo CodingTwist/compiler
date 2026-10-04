@@ -58,7 +58,21 @@ describe("Datapack.advancement registration", () => {
       .get("data/mypack/function/zzzprivate/exit/eat_chorus.mcfunction")!
       .trim()
       .split("\n");
-    expect(lines.at(-1)).toBe(`advancement revoke @s only ${id}`);
+    expect(lines[0]).toBe(`advancement revoke @s only ${id}`);
+  });
+
+  it("event with several named triggers fires on any of them", () => {
+    const dp = new Datapack("mypack", v1_21_4);
+    dp.event(
+      "click",
+      { left: Trigger.of("minecraft:tick"), right: Trigger.of("minecraft:location") },
+      () => {},
+    );
+    const json = JSON.parse(
+      buildDatapack(dp).get("data/mypack/advancement/zzzprivate/click.json")!,
+    );
+    expect(Object.keys(json.criteria)).toEqual(["left", "right"]);
+    expect(json.requirements).toEqual([["left", "right"]]);
   });
 
   it("rejects re-registering a name with a different definition", () => {

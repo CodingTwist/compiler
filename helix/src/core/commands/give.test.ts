@@ -55,7 +55,7 @@ describe("PlayerGiveCommand - NBT vs components (model change)", () => {
 
   it("lowers to data components on 1.20.5+", () => {
     expect(give(v1_21_4, spec)).toBe(
-      `give @a minecraft:diamond_sword[custom_name={"text":"Excalibur"},custom_model_data={floats:[1234]},enchantments={"minecraft:sharpness":5}] 1`,
+      `give @a minecraft:diamond_sword[custom_name='{"text":"Excalibur"}',custom_model_data={floats:[1234]},enchantments={"minecraft:sharpness":5}] 1`,
     );
   });
 

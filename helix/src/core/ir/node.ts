@@ -33,6 +33,8 @@ export class FunctionNode extends ASTNode {
   readonly branchRecords: IfElseNode[] = [];
   /** Where this function's control-flow children are named; set by the pack on the root. */
   layout: FunctionLayout = "split";
+  /** The `dp.macro` arg names this root's lines read; only lines using one become macro lines. */
+  macroParams?: ReadonlySet<string>;
   constructor(public name: string) {
     super();
   }

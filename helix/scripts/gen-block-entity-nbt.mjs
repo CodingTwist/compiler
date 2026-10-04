@@ -366,7 +366,7 @@ function encoderFor(type) {
   if (/^\[float\]/.test(t)) return { enc: "asFloats", ts: "readonly number[]" };
   if (/^\[/.test(t)) return { enc: "asList", ts: "readonly NbtInput[]" };
   if (/text_component|\bText\b/.test(t) && /string/.test(t))
-    return { enc: "asText", ts: "string" };
+    return { enc: "asText", ts: "TextComponent" };
   return { enc: undefined, ts: "NbtInput" };
 }
 
@@ -581,6 +581,7 @@ import type {
 } from "./block-entity-nbt/fields";
 import { Byte, Double, Float, IntArray, Long, Short, type NbtInput } from "./nbt";
 import type { ItemValue } from "./item";
+import type { TextComponent } from "./item/state";
 `;
 
   const map =

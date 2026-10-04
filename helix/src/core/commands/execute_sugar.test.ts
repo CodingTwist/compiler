@@ -71,7 +71,7 @@ describe("ctx.whenItems", () => {
       "if items entity @s weapon.offhand minecraft:lantern[",
     );
     expect(lines[0]).toContain("custom_model_data={floats:[7]}");
-    expect(lines[0]).toContain('custom_name={"text":"Time Lantern"}');
+    expect(lines[0]).toContain(`custom_name='{"text":"Time Lantern"}'`);
   });
 
   it("supports unless mode", () => {

@@ -4,11 +4,12 @@ import { VersionProfile } from "../../../../versions/profile";
 import { ModelRef } from "../../../values/model";
 import type { NbtInput } from "../../../values/nbt";
 import { toSnbt } from "../nbt/snbt";
+import { atLeast } from "../since";
 import type { ArgInput } from "../../../values/value";
 import { renderValue } from "../render";
 import { toStackNbt } from "./forms";
 import type { ItemState } from "../../../values/item/state";
-import { pageJson, textCompound, textJson } from "./text";
+import { pageNbt, textCompound, textJson } from "./text";
 import {
   CUSTOM_MODEL_DATA_STRUCT_DATA_VERSION,
   ITEM_MODEL_DATA_VERSION,
@@ -80,9 +81,16 @@ export function modernComponents(
   const out: ComponentLowering[] = [];
   if (s.customName !== undefined) {
     out.push({
-      stack: `custom_name=${textCompound(s.customName)}`,
+      stack: `custom_name=${textCompound(s.customName, version)}`,
       key: "minecraft:custom_name",
       json: textJson(s.customName),
+    });
+  }
+  if (s.itemName !== undefined) {
+    out.push({
+      stack: `item_name=${textCompound(s.itemName, version)}`,
+      key: "minecraft:item_name",
+      json: textJson(s.itemName),
     });
   }
   if (s.customModelData !== undefined) {
@@ -115,31 +123,40 @@ export function modernComponents(
   }
   if (s.lore.length > 0) {
     out.push({
-      stack: `lore=[${s.lore.map(textCompound).join(",")}]`,
+      stack: `lore=[${s.lore.map((l) => textCompound(l, version)).join(",")}]`,
       key: "minecraft:lore",
       json: s.lore.map(textJson),
     });
   }
   if (s.canPlaceOn.length > 0) {
     // `can_place_on` is a block predicate or a list of them, with no `predicates:`
-    // wrapper.
+    // wrapper. A block list can't hold tags, so a tag gets a predicate of its own.
     const blocks = s.canPlaceOn;
-    const snbt =
-      blocks.length === 1
-        ? `"${blocks[0]}"`
-        : `[${blocks.map((b) => `"${b}"`).join(",")}]`;
+    const json =
+      blocks.length === 1 ? { blocks: blocks[0] }
+      : blocks.some((b) => b.startsWith("#")) ? blocks.map((b) => ({ blocks: b }))
+      : { blocks };
+    const snbt = (v: unknown): string =>
+      Array.isArray(v) ? `[${v.map(snbt).join(",")}]`
+      : typeof v === "object" && v !== null ? `{blocks:${snbt((v as { blocks: unknown }).blocks)}}`
+      : `"${v}"`;
+    out.push({ stack: `can_place_on=${snbt(json)}`, key: "minecraft:can_place_on", json });
+  }
+  if (s.hiddenTooltips.length > 0) {
+    if (!atLeast(version, "1.21.5"))
+      throw new Error(`Item.hideTooltip() needs 1.21.5+, not ${version.id}`);
+    const hidden = s.hiddenTooltips;
     out.push({
-      stack: `can_place_on={blocks:${snbt}}`,
-      key: "minecraft:can_place_on",
-      json: { blocks: blocks.length === 1 ? blocks[0] : blocks },
+      stack: `tooltip_display=${toSnbt({ hidden_components: hidden }, version)}`,
+      key: "minecraft:tooltip_display",
+      json: { hidden_components: hidden },
     });
   }
   if (s.writtenBook !== undefined) {
-    const { title, author, pages } = s.writtenBook;
-    const pagesNbt: Record<string, NbtInput>[] = pages.map((page) =>
-      pageJson(page),
-    );
-    const value: NbtInput = { title, author, resolved: true, pages: pagesNbt };
+    const { title, author, pages, generation } = s.writtenBook;
+    const pagesNbt = pages.map((page) => pageNbt(page, version));
+    const value: Record<string, NbtInput> = { title, author, resolved: true, pages: pagesNbt };
+    if (generation) value.generation = generation;
     out.push({ stack: `written_book_content=${toSnbt(value, version)}` });
   }
   for (const c of s.extraComponents) {

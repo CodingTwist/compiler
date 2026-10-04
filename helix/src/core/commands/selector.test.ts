@@ -148,3 +148,24 @@ describe("SelectorNode queries", () => {
     ).toBe(false);
   });
 });
+
+describe("advancements and quoted names", () => {
+  it("renders advancements={...} with namespaced ids", () => {
+    const sel = Selector.allPlayers().advancements({
+      "p:a/b": true,
+      "p:c": false,
+    });
+    expect(renderSelector(sel.build())).toBe(
+      "@a[advancements={p:a/b=true,p:c=false}]",
+    );
+  });
+
+  it("quotes a name with spaces or quotes", () => {
+    expect(renderSelector(Selector.allEntities().name("Steve").build())).toBe(
+      "@e[name=Steve]",
+    );
+    expect(
+      renderSelector(Selector.allEntities().name('The "Egg"').build()),
+    ).toBe('@e[name="The \\"Egg\\""]');
+  });
+});

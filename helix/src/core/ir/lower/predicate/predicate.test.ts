@@ -116,7 +116,7 @@ describe("Item as single source of truth (give <-> predicate)", () => {
 
     // Give form: the item-stack string.
     expect(renderValue(excalibur, v1_21_4)).toBe(
-      `minecraft:diamond_sword[custom_name={"text":"Excalibur"},custom_model_data={floats:[1234]},enchantments={"minecraft:sharpness":5}]`,
+      `minecraft:diamond_sword[custom_name='{"text":"Excalibur"}',custom_model_data={floats:[1234]},enchantments={"minecraft:sharpness":5}]`,
     );
 
     // Predicate form: built from the SAME components, no redefinition.

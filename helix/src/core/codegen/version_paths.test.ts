@@ -56,4 +56,14 @@ describe("version-driven paths and pack format", () => {
       },
     });
   });
+
+  it("writes the description and the datapack's filter", () => {
+    const dp = packWith(v1_20_4);
+    dp.packMeta.description = { text: "Hi", color: "gold" };
+    dp.packMeta.filter.push({ namespace: "minecraft", path: "recipe/.*" });
+    expect(buildPackMcmeta(dp)).toEqual({
+      pack: { pack_format: 26, description: { text: "Hi", color: "gold" } },
+      filter: { block: [{ namespace: "minecraft", path: "recipe/.*" }] },
+    });
+  });
 });

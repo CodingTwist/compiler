@@ -210,4 +210,80 @@ describe("AdvancementDef", () => {
       },
     });
   });
+
+  it("keeps the icon's components", () => {
+    const icon = Item("dragon_egg").maxStackSize(1);
+    const def = new AdvancementDef()
+      .criterion("t", Trigger.impossible())
+      .display({ title: "T", description: "D", icon });
+    expect((advancementJson(def, v1_21_4).display as { icon: unknown }).icon).toEqual({
+      id: "minecraft:dragon_egg",
+      components: { "minecraft:max_stack_size": 1 },
+    });
+  });
+});
+
+describe("interaction and item triggers", () => {
+  it("renders player_interacted_with_entity as a condition list before 26.3", () => {
+    const json = criterionJson(
+      Trigger.playerInteractedWithEntity({ type: "minecraft:interaction" }),
+      v1_21_4,
+    );
+    expect(json).toEqual({
+      trigger: "minecraft:player_interacted_with_entity",
+      conditions: {
+        entity: [
+          predicateJson(
+            Predicate.entity({ type: "minecraft:interaction" }, "this"),
+            v1_21_4,
+          ),
+        ],
+      },
+    });
+  });
+
+  it("renders item_durability_changed with a durability", () => {
+    expect(
+      criterionJson(Trigger.itemDurabilityChanged(Item.IRON_HOE, 0), v1_21_4),
+    ).toEqual({
+      trigger: "minecraft:item_durability_changed",
+      conditions: { item: itemPredicate(Item.IRON_HOE, v1_21_4), durability: 0 },
+    });
+  });
+
+  it("renders requirements and experience", () => {
+    const def = new AdvancementDef()
+      .criterion("a", Trigger.impossible())
+      .criterion("b", Trigger.impossible())
+      .anyOf()
+      .experience(100);
+    expect(advancementJson(def, v1_21_4)).toEqual({
+      criteria: {
+        a: { trigger: "minecraft:impossible" },
+        b: { trigger: "minecraft:impossible" },
+      },
+      requirements: [["a", "b"]],
+      rewards: { experience: 100 },
+    });
+  });
+});
+
+describe("player and block-state triggers", () => {
+  it("renders enter_block with its states as strings", () => {
+    expect(criterionJson(Trigger.enterBlock(Block.SPRUCE_DOOR.state({ open: true })), v1_21_4)).toEqual({
+      trigger: "minecraft:enter_block",
+      conditions: { block: "minecraft:spruce_door", state: { open: "true" } },
+    });
+  });
+
+  it("renders playerMatches as a location trigger on the player", () => {
+    const json = criterionJson(
+      Trigger.playerMatches({ typeSpecific: { type: "player", advancements: { "p:a": true } } }),
+      v1_21_4,
+    );
+    expect(json.trigger).toBe("minecraft:location");
+    expect(json.conditions).toEqual({
+      player: { type_specific: { type: "minecraft:player", advancements: { "p:a": true } } },
+    });
+  });
 });

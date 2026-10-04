@@ -11,15 +11,19 @@ export interface ItemState {
   data?: string;
   count?: number;
   customName?: TextComponent;
+  itemName?: TextComponent;
   customModelData?: number;
   itemModel?: ModelRef | string;
   enchantments: [string | CommandValue, number][];
   lore: TextComponent[];
   canPlaceOn: string[];
+  /** Components named in `tooltip_display.hidden_components`. */
+  hiddenTooltips: string[];
   writtenBook?: {
     title: string;
     author: string;
     pages: (TellrawPart | string | TellrawPart[])[];
+    generation?: 0 | 1 | 2 | 3;
   };
   /** Raw components: `value` is raw SNBT, a value, or items as a stack-NBT list. */
   extraComponents: {
@@ -35,11 +39,13 @@ export interface ItemState {
 export function hasStructuredData(s: ItemState): boolean {
   return (
     s.customName !== undefined ||
+    s.itemName !== undefined ||
     s.customModelData !== undefined ||
     s.itemModel !== undefined ||
     s.enchantments.length > 0 ||
     s.lore.length > 0 ||
     s.canPlaceOn.length > 0 ||
+    s.hiddenTooltips.length > 0 ||
     s.writtenBook !== undefined ||
     s.extraComponents.length > 0
   );

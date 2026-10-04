@@ -8,6 +8,7 @@ import { FunctionTagRef } from "../values/function-tag";
 import type { CallableFn, MacroFn } from "../function_ref";
 import type { Score } from "../frontend/nodes/score";
 import { invokeMacro } from "./macro";
+import { NbtRef } from "../frontend/nodes/nbt_ref";
 
 export class FunctionCommand extends CommandHandler<FunctionNode> {
   generate(node: FunctionNode, ctx: CodegenContext): void {
@@ -74,11 +75,11 @@ declare module "../frontend/context" {
 FunctionContext.prototype.invoke = function (
   this: FunctionContext,
   fn: CallableFn | MacroFn,
-  args: readonly (number | Score)[] | Record<string, unknown>,
+  args: readonly (number | Score)[] | Record<string, unknown> | NbtRef,
   into?: Score,
 ) {
   if (!Array.isArray(args))
-    return invokeMacro(this, fn as MacroFn, args as Record<string, unknown>);
+    return invokeMacro(this, fn as MacroFn, args as Record<string, unknown> | NbtRef);
   return invokeFn(this, fn as CallableFn, args, into);
 };
 

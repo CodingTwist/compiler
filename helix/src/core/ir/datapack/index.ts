@@ -5,5 +5,5 @@
 export { Datapack } from "./datapack";
 export type { FunctionTag, OptimizeOptions } from "./core";
 export { type RegistryTag } from "./tags";
-export { splitDefName } from "./data";
+export { registryFilePath, splitDefName } from "./data";
 export { serializeItemDef, type ItemDefinition } from "./assets";

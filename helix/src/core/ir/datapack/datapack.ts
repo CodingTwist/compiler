@@ -15,8 +15,20 @@ import {
 import { FunctionRef } from "../../function_ref";
 import { TICKS_PER_SECOND } from "../../timing/scoreboard-timing";
 import { DatapackEntry } from "./entry";
+import type { TextComponent } from "../../values/item";
+
+/** A `pack.mcmeta` filter entry: hides matching files from packs loaded below this one. */
+export interface PackFilter {
+  /** A regex on the namespace; any when left out. */
+  namespace?: string;
+  /** A regex on the path inside the namespace, e.g. `recipe/.*`; any when left out. */
+  path?: string;
+}
 
 export class Datapack extends DatapackEntry {
+  /** `pack.mcmeta` extras. The description defaults to the pack name. */
+  readonly packMeta: { description?: TextComponent; filter: PackFilter[] } = { filter: [] };
+
   /**
    * Writes the datapack to `outputPath`.
    * Async because the disk code is imported lazily, keeping helix browser-safe.

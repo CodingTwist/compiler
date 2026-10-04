@@ -16,6 +16,7 @@ import {
 } from "./entity-nbt";
 import { Byte, Double, Float, IntArray, Long, Short, type NbtInput } from "./nbt";
 import type { BlockValue } from "./block";
+import type { TextComponent } from "./item/state";
 import type { Attribute, Dimension, EntityType, MobEffect } from "./resource.generated";
 
 /** `minecraft:fishing_bobber`, `minecraft:lightning_bolt` */
@@ -47,7 +48,7 @@ export interface EntityFields {
   /** Lower bits of the entity's UUID. */
   uuidLeast?: number;
   uuid?: readonly number[];
-  customName?: string;
+  customName?: TextComponent;
   /** Whether the custom name should always be visible. */
   customNameVisible?: boolean;
   /** Whether the entity should make any sound. */
@@ -320,7 +321,7 @@ export const ITEM_DISPLAY: EntityNbtSchema<ItemDisplayFields> = {
 /** `minecraft:text_display` */
 export interface TextDisplayFields extends DisplayBaseFields {
   /** Text to display. Components are resolved with the executor set to the display entity and the position set to `0 0 0`. */
-  text?: string;
+  text?: TextComponent;
   /** Line width in pixels used to split lines (note: new line can also be added with `\n` characters). Defaults to 200. */
   lineWidth?: number;
   /** Opacity (alpha component) of rendered text. Defaults to 255. Interpolated. */
@@ -565,7 +566,7 @@ export interface MarkerFields extends EntityFields {
 
 export const MARKER: EntityNbtSchema<MarkerFields> = {
   ...ENTITY,
-  data: field({ key: "data", until: "1.21.5" }),
+  data: field({ key: "data" }),
 };
 
 export interface ContainerMinecartFields {
@@ -780,7 +781,7 @@ export const LIVING: EntityNbtSchema<LivingFields> = {
   brain: field({ key: "Brain" }),
   attributes: field({ key: "attributes", encode: asList, was: { key: "Attributes", until: "1.21" } }),
   activeEffects: field({ key: "active_effects", encode: asList, was: { key: "ActiveEffects", until: "1.20.2" } }),
-  team: field({ key: "Team", until: "26.3" }),
+  team: field({ key: "Team" }),
   lastHurtByPlayer: field({ key: "last_hurt_by_player", encode: IntArray, since: "1.21.4" }),
   lastHurtByPlayerMemoryTime: field({ key: "last_hurt_by_player_memory_time", since: "1.21.4" }),
   lastHurtByMob: field({ key: "last_hurt_by_mob", encode: IntArray, since: "1.21.4" }),

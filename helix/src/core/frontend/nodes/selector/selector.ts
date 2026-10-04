@@ -48,6 +48,7 @@ export class Selector extends SelectorFilters {
       this.yBandValue,
       this.notGamemodes,
       this.originValue,
+      this.advancementMap,
     );
   }
 

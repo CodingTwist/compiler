@@ -25,7 +25,7 @@ export {
   TICKS_PER_SECOND,
   type Countdown,
 } from "./core/timing/scoreboard-timing";
-export type { FunctionRef } from "./core/function_ref";
+export type { CallableFn, FunctionRef, MacroFn } from "./core/function_ref";
 // Builds a `Datapack` into a path → contents map, without writing to disk.
 export { buildDatapack } from "./core/codegen/codegen";
 export * from "./core/ir/lower";

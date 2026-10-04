@@ -70,6 +70,20 @@ export class ExecuteBuilder extends ExecuteShifts {
   unlessBlock(pos: Pos, block: Block): this {
     return this.push({ k: "block", mode: "unless", pos, block });
   }
+  /** `if items block <pos> <slot> <item>`: tests a container's slots. */
+  ifItemsBlock(pos: Pos, slot: ItemSlot, item: ItemValue): this {
+    return this.push({ k: "itemsBlock", mode: "if", pos, slot, item });
+  }
+  unlessItemsBlock(pos: Pos, slot: ItemSlot, item: ItemValue): this {
+    return this.push({ k: "itemsBlock", mode: "unless", pos, slot, item });
+  }
+  /** `if dimension <dim>` - the execution position is in `dim`. */
+  ifDimension(dim: Id): this {
+    return this.push({ k: "dimension", mode: "if", dim });
+  }
+  unlessDimension(dim: Id): this {
+    return this.push({ k: "dimension", mode: "unless", dim });
+  }
   ifPredicate(ref: PredicateLike): this {
     return this.push({ k: "predicate", mode: "if", id: predicateId(ref) });
   }

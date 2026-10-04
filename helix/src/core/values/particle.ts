@@ -1,9 +1,16 @@
 import { ResourceId } from "./resource";
+import type { CommandValue } from "./value";
 
 /** A particle's options; the IR renders them per version. */
 export type ParticleOptions =
   | { kind: "dust"; color: number; scale: number }
-  | { kind: "dust_color_transition"; from: number; to: number; scale: number };
+  | { kind: "dust_color_transition"; from: number; to: number; scale: number }
+  | {
+      kind: "trail";
+      color: number;
+      target: readonly [number, number, number] | CommandValue;
+      duration: number;
+    };
 
 /**
  * A particle id plus options, e.g. `dust` with a colour and size. Works anywhere a
@@ -59,3 +66,14 @@ export const DustTransition = (
     to,
     scale,
   });
+
+/**
+ * A particle that flies from where it spawns to `target` over `duration` ticks (1.21.4+).
+ * `target` can be a macro arg such as an entity's `Pos`.
+ */
+export const Trail = (
+  color: number,
+  target: readonly [number, number, number] | CommandValue,
+  duration: number,
+): ParticleOptionsValue =>
+  new ParticleOptionsValue("trail", { kind: "trail", color, target, duration });

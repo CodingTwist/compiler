@@ -5,7 +5,7 @@ import type { Trigger } from "./trigger";
 /** `display.frame` - the advancement's toast/tree shape. */
 export type AdvancementFrame = "task" | "goal" | "challenge";
 
-/** An advancement's `display` block. Only `icon`'s base id is used, as in vanilla. */
+/** An advancement's `display` block. */
 export interface AdvancementDisplay {
   title: TextComponent;
   description: TextComponent;
@@ -30,6 +30,8 @@ export interface AdvancementDisplay {
 export class AdvancementDef {
   readonly criteria: Record<string, Trigger> = {};
   rewardFn?: string;
+  rewardXp?: number;
+  requirementGroups?: string[][];
   parentId?: string;
   displaySpec?: AdvancementDisplay;
 
@@ -43,6 +45,26 @@ export class AdvancementDef {
   reward(functionId: string): this {
     this.rewardFn = functionId;
     return this;
+  }
+
+  /** Set `rewards.experience`: experience points given on completion. */
+  experience(points: number): this {
+    this.rewardXp = points;
+    return this;
+  }
+
+  /**
+   * Set `requirements`: the advancement is done when every group has one criterion done.
+   * Without it, every criterion is needed. `anyOf()` is the one-group shorthand.
+   */
+  requirements(...groups: string[][]): this {
+    this.requirementGroups = groups;
+    return this;
+  }
+
+  /** Done when any one criterion is done (one `requirements` group of every criterion). */
+  anyOf(): this {
+    return this.requirements(Object.keys(this.criteria));
   }
 
   /** Set `parent` to another advancement's resource id (`<ns>:name`). */

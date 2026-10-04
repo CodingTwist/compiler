@@ -1,5 +1,5 @@
 // Builds the datapack's files: functions, tags and data JSON.
-import { Datapack, splitDefName } from "../ir/datapack";
+import { Datapack, registryFilePath, splitDefName } from "../ir/datapack";
 import { ASTNode } from "../ir/node";
 import { CommandHandler, Dispatcher } from "../ir/commandhandler";
 import { createCommandHandlers } from "../commands";
@@ -42,7 +42,7 @@ export function buildDatapack(dp: Datapack): Map<string, string> {
   // Emit registered predicate JSON files (version-aware folder + values).
   for (const [name, predicate] of dp.predicateDefs) {
     files.set(
-      `data/${dp.name}/${dp.version.paths.predicate}/${name}.json`,
+      defPath(dp, dp.version.paths.predicate, name),
       JSON.stringify(predicateJson(predicate, dp.version), null, 2),
     );
   }
@@ -50,7 +50,7 @@ export function buildDatapack(dp: Datapack): Map<string, string> {
   // Emit registered advancement JSON files (version-aware folder + values).
   for (const [name, advancement] of dp.advancementDefs) {
     files.set(
-      `data/${dp.name}/${dp.version.paths.advancement}/${name}.json`,
+      defPath(dp, dp.version.paths.advancement, name),
       JSON.stringify(advancementJson(advancement, dp.version), null, 2),
     );
   }
@@ -58,19 +58,19 @@ export function buildDatapack(dp: Datapack): Map<string, string> {
   // Emit registered loot tables, item modifiers and recipes (version-aware folders).
   for (const [name, table] of dp.lootTableDefs) {
     files.set(
-      `data/${dp.name}/${dp.version.paths.lootTable}/${name}.json`,
+      defPath(dp, dp.version.paths.lootTable, name),
       JSON.stringify(lootTableJson(table, dp.version), null, 2),
     );
   }
   for (const [name, modifier] of dp.itemModifierDefs) {
     files.set(
-      `data/${dp.name}/${dp.version.paths.itemModifier}/${name}.json`,
+      defPath(dp, dp.version.paths.itemModifier, name),
       JSON.stringify(itemModifierJson(modifier, dp.version), null, 2),
     );
   }
   for (const [name, recipe] of dp.recipeDefs) {
     files.set(
-      `data/${dp.name}/${dp.version.paths.recipe}/${name}.json`,
+      defPath(dp, dp.version.paths.recipe, name),
       JSON.stringify(recipeJson(recipe, dp.version), null, 2),
     );
   }
@@ -92,14 +92,14 @@ export function buildDatapack(dp: Datapack): Map<string, string> {
       : `${tag.registry}s`;
     const name = key.slice(tag.registry.length + 1);
     files.set(
-      `data/${dp.name}/tags/${folder}/${name}.json`,
+      defPath(dp, `tags/${folder}`, name),
       JSON.stringify({ replace: tag.replace, values: tag.values }, null, 2),
     );
   }
 
   // Emit raw registry files (dimensions, worldgen, damage types, …) verbatim.
-  for (const [relPath, json] of dp.registryFileDefs) {
-    files.set(`data/${dp.name}/${relPath}.json`, JSON.stringify(json, null, 2));
+  for (const [key, json] of dp.registryFileDefs) {
+    files.set(registryFilePath(dp, key), JSON.stringify(json, null, 2));
   }
 
   // JSON may name functions, so inline once it's all rendered. Function files go first.
@@ -115,6 +115,15 @@ export function buildDatapack(dp: Datapack): Map<string, string> {
   }
   for (const [path, content] of files) out.set(path, content);
   return out;
+}
+
+/**
+ * `data/<ns>/<folder>/<path>.json` for a registered name. A namespaced name (`minecraft:x`)
+ * writes outside this pack, which is how a pack replaces a vanilla file.
+ */
+function defPath(dp: { name: string }, folder: string, name: string): string {
+  const { namespace, path } = splitDefName(dp, name);
+  return `data/${namespace}/${folder}/${path}.json`;
 }
 
 export function createHandlerMap(): Map<ASTNode["type"], CommandHandler> {

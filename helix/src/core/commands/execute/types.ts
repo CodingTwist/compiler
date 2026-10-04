@@ -31,6 +31,12 @@ export type StoreNumType =
   | "double";
 /** A registered predicate, an {@link Id}, or a raw id string. */
 export type PredicateLike = PredicateRef | Id | string;
+/** A heightmap for `positioned over`. */
+export type Heightmap =
+  | "world_surface"
+  | "motion_blocking"
+  | "motion_blocking_no_leaves"
+  | "ocean_floor";
 /** Which number of a bossbar a `store … bossbar` clause writes. */
 export type BossbarField = "value" | "max";
 
@@ -41,6 +47,7 @@ export type Clause =
   | { k: "in"; dim: Id }
   | { k: "positioned"; pos: Pos }
   | { k: "positionedAs"; sel: Selector }
+  | { k: "positionedOver"; heightmap: Heightmap }
   | { k: "rotated"; rot: Pos }
   | { k: "rotatedAs"; sel: Selector }
   | { k: "facing"; pos: Pos }
@@ -59,6 +66,8 @@ export type Clause =
   | { k: "entity"; mode: Cond; sel: Selector }
   | { k: "items"; mode: Cond; sel: Selector; slot: ItemSlot; item: ItemValue }
   | { k: "block"; mode: Cond; pos: Pos; block: Block }
+  | { k: "itemsBlock"; mode: Cond; pos: Pos; slot: ItemSlot; item: ItemValue }
+  | { k: "dimension"; mode: Cond; dim: Id }
   | { k: "predicate"; mode: Cond; id: string }
   | { k: "callFunction"; mode: Cond; fn: FunctionRef }
   | { k: "storeScore"; mode: StoreMode; score: Score }

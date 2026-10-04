@@ -2,14 +2,29 @@ import { describe, it, expect } from "vitest";
 import { renderValue } from "../render";
 import { Block } from "../../../values/block";
 import { Item } from "../../../values/item";
-import { Blaze, Tnt, Villager, Zombie } from "../../../values/entities.generated";
+import { Blaze, Marker, Tnt, Villager, Zombie } from "../../../values/entities.generated";
 import { Display } from "../../../values/display";
 import { Pos } from "../../../values/pos";
 import { v1_20_1, v1_21_4, v26_2, v26_3_rc_2 } from "../../../../versions/profiles";
 import { Datapack } from "../../datapack";
 import { buildDatapack } from "../../../codegen/codegen";
+import { text } from "../../../frontend/nodes/text";
+import { Color } from "../../../values/enums";
 
 describe("entity NBT schemas", () => {
+  it("writes a styled name as a JSON string before 1.21.5 and a compound after", () => {
+    const z = Zombie({ customName: text("It's Bob").color(Color.RED) });
+    expect(renderValue(z, v1_21_4)).toBe(`{CustomName:"{\\"text\\":\\"It's Bob\\",\\"color\\":\\"red\\"}"}`);
+    expect(renderValue(z, v26_2)).toBe(`{CustomName:{text:"It's Bob",color:"red"}}`);
+  });
+
+  it("writes book pages as JSON strings before 1.21.5", () => {
+    const book = Item.WRITTEN_BOOK.writtenBook("T", "A", ["one"]);
+    expect(renderValue(book, v1_21_4)).toContain(`pages:["{\\"text\\":\\"one\\"}"]`);
+    expect(renderValue(book, v26_2)).toContain(`pages:[{text:"one"}]`);
+    expect(renderValue(Item.WRITTEN_BOOK.writtenBook("T", "A", [], 3), v1_21_4)).toContain("generation:3");
+  });
+
   it("writes a renamed key in the target version's spelling", () => {
     const tnt = Tnt({ fuse: 40, tags: ["shell"] });
     expect(renderValue(tnt, v1_21_4)).toBe(`{fuse:40s,Tags:["shell"]}`);
@@ -165,5 +180,13 @@ describe("entity NBT schemas", () => {
     expect(dp.files.get("zzzprivate/f/exec_0")).toBe(
       "execute on passengers run kill @s\nkill @s",
     );
+  });
+});
+
+describe("fields that moved to every entity", () => {
+  it("keeps a marker's data on both sides of 1.21.5", () => {
+    const m = Marker({ data: { name: "x" } });
+    expect(renderValue(m, v1_21_4)).toBe('{data:{name:"x"}}');
+    expect(renderValue(m, v26_2)).toBe('{data:{name:"x"}}');
   });
 });

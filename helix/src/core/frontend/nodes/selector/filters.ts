@@ -28,6 +28,7 @@ export abstract class SelectorFilters extends SelectorSource {
   protected readonly notGamemodes: string[] = [];
   protected entityTypeValue?: string;
   protected yBandValue?: { y: number; dy: number };
+  protected advancementMap = new Map<string, boolean>();
 
   constructor(protected base: SelectorBase) {
     super();
@@ -151,6 +152,16 @@ export abstract class SelectorFilters extends SelectorSource {
   /** Matches the same entity type as `other`, if it has one. */
   typeOf(other: SelectorFilters): this {
     this.entityTypeValue = other.entityTypeValue;
+    return this;
+  }
+
+  /**
+   * Matches players by advancement progress (`advancements={<id>=true}`). Repeat to add
+   * more; a later value for the same id wins.
+   */
+  advancements(done: Record<string, boolean>): this {
+    for (const [id, value] of Object.entries(done))
+      this.advancementMap.set(Id(id).render(), value);
     return this;
   }
 

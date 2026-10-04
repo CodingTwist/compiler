@@ -5,7 +5,7 @@ import { FunctionContext } from "../frontend";
 import { Block, Pos } from "../values";
 import { macroArg } from "../values/macro";
 import { Range } from "../ir/node";
-import { CodegenContext, Dispatcher } from "../ir/commandhandler";
+import { CodegenContext, Dispatcher, withMacroParams } from "../ir/commandhandler";
 import { IfElseNode, IfHandler, ScoreRangeNode } from "./if";
 import { SetblockNode } from "./setblock";
 import { FunctionNode } from "../ir/node";
@@ -32,6 +32,10 @@ const place = (dp: Datapack) =>
   );
 
 describe("function macros", () => {
+  it("leaves a literal $( in a plain function alone", () => {
+    expect(lines((ctx) => ctx.say("costs $(5)"))).toEqual(["say costs $(5)"]);
+  });
+
   it("prefixes a line reading an arg with $", () => {
     const files = build((_, dp) => void place(dp));
     expect(files.get("data/p/function/place.mcfunction")).toBe(
@@ -50,7 +54,8 @@ describe("function macros", () => {
       }),
     );
     const cond = new ScoreRangeNode("@s", new Objective("hp"), new Range(1, 1));
-    new IfHandler().generate(new IfElseNode(cond, body), ctx);
+    const macro = { root: { macroParams: new Set(["pos"]) } };
+    withMacroParams(macro, () => new IfHandler().generate(new IfElseNode(cond, body), ctx));
     expect(ctx.lines[0]).toBe(
       "$execute if score @s hp matches 1 run setblock $(pos) minecraft:stone",
     );
@@ -118,5 +123,15 @@ describe("function macros", () => {
         v1_20_1,
       ),
     ).toThrow("needs 1.20.2+");
+  });
+});
+
+describe("macro calls with NBT", () => {
+  it("reads args from an entity", () => {
+    expect(
+      lines((ctx, dp) =>
+        ctx.invoke(place(dp), ctx.entity(Selector.nearest().limit(1)).at()),
+      ),
+    ).toEqual(["function p:place with entity @p[limit=1]"]);
   });
 });

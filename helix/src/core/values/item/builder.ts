@@ -4,6 +4,7 @@ import { TellrawPart } from "../../frontend/nodes/tellraw_part";
 import { FireworkValue } from "../firework";
 import { ModelRef } from "../model";
 import { CommandValue, LoweredValue } from "../value";
+import { Nbt } from "../nbt";
 import type { Enchantment } from "../resource.generated";
 import type { ItemState } from "./state";
 import type { TextComponent } from "./state";
@@ -28,6 +29,7 @@ export class ItemBuilder extends LoweredValue {
       enchantments: [],
       lore: [],
       canPlaceOn: [],
+      hiddenTooltips: [],
       extraComponents: [],
       subPredicates: [],
     };
@@ -48,6 +50,12 @@ export class ItemBuilder extends LoweredValue {
   /** `custom_name` / `display.Name`. Accepts a plain string or a styled {@link TextComponent}. */
   named(name: TextComponent): this {
     this.s.customName = name;
+    return this;
+  }
+
+  /** `item_name`: the item's default name, which anvils can't rename and doesn't show in italics. */
+  itemName(name: TextComponent): this {
+    this.s.itemName = name;
     return this;
   }
 
@@ -90,19 +98,45 @@ export class ItemBuilder extends LoweredValue {
     return this;
   }
 
+  /** `minecraft:max_stack_size`: how many fit in one slot (1-99). */
+  maxStackSize(n: number): this {
+    return this.component("max_stack_size", String(n), {
+      key: "minecraft:max_stack_size",
+      json: n,
+    });
+  }
+
+  /** `minecraft:damage_resistant`: damage types (a `#tag`) the dropped item survives. */
+  damageResistant(types: string): this {
+    const tag = normalizeBlockRef(types);
+    return this.component("damage_resistant", Nbt({ types: tag }), {
+      key: "minecraft:damage_resistant",
+      json: { types: tag },
+    });
+  }
+
+  /**
+   * Hides these components' lines from the tooltip (`tooltip_display`, 1.21.5+), e.g.
+   * `"written_book_content"`. Throws on older versions.
+   */
+  hideTooltip(...components: string[]): this {
+    this.s.hiddenTooltips.push(...components.map(normalizeId));
+    return this;
+  }
+
   /**
    * `minecraft:written_book_content`: title, author and pages.
    *
-   * Each page is a string, a styled span, or an array of spans. Pages are stored as text
-   * compounds,
-   * not JSON strings; a JSON string page shows its source as text. Throws before 1.20.5.
+   * Each page is a string, a styled span, or an array of spans, rendered in the version's page
+   * form. `generation` is 0 (original) to 3 (tattered). Throws before 1.20.5.
    */
   writtenBook(
     title: string,
     author: string,
     pages: (TellrawPart | string | TellrawPart[])[],
+    generation?: 0 | 1 | 2 | 3,
   ): this {
-    this.s.writtenBook = { title, author, pages };
+    this.s.writtenBook = { title, author, pages, generation };
     return this;
   }
 

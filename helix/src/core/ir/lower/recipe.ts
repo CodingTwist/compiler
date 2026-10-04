@@ -4,6 +4,7 @@ import { normalizeId } from "../../../versions/registry";
 import { IdValue } from "../../values/id";
 import { ItemValue } from "../../values/item";
 import type { Ingredient, RecipeDef, RecipePart } from "../../values/recipe";
+import { componentsJson } from "./item/forms";
 
 /** 1.20.5: ingredients became flat id strings and results `{id,count}`. */
 const RECIPE_FLAT_DATA_VERSION = 3837;
@@ -38,7 +39,13 @@ function partJson(p: RecipePart, v: VersionProfile): unknown {
       );
     case "result": {
       const key = v.dataVersion >= RECIPE_FLAT_DATA_VERSION ? "id" : "item";
-      return { [key]: ingredientId(p.ing), count: p.count };
+      const out: Record<string, unknown> = { [key]: ingredientId(p.ing), count: p.count };
+      // A result built from a typed item keeps its components (1.20.5+).
+      if (p.ing instanceof ItemValue) {
+        const components = componentsJson(p.ing.s, v);
+        if (Object.keys(components).length) out.components = components;
+      }
+      return out;
     }
   }
 }

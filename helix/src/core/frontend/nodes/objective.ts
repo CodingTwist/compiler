@@ -1,6 +1,7 @@
 import { FunctionContext } from "..";
 import { Score } from "./score";
-import { scoreInitNode } from "../../commands/scoreboard";
+import { ScoreboardNode, scoreInitNode } from "../../commands/scoreboard";
+import type { Component } from "../../values/component";
 import { currentContext } from "../context/ambient";
 import { Selector } from "./selector";
 import { ScoreTarget } from "../../values/score_target";
@@ -43,6 +44,8 @@ export class Objective {
   constructor(
     public objective: string,
     public kind: ObjectiveKind = "dummy",
+    /** The name shown on the sidebar and list, if not the objective's own name. */
+    public displayName?: Component,
   ) {}
 
   getName(): string {
@@ -74,5 +77,29 @@ export class Objective {
       );
     target.emit(scoreInitNode(this));
     return this;
+  }
+
+  /** `scoreboard objectives remove`, into the ambient context or `ctx`. Clears every score. */
+  remove(ctx?: FunctionContext): this {
+    this.emitIn(ctx, new ScoreboardNode(["objectives", "remove"], { objective: this.objective }));
+    return this;
+  }
+
+  /** `scoreboard objectives setdisplay <slot>`, e.g. `"sidebar"` or `"sidebar.team.green"`. */
+  setDisplay(slot: string, ctx?: FunctionContext): this {
+    this.emitIn(
+      ctx,
+      new ScoreboardNode(["objectives", "setdisplay"], { slot, objective: this.objective }),
+    );
+    return this;
+  }
+
+  private emitIn(ctx: FunctionContext | undefined, node: ScoreboardNode): void {
+    const target = ctx ?? currentContext();
+    if (!target)
+      throw new Error(
+        "Objective has no active context: call it inside a build() callback, or pass ctx.",
+      );
+    target.emit(node);
   }
 }

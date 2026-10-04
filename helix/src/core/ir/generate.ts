@@ -2,7 +2,7 @@
 // import them without the import cycle.
 import type { Datapack } from "./datapack";
 import { ASTNode, FunctionNode } from "./node";
-import { CodegenContext, Dispatcher } from "./commandhandler";
+import { CodegenContext, Dispatcher, withMacroParams } from "./commandhandler";
 import { validateCommand } from "./command-validator";
 import { sourceOf } from "../debug/sources";
 import {
@@ -73,7 +73,7 @@ export function generateFunction(
   }
 
   const ctx = new CodegenContext(dp, dispatcher);
-  dispatchAll(fn, ctx, dispatcher);
+  withMacroParams(fn, () => dispatchAll(fn, ctx, dispatcher));
   commit(fn, dp, ctx);
   return functionCall(dp, fn.name);
 }
@@ -148,7 +148,7 @@ export function generateRunTargetLine(
   } = {},
 ): { cmd: string; info: LineInfo } {
   const ctx = new CodegenContext(dp, dispatcher);
-  dispatchAll(fn, ctx, dispatcher);
+  withMacroParams(fn, () => dispatchAll(fn, ctx, dispatcher), true);
 
   const inlinable =
     ctx.lines.length === 1 &&

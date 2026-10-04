@@ -3,26 +3,29 @@ import type { NbtInput } from "../../../values/nbt";
 import type { TextComponent } from "../../../values/item/state";
 import { textJson as tellrawJson } from "../text-json";
 import { TellrawPart } from "../../../frontend/nodes/tellraw_part";
+import type { VersionProfile } from "../../../../versions/profile";
+import { atLeast } from "../since";
 
 /** Normalize every form to a text-component object. */
-function textObj(value: TextComponent): Record<string, unknown> {
+export function textObj(value: TextComponent): Record<string, unknown> {
   if (typeof value === "string") return { text: value };
   // No codegen context here, so a span referencing a selector/score/NBT throws by design.
   if (value instanceof TellrawPart) return tellrawJson(value);
   return value;
 }
 
-/** Pre-1.20.5 text: a quoted JSON string, e.g. `'{"text":"Excalibur"}'`. */
+/** Text as a quoted JSON string, the NBT form before 1.21.5, e.g. `'{"text":"Excalibur"}'`. */
 export function textSnbt(value: TextComponent): string {
-  return `'${JSON.stringify(textObj(value))}'`;
+  // Single quotes so the JSON's own quotes need no escaping; `\` and `'` still do.
+  return `'${JSON.stringify(textObj(value)).replace(/[\\']/g, "\\$&")}'`;
 }
 
 /**
- * 1.20.5+ text: an SNBT compound, not a quoted string.
- * Quoting it shows the raw JSON in game and breaks `match_tool`.
+ * Text in a data component: an SNBT compound from 1.21.5, a quoted JSON string before.
+ * Quoting it on 1.21.5+ shows the raw JSON in game and breaks `match_tool`.
  */
-export function textCompound(value: TextComponent): string {
-  return JSON.stringify(textObj(value));
+export function textCompound(value: TextComponent, version: VersionProfile): string {
+  return atLeast(version, "1.21.5") ? JSON.stringify(textObj(value)) : textSnbt(value);
 }
 
 /** JSON text component - the predicate form of the above. */
@@ -38,4 +41,13 @@ export function pageJson(
     return { text: "", extra: page.map((part) => tellrawJson(part)) };
   }
   return typeof page === "string" ? { text: page } : tellrawJson(page);
+}
+
+/** A book page as NBT: a compound from 1.21.5, a JSON string before. */
+export function pageNbt(
+  page: TellrawPart | string | TellrawPart[],
+  version: VersionProfile,
+): NbtInput {
+  const json = pageJson(page);
+  return atLeast(version, "1.21.5") ? json : JSON.stringify(json);
 }

@@ -8,6 +8,9 @@ import { SelectorText } from "../../frontend/nodes/selector_text";
 import { TellrawPart } from "../../frontend/nodes/tellraw_part";
 import { TellrawText } from "../../frontend/nodes/tellraw_text";
 import { Text } from "../../frontend/nodes/text";
+import { Translate } from "../../frontend/nodes/translate";
+import { Keybind } from "../../frontend/nodes/keybind";
+import { atLeast } from "./since";
 import type { ComponentValue } from "../../values/component";
 import { generateSingleNode } from "../generate";
 import { renderValue } from "./render";
@@ -23,6 +26,10 @@ export function textJson(part: TellrawPart, ctx?: CodegenContext): any {
 
   if (part instanceof Text) {
     json.text = part.text;
+  } else if (part instanceof Translate) {
+    json.translate = part.key;
+  } else if (part instanceof Keybind) {
+    json.keybind = part.key;
   } else if (part instanceof Score) {
     json.score = {
       name: renderValue(part.target, needs(ctx, "a score's target").version),
@@ -50,8 +57,18 @@ export function textJson(part: TellrawPart, ctx?: CodegenContext): any {
 
   // Style keys map 1:1 to text-component fields - spread them straight on.
   Object.assign(json, part.style);
-  if (part.clickEvent) json.click_event = clickJson(part.clickEvent, ctx);
-  if (part.hoverEvent) json.hover_event = hoverJson(part.hoverEvent, ctx);
+  // Before 1.21.5 the keys were camelCase and every payload sat under `value`/`contents`.
+  const legacy = ctx !== undefined && !atLeast(ctx.version, "1.21.5");
+  if (part.clickEvent) {
+    const click = clickJson(part.clickEvent, ctx);
+    if (legacy) json.clickEvent = { action: click.action, value: click[CLICK_FIELD[part.clickEvent.action]] };
+    else json.click_event = click;
+  }
+  if (part.hoverEvent) {
+    const hover = hoverJson(part.hoverEvent, ctx);
+    if (legacy) json.hoverEvent = { action: hover.action, contents: hover.value };
+    else json.hover_event = hover;
+  }
 
   return json;
 }

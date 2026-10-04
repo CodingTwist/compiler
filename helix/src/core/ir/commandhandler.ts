@@ -9,6 +9,26 @@ import {
   type LineInfo,
 } from "./line-info";
 
+let macroParams: ReadonlySet<string> | undefined;
+
+/**
+ * Runs `body` with `fn`'s macro args as the ones {@link CodegenContext.emit} looks for.
+ * `inherit` keeps the caller's args when `fn` has none, for a body inlined into its line.
+ */
+export function withMacroParams<T>(
+  fn: { root: { macroParams?: ReadonlySet<string> } },
+  body: () => T,
+  inherit = false,
+): T {
+  const outer = macroParams;
+  macroParams = fn.root.macroParams ?? (inherit ? outer : undefined);
+  try {
+    return body();
+  } finally {
+    macroParams = outer;
+  }
+}
+
 export abstract class CommandHandler<N extends ASTNode = ASTNode> {
   abstract readonly type: N["type"];
   abstract generate(node: N, ctx: CodegenContext): void;
@@ -37,10 +57,10 @@ export class CodegenContext {
 
   /** Emits a line. Without `info` nothing is known about it, so no pass may move it. */
   emit(line: string, info: LineInfo = UNKNOWN_LINE) {
-    // Lines with a `$(arg)` macro need a leading `$`; added here for every handler.
-    // ponytail: a literal "$(" in text would trigger this too.
+    // Lines that read a macro arg need a leading `$`; added here for every handler. Only
+    // the generating function's own args count, so a literal "$(" in text stays literal.
     const text = line.toString();
-    const macro = text.includes("$(");
+    const macro = [...(macroParams ?? [])].some((p) => text.includes(`$(${p})`));
     this.lines.push(macro ? `$${text}` : text);
     // A macro line's text isn't known until it runs, so nothing may be shared from it.
     this.infos.push(

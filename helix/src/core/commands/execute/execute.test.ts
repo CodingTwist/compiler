@@ -181,3 +181,30 @@ describe("ctx.execute() chain builder", () => {
     expect(b).toBe("teleport @s 0.0 0.0 0.0 0.0 0.0");
   });
 });
+
+describe("dimension, heightmap and container clauses", () => {
+  it("renders if/unless dimension and positioned over", () => {
+    const [line] = render((ctx) =>
+      ctx
+        .execute()
+        .unlessDimension(Id("minecraft:overworld"))
+        .positionedOver("motion_blocking")
+        .run((b: any) => b.say("x")),
+    );
+    expect(line).toBe(
+      "execute unless dimension minecraft:overworld positioned over motion_blocking run say x",
+    );
+  });
+
+  it("renders if items block with a slot range", () => {
+    const [line] = render((ctx) =>
+      ctx
+        .execute()
+        .ifItemsBlock(Pos.here(), "container.*", Item.DRAGON_EGG)
+        .run((b: any) => b.say("x")),
+    );
+    expect(line).toBe(
+      "execute if items block ~ ~ ~ container.* minecraft:dragon_egg run say x",
+    );
+  });
+});

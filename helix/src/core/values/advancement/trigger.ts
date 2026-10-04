@@ -20,11 +20,18 @@ export type TriggerSpec =
     }
   | { kind: "player_hurt_entity_matching"; entity: EntityPredicateSpec }
   | { kind: "location"; at: LocationSpec }
+  | { kind: "player_matches"; player: EntityPredicateSpec }
   | { kind: "enter_block"; block: string | BlockValue }
   | { kind: "consume_item"; item: ItemValue }
   | { kind: "player_killed_entity"; entity?: EntityPredicateSpec }
   | { kind: "placed_block"; block: string | Id | BlockValue; at?: LocationSpec }
-  | { kind: "inventory_changed" }
+  | { kind: "inventory_changed"; items: ItemValue[] }
+  | { kind: "player_interacted_with_entity"; entity: EntityPredicateSpec }
+  | { kind: "item_used_on_block"; at: LocationSpec; item?: ItemValue }
+  | { kind: "default_block_use"; at: LocationSpec }
+  | { kind: "item_durability_changed"; item: ItemValue; durability?: number }
+  | { kind: "recipe_unlocked"; recipe: string | Id }
+  | { kind: "entity_hurt_player"; sourceEntity: EntityPredicateSpec }
   | { kind: "impossible" }
   | { kind: "raw"; trigger: string; conditions?: Record<string, unknown> };
 
@@ -69,7 +76,15 @@ export class Trigger {
     return new Trigger({ kind: "location", at: spec });
   }
 
-  /** `minecraft:enter_block` - fires when the player steps into `block`. */
+  /**
+   * `minecraft:location` on a whole player predicate: fires (about once a second) while the
+   * player matches `spec`, e.g. holding a set of advancements.
+   */
+  static playerMatches(spec: EntityPredicateSpec): Trigger {
+    return new Trigger({ kind: "player_matches", player: spec });
+  }
+
+  /** `minecraft:enter_block` - fires when the player steps into `block` (and its states). */
   static enterBlock(block: string | BlockValue): Trigger {
     return new Trigger({ kind: "enter_block", block });
   }
@@ -95,9 +110,51 @@ export class Trigger {
     return new Trigger({ kind: "placed_block", block, at });
   }
 
-  /** `minecraft:inventory_changed` - fires on any inventory change. */
-  static inventoryChanged(): Trigger {
-    return new Trigger({ kind: "inventory_changed" });
+  /**
+   * `minecraft:inventory_changed`: fires on any inventory change, or only while the
+   * inventory holds every one of `items`.
+   */
+  static inventoryChanged(...items: ItemValue[]): Trigger {
+    return new Trigger({ kind: "inventory_changed", items });
+  }
+
+  /**
+   * `minecraft:player_interacted_with_entity`: fires when the player right-clicks an entity
+   * matching `spec`, including an `interaction` entity.
+   */
+  static playerInteractedWithEntity(spec: EntityPredicateSpec): Trigger {
+    return new Trigger({ kind: "player_interacted_with_entity", entity: spec });
+  }
+
+  /**
+   * `minecraft:item_used_on_block`: fires when the player uses an item on a block at `at`,
+   * optionally only with `item`.
+   */
+  static itemUsedOnBlock(at: LocationSpec, item?: ItemValue): Trigger {
+    return new Trigger({ kind: "item_used_on_block", at, item });
+  }
+
+  /** `minecraft:default_block_use`: fires when the player uses (right-clicks) a block at `at`. */
+  static defaultBlockUse(at: LocationSpec): Trigger {
+    return new Trigger({ kind: "default_block_use", at });
+  }
+
+  /**
+   * `minecraft:item_durability_changed`: fires when `item` loses durability, or only when it
+   * is left with `durability` (0 means it just broke).
+   */
+  static itemDurabilityChanged(item: ItemValue, durability?: number): Trigger {
+    return new Trigger({ kind: "item_durability_changed", item, durability });
+  }
+
+  /** `minecraft:recipe_unlocked`: fires when the player learns `recipe`. */
+  static recipeUnlocked(recipe: string | Id): Trigger {
+    return new Trigger({ kind: "recipe_unlocked", recipe });
+  }
+
+  /** `minecraft:entity_hurt_player`: fires when an entity matching `sourceEntity` hurts the player. */
+  static entityHurtPlayer(sourceEntity: EntityPredicateSpec): Trigger {
+    return new Trigger({ kind: "entity_hurt_player", sourceEntity });
   }
 
   /** `minecraft:impossible` - never fires on its own; grant it via `/advancement grant`. */

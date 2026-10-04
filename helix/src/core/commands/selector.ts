@@ -40,6 +40,7 @@ export class SelectorNode extends ASTNode {
     public readonly yBand?: { y: number; dy: number },
     public readonly notGamemodes: string[] = [],
     public readonly origin?: readonly [number, number, number],
+    public readonly advancements: ReadonlyMap<string, boolean> = new Map(),
   ) {
     super();
   }

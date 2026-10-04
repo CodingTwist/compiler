@@ -1,5 +1,5 @@
 // Filters Spyglass diagnostics down to real problems, and places them in the file.
-import { Datapack } from "../core/ir/datapack";
+import { Datapack, registryFilePath } from "../core/ir/datapack";
 
 /** Map a 0-based character offset in `text` to a 1-based line/column. */
 export function offsetToLineCol(
@@ -43,8 +43,7 @@ export function isDeclaredByPack(
 
 /** Is `rel` one of the pack's `dp.registryFile(...)` resources? */
 export function isRegistryFile(dp: Datapack, rel: string): boolean {
-  const prefix = `data/${dp.name}/`;
-  if (!rel.startsWith(prefix)) return false;
-  const inner = rel.slice(prefix.length, -".json".length);
-  return dp.registryFileDefs.has(inner);
+  for (const key of dp.registryFileDefs.keys())
+    if (registryFilePath(dp, key) === rel) return true;
+  return false;
 }

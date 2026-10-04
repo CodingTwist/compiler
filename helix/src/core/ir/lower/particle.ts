@@ -1,6 +1,6 @@
 // Lowers a particle with options to its command form for a version.
 import type { VersionProfile } from "../../../versions/profile";
-import { Float } from "../../values/nbt";
+import { Double, Float } from "../../values/nbt";
 import { toSnbt } from "./nbt/snbt";
 import { atLeast } from "./since";
 import type { ParticleOptionsValue } from "../../values/particle";
@@ -33,6 +33,17 @@ export function particleString(
         ? toSnbt({ color: rgb(o.color).map(Float), scale: Float(o.scale) }, v)
         : ` ${rgb(o.color).map(plain).join(" ")} ${plain(o.scale)}`)
     );
+  }
+  if (o.kind === "trail") {
+    if (!atLeast(v, "1.21.4"))
+      throw new Error(`the trail particle needs 1.21.4+, not ${v.id}`);
+    // A macro arg goes in raw: it is substituted as the entity's own `[x,y,z]` list.
+    const target =
+      "render" in o.target
+        ? o.target.render()
+        : toSnbt(o.target.map(Double), v);
+    const color = toSnbt(rgb(o.color).map(Float), v);
+    return `${p.baseId()}{color:${color},target:${target},duration:${o.duration}}`;
   }
   return (
     p.baseId() +

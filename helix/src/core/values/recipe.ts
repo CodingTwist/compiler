@@ -41,9 +41,11 @@ export class RecipeDef {
     key: Record<string, Ingredient>,
     res: Ingredient,
     count = 1,
+    category?: "building" | "redstone" | "equipment" | "misc",
   ): RecipeDef {
     return new RecipeDef({
       type: json("minecraft:crafting_shaped"),
+      ...(category ? { category: json(category) } : {}),
       pattern: json(pattern),
       key: { kind: "key", key },
       result: result(res, count),

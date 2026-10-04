@@ -8,12 +8,13 @@ import { supportsCommand } from "../../../versions/capabilities";
 import { FunctionId } from "../../values/resource.generated";
 import { DatapackCore, type FunctionTag } from "./core";
 import { ScoreTarget } from "../../values/score_target";
+import type { Component } from "../../values/component";
 
 /** The objective every `dp.variable` lives on; separate from locals so names can't collide. */
 export const VARIABLES_OBJECTIVE = "helix.global";
 
 export class DatapackFunctions extends DatapackCore {
-  objective(name: string, kind: ObjectiveKind = "dummy") {
+  objective(name: string, kind: ObjectiveKind = "dummy", displayName?: Component) {
     const existing = this.objectives.get(name);
 
     if (existing) {
@@ -25,7 +26,7 @@ export class DatapackFunctions extends DatapackCore {
       return existing;
     }
 
-    const obj = new Objective(name, kind);
+    const obj = new Objective(name, kind, displayName);
     this.objectives.set(name, obj);
     return obj;
   }
@@ -111,6 +112,7 @@ export class DatapackFunctions extends DatapackCore {
   ): MacroFn<A> {
     const ref = opts.public ? this.public(name) : this.createFunction(name);
     const params = new Set<string>();
+    ref.node.root.macroParams = params;
     const args = new Proxy({} as A, {
       get: (_, key) => {
         if (typeof key !== "string") return undefined;

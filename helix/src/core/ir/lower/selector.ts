@@ -3,6 +3,13 @@ import type { VersionProfile } from "../../../versions/profile";
 import type { SelectorNode } from "../../commands/selector";
 import { renderValue } from "./render";
 
+/** A selector string value, quoted when it holds characters an unquoted word can't. */
+function quoteWord(s: string): string {
+  return /^[0-9A-Za-z_\-.+]+$/.test(s)
+    ? s
+    : `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
 /**
  * Renders a selector to text, e.g. `@e[scores={x=1..},tag=y]`. Shared by the handler,
  * argument rendering and `Selector.toString`.
@@ -53,10 +60,14 @@ export function renderSelector(
   for (const mode of node.notGamemodes) args.push(`gamemode=!${mode}`);
   if (node.yBand) args.push(`y=${node.yBand.y}`, `dy=${node.yBand.dy}`);
 
+  if (node.advancements.size > 0) {
+    const done = [...node.advancements].map(([id, v]) => `${id}=${v}`);
+    args.push(`advancements={${done.join(",")}}`);
+  }
   for (const tag of node.tags) args.push(`tag=${tag}`);
   for (const predicate of node.predicates) args.push(`predicate=${predicate}`);
   if (node.team) args.push(`team=${node.team}`);
-  if (node.playerName) args.push(`name=${node.playerName}`);
+  if (node.playerName) args.push(`name=${quoteWord(node.playerName)}`);
   // An existence test only needs one match, so `limit=1` lets the engine stop early.
   const limit =
     node.limit ?? (opts.existence && !node.picksOne() ? 1 : undefined);

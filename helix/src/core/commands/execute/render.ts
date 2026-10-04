@@ -30,6 +30,7 @@ export function shared(c: Clause, text: string): SharedClause | undefined {
         : { text, kind: "other", scans: false, forks: false };
     case "in":
     case "positioned":
+    case "positionedOver":
     case "rotated":
     case "facing":
     case "anchored":
@@ -42,6 +43,8 @@ export function shared(c: Clause, text: string): SharedClause | undefined {
     case "entity":
     case "items":
     case "block":
+    case "itemsBlock":
+    case "dimension":
     case "predicate":
     case "callFunction":
     case "storeScore":
@@ -79,6 +82,8 @@ export function clause(
       return `positioned ${renderArg(c.pos, v)}`;
     case "positionedAs":
       return `positioned as ${renderArg(c.sel, v)}`;
+    case "positionedOver":
+      return `positioned over ${c.heightmap}`;
     case "rotated":
       return `rotated ${renderArg(c.rot, v)}`;
     case "rotatedAs":
@@ -105,6 +110,10 @@ export function clause(
       return `${c.mode} items entity ${renderArg(c.sel, v)} ${c.slot} ${renderValue(c.item, v)}`;
     case "block":
       return `${c.mode} block ${renderArg(c.pos, v)} ${renderValue(c.block, v)}`;
+    case "itemsBlock":
+      return `${c.mode} items block ${renderArg(c.pos, v)} ${c.slot} ${renderValue(c.item, v)}`;
+    case "dimension":
+      return `${c.mode} dimension ${c.dim.render()}`;
     case "predicate":
       return `${c.mode} predicate ${c.id}`;
     case "callFunction":

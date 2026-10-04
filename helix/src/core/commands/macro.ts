@@ -66,6 +66,11 @@ declare module "../frontend/context" {
      * Score args are copied into storage first, so the call reads their current values.
      */
     invoke<A extends object>(fn: MacroFn<A>, args: MacroArgs<A>): void;
+    /**
+     * Calls a `dp.macro` function with its args read from NBT (`function … with …`), e.g.
+     * `ctx.invoke(fn, ctx.entity(sel).at())`.
+     */
+    invoke<A extends object>(fn: MacroFn<A>, source: NbtRef): void;
   }
 }
 
@@ -76,9 +81,13 @@ const isScore = (x: unknown): x is Score =>
 export function invokeMacro(
   ctx: FunctionContext,
   fn: MacroFn,
-  args: Record<string, unknown>,
+  args: Record<string, unknown> | NbtRef,
 ): void {
   const name = fn.getName();
+  if (args instanceof NbtRef) {
+    ctx.emit(new MacroCallNode(name, args));
+    return;
+  }
   const missing = [...fn.params].filter((k) => !(k in args));
   if (missing.length)
     throw new Error(`${name} needs args: ${missing.join(", ")}`);

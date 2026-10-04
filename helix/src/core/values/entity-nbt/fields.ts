@@ -3,6 +3,7 @@ import { Byte, Double, Float } from "../nbt";
 import type { NbtInput } from "../nbt";
 import type { ItemValue } from "../item";
 import type { BlockValue } from "../block";
+import type { TextComponent } from "../item/state";
 import { LoweredValue } from "../value";
 import type { EntityNbtSchema } from "./define";
 // The versions the schemas mention. Generated with them.
@@ -63,14 +64,14 @@ export const asEquipment = (v: EquipmentInput): NbtInput =>
     ]),
   );
 
-/** A plain-string display name: a JSON string before 1.21.5, a text compound after. */
+/** A text field (name, sign line, display text): a JSON string before 1.21.5, a text compound after. */
 export class NbtText extends LoweredValue {
-  constructor(readonly text: string) {
+  constructor(readonly text: TextComponent) {
     super();
   }
 }
 
-export const asText = (v: string): NbtInput => new NbtText(v);
+export const asText = (v: TextComponent): NbtInput => new NbtText(v);
 
 /** A field that is itself a typed compound, e.g. `VillagerData`. */
 export class NestedNbt extends LoweredValue {

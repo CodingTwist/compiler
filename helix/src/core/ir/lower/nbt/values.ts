@@ -13,6 +13,7 @@ import { NbtValue, type NbtInput } from "../../../values/nbt";
 import { atLeast } from "../since";
 import { blockStateJson } from "../block";
 import { renderFields } from "./fields";
+import { textObj } from "../item/text";
 
 /** `x` as plain NBT for `v`, or `undefined` if it isn't an NBT-shaped value. */
 export function lowerNbt(x: unknown, v: VersionProfile): NbtInput | undefined {
@@ -26,7 +27,9 @@ export function lowerNbt(x: unknown, v: VersionProfile): NbtInput | undefined {
   if (x instanceof NbtValue) return x.value;
   if (x instanceof NestedNbt) return renderFields(x.schema, x.fields, v);
   if (x instanceof NbtText)
-    return atLeast(v, "1.21.5") ? { text: x.text } : JSON.stringify({ text: x.text });
+    return atLeast(v, "1.21.5")
+      ? (textObj(x.text) as NbtInput)
+      : JSON.stringify(textObj(x.text));
   if (x instanceof BlockStateNbt) return blockStateJson(x.block, v);
   if (x instanceof EffectIdNbt) return effectId(x, v);
   if (x instanceof PotDecorations) {

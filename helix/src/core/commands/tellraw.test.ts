@@ -12,10 +12,12 @@ import { TellrawText } from "../frontend/nodes/tellraw_text";
 import { click } from "../frontend/nodes/click";
 import { hover } from "../frontend/nodes/hover";
 import { Selector } from "../frontend/nodes/selector";
-import { v1_21_4 } from "../../versions/profiles";
+import { v1_21_4, v26_1_2 } from "../../versions/profiles";
+import type { VersionProfile } from "../../versions/profile";
+import { keybind, translate } from "../frontend/nodes";
 
-function createCommandTestEnv() {
-  const dp = new Datapack("testpack", v1_21_4);
+function createCommandTestEnv(version: VersionProfile = v1_21_4) {
+  const dp = new Datapack("testpack", version);
 
   const dispatcher = new Dispatcher(createHandlerMap());
   const ctx = new CodegenContext(dp, dispatcher);
@@ -143,7 +145,7 @@ it("emits mixed tellraw", () => {
   );
 });
 
-it("tellraw click event", () => {
+it("tellraw click event (pre-1.21.5 camelCase form)", () => {
   const temp1: SayNode = new SayNode("hi");
 
   const message = new TellrawText([
@@ -160,7 +162,32 @@ it("tellraw click event", () => {
   command.generate(node, ctx);
 
   expect(ctx.lines[0]).toBe(
+    'tellraw @a {"text":"Test","clickEvent":{"action":"run_command","value":"say hi"},"hoverEvent":{"action":"show_text","contents":[{"text":"hello"}]}}',
+  );
+});
+
+it("tellraw click event (1.21.5+ snake_case form)", () => {
+  const message = new TellrawText([
+    text("Test")
+      .onClick(click.command(new SayNode("hi")))
+      .onHover(hover.text(text("hello"))),
+  ]);
+  const { ctx } = createCommandTestEnv(v26_1_2);
+  new TellrawCommand().generate(new TellrawNode(new Selector("@a").build(), message), ctx);
+  expect(ctx.lines[0]).toBe(
     'tellraw @a {"text":"Test","click_event":{"action":"run_command","command":"say hi"},"hover_event":{"action":"show_text","value":[{"text":"hello"}]}}',
+  );
+});
+
+it("tellraw translate, keybind and font spans", () => {
+  const message = new TellrawText([
+    translate("block.minecraft.stone"),
+    keybind("key.jump").font("minecraft:alt"),
+  ]);
+  const { ctx } = createCommandTestEnv();
+  new TellrawCommand().generate(new TellrawNode(new Selector("@a").build(), message), ctx);
+  expect(ctx.lines[0]).toBe(
+    'tellraw @a [{"translate":"block.minecraft.stone"},{"keybind":"key.jump","font":"minecraft:alt"}]',
   );
 });
 
@@ -173,6 +200,6 @@ it("tellraw click runs a function", () => {
     ctx,
   );
   expect(ctx.lines[0]).toBe(
-    'tellraw @a {"text":"x","click_event":{"action":"run_command","command":"function testpack:rules"}}',
+    'tellraw @a {"text":"x","clickEvent":{"action":"run_command","value":"function testpack:rules"}}',
   );
 });

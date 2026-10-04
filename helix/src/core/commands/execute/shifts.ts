@@ -2,7 +2,7 @@
 import { FunctionContext } from "../../frontend/context";
 import { Selector } from "../../frontend/nodes/selector";
 import { EntityAnchor, Id, Pos, Relation, Swizzle } from "../../values";
-import type { Clause, ExecuteNode } from "./types";
+import type { Clause, ExecuteNode, Heightmap } from "./types";
 
 /** Context-shift clauses of {@link ExecuteBuilder}; each adds a clause and returns the chain. */
 export class ExecuteShifts {
@@ -38,6 +38,10 @@ export class ExecuteShifts {
   }
   positionedAs(sel: Selector): this {
     return this.push({ k: "positionedAs", sel });
+  }
+  /** `positioned over <heightmap>` - keep x/z, move y to the top of that heightmap. */
+  positionedOver(heightmap: Heightmap): this {
+    return this.push({ k: "positionedOver", heightmap });
   }
   /** `rotated <yaw> <pitch>` - e.g. `Pos.rel(0, Pos.abs(0))` keeps yaw, levels pitch. */
   rotated(rot: Pos): this {

@@ -81,6 +81,7 @@ const HAND_REFINED = new Set([
   "setblock",
   "data",
   "stopsound",
+  "recipe",
   "summon",
   "particle",
   "playsound",

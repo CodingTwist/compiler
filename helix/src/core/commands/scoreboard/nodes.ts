@@ -33,6 +33,7 @@ export const scoreInitNode = (objective: Objective): ScoreboardNode =>
   new ScoreboardNode(["objectives", "add"], {
     objective: objective.getName(),
     criteria: objective.kind,
+    ...(objective.displayName ? { displayName: objective.displayName } : {}),
   });
 
 /** `scoreboard players operation <a> <op> <b>` - score arithmetic. */

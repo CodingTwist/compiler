@@ -304,7 +304,7 @@ function encoderFor(type) {
   if (/^\[float\]/.test(t)) return { enc: "asFloats", ts: "readonly number[]" };
   if (/^\[/.test(t)) return { enc: "asList", ts: "readonly NbtInput[]" };
   if (/text_component|\bText\b/.test(t) && /string/.test(t))
-    return { enc: "asText", ts: "string" };
+    return { enc: "asText", ts: "TextComponent" };
   return { enc: undefined, ts: "NbtInput" };
 }
 
@@ -490,10 +490,30 @@ function main(structs, dataVersions) {
       .filter(Boolean)
       .join("\n");
 
+    // A child gated `until V` over an inherited `since V` of the same key (the marker's
+    // `data`, which moved up to every entity) is the same field throughout: drop the gate,
+    // or the child's entry would hide the parent's from V on.
+    const inheritedFields = (name, acc = new Map()) => {
+      const p = byName.get(name);
+      if (!p) return acc;
+      for (const q of parents(p)) inheritedFields(q, acc);
+      for (const f of resolved.get(name) ?? []) acc.set(f.name, f);
+      return acc;
+    };
+    const parentFields = new Map(
+      parents(s).flatMap((p) => [...inheritedFields(p)]),
+    );
+    const ungated = (f) => {
+      const p = parentFields.get(f.name);
+      if (!p || p.key !== f.key || p.ts !== f.ts || f.rename) return f;
+      if (f.until && p.since === f.until) return { ...f, until: undefined };
+      if (f.since && p.until === f.since) return { ...f, since: undefined };
+      return f;
+    };
     const schema = [
       `export const ${structConst(name)}: EntityNbtSchema<${name}Fields> = {`,
       ...parents(s).map((p) => `  ...${structConst(tsName(p))},`),
-      ...fields.map(
+      ...fields.map(ungated).map(
         (f) =>
           `  ${f.name}: ${f.rename ? renameSource(f, f.rename) : fieldSource(f)},`,
       ),
@@ -537,6 +557,7 @@ import {
 } from "./entity-nbt";
 import { Byte, Double, Float, IntArray, Long, Short, type NbtInput } from "./nbt";
 import type { BlockValue } from "./block";
+import type { TextComponent } from "./item/state";
 ${
   usedConcepts.size
     ? `import type { ${[...usedConcepts].sort().join(", ")} } from "./resource.generated";\n`

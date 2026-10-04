@@ -12,6 +12,7 @@ export interface TextStyle {
   strikethrough?: boolean;
   obfuscated?: boolean;
   color?: string;
+  font?: string;
 }
 
 export abstract class TellrawPart {
@@ -48,6 +49,12 @@ export abstract class TellrawPart {
 
   obfuscated(value = true): this {
     this.style.obfuscated = value;
+    return this;
+  }
+
+  /** Renders this span in another font, e.g. `minecraft:illageralt`. */
+  font(id: string): this {
+    this.style.font = id;
     return this;
   }
 

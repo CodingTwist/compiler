@@ -26,7 +26,21 @@ export function splitDefName(
   return { namespace: name.slice(0, colon), path: name.slice(colon + 1) };
 }
 
+/** Where a `registryFile` key (`<folder>/<name>`, name maybe namespaced) is written. */
+export function registryFilePath(dp: { name: string }, key: string): string {
+  const colon = key.indexOf(":");
+  const slash = colon === -1 ? key.lastIndexOf("/") : key.lastIndexOf("/", colon);
+  const { namespace, path } = splitDefName(dp, key.slice(slash + 1));
+  return `data/${namespace}/${key.slice(0, slash)}/${path}.json`;
+}
+
 export class DatapackData extends DatapackTags {
+  /** The id a registered name gets: `<pack>:<name>`, or the name itself if namespaced. */
+  private defId(name: string): string {
+    const { namespace, path } = splitDefName(this, name);
+    return `${namespace}:${path}`;
+  }
+
   private predicates = new Map<string, Predicate>();
   private advancements = new Map<string, AdvancementDef>();
   private lootTables = new Map<string, LootTableDef>();
@@ -42,7 +56,7 @@ export class DatapackData extends DatapackTags {
    */
   predicate(name: string, predicate: Predicate): PredicateRef {
     this.registerDef(this.predicates, "Predicate", name, predicate);
-    return new PredicateRef(`${this.name}:${name}`);
+    return new PredicateRef(this.defId(name));
   }
 
   /** Registered predicates (name → definition), for codegen. */
@@ -56,7 +70,7 @@ export class DatapackData extends DatapackTags {
    */
   advancement(name: string, def: AdvancementDef): Advancement {
     this.registerDef(this.advancements, "Advancement", name, def);
-    return Advancement(`${this.name}:${name}`);
+    return Advancement(this.defId(name));
   }
 
   /** Registered advancements (name → definition), for codegen. */
@@ -67,30 +81,30 @@ export class DatapackData extends DatapackTags {
   /**
    * A repeatable event: `body` runs as the player every time `trigger` fires.
    *
-   * Emits the advancement and a reward function that revokes it, so it can't be left firing
-   * only once:
+   * Emits the advancement and a reward function that revokes it first, so the event re-arms
+   * even when `body` returns early:
    *
    *   dp.event("eat_chorus", Trigger.consumeItem(Item.CHORUS_FRUIT), (ctx) => { ... });
    *
-   * The function and advancement are private and share one name.
-   * For conditions you could test on a tick, use a {@link Predicate} instead.
+   * Pass a record of named triggers to fire on any of them. The function and advancement are
+   * private and share one name. For conditions you could test on a tick, use a
+   * {@link Predicate} instead.
    */
   event(
     name: string,
-    trigger: Trigger,
+    trigger: Trigger | Record<string, Trigger>,
     body: (ctx: FunctionContext) => void,
   ): { advancement: Advancement; fn: FunctionRef } {
     const fn = this.createFunction(name);
     const path = fn.getName();
-    const advancement = this.advancement(
-      path,
-      new AdvancementDef()
-        .criterion("trigger", trigger)
-        .reward(`${this.name}:${path}`),
-    );
+    const def = new AdvancementDef().reward(`${this.name}:${path}`);
+    const criteria = trigger instanceof Trigger ? { trigger } : trigger;
+    for (const [key, t] of Object.entries(criteria)) def.criterion(key, t);
+    if (Object.keys(criteria).length > 1) def.anyOf();
+    const advancement = this.advancement(path, def);
     fn.build((ctx) => {
-      body(ctx);
       ctx.advancement().revokeOnly(Selector.self(), advancement);
+      body(ctx);
     });
     return { advancement, fn };
   }
@@ -98,7 +112,7 @@ export class DatapackData extends DatapackTags {
   /** Registers a {@link LootTableDef} and returns its ref. */
   lootTable(name: string, table: LootTableDef): LootTableRef {
     this.registerDef(this.lootTables, "Loot table", name, table);
-    return new LootTableRef(`${this.name}:${name}`);
+    return new LootTableRef(this.defId(name));
   }
 
   /** Registered loot tables (name → definition), for codegen. */
@@ -109,7 +123,7 @@ export class DatapackData extends DatapackTags {
   /** Registers an {@link ItemModifier} and returns its ref for `/item modify`. */
   itemModifier(name: string, modifier: ItemModifier): ItemModifierRef {
     this.registerDef(this.itemModifiers, "Item modifier", name, modifier);
-    return new ItemModifierRef(`${this.name}:${name}`);
+    return new ItemModifierRef(this.defId(name));
   }
 
   /** Registered item modifiers (name → definition), for codegen. */
@@ -120,7 +134,7 @@ export class DatapackData extends DatapackTags {
   /** Registers a {@link RecipeDef} and returns its ref for `/recipe give|take`. */
   recipe(name: string, recipe: RecipeDef): RecipeRef {
     this.registerDef(this.recipes, "Recipe", name, recipe);
-    return new RecipeRef(`${this.name}:${name}`);
+    return new RecipeRef(this.defId(name));
   }
 
   /** Registered recipes (name → definition), for codegen. */

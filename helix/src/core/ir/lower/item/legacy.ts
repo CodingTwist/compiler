@@ -6,6 +6,10 @@ import { textSnbt } from "./text";
 
 /** Pre-1.20.5 NBT fragments (between the `{}`). */
 export function legacyNbt(s: ItemState, version: VersionProfile): string {
+  if (s.hiddenTooltips.length > 0)
+    throw new Error(`Item.hideTooltip() needs 1.21.5+, not ${version.id}`);
+  if (s.itemName !== undefined)
+    throw new Error(`Item.itemName() needs data components (1.20.5+), not ${version.id}`);
   if (s.writtenBook !== undefined) {
     throw new Error(
       `Item.writtenBook() needs data components (1.20.5+); target version ${version.id} predates them.`,
