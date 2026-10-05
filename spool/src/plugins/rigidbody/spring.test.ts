@@ -1,6 +1,6 @@
 // Pulls a body with a spring in the helix simulator.
 import { describe, expect, it } from "vitest";
-import { Datapack, Item, Objective, ScoreTarget, ScoreVec3, Sim, buildDatapack, math, v26_3_rc_2 } from "helix";
+import { Datapack, Item, Objective, ScoreTarget, ScoreVec3, Sim, buildDatapack, math, v26_3 } from "helix";
 import { installKit } from "../../kit";
 import { rigidbody } from ".";
 
@@ -8,7 +8,7 @@ installKit([rigidbody]);
 
 /** A cube centred at y = 70.5 on a spring from 9 blocks above its top face; returns its stored velocity (mm/tick). */
 function pull(rest: number) {
-  const dp = new Datapack("test", v26_3_rc_2);
+  const dp = new Datapack("test", v26_3);
   const rb = dp.rigidbody();
   const work = new Objective("rb.work");
   const anchor = ScoreVec3.from((a) => work.score(ScoreTarget(`#anchor_${a}`))).scaled(1000);

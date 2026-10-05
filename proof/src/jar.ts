@@ -1,6 +1,6 @@
 // Finds and caches the vanilla dedicated-server jar for a version id.
 //
-//   const jar = await serverJar("26.3-rc-2");   // ~/.cache/proof/server/26.3-rc-2/server.jar
+//   const jar = await serverJar("26.3");   // ~/.cache/proof/server/26.3/server.jar
 //
 // `PROOF_SERVER_JAR` overrides the lookup entirely, for offline or non-Mojang builds.
 import crypto from "crypto";

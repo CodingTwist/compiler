@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderValue } from "../ir/lower/render";
-import { v1_20_1, v1_21_4, v26_3_rc_2 } from "../../versions/profiles";
+import { v1_20_1, v1_21_4, v26_3 } from "../../versions/profiles";
 import {
   Chest,
   Dispenser,
@@ -48,7 +48,7 @@ describe("block-entities.generated", () => {
 
   it("sign front_text is a text compound per line from 1.21.5", () => {
     const s = Sign({ frontText: { messages: ["hi", "there"] } });
-    expect(renderValue(s, v26_3_rc_2)).toBe(
+    expect(renderValue(s, v26_3)).toBe(
       '{front_text:{messages:[{text:"hi"},{text:"there"}]}}',
     );
   });

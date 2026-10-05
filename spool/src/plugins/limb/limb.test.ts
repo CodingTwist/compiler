@@ -1,6 +1,6 @@
 // Walks a body in the helix simulator and checks the legs stay attached, keep their length and plant on the ground.
 import { describe, expect, it } from "vitest";
-import { Block, Datapack, Sim, buildDatapack, v26_3_rc_2 } from "helix";
+import { Block, Datapack, Sim, buildDatapack, v26_3 } from "helix";
 import { limb } from ".";
 import type { Leg } from ".";
 
@@ -10,7 +10,7 @@ const BONES = [1.0, 1.2];
 const MOUNT_Y = 0.5;
 
 function world(legs: Leg[], yaw = 0) {
-  const dp = new Datapack("test", v26_3_rc_2);
+  const dp = new Datapack("test", v26_3);
   limb(dp.group("spider"), { name: "spider", legs, bones: BONES, block: Block.BLACK_CONCRETE, mountY: MOUNT_Y });
   const sim = new Sim(buildDatapack(dp), {
     block: (x, y, z) => (y < FLOOR || (y === FLOOR && x === 1 && z === 6) ? "minecraft:stone" : "minecraft:air"),

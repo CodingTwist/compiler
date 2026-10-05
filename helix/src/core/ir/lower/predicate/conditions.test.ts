@@ -4,7 +4,7 @@ import {
   v1_20_1,
   v1_21_4,
   v26_1_2,
-  v26_3_rc_2,
+  v26_3,
 } from "../../../../versions/profiles";
 import { Enchantment, EntityType } from "../../../values/resource.generated";
 import { Predicate } from "../../../values/predicate";
@@ -14,7 +14,7 @@ describe("loot and world conditions", () => {
     expect(predicateJson(Predicate.killedByPlayer(), v1_21_4)).toEqual({
       condition: "minecraft:killed_by_player",
     });
-    expect(predicateJson(Predicate.survivesExplosion(), v26_3_rc_2)).toEqual({
+    expect(predicateJson(Predicate.survivesExplosion(), v26_3)).toEqual({
       type: "minecraft:survives_explosion",
     });
     expect(
@@ -44,7 +44,7 @@ describe("loot and world conditions", () => {
       },
     });
     expect(() => predicateJson(p, v1_20_1)).toThrow("isDirect needs 1.21+");
-    expect((predicateJson(p, v26_3_rc_2) as any).predicate.tags[0].id).toBe(
+    expect((predicateJson(p, v26_3) as any).predicate.tags[0].id).toBe(
       "#minecraft:is_fire",
     );
   });

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { Datapack } from "../ir/datapack";
 import { buildDatapack } from "../codegen/codegen";
 import { math } from "../frontend/nodes/math";
-import { v1_20_1, v1_21_4, v26_3_rc_2 } from "../../versions/profiles";
+import { v1_20_1, v1_21_4, v26_3 } from "../../versions/profiles";
 
 /** Every function file, joined, after a full report build. */
 function output(dp: Datapack): string {
@@ -40,7 +40,7 @@ describe("ctx.let", () => {
         v1_21_4,
         "scoreboard players operation #f.1 helix.var *= #f.0 helix.var",
       ],
-      [v26_3_rc_2, "execute store result score #f.1 helix.var run compute"],
+      [v26_3, "execute store result score #f.1 helix.var run compute"],
     ] as const) {
       const dp = new Datapack("p", version);
       dp.public("f").build((ctx) => {

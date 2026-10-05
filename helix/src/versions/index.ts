@@ -13,5 +13,5 @@ export {
   v1_21_4,
   v26_1_2,
   v26_2,
-  v26_3_rc_2,
+  v26_3,
 } from "./profiles";

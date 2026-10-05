@@ -7,10 +7,10 @@ import {
   Pos,
   Selector,
   ScoreVec3,
-  v26_3_rc_2,
+  v26_3,
 } from "../src";
 
-export default definePack({ version: v26_3_rc_2 }, (dp) => {
+export default definePack({ version: v26_3 }, (dp) => {
   // 1000 units per block, so formulas read in blocks.
   const blocks = (name: string) =>
     dp.objective(`phys.${name}`).score(Selector.self()).scaled(1000);

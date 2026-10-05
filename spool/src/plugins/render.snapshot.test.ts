@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { Datapack, v26_2, v26_3_rc_2 } from "helix";
+import { Datapack, v26_2, v26_3 } from "helix";
 import { installKit } from "../kit";
 import { playerMotion } from "./player_motion";
 import { raycast } from "./raycast";
@@ -17,7 +17,7 @@ installKit([playerMotion, raycast, grapple, ballistics]);
  */
 it.each([
   ["26.2", v26_2],
-  ["26.3-rc-2", v26_3_rc_2],
+  ["26.3", v26_3],
 ])("renders the same pack on %s", async (id, version) => {
   const dp = new Datapack("test", version);
   dp.grapple();

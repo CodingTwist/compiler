@@ -99,8 +99,8 @@ public final class MobTests {
     var summon =
         server
             .getFunctions()
-            .get(net.minecraft.resources.Identifier.parse("proof:golem/summon"))
-            .orElseThrow(() -> h.assertionException("the pack has no proof:golem/summon"));
+            .get(net.minecraft.resources.Identifier.parse("proof:summon"))
+            .orElseThrow(() -> h.assertionException("the pack has no proof:summon"));
     server
         .getFunctions()
         .execute(summon, server.createCommandSourceStack().withPosition(h.absoluteVec(vec(SPAWN))));

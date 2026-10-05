@@ -1,11 +1,11 @@
 // A rig on its own: summon, face, relay, and cleanup, emitted once however often they're called.
 import { describe, expect, it } from "vitest";
-import { Block, Datapack, Display, Selector, buildDatapack, v26_3_rc_2 } from "helix";
+import { Block, Datapack, Display, Selector, buildDatapack, v26_3 } from "helix";
 import { rig } from ".";
 
 describe("rig", () => {
   it("rides a vehicle and cleans up without a mob", () => {
-    const dp = new Datapack("test", v26_3_rc_2);
+    const dp = new Datapack("test", v26_3);
     const r = rig(dp.group("cart"), { name: "cart", model: Display(Block.STONE).hitbox(1, 1) });
     const cart = () => Selector.allEntities().tag("cart").limit(1);
     dp.public("spawn").build((ctx) => r.summonOn(ctx, cart));

@@ -6,7 +6,7 @@ import { Item } from "../../values/item";
 import { Block } from "../../values/block";
 import { Advancement, Dimension, FunctionId } from "../../values/resource.generated";
 import { Predicate } from "../../values/predicate";
-import { v1_21_4, v26_3_rc_2 } from "../../../versions/profiles";
+import { v1_21_4, v26_3 } from "../../../versions/profiles";
 import { advancementJson, criterionJson } from "./advancement";
 
 describe("Trigger", () => {
@@ -34,7 +34,7 @@ describe("Trigger", () => {
     expect(
       criterionJson(
         Trigger.playerHurtEntityMatching({ type: "minecraft:interaction" }),
-        v26_3_rc_2,
+        v26_3,
       ),
     ).toEqual({
       trigger: "minecraft:player_hurt_entity",
@@ -148,7 +148,7 @@ describe("Trigger location/entity/block helpers", () => {
 describe("Trigger on 26.3", () => {
   it("location takes one entity_properties condition keyed by type", () => {
     expect(
-      criterionJson(Trigger.location({ position: { x: 1 } }), v26_3_rc_2),
+      criterionJson(Trigger.location({ position: { x: 1 } }), v26_3),
     ).toEqual({
       trigger: "minecraft:location",
       conditions: {

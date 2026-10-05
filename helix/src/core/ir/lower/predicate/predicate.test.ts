@@ -14,7 +14,7 @@ import { IfElseNode, predicateCheck } from "../../../commands/if";
 import { FunctionNode } from "../../node";
 import { FunctionContext } from "../../../frontend/context";
 import { v1_21_4 } from "../../../../versions/profiles";
-import { v1_20_1, v26_3_rc_2 } from "../../../../versions/profiles";
+import { v1_20_1, v26_3 } from "../../../../versions/profiles";
 
 describe("Predicate builder", () => {
   it("renders scoreValue as value_check before 26.3 and int_value_check since", () => {
@@ -23,7 +23,7 @@ describe("Predicate builder", () => {
       condition: "minecraft:value_check",
       range: 1,
     });
-    expect(predicateJson(p, v26_3_rc_2)).toMatchObject({
+    expect(predicateJson(p, v26_3)).toMatchObject({
       type: "minecraft:int_value_check",
       test: 1,
     });

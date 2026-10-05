@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Datapack } from "../../../ir/datapack";
-import { v1_21_4, v26_3_rc_2 } from "../../../../versions/profiles";
+import { v1_21_4, v26_3 } from "../../../../versions/profiles";
 import { Objective } from "../objective";
 import { math } from ".";
 import { ScoreTarget } from "../../../values/score_target";
@@ -107,7 +107,7 @@ describe("math`` as a scoreboard chain", () => {
 
   it("takes the scoreboard branch for a profile with no command tree", () => {
     const stub = {
-      ...v26_3_rc_2,
+      ...v26_3,
       commands: undefined,
     } as unknown as VersionProfile;
     expect(

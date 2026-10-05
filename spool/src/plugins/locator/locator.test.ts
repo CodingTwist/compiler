@@ -1,11 +1,11 @@
 // Moves the locator in the helix simulator.
 import { describe, expect, it } from "vitest";
-import { Datapack, Objective, ScoreTarget, ScoreVec3, Sim, buildDatapack, math, v26_3_rc_2 } from "helix";
+import { Datapack, Objective, ScoreTarget, ScoreVec3, Sim, buildDatapack, math, v26_3 } from "helix";
 import { locator } from ".";
 
 describe("locator", () => {
   it("summons once and moves to a scaled score position", () => {
-    const dp = new Datapack("test", v26_3_rc_2);
+    const dp = new Datapack("test", v26_3);
     const loc = locator(dp);
     expect(locator(dp)).toBe(loc);
     const point = ScoreVec3.from((a) => new Objective("work").score(ScoreTarget(`#p_${a}`))).scaled(1000);

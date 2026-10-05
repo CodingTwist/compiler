@@ -1,6 +1,6 @@
 // Drops bodies in the helix simulator and checks they land, slide, bounce and stack sensibly.
 import { describe, expect, it } from "vitest";
-import { Datapack, Item, Sim, buildDatapack, quat, v26_3_rc_2 } from "helix";
+import { Datapack, Item, Sim, buildDatapack, quat, v26_3 } from "helix";
 import type { Quat } from "helix";
 import { installKit } from "../../kit";
 import { rigidbody } from ".";
@@ -17,7 +17,7 @@ const WALL = 3;
 
 /** Builds the pack, spawns each body with its own spawn function, and gives it a starting push. */
 function world(...bodies: BodyInit[]) {
-  const dp = new Datapack("test", v26_3_rc_2);
+  const dp = new Datapack("test", v26_3);
   const rb = dp.rigidbody();
   bodies.forEach((b, n) => dp.public(`spawn_${n}`).build((ctx) => rb.spawn(ctx, { item: Item.STONE, rotation: b.rotation })));
   const sim = new Sim(buildDatapack(dp), {

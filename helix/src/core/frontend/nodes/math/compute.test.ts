@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Datapack } from "../../../ir/datapack";
-import { v1_21_4, v26_3_rc_2 } from "../../../../versions/profiles";
+import { v1_21_4, v26_3 } from "../../../../versions/profiles";
 import { Objective } from "../objective";
 import { ScoreVec3 } from "../score_vec3";
 import { math } from ".";
@@ -40,7 +40,7 @@ describe("math`` on /compute (26.3+)", () => {
     );
 
   it("is one /compute command on 26.3", () => {
-    const [line, ...rest] = emit(coef, v26_3_rc_2);
+    const [line, ...rest] = emit(coef, v26_3);
     expect(rest).toEqual([]);
     expect(line).toBe(
       "execute store result score #coef work run compute default integer " +
@@ -57,7 +57,7 @@ describe("math`` on /compute (26.3+)", () => {
   it("crosses to the float side and back for sqrt on 26.3", () => {
     const [line, ...rest] = emit(
       () => math`sqrt(len2(${vec("v")}))`.into(sc("speed")),
-      v26_3_rc_2,
+      v26_3,
     );
     expect(rest).toEqual([]);
     expect(line).toContain(
@@ -71,7 +71,7 @@ describe("math`` on /compute (26.3+)", () => {
     // truncates exactly once - at the outside.
     const [line] = emit(
       () => math`sqrt(${sc("a")}) / 2`.into(sc("d")),
-      v26_3_rc_2,
+      v26_3,
     );
     expect(line).toContain(
       'compute default integer {"type":"from_float","input":' +
@@ -84,7 +84,7 @@ describe("math`` on /compute (26.3+)", () => {
   it("keeps an int-only formula off the float side entirely", () => {
     const [line] = emit(
       () => math`${sc("a")} / 2 + ${sc("b")}`.into(sc("d")),
-      v26_3_rc_2,
+      v26_3,
     );
     expect(line).toContain("floor_div");
     expect(line).not.toContain("from_int");
@@ -94,7 +94,7 @@ describe("math`` on /compute (26.3+)", () => {
   it("crosses two vectors per axis, one /compute each", () => {
     const lines = emit(
       () => math`cross(${vec("a")}, ${vec("b")})`.into(vec("c")),
-      v26_3_rc_2,
+      v26_3,
     );
     expect(lines).toHaveLength(3);
     // x = a.y·b.z − a.z·b.y
@@ -110,14 +110,14 @@ describe("math`` on /compute (26.3+)", () => {
   });
 
   it("lowers len(v) to one `length` node", () => {
-    const [line] = emit(() => math`len(${vec("v")})`.into(sc("d")), v26_3_rc_2);
+    const [line] = emit(() => math`len(${vec("v")})`.into(sc("d")), v26_3);
     expect(line).toContain('{"type":"length","inputs":[{"type":"from_int"');
   });
 
   it("takes scalar legs in len(), as the hypotenuse", () => {
     const [line] = emit(
       () => math`len(${sc("a")}, ${sc("b")})`.into(sc("d")),
-      v26_3_rc_2,
+      v26_3,
     );
     expect(line).toContain('{"type":"length","inputs":[{"type":"from_int"');
     expect(bad2(() => math`len(${vec("v")}, ${sc("a")})`)).toContain(
@@ -129,7 +129,7 @@ describe("math`` on /compute (26.3+)", () => {
     const [line] = emit(
       () =>
         math`round(${ContextFloat.uniform(0, 1)} * ${sc("k")})`.into(sc("d")),
-      v26_3_rc_2,
+      v26_3,
     );
     expect(line).toContain(
       '{"type":"round","input":{"type":"mul","inputs":' +
@@ -141,7 +141,7 @@ describe("math`` on /compute (26.3+)", () => {
     // `* 0.5` used to emit `0.5` as an integer constant, which the server rejects.
     const [line] = emit(
       () => math`${sc("a")} * 0.5 + 1`.into(sc("d")),
-      v26_3_rc_2,
+      v26_3,
     );
     expect(line).toContain(
       'compute default integer {"type":"from_float","input":' +
@@ -152,14 +152,14 @@ describe("math`` on /compute (26.3+)", () => {
     // A whole-number literal still never forces a crossing.
     const [intOnly] = emit(
       () => math`${sc("a")} * 2 + 1`.into(sc("d")),
-      v26_3_rc_2,
+      v26_3,
     );
     expect(intOnly).not.toContain("from_int");
     expect(intOnly).not.toContain("from_float");
   });
 
   it("uses a scoreboard chain of up to two commands, even on 26.3", () => {
-    const on26 = (build: () => void) => emit(build, v26_3_rc_2);
+    const on26 = (build: () => void) => emit(build, v26_3);
     expect(on26(() => math`${sc("a")} + 5`.into(sc("a")))).toEqual([
       "scoreboard players add #a work 5",
     ]);
@@ -192,21 +192,21 @@ describe("math`` on /compute (26.3+)", () => {
 
   it("reads @s through the context, and other selectors via the chain", () => {
     const self = work.score(Selector.self());
-    const [line] = emit(() => math`sqrt(${self})`.into(sc("a")), v26_3_rc_2);
+    const [line] = emit(() => math`sqrt(${self})`.into(sc("a")), v26_3);
     expect(line).toContain('"target":{"type":"context","target":"this"}');
 
     const near = work.score(Selector.nearest());
     expect(
       emit(
         () => math`${near} * ${sc("b")} + ${sc("c")}`.into(sc("a")),
-        v26_3_rc_2,
+        v26_3,
       ),
     ).toEqual([
       "scoreboard players operation #a work = @p work",
       "scoreboard players operation #a work *= #b work",
       "scoreboard players operation #a work += #c work",
     ]);
-    expect(bad2(() => emit(() => math`sqrt(${near})`.into(sc("a")), v26_3_rc_2)))
+    expect(bad2(() => emit(() => math`sqrt(${near})`.into(sc("a")), v26_3)))
       .toContain("sqrt()");
   });
 
@@ -219,7 +219,7 @@ describe("math`` on /compute (26.3+)", () => {
             Selector.self(),
             math`len(${vec("v")}) * 0.05`.floatProvider,
           ),
-      v26_3_rc_2,
+      v26_3,
     );
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("compute entity @s float");

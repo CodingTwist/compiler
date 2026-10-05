@@ -1,11 +1,11 @@
 // Runs a sequence tick by tick in the helix simulator.
 import { describe, expect, it } from "vitest";
-import { Datapack, Objective, Range, Selector, Sim, buildDatapack, v26_3_rc_2 } from "helix";
+import { Datapack, Objective, Range, Selector, Sim, buildDatapack, v26_3 } from "helix";
 import { sequence } from ".";
 
 describe("sequence", () => {
   it("counts per entity, runs matching steps, and stops after finish", () => {
-    const dp = new Datapack("test", v26_3_rc_2);
+    const dp = new Datapack("test", v26_3);
     const timer = new Objective("t");
     const hits = new Objective("hits");
     const seq = sequence(dp, "seq", { entities: () => Selector.allEntities().tag("door"), tag: "running", timer }, (s) => [

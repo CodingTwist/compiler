@@ -1,11 +1,11 @@
 // Seeds the level once and dispatches bodies on it.
 import { describe, expect, it } from "vitest";
-import { Datapack, buildDatapack, v26_3_rc_2 } from "helix";
+import { Datapack, buildDatapack, v26_3 } from "helix";
 import { byDifficulty, difficulty } from ".";
 
 describe("difficulty", () => {
   it("seeds only once per pack and builds one body per level", () => {
-    const dp = new Datapack("test", v26_3_rc_2);
+    const dp = new Datapack("test", v26_3);
     difficulty(dp);
     difficulty(dp);
     const fn = byDifficulty(dp, "hit", (c, level) => c.say(level));

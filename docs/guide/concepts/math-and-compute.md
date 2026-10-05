@@ -63,9 +63,9 @@ float side, where the same expression gives `-1`. `/compute` has no float floor-
 match it with.
 
 ```ts compile
-import { Datapack, v26_3_rc_2, ScoreTarget, ScoreVec3, math } from "helix";
+import { Datapack, v26_3, ScoreTarget, ScoreVec3, math } from "helix";
 
-const dp = new Datapack("sqrt-demo", v26_3_rc_2);
+const dp = new Datapack("sqrt-demo", v26_3);
 const phys = dp.objective("phys");
 const cell = (name) => phys.score(ScoreTarget(name));
 
@@ -74,7 +74,7 @@ tick.build((ctx) => {
   const vel = new ScoreVec3(cell("vx"), cell("vy"), cell("vz"));
 
   // speed = |vel|, to the nearest whole unit. One command on this target;
-  // change v26_3_rc_2 to v26_2 above and the build fails instead of the pack.
+  // change v26_3 to v26_2 above and the build fails instead of the pack.
   math`round(len(${vel}))`.into(cell("speed"), ctx);
 
   // …and *100, for two decimal places in an integer cell. The scaling happens
@@ -143,9 +143,9 @@ Retarget the pack at 26.3 and the whole theorem is one formula - the `sqrt` wrap
 same `add` node, and the root is taken in floats before anything truncates:
 
 ```ts compile
-import { Datapack, v26_3_rc_2, ScoreTarget, math } from "helix";
+import { Datapack, v26_3, ScoreTarget, math } from "helix";
 
-const dp = new Datapack("hypotenuse-demo", v26_3_rc_2);
+const dp = new Datapack("hypotenuse-demo", v26_3);
 const stats = dp.objective("stats");
 
 const tick = dp.createFunction("tick");
@@ -247,14 +247,14 @@ to land a formula in entity or block data, hand the formula over as a provider w
 ```ts compile
 import {
   Datapack,
-  v26_3_rc_2,
+  v26_3,
   ScoreTarget,
   ScoreVec3,
   Selector,
   math,
 } from "helix";
 
-const dp = new Datapack("compute-dest-demo", v26_3_rc_2);
+const dp = new Datapack("compute-dest-demo", v26_3);
 const phys = dp.objective("phys");
 const cell = (name) => phys.score(ScoreTarget(name));
 
@@ -286,14 +286,14 @@ kind of expression that would otherwise take half a dozen scratch-score operatio
 ```ts compile
 import {
   Datapack,
-  v26_3_rc_2,
+  v26_3,
   ScoreTarget,
   Selector,
   ContextFloat,
   math,
 } from "helix";
 
-const dp = new Datapack("ballistics-demo", v26_3_rc_2);
+const dp = new Datapack("ballistics-demo", v26_3);
 const shot = dp.objective("shot");
 const dropOut = shot.score(ScoreTarget("drop")); // *1000, integer cells hold three decimals
 

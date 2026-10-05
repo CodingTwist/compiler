@@ -5,7 +5,7 @@ import { Item } from "../../../values/item";
 import { Blaze, Marker, Tnt, Villager, Zombie } from "../../../values/entities.generated";
 import { Display } from "../../../values/display";
 import { Pos } from "../../../values/pos";
-import { v1_20_1, v1_21_4, v26_2, v26_3_rc_2 } from "../../../../versions/profiles";
+import { v1_20_1, v1_21_4, v26_2, v26_3 } from "../../../../versions/profiles";
 import { Datapack } from "../../datapack";
 import { buildDatapack } from "../../../codegen/codegen";
 import { text } from "../../../frontend/nodes/text";
@@ -41,7 +41,7 @@ describe("entity NBT schemas", () => {
   it("writes block states as {id, properties} from 26.3", () => {
     const tnt = Tnt({ blockState: Block.OAK_LOG.state({ axis: "x" }) });
     expect(renderValue(tnt, v26_2)).toBe(`{block_state:{Name:"minecraft:oak_log",Properties:{axis:"x"}}}`);
-    expect(renderValue(tnt, v26_3_rc_2)).toBe(`{block_state:{id:"minecraft:oak_log",properties:{axis:"x"}}}`);
+    expect(renderValue(tnt, v26_3)).toBe(`{block_state:{id:"minecraft:oak_log",properties:{axis:"x"}}}`);
   });
 
   it("writes its own id when nested as a passenger", () => {

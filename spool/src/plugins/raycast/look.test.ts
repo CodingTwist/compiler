@@ -1,6 +1,6 @@
 // Checks the commands a look ray compiles to (the simulator has no rotation yet).
 import { describe, expect, it } from "vitest";
-import { Datapack, v26_3_rc_2 } from "helix";
+import { Datapack, v26_3 } from "helix";
 import { installKit } from "../../kit";
 import { raycast } from ".";
 
@@ -8,7 +8,7 @@ installKit([raycast]);
 
 describe("dp.lookRay", () => {
   it("reads the eyes through the locator and turns Rotation into a direction", () => {
-    const dp = new Datapack("test", v26_3_rc_2);
+    const dp = new Datapack("test", v26_3);
     expect(dp.lookRay()).toBe(dp.lookRay());
     dp.public("look").build((ctx) => dp.lookRay().fill(ctx));
     dp.report();

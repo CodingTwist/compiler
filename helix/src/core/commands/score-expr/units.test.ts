@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Datapack } from "../../ir/datapack";
 import { buildDatapack } from "../../codegen/codegen";
-import { v1_21_4, v26_3_rc_2 } from "../../../versions/profiles";
+import { v1_21_4, v26_3 } from "../../../versions/profiles";
 import type { VersionProfile } from "../../../versions/profile";
 import { ScoreTarget } from "../../values/score_target";
 import { math } from "../../frontend/nodes/math";
@@ -11,7 +11,7 @@ import { Sim } from "../../sim";
 import type { ScoreRangeNode } from "../if";
 
 /** Runs `body` once as a tick on scores of objective `x`, and returns the sim and the rendered tick. */
-function run(body: (s: (name: string) => Score) => void, version: VersionProfile = v26_3_rc_2, seed: Record<string, number> = {}) {
+function run(body: (s: (name: string) => Score) => void, version: VersionProfile = v26_3, seed: Record<string, number> = {}) {
   const dp = new Datapack("test", version);
   const obj = dp.objective("x");
   dp.tick(() => body((n) => obj.score(ScoreTarget(`#${n}`))));
@@ -42,7 +42,7 @@ describe("scaled scores", () => {
         math`${s("mm").scaled(1000)}`.into(s("cm").scaled(100));
         math`len(vec(${s("a").scaled(1000)}, ${s("b").scaled(1000)}, 0))`.into(s("len").scaled(1000));
       },
-      v26_3_rc_2,
+      v26_3,
       { mm: 1000, a: 3000, b: 4000 },
     );
     expect(errors).toEqual([]);
@@ -52,7 +52,7 @@ describe("scaled scores", () => {
   });
 
   it("reads a scaled slot into a plain score as its truncated real value", () => {
-    const { read } = run((s) => math`${s("mm").scaled(1000)} + 0.0`.into(s("n")), v26_3_rc_2, { mm: 2750 });
+    const { read } = run((s) => math`${s("mm").scaled(1000)} + 0.0`.into(s("n")), v26_3, { mm: 2750 });
     expect(read("n")).toBe(2);
   });
 
@@ -69,7 +69,7 @@ describe("scaled scores", () => {
   });
 
   it("rounds comparison bounds inward", () => {
-    const d = new Datapack("t", v26_3_rc_2).objective("x").score(ScoreTarget("#d")).scaled(1000);
+    const d = new Datapack("t", v26_3).objective("x").score(ScoreTarget("#d")).scaled(1000);
     const range = (n: unknown) => (n as ScoreRangeNode).range;
     expect(range(d.greaterThan(0.0205))).toMatchObject({ min: 21 });
     expect(range(d.lessThan(0.0205))).toMatchObject({ max: 20 });
@@ -77,7 +77,7 @@ describe("scaled scores", () => {
   });
 
   it("refuses scoreboard operations and compares across scales", () => {
-    const obj = new Datapack("t", v26_3_rc_2).objective("x");
+    const obj = new Datapack("t", v26_3).objective("x");
     const mm = obj.score(ScoreTarget("#a")).scaled(1000);
     const cm = obj.score(ScoreTarget("#b")).scaled(100);
     expect(() => mm.lessThan(cm)).toThrow("scale 1000 with scale 100");

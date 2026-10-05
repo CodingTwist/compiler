@@ -1,6 +1,6 @@
 // Turns a Mojang bundler jar into a plain `-cp` string.
 //
-//   const cp = await classpath("26.3-rc-2", ".build/server");
+//   const cp = await classpath("26.3", ".build/server");
 //
 // The bundler's own launcher builds a class loader we can't add the agent to, so the jars are
 // unpacked once and launched directly instead.

@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { Datapack, Item, quat, v26_3_rc_2 } from "helix";
+import { Datapack, Item, quat, v26_3 } from "helix";
 import { installKit } from "../../kit";
 import { rigidbody } from ".";
 
 installKit([rigidbody]);
 
 function build() {
-  const dp = new Datapack("test", v26_3_rc_2);
+  const dp = new Datapack("test", v26_3);
   const rb = dp.rigidbody();
   dp.public("drop").build((ctx) =>
     rb.spawn(ctx, { item: Item.TARGET, size: 1.5, rotation: quat("x", 30) }),

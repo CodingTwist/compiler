@@ -1,6 +1,6 @@
 // Casts rays at bodies in the helix simulator.
 import { describe, expect, it } from "vitest";
-import { Datapack, Item, Objective, ScoreTarget, ScoreVec3, Selector, Sim, buildDatapack, math, quat, v26_3_rc_2 } from "helix";
+import { Datapack, Item, Objective, ScoreTarget, ScoreVec3, Selector, Sim, buildDatapack, math, quat, v26_3 } from "helix";
 
 const work = new Objective("rb.work");
 import type { Quat } from "helix";
@@ -11,7 +11,7 @@ installKit([rigidbody]);
 
 /** Spawns cubes in the air, casts +x from x = -5 at y = 70.5, and returns the hit point (mm) or undefined. */
 function cast(bodies: { x: number; rotation?: Quat }[], range = 10) {
-  const dp = new Datapack("test", v26_3_rc_2);
+  const dp = new Datapack("test", v26_3);
   const rb = dp.rigidbody();
   bodies.forEach((b, n) => dp.public(`spawn_${n}`).build((ctx) => rb.spawn(ctx, { item: Item.STONE, rotation: b.rotation })));
   dp.public("cast").build((ctx) => {

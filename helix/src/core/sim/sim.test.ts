@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Datapack } from "../ir/datapack";
 import { buildDatapack } from "../codegen/codegen";
-import { v1_21_4, v26_3_rc_2 } from "../../versions/profiles";
+import { v1_21_4, v26_3 } from "../../versions/profiles";
 import type { VersionProfile } from "../../versions/profile";
 import { ScoreTarget } from "../values/score_target";
 import { math } from "../frontend/nodes/math";
@@ -38,7 +38,7 @@ describe("Sim", () => {
   });
 
   it("reads ^ coordinates along the executing entity's rotation, from its eyes when anchored", () => {
-    const sim = new Sim(buildDatapack(new Datapack("test", v26_3_rc_2)));
+    const sim = new Sim(buildDatapack(new Datapack("test", v26_3)));
     const player = sim.summon("minecraft:player", [0, 70, 0], { Rotation: [90, 0] });
     sim.run("execute at @s anchored eyes positioned ^1 ^ ^2 run summon minecraft:marker ~ ~ ~", { self: player });
     const [x, y, z] = sim.entities[1].nbt.Pos as number[];
@@ -55,12 +55,12 @@ describe("Sim", () => {
     ];
     for (const [a, b, f, want] of cases) {
       expect(tickOnce(v1_21_4, a, b, f).out).toBe(want);
-      expect(tickOnce(v26_3_rc_2, a, b, f).out).toBe(want);
+      expect(tickOnce(v26_3, a, b, f).out).toBe(want);
     }
   });
 
   it("fails a /compute that overflows an int, where scoreboard operations wrap", () => {
-    const dp = new Datapack("test", v26_3_rc_2);
+    const dp = new Datapack("test", v26_3);
     const [a, out] = ["#a", "#out"].map((n) => dp.objective("x").score(ScoreTarget(n)));
     dp.tick((ctx) => {
       a.set(65536);
@@ -75,11 +75,11 @@ describe("Sim", () => {
 
   it("does /compute float maths in 32-bit floats", () => {
     // 16777217 isn't a float, so it rounds to 16777216 on the way in: 25165824, not 25165825.
-    expect(tickOnce(v26_3_rc_2, 16777217, 0, (a) => math`${a} * 1.5`).out).toBe(25165824);
+    expect(tickOnce(v26_3, 16777217, 0, (a) => math`${a} * 1.5`).out).toBe(25165824);
   });
 
   it("runs execute as/at, tags, selectors, stores and block tags", () => {
-    const dp = new Datapack("test", v26_3_rc_2);
+    const dp = new Datapack("test", v26_3);
     dp.tag("block", "solid", { values: ["minecraft:stone"] });
     const sim = new Sim(buildDatapack(dp), { block: (_x, y) => (y < 64 ? "minecraft:stone" : "minecraft:air") });
     sim.run('summon minecraft:marker 0.5 64 0.5 {data:{id:"minecraft:stone",n:2b},Tags:["a"]}');
@@ -104,7 +104,7 @@ describe("Sim", () => {
   });
 
   it("returns from a function and reads its result", () => {
-    const dp = new Datapack("test", v26_3_rc_2);
+    const dp = new Datapack("test", v26_3);
     const files = new Map(buildDatapack(dp));
     files.set("data/test/function/f.mcfunction", "return 42\nsay unreachable");
     files.set("data/test/function/g.mcfunction", "execute store result score #r x run function test:f");

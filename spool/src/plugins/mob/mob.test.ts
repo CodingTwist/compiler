@@ -1,11 +1,11 @@
 // A mob registered on a bare pack, with no twine module around it.
 import { describe, expect, it } from "vitest";
-import { Block, Datapack, Display, Husk, buildDatapack, quat, v26_3_rc_2 } from "helix";
+import { Block, Datapack, Display, Husk, buildDatapack, quat, v26_3 } from "helix";
 import { defineMob } from ".";
 
 describe("mob", () => {
   it("registers on a plain Datapack and exposes wake, tick and its refs", () => {
-    const dp = new Datapack("test", v26_3_rc_2);
+    const dp = new Datapack("test", v26_3);
     const mob = defineMob(Husk({}), Display(Block.STONE))
       .gesture("nod", { members: [0], pivot: [0, 0, 0], rotate: quat("x", 20) })
       .build("golem");

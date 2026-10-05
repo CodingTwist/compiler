@@ -10,11 +10,11 @@ import {
   ScoreTarget,
   math,
   quat,
-  v26_3_rc_2,
+  v26_3,
 } from "helix";
 import { defineMob } from "spool/plugins/mob";
 
-export const dp = new Datapack("proof", v26_3_rc_2);
+export const dp = new Datapack("proof", v26_3);
 
 export const objective = "proof.sb";
 const obj = dp.objective(objective);
@@ -27,13 +27,13 @@ export const golem = defineMob(Husk({}), Display(Block.STONE))
 golem.register(dp);
 
 dp.createFunction("tick", "tick").build((ctx) => golem.tick(ctx));
-dp.createFunction("wake").build((ctx) => ctx.call(golem.wake));
+dp.public("wake").build((ctx) => ctx.call(golem.wake));
 
-dp.createFunction("compute_float32").build(() => {
+dp.public("compute_float32").build(() => {
   math`${s("#a")} * 1.5`.into(s("#out"));
 });
 
-dp.createFunction("compute_overflow").build((ctx) => {
+dp.public("compute_overflow").build((ctx) => {
   ctx
     .execute()
     .storeResultScore(s("#out"))
