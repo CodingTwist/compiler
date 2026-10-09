@@ -12,8 +12,13 @@ import { currentContext, type EmitContext } from "../context/ambient";
 import { Objective } from "./objective";
 import { FunctionContext } from "../context";
 import { ScoreTarget } from "../../values/score_target";
+import type { Selector } from "./selector";
+import type { NbtPath } from "../../values/nbt";
+// Type-only, to avoid the import cycle (see CLAUDE.md).
+import type { StoreNumType } from "../../commands/execute";
 
-export class Score extends TellrawPart implements ExpressionNode {
+/** A scoreboard slot; `S` is its {@link Score.scale}, so hovers and mismatched ops show the units. */
+export class Score<S extends number = number> extends TellrawPart implements ExpressionNode {
   type: string = "score";
 
   constructor(
@@ -23,19 +28,19 @@ export class Score extends TellrawPart implements ExpressionNode {
      * Stored units per real unit: at 1000 the score holds thousandths. `math` formulas, literals
      * and comparisons use real values and convert at the slot.
      */
-    public readonly scale = 1,
+    public readonly scale: S = 1 as S,
   ) {
     super();
   }
 
   /** This slot holding `scale` units per real unit, e.g. `.scaled(1000)` for millimetres. */
-  scaled(scale: number): Score {
+  scaled<K extends number>(scale: K): Score<K> {
     return new Score(this.objective, this.target, scale);
   }
 
   /** This slot read as a raw integer. */
-  unscaled(): Score {
-    return this.scale === 1 ? this : new Score(this.objective, this.target);
+  unscaled(): Score<1> {
+    return new Score(this.objective, this.target, 1);
   }
 
   /** Whether `other` is the same scoreboard slot, whatever its scale. */
@@ -62,34 +67,34 @@ export class Score extends TellrawPart implements ExpressionNode {
   }
 
   /** `this = input`. */
-  equal(input: number | Score): ExpressionNode {
+  equal(input: number | Score<S>): ExpressionNode {
     return this.compare("=", input);
   }
 
   /** `this > input`. */
-  greaterThan(input: number | Score): ExpressionNode {
+  greaterThan(input: number | Score<S>): ExpressionNode {
     return this.compare(">", input);
   }
 
   /** `this < input`. */
-  lessThan(input: number | Score): ExpressionNode {
+  lessThan(input: number | Score<S>): ExpressionNode {
     return this.compare("<", input);
   }
 
   /** `this >= input`. */
-  atLeast(input: number | Score): ExpressionNode {
+  atLeast(input: number | Score<S>): ExpressionNode {
     return this.compare(">=", input);
   }
 
   /** `this <= input`. */
-  atMost(input: number | Score): ExpressionNode {
+  atMost(input: number | Score<S>): ExpressionNode {
     return this.compare("<=", input);
   }
 
   /** A compare against another score, or `matches <range>` for a literal. */
   private compare(
     op: ScoreCompareNode["operator"],
-    input: number | Score,
+    input: number | Score<S>,
   ): ExpressionNode {
     if (input instanceof Score) {
       this.sameScale(input);
@@ -149,6 +154,30 @@ export class Score extends TellrawPart implements ExpressionNode {
     return this;
   }
 
+  /** Reads the number at `path` on `who` into this, at this slot's scale. */
+  readEntity(who: Selector, path: NbtPath, ctx?: FunctionContext): this {
+    (this.emitter(ctx) as FunctionContext)
+      .execute()
+      .storeResultScore(this)
+      .run((c) => c.entity(who).get(path, this.scale));
+    return this;
+  }
+
+  /** Writes this to `path` on `who` as a real number, times a unitless `factor`. */
+  storeEntity(
+    who: Selector,
+    path: NbtPath,
+    type: StoreNumType = "double",
+    factor = 1,
+    ctx?: FunctionContext,
+  ): this {
+    (this.emitter(ctx) as FunctionContext)
+      .execute()
+      .storeResultEntity(who, path, type, factor / this.scale)
+      .run((c) => this.get(c));
+    return this;
+  }
+
   /** `scoreboard players reset <this>` - un-set this holder's score entirely. */
   reset(ctx?: FunctionContext): this {
     this.emitter(ctx).emit(playersNode("reset", this));
@@ -171,46 +200,46 @@ export class Score extends TellrawPart implements ExpressionNode {
    *
    * Emits into the ambient context; pass `ctx` to override. See {@link currentContext}.
    */
-  operation(op: ScoreOperator, other: Score, ctx?: FunctionContext): this {
+  operation(op: ScoreOperator, other: Score<S>, ctx?: FunctionContext): this {
     this.sameScale(other);
     this.emitter(ctx).emit(scoreOpNode(this, op, other));
     return this;
   }
 
   /** `this = other` (`scoreboard players operation … =`). */
-  assign(other: Score, ctx?: FunctionContext): this {
+  assign(other: Score<S>, ctx?: FunctionContext): this {
     return this.operation("=", other, ctx);
   }
   /** `this += other`. (`add` is taken for the literal `scoreboard players add`.) */
-  plus(other: Score, ctx?: FunctionContext): this {
+  plus(other: Score<S>, ctx?: FunctionContext): this {
     return this.operation("+=", other, ctx);
   }
   /** `this -= other`. (`remove` is taken for the literal `scoreboard players remove`.) */
-  minus(other: Score, ctx?: FunctionContext): this {
+  minus(other: Score<S>, ctx?: FunctionContext): this {
     return this.operation("-=", other, ctx);
   }
   /** `this *= other`. */
-  times(other: Score, ctx?: FunctionContext): this {
+  times(other: Score<S>, ctx?: FunctionContext): this {
     return this.operation("*=", other, ctx);
   }
   /** `this /= other` (integer division, floors toward −∞). */
-  divide(other: Score, ctx?: FunctionContext): this {
+  divide(other: Score<S>, ctx?: FunctionContext): this {
     return this.operation("/=", other, ctx);
   }
   /** `this %= other`. */
-  modulo(other: Score, ctx?: FunctionContext): this {
+  modulo(other: Score<S>, ctx?: FunctionContext): this {
     return this.operation("%=", other, ctx);
   }
   /** `this = min(this, other)` (`<`). */
-  min(other: Score, ctx?: FunctionContext): this {
+  min(other: Score<S>, ctx?: FunctionContext): this {
     return this.operation("<", other, ctx);
   }
   /** `this = max(this, other)` (`>`). */
-  max(other: Score, ctx?: FunctionContext): this {
+  max(other: Score<S>, ctx?: FunctionContext): this {
     return this.operation(">", other, ctx);
   }
   /** Swap the two scores (`><`). */
-  swap(other: Score, ctx?: FunctionContext): this {
+  swap(other: Score<S>, ctx?: FunctionContext): this {
     return this.operation("><", other, ctx);
   }
 }

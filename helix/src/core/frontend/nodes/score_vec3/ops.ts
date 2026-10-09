@@ -7,11 +7,11 @@ import { clampScore } from "../fixed";
 import type { FunctionContext } from "../../context";
 
 /** The arithmetic half of {@link ScoreVec3}: assign, add, scale, dot and friends. */
-export class ScoreVec3Ops {
+export class ScoreVec3Ops<S extends number = number> {
   constructor(
-    public readonly x: Score,
-    public readonly y: Score,
-    public readonly z: Score,
+    public readonly x: Score<S>,
+    public readonly y: Score<S>,
+    public readonly z: Score<S>,
   ) {}
 
   /** The three components as a tuple (e.g. for `store result score` reads). */
@@ -20,7 +20,7 @@ export class ScoreVec3Ops {
   }
 
   /** `this = other` (component-wise `=`). */
-  assign(other: ScoreVec3Ops, ctx?: FunctionContext): this {
+  assign(other: ScoreVec3Ops<S>, ctx?: FunctionContext): this {
     this.x.assign(other.x, ctx);
     this.y.assign(other.y, ctx);
     this.z.assign(other.z, ctx);

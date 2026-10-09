@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { Attribute, DamageType, Datapack, Id, Selector } from "../../index";
+import { DamageType, Datapack, Selector } from "../../index";
 import { v26_2 } from "../../versions/profiles";
 import { buildDatapack } from "../codegen/codegen";
 
@@ -40,23 +40,5 @@ describe("single-target arguments", () => {
             ),
       ),
     ).toBe("damage @e[limit=1] 2 minecraft:mob_attack by @p");
-  });
-});
-
-describe("ctx.setModifier", () => {
-  it("removes the modifier before adding it", () => {
-    expect(
-      build((ctx) =>
-        ctx.setModifier(
-          Selector.self(),
-          Attribute.MOVEMENT_SPEED,
-          Id("t:speed"),
-          0.2,
-          "add_multiplied_base",
-        ),
-      ),
-    ).toBe(
-      "attribute @s minecraft:movement_speed modifier remove t:speed\nattribute @s minecraft:movement_speed modifier add t:speed 0.2 add_multiplied_base",
-    );
   });
 });

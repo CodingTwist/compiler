@@ -31,7 +31,7 @@ export interface ScoreVec3NbtOptions {
  * emits into the ambient context (or `ctx`), and chains: `v.assign(a).sub(b).scale(k)`.
  * Division floors toward −∞.
  */
-export class ScoreVec3 extends ScoreVec3Ops {
+export class ScoreVec3<S extends number = number> extends ScoreVec3Ops<S> {
   /**
    * Builds a vector from a per-axis score:
    *
@@ -45,7 +45,7 @@ export class ScoreVec3 extends ScoreVec3Ops {
   }
 
   /** This vector holding `scale` units per real unit; see {@link Score.scaled}. */
-  scaled(scale: number): ScoreVec3 {
+  scaled<K extends number>(scale: K): ScoreVec3<K> {
     return new ScoreVec3(this.x.scaled(scale), this.y.scaled(scale), this.z.scaled(scale));
   }
 

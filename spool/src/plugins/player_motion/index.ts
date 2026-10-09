@@ -1,5 +1,5 @@
 import { Datapack } from "helix";
-import type { FunctionRef, Score, FunctionContext } from "helix";
+import type { FunctionRef, Score, ScoreVec3, FunctionContext } from "helix";
 import type { KitPlugin } from "../../plugin";
 import { createInternals } from "./context";
 import { defineInit } from "./init";
@@ -78,15 +78,12 @@ export interface PlayerMotion {
     readonly y: Score;
     readonly z: Score;
   };
+  /** The {@link launchInput} scores in blocks/tick, for `math` and `set` with real values. */
+  readonly launchVelocity: ScoreVec3;
 }
 
 /** Fixed-point scale of the input scores: `10000` units == 1.0 block/tick. */
 const FIXED_POINT_PER_BLOCK = 10000;
-
-/** Block/tick velocity -> the integer score the api functions read. */
-function toFixedPoint(blocksPerTick: number): number {
-  return Math.round(blocksPerTick * FIXED_POINT_PER_BLOCK);
-}
 
 const installed = new WeakMap<Datapack, PlayerMotion>();
 
@@ -97,16 +94,16 @@ function definePlayerMotion(dp: Datapack): PlayerMotion {
   defineLaunch(I);
   defineMath(I);
   defineApi(I);
-  // Write the three input scores from a local/global velocity (block/tick floats).
+  const velocity = I.input.scaled(FIXED_POINT_PER_BLOCK);
   const setLocal = (ctx: FunctionContext, v: LocalVelocity): void => {
-    I.input.x.set(toFixedPoint(v.sideways ?? 0));
-    I.input.y.set(toFixedPoint(v.up ?? 0));
-    I.input.z.set(toFixedPoint(v.forward ?? 0));
+    velocity.x.set(v.sideways ?? 0);
+    velocity.y.set(v.up ?? 0);
+    velocity.z.set(v.forward ?? 0);
   };
   const setGlobal = (ctx: FunctionContext, v: GlobalVelocity): void => {
-    I.input.x.set(toFixedPoint(v.x ?? 0));
-    I.input.y.set(toFixedPoint(v.y ?? 0));
-    I.input.z.set(toFixedPoint(v.z ?? 0));
+    velocity.x.set(v.x ?? 0);
+    velocity.y.set(v.y ?? 0);
+    velocity.z.set(v.z ?? 0);
   };
 
   return {
@@ -131,6 +128,7 @@ function definePlayerMotion(dp: Datapack): PlayerMotion {
     launchLocalXyz: I.fLaunchLocal,
     launchGlobalXyz: I.fLaunchGlobal,
     launchInput: I.input,
+    launchVelocity: velocity,
   };
 }
 

@@ -22,6 +22,7 @@ export * from "./block-entity-nbt";
 export * from "./block-entities";
 export * from "./block-entities.generated";
 export * from "./effect";
+export * from "./attribute-modifier";
 export * from "./entities";
 export * from "./entities.generated";
 export * from "./paths";

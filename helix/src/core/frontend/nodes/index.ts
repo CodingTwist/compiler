@@ -7,6 +7,7 @@ export * from "./keybind";
 export * from "./target";
 export * from "./player";
 export * from "./score";
+export * from "./attribute";
 export * from "./score_vec3";
 export * from "./fixed";
 export * from "./expr";

@@ -3,6 +3,7 @@ import { Datapack } from "../../ir/datapack";
 import { Objective } from "./objective";
 import { Selector } from "./selector";
 import { ScoreTarget } from "../../values/score_target";
+import { NbtPath } from "../../values/nbt";
 import { v26_2 } from "../../../versions/profiles";
 
 describe("Score verbs", () => {
@@ -42,5 +43,19 @@ describe("Score verbs", () => {
     expect(() => dp.public("f").build(() => void s.enable())).toThrow(
       /trigger/,
     );
+  });
+
+  it("reads and stores entity NBT at the slot's own scale", () => {
+    const dp = new Datapack("p", v26_2);
+    const y = new Objective("s").score(ScoreTarget("#y")).scaled(1000);
+    dp.public("f").build(() => {
+      y.readEntity(Selector.self(), NbtPath("Pos[1]"));
+      y.storeEntity(Selector.self(), NbtPath("Motion[1]"), "double", 2);
+    });
+    dp.report();
+    expect(dp.files.get("f")!.split("\n")).toEqual([
+      "execute store result score #y s run data get entity @s Pos[1] 1000",
+      "execute store result entity @s Motion[1] double 0.002 run scoreboard players get #y s",
+    ]);
   });
 });
