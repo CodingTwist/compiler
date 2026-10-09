@@ -24,6 +24,7 @@ function callSite(): string {
  * Raw keys only work on one version; the entity's factory handles spelling and version
  * changes.
  * Not an error. Pass `entity` so the message can name the factory.
+ * @internal
  */
 export function warnRawEntityNbt(nbt: NbtValue, entity?: string): void {
   if (nbt instanceof EntityNbtValue) return;

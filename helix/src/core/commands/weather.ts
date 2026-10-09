@@ -5,20 +5,23 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Time } from "../values";
 
-/** `weather` */
+/** The `weather` subcommands; get one from `ctx.weather()`. */
 export class WeatherBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `weather clear [duration]` */
   clear(duration?: Time): this {
     this.$set(litPart("weather"), litPart("clear"));
     if (duration !== undefined) this.$append(argPart(duration));
     return this;
   }
 
+  /** `weather rain [duration]` */
   rain(duration?: Time): this {
     this.$set(litPart("weather"), litPart("rain"));
     if (duration !== undefined) this.$append(argPart(duration));
     return this;
   }
 
+  /** `weather thunder [duration]` */
   thunder(duration?: Time): this {
     this.$set(litPart("weather"), litPart("thunder"));
     if (duration !== undefined) this.$append(argPart(duration));
@@ -28,7 +31,11 @@ export class WeatherBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `weather` - `ctx.weather()...` */
+    /**
+     * Sets the weather.
+     *
+     * Then one of `.clear()`, `.rain()`, `.thunder()`.
+     */
     weather(): WeatherBuilder;
   }
 }

@@ -14,6 +14,10 @@ import type { Component } from "../../values/component";
 export const VARIABLES_OBJECTIVE = "helix.global";
 
 export class DatapackFunctions extends DatapackCore {
+  /**
+   * Declares a scoreboard objective, created at load. `kind` is its criterion (default
+   * `dummy`); asking again for the same name returns the same objective.
+   */
   objective(name: string, kind: ObjectiveKind = "dummy", displayName?: Component) {
     const existing = this.objectives.get(name);
 

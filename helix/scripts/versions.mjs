@@ -21,6 +21,7 @@ import {
   tagsConstName,
   memberKey,
 } from "./concept-registries.mjs";
+import { writeBlockStates } from "./block-states.mjs";
 
 const RAW = "https://raw.githubusercontent.com/misode/mcmeta";
 const VERSIONS_URL = `${RAW}/summary/versions/data.min.json`;
@@ -78,7 +79,8 @@ async function sync(force) {
     await fetchVersion(id);
     console.error(`  wrote ${dataFile(id)}`);
   }
-  writeIds();
+  const newest = writeIds();
+  if (newest) await writeBlockStates(newest);
   writeProfiles();
 }
 
@@ -120,7 +122,7 @@ function writeIds() {
     .map((base) =>
       JSON.parse(fs.readFileSync(path.join(DATA_DIR, `${base}.json`), "utf-8")),
     );
-  if (present.length === 0) return;
+  if (present.length === 0) return undefined;
 
   const newest = present.reduce((a, b) =>
     b.dataVersion > a.dataVersion ? b : a,
@@ -142,10 +144,16 @@ function writeIds() {
     return entries ? `\n${entries}\n` : "";
   };
 
+  // Ids the game accepts that no registry lists: `minecraft:empty` is the built-in empty
+  // loot table.
+  const BUILT_IN = { loot_table: ["empty"] };
   const blocks = [];
   for (const registry of CONCEPT_REGISTRIES) {
     const regKey = registry.replace(/^minecraft:/, "");
-    const body = constBody(newest.registries[regKey] ?? []);
+    const body = constBody([
+      ...(BUILT_IN[regKey] ?? []),
+      ...(newest.registries[regKey] ?? []),
+    ]);
     blocks.push(`export const ${idsConstName(registry)} = {${body}} as const;`);
   }
   // Tag namespaces (`BLOCK_TAGS.AIR = "minecraft:air"`), from the same summary's
@@ -171,6 +179,7 @@ function writeIds() {
       "\n",
   );
   console.error(`  wrote ${out} (ids from ${newest.id})`);
+  return newest.id;
 }
 
 async function add(id) {
@@ -185,7 +194,7 @@ async function add(id) {
     console.error(`  added "${id}" to ${MANIFEST}`);
   }
 
-  writeIds();
+  await writeBlockStates(writeIds());
   writeProfiles();
   console.error(`  wrote src/versions/profiles.ts (v${sanitize(id)})`);
 }

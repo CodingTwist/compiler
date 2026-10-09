@@ -1,8 +1,8 @@
 import { CommandValue } from "./value";
 
 /**
- * A reference to a function tag (`#namespace:name`). Members are set with {@link
- * Datapack.functionTag}.
+ * A reference to a function tag (`#namespace:name`). Members are set with
+ * {@link Datapack.functionTag}.
  */
 export class FunctionTagRefValue implements CommandValue {
   constructor(

@@ -41,6 +41,7 @@ declare module "helix" {
   }
 }
 
+/** Installs `dp.entitySet(name)`: a tag-tracked group of entities. */
 export const entitySet: KitPlugin = {
   name: "entity_set",
   install() {

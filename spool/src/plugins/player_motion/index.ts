@@ -8,18 +8,13 @@ import { defineLaunch } from "./launch";
 import { defineMath } from "./math";
 import { defineApi } from "./api";
 
-/**
- * A typed port of the `player_motion` datapack
- * (https://github.com/MulverineX/player_motion).
- *
- * Launches a player by applying an `apply_impulse` enchantment on a dummy saddle, with the
- * velocity split into per-bit scores.
- *
- * Only the modern API, without macros. The macro-based upstream paths (large vectors,
- * mismatched context, polar rotation, deprecated functions) aren't ported and `return
- * fail`.
- * Everything is inlined into the consuming pack's namespace.
- */
+// A typed port of the `player_motion` datapack (https://github.com/MulverineX/player_motion).
+//
+// Launches a player by applying an `apply_impulse` enchantment on a dummy saddle, with the
+// velocity split into per-bit scores. Only the modern API, without macros: the macro-based
+// upstream paths (large vectors, mismatched context, polar rotation, deprecated functions)
+// aren't ported and `return fail`. Everything is inlined into the consuming pack's namespace.
+
 /** A velocity relative to the player's facing, in blocks/tick. Missing axes are 0. */
 export interface LocalVelocity {
   /** Strafe: right (+) / left (-). */
@@ -37,6 +32,7 @@ export interface GlobalVelocity {
   readonly z?: number;
 }
 
+/** Sets a player's velocity. Get it from `dp.playerMotion()`. */
 export interface PlayerMotion {
   /** Launches the executing player relative to their facing. Run as and at the player. */
   launchLocal(ctx: FunctionContext, velocity: LocalVelocity): void;
@@ -139,6 +135,7 @@ declare module "helix" {
   }
 }
 
+/** Installs `dp.playerMotion()`: set a player's velocity. */
 export const playerMotion: KitPlugin = {
   name: "player_motion",
   install() {

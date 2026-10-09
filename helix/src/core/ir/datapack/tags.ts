@@ -1,6 +1,8 @@
 // `Datapack` layer: registry tags, function tags and raw registry files.
 import { FunctionRef } from "../../function_ref";
 import { EntityType } from "../../values/resource.generated";
+import { Block, type BlockValue } from "../../values/block";
+import { Item, type ItemValue } from "../../values/item";
 import { FunctionTagRef } from "../../values/function-tag";
 import { DatapackFunctions } from "./functions";
 
@@ -43,7 +45,10 @@ export class DatapackTags extends DatapackFunctions {
     });
   }
 
-  /** Registered registry tags (`<registry>/<name>` → body), for codegen. */
+  /**
+   * Registered registry tags (`<registry>/<name>` → body), for codegen.
+   * @internal
+   */
   get registryTagDefs(): ReadonlyMap<string, RegistryTag> {
     return this.registryTags;
   }
@@ -78,6 +83,38 @@ export class DatapackTags extends DatapackFunctions {
   }
 
   /**
+   * Declares a block tag and returns it as a block (`#<pack>:<name>`) for commands and
+   * predicates. Registering again appends.
+   */
+  blockTag(
+    name: string,
+    blocks: readonly BlockValue[],
+    opts: { replace?: boolean } = {},
+  ): BlockValue {
+    this.tag("block", name, {
+      values: blocks.map((b) => b.baseId()),
+      replace: opts.replace,
+    });
+    return Block.tag(`${this.name}:${name}`);
+  }
+
+  /**
+   * Declares an item tag and returns it as an item (`#<pack>:<name>`) for `clear`, predicates
+   * and the like. Registering again appends.
+   */
+  itemTag(
+    name: string,
+    items: readonly ItemValue[],
+    opts: { replace?: boolean } = {},
+  ): ItemValue {
+    this.tag("item", name, {
+      values: items.map((i) => i.baseId()),
+      replace: opts.replace,
+    });
+    return Item(`#${this.name}:${name}`);
+  }
+
+  /**
    * Escape hatch for data types without a builder: writes `json` to
    * `data/<ns>/<folder>/<name>.json`.
    */
@@ -85,7 +122,10 @@ export class DatapackTags extends DatapackFunctions {
     this.registryFiles.set(`${folder}/${name}`, json);
   }
 
-  /** Registered raw registry files (`<folder>/<name>` → JSON), for codegen. */
+  /**
+   * Registered raw registry files (`<folder>/<name>` → JSON), for codegen.
+   * @internal
+   */
   get registryFileDefs(): ReadonlyMap<string, unknown> {
     return this.registryFiles;
   }

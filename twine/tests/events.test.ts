@@ -189,6 +189,19 @@ describe("handler groups", () => {
     expect(all.indexOf("alpha")).toBeLessThan(all.indexOf("beta"));
   });
 
+  it("rearm throws on a key the group has no handler for", () => {
+    class Rearming extends Poll {
+      tryRearm(ctx: FunctionContext, dp: Datapack, keys: string[]) {
+        this.rearm(ctx, dp, "mod", keys);
+      }
+    }
+    const group = new Rearming("g", "x");
+    // The key check runs before ctx or dp are touched.
+    expect(() => group.tryRearm({} as FunctionContext, {} as Datapack, ["hti"])).toThrow(
+      'rearm: no handler "hti" in group "g"',
+    );
+  });
+
   it("names a keyless `own` handler's body by its own string, in the group's folder", () => {
     class Hum extends HandlerGroup {
       readonly ns = "hum";

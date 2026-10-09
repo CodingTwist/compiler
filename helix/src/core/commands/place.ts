@@ -13,14 +13,16 @@ import {
   TemplateRotation,
 } from "../values";
 
-/** `place` */
+/** The `place` subcommands; get one from `ctx.place()`. */
 export class PlaceBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `place feature <feature> [pos]` */
   feature(feature: ConfiguredFeature, pos?: Pos): this {
     this.$set(litPart("place"), litPart("feature"), argPart(feature));
     if (pos !== undefined) this.$append(argPart(pos));
     return this;
   }
 
+  /** `place jigsaw <pool> <target> <max_depth> [position]` */
   jigsaw(
     pool: TemplatePool,
     target: Id,
@@ -38,12 +40,14 @@ export class PlaceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `place structure <structure> [pos]` */
   structure(structure: Structure, pos?: Pos): this {
     this.$set(litPart("place"), litPart("structure"), argPart(structure));
     if (pos !== undefined) this.$append(argPart(pos));
     return this;
   }
 
+  /** `place template <template> [pos] [rotation] [mirror] [integrity] [seed]` */
   template(
     template: Id,
     pos?: Pos,
@@ -61,6 +65,7 @@ export class PlaceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `place template <template> <pos> <rotation> <mirror> <integrity> <seed> strict` Not in 1.20.1, 1.20.4, 1.21.4. */
   templateStrict(
     template: Id,
     pos: Pos,
@@ -86,7 +91,11 @@ export class PlaceBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `place` - `ctx.place()...` */
+    /**
+     * Places a feature, jigsaw, structure or template.
+     *
+     * Then one of `.feature()`, `.jigsaw()`, `.structure()`, `.template()`, `.templateStrict()`.
+     */
     place(): PlaceBuilder;
   }
 }

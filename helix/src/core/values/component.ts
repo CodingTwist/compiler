@@ -19,6 +19,7 @@ export class ComponentValue extends LoweredValue {
 
 export type Component = ComponentValue;
 
+/** A text component from a string or a styled part, e.g. `Component(text("hi").bold())`. */
 export const Component = (
   value: string | TellrawPart | TellrawText,
 ): ComponentValue => new ComponentValue(value);

@@ -19,4 +19,5 @@ export class IdValue implements CommandValue {
 
 export type Id = IdValue;
 
+/** A namespaced id, e.g. `Id("overworld")` → `minecraft:overworld`. Prefer a typed one like `Dimension.OVERWORLD`. */
 export const Id = (id: string): IdValue => new IdValue(id);

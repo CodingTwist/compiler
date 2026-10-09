@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart, single } from "./base";
 import { EntityAnchor, Pos } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `rotate` */
+/** The `rotate` subcommands; get one from `ctx.rotate()`. */
 export class RotateBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `rotate <target> facing <facingLocation>` Not in 1.20.1, 1.20.4. */
   facing(target: Selector, facingLocation: Pos): this {
     this.$set(
       litPart("rotate"),
@@ -18,6 +19,7 @@ export class RotateBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `rotate <target> facing entity <facingEntity> [facingAnchor]` Not in 1.20.1, 1.20.4. */
   facingEntity(
     target: Selector,
     facingEntity: Selector,
@@ -37,7 +39,15 @@ export class RotateBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `rotate` - `ctx.rotate()...` */
+    /**
+     * Rotates an entity.
+     *
+     * `rotate [target] [rotation]`
+     *
+     * Then one of `.facing()`, `.facingEntity()`.
+     *
+     * Not in 1.20.1, 1.20.4.
+     */
     rotate(target?: Selector, rotation?: Pos): RotateBuilder;
   }
 }

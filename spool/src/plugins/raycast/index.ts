@@ -96,6 +96,7 @@ declare module "helix" {
   }
 }
 
+/** Installs `dp.raycast(...)` and `dp.lookRay()`: block raycasts from where an entity looks. */
 export const raycast: KitPlugin = {
   name: "raycast",
   install() {

@@ -5,8 +5,9 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart, single } from "./base";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `ride` */
+/** The `ride` subcommands; get one from `ctx.ride()`. */
 export class RideBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `ride <target> dismount` */
   dismount(target: Selector): this {
     this.$set(
       litPart("ride"),
@@ -16,6 +17,7 @@ export class RideBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `ride <target> mount <vehicle>` */
   mount(target: Selector, vehicle: Selector): this {
     this.$set(
       litPart("ride"),
@@ -29,7 +31,11 @@ export class RideBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `ride` - `ctx.ride()...` */
+    /**
+     * Mounts or dismounts entities.
+     *
+     * Then one of `.dismount()`, `.mount()`.
+     */
     ride(): RideBuilder;
   }
 }

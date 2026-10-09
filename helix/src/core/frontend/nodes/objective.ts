@@ -40,6 +40,7 @@ export function usedStatCriteria(item: ItemValue): ObjectiveKind {
   return `minecraft.used:${item.baseId().replace(":", ".")}` as ObjectiveKind;
 }
 
+/** A scoreboard objective. Get one from `dp.objective(name)`; `.score(target)` reads a slot. */
 export class Objective {
   constructor(
     public objective: string,
@@ -48,10 +49,12 @@ export class Objective {
     public displayName?: Component,
   ) {}
 
+  /** The objective's name. */
   getName(): string {
     return this.objective;
   }
 
+  /** @internal */
   toJson() {
     return this.objective;
   }

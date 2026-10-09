@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { Selector, Item, Datapack, buildDatapack, renderValue, v1_21_4 } from "helix";
+import { Selector, Item, Datapack, buildDatapack, v1_21_4 } from "helix";
+import { renderValue } from "helix/internal";
 import { installKit } from "../../kit";
 import { holding } from "./index";
 

@@ -77,7 +77,7 @@ export class PlayerGiveCommand extends CommandHandler<PlayerGiveNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `give <target> <item> [count]` - accepts a rich `Item`, a bare id string, or a legacy `ItemSpec`. */
+    /** Gives `count` (default 1) of `item` to the players `selector` matches. */
     playerGive(
       selector: Selector,
       item: ItemSpec | Item | string,

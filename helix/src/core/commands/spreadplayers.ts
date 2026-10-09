@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart } from "./base";
 import { Pos } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `spreadplayers` */
+/** The `spreadplayers` subcommands; get one from `ctx.spreadplayers()`. */
 export class SpreadplayersBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `spreadplayers <center> <spreadDistance> <maxRange> under <maxHeight> <respectTeams> <targets>` */
   under(
     center: Pos,
     spreadDistance: number,
@@ -32,7 +33,13 @@ export class SpreadplayersBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `spreadplayers` - `ctx.spreadplayers()...` */
+    /**
+     * Teleports entities to random spots in an area.
+     *
+     * `spreadplayers [center] [spreadDistance] [maxRange] [respectTeams] [targets]`
+     *
+     * Then one of `.under()`.
+     */
     spreadplayers(
       center?: Pos,
       spreadDistance?: number,

@@ -33,7 +33,7 @@ export class RecipeBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `recipe` - `ctx.recipe()...` */
+    /** Gives or takes players' recipes. Then `.give()` or `.take()`. */
     recipe(): RecipeBuilder;
   }
 }

@@ -105,6 +105,7 @@ export class SelectorNode extends ASTNode {
 
 /** A value the IR renders as a selector; `Selector` is the one authors use. */
 export abstract class SelectorSource extends LoweredValue {
+  /** @internal */
   abstract build(): SelectorNode;
 }
 

@@ -72,7 +72,7 @@ export class SetblockHandler extends CommandHandler<SetblockNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `setblock <pos> <block>` - chain `.keep()` etc. for the mode. */
+    /** Places a block at `pos`. Chain `.keep()`, `.destroy()` or `.strict()` for the mode. */
     setblock(pos: Pos, block: Block): SetblockBuilder;
   }
 }

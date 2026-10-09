@@ -6,12 +6,16 @@ import { CommandBuilder, litPart, argPart } from "./base";
 import { Item } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `clear` */
+/** The `clear` subcommands; get one from `ctx.clear()`. */
 export class ClearBuilder extends CommandBuilder<TreeCommandNode> {}
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `clear` - `ctx.clear()...` */
+    /**
+     * Removes items from players' inventories.
+     *
+     * `clear [targets] [item] [maxCount]`
+     */
     clear(targets?: Selector, item?: Item, maxCount?: number): ClearBuilder;
   }
 }

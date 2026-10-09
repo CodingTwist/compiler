@@ -32,4 +32,5 @@ export class NbtPathValue implements CommandValue {
 }
 
 export type NbtPath = NbtPathValue;
+/** An NBT path, e.g. `NbtPath("Inventory[0].id")`. `Path.Entity.*` has typed ones. */
 export const NbtPath = (path: string): NbtPathValue => new NbtPathValue(path);

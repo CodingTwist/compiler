@@ -1,5 +1,5 @@
 // The `ModuleScope` a module's `register` receives.
-import type { Datapack, Id } from "helix";
+import type { Datapack, Dimension } from "helix";
 import type { ModuleScope } from "../module.interface";
 
 /**
@@ -8,7 +8,7 @@ import type { ModuleScope } from "../module.interface";
 export function scopeFor(
   dp: Datapack,
   name: string,
-  dimension: Id | undefined,
+  dimension: Dimension | undefined,
 ): ModuleScope {
   return {
     name,

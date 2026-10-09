@@ -5,8 +5,9 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Component } from "../values";
 
-/** `datapack` */
+/** The `datapack` subcommands; get one from `ctx.datapack()`. */
 export class DatapackBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `datapack create <id> <description>` Not in 1.20.1, 1.20.4, 1.21.4. */
   create(id: string, description: Component): this {
     this.$set(
       litPart("datapack"),
@@ -17,16 +18,19 @@ export class DatapackBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `datapack disable <name>` */
   disable(name: string): this {
     this.$set(litPart("datapack"), litPart("disable"), argPart(name));
     return this;
   }
 
+  /** `datapack enable <name>` */
   enable(name: string): this {
     this.$set(litPart("datapack"), litPart("enable"), argPart(name));
     return this;
   }
 
+  /** `datapack enable <name> after <existing>` */
   enableAfter(name: string, existing: string): this {
     this.$set(
       litPart("datapack"),
@@ -38,6 +42,7 @@ export class DatapackBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `datapack enable <name> before <existing>` */
   enableBefore(name: string, existing: string): this {
     this.$set(
       litPart("datapack"),
@@ -49,6 +54,7 @@ export class DatapackBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `datapack enable <name> first` */
   enableFirst(name: string): this {
     this.$set(
       litPart("datapack"),
@@ -59,6 +65,7 @@ export class DatapackBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `datapack enable <name> last` */
   enableLast(name: string): this {
     this.$set(
       litPart("datapack"),
@@ -69,16 +76,19 @@ export class DatapackBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `datapack list` */
   list(): this {
     this.$set(litPart("datapack"), litPart("list"));
     return this;
   }
 
+  /** `datapack list available` */
   listAvailable(): this {
     this.$set(litPart("datapack"), litPart("list"), litPart("available"));
     return this;
   }
 
+  /** `datapack list enabled` */
   listEnabled(): this {
     this.$set(litPart("datapack"), litPart("list"), litPart("enabled"));
     return this;
@@ -87,7 +97,11 @@ export class DatapackBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `datapack` - `ctx.datapack()...` */
+    /**
+     * Enables, disables or lists datapacks.
+     *
+     * Then one of `.create()`, `.disable()`, `.enable()`, `.enableAfter()`, `.enableBefore()`, `.enableFirst()`, `.enableLast()`, `.list()`, `.listAvailable()`, `.listEnabled()`.
+     */
     datapack(): DatapackBuilder;
   }
 }

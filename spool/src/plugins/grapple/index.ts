@@ -30,6 +30,7 @@ declare module "helix" {
   }
 }
 
+/** Installs `dp.grapple()`: a swinging grappling hook built on `playerMotion`. */
 export const grapple: KitPlugin = {
   name: "grapple",
   deps: ["player_motion", "raycast"],

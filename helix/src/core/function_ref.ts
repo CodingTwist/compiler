@@ -3,6 +3,7 @@ import type { Score } from "./frontend/nodes/score";
 import { FunctionNode } from "./ir/node";
 import { runInContext } from "./frontend/context/ambient";
 
+/** A function in the pack. Run it with `ctx.call(ref)`; add commands with `.build(...)`. */
 export class FunctionRef {
   constructor(public node: FunctionNode) {}
 
@@ -13,6 +14,7 @@ export class FunctionRef {
     return this;
   }
 
+  /** The function's output name, e.g. `zzzprivate/door/open`. */
   getName() {
     return this.node.name;
   }

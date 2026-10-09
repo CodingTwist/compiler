@@ -49,18 +49,22 @@ export class TransformTrack implements Track {
 
   constructor(private readonly target: ModelTarget) {}
 
+  /** Moves every member by `delta` blocks over the clip. */
   move(delta: Vec3): this {
     this.moveDelta = delta;
     return this;
   }
+  /** Scales every member to `to` over the clip. */
   scale(to: Vec3): this {
     this.scaleTo = to;
     return this;
   }
+  /** Turns every member to rotation `q` over the clip. */
   rotateTo(q: Quat): this {
     this.rotateToQ = q;
     return this;
   }
+  /** Spins the model about its pivot on `axis`, at `degPerTick` degrees per tick. */
   spin(axis: Axis, degPerTick: number): this {
     if (!Number.isFinite(degPerTick) || degPerTick === 0) {
       throw new Error(

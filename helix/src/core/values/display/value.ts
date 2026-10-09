@@ -158,6 +158,7 @@ export class DisplayValue extends DisplayBuilder {
 }
 
 export type Display = DisplayValue;
+/** A display-entity model rooted on a block display, e.g. `Display(Block.STONE).add(...)`. */
 export const Display = Object.assign(
   (block: BlockValue, rootTransform?: Transform): DisplayValue =>
     new DisplayValue({ kind: "block", block }, rootTransform),

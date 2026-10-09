@@ -50,7 +50,9 @@ see new types/behaviour - a stale dist silently hides breaking type changes.
   `OVERRIDES`; `entities.ts` keeps only the raw-NBT warning. A field mcdoc marks
   `#[id="<registry>"]` takes helix's **typed concept** for that registry
   (`AttributeInstance({ id: Attribute.MAX_HEALTH })`, not an id string) - the pairing is
-  read off `resource.generated.ts`, so a registry with no concept stays a string.
+  read off `resource.generated.ts` and `sound.ts` (`scripts/nbt-concepts.mjs`, shared with
+  `gen:block-entity-nbt`), so a registry with no concept stays a string. Keys mcdoc doesn't mark
+  (`LootTable`, `DeathLootTable`) are listed in `UNMARKED` there.
 
 ## The `helix` CLI (`bin/helix.mjs`, `src/cli/`)
 
@@ -258,6 +260,12 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   /`dp.writeResourcePack()` reach it via a lazy **dynamic `import("./write.js")`** (so the methods are
   `async`), keeping Node built-ins off the pure graph. A resource pack is a **separate** output pack -
   `dp.writeResourcePack(path)`, not folded into `writeDatapack`.
+- **Author completions stay small.** Every tsconfig sets `stripInternal`: tag a member or export
+  only helix itself uses `/** @internal */` and it leaves the `.d.ts`. Something spool/twine/the CLI
+  need but pack authors don't goes in `src/internal.ts` (the `helix/internal` export: IR nodes,
+  lowerers, report analysis) instead of the main barrel, since a stripped name is gone everywhere.
+  Check with a `skipLibCheck: false` compile of `dist/**/*.d.ts`: stripping a name another
+  declaration still references breaks it silently for consumers.
 - **Two entry points.** `src/public-api.ts` is the environment-agnostic surface (no Node built-ins on
   its graph). `src/index.ts` (Node, the default `helix` import) = `public-api` + the eager disk-backed
   version constants (`v1_21_4`, …, which `loadProfile` from disk at import) + `validateDatapack`.
@@ -400,6 +408,10 @@ rebuild the handler map per version.
   run from the helix package root. The bin handles it _before_ importing `dist` (importing helix
   eagerly loads every profile, which throws while data is missing). The npm `files` list excludes
   `dist/versions/data` and ships just the scripts it needs.
+- It also writes `src/versions/data/block-states.ts` (`scripts/block-states.mjs`): each block's
+  state properties as a type, so `Block.X.state({...})` is checked. The mcmeta block summary is
+  cached in `scripts/.cache/`; offline with no cache it writes an empty map and `.state()` stays
+  loose.
 - It also generates `src/versions/data/ids.ts` (the `Blocks`/`Items`/`Effects`/… const namespaces)
   - also gitignored, regenerated on every `sync`.
 - **Consequence:** a fresh checkout shows IDE squiggles on `versions/data/*` imports until the first
@@ -424,6 +436,9 @@ rebuild the handler map per version.
   (moderation, save/publish, profiling, chat); not generated.
 - **`AUGMENT_ONLY`** = hand-written modules the barrel re-exports for their `ctx.<method>`
   augmentation but that register no handler.
+- Each generated method gets a doc with its vanilla syntax and the supported versions that lack
+  it; the `ctx.<cmd>()` entry also gets a one-line summary from `scripts/command-summaries.mjs`.
+  Formatting: run prettier on the regenerated command files (committed ones are formatted).
 - **`EXTRA_RESOURCE_TYPES`** = resource types `values/resource.generated.ts` must keep even when
   no _generated_ command argument names their registry. `RESOURCE_TYPES` is collected while
   rendering, so a registry used only by a `HAND_REFINED` file silently vanishes from the public

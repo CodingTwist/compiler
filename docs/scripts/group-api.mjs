@@ -117,7 +117,6 @@ const HELIX_GROUPS = {
     "toSnbt",
     "toCommandValue",
     "CommandValue",
-    "normalizeId",
     "Path",
   ],
   "Data resources": [
@@ -198,8 +197,6 @@ const HELIX_GROUPS = {
   ],
   "Build, cost & validation": [
     "buildDatapack",
-    "analyzeCost",
-    "formatCostReport",
     "CostReport",
     "TickRootCost",
     "CallSiteCost",
@@ -210,16 +207,11 @@ const HELIX_GROUPS = {
     "ValidateOptions",
   ],
   "Compiler internals": [
-    "ASTNode",
     "ExpressionNode",
-    "CommandNodeBase",
-    "FunctionNode",
-    "CommandPart",
     "ArgInput",
     "PRIVATE_ROOT",
     "privateName",
     "triggerCmd",
-    "validateRegistryId",
   ],
 };
 

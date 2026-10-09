@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart, single } from "./base";
 import { ContextFloatProvider, ContextIntProvider, Pos } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `compute` */
+/** The `compute` subcommands; get one from `ctx.compute()`. */
 export class ComputeBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `compute block <computePos> float <provider> [scale]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   blockFloat(
     computePos: Pos,
     provider: ContextFloatProvider,
@@ -24,6 +25,7 @@ export class ComputeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `compute block <computePos> integer <provider>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   blockInteger(computePos: Pos, provider: ContextIntProvider): this {
     this.$set(
       litPart("compute"),
@@ -35,6 +37,7 @@ export class ComputeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `compute default float <provider> [scale]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   defaultFloat(provider: ContextFloatProvider, scale?: number): this {
     this.$set(
       litPart("compute"),
@@ -46,6 +49,7 @@ export class ComputeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `compute default integer <provider>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   defaultInteger(provider: ContextIntProvider): this {
     this.$set(
       litPart("compute"),
@@ -56,6 +60,7 @@ export class ComputeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `compute entity <computeTarget> float <provider> [scale]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   entityFloat(
     computeTarget: Selector,
     provider: ContextFloatProvider,
@@ -72,6 +77,7 @@ export class ComputeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `compute entity <computeTarget> integer <provider>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   entityInteger(computeTarget: Selector, provider: ContextIntProvider): this {
     this.$set(
       litPart("compute"),
@@ -86,7 +92,13 @@ export class ComputeBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `compute` - `ctx.compute()...` */
+    /**
+     * Evaluates arithmetic on scores, storage and providers (26.3+).
+     *
+     * Then one of `.blockFloat()`, `.blockInteger()`, `.defaultFloat()`, `.defaultInteger()`, `.entityFloat()`, `.entityInteger()`.
+     *
+     * Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+     */
     compute(): ComputeBuilder;
   }
 }

@@ -22,11 +22,15 @@ export class TimeValue implements CommandValue {
 
 export type Time = TimeValue;
 
+/** A duration in ticks, e.g. `Time(20)`; `Time.seconds(5)` and `Time.days(1)` for other units. */
 export const Time = Object.assign(
   (ticks: number): TimeValue => new TimeValue(ticks, "t"),
   {
+    /** `n` ticks (20 per second). */
     ticks: (n: number): TimeValue => new TimeValue(n, "t"),
+    /** `n` seconds (`5s`). */
     seconds: (n: number): TimeValue => new TimeValue(n, "s"),
+    /** `n` in-game days (`1d`, 24000 ticks). */
     days: (n: number): TimeValue => new TimeValue(n, "d"),
   },
 );

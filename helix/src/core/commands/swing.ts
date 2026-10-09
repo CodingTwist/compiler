@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart } from "./base";
 import { SwingAnimation, Time } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `swing` */
+/** The `swing` subcommands; get one from `ctx.swing()`. */
 export class SwingBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `swing <targets> mainhand [animation] [duration]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   mainhand(
     targets: Selector,
     animation?: SwingAnimation,
@@ -19,6 +20,7 @@ export class SwingBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `swing <targets> offhand [animation] [duration]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   offhand(
     targets: Selector,
     animation?: SwingAnimation,
@@ -33,7 +35,15 @@ export class SwingBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `swing` - `ctx.swing()...` */
+    /**
+     * Plays an entity's arm-swing animation.
+     *
+     * `swing [targets]`
+     *
+     * Then one of `.mainhand()`, `.offhand()`.
+     *
+     * Not in 1.20.1, 1.20.4, 1.21.4.
+     */
     swing(targets?: Selector): SwingBuilder;
   }
 }

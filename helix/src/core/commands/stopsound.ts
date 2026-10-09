@@ -87,7 +87,7 @@ export class StopsoundBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `stopsound` - `ctx.stopsound()...` */
+    /** Stops sounds playing for players. Chain a source and sound to narrow it. */
     stopsound(targets?: Selector): StopsoundBuilder;
   }
 }

@@ -20,6 +20,7 @@ export interface RingOptions {
   offset?: number;
   /** Each particle's own `<delta>` spread and `<speed>`. Default still, at 0. */
   delta?: readonly [number, number, number];
+  /** Each particle's `<speed>`. Default 0. */
   speed?: number;
   /** Draw past the client's particle-distance/count limits. */
   force?: boolean;
@@ -50,6 +51,7 @@ declare module "helix" {
   }
 }
 
+/** Installs `ctx.particleRing(...)`: rings and spirals of particles. */
 export const particles: KitPlugin = {
   name: "particles",
   install(): void {

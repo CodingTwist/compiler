@@ -11,8 +11,8 @@ import type {
 } from "./types";
 
 /**
- * Matches a measured profile to this pack. Needs `dp.files`; use {@link
- * Datapack.profileReport}.
+ * Matches a measured profile to this pack. Needs `dp.files`; use
+ * {@link Datapack.profileReport}.
  */
 export function analyzeProfile(dp: Datapack, raw: ProfileDump): ProfileReport {
   if (raw.version !== 1)

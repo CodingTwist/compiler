@@ -141,7 +141,7 @@ author commands with.
 | Symbol | What it's for |
 | --- | --- |
 | [`buildDatapack`](/api/helix/functions/buildDatapack) | Run codegen in-memory → `Map<path, contents>` (the disk form is `dp.writeDatapack`). |
-| [`analyzeCost`](/api/helix/functions/analyzeCost) / [`formatCostReport`](/api/helix/functions/formatCostReport) | Worst-case commands/tick and unbounded-`@e` detection (`dp.report()`). |
+| [`dp.report()`](/api/helix/classes/Datapack) / [`CostReport`](/api/helix/interfaces/CostReport) | Worst-case commands/tick and unbounded-`@e` detection. |
 | [`validateDatapack`](/api/helix/functions/validateDatapack) | Check emitted JSON against the vanilla schema for the target version (optional Spyglass deps). |
 
 ---

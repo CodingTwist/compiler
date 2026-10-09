@@ -1,5 +1,5 @@
 // Walks the module graph and emits each tick, gating child areas.
-import type { FunctionContext, Id, Score } from "helix";
+import type { FunctionContext, Dimension, Score } from "helix";
 import type { ModuleRef } from "../module.interface";
 import { getEventHandlers } from "../events";
 import type { Wiring } from "./types";
@@ -15,7 +15,7 @@ export function wireTick(
   w: Wiring,
   ref: ModuleRef,
   ctx: FunctionContext,
-  dim?: Id,
+  dim?: Dimension,
   gates: Score[] = [],
 ): void {
   const node = w.graph.nodes.get(ref)!;
@@ -54,7 +54,7 @@ export function emitArea(
   w: Wiring,
   ref: ModuleRef,
   ctx: FunctionContext,
-  dim?: Id,
+  dim?: Dimension,
   gates: Score[] = [],
 ): void {
   const node = w.graph.nodes.get(ref)!;

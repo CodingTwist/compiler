@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart, single } from "./base";
 import { Id } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `posteffect` */
+/** The `posteffect` subcommands; get one from `ctx.posteffect()`. */
 export class PosteffectBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `posteffect add <targets> <posteffect>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   add(targets: Selector, posteffect: Id): this {
     this.$set(
       litPart("posteffect"),
@@ -18,11 +19,13 @@ export class PosteffectBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `posteffect clear <targets>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   clear(targets: Selector): this {
     this.$set(litPart("posteffect"), litPart("clear"), argPart(targets));
     return this;
   }
 
+  /** `posteffect list <target>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   list(target: Selector): this {
     this.$set(
       litPart("posteffect"),
@@ -32,6 +35,7 @@ export class PosteffectBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `posteffect remove <targets> <posteffect>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   remove(targets: Selector, posteffect: Id): this {
     this.$set(
       litPart("posteffect"),
@@ -45,7 +49,13 @@ export class PosteffectBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `posteffect` - `ctx.posteffect()...` */
+    /**
+     * Applies or clears a camera post effect.
+     *
+     * Then one of `.add()`, `.clear()`, `.list()`, `.remove()`.
+     *
+     * Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+     */
     posteffect(): PosteffectBuilder;
   }
 }

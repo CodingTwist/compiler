@@ -131,6 +131,7 @@ declare module "helix" {
   }
 }
 
+/** Installs `dp.rigidbody()`: rotating physics cubes (26.3+). */
 export const rigidbody: KitPlugin = {
   name: "rigidbody",
   install() {

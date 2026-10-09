@@ -5,24 +5,28 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Id } from "../values";
 
-/** `stopwatch` */
+/** The `stopwatch` subcommands; get one from `ctx.stopwatch()`. */
 export class StopwatchBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `stopwatch create <id>` Not in 1.20.1, 1.20.4, 1.21.4. */
   create(id: Id): this {
     this.$set(litPart("stopwatch"), litPart("create"), argPart(id));
     return this;
   }
 
+  /** `stopwatch query <id> [scale]` Not in 1.20.1, 1.20.4, 1.21.4. */
   query(id: Id, scale?: number): this {
     this.$set(litPart("stopwatch"), litPart("query"), argPart(id));
     if (scale !== undefined) this.$append(argPart(scale));
     return this;
   }
 
+  /** `stopwatch remove <id>` Not in 1.20.1, 1.20.4, 1.21.4. */
   remove(id: Id): this {
     this.$set(litPart("stopwatch"), litPart("remove"), argPart(id));
     return this;
   }
 
+  /** `stopwatch restart <id>` Not in 1.20.1, 1.20.4, 1.21.4. */
   restart(id: Id): this {
     this.$set(litPart("stopwatch"), litPart("restart"), argPart(id));
     return this;
@@ -31,7 +35,13 @@ export class StopwatchBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `stopwatch` - `ctx.stopwatch()...` */
+    /**
+     * Creates, queries and removes stopwatches.
+     *
+     * Then one of `.create()`, `.query()`, `.remove()`, `.restart()`.
+     *
+     * Not in 1.20.1, 1.20.4, 1.21.4.
+     */
     stopwatch(): StopwatchBuilder;
   }
 }

@@ -18,6 +18,7 @@ declare module "helix" {
   }
 }
 
+/** Installs `dp.probe()`: in-world test suites, run with `/function <ns>:probe/run`. */
 export const probe: KitPlugin = {
   name: "probe",
   install() {

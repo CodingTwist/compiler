@@ -45,14 +45,12 @@ export class FunctionNode extends ASTNode {
   }
 }
 
+/**
+ * An inclusive int range for score and selector checks, e.g. `Range.atLeast(1)` (`1..`).
+ * Either end left out is open, so `new Range(5)` is `5..`; use `Range.exactly(5)` for `5`.
+ */
 export class Range extends ASTNode {
   type = "range";
-
-  //(min) means exactly min
-  //(min..max) means min to max inclusive
-  //(min..) means min and above
-  //(..max) means max and below
-  //(undefined..undefined) means all values
 
   constructor(
     public min?: number,

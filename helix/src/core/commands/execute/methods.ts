@@ -30,8 +30,8 @@ declare module "../../frontend/context" {
       align?: Swizzle,
     ): void;
     /**
-     * Runs the commands from `build` only when `target`'s `slot` holds `item`. See {@link
-     * ExecuteBuilder.ifItems}.
+     * Runs the commands from `build` only when `target`'s `slot` holds `item`. See
+     * {@link ExecuteBuilder.ifItems}.
      */
     whenItems(
       target: Selector,

@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart, single } from "./base";
 import { Item, ItemSlot, LootTable, Pos } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `loot` */
+/** The `loot` subcommands; get one from `ctx.loot()`. */
 export class LootBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `loot give <players> fish <loot_table> <pos> [tool]` */
   giveFish(
     players: Selector,
     loot_table: LootTable,
@@ -26,6 +27,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot give <players> fish <loot_table> <pos> mainhand` */
   giveFishMainhand(players: Selector, loot_table: LootTable, pos: Pos): this {
     this.$set(
       litPart("loot"),
@@ -39,6 +41,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot give <players> fish <loot_table> <pos> offhand` */
   giveFishOffhand(players: Selector, loot_table: LootTable, pos: Pos): this {
     this.$set(
       litPart("loot"),
@@ -52,6 +55,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot give <players> kill <target>` */
   giveKill(players: Selector, target: Selector): this {
     this.$set(
       litPart("loot"),
@@ -63,6 +67,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot give <players> loot <loot_table>` */
   giveLoot(players: Selector, loot_table: LootTable): this {
     this.$set(
       litPart("loot"),
@@ -74,6 +79,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot give <players> mine <pos> [tool]` */
   giveMine(players: Selector, pos: Pos, tool?: Item): this {
     this.$set(
       litPart("loot"),
@@ -86,6 +92,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot give <players> mine <pos> mainhand` */
   giveMineMainhand(players: Selector, pos: Pos): this {
     this.$set(
       litPart("loot"),
@@ -98,6 +105,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot give <players> mine <pos> offhand` */
   giveMineOffhand(players: Selector, pos: Pos): this {
     this.$set(
       litPart("loot"),
@@ -110,6 +118,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot insert <targetPos> fish <loot_table> <pos> [tool]` */
   insertFish(
     targetPos: Pos,
     loot_table: LootTable,
@@ -128,6 +137,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot insert <targetPos> fish <loot_table> <pos> mainhand` */
   insertFishMainhand(targetPos: Pos, loot_table: LootTable, pos: Pos): this {
     this.$set(
       litPart("loot"),
@@ -141,6 +151,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot insert <targetPos> fish <loot_table> <pos> offhand` */
   insertFishOffhand(targetPos: Pos, loot_table: LootTable, pos: Pos): this {
     this.$set(
       litPart("loot"),
@@ -154,6 +165,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot insert <targetPos> kill <target>` */
   insertKill(targetPos: Pos, target: Selector): this {
     this.$set(
       litPart("loot"),
@@ -165,6 +177,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot insert <targetPos> loot <loot_table>` */
   insertLoot(targetPos: Pos, loot_table: LootTable): this {
     this.$set(
       litPart("loot"),
@@ -176,6 +189,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot insert <targetPos> mine <pos> [tool]` */
   insertMine(targetPos: Pos, pos: Pos, tool?: Item): this {
     this.$set(
       litPart("loot"),
@@ -188,6 +202,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot insert <targetPos> mine <pos> mainhand` */
   insertMineMainhand(targetPos: Pos, pos: Pos): this {
     this.$set(
       litPart("loot"),
@@ -200,6 +215,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot insert <targetPos> mine <pos> offhand` */
   insertMineOffhand(targetPos: Pos, pos: Pos): this {
     this.$set(
       litPart("loot"),
@@ -212,6 +228,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace block <targetPos> <slot> <count> fish <loot_table> [pos] [tool]` */
   replaceBlockFish(
     targetPos: Pos,
     slot: ItemSlot,
@@ -235,6 +252,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace block <targetPos> <slot> <count> fish <loot_table> [pos] mainhand` */
   replaceBlockFishMainhand(
     targetPos: Pos,
     slot: ItemSlot,
@@ -257,6 +275,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace block <targetPos> <slot> <count> fish <loot_table> [pos] offhand` */
   replaceBlockFishOffhand(
     targetPos: Pos,
     slot: ItemSlot,
@@ -279,6 +298,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace block <targetPos> <slot> <count> kill [target]` */
   replaceBlockKill(
     targetPos: Pos,
     slot: ItemSlot,
@@ -298,6 +318,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace block <targetPos> <slot> <count> loot [loot_table]` */
   replaceBlockLoot(
     targetPos: Pos,
     slot: ItemSlot,
@@ -317,6 +338,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace block <targetPos> <slot> <count> mine [pos] [tool]` */
   replaceBlockMine(
     targetPos: Pos,
     slot: ItemSlot,
@@ -338,6 +360,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace block <targetPos> <slot> <count> mine [pos] mainhand` */
   replaceBlockMineMainhand(
     targetPos: Pos,
     slot: ItemSlot,
@@ -358,6 +381,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace block <targetPos> <slot> <count> mine [pos] offhand` */
   replaceBlockMineOffhand(
     targetPos: Pos,
     slot: ItemSlot,
@@ -378,6 +402,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace entity <entities> <slot> <count> fish <loot_table> [pos] [tool]` */
   replaceEntityFish(
     entities: Selector,
     slot: ItemSlot,
@@ -401,6 +426,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace entity <entities> <slot> <count> fish <loot_table> [pos] mainhand` */
   replaceEntityFishMainhand(
     entities: Selector,
     slot: ItemSlot,
@@ -423,6 +449,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace entity <entities> <slot> <count> fish <loot_table> [pos] offhand` */
   replaceEntityFishOffhand(
     entities: Selector,
     slot: ItemSlot,
@@ -445,6 +472,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace entity <entities> <slot> <count> kill [target]` */
   replaceEntityKill(
     entities: Selector,
     slot: ItemSlot,
@@ -464,6 +492,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace entity <entities> <slot> <count> loot [loot_table]` */
   replaceEntityLoot(
     entities: Selector,
     slot: ItemSlot,
@@ -483,6 +512,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace entity <entities> <slot> <count> mine [pos] [tool]` */
   replaceEntityMine(
     entities: Selector,
     slot: ItemSlot,
@@ -504,6 +534,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace entity <entities> <slot> <count> mine [pos] mainhand` */
   replaceEntityMineMainhand(
     entities: Selector,
     slot: ItemSlot,
@@ -524,6 +555,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot replace entity <entities> <slot> <count> mine [pos] offhand` */
   replaceEntityMineOffhand(
     entities: Selector,
     slot: ItemSlot,
@@ -544,6 +576,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot spawn <targetPos> fish <loot_table> <pos> [tool]` */
   spawnFish(
     targetPos: Pos,
     loot_table: LootTable,
@@ -562,6 +595,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot spawn <targetPos> fish <loot_table> <pos> mainhand` */
   spawnFishMainhand(targetPos: Pos, loot_table: LootTable, pos: Pos): this {
     this.$set(
       litPart("loot"),
@@ -575,6 +609,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot spawn <targetPos> fish <loot_table> <pos> offhand` */
   spawnFishOffhand(targetPos: Pos, loot_table: LootTable, pos: Pos): this {
     this.$set(
       litPart("loot"),
@@ -588,6 +623,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot spawn <targetPos> kill <target>` */
   spawnKill(targetPos: Pos, target: Selector): this {
     this.$set(
       litPart("loot"),
@@ -599,6 +635,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot spawn <targetPos> loot <loot_table>` */
   spawnLoot(targetPos: Pos, loot_table: LootTable): this {
     this.$set(
       litPart("loot"),
@@ -610,6 +647,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot spawn <targetPos> mine <pos> [tool]` */
   spawnMine(targetPos: Pos, pos: Pos, tool?: Item): this {
     this.$set(
       litPart("loot"),
@@ -622,6 +660,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot spawn <targetPos> mine <pos> mainhand` */
   spawnMineMainhand(targetPos: Pos, pos: Pos): this {
     this.$set(
       litPart("loot"),
@@ -634,6 +673,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `loot spawn <targetPos> mine <pos> offhand` */
   spawnMineOffhand(targetPos: Pos, pos: Pos): this {
     this.$set(
       litPart("loot"),
@@ -649,7 +689,11 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `loot` - `ctx.loot()...` */
+    /**
+     * Drops or gives the result of a loot table.
+     *
+     * Then one of `.giveFish()`, `.giveFishMainhand()`, `.giveFishOffhand()`, `.giveKill()`, `.giveLoot()`, `.giveMine()`, `.giveMineMainhand()`, `.giveMineOffhand()`, `.insertFish()`, `.insertFishMainhand()`, `.insertFishOffhand()`, `.insertKill()`, `.insertLoot()`, `.insertMine()`, `.insertMineMainhand()`, `.insertMineOffhand()`, `.replaceBlockFish()`, `.replaceBlockFishMainhand()`, `.replaceBlockFishOffhand()`, `.replaceBlockKill()`, `.replaceBlockLoot()`, `.replaceBlockMine()`, `.replaceBlockMineMainhand()`, `.replaceBlockMineOffhand()`, `.replaceEntityFish()`, `.replaceEntityFishMainhand()`, `.replaceEntityFishOffhand()`, `.replaceEntityKill()`, `.replaceEntityLoot()`, `.replaceEntityMine()`, `.replaceEntityMineMainhand()`, `.replaceEntityMineOffhand()`, `.spawnFish()`, `.spawnFishMainhand()`, `.spawnFishOffhand()`, `.spawnKill()`, `.spawnLoot()`, `.spawnMine()`, `.spawnMineMainhand()`, `.spawnMineOffhand()`.
+     */
     loot(): LootBuilder;
   }
 }

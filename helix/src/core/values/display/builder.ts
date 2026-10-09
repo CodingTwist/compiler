@@ -3,7 +3,7 @@ import { BlockValue } from "../block";
 import type { ItemValue } from "../item";
 import type { ItemDisplayFields } from "../entities.generated";
 import { Pos } from "../pos";
-import { add } from "../transform-math";
+import { addVec3 } from "../transform-math";
 import type {
   DisplayChild,
   DisplayContent,
@@ -145,7 +145,7 @@ export class DisplayBuilder {
       ...m,
       transform: {
         ...m.transform,
-        translation: add(m.transform.translation ?? [0, 0, 0], this.s.offset),
+        translation: addVec3(m.transform.translation ?? [0, 0, 0], this.s.offset),
       },
     }));
   }

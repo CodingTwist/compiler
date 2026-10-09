@@ -38,6 +38,7 @@ declare module "helix" {
   }
 }
 
+/** Installs `ctx.paper()`: Paper plugin calls, emitted only on `target: "paper"` builds. */
 export const native: KitPlugin = {
   name: "native",
   install() {

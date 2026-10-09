@@ -6,8 +6,8 @@ export type ScoreBound = number | { min?: number; max?: number };
 /** A 1-D inclusive bound: an exact value or `{min,max}`. */
 export type Bound = number | { min?: number; max?: number };
 
-/** One id, a tag (`#...`), or a list of ids. Lists need 1.20.5+ in most fields. */
-export type IdList = string | Id | (string | Id)[];
+/** One id, a tag (`#...`), or a list of ids, of registry `T`. Lists need 1.20.5+ in most fields. */
+export type IdList<T extends Id = Id> = string | T | (string | T)[];
 
 /** Which entity in the evaluation context a check runs against. */
 export type EntityTarget =

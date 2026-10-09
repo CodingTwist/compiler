@@ -5,18 +5,21 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Biome, PointOfInterestType, Structure } from "../values";
 
-/** `locate` */
+/** The `locate` subcommands; get one from `ctx.locate()`. */
 export class LocateBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `locate biome <biome>` */
   biome(biome: Biome): this {
     this.$set(litPart("locate"), litPart("biome"), argPart(biome));
     return this;
   }
 
+  /** `locate poi <poi>` */
   poi(poi: PointOfInterestType): this {
     this.$set(litPart("locate"), litPart("poi"), argPart(poi));
     return this;
   }
 
+  /** `locate structure <structure>` */
   structure(structure: Structure): this {
     this.$set(litPart("locate"), litPart("structure"), argPart(structure));
     return this;
@@ -25,7 +28,11 @@ export class LocateBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `locate` - `ctx.locate()...` */
+    /**
+     * Finds the nearest structure, biome or point of interest.
+     *
+     * Then one of `.biome()`, `.poi()`, `.structure()`.
+     */
     locate(): LocateBuilder;
   }
 }

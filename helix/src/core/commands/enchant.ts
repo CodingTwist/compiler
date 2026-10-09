@@ -6,12 +6,16 @@ import { CommandBuilder, litPart, argPart } from "./base";
 import { Enchantment } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `enchant` */
+/** The `enchant` subcommands; get one from `ctx.enchant()`. */
 export class EnchantBuilder extends CommandBuilder<TreeCommandNode> {}
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `enchant` - `ctx.enchant()...` */
+    /**
+     * Adds an enchantment to the held item.
+     *
+     * `enchant <targets> <enchantment> [level]`
+     */
     enchant(
       targets: Selector,
       enchantment: Enchantment,

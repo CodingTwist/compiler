@@ -24,6 +24,7 @@
 import fs from "fs";
 import path from "path";
 import { CONCEPT_REGISTRIES, idsConstName } from "./concept-registries.mjs";
+import { COMMAND_SUMMARIES } from "./command-summaries.mjs";
 
 const DATA_DIR = path.join("src", "versions", "data");
 const OUT_DIR = path.join("src", "core", "commands");
@@ -200,7 +201,7 @@ const EXTRA_HANDLERS = [
   { module: "random", cls: "RandomCommand" },
   { module: "function", cls: "FunctionCommand" },
   { module: "function", cls: "FunctionTagCallCommand" },
-  { module: "function", cls: "MacroCallCommand" },
+  { module: "macro", cls: "MacroCallCommand" },
   { module: "selector", cls: "SelectorCommand" },
   { module: "data_op", cls: "DataOpCommand" },
   { module: "if", cls: "IfHandler" },
@@ -216,7 +217,7 @@ const EXTRA_HANDLERS = [
 // Hand-written modules that install `ctx.<method>` augmentations but register no
 // handler of their own (their nodes are plain TreeCommandNodes). The barrel only
 // has to re-export them so the augmentation reaches consumers' .d.ts.
-const AUGMENT_ONLY = ["local", "ref"];
+const AUGMENT_ONLY = ["allow", "local", "ref"];
 
 // FunctionContext members a generated `ctx.<method>()` must never shadow.
 const RESERVED_ENTRY = new Set([
@@ -298,6 +299,16 @@ const EXTRA_RESOURCE_TYPES = {
   EntityType: "minecraft:entity_type",
   // `particle` is hand-refined.
   Particle: "minecraft:particle_type",
+  // `recipe` is hand-refined.
+  Recipe: "minecraft:recipe",
+  // Typed NBT fields and item components take these; no command does.
+  VillagerProfession: "minecraft:villager_profession",
+  VillagerType: "minecraft:villager_type",
+  // Not `Potion`: that's the thrown-potion entity factory.
+  PotionType: "minecraft:potion",
+  PaintingVariant: "minecraft:painting_variant",
+  DataComponentType: "minecraft:data_component_type",
+  LootTable: "minecraft:loot_table",
 };
 
 // Pick the concept type for an argument, considering registry properties.
@@ -607,6 +618,47 @@ function planSegments(cmd, segments, forceOptional, imports) {
   return { params: params.join(", "), requiredParts, optionalArgs };
 }
 
+/** Every supported version's command tree, oldest first, for the hovers' version notes. */
+const VERSION_TREES = fs
+  .readdirSync(DATA_DIR)
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, f), "utf-8")))
+  .sort((a, b) => a.dataVersion - b.dataVersion)
+  .map((d) => ({ id: d.id, root: d.commands }));
+
+/** Whether `segs` is a path in `node`; args match any argument child, since names drift. */
+function hasPath(node, segs, i = 0) {
+  if (i === segs.length) return true;
+  const s = segs[i];
+  if (s.kind === "lit") {
+    const c = node.children?.[s.value];
+    return c?.type === "literal" && hasPath(c, segs, i + 1);
+  }
+  return Object.values(node.children ?? {}).some(
+    (c) => c.type === "argument" && hasPath(c, segs, i + 1),
+  );
+}
+
+/** "Not in 1.20.1, 1.20.4." for a path some supported version lacks, else "". */
+function availability(segs) {
+  const missing = VERSION_TREES.filter((v) => !hasPath(v.root, segs)).map((v) => v.id);
+  return missing.length ? `Not in ${missing.join(", ")}.` : "";
+}
+
+/** The vanilla syntax line, e.g. `effect give <targets> <effect> [seconds]`. */
+const syntax = (segs, forceOptional) =>
+  segs
+    .map((s) =>
+      s.kind === "lit" ? s.value : forceOptional || s.optional ? `[${s.name}]` : `<${s.name}>`,
+    )
+    .join(" ");
+
+/** A doc comment from its lines, indented by `pad`. */
+const doc = (pad, lines) =>
+  lines.length === 1
+    ? `${pad}/** ${lines[0]} */`
+    : [`${pad}/**`, ...lines.map((l) => (l ? `${pad} * ${l}` : `${pad} *`)), `${pad} */`].join("\n");
+
 function renderMethod(cmd, group, forceOptional) {
   const name = camel(group.litSuffix);
   if (name === "") return null;
@@ -620,7 +672,9 @@ function renderMethod(cmd, group, forceOptional) {
     imports,
   );
 
+  const note = availability(group.segments);
   const lines = [
+    doc("  ", [`\`${syntax(group.segments, forceOptional)}\`${note ? " " + note : ""}`]),
     `  ${name}(${params}): this {`,
     `    this.$set(${requiredParts.join(", ")});`,
   ];
@@ -667,7 +721,7 @@ function renderEntry(
     `};`,
   );
 
-  return { body: lines.join("\n"), ifaceParams: params };
+  return { body: lines.join("\n"), ifaceParams: params, segments };
 }
 
 function renderFile(cmd, groups) {
@@ -692,6 +746,7 @@ function renderFile(cmd, groups) {
     m.imports.frontend.forEach((v) => imports.frontend.add(v));
   }
   const methods = methodResults.map((m) => m.code);
+  const subcommands = methodResults.map((m) => `\`.${m.name}()\``);
 
   const entry = renderEntry(
     cmd,
@@ -730,14 +785,19 @@ import { Effect } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
 import { ${baseImports} } from "./base";${conceptImports}
 
-/** \`${cmd}\` */
+/** The \`${cmd}\` subcommands; get one from \`ctx.${methodName}()\`. */
 export class ${Cmd}Builder extends CommandBuilder<TreeCommandNode> {
 ${methods.join("\n\n")}
 }
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** \`${cmd}\` - \`ctx.${methodName}()...\` */
+${doc("    ", [
+  COMMAND_SUMMARIES[cmd] ?? `\`${cmd}\``,
+  ...(emptyGroup ? ["", `\`${syntax(entry.segments, otherGroups.length > 0)}\``] : []),
+  ...(subcommands.length ? ["", `Then one of ${subcommands.join(", ")}.`] : []),
+  ...(availability([{ kind: "lit", value: cmd }]) ? ["", availability([{ kind: "lit", value: cmd }])] : []),
+])}
     ${methodName}(${entry.ifaceParams}): ${Cmd}Builder;
   }
 }

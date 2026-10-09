@@ -1,7 +1,4 @@
 import { ContextBase } from "./base";
 
-/**
- * The author-facing context. Every `ctx.<command>()` is added by its own file in
- * `src/core/commands/`.
- */
+/** The function being built: each `ctx.<command>()` appends a command to it. */
 export class FunctionContext extends ContextBase {}

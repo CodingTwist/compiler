@@ -5,12 +5,16 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Gamemode } from "../values";
 
-/** `defaultgamemode` */
+/** The `defaultgamemode` subcommands; get one from `ctx.defaultgamemode()`. */
 export class DefaultgamemodeBuilder extends CommandBuilder<TreeCommandNode> {}
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `defaultgamemode` - `ctx.defaultgamemode()...` */
+    /**
+     * Sets the game mode new players join in.
+     *
+     * `defaultgamemode <gamemode>`
+     */
     defaultgamemode(gamemode: Gamemode): DefaultgamemodeBuilder;
   }
 }

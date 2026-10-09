@@ -16,6 +16,7 @@ declare module "helix" {
   }
 }
 
+/** Installs `Selector.holding(dp, item)`: matches entities holding an item. */
 export const holding: KitPlugin = {
   name: "holding",
   install() {

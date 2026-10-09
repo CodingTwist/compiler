@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { CONCEPT_REGISTRIES } from "./concept-registries.mjs";
+import { conceptFor, conceptImports } from "./nbt-concepts.mjs";
 
 const CACHE = path.join("scripts", ".cache", "vanilla-mcdoc");
 const TARBALL =
@@ -245,43 +245,16 @@ const OVERRIDES = {
   equipment: { enc: "asEquipment", ts: "EquipmentInput" },
 };
 
-/**
- * mcdoc marks a registry-backed string as `#[id="<registry>"]`, and helix already has a
- * typed concept for those registries - so such a field takes the concept
- * (`Attribute.MAX_HEALTH`), not a bare id string. The pairing is read off
- * `resource.generated.ts` itself, so a concept helix doesn't have stays a plain string.
- */
-const RESOURCE_CONCEPTS = new Map(
-  [
-    ...fs
-      .readFileSync(
-        path.join("src", "core", "values", "resource.generated.ts"),
-        "utf-8",
-      )
-      .matchAll(/export type (\w+) = ResourceId<"minecraft:([^"]+)">/g),
-  ]
-    .filter(([, , registry]) =>
-      CONCEPT_REGISTRIES.includes(`minecraft:${registry}`),
-    )
-    .map(([, concept, registry]) => [registry, concept]),
-);
-/** Concepts actually referenced by the generated file, so the import list stays exact. */
-const usedConcepts = new Set();
-
 /** `{ enc, ts }`: the `field({ encode })` argument and the author-facing TS type. */
-function encoderFor(type) {
+function encoderFor(type, key) {
   const t = type
     .replace(/#\[[^\]]*\]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   const uuid = /#\[uuid\]/.test(type);
   // A registry-backed id: state the concept, let it render its own id.
-  const registry = /#\[id="([^"]+)"\]/.exec(type)?.[1];
-  const concept = registry && RESOURCE_CONCEPTS.get(registry);
-  if (concept && /\bstring\b/.test(t)) {
-    usedConcepts.add(concept);
-    return { enc: `(v: ${concept}) => v.render()`, ts: concept };
-  }
+  const concept = conceptFor(type, t, key);
+  if (concept) return concept;
   // A homogeneous list of scalars keeps its element type; anything richer is raw NBT.
   const list = /^\[\s*(?:#\[[^\]]*\]\s*)?(\w+)/.exec(t);
   if (list && /^(string|int|short|long|byte)$/.test(list[1]))
@@ -369,7 +342,7 @@ function main(structs, dataVersions) {
       // opaque compound, which is how anything referencing it is already typed.
       if (e.kind !== "field" || e.key.startsWith("[")) continue;
       const name = camel(e.key);
-      const { enc, ts, uuid } = OVERRIDES[name] ?? encoderFor(e.type);
+      const { enc, ts, uuid } = OVERRIDES[name] ?? encoderFor(e.type, e.key);
       if (e.since) gateVersions.add(e.since);
       if (e.until) gateVersions.add(e.until);
       fields.push({ ...e, name, enc, ts, uuid });
@@ -511,7 +484,7 @@ function main(structs, dataVersions) {
       return f;
     };
     const schema = [
-      `export const ${structConst(name)}: EntityNbtSchema<${name}Fields> = {`,
+      `/** @internal */\nexport const ${structConst(name)}: EntityNbtSchema<${name}Fields> = {`,
       ...parents(s).map((p) => `  ...${structConst(tsName(p))},`),
       ...fields.map(ungated).map(
         (f) =>
@@ -558,15 +531,11 @@ import {
 import { Byte, Double, Float, IntArray, Long, Short, type NbtInput } from "./nbt";
 import type { BlockValue } from "./block";
 import type { TextComponent } from "./item/state";
-${
-  usedConcepts.size
-    ? `import type { ${[...usedConcepts].sort().join(", ")} } from "./resource.generated";\n`
-    : ""
-}`;
+${conceptImports()}`;
 
   // What the raw-NBT warning names when it knows the entity id.
   const map =
-    `/** The factory curating each entity, for the raw-NBT warning. */\n` +
+    `/** The factory curating each entity, for the raw-NBT warning.\n * @internal\n */\n` +
     `export const ENTITY_FACTORY_NAMES: Readonly<Record<string, string>> = {\n` +
     [...names]
       .map(([id, n]) => `  ${JSON.stringify(id)}: ${JSON.stringify(n)},`)

@@ -16,9 +16,11 @@ export interface IdentifiedBlockEntityNbt extends BlockEntityNbtValue {
  * Builds a typed block-entity NBT factory from a field schema, for block entities helix
  * doesn't cover:
  *
- *   const Chest = defineBlockEntityNbt<ContainerFields>(CONTAINER27, "minecraft:chest");
+ *   const Crate = defineBlockEntityNbt<{ lock?: string }>({
+ *     lock: field({ key: "Lock" }),
+ *   }, "mymod:crate");
  *
- * Schemas for every vanilla block entity live in `block-entities.generated.ts`.
+ * Every vanilla block entity already has a factory (`Chest`, `Sign`, …).
  */
 export function defineBlockEntityNbt<F extends object>(
   schema: BlockEntityNbtSchema<F>,

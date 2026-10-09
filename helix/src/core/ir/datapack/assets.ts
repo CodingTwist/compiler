@@ -57,7 +57,10 @@ export class DatapackAssets extends DatapackData {
     );
   }
 
-  /** Registered models (name → definition), for resource-pack codegen. */
+  /**
+   * Registered models (name → definition), for resource-pack codegen.
+   * @internal
+   */
   get modelDefs(): ReadonlyMap<string, Model> {
     return this.models;
   }
@@ -92,7 +95,10 @@ export class DatapackAssets extends DatapackData {
     return new ModelRef(`${this.name}:${name}`, legacyModelData);
   }
 
-  /** Registered item definitions (name → definition), for resource-pack codegen. */
+  /**
+   * Registered item definitions (name → definition), for resource-pack codegen.
+   * @internal
+   */
   get itemDefinitionDefs(): ReadonlyMap<string, ItemDefinition> {
     return this.itemDefinitions;
   }
@@ -103,7 +109,10 @@ export class DatapackAssets extends DatapackData {
     return new ModelRef(`${this.name}:block/${name}`);
   }
 
-  /** Registered block models (name → definition), for resource-pack codegen. */
+  /**
+   * Registered block models (name → definition), for resource-pack codegen.
+   * @internal
+   */
   get blockModelDefs(): ReadonlyMap<string, Model> {
     return this.blockModels;
   }
@@ -123,7 +132,10 @@ export class DatapackAssets extends DatapackData {
     this.blockStates.set(id, def);
   }
 
-  /** Registered block states (`<ns>:<block>` → definition), for codegen. */
+  /**
+   * Registered block states (`<ns>:<block>` → definition), for codegen.
+   * @internal
+   */
   get blockStateDefs(): ReadonlyMap<string, BlockState> {
     return this.blockStates;
   }
@@ -136,7 +148,10 @@ export class DatapackAssets extends DatapackData {
     this.resourceFiles.set(`${folder}/${name}`, json);
   }
 
-  /** Registered raw resource files (`<folder>/<name>` → JSON), for codegen. */
+  /**
+   * Registered raw resource files (`<folder>/<name>` → JSON), for codegen.
+   * @internal
+   */
   get resourceFileDefs(): ReadonlyMap<string, unknown> {
     return this.resourceFiles;
   }
@@ -150,7 +165,10 @@ export class DatapackAssets extends DatapackData {
     return this;
   }
 
-  /** Source directories registered via {@link addAssets}, for codegen. */
+  /**
+   * Source directories registered via {@link addAssets}, for codegen.
+   * @internal
+   */
   get assetSources(): readonly string[] {
     return this.assetDirs;
   }

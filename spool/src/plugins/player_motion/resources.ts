@@ -3,7 +3,8 @@
  * consuming pack's namespace `ns`.
  */
 
-import { Predicate, predicateJson, type VersionProfile } from "helix";
+import { Predicate, type VersionProfile } from "helix";
+import { predicateJson } from "helix/internal";
 
 /** The dummy marker entity's fixed UUID (`d4bd74a7-4e82-4a07-8850-dfc4d89f9e2f`). */
 export const MARKER_UUID = "d4bd74a7-4e82-4a07-8850-dfc4d89f9e2f";

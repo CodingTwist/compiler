@@ -3,6 +3,7 @@ import { renderValue } from "../render";
 import { Block } from "../../../values/block";
 import { Item } from "../../../values/item";
 import { Blaze, Marker, Tnt, Villager, Zombie } from "../../../values/entities.generated";
+import { VillagerProfession } from "../../../values/resource.generated";
 import { Display } from "../../../values/display";
 import { Pos } from "../../../values/pos";
 import { v1_20_1, v1_21_4, v26_2, v26_3 } from "../../../../versions/profiles";
@@ -59,8 +60,11 @@ describe("entity NBT schemas", () => {
 
   it("keeps a nested compound typed one level down", () => {
     expect(
-      renderValue(Villager({ villagerData: { level: 2, profession: "farmer" } }), v1_21_4),
-    ).toBe(`{VillagerData:{level:2,profession:"farmer"}}`);
+      renderValue(
+        Villager({ villagerData: { level: 2, profession: VillagerProfession.FARMER } }),
+        v1_21_4,
+      ),
+    ).toBe(`{VillagerData:{level:2,profession:"minecraft:farmer"}}`);
   });
 
   it("covers every entity, not just the interesting ones", () => {

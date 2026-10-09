@@ -1,5 +1,5 @@
 // The rig and gesture timelines as plain data, for the preview page.
-import { add } from "helix";
+import { addVec3 } from "helix";
 import type { DisplayValue, Quat, Transform, Vec3 } from "helix";
 import { memberPose, type ResolvedGesture } from "../gesture";
 
@@ -46,7 +46,7 @@ export function mobPreview(
     members,
     gestures: gestures.map((g) => ({
       name: g.name,
-      pivot: add(g.pivot, model.getOffset()),
+      pivot: addVec3(g.pivot, model.getOffset()),
       members: g.members,
       steps: g.steps,
       tilt: g.tilt,

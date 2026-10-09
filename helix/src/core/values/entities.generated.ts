@@ -17,7 +17,8 @@ import {
 import { Byte, Double, Float, IntArray, Long, Short, type NbtInput } from "./nbt";
 import type { BlockValue } from "./block";
 import type { TextComponent } from "./item/state";
-import type { Attribute, Dimension, EntityType, MobEffect } from "./resource.generated";
+import type { Attribute, Dimension, EntityType, LootTable, MobEffect, PaintingVariant, PotionType, VillagerProfession, VillagerType } from "./resource.generated";
+import type { SoundEvent } from "./sound";
 
 /** `minecraft:fishing_bobber`, `minecraft:lightning_bolt` */
 export interface EntityFields {
@@ -67,6 +68,7 @@ export interface EntityFields {
   ticksFrozen?: number;
 }
 
+/** @internal */
 export const ENTITY: EntityNbtSchema<EntityFields> = {
   pos: field({ key: "Pos", encode: asDoubles }),
   motion: field({ key: "Motion", encode: asDoubles }),
@@ -124,7 +126,7 @@ export interface AreaEffectCloudFields extends EntityFields {
   /** If present, the particle that the area effect cloud displays instead of the default `entity_effect` particle based on the potion contents. */
   customParticle?: NbtInput;
   /** Default potion effect. */
-  potion?: string;
+  potion?: PotionType;
   /** Potion effects that get applied on use. */
   effects?: readonly NbtInput[];
   potionContents?: NbtInput;
@@ -132,6 +134,7 @@ export interface AreaEffectCloudFields extends EntityFields {
   potionDurationScale?: number;
 }
 
+/** @internal */
 export const AREA_EFFECT_CLOUD: EntityNbtSchema<AreaEffectCloudFields> = {
   ...ENTITY,
   age: field({ key: "Age" }),
@@ -148,7 +151,7 @@ export const AREA_EFFECT_CLOUD: EntityNbtSchema<AreaEffectCloudFields> = {
   radiusPerTick: field({ key: "RadiusPerTick", encode: Float }),
   particle: field({ key: "Particle", until: "1.21.6" }),
   customParticle: field({ key: "custom_particle", since: "1.21.6" }),
-  potion: field({ key: "Potion", until: "1.20.5" }),
+  potion: field({ key: "Potion", encode: (v: PotionType) => v.render(), until: "1.20.5" }),
   effects: field({ key: "effects", encode: asList, was: { key: "Effects", until: "1.20.2" } }),
   potionContents: field({ key: "potion_contents", since: "1.20.5" }),
   potionDurationScale: field({ key: "potion_duration_scale", encode: Float, since: "1.21.5" }),
@@ -160,6 +163,7 @@ export interface BoatFields extends EntityFields {
   type?: NbtInput;
 }
 
+/** @internal */
 export const BOAT: EntityNbtSchema<BoatFields> = {
   ...ENTITY,
   type: field({ key: "Type", until: "1.21.2" }),
@@ -168,16 +172,17 @@ export const BOAT: EntityNbtSchema<BoatFields> = {
 /** `minecraft:chest_boat`, `minecraft:acacia_chest_boat`, `minecraft:bamboo_chest_raft`, `minecraft:birch_chest_boat`, `minecraft:cherry_chest_boat`, `minecraft:dark_oak_chest_boat`, `minecraft:jungle_chest_boat`, `minecraft:mangrove_chest_boat`, `minecraft:oak_chest_boat`, `minecraft:pale_oak_chest_boat`, `minecraft:spruce_chest_boat`, `minecraft:popolar_chest_boat` */
 export interface ChestBoatFields extends BoatFields {
   /** Loot table that will populate this chest boat. */
-  lootTable?: string;
+  lootTable?: LootTable;
   /** Seed of the loot table. */
   lootTableSeed?: number;
   /** Slots from 0 to 26. */
   items?: readonly NbtInput[];
 }
 
+/** @internal */
 export const CHEST_BOAT: EntityNbtSchema<ChestBoatFields> = {
   ...BOAT,
-  lootTable: field({ key: "LootTable" }),
+  lootTable: field({ key: "LootTable", encode: (v: LootTable) => v.render() }),
   lootTableSeed: field({ key: "LootTableSeed", encode: Long }),
   items: field({ key: "Items", encode: asList }),
 };
@@ -190,6 +195,7 @@ export interface BlockAttachedEntityFields extends EntityFields {
   blockPos?: readonly number[];
 }
 
+/** @internal */
 export const BLOCK_ATTACHED_ENTITY: EntityNbtSchema<BlockAttachedEntityFields> = {
   ...ENTITY,
   tileX: field({ key: "TileX", until: "1.21.5" }),
@@ -203,6 +209,7 @@ export interface CushionFields extends BlockAttachedEntityFields {
   color?: NbtInput;
 }
 
+/** @internal */
 export const CUSHION: EntityNbtSchema<CushionFields> = {
   ...BLOCK_ATTACHED_ENTITY,
   color: field({ key: "color" }),
@@ -215,6 +222,7 @@ export interface BrightnessFields {
   block?: number;
 }
 
+/** @internal */
 export const BRIGHTNESS: EntityNbtSchema<BrightnessFields> = {
   sky: field({ key: "sky" }),
   block: field({ key: "block" }),
@@ -247,6 +255,7 @@ export interface DisplayBaseFields extends EntityFields {
   glowColorOverride?: NbtInput;
 }
 
+/** @internal */
 export const DISPLAY_BASE: EntityNbtSchema<DisplayBaseFields> = {
   ...ENTITY,
   transformation: field({ key: "transformation" }),
@@ -274,6 +283,7 @@ export interface DecomposedTransformationFields {
   scale?: readonly number[];
 }
 
+/** @internal */
 export const DECOMPOSED_TRANSFORMATION: EntityNbtSchema<DecomposedTransformationFields> = {
   translation: field({ key: "translation", encode: asFloats }),
   leftRotation: field({ key: "left_rotation" }),
@@ -288,6 +298,7 @@ export interface AxisAngleFields {
   angle?: number;
 }
 
+/** @internal */
 export const AXIS_ANGLE: EntityNbtSchema<AxisAngleFields> = {
   axis: field({ key: "axis", encode: asFloats }),
   angle: field({ key: "angle", encode: Float }),
@@ -299,6 +310,7 @@ export interface BlockDisplayFields extends DisplayBaseFields {
   blockState?: BlockValue;
 }
 
+/** @internal */
 export const BLOCK_DISPLAY: EntityNbtSchema<BlockDisplayFields> = {
   ...DISPLAY_BASE,
   blockState: field({ key: "block_state", encode: asBlockState }),
@@ -312,6 +324,7 @@ export interface ItemDisplayFields extends DisplayBaseFields {
   itemDisplay?: NbtInput;
 }
 
+/** @internal */
 export const ITEM_DISPLAY: EntityNbtSchema<ItemDisplayFields> = {
   ...DISPLAY_BASE,
   item: field({ key: "item" }),
@@ -338,6 +351,7 @@ export interface TextDisplayFields extends DisplayBaseFields {
   alignment?: NbtInput;
 }
 
+/** @internal */
 export const TEXT_DISPLAY: EntityNbtSchema<TextDisplayFields> = {
   ...DISPLAY_BASE,
   text: field({ key: "text", encode: asText }),
@@ -358,6 +372,7 @@ export interface EndCrystalFields extends EntityFields {
   beamTarget?: readonly number[];
 }
 
+/** @internal */
 export const END_CRYSTAL: EntityNbtSchema<EndCrystalFields> = {
   ...ENTITY,
   showBottom: field({ key: "ShowBottom", encode: asByte }),
@@ -370,6 +385,7 @@ export interface BeamTargetFields {
   z?: number;
 }
 
+/** @internal */
 export const BEAM_TARGET: EntityNbtSchema<BeamTargetFields> = {
   x: field({ key: "X" }),
   y: field({ key: "Y" }),
@@ -383,6 +399,7 @@ export interface EvokerFangsFields extends EntityFields {
   owner?: NbtInput;
 }
 
+/** @internal */
 export const EVOKER_FANGS: EntityNbtSchema<EvokerFangsFields> = {
   ...ENTITY,
   warmup: field({ key: "Warmup" }),
@@ -396,6 +413,7 @@ export interface OwnerFields {
   ownerUUIDLeast?: number;
 }
 
+/** @internal */
 export const OWNER: EntityNbtSchema<OwnerFields> = {
   ownerUUIDMost: field({ key: "OwnerUUIDMost", encode: Long }),
   ownerUUIDLeast: field({ key: "OwnerUUIDLeast", encode: Long }),
@@ -412,6 +430,7 @@ export interface ExperienceOrbFields extends EntityFields {
   count?: number;
 }
 
+/** @internal */
 export const EXPERIENCE_ORB: EntityNbtSchema<ExperienceOrbFields> = {
   ...ENTITY,
   age: field({ key: "Age", encode: Short }),
@@ -426,6 +445,7 @@ export interface EyeOfEnderFields extends EntityFields {
   item?: NbtInput;
 }
 
+/** @internal */
 export const EYE_OF_ENDER: EntityNbtSchema<EyeOfEnderFields> = {
   ...ENTITY,
   item: field({ key: "Item" }),
@@ -451,6 +471,7 @@ export interface FallingBlockFields extends EntityFields {
   cancelDrop?: boolean;
 }
 
+/** @internal */
 export const FALLING_BLOCK: EntityNbtSchema<FallingBlockFields> = {
   ...ENTITY,
   tileEntityData: field({ key: "TileEntityData" }),
@@ -469,6 +490,7 @@ export interface ActionFields {
   timestamp?: number;
 }
 
+/** @internal */
 export const ACTION: EntityNbtSchema<ActionFields> = {
   player: field({ key: "player", encode: IntArray }),
   timestamp: field({ key: "timestamp", encode: Long }),
@@ -488,6 +510,7 @@ export interface InteractionFields extends EntityFields {
   interaction?: ActionFields;
 }
 
+/** @internal */
 export const INTERACTION: EntityNbtSchema<InteractionFields> = {
   ...ENTITY,
   width: field({ key: "width", encode: Float }),
@@ -511,6 +534,7 @@ export interface ItemFields extends EntityFields {
   item?: NbtInput;
 }
 
+/** @internal */
 export const ITEM: EntityNbtSchema<ItemFields> = {
   ...ENTITY,
   age: field({ key: "Age", encode: Short }),
@@ -528,6 +552,7 @@ export interface UuidFields {
   m?: number;
 }
 
+/** @internal */
 export const UUID: EntityNbtSchema<UuidFields> = {
   l: field({ key: "L", encode: Long }),
   m: field({ key: "M", encode: Long }),
@@ -548,6 +573,7 @@ export interface ItemFrameFields extends BlockAttachedEntityFields {
   fixed?: boolean;
 }
 
+/** @internal */
 export const ITEM_FRAME: EntityNbtSchema<ItemFrameFields> = {
   ...BLOCK_ATTACHED_ENTITY,
   facing: field({ key: "Facing" }),
@@ -564,6 +590,7 @@ export interface MarkerFields extends EntityFields {
   data?: NbtInput;
 }
 
+/** @internal */
 export const MARKER: EntityNbtSchema<MarkerFields> = {
   ...ENTITY,
   data: field({ key: "data" }),
@@ -571,13 +598,14 @@ export const MARKER: EntityNbtSchema<MarkerFields> = {
 
 export interface ContainerMinecartFields {
   /** Loot table that will populate this minecart. */
-  lootTable?: string;
+  lootTable?: LootTable;
   /** Seed of the loot table. */
   lootTableSeed?: number;
 }
 
+/** @internal */
 export const CONTAINER_MINECART: EntityNbtSchema<ContainerMinecartFields> = {
-  lootTable: field({ key: "LootTable" }),
+  lootTable: field({ key: "LootTable", encode: (v: LootTable) => v.render() }),
   lootTableSeed: field({ key: "LootTableSeed", encode: Long }),
 };
 
@@ -591,6 +619,7 @@ export interface MinecartFields extends EntityFields {
   displayOffset?: number;
 }
 
+/** @internal */
 export const MINECART: EntityNbtSchema<MinecartFields> = {
   ...ENTITY,
   customDisplayTile: field({ key: "CustomDisplayTile", encode: asByte, until: "1.21.5" }),
@@ -604,6 +633,7 @@ export interface ChestMinecartFields extends MinecartFields, ContainerMinecartFi
   items?: readonly NbtInput[];
 }
 
+/** @internal */
 export const CHEST_MINECART: EntityNbtSchema<ChestMinecartFields> = {
   ...MINECART,
   ...CONTAINER_MINECART,
@@ -614,6 +644,7 @@ export const CHEST_MINECART: EntityNbtSchema<ChestMinecartFields> = {
 export interface CommandBlockMinecartFields extends MinecartFields {
 }
 
+/** @internal */
 export const COMMAND_BLOCK_MINECART: EntityNbtSchema<CommandBlockMinecartFields> = {
   ...MINECART,
 };
@@ -628,6 +659,7 @@ export interface FurnaceMinecartFields extends MinecartFields {
   fuel?: number;
 }
 
+/** @internal */
 export const FURNACE_MINECART: EntityNbtSchema<FurnaceMinecartFields> = {
   ...MINECART,
   pushX: field({ key: "PushX", encode: Double }),
@@ -645,6 +677,7 @@ export interface HopperMinecartFields extends MinecartFields, ContainerMinecartF
   enabled?: boolean;
 }
 
+/** @internal */
 export const HOPPER_MINECART: EntityNbtSchema<HopperMinecartFields> = {
   ...MINECART,
   ...CONTAINER_MINECART,
@@ -675,6 +708,7 @@ export interface SpawnerMinecartFields extends MinecartFields {
   requiredPlayerRange?: number;
 }
 
+/** @internal */
 export const SPAWNER_MINECART: EntityNbtSchema<SpawnerMinecartFields> = {
   ...MINECART,
   spawnPotentials: field({ key: "SpawnPotentials", encode: asList }),
@@ -699,6 +733,7 @@ export interface TntMinecartFields extends MinecartFields {
   explosionSpeedFactor?: number;
 }
 
+/** @internal */
 export const TNT_MINECART: EntityNbtSchema<TntMinecartFields> = {
   ...MINECART,
   tntFuse: field({ key: "TNTFuse", until: "1.21.4" }),
@@ -714,6 +749,7 @@ export interface FallDamageLogicDataFields {
   currentImpulseContextResetGraceTime?: number;
 }
 
+/** @internal */
 export const FALL_DAMAGE_LOGIC_DATA: EntityNbtSchema<FallDamageLogicDataFields> = {
   currentExplosionImpactPos: field({ key: "current_explosion_impact_pos", encode: asDoubles, since: "1.20.3" }),
   currentImpulseContextResetGraceTime: field({ key: "current_impulse_context_reset_grace_time", was: { key: "current_impulse_context_reset_grace_time", until: "1.21.5" } }),
@@ -724,6 +760,7 @@ export interface WaypointIconFields {
   color?: NbtInput;
 }
 
+/** @internal */
 export const WAYPOINT_ICON: EntityNbtSchema<WaypointIconFields> = {
   style: field({ key: "style" }),
   color: field({ key: "color" }),
@@ -765,6 +802,7 @@ export interface LivingFields extends EntityFields, FallDamageLogicDataFields {
   locatorBarIcon?: WaypointIconFields;
 }
 
+/** @internal */
 export const LIVING: EntityNbtSchema<LivingFields> = {
   ...ENTITY,
   ...FALL_DAMAGE_LOGIC_DATA,
@@ -808,7 +846,7 @@ export interface MobFields extends LivingFields {
   /** Chances of the mob dropping an equipment slot on death. */
   dropChances?: NbtInput;
   /** Loot table that is dropped when the mob dies. */
-  deathLootTable?: string;
+  deathLootTable?: LootTable;
   /** Seed for generating the death loot table. */
   deathLootTableSeed?: number;
   /** Whether it can pick up loot. */
@@ -827,6 +865,7 @@ export interface MobFields extends LivingFields {
   homePos?: readonly number[];
 }
 
+/** @internal */
 export const MOB: EntityNbtSchema<MobFields> = {
   ...LIVING,
   handItems: field({ key: "HandItems", encode: asList, until: "1.21.5" }),
@@ -837,7 +876,7 @@ export const MOB: EntityNbtSchema<MobFields> = {
   bodyArmorDropChance: field({ key: "body_armor_drop_chance", encode: Float, since: "1.20.5", until: "1.21.5" }),
   equipment: field({ key: "equipment", encode: asEquipment, since: "1.21.5" }),
   dropChances: field({ key: "drop_chances", since: "1.21.5" }),
-  deathLootTable: field({ key: "DeathLootTable" }),
+  deathLootTable: field({ key: "DeathLootTable", encode: (v: LootTable) => v.render() }),
   deathLootTableSeed: field({ key: "DeathLootTableSeed", encode: Long }),
   canPickUpLoot: field({ key: "CanPickUpLoot", encode: asByte }),
   persistenceRequired: field({ key: "PersistenceRequired", encode: asByte }),
@@ -860,6 +899,7 @@ export interface AllayFields extends MobFields {
   listener?: NbtInput;
 }
 
+/** @internal */
 export const ALLAY: EntityNbtSchema<AllayFields> = {
   ...MOB,
   canDuplicate: field({ key: "CanDuplicate", encode: asByte, until: "1.21.5" }),
@@ -877,6 +917,7 @@ export interface PoseFields {
   head?: readonly number[];
 }
 
+/** @internal */
 export const POSE: EntityNbtSchema<PoseFields> = {
   body: field({ key: "Body", encode: asFloats }),
   leftArm: field({ key: "LeftArm", encode: asFloats }),
@@ -910,6 +951,7 @@ export interface ArmorStandFields extends LivingFields {
   pose?: PoseFields;
 }
 
+/** @internal */
 export const ARMOR_STAND: EntityNbtSchema<ArmorStandFields> = {
   ...LIVING,
   handItems: field({ key: "HandItems", encode: asList, until: "1.21.5" }),
@@ -930,6 +972,7 @@ export interface BatFields extends MobFields {
   batFlags?: boolean;
 }
 
+/** @internal */
 export const BAT: EntityNbtSchema<BatFields> = {
   ...MOB,
   batFlags: field({ key: "BatFlags", encode: asByte }),
@@ -941,6 +984,7 @@ export interface BoggedFields extends MobFields {
   sheared?: boolean;
 }
 
+/** @internal */
 export const BOGGED: EntityNbtSchema<BoggedFields> = {
   ...MOB,
   sheared: field({ key: "sheared", encode: asByte }),
@@ -954,6 +998,7 @@ export interface AgeableMobFields {
   ageLocked?: boolean;
 }
 
+/** @internal */
 export const AGEABLE_MOB: EntityNbtSchema<AgeableMobFields> = {
   age: field({ key: "Age" }),
   forcedAge: field({ key: "ForcedAge" }),
@@ -972,6 +1017,7 @@ export interface BreedableFields extends MobFields, AgeableMobFields {
   loveCause?: readonly number[];
 }
 
+/** @internal */
 export const BREEDABLE: EntityNbtSchema<BreedableFields> = {
   ...MOB,
   ...AGEABLE_MOB,
@@ -987,6 +1033,7 @@ export interface ArmadilloFields extends BreedableFields {
   scuteTime?: number;
 }
 
+/** @internal */
 export const ARMADILLO: EntityNbtSchema<ArmadilloFields> = {
   ...BREEDABLE,
   state: field({ key: "state" }),
@@ -1001,6 +1048,7 @@ export interface AxolotlFields extends BreedableFields {
   fromBucket?: boolean;
 }
 
+/** @internal */
 export const AXOLOTL: EntityNbtSchema<AxolotlFields> = {
   ...BREEDABLE,
   variant: field({ key: "Variant" }),
@@ -1015,6 +1063,7 @@ export interface NeutralMobFields {
   angryAt?: readonly number[];
 }
 
+/** @internal */
 export const NEUTRAL_MOB: EntityNbtSchema<NeutralMobFields> = {
   angerTime: field({ key: "AngerTime", until: "1.21.11" }),
   angerEndTime: field({ key: "anger_end_time", encode: Long, since: "1.21.11" }),
@@ -1042,6 +1091,7 @@ export interface BeeFields extends BreedableFields, NeutralMobFields {
   hurtBy?: NbtInput;
 }
 
+/** @internal */
 export const BEE: EntityNbtSchema<BeeFields> = {
   ...BREEDABLE,
   ...NEUTRAL_MOB,
@@ -1062,6 +1112,7 @@ export interface HivePosFields {
   z?: number;
 }
 
+/** @internal */
 export const HIVE_POS: EntityNbtSchema<HivePosFields> = {
   x: field({ key: "X" }),
   y: field({ key: "Y" }),
@@ -1074,6 +1125,7 @@ export interface FlowerPosFields {
   z?: number;
 }
 
+/** @internal */
 export const FLOWER_POS: EntityNbtSchema<FlowerPosFields> = {
   x: field({ key: "X" }),
   y: field({ key: "Y" }),
@@ -1090,6 +1142,7 @@ export interface ChickenFields extends BreedableFields {
   soundVariant?: string;
 }
 
+/** @internal */
 export const CHICKEN: EntityNbtSchema<ChickenFields> = {
   ...BREEDABLE,
   isChickenJockey: field({ key: "IsChickenJockey", encode: asByte }),
@@ -1104,6 +1157,7 @@ export interface CowFields extends BreedableFields {
   soundVariant?: string;
 }
 
+/** @internal */
 export const COW: EntityNbtSchema<CowFields> = {
   ...BREEDABLE,
   variant: field({ key: "variant", since: "1.21.5" }),
@@ -1126,6 +1180,7 @@ export interface FoxFields extends BreedableFields {
   crouching?: boolean;
 }
 
+/** @internal */
 export const FOX: EntityNbtSchema<FoxFields> = {
   ...BREEDABLE,
   trustedUUIDs: field({ key: "TrustedUUIDs", encode: asList, until: "1.16" }),
@@ -1143,6 +1198,7 @@ export interface TrustedUUIDFields {
   m?: number;
 }
 
+/** @internal */
 export const TRUSTED_UUID: EntityNbtSchema<TrustedUUIDFields> = {
   l: field({ key: "L", encode: Long }),
   m: field({ key: "M", encode: Long }),
@@ -1153,6 +1209,7 @@ export interface FrogFields extends BreedableFields {
   variant?: string;
 }
 
+/** @internal */
 export const FROG: EntityNbtSchema<FrogFields> = {
   ...BREEDABLE,
   variant: field({ key: "variant" }),
@@ -1168,6 +1225,7 @@ export interface GoatFields extends BreedableFields {
   isScreamingGoat?: boolean;
 }
 
+/** @internal */
 export const GOAT: EntityNbtSchema<GoatFields> = {
   ...BREEDABLE,
   hasLeftHorn: field({ key: "HasLeftHorn", encode: asByte, since: "1.19" }),
@@ -1185,6 +1243,7 @@ export interface HoglinFields extends BreedableFields {
   timeInOverworld?: number;
 }
 
+/** @internal */
 export const HOGLIN: EntityNbtSchema<HoglinFields> = {
   ...BREEDABLE,
   isImmuneToZombification: field({ key: "IsImmuneToZombification", encode: asByte }),
@@ -1209,6 +1268,7 @@ export interface HorseBaseFields extends BreedableFields {
   saddleItem?: NbtInput;
 }
 
+/** @internal */
 export const HORSE_BASE: EntityNbtSchema<HorseBaseFields> = {
   ...BREEDABLE,
   bred: field({ key: "Bred", encode: asByte }),
@@ -1226,6 +1286,7 @@ export interface HorseFields extends HorseBaseFields {
   variant?: NbtInput;
 }
 
+/** @internal */
 export const HORSE: EntityNbtSchema<HorseFields> = {
   ...HORSE_BASE,
   variant: field({ key: "Variant" }),
@@ -1239,6 +1300,7 @@ export interface ChestedHorseFields extends HorseBaseFields {
   items?: readonly NbtInput[];
 }
 
+/** @internal */
 export const CHESTED_HORSE: EntityNbtSchema<ChestedHorseFields> = {
   ...HORSE_BASE,
   chestedHorse: field({ key: "ChestedHorse", encode: asByte }),
@@ -1253,6 +1315,7 @@ export interface SkeletonHorseFields extends HorseBaseFields {
   skeletonTrapTime?: number;
 }
 
+/** @internal */
 export const SKELETON_HORSE: EntityNbtSchema<SkeletonHorseFields> = {
   ...HORSE_BASE,
   skeletonTrap: field({ key: "SkeletonTrap", encode: asByte }),
@@ -1267,6 +1330,7 @@ export interface CamelFields extends HorseBaseFields {
   lastPoseTick?: number;
 }
 
+/** @internal */
 export const CAMEL: EntityNbtSchema<CamelFields> = {
   ...HORSE_BASE,
   isSitting: field({ key: "IsSitting", encode: asByte }),
@@ -1281,6 +1345,7 @@ export interface LlamaFields extends ChestedHorseFields {
   variant?: NbtInput;
 }
 
+/** @internal */
 export const LLAMA: EntityNbtSchema<LlamaFields> = {
   ...CHESTED_HORSE,
   strength: field({ key: "Strength" }),
@@ -1293,6 +1358,7 @@ export interface TraderLlamaFields extends LlamaFields {
   despawnDelay?: number;
 }
 
+/** @internal */
 export const TRADER_LLAMA: EntityNbtSchema<TraderLlamaFields> = {
   ...LLAMA,
   despawnDelay: field({ key: "DespawnDelay" }),
@@ -1308,6 +1374,7 @@ export interface MooshroomFields extends BreedableFields {
   stewEffects?: NbtInput;
 }
 
+/** @internal */
 export const MOOSHROOM: EntityNbtSchema<MooshroomFields> = {
   ...BREEDABLE,
   type: field({ key: "Type" }),
@@ -1322,6 +1389,7 @@ export interface OcelotFields extends BreedableFields {
   trusting?: boolean;
 }
 
+/** @internal */
 export const OCELOT: EntityNbtSchema<OcelotFields> = {
   ...BREEDABLE,
   trusting: field({ key: "Trusting", encode: asByte }),
@@ -1335,6 +1403,7 @@ export interface PandaFields extends BreedableFields {
   hiddenGene?: NbtInput;
 }
 
+/** @internal */
 export const PANDA: EntityNbtSchema<PandaFields> = {
   ...BREEDABLE,
   mainGene: field({ key: "MainGene" }),
@@ -1345,6 +1414,7 @@ export const PANDA: EntityNbtSchema<PandaFields> = {
 export interface PolarBearFields extends BreedableFields, NeutralMobFields {
 }
 
+/** @internal */
 export const POLAR_BEAR: EntityNbtSchema<PolarBearFields> = {
   ...BREEDABLE,
   ...NEUTRAL_MOB,
@@ -1357,6 +1427,7 @@ export interface RabbitFields extends BreedableFields {
   moreCarrotTicks?: number;
 }
 
+/** @internal */
 export const RABBIT: EntityNbtSchema<RabbitFields> = {
   ...BREEDABLE,
   rabbitType: field({ key: "RabbitType" }),
@@ -1369,6 +1440,7 @@ export interface SaddledFields extends BreedableFields {
   saddle?: boolean;
 }
 
+/** @internal */
 export const SADDLED: EntityNbtSchema<SaddledFields> = {
   ...BREEDABLE,
   saddle: field({ key: "Saddle", encode: asByte, until: "1.21.5" }),
@@ -1380,6 +1452,7 @@ export interface PigFields extends SaddledFields {
   soundVariant?: string;
 }
 
+/** @internal */
 export const PIG: EntityNbtSchema<PigFields> = {
   ...SADDLED,
   variant: field({ key: "variant", since: "1.21.5" }),
@@ -1393,6 +1466,7 @@ export interface SheepFields extends BreedableFields {
   color?: NbtInput;
 }
 
+/** @internal */
 export const SHEEP: EntityNbtSchema<SheepFields> = {
   ...BREEDABLE,
   sheared: field({ key: "Sheared", encode: asByte }),
@@ -1407,6 +1481,7 @@ export interface TamableFields extends BreedableFields {
   sitting?: boolean;
 }
 
+/** @internal */
 export const TAMABLE: EntityNbtSchema<TamableFields> = {
   ...BREEDABLE,
   ownerUUID: field({ key: "OwnerUUID", until: "1.16" }),
@@ -1423,6 +1498,7 @@ export interface CatFields extends TamableFields {
   soundVariant?: string;
 }
 
+/** @internal */
 export const CAT: EntityNbtSchema<CatFields> = {
   ...TAMABLE,
   catType: field({ key: "CatType", until: "1.19" }),
@@ -1436,6 +1512,7 @@ export interface ParrotFields extends TamableFields {
   variant?: NbtInput;
 }
 
+/** @internal */
 export const PARROT: EntityNbtSchema<ParrotFields> = {
   ...TAMABLE,
   variant: field({ key: "Variant" }),
@@ -1451,6 +1528,7 @@ export interface WolfFields extends TamableFields, NeutralMobFields {
   soundVariant?: string;
 }
 
+/** @internal */
 export const WOLF: EntityNbtSchema<WolfFields> = {
   ...TAMABLE,
   ...NEUTRAL_MOB,
@@ -1476,6 +1554,7 @@ export interface TurtleFields extends BreedableFields {
   travelPosZ?: number;
 }
 
+/** @internal */
 export const TURTLE: EntityNbtSchema<TurtleFields> = {
   ...BREEDABLE,
   hasEgg: field({ key: "has_egg", encode: asByte, was: { key: "HasEgg", until: "1.21.5" } }),
@@ -1493,6 +1572,7 @@ export interface OffersFields {
   recipes?: readonly NbtInput[];
 }
 
+/** @internal */
 export const OFFERS: EntityNbtSchema<OffersFields> = {
   recipes: field({ key: "Recipes", encode: asList }),
 };
@@ -1504,6 +1584,7 @@ export interface VillagerBaseFields {
   offers?: OffersFields;
 }
 
+/** @internal */
 export const VILLAGER_BASE: EntityNbtSchema<VillagerBaseFields> = {
   inventory: field({ key: "Inventory", encode: asList }),
   offers: field({ key: "Offers", encode: nested(OFFERS) }),
@@ -1512,14 +1593,15 @@ export const VILLAGER_BASE: EntityNbtSchema<VillagerBaseFields> = {
 export interface VillagerDataFields {
   /** Used for trading and badge rendering. */
   level?: number;
-  profession?: string;
-  type?: string;
+  profession?: VillagerProfession;
+  type?: VillagerType;
 }
 
+/** @internal */
 export const VILLAGER_DATA: EntityNbtSchema<VillagerDataFields> = {
   level: field({ key: "level" }),
-  profession: field({ key: "profession" }),
-  type: field({ key: "type" }),
+  profession: field({ key: "profession", encode: (v: VillagerProfession) => v.render() }),
+  type: field({ key: "type", encode: (v: VillagerType) => v.render() }),
 };
 
 /** `minecraft:villager` */
@@ -1540,6 +1622,7 @@ export interface VillagerFields extends BreedableFields, VillagerBaseFields {
   xp?: number;
 }
 
+/** @internal */
 export const VILLAGER: EntityNbtSchema<VillagerFields> = {
   ...BREEDABLE,
   ...VILLAGER_BASE,
@@ -1564,6 +1647,7 @@ export interface PlayerReputationPartFields {
   target?: readonly number[];
 }
 
+/** @internal */
 export const PLAYER_REPUTATION_PART: EntityNbtSchema<PlayerReputationPartFields> = {
   type: field({ key: "Type" }),
   value: field({ key: "Value" }),
@@ -1595,6 +1679,7 @@ export interface RecipeFields {
   demand?: number;
 }
 
+/** @internal */
 export const RECIPE: EntityNbtSchema<RecipeFields> = {
   rewardExp: field({ key: "rewardExp", encode: asByte }),
   maxUses: field({ key: "maxUses" }),
@@ -1616,6 +1701,7 @@ export interface WanderingTraderFields extends MobFields, VillagerBaseFields {
   wanderTarget?: readonly number[];
 }
 
+/** @internal */
 export const WANDERING_TRADER: EntityNbtSchema<WanderingTraderFields> = {
   ...MOB,
   ...VILLAGER_BASE,
@@ -1629,6 +1715,7 @@ export interface WanderTargetFields {
   z?: number;
 }
 
+/** @internal */
 export const WANDER_TARGET: EntityNbtSchema<WanderTargetFields> = {
   x: field({ key: "X" }),
   y: field({ key: "Y" }),
@@ -1642,6 +1729,7 @@ export interface CopperGolemFields extends MobFields {
   weatherState?: NbtInput;
 }
 
+/** @internal */
 export const COPPER_GOLEM: EntityNbtSchema<CopperGolemFields> = {
   ...MOB,
   nextWeatherAge: field({ key: "next_weather_age", encode: Long }),
@@ -1654,6 +1742,7 @@ export interface CreakingFields extends MobFields {
   homePos?: readonly number[];
 }
 
+/** @internal */
 export const CREAKING: EntityNbtSchema<CreakingFields> = {
   ...MOB,
   homePos: field({ key: "home_pos", encode: asList, since: "1.21.4" }),
@@ -1671,6 +1760,7 @@ export interface CreeperFields extends MobFields {
   ignited?: boolean;
 }
 
+/** @internal */
 export const CREEPER: EntityNbtSchema<CreeperFields> = {
   ...MOB,
   powered: field({ key: "powered", encode: asByte }),
@@ -1693,6 +1783,7 @@ export interface DolphinFields extends MobFields, AgeableMobFields {
   moistness?: number;
 }
 
+/** @internal */
 export const DOLPHIN: EntityNbtSchema<DolphinFields> = {
   ...MOB,
   ...AGEABLE_MOB,
@@ -1709,6 +1800,7 @@ export interface EnderDragonFields extends MobFields {
   dragonPhase?: NbtInput;
 }
 
+/** @internal */
 export const ENDER_DRAGON: EntityNbtSchema<EnderDragonFields> = {
   ...MOB,
   dragonPhase: field({ key: "DragonPhase" }),
@@ -1720,6 +1812,7 @@ export interface EndermanFields extends MobFields, NeutralMobFields {
   carriedBlockState?: NbtInput;
 }
 
+/** @internal */
 export const ENDERMAN: EntityNbtSchema<EndermanFields> = {
   ...MOB,
   ...NEUTRAL_MOB,
@@ -1734,6 +1827,7 @@ export interface EndermiteFields extends MobFields {
   playerSpawned?: boolean;
 }
 
+/** @internal */
 export const ENDERMITE: EntityNbtSchema<EndermiteFields> = {
   ...MOB,
   lifetime: field({ key: "Lifetime" }),
@@ -1746,6 +1840,7 @@ export interface FishFields extends MobFields {
   fromBucket?: boolean;
 }
 
+/** @internal */
 export const FISH: EntityNbtSchema<FishFields> = {
   ...MOB,
   fromBucket: field({ key: "FromBucket", encode: asByte }),
@@ -1757,6 +1852,7 @@ export interface SalmonFields extends FishFields {
   type?: NbtInput;
 }
 
+/** @internal */
 export const SALMON: EntityNbtSchema<SalmonFields> = {
   ...FISH,
   type: field({ key: "type", since: "1.21.2" }),
@@ -1767,6 +1863,7 @@ export interface TropicalFishFields extends FishFields {
   variant?: number;
 }
 
+/** @internal */
 export const TROPICAL_FISH: EntityNbtSchema<TropicalFishFields> = {
   ...FISH,
   variant: field({ key: "Variant" }),
@@ -1778,6 +1875,7 @@ export interface PufferfishFields extends FishFields {
   puffState?: NbtInput;
 }
 
+/** @internal */
 export const PUFFERFISH: EntityNbtSchema<PufferfishFields> = {
   ...FISH,
   puffState: field({ key: "PuffState" }),
@@ -1789,6 +1887,7 @@ export interface GhastFields extends MobFields {
   explosionPower?: number;
 }
 
+/** @internal */
 export const GHAST: EntityNbtSchema<GhastFields> = {
   ...MOB,
   explosionPower: field({ key: "ExplosionPower" }),
@@ -1800,6 +1899,7 @@ export interface GlowSquidFields extends MobFields, AgeableMobFields {
   darkTicksRemaining?: number;
 }
 
+/** @internal */
 export const GLOW_SQUID: EntityNbtSchema<GlowSquidFields> = {
   ...MOB,
   ...AGEABLE_MOB,
@@ -1811,6 +1911,7 @@ export interface HappyGhastFields extends MobFields, AgeableMobFields {
   stillTimeout?: number;
 }
 
+/** @internal */
 export const HAPPY_GHAST: EntityNbtSchema<HappyGhastFields> = {
   ...MOB,
   ...AGEABLE_MOB,
@@ -1823,6 +1924,7 @@ export interface IronGolemFields extends MobFields, NeutralMobFields {
   playerCreated?: boolean;
 }
 
+/** @internal */
 export const IRON_GOLEM: EntityNbtSchema<IronGolemFields> = {
   ...MOB,
   ...NEUTRAL_MOB,
@@ -1847,6 +1949,7 @@ export interface MannequinFields extends LivingFields {
   equipment?: EquipmentInput;
 }
 
+/** @internal */
 export const MANNEQUIN: EntityNbtSchema<MannequinFields> = {
   ...LIVING,
   profile: field({ key: "profile" }),
@@ -1862,12 +1965,14 @@ export const MANNEQUIN: EntityNbtSchema<MannequinFields> = {
 export interface EntityEquipmentFields {
 }
 
+/** @internal */
 export const ENTITY_EQUIPMENT: EntityNbtSchema<EntityEquipmentFields> = {
 };
 
 export interface DropChancesFields {
 }
 
+/** @internal */
 export const DROP_CHANCES: EntityNbtSchema<DropChancesFields> = {
 };
 
@@ -1879,6 +1984,7 @@ export interface AttributeInstanceFields {
   id?: Attribute;
 }
 
+/** @internal */
 export const ATTRIBUTE_INSTANCE: EntityNbtSchema<AttributeInstanceFields> = {
   name: field({ key: "Name", encode: (v: Attribute) => v.render(), until: "1.21" }),
   base: field({ key: "base", encode: Double, was: { key: "Base", until: "1.21" } }),
@@ -1895,6 +2001,7 @@ export interface ModernAttributeModifierFields {
   operation?: NbtInput;
 }
 
+/** @internal */
 export const MODERN_ATTRIBUTE_MODIFIER: EntityNbtSchema<ModernAttributeModifierFields> = {
   id: field({ key: "id" }),
   amount: field({ key: "amount", encode: Double }),
@@ -1908,6 +2015,7 @@ export interface UUIDLeashFields {
   uuidLeast?: number;
 }
 
+/** @internal */
 export const UUIDLEASH: EntityNbtSchema<UUIDLeashFields> = {
   uuidMost: field({ key: "UUIDMost", encode: Long }),
   uuidLeast: field({ key: "UUIDLeast", encode: Long }),
@@ -1922,6 +2030,7 @@ export interface BlockLeashFields {
   z?: number;
 }
 
+/** @internal */
 export const BLOCK_LEASH: EntityNbtSchema<BlockLeashFields> = {
   x: field({ key: "X" }),
   y: field({ key: "Y" }),
@@ -1932,6 +2041,7 @@ export const BLOCK_LEASH: EntityNbtSchema<BlockLeashFields> = {
 export interface SquidFields extends MobFields, AgeableMobFields {
 }
 
+/** @internal */
 export const SQUID: EntityNbtSchema<SquidFields> = {
   ...MOB,
   ...AGEABLE_MOB,
@@ -1950,6 +2060,7 @@ export interface PhantomFields extends MobFields {
   size?: number;
 }
 
+/** @internal */
 export const PHANTOM: EntityNbtSchema<PhantomFields> = {
   ...MOB,
   ax: field({ key: "AX", until: "1.21.5" }),
@@ -1967,6 +2078,7 @@ export interface PiglinBaseFields extends MobFields {
   timeInOverworld?: number;
 }
 
+/** @internal */
 export const PIGLIN_BASE: EntityNbtSchema<PiglinBaseFields> = {
   ...MOB,
   isImmuneToZombification: field({ key: "IsImmuneToZombification", encode: asByte }),
@@ -1982,6 +2094,7 @@ export interface PiglinFields extends PiglinBaseFields {
   inventory?: readonly NbtInput[];
 }
 
+/** @internal */
 export const PIGLIN: EntityNbtSchema<PiglinFields> = {
   ...PIGLIN_BASE,
   isBaby: field({ key: "IsBaby", encode: asByte }),
@@ -2002,6 +2115,7 @@ export interface RespawnFields {
   forced?: boolean;
 }
 
+/** @internal */
 export const RESPAWN: EntityNbtSchema<RespawnFields> = {
   pos: field({ key: "pos", encode: IntArray }),
   angle: field({ key: "angle", encode: Float, until: "1.21.9" }),
@@ -2027,6 +2141,7 @@ export interface AbilitiesFields {
   instabuild?: boolean;
 }
 
+/** @internal */
 export const ABILITIES: EntityNbtSchema<AbilitiesFields> = {
   walkSpeed: field({ key: "walkSpeed", encode: Float }),
   flySpeed: field({ key: "flySpeed", encode: Float }),
@@ -2043,6 +2158,7 @@ export interface EnteredNetherPositionFields {
   z?: number;
 }
 
+/** @internal */
 export const ENTERED_NETHER_POSITION: EntityNbtSchema<EnteredNetherPositionFields> = {
   x: field({ key: "x", encode: Double }),
   y: field({ key: "y", encode: Double }),
@@ -2054,6 +2170,7 @@ export interface AnyEntityFields {
   id?: EntityType;
 }
 
+/** @internal */
 export const ANY_ENTITY: EntityNbtSchema<AnyEntityFields> = {
   id: field({ key: "id", encode: (v: EntityType) => v.render() }),
 };
@@ -2069,6 +2186,7 @@ export interface RootVehicleFields {
   entity?: AnyEntityFields;
 }
 
+/** @internal */
 export const ROOT_VEHICLE: EntityNbtSchema<RootVehicleFields> = {
   attachMost: field({ key: "AttachMost", encode: Long, until: "1.16" }),
   attachLeast: field({ key: "AttachLeast", encode: Long, until: "1.16" }),
@@ -2091,6 +2209,7 @@ export interface RecipeBookFields {
   isFurnaceGuiOpen?: boolean;
 }
 
+/** @internal */
 export const RECIPE_BOOK: EntityNbtSchema<RecipeBookFields> = {
   recipes: field({ key: "recipes", encode: asList }),
   toBeDisplayed: field({ key: "toBeDisplayed", encode: asList }),
@@ -2109,6 +2228,7 @@ export interface WardenSpawnTrackerFields {
   warningLevel?: number;
 }
 
+/** @internal */
 export const WARDEN_SPAWN_TRACKER: EntityNbtSchema<WardenSpawnTrackerFields> = {
   cooldownTicks: field({ key: "cooldown_ticks" }),
   ticksSinceLastWarning: field({ key: "ticks_since_last_warning" }),
@@ -2197,6 +2317,7 @@ export interface PlayerFields extends Omit<LivingFields, "customName" | "customN
   customNameVisible?: NbtInput;
 }
 
+/** @internal */
 export const PLAYER: EntityNbtSchema<PlayerFields> = {
   ...LIVING,
   ...FALL_DAMAGE_LOGIC_DATA,
@@ -2250,6 +2371,7 @@ export interface EnderPearlFields extends AnyEntityFields {
   enderPearlDimension?: Dimension;
 }
 
+/** @internal */
 export const ENDER_PEARL: EntityNbtSchema<EnderPearlFields> = {
   ...ANY_ENTITY,
   enderPearlDimension: field({ key: "ender_pearl_dimension", encode: (v: Dimension) => v.render() }),
@@ -2258,6 +2380,7 @@ export const ENDER_PEARL: EntityNbtSchema<EnderPearlFields> = {
 export interface PlayerEquipmentFields {
 }
 
+/** @internal */
 export const PLAYER_EQUIPMENT: EntityNbtSchema<PlayerEquipmentFields> = {
 };
 
@@ -2277,6 +2400,7 @@ export interface RaiderBaseFields extends MobFields {
   wave?: number;
 }
 
+/** @internal */
 export const RAIDER_BASE: EntityNbtSchema<RaiderBaseFields> = {
   ...MOB,
   patrolling: field({ key: "Patrolling", encode: asByte }),
@@ -2293,6 +2417,7 @@ export interface PatrolTargetFields {
   z?: number;
 }
 
+/** @internal */
 export const PATROL_TARGET: EntityNbtSchema<PatrolTargetFields> = {
   x: field({ key: "X" }),
   y: field({ key: "Y" }),
@@ -2304,6 +2429,7 @@ export interface PillagerFields extends RaiderBaseFields {
   inventory?: readonly NbtInput[];
 }
 
+/** @internal */
 export const PILLAGER: EntityNbtSchema<PillagerFields> = {
   ...RAIDER_BASE,
   inventory: field({ key: "Inventory", encode: asList }),
@@ -2319,6 +2445,7 @@ export interface RavagerFields extends RaiderBaseFields {
   stunTick?: number;
 }
 
+/** @internal */
 export const RAVAGER: EntityNbtSchema<RavagerFields> = {
   ...RAIDER_BASE,
   attackTick: field({ key: "AttackTick" }),
@@ -2332,6 +2459,7 @@ export interface SpellcasterFields extends RaiderBaseFields {
   spellTicks?: number;
 }
 
+/** @internal */
 export const SPELLCASTER: EntityNbtSchema<SpellcasterFields> = {
   ...RAIDER_BASE,
   spellTicks: field({ key: "SpellTicks" }),
@@ -2343,6 +2471,7 @@ export interface VindicatorFields extends RaiderBaseFields {
   johnny?: boolean;
 }
 
+/** @internal */
 export const VINDICATOR: EntityNbtSchema<VindicatorFields> = {
   ...RAIDER_BASE,
   johnny: field({ key: "Johnny", encode: asByte }),
@@ -2363,6 +2492,7 @@ export interface ShulkerFields extends MobFields {
   apz?: number;
 }
 
+/** @internal */
 export const SHULKER: EntityNbtSchema<ShulkerFields> = {
   ...MOB,
   peek: field({ key: "Peek", encode: asByte }),
@@ -2379,6 +2509,7 @@ export interface SkeletonFields extends MobFields {
   strayConversionTime?: number;
 }
 
+/** @internal */
 export const SKELETON: EntityNbtSchema<SkeletonFields> = {
   ...MOB,
   strayConversionTime: field({ key: "StrayConversionTime", since: "1.17" }),
@@ -2390,6 +2521,7 @@ export interface CubeMobFields {
   wasOnGround?: boolean;
 }
 
+/** @internal */
 export const CUBE_MOB: EntityNbtSchema<CubeMobFields> = {
   size: field({ key: "Size" }),
   wasOnGround: field({ key: "wasOnGround", encode: asByte }),
@@ -2399,6 +2531,7 @@ export const CUBE_MOB: EntityNbtSchema<CubeMobFields> = {
 export interface SlimeFields extends MobFields, CubeMobFields {
 }
 
+/** @internal */
 export const SLIME: EntityNbtSchema<SlimeFields> = {
   ...MOB,
   ...CUBE_MOB,
@@ -2412,6 +2545,7 @@ export interface SulfurCubeFields extends MobFields, AgeableMobFields, CubeMobFi
   fuse?: number;
 }
 
+/** @internal */
 export const SULFUR_CUBE: EntityNbtSchema<SulfurCubeFields> = {
   ...MOB,
   ...AGEABLE_MOB,
@@ -2427,6 +2561,7 @@ export interface SnowGolemFields extends MobFields {
   pumpkin?: boolean;
 }
 
+/** @internal */
 export const SNOW_GOLEM: EntityNbtSchema<SnowGolemFields> = {
   ...MOB,
   pumpkin: field({ key: "Pumpkin", encode: asByte }),
@@ -2440,6 +2575,7 @@ export interface TadpoleFields extends MobFields {
   fromBucket?: boolean;
 }
 
+/** @internal */
 export const TADPOLE: EntityNbtSchema<TadpoleFields> = {
   ...MOB,
   age: field({ key: "Age" }),
@@ -2462,6 +2598,7 @@ export interface VexFields extends MobFields {
   owner?: readonly number[];
 }
 
+/** @internal */
 export const VEX: EntityNbtSchema<VexFields> = {
   ...MOB,
   boundX: field({ key: "BoundX", until: "1.21.5" }),
@@ -2477,6 +2614,7 @@ export interface AngerManagementFields {
   suspects?: readonly NbtInput[];
 }
 
+/** @internal */
 export const ANGER_MANAGEMENT: EntityNbtSchema<AngerManagementFields> = {
   suspects: field({ key: "suspects", encode: asList }),
 };
@@ -2489,6 +2627,7 @@ export interface WardenFields extends MobFields {
   listener?: NbtInput;
 }
 
+/** @internal */
 export const WARDEN: EntityNbtSchema<WardenFields> = {
   ...MOB,
   anger: field({ key: "anger", encode: nested(ANGER_MANAGEMENT) }),
@@ -2501,6 +2640,7 @@ export interface SuspectFields {
   uuid?: readonly number[];
 }
 
+/** @internal */
 export const SUSPECT: EntityNbtSchema<SuspectFields> = {
   anger: field({ key: "anger" }),
   uuid: field({ key: "uuid", encode: IntArray }),
@@ -2512,6 +2652,7 @@ export interface WitherFields extends MobFields {
   invul?: number;
 }
 
+/** @internal */
 export const WITHER: EntityNbtSchema<WitherFields> = {
   ...MOB,
   invul: field({ key: "Invul" }),
@@ -2523,6 +2664,7 @@ export interface ZoglinFields extends MobFields {
   isBaby?: boolean;
 }
 
+/** @internal */
 export const ZOGLIN: EntityNbtSchema<ZoglinFields> = {
   ...MOB,
   isBaby: field({ key: "IsBaby", encode: asByte }),
@@ -2540,6 +2682,7 @@ export interface ZombieFields extends MobFields {
   inWaterTime?: number;
 }
 
+/** @internal */
 export const ZOMBIE: EntityNbtSchema<ZombieFields> = {
   ...MOB,
   isBaby: field({ key: "IsBaby", encode: asByte }),
@@ -2567,6 +2710,7 @@ export interface ZombieVillagerFields extends ZombieFields {
   conversionPlayer?: readonly number[];
 }
 
+/** @internal */
 export const ZOMBIE_VILLAGER: EntityNbtSchema<ZombieVillagerFields> = {
   ...ZOMBIE,
   villagerData: field({ key: "VillagerData", encode: nested(VILLAGER_DATA) }),
@@ -2589,6 +2733,7 @@ export interface ZombiePigmanFields extends MobFields, NeutralMobFields {
   hurtBy?: string;
 }
 
+/** @internal */
 export const ZOMBIE_PIGMAN: EntityNbtSchema<ZombiePigmanFields> = {
   ...MOB,
   ...NEUTRAL_MOB,
@@ -2603,6 +2748,7 @@ export interface OminousItemSpawnerFields extends EntityFields {
   spawnItemAfterTicks?: number;
 }
 
+/** @internal */
 export const OMINOUS_ITEM_SPAWNER: EntityNbtSchema<OminousItemSpawnerFields> = {
   ...ENTITY,
   item: field({ key: "item" }),
@@ -2616,14 +2762,15 @@ export interface PaintingFields extends BlockAttachedEntityFields {
   /** Type of painting. */
   motive?: string;
   /** Type of painting. */
-  variant?: NbtInput;
+  variant?: PaintingVariant;
 }
 
+/** @internal */
 export const PAINTING: EntityNbtSchema<PaintingFields> = {
   ...BLOCK_ATTACHED_ENTITY,
   facing: field({ key: "facing", was: { key: "Facing", until: "1.19" } }),
   motive: field({ key: "Motive", until: "1.19" }),
-  variant: field({ key: "variant", since: "1.19" }),
+  variant: field({ key: "variant", encode: (v: PaintingVariant) => v.render(), since: "1.19" }),
 };
 
 /** `minecraft:wind_charge` */
@@ -2636,6 +2783,7 @@ export interface ProjectileBaseFields extends EntityFields {
   canBreak?: NbtInput;
 }
 
+/** @internal */
 export const PROJECTILE_BASE: EntityNbtSchema<ProjectileBaseFields> = {
   ...ENTITY,
   hasBeenShot: field({ key: "HasBeenShot", encode: asByte, since: "1.17" }),
@@ -2668,7 +2816,7 @@ export interface ArrowBaseFields extends ProjectileBaseFields {
   /** Number of entities it can pass through. */
   pierceLevel?: number;
   /** Sound event to play when it hits something.  Can only be vanilla sound events */
-  soundEvent?: string;
+  soundEvent?: SoundEvent;
   /** Upper bits of the owner's UUID. */
   ownerUUIDMost?: number;
   /** Lower bits of the owner's UUID. */
@@ -2676,6 +2824,7 @@ export interface ArrowBaseFields extends ProjectileBaseFields {
   item?: NbtInput;
 }
 
+/** @internal */
 export const ARROW_BASE: EntityNbtSchema<ArrowBaseFields> = {
   ...PROJECTILE_BASE,
   shake: field({ key: "shake", encode: Byte }),
@@ -2689,7 +2838,7 @@ export const ARROW_BASE: EntityNbtSchema<ArrowBaseFields> = {
   shotFromCrossbow: field({ key: "ShotFromCrossbow", encode: asByte, until: "1.21" }),
   weapon: field({ key: "weapon", since: "1.21" }),
   pierceLevel: field({ key: "PierceLevel", encode: Byte }),
-  soundEvent: field({ key: "SoundEvent" }),
+  soundEvent: field({ key: "SoundEvent", encode: (v: SoundEvent) => v.render() }),
   ownerUUIDMost: field({ key: "OwnerUUIDMost", encode: Long, until: "1.16" }),
   ownerUUIDLeast: field({ key: "OwnerUUIDLeast", encode: Long, until: "1.16" }),
   item: field({ key: "item", since: "1.20.3" }),
@@ -2705,6 +2854,7 @@ export interface ArrowFields extends ArrowBaseFields {
   potion?: MobEffect;
 }
 
+/** @internal */
 export const ARROW: EntityNbtSchema<ArrowFields> = {
   ...ARROW_BASE,
   color: field({ key: "Color", until: "1.20.5" }),
@@ -2718,6 +2868,7 @@ export interface SpectralArrowFields extends ArrowBaseFields {
   duration?: number;
 }
 
+/** @internal */
 export const SPECTRAL_ARROW: EntityNbtSchema<SpectralArrowFields> = {
   ...ARROW_BASE,
   duration: field({ key: "Duration" }),
@@ -2730,6 +2881,7 @@ export interface TridentFields extends ArrowBaseFields {
   dealtDamage?: boolean;
 }
 
+/** @internal */
 export const TRIDENT: EntityNbtSchema<TridentFields> = {
   ...ARROW_BASE,
   trident: field({ key: "Trident", until: "1.20.3" }),
@@ -2743,6 +2895,7 @@ export interface AcceleratingProjectileBaseFields extends ProjectileBaseFields {
   accelerationPower?: number;
 }
 
+/** @internal */
 export const ACCELERATING_PROJECTILE_BASE: EntityNbtSchema<AcceleratingProjectileBaseFields> = {
   ...PROJECTILE_BASE,
   power: field({ key: "power", encode: asDoubles, until: "1.21" }),
@@ -2756,6 +2909,7 @@ export interface DespawnableProjectileBaseFields extends AcceleratingProjectileB
   life?: number;
 }
 
+/** @internal */
 export const DESPAWNABLE_PROJECTILE_BASE: EntityNbtSchema<DespawnableProjectileBaseFields> = {
   ...ACCELERATING_PROJECTILE_BASE,
   direction: field({ key: "direction", encode: asDoubles, until: "1.16" }),
@@ -2767,6 +2921,7 @@ export interface WitherSkullFields extends DespawnableProjectileBaseFields {
   dangerous?: boolean;
 }
 
+/** @internal */
 export const WITHER_SKULL: EntityNbtSchema<WitherSkullFields> = {
   ...DESPAWNABLE_PROJECTILE_BASE,
   dangerous: field({ key: "dangerous", encode: asByte, since: "1.20.3" }),
@@ -2778,6 +2933,7 @@ export interface FireballBaseFields extends DespawnableProjectileBaseFields {
   item?: NbtInput;
 }
 
+/** @internal */
 export const FIREBALL_BASE: EntityNbtSchema<FireballBaseFields> = {
   ...DESPAWNABLE_PROJECTILE_BASE,
   item: field({ key: "Item" }),
@@ -2789,6 +2945,7 @@ export interface LargeFireballFields extends FireballBaseFields {
   explosionPower?: number;
 }
 
+/** @internal */
 export const LARGE_FIREBALL: EntityNbtSchema<LargeFireballFields> = {
   ...FIREBALL_BASE,
   explosionPower: field({ key: "ExplosionPower" }),
@@ -2805,6 +2962,7 @@ export interface FireWorkRocketFields extends ProjectileBaseFields {
   fireworksItem?: NbtInput;
 }
 
+/** @internal */
 export const FIRE_WORK_ROCKET: EntityNbtSchema<FireWorkRocketFields> = {
   ...PROJECTILE_BASE,
   life: field({ key: "Life" }),
@@ -2820,6 +2978,7 @@ export interface OwnerUuidFields {
   ownerUUIDLeast?: number;
 }
 
+/** @internal */
 export const OWNER_UUID: EntityNbtSchema<OwnerUuidFields> = {
   ownerUUIDMost: field({ key: "OwnerUUIDMost", encode: Long }),
   ownerUUIDLeast: field({ key: "OwnerUUIDLeast", encode: Long }),
@@ -2830,6 +2989,7 @@ export interface LlamaSpitFields extends Omit<ProjectileBaseFields, "owner"> {
   owner?: OwnerUuidFields;
 }
 
+/** @internal */
 export const LLAMA_SPIT: EntityNbtSchema<LlamaSpitFields> = {
   ...PROJECTILE_BASE,
   owner: field({ key: "Owner", encode: nested(OWNER_UUID), until: "1.16" }),
@@ -2849,6 +3009,7 @@ export interface BulletTargetFields {
   z?: number;
 }
 
+/** @internal */
 export const BULLET_TARGET: EntityNbtSchema<BulletTargetFields> = {
   m: field({ key: "M", encode: Long, until: "1.16" }),
   l: field({ key: "L", encode: Long, until: "1.16" }),
@@ -2873,6 +3034,7 @@ export interface ShulkerBulletFields extends Omit<ProjectileBaseFields, "owner">
   tzd?: number;
 }
 
+/** @internal */
 export const SHULKER_BULLET: EntityNbtSchema<ShulkerBulletFields> = {
   ...PROJECTILE_BASE,
   owner: field({ key: "Owner", encode: nested(BULLET_TARGET), until: "1.16" }),
@@ -2896,6 +3058,7 @@ export interface ThrowableFields extends Omit<ProjectileBaseFields, "owner"> {
   inGround?: boolean;
 }
 
+/** @internal */
 export const THROWABLE: EntityNbtSchema<ThrowableFields> = {
   ...PROJECTILE_BASE,
   xTile: field({ key: "xTile", until: "1.16" }),
@@ -2912,6 +3075,7 @@ export interface ThrowableItemFields extends ThrowableFields {
   item?: NbtInput;
 }
 
+/** @internal */
 export const THROWABLE_ITEM: EntityNbtSchema<ThrowableItemFields> = {
   ...THROWABLE,
   item: field({ key: "Item", since: "1.16" }),
@@ -2925,6 +3089,7 @@ export interface PotionFields extends ThrowableFields {
   item?: NbtInput;
 }
 
+/** @internal */
 export const POTION: EntityNbtSchema<PotionFields> = {
   ...THROWABLE,
   potion: field({ key: "Potion", until: "1.16" }),
@@ -2942,6 +3107,7 @@ export interface TntFields extends EntityFields {
   owner?: readonly number[];
 }
 
+/** @internal */
 export const TNT: EntityNbtSchema<TntFields> = {
   ...ENTITY,
   fuse: field({ key: "fuse", encode: Short, was: { key: "Fuse", until: "1.20.3" } }),
@@ -3466,7 +3632,9 @@ export const DecomposedTransformation = defineEntityNbt<DecomposedTransformation
 /** Id-less: the fields of `AttributeInstance` as a standalone compound - state the entity type explicitly. */
 export const AttributeInstance = defineEntityNbt<AttributeInstanceFields>(ATTRIBUTE_INSTANCE);
 
-/** The factory curating each entity, for the raw-NBT warning. */
+/** The factory curating each entity, for the raw-NBT warning.
+ * @internal
+ */
 export const ENTITY_FACTORY_NAMES: Readonly<Record<string, string>> = {
   "minecraft:fishing_bobber": "FishingBobber",
   "minecraft:lightning_bolt": "LightningBolt",

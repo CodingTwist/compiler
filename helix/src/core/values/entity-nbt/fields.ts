@@ -28,14 +28,18 @@ export interface FieldSpec<T> {
   until?: McVersion;
 }
 
-/** The ordinary field: one key, optionally renamed at or introduced at a version. */
+/** A schema field: its NBT key, an optional encoder, and the versions it exists in. */
 export function field<T>(spec: FieldSpec<T>): FieldSpec<T> {
   return spec;
 }
 
+/** @internal */
 export const asByte = (v: boolean): NbtInput => Byte(v ? 1 : 0);
+/** @internal */
 export const asDoubles = (v: readonly number[]): NbtInput => v.map(Double);
+/** @internal */
 export const asFloats = (v: readonly number[]): NbtInput => v.map(Float);
+/** @internal */
 export const asList = (v: readonly NbtInput[]): NbtInput => [...v];
 
 /** Slot -> item, for the 1.21.5+ `equipment` compound. An {@link Item} goes in whole. */
@@ -53,6 +57,7 @@ export type EquipmentInput = Partial<
   >
 >;
 
+/** @internal */
 export const asEquipment = (v: EquipmentInput): NbtInput =>
   Object.fromEntries(
     Object.entries(v).map(([slot, item]) => [
@@ -64,16 +69,23 @@ export const asEquipment = (v: EquipmentInput): NbtInput =>
     ]),
   );
 
-/** A text field (name, sign line, display text): a JSON string before 1.21.5, a text compound after. */
+/**
+ * A text field (name, sign line, display text): a JSON string before 1.21.5, a text compound after.
+ * @internal
+ */
 export class NbtText extends LoweredValue {
   constructor(readonly text: TextComponent) {
     super();
   }
 }
 
+/** @internal */
 export const asText = (v: TextComponent): NbtInput => new NbtText(v);
 
-/** A field that is itself a typed compound, e.g. `VillagerData`. */
+/**
+ * A field that is itself a typed compound, e.g. `VillagerData`.
+ * @internal
+ */
 export class NestedNbt extends LoweredValue {
   constructor(
     readonly schema: Record<string, FieldSpec<never>>,
@@ -83,6 +95,7 @@ export class NestedNbt extends LoweredValue {
   }
 }
 
+/** @internal */
 export const nested =
   <F extends object>(schema: EntityNbtSchema<F>) =>
   (value: F): NbtInput =>
@@ -91,11 +104,15 @@ export const nested =
       value as Record<string, unknown>,
     );
 
-/** A block as a `block_state` compound: `{Name, Properties}`, or `{id, properties}` from 26.3. */
+/**
+ * A block as a `block_state` compound: `{Name, Properties}`, or `{id, properties}` from 26.3.
+ * @internal
+ */
 export class BlockStateNbt extends LoweredValue {
   constructor(readonly block: BlockValue) {
     super();
   }
 }
 
+/** @internal */
 export const asBlockState = (b: BlockValue): NbtInput => new BlockStateNbt(b);

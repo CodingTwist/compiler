@@ -1,7 +1,7 @@
 import type {
   Component,
   FunctionContext,
-  Id,
+  Dimension,
   IdentifiedEntityNbt,
   Pos,
 } from "helix";
@@ -45,9 +45,11 @@ export interface PhaseOpts {
   at?: number;
   /** Re-style the bar on entering this phase (a new name, a new colour, or both). */
   bar?: BarStyle;
-  /** Run once on entering / every poll while here / once on leaving. `@s` is the boss. */
+  /** Runs once on entering this phase. `@s` is the boss. */
   onEnter?: BossBody;
+  /** Runs every poll while in this phase. `@s` is the boss. */
   onTick?: BossBody;
+  /** Runs once on leaving this phase. `@s` is the boss. */
   onExit?: BossBody;
 }
 
@@ -55,7 +57,8 @@ export interface PhaseOpts {
 export interface BossModuleOpts {
   /** Poll period in ticks (default `5`). Cooldowns are measured against it. */
   tickEvery?: number;
-  dimension?: Id;
+  /** The dimension the fight runs in. */
+  dimension?: Dimension;
 }
 
 export interface Ability extends AbilityOpts {

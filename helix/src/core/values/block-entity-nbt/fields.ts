@@ -2,20 +2,15 @@
 // (field/asByte/asDoubles/asFloats/asList/asText) rather than duplicating it.
 import { asText } from "../entity-nbt/fields";
 import { Byte } from "../nbt";
+import type { DyeColor } from "../enums";
 import { LoweredValue } from "../value";
 import type { NbtInput } from "../nbt";
 import type { ItemValue } from "../item";
 
-export {
-  field,
-  asByte,
-  asDoubles,
-  asFloats,
-  asList,
-  asText,
-  type FieldSpec,
-  type McVersion,
-} from "../entity-nbt/fields";
+export type { FieldSpec, McVersion } from "../entity-nbt/fields";
+export { field } from "../entity-nbt/fields";
+/** @internal */
+export { asByte, asDoubles, asFloats, asList, asText } from "../entity-nbt/fields";
 
 /**
  * One item in a container's `Items` list. `slot` is optional so this also covers a partial
@@ -31,6 +26,7 @@ export type SlottedItems = readonly SlottedItem[];
 /**
  * One item stack with its `Slot` key spliced in ahead of the stack's own keys, so the
  * stack keeps its normal 1.20.5+ components / legacy NBT split.
+ * @internal
  */
 export class SlottedStack extends LoweredValue {
   constructor(readonly entry: SlottedItem) {
@@ -38,7 +34,10 @@ export class SlottedStack extends LoweredValue {
   }
 }
 
-/** A chest/dispenser/hopper/shelf `Items` list. */
+/**
+ * A chest/dispenser/hopper/shelf `Items` list.
+ * @internal
+ */
 export const asItems = (v: SlottedItems): NbtInput =>
   v.map((entry) => new SlottedStack(entry));
 
@@ -48,12 +47,13 @@ export interface SignTextInput {
   readonly messages: readonly string[];
   /** Shown to players with the profanity filter enabled on Realms. Defaults to `messages`. */
   readonly filteredMessages?: readonly string[];
-  readonly color?: string;
+  readonly color?: DyeColor;
   readonly hasGlowingText?: boolean;
 }
 
 // Sign text switched from a JSON string per line to a text compound in 1.21.5 - same as
 // `asText` for other display names.
+/** @internal */
 export const asSignText = (v: SignTextInput): NbtInput => {
   const out: Record<string, NbtInput> = { messages: v.messages.map(asText) };
   if (v.filteredMessages) out.filtered_messages = v.filteredMessages.map(asText);
@@ -78,6 +78,7 @@ export interface PotDecorationsInput {
  * intentionally not modeled - falls back to whichever sides are given, in list form.
  * ponytail: pre-26.3 fidelity unverified in-game; verify against a real 1.20.x pot before
  * relying on it for an old-version target.
+ * @internal
  */
 export class PotDecorations extends LoweredValue {
   constructor(readonly sides: PotDecorationsInput) {
@@ -85,5 +86,6 @@ export class PotDecorations extends LoweredValue {
   }
 }
 
+/** @internal */
 export const asPotDecorations = (v: PotDecorationsInput): NbtInput =>
   new PotDecorations(v);

@@ -6,36 +6,42 @@ import { CommandBuilder, litPart, argPart } from "./base";
 import { Component, Team, TeamColor } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `team` */
+/** The `team` subcommands; get one from `ctx.team()`. */
 export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `team add <team> [displayName]` */
   add(team: string, displayName?: Component): this {
     this.$set(litPart("team"), litPart("add"), argPart(team));
     if (displayName !== undefined) this.$append(argPart(displayName));
     return this;
   }
 
+  /** `team empty <team>` */
   empty(team: Team): this {
     this.$set(litPart("team"), litPart("empty"), argPart(team));
     return this;
   }
 
+  /** `team join <team> [members]` */
   join(team: Team, members?: Selector): this {
     this.$set(litPart("team"), litPart("join"), argPart(team));
     if (members !== undefined) this.$append(argPart(members));
     return this;
   }
 
+  /** `team leave <members>` */
   leave(members: Selector): this {
     this.$set(litPart("team"), litPart("leave"), argPart(members));
     return this;
   }
 
+  /** `team list [team]` */
   list(team?: Team): this {
     this.$set(litPart("team"), litPart("list"));
     if (team !== undefined) this.$append(argPart(team));
     return this;
   }
 
+  /** `team modify <team> collisionRule always` */
   modifyCollisionRuleAlways(team: Team): this {
     this.$set(
       litPart("team"),
@@ -47,6 +53,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> collisionRule never` */
   modifyCollisionRuleNever(team: Team): this {
     this.$set(
       litPart("team"),
@@ -58,6 +65,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> collisionRule pushOtherTeams` */
   modifyCollisionRulePushOtherTeams(team: Team): this {
     this.$set(
       litPart("team"),
@@ -69,6 +77,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> collisionRule pushOwnTeam` */
   modifyCollisionRulePushOwnTeam(team: Team): this {
     this.$set(
       litPart("team"),
@@ -80,6 +89,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> color <value>` */
   modifyColor(team: Team, value: TeamColor): this {
     this.$set(
       litPart("team"),
@@ -91,6 +101,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> color reset` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2. */
   modifyColorReset(team: Team): this {
     this.$set(
       litPart("team"),
@@ -102,6 +113,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> deathMessageVisibility always` */
   modifyDeathMessageVisibilityAlways(team: Team): this {
     this.$set(
       litPart("team"),
@@ -113,6 +125,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> deathMessageVisibility hideForOtherTeams` */
   modifyDeathMessageVisibilityHideForOtherTeams(team: Team): this {
     this.$set(
       litPart("team"),
@@ -124,6 +137,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> deathMessageVisibility hideForOwnTeam` */
   modifyDeathMessageVisibilityHideForOwnTeam(team: Team): this {
     this.$set(
       litPart("team"),
@@ -135,6 +149,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> deathMessageVisibility never` */
   modifyDeathMessageVisibilityNever(team: Team): this {
     this.$set(
       litPart("team"),
@@ -146,6 +161,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> displayName <displayName>` */
   modifyDisplayName(team: Team, displayName: Component): this {
     this.$set(
       litPart("team"),
@@ -157,6 +173,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> friendlyFire <allowed>` */
   modifyFriendlyFire(team: Team, allowed: boolean): this {
     this.$set(
       litPart("team"),
@@ -168,6 +185,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> nametagVisibility always` */
   modifyNametagVisibilityAlways(team: Team): this {
     this.$set(
       litPart("team"),
@@ -179,6 +197,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> nametagVisibility hideForOtherTeams` */
   modifyNametagVisibilityHideForOtherTeams(team: Team): this {
     this.$set(
       litPart("team"),
@@ -190,6 +209,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> nametagVisibility hideForOwnTeam` */
   modifyNametagVisibilityHideForOwnTeam(team: Team): this {
     this.$set(
       litPart("team"),
@@ -201,6 +221,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> nametagVisibility never` */
   modifyNametagVisibilityNever(team: Team): this {
     this.$set(
       litPart("team"),
@@ -212,6 +233,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> prefix <prefix>` */
   modifyPrefix(team: Team, prefix: Component): this {
     this.$set(
       litPart("team"),
@@ -223,6 +245,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> seeFriendlyInvisibles <allowed>` */
   modifySeeFriendlyInvisibles(team: Team, allowed: boolean): this {
     this.$set(
       litPart("team"),
@@ -234,6 +257,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team modify <team> suffix <suffix>` */
   modifySuffix(team: Team, suffix: Component): this {
     this.$set(
       litPart("team"),
@@ -245,6 +269,7 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `team remove <team>` */
   remove(team: Team): this {
     this.$set(litPart("team"), litPart("remove"), argPart(team));
     return this;
@@ -253,7 +278,11 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `team` - `ctx.team()...` */
+    /**
+     * Creates and edits teams and their members.
+     *
+     * Then one of `.add()`, `.empty()`, `.join()`, `.leave()`, `.list()`, `.modifyCollisionRuleAlways()`, `.modifyCollisionRuleNever()`, `.modifyCollisionRulePushOtherTeams()`, `.modifyCollisionRulePushOwnTeam()`, `.modifyColor()`, `.modifyColorReset()`, `.modifyDeathMessageVisibilityAlways()`, `.modifyDeathMessageVisibilityHideForOtherTeams()`, `.modifyDeathMessageVisibilityHideForOwnTeam()`, `.modifyDeathMessageVisibilityNever()`, `.modifyDisplayName()`, `.modifyFriendlyFire()`, `.modifyNametagVisibilityAlways()`, `.modifyNametagVisibilityHideForOtherTeams()`, `.modifyNametagVisibilityHideForOwnTeam()`, `.modifyNametagVisibilityNever()`, `.modifyPrefix()`, `.modifySeeFriendlyInvisibles()`, `.modifySuffix()`, `.remove()`.
+     */
     team(): TeamBuilder;
   }
 }

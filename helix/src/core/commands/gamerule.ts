@@ -4,20 +4,23 @@ import { Effect } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 
-/** `gamerule` */
+/** The `gamerule` subcommands; get one from `ctx.gamerule()`. */
 export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `gamerule advance_time [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   advanceTime(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("advance_time"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule advance_weather [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   advanceWeather(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("advance_weather"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule allow_entering_nether_using_portals [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   allowEnteringNetherUsingPortals(value?: boolean): this {
     this.$set(
       litPart("gamerule"),
@@ -27,174 +30,203 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule block_drops [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   blockDrops(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("block_drops"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule block_explosion_drop_decay [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   blockExplosionDropDecay(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("block_explosion_drop_decay"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule command_block_output [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   commandBlockOutput(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("command_block_output"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule command_blocks_work [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   commandBlocksWork(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("command_blocks_work"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule drowning_damage [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   drowningDamage(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("drowning_damage"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule elytra_movement_check [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   elytraMovementCheck(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("elytra_movement_check"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule ender_pearls_vanish_on_death [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   enderPearlsVanishOnDeath(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("ender_pearls_vanish_on_death"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule entity_drops [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   entityDrops(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("entity_drops"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule fall_damage [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   fallDamage(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("fall_damage"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule fire_damage [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   fireDamage(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("fire_damage"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule fire_spread_radius_around_player [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   fireSpreadRadiusAroundPlayer(value?: number): this {
     this.$set(litPart("gamerule"), litPart("fire_spread_radius_around_player"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule forgive_dead_players [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   forgiveDeadPlayers(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("forgive_dead_players"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule freeze_damage [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   freezeDamage(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("freeze_damage"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule global_sound_events [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   globalSoundEvents(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("global_sound_events"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule immediate_respawn [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   immediateRespawn(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("immediate_respawn"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule keep_inventory [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   keepInventory(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("keep_inventory"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule lava_source_conversion [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   lavaSourceConversion(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("lava_source_conversion"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule limited_crafting [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   limitedCrafting(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("limited_crafting"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule locator_bar [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   locatorBar(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("locator_bar"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule log_admin_commands [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   logAdminCommands(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("log_admin_commands"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule max_block_modifications [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   maxBlockModifications(value?: number): this {
     this.$set(litPart("gamerule"), litPart("max_block_modifications"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule max_command_forks [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   maxCommandForks(value?: number): this {
     this.$set(litPart("gamerule"), litPart("max_command_forks"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule max_command_sequence_length [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   maxCommandSequenceLength(value?: number): this {
     this.$set(litPart("gamerule"), litPart("max_command_sequence_length"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule max_entity_cramming [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   maxEntityCramming(value?: number): this {
     this.$set(litPart("gamerule"), litPart("max_entity_cramming"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule max_minecart_speed [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   maxMinecartSpeed(value?: number): this {
     this.$set(litPart("gamerule"), litPart("max_minecart_speed"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule max_snow_accumulation_height [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   maxSnowAccumulationHeight(value?: number): this {
     this.$set(litPart("gamerule"), litPart("max_snow_accumulation_height"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:advance_time [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftAdvanceTime(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:advance_time"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:advance_weather [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftAdvanceWeather(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:advance_weather"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:allow_entering_nether_using_portals [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftAllowEnteringNetherUsingPortals(value?: boolean): this {
     this.$set(
       litPart("gamerule"),
@@ -204,12 +236,14 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:block_drops [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftBlockDrops(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:block_drops"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:block_explosion_drop_decay [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftBlockExplosionDropDecay(value?: boolean): this {
     this.$set(
       litPart("gamerule"),
@@ -219,30 +253,35 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:command_block_output [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftCommandBlockOutput(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:command_block_output"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:command_blocks_work [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftCommandBlocksWork(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:command_blocks_work"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:drowning_damage [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftDrowningDamage(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:drowning_damage"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:elytra_movement_check [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftElytraMovementCheck(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:elytra_movement_check"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:ender_pearls_vanish_on_death [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftEnderPearlsVanishOnDeath(value?: boolean): this {
     this.$set(
       litPart("gamerule"),
@@ -252,24 +291,28 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:entity_drops [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftEntityDrops(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:entity_drops"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:fall_damage [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftFallDamage(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:fall_damage"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:fire_damage [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftFireDamage(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:fire_damage"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:fire_spread_radius_around_player [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftFireSpreadRadiusAroundPlayer(value?: number): this {
     this.$set(
       litPart("gamerule"),
@@ -279,60 +322,70 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:forgive_dead_players [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftForgiveDeadPlayers(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:forgive_dead_players"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:freeze_damage [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftFreezeDamage(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:freeze_damage"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:global_sound_events [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftGlobalSoundEvents(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:global_sound_events"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:immediate_respawn [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftImmediateRespawn(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:immediate_respawn"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:keep_inventory [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftKeepInventory(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:keep_inventory"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:lava_source_conversion [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftLavaSourceConversion(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:lava_source_conversion"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:limited_crafting [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftLimitedCrafting(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:limited_crafting"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:locator_bar [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftLocatorBar(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:locator_bar"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:log_admin_commands [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftLogAdminCommands(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:log_admin_commands"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:max_block_modifications [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftMaxBlockModifications(value?: number): this {
     this.$set(
       litPart("gamerule"),
@@ -342,12 +395,14 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:max_command_forks [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftMaxCommandForks(value?: number): this {
     this.$set(litPart("gamerule"), litPart("minecraft:max_command_forks"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:max_command_sequence_length [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftMaxCommandSequenceLength(value?: number): this {
     this.$set(
       litPart("gamerule"),
@@ -357,18 +412,21 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:max_entity_cramming [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftMaxEntityCramming(value?: number): this {
     this.$set(litPart("gamerule"), litPart("minecraft:max_entity_cramming"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:max_minecart_speed [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftMaxMinecartSpeed(value?: number): this {
     this.$set(litPart("gamerule"), litPart("minecraft:max_minecart_speed"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:max_snow_accumulation_height [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftMaxSnowAccumulationHeight(value?: number): this {
     this.$set(
       litPart("gamerule"),
@@ -378,12 +436,14 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:mob_drops [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftMobDrops(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:mob_drops"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:mob_explosion_drop_decay [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftMobExplosionDropDecay(value?: boolean): this {
     this.$set(
       litPart("gamerule"),
@@ -393,12 +453,14 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:mob_griefing [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftMobGriefing(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:mob_griefing"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:natural_health_regeneration [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftNaturalHealthRegeneration(value?: boolean): this {
     this.$set(
       litPart("gamerule"),
@@ -408,12 +470,14 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:player_movement_check [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftPlayerMovementCheck(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:player_movement_check"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:players_nether_portal_creative_delay [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftPlayersNetherPortalCreativeDelay(value?: number): this {
     this.$set(
       litPart("gamerule"),
@@ -423,6 +487,7 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:players_nether_portal_default_delay [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftPlayersNetherPortalDefaultDelay(value?: number): this {
     this.$set(
       litPart("gamerule"),
@@ -432,6 +497,7 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:players_sleeping_percentage [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftPlayersSleepingPercentage(value?: number): this {
     this.$set(
       litPart("gamerule"),
@@ -441,6 +507,7 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:projectiles_can_break_blocks [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftProjectilesCanBreakBlocks(value?: boolean): this {
     this.$set(
       litPart("gamerule"),
@@ -450,42 +517,49 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:pvp [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftPvp(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:pvp"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:raids [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftRaids(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:raids"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:random_tick_speed [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftRandomTickSpeed(value?: number): this {
     this.$set(litPart("gamerule"), litPart("minecraft:random_tick_speed"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:reduced_debug_info [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftReducedDebugInfo(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:reduced_debug_info"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:respawn_radius [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftRespawnRadius(value?: number): this {
     this.$set(litPart("gamerule"), litPart("minecraft:respawn_radius"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:send_command_feedback [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftSendCommandFeedback(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:send_command_feedback"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:show_advancement_messages [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftShowAdvancementMessages(value?: boolean): this {
     this.$set(
       litPart("gamerule"),
@@ -495,42 +569,49 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:show_death_messages [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftShowDeathMessages(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:show_death_messages"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:spawner_blocks_work [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftSpawnerBlocksWork(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:spawner_blocks_work"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:spawn_mobs [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftSpawnMobs(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:spawn_mobs"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:spawn_monsters [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftSpawnMonsters(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:spawn_monsters"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:spawn_patrols [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftSpawnPatrols(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:spawn_patrols"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:spawn_phantoms [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftSpawnPhantoms(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:spawn_phantoms"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:spawn_wandering_traders [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftSpawnWanderingTraders(value?: boolean): this {
     this.$set(
       litPart("gamerule"),
@@ -540,12 +621,14 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:spawn_wardens [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftSpawnWardens(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:spawn_wardens"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:spectators_generate_chunks [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftSpectatorsGenerateChunks(value?: boolean): this {
     this.$set(
       litPart("gamerule"),
@@ -555,18 +638,21 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:spread_vines [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftSpreadVines(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:spread_vines"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:tnt_explodes [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftTntExplodes(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:tnt_explodes"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:tnt_explosion_drop_decay [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftTntExplosionDropDecay(value?: boolean): this {
     this.$set(
       litPart("gamerule"),
@@ -576,12 +662,14 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule minecraft:universal_anger [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftUniversalAnger(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("minecraft:universal_anger"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule minecraft:water_source_conversion [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   minecraftWaterSourceConversion(value?: boolean): this {
     this.$set(
       litPart("gamerule"),
@@ -591,36 +679,42 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule mob_drops [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   mobDrops(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("mob_drops"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule mob_explosion_drop_decay [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   mobExplosionDropDecay(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("mob_explosion_drop_decay"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule mob_griefing [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   mobGriefing(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("mob_griefing"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule natural_health_regeneration [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   naturalHealthRegeneration(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("natural_health_regeneration"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule player_movement_check [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   playerMovementCheck(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("player_movement_check"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule players_nether_portal_creative_delay [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   playersNetherPortalCreativeDelay(value?: number): this {
     this.$set(
       litPart("gamerule"),
@@ -630,6 +724,7 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule players_nether_portal_default_delay [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   playersNetherPortalDefaultDelay(value?: number): this {
     this.$set(
       litPart("gamerule"),
@@ -639,138 +734,161 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `gamerule players_sleeping_percentage [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   playersSleepingPercentage(value?: number): this {
     this.$set(litPart("gamerule"), litPart("players_sleeping_percentage"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule projectiles_can_break_blocks [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   projectilesCanBreakBlocks(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("projectiles_can_break_blocks"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule pvp [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   pvp(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("pvp"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule raids [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   raids(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("raids"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule random_tick_speed [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   randomTickSpeed(value?: number): this {
     this.$set(litPart("gamerule"), litPart("random_tick_speed"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule reduced_debug_info [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   reducedDebugInfo(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("reduced_debug_info"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule respawn_radius [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   respawnRadius(value?: number): this {
     this.$set(litPart("gamerule"), litPart("respawn_radius"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule send_command_feedback [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   sendCommandFeedback(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("send_command_feedback"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule show_advancement_messages [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   showAdvancementMessages(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("show_advancement_messages"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule show_death_messages [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   showDeathMessages(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("show_death_messages"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule spawner_blocks_work [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   spawnerBlocksWork(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("spawner_blocks_work"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule spawn_mobs [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   spawnMobs(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("spawn_mobs"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule spawn_monsters [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   spawnMonsters(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("spawn_monsters"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule spawn_patrols [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   spawnPatrols(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("spawn_patrols"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule spawn_phantoms [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   spawnPhantoms(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("spawn_phantoms"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule spawn_wandering_traders [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   spawnWanderingTraders(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("spawn_wandering_traders"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule spawn_wardens [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   spawnWardens(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("spawn_wardens"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule spectators_generate_chunks [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   spectatorsGenerateChunks(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("spectators_generate_chunks"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule spread_vines [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   spreadVines(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("spread_vines"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule tnt_explodes [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   tntExplodes(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("tnt_explodes"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule tnt_explosion_drop_decay [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   tntExplosionDropDecay(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("tnt_explosion_drop_decay"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule universal_anger [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   universalAnger(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("universal_anger"));
     if (value !== undefined) this.$append(argPart(value));
     return this;
   }
 
+  /** `gamerule water_source_conversion [value]` Not in 1.20.1, 1.20.4, 1.21.4. */
   waterSourceConversion(value?: boolean): this {
     this.$set(litPart("gamerule"), litPart("water_source_conversion"));
     if (value !== undefined) this.$append(argPart(value));
@@ -780,7 +898,11 @@ export class GameruleBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `gamerule` - `ctx.gamerule()...` */
+    /**
+     * Sets or reads a game rule.
+     *
+     * Then one of `.advanceTime()`, `.advanceWeather()`, `.allowEnteringNetherUsingPortals()`, `.blockDrops()`, `.blockExplosionDropDecay()`, `.commandBlockOutput()`, `.commandBlocksWork()`, `.drowningDamage()`, `.elytraMovementCheck()`, `.enderPearlsVanishOnDeath()`, `.entityDrops()`, `.fallDamage()`, `.fireDamage()`, `.fireSpreadRadiusAroundPlayer()`, `.forgiveDeadPlayers()`, `.freezeDamage()`, `.globalSoundEvents()`, `.immediateRespawn()`, `.keepInventory()`, `.lavaSourceConversion()`, `.limitedCrafting()`, `.locatorBar()`, `.logAdminCommands()`, `.maxBlockModifications()`, `.maxCommandForks()`, `.maxCommandSequenceLength()`, `.maxEntityCramming()`, `.maxMinecartSpeed()`, `.maxSnowAccumulationHeight()`, `.minecraftAdvanceTime()`, `.minecraftAdvanceWeather()`, `.minecraftAllowEnteringNetherUsingPortals()`, `.minecraftBlockDrops()`, `.minecraftBlockExplosionDropDecay()`, `.minecraftCommandBlockOutput()`, `.minecraftCommandBlocksWork()`, `.minecraftDrowningDamage()`, `.minecraftElytraMovementCheck()`, `.minecraftEnderPearlsVanishOnDeath()`, `.minecraftEntityDrops()`, `.minecraftFallDamage()`, `.minecraftFireDamage()`, `.minecraftFireSpreadRadiusAroundPlayer()`, `.minecraftForgiveDeadPlayers()`, `.minecraftFreezeDamage()`, `.minecraftGlobalSoundEvents()`, `.minecraftImmediateRespawn()`, `.minecraftKeepInventory()`, `.minecraftLavaSourceConversion()`, `.minecraftLimitedCrafting()`, `.minecraftLocatorBar()`, `.minecraftLogAdminCommands()`, `.minecraftMaxBlockModifications()`, `.minecraftMaxCommandForks()`, `.minecraftMaxCommandSequenceLength()`, `.minecraftMaxEntityCramming()`, `.minecraftMaxMinecartSpeed()`, `.minecraftMaxSnowAccumulationHeight()`, `.minecraftMobDrops()`, `.minecraftMobExplosionDropDecay()`, `.minecraftMobGriefing()`, `.minecraftNaturalHealthRegeneration()`, `.minecraftPlayerMovementCheck()`, `.minecraftPlayersNetherPortalCreativeDelay()`, `.minecraftPlayersNetherPortalDefaultDelay()`, `.minecraftPlayersSleepingPercentage()`, `.minecraftProjectilesCanBreakBlocks()`, `.minecraftPvp()`, `.minecraftRaids()`, `.minecraftRandomTickSpeed()`, `.minecraftReducedDebugInfo()`, `.minecraftRespawnRadius()`, `.minecraftSendCommandFeedback()`, `.minecraftShowAdvancementMessages()`, `.minecraftShowDeathMessages()`, `.minecraftSpawnerBlocksWork()`, `.minecraftSpawnMobs()`, `.minecraftSpawnMonsters()`, `.minecraftSpawnPatrols()`, `.minecraftSpawnPhantoms()`, `.minecraftSpawnWanderingTraders()`, `.minecraftSpawnWardens()`, `.minecraftSpectatorsGenerateChunks()`, `.minecraftSpreadVines()`, `.minecraftTntExplodes()`, `.minecraftTntExplosionDropDecay()`, `.minecraftUniversalAnger()`, `.minecraftWaterSourceConversion()`, `.mobDrops()`, `.mobExplosionDropDecay()`, `.mobGriefing()`, `.naturalHealthRegeneration()`, `.playerMovementCheck()`, `.playersNetherPortalCreativeDelay()`, `.playersNetherPortalDefaultDelay()`, `.playersSleepingPercentage()`, `.projectilesCanBreakBlocks()`, `.pvp()`, `.raids()`, `.randomTickSpeed()`, `.reducedDebugInfo()`, `.respawnRadius()`, `.sendCommandFeedback()`, `.showAdvancementMessages()`, `.showDeathMessages()`, `.spawnerBlocksWork()`, `.spawnMobs()`, `.spawnMonsters()`, `.spawnPatrols()`, `.spawnPhantoms()`, `.spawnWanderingTraders()`, `.spawnWardens()`, `.spectatorsGenerateChunks()`, `.spreadVines()`, `.tntExplodes()`, `.tntExplosionDropDecay()`, `.universalAnger()`, `.waterSourceConversion()`.
+     */
     gamerule(): GameruleBuilder;
   }
 }

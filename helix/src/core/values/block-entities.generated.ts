@@ -19,11 +19,13 @@ import type {
 import { Byte, Double, Float, IntArray, Long, Short, type NbtInput } from "./nbt";
 import type { ItemValue } from "./item";
 import type { TextComponent } from "./item/state";
+import type { LootTable, MobEffect, TemplatePool } from "./resource.generated";
 
 export interface BlockEntityFields {
   components?: NbtInput;
 }
 
+/** @internal */
 export const BLOCK_ENTITY: BlockEntityNbtSchema<BlockEntityFields> = {
   components: field({ key: "components", since: "1.20.5" }),
 };
@@ -33,6 +35,7 @@ export interface NameableFields {
   customName?: TextComponent;
 }
 
+/** @internal */
 export const NAMEABLE: BlockEntityNbtSchema<NameableFields> = {
   customName: field({ key: "CustomName", encode: asText }),
 };
@@ -41,6 +44,7 @@ export interface BannerFields extends BlockEntityFields, NameableFields {
   patterns?: readonly NbtInput[];
 }
 
+/** @internal */
 export const BANNER: BlockEntityNbtSchema<BannerFields> = {
   ...BLOCK_ENTITY,
   ...NAMEABLE,
@@ -52,6 +56,7 @@ export interface LockableFields {
   lock?: NbtInput;
 }
 
+/** @internal */
 export const LOCKABLE: BlockEntityNbtSchema<LockableFields> = {
   lock: field({ key: "lock", since: "1.21.2", until: "1.21.2" }),
 };
@@ -63,10 +68,11 @@ export interface BeaconFields extends BlockEntityFields, NameableFields, Lockabl
   primary?: NbtInput;
   /** Potion effect. */
   secondary?: NbtInput;
-  primaryEffect?: string;
-  secondaryEffect?: string;
+  primaryEffect?: MobEffect;
+  secondaryEffect?: MobEffect;
 }
 
+/** @internal */
 export const BEACON: BlockEntityNbtSchema<BeaconFields> = {
   ...BLOCK_ENTITY,
   ...NAMEABLE,
@@ -74,8 +80,8 @@ export const BEACON: BlockEntityNbtSchema<BeaconFields> = {
   levels: field({ key: "Levels" }),
   primary: field({ key: "Primary", until: "1.20.2" }),
   secondary: field({ key: "Secondary", until: "1.20.2" }),
-  primaryEffect: field({ key: "primary_effect", since: "1.20.2" }),
-  secondaryEffect: field({ key: "secondary_effect", since: "1.20.2" }),
+  primaryEffect: field({ key: "primary_effect", encode: (v: MobEffect) => v.render(), since: "1.20.2" }),
+  secondaryEffect: field({ key: "secondary_effect", encode: (v: MobEffect) => v.render(), since: "1.20.2" }),
 };
 
 export interface BeehiveFields extends BlockEntityFields {
@@ -83,6 +89,7 @@ export interface BeehiveFields extends BlockEntityFields {
   bees?: readonly NbtInput[];
 }
 
+/** @internal */
 export const BEEHIVE: BlockEntityNbtSchema<BeehiveFields> = {
   ...BLOCK_ENTITY,
   flowerPos: field({ key: "flower_pos", encode: IntArray, since: "1.20.5", until: "1.20.5" }),
@@ -104,6 +111,7 @@ export interface BrewingStandFields extends BlockEntityFields, NameableFields, L
   speedMultiplier?: number;
 }
 
+/** @internal */
 export const BREWING_STAND: BlockEntityNbtSchema<BrewingStandFields> = {
   ...BLOCK_ENTITY,
   ...NAMEABLE,
@@ -118,7 +126,7 @@ export const BREWING_STAND: BlockEntityNbtSchema<BrewingStandFields> = {
 
 export interface BrushableBlockFields extends BlockEntityFields {
   /** Loot table that will decide the brushed loot. */
-  lootTable?: string;
+  lootTable?: LootTable;
   /** Seed of the loot table. */
   lootTableSeed?: number;
   /** Item that was rolled from the loot table, which is currently peeking out. */
@@ -127,9 +135,10 @@ export interface BrushableBlockFields extends BlockEntityFields {
   hitDirection?: NbtInput;
 }
 
+/** @internal */
 export const BRUSHABLE_BLOCK: BlockEntityNbtSchema<BrushableBlockFields> = {
   ...BLOCK_ENTITY,
-  lootTable: field({ key: "LootTable" }),
+  lootTable: field({ key: "LootTable", encode: (v: LootTable) => v.render() }),
   lootTableSeed: field({ key: "LootTableSeed", encode: Long }),
   item: field({ key: "item" }),
   hitDirection: field({ key: "hit_direction" }),
@@ -143,6 +152,7 @@ export interface CampfireFields extends BlockEntityFields {
   cookingTotalTimes?: readonly number[];
 }
 
+/** @internal */
 export const CAMPFIRE: BlockEntityNbtSchema<CampfireFields> = {
   ...BLOCK_ENTITY,
   items: field({ key: "Items", encode: asItems }),
@@ -156,6 +166,7 @@ export interface ChiseledBookshelfFields extends BlockEntityFields {
   lastInteractedSlot?: number;
 }
 
+/** @internal */
 export const CHISELED_BOOKSHELF: BlockEntityNbtSchema<ChiseledBookshelfFields> = {
   ...BLOCK_ENTITY,
   items: field({ key: "Items", encode: asItems }),
@@ -177,6 +188,7 @@ export interface BaseCommandBlockFields {
   lastExecution?: number;
 }
 
+/** @internal */
 export const BASE_COMMAND_BLOCK: BlockEntityNbtSchema<BaseCommandBlockFields> = {
   command: field({ key: "Command" }),
   successCount: field({ key: "SuccessCount" }),
@@ -195,6 +207,7 @@ export interface CommandBlockFields extends BlockEntityFields, NameableFields, B
   conditionMet?: boolean;
 }
 
+/** @internal */
 export const COMMAND_BLOCK: BlockEntityNbtSchema<CommandBlockFields> = {
   ...BLOCK_ENTITY,
   ...NAMEABLE,
@@ -209,6 +222,7 @@ export interface ComparatorFields extends BlockEntityFields {
   outputSignal?: number;
 }
 
+/** @internal */
 export const COMPARATOR: BlockEntityNbtSchema<ComparatorFields> = {
   ...BLOCK_ENTITY,
   outputSignal: field({ key: "OutputSignal" }),
@@ -221,6 +235,7 @@ export interface ConduitFields extends BlockEntityFields {
   target?: readonly number[];
 }
 
+/** @internal */
 export const CONDUIT: BlockEntityNbtSchema<ConduitFields> = {
   ...BLOCK_ENTITY,
   targetUuid: field({ key: "target_uuid", until: "1.16" }),
@@ -229,16 +244,17 @@ export const CONDUIT: BlockEntityNbtSchema<ConduitFields> = {
 
 export interface ContainerBaseFields extends BlockEntityFields, NameableFields, LockableFields {
   /** Loot table that will populate this container. */
-  lootTable?: string;
+  lootTable?: LootTable;
   /** Seed of the loot table. */
   lootTableSeed?: number;
 }
 
+/** @internal */
 export const CONTAINER_BASE: BlockEntityNbtSchema<ContainerBaseFields> = {
   ...BLOCK_ENTITY,
   ...NAMEABLE,
   ...LOCKABLE,
-  lootTable: field({ key: "LootTable" }),
+  lootTable: field({ key: "LootTable", encode: (v: LootTable) => v.render() }),
   lootTableSeed: field({ key: "LootTableSeed", encode: Long }),
 };
 
@@ -247,6 +263,7 @@ export interface Container27Fields extends ContainerBaseFields {
   items?: SlottedItems;
 }
 
+/** @internal */
 export const CONTAINER27: BlockEntityNbtSchema<Container27Fields> = {
   ...CONTAINER_BASE,
   items: field({ key: "Items", encode: asItems }),
@@ -257,6 +274,7 @@ export interface Container9Fields extends ContainerBaseFields {
   items?: SlottedItems;
 }
 
+/** @internal */
 export const CONTAINER9: BlockEntityNbtSchema<Container9Fields> = {
   ...CONTAINER_BASE,
   items: field({ key: "Items", encode: asItems }),
@@ -269,6 +287,7 @@ export interface ShelfFields extends ContainerBaseFields {
   alignItemsToBottom?: boolean;
 }
 
+/** @internal */
 export const SHELF: BlockEntityNbtSchema<ShelfFields> = {
   ...CONTAINER_BASE,
   items: field({ key: "Items", encode: asItems }),
@@ -282,6 +301,7 @@ export interface HopperFields extends ContainerBaseFields {
   transferCooldown?: number;
 }
 
+/** @internal */
 export const HOPPER: BlockEntityNbtSchema<HopperFields> = {
   ...CONTAINER_BASE,
   items: field({ key: "Items", encode: asItems }),
@@ -294,6 +314,7 @@ export interface CrafterFields extends Container9Fields {
   triggered?: NbtInput;
 }
 
+/** @internal */
 export const CRAFTER: BlockEntityNbtSchema<CrafterFields> = {
   ...CONTAINER9,
   craftingTicksRemaining: field({ key: "crafting_ticks_remaining" }),
@@ -306,6 +327,7 @@ export interface CreakingHeartFields extends BlockEntityFields {
   creaking?: readonly number[];
 }
 
+/** @internal */
 export const CREAKING_HEART: BlockEntityNbtSchema<CreakingHeartFields> = {
   ...BLOCK_ENTITY,
   creaking: field({ key: "creaking", encode: asList, since: "1.21.4" }),
@@ -315,16 +337,17 @@ export interface DecoratedPotFields extends BlockEntityFields {
   /** Item ID of what was used for each side of the pot. \ Decoration textures are determined by `provides_pottery_pattern` component on the sherd items. */
   sherds?: PotDecorationsInput;
   /** Loot table that will populate this container. */
-  lootTable?: string;
+  lootTable?: LootTable;
   /** Seed of the loot table. */
   lootTableSeed?: number;
   item?: NbtInput;
 }
 
+/** @internal */
 export const DECORATED_POT: BlockEntityNbtSchema<DecoratedPotFields> = {
   ...BLOCK_ENTITY,
   sherds: field({ key: "sherds", encode: asPotDecorations, since: "26.3" }),
-  lootTable: field({ key: "LootTable", since: "1.20.3" }),
+  lootTable: field({ key: "LootTable", encode: (v: LootTable) => v.render(), since: "1.20.3" }),
   lootTableSeed: field({ key: "LootTableSeed", encode: Long, since: "1.20.3" }),
   item: field({ key: "item", since: "1.20.3" }),
 };
@@ -332,6 +355,7 @@ export const DECORATED_POT: BlockEntityNbtSchema<DecoratedPotFields> = {
 export interface EnchantingTableFields extends BlockEntityFields, NameableFields {
 }
 
+/** @internal */
 export const ENCHANTING_TABLE: BlockEntityNbtSchema<EnchantingTableFields> = {
   ...BLOCK_ENTITY,
   ...NAMEABLE,
@@ -346,6 +370,7 @@ export interface EndGatewayFields extends BlockEntityFields {
   exitPortal?: readonly number[];
 }
 
+/** @internal */
 export const END_GATEWAY: BlockEntityNbtSchema<EndGatewayFields> = {
   ...BLOCK_ENTITY,
   age: field({ key: "Age", encode: Long }),
@@ -376,6 +401,7 @@ export interface FurnaceFields extends BlockEntityFields, NameableFields, Lockab
   recipesUsed?: NbtInput;
 }
 
+/** @internal */
 export const FURNACE: BlockEntityNbtSchema<FurnaceFields> = {
   ...BLOCK_ENTITY,
   ...NAMEABLE,
@@ -405,6 +431,7 @@ export interface SkullFields extends BlockEntityFields {
   customName?: NbtInput;
 }
 
+/** @internal */
 export const SKULL: BlockEntityNbtSchema<SkullFields> = {
   ...BLOCK_ENTITY,
   owner: field({ key: "Owner", until: "1.16" }),
@@ -417,11 +444,11 @@ export const SKULL: BlockEntityNbtSchema<SkullFields> = {
 
 export interface JigsawFields {
   /** Structure pool this will connect to. */
-  targetPool?: string;
+  targetPool?: TemplatePool;
   /** How the resultant structure can be transformed. */
   joint?: NbtInput;
   /** Structure pool this will "spawn" in. */
-  pool?: string;
+  pool?: TemplatePool;
   /** ID this will "spawn" in. */
   name?: string;
   /** ID of the type of jigsaw this will be "spawned" from. */
@@ -432,10 +459,11 @@ export interface JigsawFields {
   attachmentType?: string;
 }
 
+/** @internal */
 export const JIGSAW: BlockEntityNbtSchema<JigsawFields> = {
-  targetPool: field({ key: "target_pool", until: "1.16" }),
+  targetPool: field({ key: "target_pool", encode: (v: TemplatePool) => v.render(), until: "1.16" }),
   joint: field({ key: "joint", since: "1.16" }),
-  pool: field({ key: "pool", since: "1.16" }),
+  pool: field({ key: "pool", encode: (v: TemplatePool) => v.render(), since: "1.16" }),
   name: field({ key: "name", since: "1.16" }),
   target: field({ key: "target", since: "1.16" }),
   finalState: field({ key: "final_state" }),
@@ -450,6 +478,7 @@ export interface JukeboxFields extends BlockEntityFields {
   ticksSinceSongStarted?: number;
 }
 
+/** @internal */
 export const JUKEBOX: BlockEntityNbtSchema<JukeboxFields> = {
   ...BLOCK_ENTITY,
   recordItem: field({ key: "RecordItem", encode: (v: ItemValue) => v.stackNbt() }),
@@ -465,6 +494,7 @@ export interface LecternFields extends BlockEntityFields {
   page?: number;
 }
 
+/** @internal */
 export const LECTERN: BlockEntityNbtSchema<LecternFields> = {
   ...BLOCK_ENTITY,
   book: field({ key: "Book" }),
@@ -483,6 +513,7 @@ export interface MovingPistonFields extends BlockEntityFields {
   source?: boolean;
 }
 
+/** @internal */
 export const MOVING_PISTON: BlockEntityNbtSchema<MovingPistonFields> = {
   ...BLOCK_ENTITY,
   blockState: field({ key: "blockState" }),
@@ -497,6 +528,7 @@ export interface PotentSulfurFields extends BlockEntityFields {
   countdown?: number;
 }
 
+/** @internal */
 export const POTENT_SULFUR: BlockEntityNbtSchema<PotentSulfurFields> = {
   ...BLOCK_ENTITY,
   countdown: field({ key: "countdown" }),
@@ -506,6 +538,7 @@ export interface SculkCatalystFields extends BlockEntityFields {
   cursors?: readonly NbtInput[];
 }
 
+/** @internal */
 export const SCULK_CATALYST: BlockEntityNbtSchema<SculkCatalystFields> = {
   ...BLOCK_ENTITY,
   cursors: field({ key: "cursors", encode: asList }),
@@ -517,6 +550,7 @@ export interface SculkSensorFields {
   listener?: NbtInput;
 }
 
+/** @internal */
 export const SCULK_SENSOR: BlockEntityNbtSchema<SculkSensorFields> = {
   lastVibrationFrequency: field({ key: "last_vibration_frequency" }),
   listener: field({ key: "listener", since: "1.19" }),
@@ -527,6 +561,7 @@ export interface SculkShriekerFields {
   listener?: NbtInput;
 }
 
+/** @internal */
 export const SCULK_SHRIEKER: BlockEntityNbtSchema<SculkShriekerFields> = {
   warningLevel: field({ key: "warning_level" }),
   listener: field({ key: "listener" }),
@@ -541,6 +576,7 @@ export interface SignFields extends BlockEntityFields {
   allowOpFeatures?: boolean;
 }
 
+/** @internal */
 export const SIGN: BlockEntityNbtSchema<SignFields> = {
   ...BLOCK_ENTITY,
   backText: field({ key: "back_text", encode: asSignText }),
@@ -570,6 +606,7 @@ export interface SpawnerFields extends BlockEntityFields {
   requiredPlayerRange?: number;
 }
 
+/** @internal */
 export const SPAWNER: BlockEntityNbtSchema<SpawnerFields> = {
   ...BLOCK_ENTITY,
   spawnPotentials: field({ key: "SpawnPotentials", encode: asList }),
@@ -604,9 +641,10 @@ export interface TrialSpawnerFields {
   /** The next entity to spawn, also controlls the entity displayed in the trial spawner */
   spawnData?: NbtInput;
   /** The loot table selected to be used to determine the reward */
-  ejectingLootTable?: string;
+  ejectingLootTable?: LootTable;
 }
 
+/** @internal */
 export const TRIAL_SPAWNER: BlockEntityNbtSchema<TrialSpawnerFields> = {
   normalConfig: field({ key: "normal_config" }),
   ominousConfig: field({ key: "ominous_config" }),
@@ -618,7 +656,7 @@ export const TRIAL_SPAWNER: BlockEntityNbtSchema<TrialSpawnerFields> = {
   nextMobSpawnsAt: field({ key: "next_mob_spawns_at", encode: Long }),
   totalMobsSpawned: field({ key: "total_mobs_spawned" }),
   spawnData: field({ key: "spawn_data" }),
-  ejectingLootTable: field({ key: "ejecting_loot_table" }),
+  ejectingLootTable: field({ key: "ejecting_loot_table", encode: (v: LootTable) => v.render() }),
 };
 
 export interface StructureBlockFields extends BlockEntityFields {
@@ -654,6 +692,7 @@ export interface StructureBlockFields extends BlockEntityFields {
   seed?: number;
 }
 
+/** @internal */
 export const STRUCTURE_BLOCK: BlockEntityNbtSchema<StructureBlockFields> = {
   ...BLOCK_ENTITY,
   name: field({ key: "name" }),
@@ -683,6 +722,7 @@ export interface TestBlockFields extends BlockEntityFields {
   powered?: boolean;
 }
 
+/** @internal */
 export const TEST_BLOCK: BlockEntityNbtSchema<TestBlockFields> = {
   ...BLOCK_ENTITY,
   mode: field({ key: "mode" }),
@@ -695,6 +735,7 @@ export interface TestInstanceBlockFields extends BlockEntityFields {
   errors?: readonly NbtInput[];
 }
 
+/** @internal */
 export const TEST_INSTANCE_BLOCK: BlockEntityNbtSchema<TestInstanceBlockFields> = {
   ...BLOCK_ENTITY,
   data: field({ key: "data", encode: asText }),
@@ -708,6 +749,7 @@ export interface VaultFields {
   sharedData?: NbtInput;
 }
 
+/** @internal */
 export const VAULT: BlockEntityNbtSchema<VaultFields> = {
   serverData: field({ key: "server_data" }),
   config: field({ key: "config" }),
@@ -849,7 +891,9 @@ export const TestInstanceBlock = defineBlockEntityNbt<TestInstanceBlockFields>(T
 /** `minecraft:vault` */
 export const Vault = defineBlockEntityNbt<VaultFields>(VAULT, "minecraft:vault");
 
-/** The factory curating each block entity type, for the raw-NBT warning. */
+/** The factory curating each block entity type, for the raw-NBT warning.
+ * @internal
+ */
 export const BLOCK_ENTITY_FACTORY_NAMES: Readonly<Record<string, string>> = {
   "minecraft:banner": "Banner",
   "minecraft:beacon": "Beacon",
@@ -898,7 +942,9 @@ export const BLOCK_ENTITY_FACTORY_NAMES: Readonly<Record<string, string>> = {
   "minecraft:vault": "Vault",
 };
 
-/** Every block id's block_entity_type, for the compile-time `.data()` map and the runtime warning. */
+/** Every block id's block_entity_type, for the compile-time `.data()` map and the runtime warning.
+ * @internal
+ */
 export const BLOCK_ID_TO_BLOCK_ENTITY_TYPE: Readonly<Record<string, string>> = {
   "minecraft:white_banner": "minecraft:banner",
   "minecraft:orange_banner": "minecraft:banner",
@@ -1079,7 +1125,7 @@ export const BLOCK_ID_TO_BLOCK_ENTITY_TYPE: Readonly<Record<string, string>> = {
 };
 
 /**
- * Every block id's typed `.data()` payload, keyed off {@link BLOCK_ID_TO_BLOCK_ENTITY_TYPE}.
+ * Every block id's typed `.data()` payload, keyed by block id.
  * `BlockValue.data()` uses this to hard-reject a bare `Nbt(...)`/string once a block's
  * type has a typed factory - see `block.ts`.
  */

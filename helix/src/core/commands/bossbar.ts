@@ -6,18 +6,21 @@ import { CommandBuilder, litPart, argPart } from "./base";
 import { Component, Id } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `bossbar` */
+/** The `bossbar` subcommands; get one from `ctx.bossbar()`. */
 export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `bossbar add <id> <name>` */
   add(id: Id, name: Component): this {
     this.$set(litPart("bossbar"), litPart("add"), argPart(id), argPart(name));
     return this;
   }
 
+  /** `bossbar get <id> max` */
   getMax(id: Id): this {
     this.$set(litPart("bossbar"), litPart("get"), argPart(id), litPart("max"));
     return this;
   }
 
+  /** `bossbar get <id> players` */
   getPlayers(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -28,6 +31,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar get <id> value` */
   getValue(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -38,6 +42,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar get <id> visible` */
   getVisible(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -48,16 +53,19 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar list` */
   list(): this {
     this.$set(litPart("bossbar"), litPart("list"));
     return this;
   }
 
+  /** `bossbar remove <id>` */
   remove(id: Id): this {
     this.$set(litPart("bossbar"), litPart("remove"), argPart(id));
     return this;
   }
 
+  /** `bossbar set <id> color blue` */
   setColorBlue(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -69,6 +77,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> color green` */
   setColorGreen(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -80,6 +89,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> color pink` */
   setColorPink(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -91,6 +101,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> color purple` */
   setColorPurple(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -102,6 +113,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> color red` */
   setColorRed(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -113,6 +125,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> color white` */
   setColorWhite(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -124,6 +137,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> color yellow` */
   setColorYellow(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -135,6 +149,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> max <max>` */
   setMax(id: Id, max: number): this {
     this.$set(
       litPart("bossbar"),
@@ -146,6 +161,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> name <name>` */
   setName(id: Id, name: Component): this {
     this.$set(
       litPart("bossbar"),
@@ -157,6 +173,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> players [targets]` */
   setPlayers(id: Id, targets?: Selector): this {
     this.$set(
       litPart("bossbar"),
@@ -168,6 +185,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> style notched_10` */
   setStyleNotched10(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -179,6 +197,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> style notched_12` */
   setStyleNotched12(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -190,6 +209,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> style notched_20` */
   setStyleNotched20(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -201,6 +221,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> style notched_6` */
   setStyleNotched6(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -212,6 +233,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> style progress` */
   setStyleProgress(id: Id): this {
     this.$set(
       litPart("bossbar"),
@@ -223,6 +245,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> value <value>` */
   setValue(id: Id, value: number): this {
     this.$set(
       litPart("bossbar"),
@@ -234,6 +257,7 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `bossbar set <id> visible <visible>` */
   setVisible(id: Id, visible: boolean): this {
     this.$set(
       litPart("bossbar"),
@@ -248,7 +272,11 @@ export class BossbarBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `bossbar` - `ctx.bossbar()...` */
+    /**
+     * Creates, edits and removes boss bars.
+     *
+     * Then one of `.add()`, `.getMax()`, `.getPlayers()`, `.getValue()`, `.getVisible()`, `.list()`, `.remove()`, `.setColorBlue()`, `.setColorGreen()`, `.setColorPink()`, `.setColorPurple()`, `.setColorRed()`, `.setColorWhite()`, `.setColorYellow()`, `.setMax()`, `.setName()`, `.setPlayers()`, `.setStyleNotched10()`, `.setStyleNotched12()`, `.setStyleNotched20()`, `.setStyleNotched6()`, `.setStyleProgress()`, `.setValue()`, `.setVisible()`.
+     */
     bossbar(): BossbarBuilder;
   }
 }

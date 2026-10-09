@@ -1,31 +1,13 @@
-export {
-  Module,
-  getModuleMetadata,
-  defineModule,
-  isConfiguredModule,
-} from "./core/module.decorator";
+export { Module, defineModule } from "./core/module.decorator";
 export { DatapackFactory, consolidateTick } from "./core/factory";
 export { moduleFn } from "./core/module-fn";
 export type { FactoryOptions } from "./core/factory";
-export { ActiveFlags, ACTIVE_OBJECTIVE } from "./core/flags";
-export {
-  On,
-  Every,
-  on,
-  every,
-  addEventHandler,
-  getEventHandlers,
-  rearmEvents,
-  HandlerGroup,
-  EventLatches,
-  EVENT_OBJECTIVE,
-} from "./core/events";
+export { On, Every, on, every, HandlerGroup } from "./core/events";
 export type { OnOptions, EventHandler } from "./core/events";
-export { buildEnv, isDev, setBuildEnv } from "./core/env";
+export { buildEnv, isDev } from "./core/env";
 export {
   DIFFICULTIES,
   DIFFICULTY,
-  DIFFICULTY_IDS,
   defineDifficulty,
   setDifficulty,
 } from "spool/plugins/difficulty";

@@ -54,6 +54,7 @@ declare module "helix" {
   }
 }
 
+/** Installs `dp.clip()` and `dp.cutscene()` for keyframed animation. */
 export const clip: KitPlugin = {
   name: "clip",
   install() {

@@ -5,13 +5,15 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Time, Timeline, WorldClock } from "../values";
 
-/** `time` */
+/** The `time` subcommands; get one from `ctx.time()`. */
 export class TimeBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `time add <time>` */
   add(time: Time): this {
     this.$set(litPart("time"), litPart("add"), argPart(time));
     return this;
   }
 
+  /** `time of <clock> add <time>` Not in 1.20.1, 1.20.4, 1.21.4. */
   ofAdd(clock: WorldClock, time: Time): this {
     this.$set(
       litPart("time"),
@@ -23,11 +25,13 @@ export class TimeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `time of <clock> pause` Not in 1.20.1, 1.20.4, 1.21.4. */
   ofPause(clock: WorldClock): this {
     this.$set(litPart("time"), litPart("of"), argPart(clock), litPart("pause"));
     return this;
   }
 
+  /** `time of <clock> query <timeline>` Not in 1.20.1, 1.20.4, 1.21.4. */
   ofQuery(clock: WorldClock, timeline: Timeline): this {
     this.$set(
       litPart("time"),
@@ -39,6 +43,7 @@ export class TimeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `time of <clock> query <timeline> repetition` Not in 1.20.1, 1.20.4, 1.21.4. */
   ofQueryRepetition(clock: WorldClock, timeline: Timeline): this {
     this.$set(
       litPart("time"),
@@ -51,6 +56,7 @@ export class TimeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `time of <clock> query time` Not in 1.20.1, 1.20.4, 1.21.4. */
   ofQueryTime(clock: WorldClock): this {
     this.$set(
       litPart("time"),
@@ -62,6 +68,7 @@ export class TimeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `time of <clock> rate <rate>` Not in 1.20.1, 1.20.4, 1.21.4. */
   ofRate(clock: WorldClock, rate: number): this {
     this.$set(
       litPart("time"),
@@ -73,6 +80,7 @@ export class TimeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `time of <clock> resume` Not in 1.20.1, 1.20.4, 1.21.4. */
   ofResume(clock: WorldClock): this {
     this.$set(
       litPart("time"),
@@ -83,6 +91,7 @@ export class TimeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `time of <clock> set <time>` Not in 1.20.1, 1.20.4, 1.21.4. */
   ofSet(clock: WorldClock, time: Time): this {
     this.$set(
       litPart("time"),
@@ -94,21 +103,25 @@ export class TimeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `time pause` Not in 1.20.1, 1.20.4, 1.21.4. */
   pause(): this {
     this.$set(litPart("time"), litPart("pause"));
     return this;
   }
 
+  /** `time query <timeline>` Not in 1.20.1, 1.20.4, 1.21.4. */
   query(timeline: Timeline): this {
     this.$set(litPart("time"), litPart("query"), argPart(timeline));
     return this;
   }
 
+  /** `time query gametime` */
   queryGametime(): this {
     this.$set(litPart("time"), litPart("query"), litPart("gametime"));
     return this;
   }
 
+  /** `time query <timeline> repetition` Not in 1.20.1, 1.20.4, 1.21.4. */
   queryRepetition(timeline: Timeline): this {
     this.$set(
       litPart("time"),
@@ -119,21 +132,25 @@ export class TimeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `time query time` Not in 1.20.1, 1.20.4, 1.21.4. */
   queryTime(): this {
     this.$set(litPart("time"), litPart("query"), litPart("time"));
     return this;
   }
 
+  /** `time rate <rate>` Not in 1.20.1, 1.20.4, 1.21.4. */
   rate(rate: number): this {
     this.$set(litPart("time"), litPart("rate"), argPart(rate));
     return this;
   }
 
+  /** `time resume` Not in 1.20.1, 1.20.4, 1.21.4. */
   resume(): this {
     this.$set(litPart("time"), litPart("resume"));
     return this;
   }
 
+  /** `time set <time>` */
   set(time: Time): this {
     this.$set(litPart("time"), litPart("set"), argPart(time));
     return this;
@@ -142,7 +159,11 @@ export class TimeBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `time` - `ctx.time()...` */
+    /**
+     * Sets, adds or reads the time of day.
+     *
+     * Then one of `.add()`, `.ofAdd()`, `.ofPause()`, `.ofQuery()`, `.ofQueryRepetition()`, `.ofQueryTime()`, `.ofRate()`, `.ofResume()`, `.ofSet()`, `.pause()`, `.query()`, `.queryGametime()`, `.queryRepetition()`, `.queryTime()`, `.rate()`, `.resume()`, `.set()`.
+     */
     time(): TimeBuilder;
   }
 }

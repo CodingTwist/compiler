@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart, single } from "./base";
 import { DamageType, Pos } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `damage` */
+/** The `damage` subcommands; get one from `ctx.damage()`. */
 export class DamageBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `damage <target> <amount> <damageType> at <location>` */
   at(
     target: Selector,
     amount: number,
@@ -25,6 +26,7 @@ export class DamageBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `damage <target> <amount> <damageType> by <entity>` */
   by(
     target: Selector,
     amount: number,
@@ -42,6 +44,7 @@ export class DamageBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `damage <target> <amount> <damageType> by <entity> from <cause>` */
   byFrom(
     target: Selector,
     amount: number,
@@ -65,7 +68,13 @@ export class DamageBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `damage` - `ctx.damage()...` */
+    /**
+     * Deals damage to entities.
+     *
+     * `damage [target] [amount] [damageType]`
+     *
+     * Then one of `.at()`, `.by()`, `.byFrom()`.
+     */
     damage(
       target?: Selector,
       amount?: number,

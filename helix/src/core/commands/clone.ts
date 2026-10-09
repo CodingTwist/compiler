@@ -5,8 +5,9 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Block, Dimension, Pos } from "../values";
 
-/** `clone` */
+/** The `clone` subcommands; get one from `ctx.clone()`. */
 export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `clone <begin> <end> <destination> filtered <filter>` */
   filtered(begin: Pos, end: Pos, destination: Pos, filter: Block): this {
     this.$set(
       litPart("clone"),
@@ -19,6 +20,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> filtered <filter> force` */
   filteredForce(begin: Pos, end: Pos, destination: Pos, filter: Block): this {
     this.$set(
       litPart("clone"),
@@ -32,6 +34,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> filtered <filter> move` */
   filteredMove(begin: Pos, end: Pos, destination: Pos, filter: Block): this {
     this.$set(
       litPart("clone"),
@@ -45,6 +48,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> filtered <filter> normal` */
   filteredNormal(begin: Pos, end: Pos, destination: Pos, filter: Block): this {
     this.$set(
       litPart("clone"),
@@ -58,6 +62,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination>` */
   from(
     sourceDimension: Dimension,
     begin: Pos,
@@ -75,6 +80,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> filtered <filter>` */
   fromFiltered(
     sourceDimension: Dimension,
     begin: Pos,
@@ -95,6 +101,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> filtered <filter> force` */
   fromFilteredForce(
     sourceDimension: Dimension,
     begin: Pos,
@@ -116,6 +123,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> filtered <filter> move` */
   fromFilteredMove(
     sourceDimension: Dimension,
     begin: Pos,
@@ -137,6 +145,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> filtered <filter> normal` */
   fromFilteredNormal(
     sourceDimension: Dimension,
     begin: Pos,
@@ -158,6 +167,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> masked` */
   fromMasked(
     sourceDimension: Dimension,
     begin: Pos,
@@ -176,6 +186,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> masked force` */
   fromMaskedForce(
     sourceDimension: Dimension,
     begin: Pos,
@@ -195,6 +206,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> masked move` */
   fromMaskedMove(
     sourceDimension: Dimension,
     begin: Pos,
@@ -214,6 +226,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> masked normal` */
   fromMaskedNormal(
     sourceDimension: Dimension,
     begin: Pos,
@@ -233,6 +246,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> replace` */
   fromReplace(
     sourceDimension: Dimension,
     begin: Pos,
@@ -251,6 +265,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> replace force` */
   fromReplaceForce(
     sourceDimension: Dimension,
     begin: Pos,
@@ -270,6 +285,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> replace move` */
   fromReplaceMove(
     sourceDimension: Dimension,
     begin: Pos,
@@ -289,6 +305,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> replace normal` */
   fromReplaceNormal(
     sourceDimension: Dimension,
     begin: Pos,
@@ -308,6 +325,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> strict` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromStrict(
     sourceDimension: Dimension,
     begin: Pos,
@@ -326,6 +344,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> strict filtered <filter>` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromStrictFiltered(
     sourceDimension: Dimension,
     begin: Pos,
@@ -347,6 +366,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> strict filtered <filter> force` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromStrictFilteredForce(
     sourceDimension: Dimension,
     begin: Pos,
@@ -369,6 +389,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> strict filtered <filter> move` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromStrictFilteredMove(
     sourceDimension: Dimension,
     begin: Pos,
@@ -391,6 +412,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> strict filtered <filter> normal` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromStrictFilteredNormal(
     sourceDimension: Dimension,
     begin: Pos,
@@ -413,6 +435,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> strict masked` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromStrictMasked(
     sourceDimension: Dimension,
     begin: Pos,
@@ -432,6 +455,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> strict masked force` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromStrictMaskedForce(
     sourceDimension: Dimension,
     begin: Pos,
@@ -452,6 +476,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> strict masked move` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromStrictMaskedMove(
     sourceDimension: Dimension,
     begin: Pos,
@@ -472,6 +497,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> strict masked normal` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromStrictMaskedNormal(
     sourceDimension: Dimension,
     begin: Pos,
@@ -492,6 +518,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> strict replace` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromStrictReplace(
     sourceDimension: Dimension,
     begin: Pos,
@@ -511,6 +538,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> strict replace force` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromStrictReplaceForce(
     sourceDimension: Dimension,
     begin: Pos,
@@ -531,6 +559,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> strict replace move` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromStrictReplaceMove(
     sourceDimension: Dimension,
     begin: Pos,
@@ -551,6 +580,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> <destination> strict replace normal` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromStrictReplaceNormal(
     sourceDimension: Dimension,
     begin: Pos,
@@ -571,6 +601,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination>` */
   fromTo(
     sourceDimension: Dimension,
     begin: Pos,
@@ -591,6 +622,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> filtered <filter>` */
   fromToFiltered(
     sourceDimension: Dimension,
     begin: Pos,
@@ -614,6 +646,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> filtered <filter> force` */
   fromToFilteredForce(
     sourceDimension: Dimension,
     begin: Pos,
@@ -638,6 +671,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> filtered <filter> move` */
   fromToFilteredMove(
     sourceDimension: Dimension,
     begin: Pos,
@@ -662,6 +696,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> filtered <filter> normal` */
   fromToFilteredNormal(
     sourceDimension: Dimension,
     begin: Pos,
@@ -686,6 +721,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> masked` */
   fromToMasked(
     sourceDimension: Dimension,
     begin: Pos,
@@ -707,6 +743,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> masked force` */
   fromToMaskedForce(
     sourceDimension: Dimension,
     begin: Pos,
@@ -729,6 +766,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> masked move` */
   fromToMaskedMove(
     sourceDimension: Dimension,
     begin: Pos,
@@ -751,6 +789,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> masked normal` */
   fromToMaskedNormal(
     sourceDimension: Dimension,
     begin: Pos,
@@ -773,6 +812,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> replace` */
   fromToReplace(
     sourceDimension: Dimension,
     begin: Pos,
@@ -794,6 +834,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> replace force` */
   fromToReplaceForce(
     sourceDimension: Dimension,
     begin: Pos,
@@ -816,6 +857,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> replace move` */
   fromToReplaceMove(
     sourceDimension: Dimension,
     begin: Pos,
@@ -838,6 +880,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> replace normal` */
   fromToReplaceNormal(
     sourceDimension: Dimension,
     begin: Pos,
@@ -860,6 +903,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> strict` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromToStrict(
     sourceDimension: Dimension,
     begin: Pos,
@@ -881,6 +925,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> strict filtered <filter>` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromToStrictFiltered(
     sourceDimension: Dimension,
     begin: Pos,
@@ -905,6 +950,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> strict filtered <filter> force` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromToStrictFilteredForce(
     sourceDimension: Dimension,
     begin: Pos,
@@ -930,6 +976,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> strict filtered <filter> move` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromToStrictFilteredMove(
     sourceDimension: Dimension,
     begin: Pos,
@@ -955,6 +1002,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> strict filtered <filter> normal` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromToStrictFilteredNormal(
     sourceDimension: Dimension,
     begin: Pos,
@@ -980,6 +1028,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> strict masked` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromToStrictMasked(
     sourceDimension: Dimension,
     begin: Pos,
@@ -1002,6 +1051,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> strict masked force` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromToStrictMaskedForce(
     sourceDimension: Dimension,
     begin: Pos,
@@ -1025,6 +1075,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> strict masked move` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromToStrictMaskedMove(
     sourceDimension: Dimension,
     begin: Pos,
@@ -1048,6 +1099,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> strict masked normal` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromToStrictMaskedNormal(
     sourceDimension: Dimension,
     begin: Pos,
@@ -1071,6 +1123,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> strict replace` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromToStrictReplace(
     sourceDimension: Dimension,
     begin: Pos,
@@ -1093,6 +1146,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> strict replace force` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromToStrictReplaceForce(
     sourceDimension: Dimension,
     begin: Pos,
@@ -1116,6 +1170,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> strict replace move` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromToStrictReplaceMove(
     sourceDimension: Dimension,
     begin: Pos,
@@ -1139,6 +1194,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination> strict replace normal` Not in 1.20.1, 1.20.4, 1.21.4. */
   fromToStrictReplaceNormal(
     sourceDimension: Dimension,
     begin: Pos,
@@ -1162,6 +1218,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> masked` */
   masked(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1173,6 +1230,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> masked force` */
   maskedForce(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1185,6 +1243,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> masked move` */
   maskedMove(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1197,6 +1256,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> masked normal` */
   maskedNormal(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1209,6 +1269,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> replace` */
   replace(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1220,6 +1281,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> replace force` */
   replaceForce(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1232,6 +1294,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> replace move` */
   replaceMove(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1244,6 +1307,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> replace normal` */
   replaceNormal(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1256,6 +1320,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> strict` Not in 1.20.1, 1.20.4, 1.21.4. */
   strict(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1267,6 +1332,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> strict filtered <filter>` Not in 1.20.1, 1.20.4, 1.21.4. */
   strictFiltered(begin: Pos, end: Pos, destination: Pos, filter: Block): this {
     this.$set(
       litPart("clone"),
@@ -1280,6 +1346,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> strict filtered <filter> force` Not in 1.20.1, 1.20.4, 1.21.4. */
   strictFilteredForce(
     begin: Pos,
     end: Pos,
@@ -1299,6 +1366,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> strict filtered <filter> move` Not in 1.20.1, 1.20.4, 1.21.4. */
   strictFilteredMove(
     begin: Pos,
     end: Pos,
@@ -1318,6 +1386,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> strict filtered <filter> normal` Not in 1.20.1, 1.20.4, 1.21.4. */
   strictFilteredNormal(
     begin: Pos,
     end: Pos,
@@ -1337,6 +1406,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> strict masked` Not in 1.20.1, 1.20.4, 1.21.4. */
   strictMasked(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1349,6 +1419,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> strict masked force` Not in 1.20.1, 1.20.4, 1.21.4. */
   strictMaskedForce(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1362,6 +1433,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> strict masked move` Not in 1.20.1, 1.20.4, 1.21.4. */
   strictMaskedMove(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1375,6 +1447,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> strict masked normal` Not in 1.20.1, 1.20.4, 1.21.4. */
   strictMaskedNormal(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1388,6 +1461,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> strict replace` Not in 1.20.1, 1.20.4, 1.21.4. */
   strictReplace(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1400,6 +1474,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> strict replace force` Not in 1.20.1, 1.20.4, 1.21.4. */
   strictReplaceForce(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1413,6 +1488,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> strict replace move` Not in 1.20.1, 1.20.4, 1.21.4. */
   strictReplaceMove(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1426,6 +1502,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> <destination> strict replace normal` Not in 1.20.1, 1.20.4, 1.21.4. */
   strictReplaceNormal(begin: Pos, end: Pos, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1439,6 +1516,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination>` */
   to(begin: Pos, end: Pos, targetDimension: Dimension, destination: Pos): this {
     this.$set(
       litPart("clone"),
@@ -1451,6 +1529,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> filtered <filter>` */
   toFiltered(
     begin: Pos,
     end: Pos,
@@ -1471,6 +1550,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> filtered <filter> force` */
   toFilteredForce(
     begin: Pos,
     end: Pos,
@@ -1492,6 +1572,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> filtered <filter> move` */
   toFilteredMove(
     begin: Pos,
     end: Pos,
@@ -1513,6 +1594,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> filtered <filter> normal` */
   toFilteredNormal(
     begin: Pos,
     end: Pos,
@@ -1534,6 +1616,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> masked` */
   toMasked(
     begin: Pos,
     end: Pos,
@@ -1552,6 +1635,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> masked force` */
   toMaskedForce(
     begin: Pos,
     end: Pos,
@@ -1571,6 +1655,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> masked move` */
   toMaskedMove(
     begin: Pos,
     end: Pos,
@@ -1590,6 +1675,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> masked normal` */
   toMaskedNormal(
     begin: Pos,
     end: Pos,
@@ -1609,6 +1695,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> replace` */
   toReplace(
     begin: Pos,
     end: Pos,
@@ -1627,6 +1714,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> replace force` */
   toReplaceForce(
     begin: Pos,
     end: Pos,
@@ -1646,6 +1734,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> replace move` */
   toReplaceMove(
     begin: Pos,
     end: Pos,
@@ -1665,6 +1754,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> replace normal` */
   toReplaceNormal(
     begin: Pos,
     end: Pos,
@@ -1684,6 +1774,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> strict` Not in 1.20.1, 1.20.4, 1.21.4. */
   toStrict(
     begin: Pos,
     end: Pos,
@@ -1702,6 +1793,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> strict filtered <filter>` Not in 1.20.1, 1.20.4, 1.21.4. */
   toStrictFiltered(
     begin: Pos,
     end: Pos,
@@ -1723,6 +1815,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> strict filtered <filter> force` Not in 1.20.1, 1.20.4, 1.21.4. */
   toStrictFilteredForce(
     begin: Pos,
     end: Pos,
@@ -1745,6 +1838,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> strict filtered <filter> move` Not in 1.20.1, 1.20.4, 1.21.4. */
   toStrictFilteredMove(
     begin: Pos,
     end: Pos,
@@ -1767,6 +1861,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> strict filtered <filter> normal` Not in 1.20.1, 1.20.4, 1.21.4. */
   toStrictFilteredNormal(
     begin: Pos,
     end: Pos,
@@ -1789,6 +1884,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> strict masked` Not in 1.20.1, 1.20.4, 1.21.4. */
   toStrictMasked(
     begin: Pos,
     end: Pos,
@@ -1808,6 +1904,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> strict masked force` Not in 1.20.1, 1.20.4, 1.21.4. */
   toStrictMaskedForce(
     begin: Pos,
     end: Pos,
@@ -1828,6 +1925,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> strict masked move` Not in 1.20.1, 1.20.4, 1.21.4. */
   toStrictMaskedMove(
     begin: Pos,
     end: Pos,
@@ -1848,6 +1946,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> strict masked normal` Not in 1.20.1, 1.20.4, 1.21.4. */
   toStrictMaskedNormal(
     begin: Pos,
     end: Pos,
@@ -1868,6 +1967,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> strict replace` Not in 1.20.1, 1.20.4, 1.21.4. */
   toStrictReplace(
     begin: Pos,
     end: Pos,
@@ -1887,6 +1987,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> strict replace force` Not in 1.20.1, 1.20.4, 1.21.4. */
   toStrictReplaceForce(
     begin: Pos,
     end: Pos,
@@ -1907,6 +2008,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> strict replace move` Not in 1.20.1, 1.20.4, 1.21.4. */
   toStrictReplaceMove(
     begin: Pos,
     end: Pos,
@@ -1927,6 +2029,7 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `clone <begin> <end> to <targetDimension> <destination> strict replace normal` Not in 1.20.1, 1.20.4, 1.21.4. */
   toStrictReplaceNormal(
     begin: Pos,
     end: Pos,
@@ -1950,7 +2053,13 @@ export class CloneBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `clone` - `ctx.clone()...` */
+    /**
+     * Copies a box of blocks to another place.
+     *
+     * `clone [begin] [end] [destination]`
+     *
+     * Then one of `.filtered()`, `.filteredForce()`, `.filteredMove()`, `.filteredNormal()`, `.from()`, `.fromFiltered()`, `.fromFilteredForce()`, `.fromFilteredMove()`, `.fromFilteredNormal()`, `.fromMasked()`, `.fromMaskedForce()`, `.fromMaskedMove()`, `.fromMaskedNormal()`, `.fromReplace()`, `.fromReplaceForce()`, `.fromReplaceMove()`, `.fromReplaceNormal()`, `.fromStrict()`, `.fromStrictFiltered()`, `.fromStrictFilteredForce()`, `.fromStrictFilteredMove()`, `.fromStrictFilteredNormal()`, `.fromStrictMasked()`, `.fromStrictMaskedForce()`, `.fromStrictMaskedMove()`, `.fromStrictMaskedNormal()`, `.fromStrictReplace()`, `.fromStrictReplaceForce()`, `.fromStrictReplaceMove()`, `.fromStrictReplaceNormal()`, `.fromTo()`, `.fromToFiltered()`, `.fromToFilteredForce()`, `.fromToFilteredMove()`, `.fromToFilteredNormal()`, `.fromToMasked()`, `.fromToMaskedForce()`, `.fromToMaskedMove()`, `.fromToMaskedNormal()`, `.fromToReplace()`, `.fromToReplaceForce()`, `.fromToReplaceMove()`, `.fromToReplaceNormal()`, `.fromToStrict()`, `.fromToStrictFiltered()`, `.fromToStrictFilteredForce()`, `.fromToStrictFilteredMove()`, `.fromToStrictFilteredNormal()`, `.fromToStrictMasked()`, `.fromToStrictMaskedForce()`, `.fromToStrictMaskedMove()`, `.fromToStrictMaskedNormal()`, `.fromToStrictReplace()`, `.fromToStrictReplaceForce()`, `.fromToStrictReplaceMove()`, `.fromToStrictReplaceNormal()`, `.masked()`, `.maskedForce()`, `.maskedMove()`, `.maskedNormal()`, `.replace()`, `.replaceForce()`, `.replaceMove()`, `.replaceNormal()`, `.strict()`, `.strictFiltered()`, `.strictFilteredForce()`, `.strictFilteredMove()`, `.strictFilteredNormal()`, `.strictMasked()`, `.strictMaskedForce()`, `.strictMaskedMove()`, `.strictMaskedNormal()`, `.strictReplace()`, `.strictReplaceForce()`, `.strictReplaceMove()`, `.strictReplaceNormal()`, `.to()`, `.toFiltered()`, `.toFilteredForce()`, `.toFilteredMove()`, `.toFilteredNormal()`, `.toMasked()`, `.toMaskedForce()`, `.toMaskedMove()`, `.toMaskedNormal()`, `.toReplace()`, `.toReplaceForce()`, `.toReplaceMove()`, `.toReplaceNormal()`, `.toStrict()`, `.toStrictFiltered()`, `.toStrictFilteredForce()`, `.toStrictFilteredMove()`, `.toStrictFilteredNormal()`, `.toStrictMasked()`, `.toStrictMaskedForce()`, `.toStrictMaskedMove()`, `.toStrictMaskedNormal()`, `.toStrictReplace()`, `.toStrictReplaceForce()`, `.toStrictReplaceMove()`, `.toStrictReplaceNormal()`.
+     */
     clone(begin?: Pos, end?: Pos, destination?: Pos): CloneBuilder;
   }
 }

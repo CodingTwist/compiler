@@ -5,6 +5,7 @@ import { withMembers } from "./members";
 import { BLOCK_IDS } from "../../versions/data/ids";
 import { warnRawBlockEntityNbt } from "./block-entities";
 import type { BlockEntityDataByBlockId } from "./block-entities.generated";
+import type { BlockStatesById } from "../../versions/data/block-states";
 
 /** Typed vanilla block tag ids for `Block.tag(...)`, e.g. `BLOCK_TAGS.AIR`. Generated. */
 export { BLOCK_TAGS } from "../../versions/data/ids";
@@ -21,6 +22,11 @@ export { BLOCK_TAGS } from "../../versions/data/ids";
  */
 export type BlockStates = Record<string, string | number | boolean>;
 
+/** The state properties block `Id` accepts; any record for an id helix doesn't know. */
+export type StatesOf<Id extends string> = Id extends keyof BlockStatesById
+  ? BlockStatesById[Id]
+  : BlockStates;
+
 export class BlockValue<Id extends string = string> extends LoweredValue {
   readonly states: BlockStates = {};
   /** Block-entity data: raw SNBT or an `Nbt` value. */
@@ -28,13 +34,14 @@ export class BlockValue<Id extends string = string> extends LoweredValue {
 
   constructor(
     readonly id: Id,
-    states?: BlockStates,
+    states?: StatesOf<Id>,
   ) {
     super();
     if (states) Object.assign(this.states, states);
   }
 
-  state(props: BlockStates): this {
+  /** Sets state properties, e.g. `Block.OAK_DOOR.state({ half: "upper", open: true })`. */
+  state(props: StatesOf<Id>): this {
     Object.assign(this.states, props);
     return this;
   }
@@ -89,7 +96,7 @@ function blockTag(id: string): BlockValue {
  */
 type BlockFactory = (<const Id extends string>(
   id: Id,
-  states?: BlockStates,
+  states?: StatesOf<Id>,
 ) => BlockValue<Id>) & {
   readonly [K in keyof typeof BLOCK_IDS]: BlockValue<(typeof BLOCK_IDS)[K]>;
 } & { tag: typeof blockTag };

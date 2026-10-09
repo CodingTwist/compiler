@@ -25,8 +25,15 @@ export interface PackFilter {
   path?: string;
 }
 
+/**
+ * A datapack being built: functions, objectives, tags and data files for one Minecraft
+ * version. Packs built with the `helix` CLI get one passed to their entry.
+ */
 export class Datapack extends DatapackEntry {
-  /** `pack.mcmeta` extras. The description defaults to the pack name. */
+  /**
+   * `pack.mcmeta` extras. The description defaults to the pack name.
+   * @internal
+   */
   readonly packMeta: { description?: TextComponent; filter: PackFilter[] } = { filter: [] };
 
   /**
@@ -79,7 +86,10 @@ export class Datapack extends DatapackEntry {
 
   private explicitAllows = new Map<LintRule, Map<string, string>>();
 
-  /** Per lint rule, the functions whose hits are intentional, with why - from {@link allow} and `ctx.allow`. */
+  /**
+   * Per lint rule, the functions whose hits are intentional, with why - from {@link allow} and `ctx.allow`.
+   * @internal
+   */
   get allowed(): Map<LintRule, Map<string, string>> {
     const all = new Map(
       [...this.explicitAllows].map(([rule, fns]) => [rule, new Map(fns)]),
@@ -116,10 +126,7 @@ export class Datapack extends DatapackEntry {
     return report;
   }
 
-  /**
-   * A function that runs every `seconds` seconds. `phase` staggers it; see {@link
-   * everyTicks}.
-   */
+  /** A function that runs every `seconds` seconds. `phase` (in ticks) staggers it, as in `everyTicks`. */
   everySeconds(seconds: number, phase = 0): FunctionRef {
     return this.timing.everyTicks(
       this,

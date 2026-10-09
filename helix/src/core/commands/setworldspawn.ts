@@ -5,12 +5,16 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Pos } from "../values";
 
-/** `setworldspawn` */
+/** The `setworldspawn` subcommands; get one from `ctx.setworldspawn()`. */
 export class SetworldspawnBuilder extends CommandBuilder<TreeCommandNode> {}
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `setworldspawn` - `ctx.setworldspawn()...` */
+    /**
+     * Sets the world spawn point.
+     *
+     * `setworldspawn [pos] [rotation]`
+     */
     setworldspawn(pos?: Pos, rotation?: Pos): SetworldspawnBuilder;
   }
 }

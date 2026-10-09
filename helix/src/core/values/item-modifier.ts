@@ -2,8 +2,8 @@ import { CommandValue } from "./value";
 import { LootFunction } from "./loot-function";
 
 /**
- * An item modifier, registered with `Datapack.itemModifier`: a list of {@link
- * LootFunction}s.
+ * An item modifier, registered with `Datapack.itemModifier`: a list of
+ * {@link LootFunction}s.
  *
  *   dp.itemModifier("sharpen",
  *     new ItemModifier().apply(LootFunction.of("set_name", { name: "Sharpened" })));

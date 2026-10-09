@@ -6,12 +6,16 @@ import { CommandBuilder, litPart, argPart } from "./base";
 import { Pos } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `spawnpoint` */
+/** The `spawnpoint` subcommands; get one from `ctx.spawnpoint()`. */
 export class SpawnpointBuilder extends CommandBuilder<TreeCommandNode> {}
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `spawnpoint` - `ctx.spawnpoint()...` */
+    /**
+     * Sets players' respawn point.
+     *
+     * `spawnpoint [targets] [pos] [rotation]`
+     */
     spawnpoint(
       targets?: Selector,
       pos?: Pos,

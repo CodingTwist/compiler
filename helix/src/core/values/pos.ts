@@ -120,6 +120,10 @@ export type Pos = PosValue;
 export const isRelativePos = (p: unknown): boolean =>
   p instanceof PosValue && p.isRelative();
 
+/**
+ * An absolute position, e.g. `Pos(10, 64, -3)`. `Pos.rel` gives `~`, `Pos.local` gives `^`,
+ * and `Pos.here()` is `~ ~ ~`.
+ */
 export const Pos = Object.assign(
   (...coords: CoordArg[]): PosValue => new PosValue(coords, "absolute"),
   {

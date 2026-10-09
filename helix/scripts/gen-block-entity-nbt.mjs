@@ -26,6 +26,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { conceptFor, conceptImports } from "./nbt-concepts.mjs";
 
 const CACHE = path.join("scripts", ".cache", "vanilla-mcdoc");
 const TARBALL =
@@ -340,12 +341,14 @@ function parseBlockToStructDispatch(text) {
 
 // --- mcdoc type -> encoder (identical rules to gen-entity-nbt.mjs) -----------------
 
-function encoderFor(type) {
+function encoderFor(type, key) {
   const t = type
     .replace(/#\[[^\]]*\]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   const uuid = /#\[uuid\]/.test(type);
+  const concept = conceptFor(type, t, key);
+  if (concept) return concept;
   const list = /^\[\s*(?:#\[[^\]]*\]\s*)?(\w+)/.exec(t);
   if (list && /^(string|int|short|long|byte)$/.test(list[1]))
     return {
@@ -427,7 +430,7 @@ function main(structDefs, typeDispatches, blockToType, blockToStruct, dataVersio
       // predates it (e.g. pre-26.3 `sherds` was a plain id list, not `PotDecorations`), so
       // it's read naturally instead of forced through the override meant for the new one.
       const override = e.until === undefined ? OVERRIDES[e.key] : undefined;
-      const { enc, ts } = override ?? encoderFor(e.type);
+      const { enc, ts } = override ?? encoderFor(e.type, e.key);
       if (e.since) gateVersions.add(e.since);
       if (e.until) gateVersions.add(e.until);
       fields.push({ ...e, name, enc, ts });
@@ -514,7 +517,7 @@ function main(structDefs, typeDispatches, blockToType, blockToStruct, dataVersio
     ].join("\n");
 
     const schema = [
-      `export const ${structConst(name)}: BlockEntityNbtSchema<${name}Fields> = {`,
+      `/** @internal */\nexport const ${structConst(name)}: BlockEntityNbtSchema<${name}Fields> = {`,
       ...parents(s).map((p) => `  ...${structConst(p)},`),
       ...fields.map(
         (f) => `  ${f.name}: ${f.rename ? renameSource(f, f.rename) : fieldSource(f)},`,
@@ -582,22 +585,22 @@ import type {
 import { Byte, Double, Float, IntArray, Long, Short, type NbtInput } from "./nbt";
 import type { ItemValue } from "./item";
 import type { TextComponent } from "./item/state";
-`;
+${conceptImports()}`;
 
   const map =
-    `/** The factory curating each block entity type, for the raw-NBT warning. */\n` +
+    `/** The factory curating each block entity type, for the raw-NBT warning.\n * @internal\n */\n` +
     `export const BLOCK_ENTITY_FACTORY_NAMES: Readonly<Record<string, string>> = {\n` +
     [...factoryNameByType]
       .map(([id, n]) => `  ${JSON.stringify(id)}: ${JSON.stringify(n)},`)
       .join("\n") +
     `\n};\n\n` +
-    `/** Every block id's block_entity_type, for the compile-time \`.data()\` map and the runtime warning. */\n` +
+    `/** Every block id's block_entity_type, for the compile-time \`.data()\` map and the runtime warning.\n * @internal\n */\n` +
     `export const BLOCK_ID_TO_BLOCK_ENTITY_TYPE: Readonly<Record<string, string>> = {\n` +
     [...blockIdToType]
       .map(([id, type]) => `  ${JSON.stringify(id)}: ${JSON.stringify(type)},`)
       .join("\n") +
     `\n};\n\n` +
-    `/**\n * Every block id's typed \`.data()\` payload, keyed off {@link BLOCK_ID_TO_BLOCK_ENTITY_TYPE}.\n` +
+    `/**\n * Every block id's typed \`.data()\` payload, keyed by block id.\n` +
     ` * \`BlockValue.data()\` uses this to hard-reject a bare \`Nbt(...)\`/string once a block's\n` +
     ` * type has a typed factory - see \`block.ts\`.\n */\n` +
     `export interface BlockEntityDataByBlockId {\n` +

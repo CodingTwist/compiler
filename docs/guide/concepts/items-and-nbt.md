@@ -148,7 +148,7 @@ fn.build((ctx) => {
 ```
 
 Nested compounds stay typed one level down (`Villager({ villagerData: { level: 2,
-profession: "farmer" } })`). There is no raw-key escape hatch: a field a factory is
+profession: VillagerProfession.FARMER } })`). There is no raw-key escape hatch: a field a factory is
 missing is a gap in the generator (`helix/scripts/gen-entity-nbt.mjs`), and fixing it
 there types it for every consumer rather than freezing one call site to one version.
 

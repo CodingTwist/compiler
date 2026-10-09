@@ -79,6 +79,7 @@ declare module "helix" {
   }
 }
 
+/** Installs `ctx.ballistic(...)` and `dp.ballisticRuntime(...)`: projectiles aimed to land on a target. */
 export const ballistics: KitPlugin = {
   name: "ballistics",
   install(): void {

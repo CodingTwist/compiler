@@ -47,4 +47,5 @@ export class NbtValue extends LoweredValue {
 }
 
 export type Nbt = NbtValue;
+/** An NBT compound or value, e.g. `Nbt({ Health: Float(20) })`; it renders for the target version. */
 export const Nbt = (value: NbtInput): NbtValue => new NbtValue(value);

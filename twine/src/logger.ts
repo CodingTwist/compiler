@@ -9,6 +9,7 @@ import {
   text,
 } from "helix";
 
+/** How serious a log line is; each player sees lines at or above the level they picked. */
 export type LogLevel = "debug" | "info" | "warn";
 
 /** Severity rank: lower shows more. A player's stored score is their *minimum* rank to see. */

@@ -1,6 +1,7 @@
 // `SpecialModel`: the hardcoded block-entity renderers (bed, banner, chest…) for `ItemModel.special`.
 import { normalizeId } from "../../../versions/registry";
 import { SPECIAL_MODEL_TYPES } from "./properties";
+import type { DyeColor } from "../enums";
 
 /**
  * A special model (bed, banner, chest…) for `ItemModel.special`. `.raw()` for others.
@@ -20,7 +21,7 @@ export class SpecialModel {
       texture: normalizeId(texture),
     });
   }
-  static banner(color: string): SpecialModel {
+  static banner(color: DyeColor): SpecialModel {
     return SpecialModel.of(SPECIAL_MODEL_TYPES.BANNER, { color });
   }
   static conduit(): SpecialModel {

@@ -1,6 +1,6 @@
-import type { Id } from "../../id";
 import type { BlockValue } from "../../block";
 import type { Bound, IdList } from "./common";
+import type { Biome, Dimension, Structure } from "../../resource.generated";
 
 /** A fluid check: ids or a tag, plus state values. */
 export interface FluidSpec {
@@ -11,11 +11,11 @@ export interface FluidSpec {
 /** Location facts an `EntityPredicate.location` / `location_check` can assert. */
 export interface LocationSpec {
   /** Biome id, tag or list, e.g. `Biome.PLAINS`. Tags and lists need 1.20.5+. */
-  biome?: IdList;
-  /** Dimension id, e.g. `"minecraft:the_nether"`. */
-  dimension?: string | Id;
+  biome?: IdList<Biome>;
+  /** Dimension id, e.g. `Dimension.THE_NETHER`. */
+  dimension?: string | Dimension;
   /** Structure id, tag or list. Tags and lists need 1.20.5+. */
-  structure?: IdList;
+  structure?: IdList<Structure>;
   /** The block at the location: id or tag, plus state and block-entity data. */
   block?: string | BlockValue;
   /** The fluid at the location. */

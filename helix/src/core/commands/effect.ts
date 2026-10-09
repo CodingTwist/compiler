@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart } from "./base";
 import { MobEffect } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `effect` */
+/** The `effect` subcommands; get one from `ctx.effect()`. */
 export class EffectBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `effect clear [targets] [effect]` */
   clear(targets?: Selector, effect?: MobEffect): this {
     this.$set(litPart("effect"), litPart("clear"));
     if (targets !== undefined) this.$append(argPart(targets));
@@ -15,6 +16,7 @@ export class EffectBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `effect give <targets> <effect> [seconds] [amplifier] [hideParticles]` */
   give(
     targets: Selector,
     effect: MobEffect,
@@ -34,6 +36,7 @@ export class EffectBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `effect give <targets> <effect> infinite [amplifier] [hideParticles]` */
   giveInfinite(
     targets: Selector,
     effect: MobEffect,
@@ -55,7 +58,11 @@ export class EffectBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `effect` - `ctx.effect()...` */
+    /**
+     * Gives or clears status effects.
+     *
+     * Then one of `.clear()`, `.give()`, `.giveInfinite()`.
+     */
     effect(): EffectBuilder;
   }
 }

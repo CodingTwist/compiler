@@ -5,7 +5,7 @@
 // `Enchantment.SHARPNESS`); custom / tagged ids still use the call form.
 import { ResourceId } from "./resource";
 import { withMembers } from "./members";
-import { ATTRIBUTE_IDS, DAMAGE_TYPE_IDS, DIMENSION_IDS, ENCHANTMENT_IDS, ENTITY_TYPE_IDS, MOB_EFFECT_IDS, PARTICLE_TYPE_IDS, POINT_OF_INTEREST_TYPE_IDS, WORLDGEN_BIOME_IDS, WORLDGEN_STRUCTURE_IDS } from "../../versions/data/ids";
+import { ATTRIBUTE_IDS, DAMAGE_TYPE_IDS, DATA_COMPONENT_TYPE_IDS, DIMENSION_IDS, ENCHANTMENT_IDS, ENTITY_TYPE_IDS, LOOT_TABLE_IDS, MOB_EFFECT_IDS, PAINTING_VARIANT_IDS, PARTICLE_TYPE_IDS, POINT_OF_INTEREST_TYPE_IDS, POTION_IDS, VILLAGER_PROFESSION_IDS, VILLAGER_TYPE_IDS, WORLDGEN_BIOME_IDS, WORLDGEN_STRUCTURE_IDS } from "../../versions/data/ids";
 
 export type Advancement = ResourceId<"minecraft:advancement">;
 export const Advancement = (id: string): Advancement => new ResourceId(id, "minecraft:advancement");
@@ -32,6 +32,13 @@ export const DamageType = withMembers(
   (id: string): DamageType => new ResourceId(id, "minecraft:damage_type"),
   DAMAGE_TYPE_IDS,
   (id) => new ResourceId(id, "minecraft:damage_type"),
+);
+
+export type DataComponentType = ResourceId<"minecraft:data_component_type">;
+export const DataComponentType = withMembers(
+  (id: string): DataComponentType => new ResourceId(id, "minecraft:data_component_type"),
+  DATA_COMPONENT_TYPE_IDS,
+  (id) => new ResourceId(id, "minecraft:data_component_type"),
 );
 
 export type Dialog = ResourceId<"minecraft:dialog">;
@@ -65,13 +72,24 @@ export type LootModifier = ResourceId<"minecraft:loot_modifier">;
 export const LootModifier = (id: string): LootModifier => new ResourceId(id, "minecraft:loot_modifier");
 
 export type LootTable = ResourceId<"minecraft:loot_table">;
-export const LootTable = (id: string): LootTable => new ResourceId(id, "minecraft:loot_table");
+export const LootTable = withMembers(
+  (id: string): LootTable => new ResourceId(id, "minecraft:loot_table"),
+  LOOT_TABLE_IDS,
+  (id) => new ResourceId(id, "minecraft:loot_table"),
+);
 
 export type MobEffect = ResourceId<"minecraft:mob_effect">;
 export const MobEffect = withMembers(
   (id: string): MobEffect => new ResourceId(id, "minecraft:mob_effect"),
   MOB_EFFECT_IDS,
   (id) => new ResourceId(id, "minecraft:mob_effect"),
+);
+
+export type PaintingVariant = ResourceId<"minecraft:painting_variant">;
+export const PaintingVariant = withMembers(
+  (id: string): PaintingVariant => new ResourceId(id, "minecraft:painting_variant"),
+  PAINTING_VARIANT_IDS,
+  (id) => new ResourceId(id, "minecraft:painting_variant"),
 );
 
 export type Particle = ResourceId<"minecraft:particle_type">;
@@ -86,6 +104,13 @@ export const PointOfInterestType = withMembers(
   (id: string): PointOfInterestType => new ResourceId(id, "minecraft:point_of_interest_type"),
   POINT_OF_INTEREST_TYPE_IDS,
   (id) => new ResourceId(id, "minecraft:point_of_interest_type"),
+);
+
+export type PotionType = ResourceId<"minecraft:potion">;
+export const PotionType = withMembers(
+  (id: string): PotionType => new ResourceId(id, "minecraft:potion"),
+  POTION_IDS,
+  (id) => new ResourceId(id, "minecraft:potion"),
 );
 
 export type Recipe = ResourceId<"minecraft:recipe">;
@@ -106,6 +131,20 @@ export const TestInstance = (id: string): TestInstance => new ResourceId(id, "mi
 
 export type Timeline = ResourceId<"minecraft:timeline">;
 export const Timeline = (id: string): Timeline => new ResourceId(id, "minecraft:timeline");
+
+export type VillagerProfession = ResourceId<"minecraft:villager_profession">;
+export const VillagerProfession = withMembers(
+  (id: string): VillagerProfession => new ResourceId(id, "minecraft:villager_profession"),
+  VILLAGER_PROFESSION_IDS,
+  (id) => new ResourceId(id, "minecraft:villager_profession"),
+);
+
+export type VillagerType = ResourceId<"minecraft:villager_type">;
+export const VillagerType = withMembers(
+  (id: string): VillagerType => new ResourceId(id, "minecraft:villager_type"),
+  VILLAGER_TYPE_IDS,
+  (id) => new ResourceId(id, "minecraft:villager_type"),
+);
 
 export type WorldClock = ResourceId<"minecraft:world_clock">;
 export const WorldClock = (id: string): WorldClock => new ResourceId(id, "minecraft:world_clock");

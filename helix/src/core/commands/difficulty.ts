@@ -4,23 +4,27 @@ import { Effect } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart } from "./base";
 
-/** `difficulty` */
+/** The `difficulty` subcommands; get one from `ctx.difficulty()`. */
 export class DifficultyBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `difficulty easy` */
   easy(): this {
     this.$set(litPart("difficulty"), litPart("easy"));
     return this;
   }
 
+  /** `difficulty hard` */
   hard(): this {
     this.$set(litPart("difficulty"), litPart("hard"));
     return this;
   }
 
+  /** `difficulty normal` */
   normal(): this {
     this.$set(litPart("difficulty"), litPart("normal"));
     return this;
   }
 
+  /** `difficulty peaceful` */
   peaceful(): this {
     this.$set(litPart("difficulty"), litPart("peaceful"));
     return this;
@@ -29,7 +33,13 @@ export class DifficultyBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `difficulty` - `ctx.difficulty()...` */
+    /**
+     * Sets or reads the world difficulty.
+     *
+     * `difficulty`
+     *
+     * Then one of `.easy()`, `.hard()`, `.normal()`, `.peaceful()`.
+     */
     difficulty(): DifficultyBuilder;
   }
 }

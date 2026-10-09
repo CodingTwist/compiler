@@ -5,8 +5,9 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart, single } from "./base";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `experience` */
+/** The `experience` subcommands; get one from `ctx.experience()`. */
 export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `experience add <target> <amount>` */
   add(target: Selector, amount: number): this {
     this.$set(
       litPart("experience"),
@@ -17,6 +18,7 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `experience add <target> <amount> levels` */
   addLevels(target: Selector, amount: number): this {
     this.$set(
       litPart("experience"),
@@ -28,6 +30,7 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `experience add <target> <amount> points` */
   addPoints(target: Selector, amount: number): this {
     this.$set(
       litPart("experience"),
@@ -39,6 +42,7 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `experience query <target> levels` */
   queryLevels(target: Selector): this {
     this.$set(
       litPart("experience"),
@@ -49,6 +53,7 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `experience query <target> points` */
   queryPoints(target: Selector): this {
     this.$set(
       litPart("experience"),
@@ -59,6 +64,7 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `experience set <target> <amount>` */
   set(target: Selector, amount: number): this {
     this.$set(
       litPart("experience"),
@@ -69,6 +75,7 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `experience set <target> <amount> levels` */
   setLevels(target: Selector, amount: number): this {
     this.$set(
       litPart("experience"),
@@ -80,6 +87,7 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `experience set <target> <amount> points` */
   setPoints(target: Selector, amount: number): this {
     this.$set(
       litPart("experience"),
@@ -94,7 +102,11 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `experience` - `ctx.experience()...` */
+    /**
+     * Adds, sets or reads player experience.
+     *
+     * Then one of `.add()`, `.addLevels()`, `.addPoints()`, `.queryLevels()`, `.queryPoints()`, `.set()`, `.setLevels()`, `.setPoints()`.
+     */
     experience(): ExperienceBuilder;
   }
 }

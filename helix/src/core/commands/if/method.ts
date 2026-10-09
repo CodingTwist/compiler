@@ -17,9 +17,9 @@ import {
 declare module "../../frontend/context" {
   interface FunctionContext {
     /**
-     * `if`/`elif`/`else` control flow; bodies compile to child functions.
+     * Runs `thenFn` when `condition` holds; chain `.elif(...)` and `.else(...)`.
      *
-     * Takes a condition node, a {@link Detector}, or `and`/`or`/`not` of them.
+     * Takes a score check, a {@link Detector}, or `and`/`or`/`not` of them.
      */
     if(condition: Condition, thenFn: (ctx: FunctionContext) => void): IfBuilder;
   }

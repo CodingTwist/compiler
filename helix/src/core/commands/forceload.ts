@@ -5,26 +5,30 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Pos } from "../values";
 
-/** `forceload` */
+/** The `forceload` subcommands; get one from `ctx.forceload()`. */
 export class ForceloadBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `forceload add <from> [to]` */
   add(from: Pos, to?: Pos): this {
     this.$set(litPart("forceload"), litPart("add"), argPart(from));
     if (to !== undefined) this.$append(argPart(to));
     return this;
   }
 
+  /** `forceload query [pos]` */
   query(pos?: Pos): this {
     this.$set(litPart("forceload"), litPart("query"));
     if (pos !== undefined) this.$append(argPart(pos));
     return this;
   }
 
+  /** `forceload remove <from> [to]` */
   remove(from: Pos, to?: Pos): this {
     this.$set(litPart("forceload"), litPart("remove"), argPart(from));
     if (to !== undefined) this.$append(argPart(to));
     return this;
   }
 
+  /** `forceload remove all` */
   removeAll(): this {
     this.$set(litPart("forceload"), litPart("remove"), litPart("all"));
     return this;
@@ -33,7 +37,11 @@ export class ForceloadBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `forceload` - `ctx.forceload()...` */
+    /**
+     * Keeps chunks loaded.
+     *
+     * Then one of `.add()`, `.query()`, `.remove()`, `.removeAll()`.
+     */
     forceload(): ForceloadBuilder;
   }
 }

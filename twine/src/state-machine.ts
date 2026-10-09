@@ -9,6 +9,7 @@ import type {
 /** Code emitted at a state's enter / tick / exit point. */
 export type StateBody = (ctx: FunctionContext) => void;
 
+/** One state's hooks, all optional. */
 export interface StateConfig {
   /** Runs once when the machine enters this state (and at load for the initial state). */
   onEnter?: StateBody;

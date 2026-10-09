@@ -4,12 +4,16 @@ import { Effect } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart } from "./base";
 
-/** `reload` */
+/** The `reload` subcommands; get one from `ctx.reload()`. */
 export class ReloadBuilder extends CommandBuilder<TreeCommandNode> {}
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `reload` - `ctx.reload()...` */
+    /**
+     * Reloads datapacks.
+     *
+     * `reload`
+     */
     reload(): ReloadBuilder;
   }
 }

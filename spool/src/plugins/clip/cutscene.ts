@@ -9,7 +9,8 @@
  *     .add(doorClose, { at: 200 });
  *   dp.public("start_intro").build((ctx) => intro.play(ctx));
  */
-import { FunctionId, FunctionNode, Time } from "helix";
+import { FunctionId, Time } from "helix";
+import { FunctionNode } from "helix/internal";
 import type { Datapack, FunctionContext, Selector, Vec3 } from "helix";
 import { Clip } from "./clip";
 import type { Keyframe } from "./value";

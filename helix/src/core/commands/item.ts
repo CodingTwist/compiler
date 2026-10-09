@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart } from "./base";
 import { Item, ItemSlot, LootModifier, Pos } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `item` */
+/** The `item` subcommands; get one from `ctx.item()`. */
 export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `item fill block <target> <slots> from block <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   fillBlockFromBlock(
     target: Pos,
     slots: ItemSlot,
@@ -30,6 +31,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item fill block <target> <slots> from entity <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   fillBlockFromEntity(
     target: Pos,
     slots: ItemSlot,
@@ -52,6 +54,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item fill block <target> <slots> with <item> [count]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   fillBlockWith(
     target: Pos,
     slots: ItemSlot,
@@ -71,6 +74,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item fill entity <target> <slots> from block <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   fillEntityFromBlock(
     target: Selector,
     slots: ItemSlot,
@@ -93,6 +97,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item fill entity <target> <slots> from entity <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   fillEntityFromEntity(
     target: Selector,
     slots: ItemSlot,
@@ -115,6 +120,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item fill entity <target> <slots> with <item> [count]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   fillEntityWith(
     target: Selector,
     slots: ItemSlot,
@@ -134,6 +140,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item modify block <target> <slots> <modifier>` */
   modifyBlock(target: Pos, slots: ItemSlot, modifier: LootModifier): this {
     this.$set(
       litPart("item"),
@@ -146,6 +153,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item modify entity <target> <slots> <modifier>` */
   modifyEntity(
     target: Selector,
     slots: ItemSlot,
@@ -162,6 +170,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item override block <target> <slots> from block <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   overrideBlockFromBlock(
     target: Pos,
     slots: ItemSlot,
@@ -184,6 +193,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item override block <target> <slots> from entity <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   overrideBlockFromEntity(
     target: Pos,
     slots: ItemSlot,
@@ -206,6 +216,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item override block <target> <slots> with <item> [count]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   overrideBlockWith(
     target: Pos,
     slots: ItemSlot,
@@ -225,6 +236,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item override entity <target> <slots> from block <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   overrideEntityFromBlock(
     target: Selector,
     slots: ItemSlot,
@@ -247,6 +259,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item override entity <target> <slots> from entity <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   overrideEntityFromEntity(
     target: Selector,
     slots: ItemSlot,
@@ -269,6 +282,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item override entity <target> <slots> with <item> [count]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
   overrideEntityWith(
     target: Selector,
     slots: ItemSlot,
@@ -288,6 +302,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item replace block <target> <slots> from block <source> <sourceSlots> [modifier]` */
   replaceBlockFromBlock(
     target: Pos,
     slots: ItemSlot,
@@ -310,6 +325,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item replace block <target> <slots> from entity <source> <sourceSlots> [modifier]` */
   replaceBlockFromEntity(
     target: Pos,
     slots: ItemSlot,
@@ -332,6 +348,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item replace block <target> <slots> with <item> [count]` */
   replaceBlockWith(
     target: Pos,
     slots: ItemSlot,
@@ -351,6 +368,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item replace entity <target> <slots> from block <source> <sourceSlots> [modifier]` */
   replaceEntityFromBlock(
     target: Selector,
     slots: ItemSlot,
@@ -373,6 +391,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item replace entity <target> <slots> from entity <source> <sourceSlots> [modifier]` */
   replaceEntityFromEntity(
     target: Selector,
     slots: ItemSlot,
@@ -395,6 +414,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `item replace entity <target> <slots> with <item> [count]` */
   replaceEntityWith(
     target: Selector,
     slots: ItemSlot,
@@ -417,7 +437,11 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `item` - `ctx.item()...` */
+    /**
+     * Changes or copies items in entity or block slots.
+     *
+     * Then one of `.fillBlockFromBlock()`, `.fillBlockFromEntity()`, `.fillBlockWith()`, `.fillEntityFromBlock()`, `.fillEntityFromEntity()`, `.fillEntityWith()`, `.modifyBlock()`, `.modifyEntity()`, `.overrideBlockFromBlock()`, `.overrideBlockFromEntity()`, `.overrideBlockWith()`, `.overrideEntityFromBlock()`, `.overrideEntityFromEntity()`, `.overrideEntityWith()`, `.replaceBlockFromBlock()`, `.replaceBlockFromEntity()`, `.replaceBlockWith()`, `.replaceEntityFromBlock()`, `.replaceEntityFromEntity()`, `.replaceEntityWith()`.
+     */
     item(): ItemBuilder;
   }
 }

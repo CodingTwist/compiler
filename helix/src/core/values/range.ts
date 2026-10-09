@@ -26,6 +26,7 @@ export class NumRangeValue implements CommandValue {
 
 export type NumRange = NumRangeValue;
 
+/** A numeric range for command arguments, e.g. `NumRange(1, 5)` → `1..5`. */
 export const NumRange = Object.assign(
   (min?: number, max?: number): NumRangeValue => new NumRangeValue(min, max),
   {

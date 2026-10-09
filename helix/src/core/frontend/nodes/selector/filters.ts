@@ -34,11 +34,13 @@ export abstract class SelectorFilters extends SelectorSource {
     super();
   }
 
+  /** Matches entities whose `objective` score is in `range` (`scores={…}`). */
   score(objective: Objective, range: Range): this {
     this.scores.set(objective, range);
     return this;
   }
 
+  /** Matches entities with a tag (`tag=name`). Repeat to require several. */
   tag(name: string): this {
     this.tags.push(name);
     return this;
@@ -50,6 +52,7 @@ export abstract class SelectorFilters extends SelectorSource {
     return this;
   }
 
+  /** At most `n` entities (`limit=`). */
   limit(n: number): this {
     this.limitValue = n;
     return this;
@@ -59,10 +62,12 @@ export abstract class SelectorFilters extends SelectorSource {
     this.sortValue = order;
     return this;
   }
+  /** Matches members of a team (`team=`). */
   team(name: string): this {
     this.teamValue = name;
     return this;
   }
+  /** Matches entities with this name (`name=`). */
   name(name: string): this {
     this.nameValue = name;
     return this;

@@ -60,8 +60,10 @@ export type FloatOp = (typeof FLOAT_OPS)[number];
 const computeOnly: ReadonlySet<string> = new Set(COMPUTE_ONLY_OPS);
 const floatOnly: ReadonlySet<string> = new Set(FLOAT_OPS);
 
+/** @internal */
 export const isComputeOnly = (op: ExprOp): op is ComputeOnlyOp =>
   computeOnly.has(op);
+/** @internal */
 export const isFloatOp = (op: ExprOp): op is FloatOp => floatOnly.has(op);
 
 export type ExprNode =
@@ -71,12 +73,18 @@ export type ExprNode =
   | { kind: "provider"; provider: ContextIntProvider | ContextFloatProvider }
   | { kind: "op"; op: ExprOp; args: ExprNode[] };
 
+/** @internal */
 export const litE = (value: number): ExprNode => ({ kind: "lit", value });
+/** @internal */
 export const scoreE = (score: Score): ExprNode => ({ kind: "score", score });
+/** @internal */
 export const providerE = (
   provider: ContextIntProvider | ContextFloatProvider,
 ): ExprNode => ({ kind: "provider", provider });
-/** An op node, with `x + 0`, `x - 0` and `x * 1` dropped since each would emit a no-op command. */
+/**
+ * An op node, with `x + 0`, `x - 0` and `x * 1` dropped since each would emit a no-op command.
+ * @internal
+ */
 export const opE = (op: ExprOp, ...args: ExprNode[]): ExprNode => {
   const isLit = (e: ExprNode, v: number) => e.kind === "lit" && e.value === v;
   if (args.length === 2) {

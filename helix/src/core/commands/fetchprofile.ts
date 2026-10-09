@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart, single } from "./base";
 import { Uuid } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `fetchprofile` */
+/** The `fetchprofile` subcommands; get one from `ctx.fetchprofile()`. */
 export class FetchprofileBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `fetchprofile entity <entity>` Not in 1.20.1, 1.20.4, 1.21.4. */
   entity(entity: Selector): this {
     this.$set(
       litPart("fetchprofile"),
@@ -17,11 +18,13 @@ export class FetchprofileBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `fetchprofile id <id>` Not in 1.20.1, 1.20.4, 1.21.4. */
   id(id: Uuid): this {
     this.$set(litPart("fetchprofile"), litPart("id"), argPart(id));
     return this;
   }
 
+  /** `fetchprofile name <name>` Not in 1.20.1, 1.20.4, 1.21.4. */
   name(name: string): this {
     this.$set(litPart("fetchprofile"), litPart("name"), argPart(name));
     return this;
@@ -30,7 +33,13 @@ export class FetchprofileBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `fetchprofile` - `ctx.fetchprofile()...` */
+    /**
+     * Loads a player profile by name or id.
+     *
+     * Then one of `.entity()`, `.id()`, `.name()`.
+     *
+     * Not in 1.20.1, 1.20.4, 1.21.4.
+     */
     fetchprofile(): FetchprofileBuilder;
   }
 }

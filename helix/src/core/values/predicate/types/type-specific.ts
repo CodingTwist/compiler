@@ -1,5 +1,5 @@
 import type { Id } from "../../id";
-import type { Gamemode } from "../../enums";
+import type { DyeColor, Gamemode } from "../../enums";
 import type { Bound, IdList } from "./common";
 import type { EntityPredicateSpec } from "./entity";
 
@@ -60,7 +60,7 @@ export type TypeSpecificSpec =
     }
   | { type: "raider"; hasRaid?: boolean; isCaptain?: boolean }
   /** `color` was removed in 1.21.5. */
-  | { type: "sheep"; sheared?: boolean; color?: string }
+  | { type: "sheep"; sheared?: boolean; color?: DyeColor }
   /** Slimes and magma cubes. */
   | { type: "slime"; size?: Bound }
   | { type: VariantMob; variant: IdList };

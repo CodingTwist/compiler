@@ -5,24 +5,28 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Id, TestInstance } from "../values";
 
-/** `test` */
+/** The `test` subcommands; get one from `ctx.test()`. */
 export class TestBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `test clearall [radius]` Not in 1.20.1, 1.20.4, 1.21.4. */
   clearall(radius?: number): this {
     this.$set(litPart("test"), litPart("clearall"));
     if (radius !== undefined) this.$append(argPart(radius));
     return this;
   }
 
+  /** `test clearthat` Not in 1.20.1, 1.20.4, 1.21.4. */
   clearthat(): this {
     this.$set(litPart("test"), litPart("clearthat"));
     return this;
   }
 
+  /** `test clearthese` Not in 1.20.1, 1.20.4, 1.21.4. */
   clearthese(): this {
     this.$set(litPart("test"), litPart("clearthese"));
     return this;
   }
 
+  /** `test create <id> [width] [height] [depth]` Not in 1.20.1, 1.20.4, 1.21.4. */
   create(id: Id, width?: number, height?: number, depth?: number): this {
     this.$set(litPart("test"), litPart("create"), argPart(id));
     if (width !== undefined) this.$append(argPart(width));
@@ -31,39 +35,39 @@ export class TestBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `test locate <tests>` Not in 1.20.1, 1.20.4, 1.21.4. */
   locate(tests: TestInstance): this {
     this.$set(litPart("test"), litPart("locate"), argPart(tests));
     return this;
   }
 
+  /** `test pos [var]` Not in 1.20.1, 1.20.4, 1.21.4. */
   pos(var_?: string): this {
     this.$set(litPart("test"), litPart("pos"));
     if (var_ !== undefined) this.$append(argPart(var_));
     return this;
   }
 
+  /** `test resetclosest` Not in 1.20.1, 1.20.4, 1.21.4. */
   resetclosest(): this {
     this.$set(litPart("test"), litPart("resetclosest"));
     return this;
   }
 
+  /** `test resetthat` Not in 1.20.1, 1.20.4, 1.21.4. */
   resetthat(): this {
     this.$set(litPart("test"), litPart("resetthat"));
     return this;
   }
 
+  /** `test resetthese` Not in 1.20.1, 1.20.4, 1.21.4. */
   resetthese(): this {
     this.$set(litPart("test"), litPart("resetthese"));
     return this;
   }
 
-  run(
-    tests: TestInstance,
-    numberOfTimes?: number,
-    untilFailed?: boolean,
-    rotationSteps?: number,
-    testsPerRow?: number,
-  ): this {
+  /** `test run <tests> [numberOfTimes] [untilFailed] [rotationSteps] [testsPerRow]` Not in 1.20.1, 1.20.4, 1.21.4. */
+  run(tests: TestInstance, numberOfTimes?: number, untilFailed?: boolean, rotationSteps?: number, testsPerRow?: number): this {
     this.$set(litPart("test"), litPart("run"), argPart(tests));
     if (numberOfTimes !== undefined) this.$append(argPart(numberOfTimes));
     if (untilFailed !== undefined) this.$append(argPart(untilFailed));
@@ -72,6 +76,7 @@ export class TestBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `test runclosest [numberOfTimes] [untilFailed]` Not in 1.20.1, 1.20.4, 1.21.4. */
   runclosest(numberOfTimes?: number, untilFailed?: boolean): this {
     this.$set(litPart("test"), litPart("runclosest"));
     if (numberOfTimes !== undefined) this.$append(argPart(numberOfTimes));
@@ -79,16 +84,10 @@ export class TestBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  runfailed(
-    onlyRequiredTests?: boolean,
-    numberOfTimes?: number,
-    untilFailed?: boolean,
-    rotationSteps?: number,
-    testsPerRow?: number,
-  ): this {
+  /** `test runfailed [onlyRequiredTests] [numberOfTimes] [untilFailed] [rotationSteps] [testsPerRow]` Not in 1.20.1, 1.20.4, 1.21.4. */
+  runfailed(onlyRequiredTests?: boolean, numberOfTimes?: number, untilFailed?: boolean, rotationSteps?: number, testsPerRow?: number): this {
     this.$set(litPart("test"), litPart("runfailed"));
-    if (onlyRequiredTests !== undefined)
-      this.$append(argPart(onlyRequiredTests));
+    if (onlyRequiredTests !== undefined) this.$append(argPart(onlyRequiredTests));
     if (numberOfTimes !== undefined) this.$append(argPart(numberOfTimes));
     if (untilFailed !== undefined) this.$append(argPart(untilFailed));
     if (rotationSteps !== undefined) this.$append(argPart(rotationSteps));
@@ -96,12 +95,14 @@ export class TestBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `test runmultiple <tests> [amount]` Not in 1.20.1, 1.20.4, 1.21.4. */
   runmultiple(tests: TestInstance, amount?: number): this {
     this.$set(litPart("test"), litPart("runmultiple"), argPart(tests));
     if (amount !== undefined) this.$append(argPart(amount));
     return this;
   }
 
+  /** `test runthat [numberOfTimes] [untilFailed]` Not in 1.20.1, 1.20.4, 1.21.4. */
   runthat(numberOfTimes?: number, untilFailed?: boolean): this {
     this.$set(litPart("test"), litPart("runthat"));
     if (numberOfTimes !== undefined) this.$append(argPart(numberOfTimes));
@@ -109,6 +110,7 @@ export class TestBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `test runthese [numberOfTimes] [untilFailed]` Not in 1.20.1, 1.20.4, 1.21.4. */
   runthese(numberOfTimes?: number, untilFailed?: boolean): this {
     this.$set(litPart("test"), litPart("runthese"));
     if (numberOfTimes !== undefined) this.$append(argPart(numberOfTimes));
@@ -116,11 +118,13 @@ export class TestBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `test stop` Not in 1.20.1, 1.20.4, 1.21.4. */
   stop(): this {
     this.$set(litPart("test"), litPart("stop"));
     return this;
   }
 
+  /** `test verify <tests>` Not in 1.20.1, 1.20.4, 1.21.4. */
   verify(tests: TestInstance): this {
     this.$set(litPart("test"), litPart("verify"), argPart(tests));
     return this;
@@ -129,7 +133,13 @@ export class TestBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `test` - `ctx.test()...` */
+    /**
+     * Runs and manages game tests.
+     *
+     * Then one of `.clearall()`, `.clearthat()`, `.clearthese()`, `.create()`, `.locate()`, `.pos()`, `.resetclosest()`, `.resetthat()`, `.resetthese()`, `.run()`, `.runclosest()`, `.runfailed()`, `.runmultiple()`, `.runthat()`, `.runthese()`, `.stop()`, `.verify()`.
+     *
+     * Not in 1.20.1, 1.20.4, 1.21.4.
+     */
     test(): TestBuilder;
   }
 }

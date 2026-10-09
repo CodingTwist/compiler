@@ -10,8 +10,8 @@ export type LootFunctionSpec =
   | { kind: "set_components"; item: ItemValue };
 
 /**
- * A loot function: a transform on a generated item stack. Shared by loot tables and {@link
- * ItemModifier}s.
+ * A loot function: a transform on a generated item stack. Shared by loot tables and
+ * {@link ItemModifier}s.
  *
  *   LootFunction.setCount(4)
  *   LootFunction.setComponents(Item.DIAMOND_SWORD.named("Excalibur"))

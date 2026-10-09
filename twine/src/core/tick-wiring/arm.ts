@@ -1,6 +1,6 @@
 // An area's activation check: score/players polls, or location advancements.
 import { Pos, Range, Selector, Trigger } from "helix";
-import type { FunctionContext, Id, Score } from "helix";
+import type { FunctionContext, Dimension, Score } from "helix";
 import type { ModuleRef } from "../module.interface";
 import type { Zone } from "../area";
 import { triggerZones } from "../regions";
@@ -22,7 +22,7 @@ export function emitArm(
   w: Wiring,
   ref: ModuleRef,
   ctx: FunctionContext,
-  dim: Id | undefined,
+  dim: Dimension | undefined,
   gates: Score[],
 ): void {
   const { meta } = w.graph.nodes.get(ref)!;
@@ -62,7 +62,7 @@ function armByAdvancement(
   w: Wiring,
   ref: ModuleRef,
   zones: Zone[],
-  dim: Id | undefined,
+  dim: Dimension | undefined,
   gates: Score[],
 ): void {
   const { meta } = w.graph.nodes.get(ref)!;
@@ -93,7 +93,7 @@ function armByAdvancement(
 function armEntrances(
   w: Wiring,
   ref: ModuleRef,
-  dim: Id | undefined,
+  dim: Dimension | undefined,
   gates: Score[],
 ): void {
   const { meta } = w.graph.nodes.get(ref)!;
@@ -118,7 +118,7 @@ function armEntrances(
 }
 
 /** A `location` trigger for standing in `zone` (a sphere is tested as its bounding box). */
-function locationOf(zone: Zone, dim: Id | undefined) {
+function locationOf(zone: Zone, dim: Dimension | undefined) {
   const [from, to] =
     zone.shape === "sphere"
       ? [

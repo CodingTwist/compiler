@@ -5,8 +5,9 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Biome, Pos } from "../values";
 
-/** `fillbiome` */
+/** The `fillbiome` subcommands; get one from `ctx.fillbiome()`. */
 export class FillbiomeBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `fillbiome <from> <to> <biome> replace <filter>` */
   replace(from: Pos, to: Pos, biome: Biome, filter: Biome): this {
     this.$set(
       litPart("fillbiome"),
@@ -22,7 +23,13 @@ export class FillbiomeBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `fillbiome` - `ctx.fillbiome()...` */
+    /**
+     * Sets the biome in a box.
+     *
+     * `fillbiome [from] [to] [biome]`
+     *
+     * Then one of `.replace()`.
+     */
     fillbiome(from?: Pos, to?: Pos, biome?: Biome): FillbiomeBuilder;
   }
 }

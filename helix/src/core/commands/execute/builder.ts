@@ -21,24 +21,31 @@ function predicateId(ref: PredicateLike): string {
 }
 
 /**
- * Builder for {@link ExecuteNode}. Each method adds a clause; {@link run} ends the chain.
+ * An `execute` chain from `ctx.execute()`: each method adds a clause, and `run` ends it, e.g.
+ * `ctx.execute().as(sel).at(Selector.self()).run((c) => …)`.
  */
 export class ExecuteBuilder extends ExecuteShifts {
+  /** Passes when `score` is in `range` (`if score … matches`). */
   ifScoreMatches(score: Score, range: Range): this {
     return this.push({ k: "scoreMatches", mode: "if", score, range });
   }
+  /** Passes when `score` is outside `range`. */
   unlessScoreMatches(score: Score, range: Range): this {
     return this.push({ k: "scoreMatches", mode: "unless", score, range });
   }
+  /** Passes when `a op b` holds between two scores. */
   ifScore(a: Score, op: "<" | "<=" | "=" | ">=" | ">", b: Score): this {
     return this.push({ k: "scoreCompare", mode: "if", a, op, b });
   }
+  /** Passes when `a op b` does not hold. */
   unlessScore(a: Score, op: "<" | "<=" | "=" | ">=" | ">", b: Score): this {
     return this.push({ k: "scoreCompare", mode: "unless", a, op, b });
   }
+  /** Passes when `sel` matches at least one entity. */
   ifEntity(sel: Selector): this {
     return this.push({ k: "entity", mode: "if", sel });
   }
+  /** Passes when `sel` matches no entity. */
   unlessEntity(sel: Selector): this {
     return this.push({ k: "entity", mode: "unless", sel });
   }
@@ -49,6 +56,7 @@ export class ExecuteBuilder extends ExecuteShifts {
   ifFunction(fn: FunctionRef): this {
     return this.push({ k: "callFunction", mode: "if", fn });
   }
+  /** `unless function <fn>`: runs `fn` and passes if it returns zero or fails. */
   unlessFunction(fn: FunctionRef): this {
     return this.push({ k: "callFunction", mode: "unless", fn });
   }
@@ -60,6 +68,7 @@ export class ExecuteBuilder extends ExecuteShifts {
   ifItems(sel: Selector, slot: ItemSlot, item: ItemValue): this {
     return this.push({ k: "items", mode: "if", sel, slot, item });
   }
+  /** Passes when that slot does not hold `item`. */
   unlessItems(sel: Selector, slot: ItemSlot, item: ItemValue): this {
     return this.push({ k: "items", mode: "unless", sel, slot, item });
   }
@@ -67,6 +76,7 @@ export class ExecuteBuilder extends ExecuteShifts {
   ifBlock(pos: Pos, block: Block): this {
     return this.push({ k: "block", mode: "if", pos, block });
   }
+  /** Passes when the block at `pos` does not match. */
   unlessBlock(pos: Pos, block: Block): this {
     return this.push({ k: "block", mode: "unless", pos, block });
   }
@@ -74,6 +84,7 @@ export class ExecuteBuilder extends ExecuteShifts {
   ifItemsBlock(pos: Pos, slot: ItemSlot, item: ItemValue): this {
     return this.push({ k: "itemsBlock", mode: "if", pos, slot, item });
   }
+  /** Passes when no container slot matching `slot` holds `item`. */
   unlessItemsBlock(pos: Pos, slot: ItemSlot, item: ItemValue): this {
     return this.push({ k: "itemsBlock", mode: "unless", pos, slot, item });
   }
@@ -81,18 +92,23 @@ export class ExecuteBuilder extends ExecuteShifts {
   ifDimension(dim: Id): this {
     return this.push({ k: "dimension", mode: "if", dim });
   }
+  /** Passes when the execution position is not in `dim`. */
   unlessDimension(dim: Id): this {
     return this.push({ k: "dimension", mode: "unless", dim });
   }
+  /** Passes when the predicate holds. */
   ifPredicate(ref: PredicateLike): this {
     return this.push({ k: "predicate", mode: "if", id: predicateId(ref) });
   }
+  /** Passes when the predicate fails. */
   unlessPredicate(ref: PredicateLike): this {
     return this.push({ k: "predicate", mode: "unless", id: predicateId(ref) });
   }
+  /** Stores the command's result in `score`, as a raw integer; a scaled score is not rescaled. */
   storeResultScore(score: Score): this {
     return this.push({ k: "storeScore", mode: "result", score });
   }
+  /** Stores 1 in `score` if the command succeeded, else 0. */
   storeSuccessScore(score: Score): this {
     return this.push({ k: "storeScore", mode: "success", score });
   }
@@ -116,6 +132,7 @@ export class ExecuteBuilder extends ExecuteShifts {
       scale,
     });
   }
+  /** Like {@link storeResultEntity}, but stores 1 or 0 for success. */
   storeSuccessEntity(
     sel: Selector,
     path: NbtPath,
@@ -131,6 +148,7 @@ export class ExecuteBuilder extends ExecuteShifts {
       scale,
     });
   }
+  /** Stores the result in storage `id` at `path`, as `type` times `scale`. */
   storeResultStorage(
     id: Id,
     path: NbtPath,
@@ -146,6 +164,7 @@ export class ExecuteBuilder extends ExecuteShifts {
       scale,
     });
   }
+  /** Stores 1 or 0 for success in storage `id` at `path`. */
   storeSuccessStorage(
     id: Id,
     path: NbtPath,
@@ -168,6 +187,7 @@ export class ExecuteBuilder extends ExecuteShifts {
   storeResultBossbar(id: Id, field: BossbarField): this {
     return this.push({ k: "storeBossbar", mode: "result", id, field });
   }
+  /** Stores 1 or 0 for success in bossbar `id`'s value or max. */
   storeSuccessBossbar(id: Id, field: BossbarField): this {
     return this.push({ k: "storeBossbar", mode: "success", id, field });
   }

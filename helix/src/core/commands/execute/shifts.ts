@@ -14,6 +14,7 @@ export class ExecuteShifts {
   /**
    * Number of clauses added so far, so composed chains can tell "no conditions" from
    * "some".
+   * @internal
    */
   get clauseCount(): number {
     return this.node.clauses.length;
@@ -24,18 +25,23 @@ export class ExecuteShifts {
     return this;
   }
 
+  /** Runs as each entity `sel` matches (`as`), without moving. */
   as(sel: Selector): this {
     return this.push({ k: "as", sel });
   }
+  /** Moves to each entity `sel` matches (`at`): position, rotation and dimension. */
   at(sel: Selector): this {
     return this.push({ k: "at", sel });
   }
+  /** Moves to the same coordinates in dimension `dim`. */
   in(dim: Id): this {
     return this.push({ k: "in", dim });
   }
+  /** Moves the execution position to `pos`. */
   positioned(pos: Pos): this {
     return this.push({ k: "positioned", pos });
   }
+  /** Moves to the entity's position, keeping rotation. */
   positionedAs(sel: Selector): this {
     return this.push({ k: "positionedAs", sel });
   }
@@ -47,6 +53,7 @@ export class ExecuteShifts {
   rotated(rot: Pos): this {
     return this.push({ k: "rotated", rot });
   }
+  /** Takes the entity's rotation, keeping position. */
   rotatedAs(sel: Selector): this {
     return this.push({ k: "rotatedAs", sel });
   }

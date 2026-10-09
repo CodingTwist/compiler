@@ -6,13 +6,15 @@ import { CommandBuilder, litPart, argPart } from "./base";
 import { Dialog } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `dialog` */
+/** The `dialog` subcommands; get one from `ctx.dialog()`. */
 export class DialogBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `dialog clear <targets>` Not in 1.20.1, 1.20.4, 1.21.4. */
   clear(targets: Selector): this {
     this.$set(litPart("dialog"), litPart("clear"), argPart(targets));
     return this;
   }
 
+  /** `dialog show <targets> <dialog>` Not in 1.20.1, 1.20.4, 1.21.4. */
   show(targets: Selector, dialog: Dialog): this {
     this.$set(
       litPart("dialog"),
@@ -26,7 +28,13 @@ export class DialogBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `dialog` - `ctx.dialog()...` */
+    /**
+     * Shows or clears a dialog screen for players.
+     *
+     * Then one of `.clear()`, `.show()`.
+     *
+     * Not in 1.20.1, 1.20.4, 1.21.4.
+     */
     dialog(): DialogBuilder;
   }
 }

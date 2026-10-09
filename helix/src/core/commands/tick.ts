@@ -5,44 +5,52 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Time } from "../values";
 
-/** `tick` */
+/** The `tick` subcommands; get one from `ctx.tick()`. */
 export class TickBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `tick freeze` Not in 1.20.1. */
   freeze(): this {
     this.$set(litPart("tick"), litPart("freeze"));
     return this;
   }
 
+  /** `tick query` Not in 1.20.1. */
   query(): this {
     this.$set(litPart("tick"), litPart("query"));
     return this;
   }
 
+  /** `tick rate <rate>` Not in 1.20.1. */
   rate(rate: number): this {
     this.$set(litPart("tick"), litPart("rate"), argPart(rate));
     return this;
   }
 
+  /** `tick sprint <time>` Not in 1.20.1. */
   sprint(time: Time): this {
     this.$set(litPart("tick"), litPart("sprint"), argPart(time));
     return this;
   }
 
+  /** `tick sprint stop` Not in 1.20.1. */
   sprintStop(): this {
     this.$set(litPart("tick"), litPart("sprint"), litPart("stop"));
     return this;
   }
 
+  /** `tick step [time]` Not in 1.20.1. */
   step(time?: Time): this {
     this.$set(litPart("tick"), litPart("step"));
     if (time !== undefined) this.$append(argPart(time));
     return this;
   }
 
+  /** `tick step stop` Not in 1.20.1. */
   stepStop(): this {
     this.$set(litPart("tick"), litPart("step"), litPart("stop"));
     return this;
   }
 
+  /** `tick unfreeze` Not in 1.20.1. */
   unfreeze(): this {
     this.$set(litPart("tick"), litPart("unfreeze"));
     return this;
@@ -51,7 +59,13 @@ export class TickBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `tick` - `ctx.tick()...` */
+    /**
+     * Controls or queries the game's tick rate.
+     *
+     * Then one of `.freeze()`, `.query()`, `.rate()`, `.sprint()`, `.sprintStop()`, `.step()`, `.stepStop()`, `.unfreeze()`.
+     *
+     * Not in 1.20.1.
+     */
     tick(): TickBuilder;
   }
 }

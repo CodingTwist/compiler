@@ -17,6 +17,7 @@ export abstract class LoweredValue {
 /** A builder argument: a typed value, or a raw primitive passed through as-is. */
 export type ArgInput = CommandValue | LoweredValue | string | number | boolean;
 
+/** @internal */
 export function isCommandValue(x: unknown): x is CommandValue {
   return (
     typeof x === "object" &&
@@ -28,6 +29,7 @@ export function isCommandValue(x: unknown): x is CommandValue {
 /**
  * Whether the IR renders `x`. Checks the marker rather than the class, so a value that
  * must extend something else (e.g. a particle id with options) can opt in.
+ * @internal
  */
 export const isLowered = (x: unknown): boolean =>
   typeof x === "object" && x !== null && "lowered" in x;

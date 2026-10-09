@@ -6,12 +6,16 @@ import { CommandBuilder, litPart, argPart } from "./base";
 import { Gamemode } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `gamemode` */
+/** The `gamemode` subcommands; get one from `ctx.gamemode()`. */
 export class GamemodeBuilder extends CommandBuilder<TreeCommandNode> {}
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `gamemode` - `ctx.gamemode()...` */
+    /**
+     * Sets players' game mode.
+     *
+     * `gamemode <gamemode> [target]`
+     */
     gamemode(gamemode: Gamemode, target?: Selector): GamemodeBuilder;
   }
 }

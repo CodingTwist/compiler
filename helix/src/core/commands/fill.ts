@@ -5,8 +5,9 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Block, Pos } from "../values";
 
-/** `fill` */
+/** The `fill` subcommands; get one from `ctx.fill()`. */
 export class FillBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `fill <from> <to> <block> destroy` */
   destroy(from: Pos, to: Pos, block: Block): this {
     this.$set(
       litPart("fill"),
@@ -18,6 +19,7 @@ export class FillBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `fill <from> <to> <block> hollow` */
   hollow(from: Pos, to: Pos, block: Block): this {
     this.$set(
       litPart("fill"),
@@ -29,6 +31,7 @@ export class FillBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `fill <from> <to> <block> keep` */
   keep(from: Pos, to: Pos, block: Block): this {
     this.$set(
       litPart("fill"),
@@ -40,6 +43,7 @@ export class FillBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `fill <from> <to> <block> outline` */
   outline(from: Pos, to: Pos, block: Block): this {
     this.$set(
       litPart("fill"),
@@ -51,6 +55,7 @@ export class FillBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `fill <from> <to> <block> replace [filter]` */
   replace(from: Pos, to: Pos, block: Block, filter?: Block): this {
     this.$set(
       litPart("fill"),
@@ -63,6 +68,7 @@ export class FillBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `fill <from> <to> <block> replace <filter> destroy` Not in 1.20.1, 1.20.4, 1.21.4. */
   replaceDestroy(from: Pos, to: Pos, block: Block, filter: Block): this {
     this.$set(
       litPart("fill"),
@@ -76,6 +82,7 @@ export class FillBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `fill <from> <to> <block> replace <filter> hollow` Not in 1.20.1, 1.20.4, 1.21.4. */
   replaceHollow(from: Pos, to: Pos, block: Block, filter: Block): this {
     this.$set(
       litPart("fill"),
@@ -89,6 +96,7 @@ export class FillBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `fill <from> <to> <block> replace <filter> outline` Not in 1.20.1, 1.20.4, 1.21.4. */
   replaceOutline(from: Pos, to: Pos, block: Block, filter: Block): this {
     this.$set(
       litPart("fill"),
@@ -102,6 +110,7 @@ export class FillBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `fill <from> <to> <block> replace <filter> strict` Not in 1.20.1, 1.20.4, 1.21.4. */
   replaceStrict(from: Pos, to: Pos, block: Block, filter: Block): this {
     this.$set(
       litPart("fill"),
@@ -115,6 +124,7 @@ export class FillBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `fill <from> <to> <block> strict` Not in 1.20.1, 1.20.4, 1.21.4. */
   strict(from: Pos, to: Pos, block: Block): this {
     this.$set(
       litPart("fill"),
@@ -129,7 +139,13 @@ export class FillBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `fill` - `ctx.fill()...` */
+    /**
+     * Fills a box with a block.
+     *
+     * `fill [from] [to] [block]`
+     *
+     * Then one of `.destroy()`, `.hollow()`, `.keep()`, `.outline()`, `.replace()`, `.replaceDestroy()`, `.replaceHollow()`, `.replaceOutline()`, `.replaceStrict()`, `.strict()`.
+     */
     fill(from?: Pos, to?: Pos, block?: Block): FillBuilder;
   }
 }

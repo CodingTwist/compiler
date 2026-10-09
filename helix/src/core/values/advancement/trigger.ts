@@ -1,6 +1,7 @@
 // `Trigger`: one advancement trigger with typed conditions, shared with predicate files.
 import { BlockValue } from "../block";
 import { Id } from "../id";
+import type { Recipe } from "../resource.generated";
 import { ItemValue } from "../item";
 import { EntityPredicateSpec, LocationSpec } from "../predicate";
 
@@ -30,7 +31,7 @@ export type TriggerSpec =
   | { kind: "item_used_on_block"; at: LocationSpec; item?: ItemValue }
   | { kind: "default_block_use"; at: LocationSpec }
   | { kind: "item_durability_changed"; item: ItemValue; durability?: number }
-  | { kind: "recipe_unlocked"; recipe: string | Id }
+  | { kind: "recipe_unlocked"; recipe: string | Recipe }
   | { kind: "entity_hurt_player"; sourceEntity: EntityPredicateSpec }
   | { kind: "impossible" }
   | { kind: "raw"; trigger: string; conditions?: Record<string, unknown> };
@@ -148,7 +149,7 @@ export class Trigger {
   }
 
   /** `minecraft:recipe_unlocked`: fires when the player learns `recipe`. */
-  static recipeUnlocked(recipe: string | Id): Trigger {
+  static recipeUnlocked(recipe: string | Recipe): Trigger {
     return new Trigger({ kind: "recipe_unlocked", recipe });
   }
 

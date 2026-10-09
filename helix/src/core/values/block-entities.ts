@@ -25,6 +25,7 @@ function callSite(): string {
  *
  * Raw keys only work on one version; the block entity's factory handles spelling and
  * version changes. Not an error.
+ * @internal
  */
 export function warnRawBlockEntityNbt(nbt: string | NbtValue, blockId?: string): void {
   if (nbt instanceof BlockEntityNbtValue) return;

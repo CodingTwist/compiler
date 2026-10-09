@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart, single } from "./base";
 import { EntityAnchor, Pos } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `teleport` */
+/** The `teleport` subcommands; get one from `ctx.teleport()`. */
 export class TeleportBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `teleport <targets> <location> facing <facingLocation>` */
   facing(targets: Selector, location: Pos, facingLocation: Pos): this {
     this.$set(
       litPart("teleport"),
@@ -19,6 +20,7 @@ export class TeleportBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `teleport <targets> <location> facing entity <facingEntity> [facingAnchor]` */
   facingEntity(
     targets: Selector,
     location: Pos,
@@ -40,7 +42,13 @@ export class TeleportBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `teleport` - `ctx.teleport()...` */
+    /**
+     * Teleports entities.
+     *
+     * `teleport [targets] [location] [rotation]`
+     *
+     * Then one of `.facing()`, `.facingEntity()`.
+     */
     teleport(
       targets?: Selector,
       location?: Pos,

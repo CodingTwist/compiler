@@ -1,6 +1,6 @@
 // Per-area `activate`/`deactivate` functions, and per-module `rearm` functions.
 import { Range, Selector } from "helix";
-import type { Datapack, FunctionContext, FunctionRef, Id } from "helix";
+import type { Datapack, FunctionContext, FunctionRef, Dimension } from "helix";
 import type { ModuleRef } from "../module.interface";
 import type { ActiveFlags } from "../flags";
 import { getEventHandlers, type EventLatches } from "../events";
@@ -13,7 +13,7 @@ export interface LifecycleDeps {
   graph: Graph;
   flags: ActiveFlags;
   latches: EventLatches;
-  dims: Map<ModuleRef, Id | undefined>;
+  dims: Map<ModuleRef, Dimension | undefined>;
   areas: ModuleRef[];
   rooms: Map<ModuleRef, Room>;
 }

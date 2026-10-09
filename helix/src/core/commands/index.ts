@@ -26,7 +26,6 @@ import { DataHandler } from "./data";
 import { SetblockHandler } from "./setblock";
 
 export * from "./advancement";
-export * from "./allow";
 export * from "./attribute";
 export * from "./bossbar";
 export * from "./clear";
@@ -100,6 +99,7 @@ export * from "./entity_guard";
 export * from "./near_guard";
 export * from "./native";
 export * from "./loop";
+export * from "./allow";
 export * from "./local";
 export * from "./ref";
 

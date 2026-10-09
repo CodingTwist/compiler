@@ -5,19 +5,22 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Pos, Time } from "../values";
 
-/** `worldborder` */
+/** The `worldborder` subcommands; get one from `ctx.worldborder()`. */
 export class WorldborderBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `worldborder add <distance> [time]` */
   add(distance: number, time?: Time): this {
     this.$set(litPart("worldborder"), litPart("add"), argPart(distance));
     if (time !== undefined) this.$append(argPart(time));
     return this;
   }
 
+  /** `worldborder center <pos>` */
   center(pos: Pos): this {
     this.$set(litPart("worldborder"), litPart("center"), argPart(pos));
     return this;
   }
 
+  /** `worldborder damage amount <damagePerBlock>` */
   damageAmount(damagePerBlock: number): this {
     this.$set(
       litPart("worldborder"),
@@ -28,6 +31,7 @@ export class WorldborderBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `worldborder damage buffer <distance>` */
   damageBuffer(distance: number): this {
     this.$set(
       litPart("worldborder"),
@@ -38,17 +42,20 @@ export class WorldborderBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `worldborder get` */
   get(): this {
     this.$set(litPart("worldborder"), litPart("get"));
     return this;
   }
 
+  /** `worldborder set <distance> [time]` */
   set(distance: number, time?: Time): this {
     this.$set(litPart("worldborder"), litPart("set"), argPart(distance));
     if (time !== undefined) this.$append(argPart(time));
     return this;
   }
 
+  /** `worldborder warning distance <distance>` */
   warningDistance(distance: number): this {
     this.$set(
       litPart("worldborder"),
@@ -59,6 +66,7 @@ export class WorldborderBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `worldborder warning time <time>` */
   warningTime(time: Time): this {
     this.$set(
       litPart("worldborder"),
@@ -72,7 +80,11 @@ export class WorldborderBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `worldborder` - `ctx.worldborder()...` */
+    /**
+     * Changes the world border.
+     *
+     * Then one of `.add()`, `.center()`, `.damageAmount()`, `.damageBuffer()`, `.get()`, `.set()`, `.warningDistance()`, `.warningTime()`.
+     */
     worldborder(): WorldborderBuilder;
   }
 }

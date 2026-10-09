@@ -18,9 +18,9 @@ export class SummonBuilder extends CommandBuilder<TreeCommandNode> {}
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `summon` - `ctx.summon()...` */
+    /** Summons an entity at `pos` (default `~ ~ ~`), with optional NBT. */
     summon(entity: EntityType, pos?: Pos, nbt?: Nbt): SummonBuilder;
-    /** `summon` from an entity schema, e.g. `ctx.summon(Villager({ level: 2 }), pos)`. */
+    /** Summons an entity from its typed NBT, e.g. `ctx.summon(Villager({ level: 2 }), pos)`. */
     summon(nbt: IdentifiedEntityNbt, pos?: Pos): SummonBuilder;
   }
 }

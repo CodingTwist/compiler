@@ -1,5 +1,5 @@
 // Gestures: one-shot rig animations, their defaults and pose timeline.
-import { add, mulQuat, rotateAboutPivot, round6 } from "helix";
+import { addVec3, mulQuat, rotateAboutPivot, round6 } from "helix";
 import type { Detector, DisplayValue, Quat, Transform, Vec3 } from "helix";
 import type { MobTick } from "./types";
 
@@ -164,7 +164,7 @@ export function memberPose(
     ...rest,
     translation: rotateAboutPivot(
       rest.translation ?? [0, 0, 0],
-      add(g.pivot, model.getOffset()),
+      addVec3(g.pivot, model.getOffset()),
       q,
     ).map(round6) as Vec3,
     leftRotation: mulQuat(

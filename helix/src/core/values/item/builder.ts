@@ -5,7 +5,9 @@ import { FireworkValue } from "../firework";
 import { ModelRef } from "../model";
 import { CommandValue, LoweredValue } from "../value";
 import { Nbt } from "../nbt";
-import type { Enchantment } from "../resource.generated";
+import type { DataComponentType, Enchantment } from "../resource.generated";
+import type { BlockValue } from "../block";
+import type { DAMAGE_TYPE_TAGS } from "../../../versions/data/ids";
 import type { ItemState } from "./state";
 import type { TextComponent } from "./state";
 import type { ItemValue } from "./value";
@@ -89,12 +91,15 @@ export class ItemBuilder extends LoweredValue {
   }
 
   /**
-   * Blocks this item can be placed on in adventure mode. Each is a block id or `#tag`.
+   * Blocks this item can be placed on in adventure mode, e.g. `Block.STONE` or
+   * `Block.tag(BLOCK_TAGS.STONE_BRICKS)`.
    *
    * Renders as the `can_place_on` component on 1.20.5+, `CanPlaceOn` NBT before.
    */
-  canPlaceOn(...blocks: string[]): this {
-    this.s.canPlaceOn.push(...blocks.map(normalizeBlockRef));
+  canPlaceOn(...blocks: (BlockValue | string)[]): this {
+    this.s.canPlaceOn.push(
+      ...blocks.map((b) => (typeof b === "string" ? normalizeBlockRef(b) : b.baseId())),
+    );
     return this;
   }
 
@@ -106,9 +111,14 @@ export class ItemBuilder extends LoweredValue {
     });
   }
 
-  /** `minecraft:damage_resistant`: damage types (a `#tag`) the dropped item survives. */
-  damageResistant(types: string): this {
-    const tag = normalizeBlockRef(types);
+  /**
+   * `minecraft:damage_resistant`: damage types the dropped item survives, as a damage-type
+   * tag, e.g. `DAMAGE_TYPE_TAGS.IS_FIRE`. The `#` is optional.
+   */
+  damageResistant(
+    types: (typeof DAMAGE_TYPE_TAGS)[keyof typeof DAMAGE_TYPE_TAGS] | (string & {}),
+  ): this {
+    const tag = normalizeBlockRef(types.startsWith("#") ? types : `#${types}`);
     return this.component("damage_resistant", Nbt({ types: tag }), {
       key: "minecraft:damage_resistant",
       json: { types: tag },
@@ -117,10 +127,12 @@ export class ItemBuilder extends LoweredValue {
 
   /**
    * Hides these components' lines from the tooltip (`tooltip_display`, 1.21.5+), e.g.
-   * `"written_book_content"`. Throws on older versions.
+   * `DataComponentType.ENCHANTMENTS`. Throws on older versions.
    */
-  hideTooltip(...components: string[]): this {
-    this.s.hiddenTooltips.push(...components.map(normalizeId));
+  hideTooltip(...components: (DataComponentType | string)[]): this {
+    this.s.hiddenTooltips.push(
+      ...components.map((c) => (typeof c === "string" ? normalizeId(c) : c.render())),
+    );
     return this;
   }
 
@@ -155,18 +167,20 @@ export class ItemBuilder extends LoweredValue {
   }
 
   /**
-   * A raw component for things without a builder, e.g. `.component("unbreakable", "{}")`.
-   * `key`/`json` let it match in predicates too.
+   * A raw component for things without a builder, e.g.
+   * `.component(DataComponentType.UNBREAKABLE, "{}")`. `key`/`json` let it match in
+   * predicates too.
    */
   component(
-    name: string,
+    name: DataComponentType | string,
     stackValue: string | CommandValue | LoweredValue,
-    predicate?: { key: string; json: unknown },
+    predicate?: { key: DataComponentType | string; json: unknown },
   ): this {
+    const id = (c: DataComponentType | string) => (typeof c === "string" ? c : c.render());
     this.s.extraComponents.push({
-      name,
+      name: id(name),
       value: stackValue,
-      key: predicate?.key,
+      key: predicate && id(predicate.key),
       json: predicate?.json,
     });
     return this;

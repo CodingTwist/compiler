@@ -59,7 +59,7 @@ export interface ParticleOptions {
   at?: Pos;
   /** Random offset per axis, in blocks. Default none. */
   spread?: readonly [number, number, number];
-  /** Default 0. */
+  /** Particle speed; with `count: 0` it is the speed along `spread` as a direction. Default 0. */
   speed?: number;
   /** Default 1. Always written, since a left-out count is 0, which makes `spread` a direction. */
   count?: number;
@@ -73,7 +73,7 @@ declare module "../frontend/context" {
   interface FunctionContext {
     /** Spawns `name` particles; options left out take their defaults. */
     particle(name: Particle, options: ParticleOptions): void;
-    /** `particle` - `ctx.particle()...` */
+    /** Spawns particles: `particle <name> [pos] [delta] [speed] [count]`; chain `.force()`/`.normal()` for viewers. */
     particle(
       name?: Particle,
       pos?: Pos,

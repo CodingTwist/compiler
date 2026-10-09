@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart } from "./base";
 import { Component, Time } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `title` */
+/** The `title` subcommands; get one from `ctx.title()`. */
 export class TitleBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `title <targets> actionbar <title>` */
   actionbar(targets: Selector, title: Component): this {
     this.$set(
       litPart("title"),
@@ -18,16 +19,19 @@ export class TitleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `title <targets> clear` */
   clear(targets: Selector): this {
     this.$set(litPart("title"), argPart(targets), litPart("clear"));
     return this;
   }
 
+  /** `title <targets> reset` */
   reset(targets: Selector): this {
     this.$set(litPart("title"), argPart(targets), litPart("reset"));
     return this;
   }
 
+  /** `title <targets> subtitle <title>` */
   subtitle(targets: Selector, title: Component): this {
     this.$set(
       litPart("title"),
@@ -38,6 +42,7 @@ export class TitleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `title <targets> times <fadeIn> <stay> <fadeOut>` */
   times(targets: Selector, fadeIn: Time, stay: Time, fadeOut: Time): this {
     this.$set(
       litPart("title"),
@@ -50,6 +55,7 @@ export class TitleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `title <targets> title <title>` */
   title(targets: Selector, title: Component): this {
     this.$set(
       litPart("title"),
@@ -63,7 +69,11 @@ export class TitleBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `title` - `ctx.title()...` */
+    /**
+     * Shows titles, subtitles and action-bar text.
+     *
+     * Then one of `.actionbar()`, `.clear()`, `.reset()`, `.subtitle()`, `.times()`, `.title()`.
+     */
     title(): TitleBuilder;
   }
 }

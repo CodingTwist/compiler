@@ -5,13 +5,15 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { FunctionId, Id, Time } from "../values";
 
-/** `schedule` */
+/** The `schedule` subcommands; get one from `ctx.schedule()`. */
 export class ScheduleBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `schedule clear <function>` */
   clear(function_: Id): this {
     this.$set(litPart("schedule"), litPart("clear"), argPart(function_));
     return this;
   }
 
+  /** `schedule function <function> <time>` */
   function_(function_: FunctionId, time: Time): this {
     this.$set(
       litPart("schedule"),
@@ -22,6 +24,7 @@ export class ScheduleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `schedule function <function> <time> append` */
   functionAppend(function_: FunctionId, time: Time): this {
     this.$set(
       litPart("schedule"),
@@ -33,6 +36,7 @@ export class ScheduleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `schedule function <function> <time> replace` */
   functionReplace(function_: FunctionId, time: Time): this {
     this.$set(
       litPart("schedule"),
@@ -47,7 +51,11 @@ export class ScheduleBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `schedule` - `ctx.schedule()...` */
+    /**
+     * Runs a function later, or clears a scheduled one.
+     *
+     * Then one of `.clear()`, `.function_()`, `.functionAppend()`, `.functionReplace()`.
+     */
     schedule(): ScheduleBuilder;
   }
 }

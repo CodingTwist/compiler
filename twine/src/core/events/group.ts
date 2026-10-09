@@ -80,6 +80,10 @@ export abstract class HandlerGroup {
     keys?: readonly string[],
   ): void {
     this.ensureRegistered();
+    // A mistyped key would otherwise re-arm nothing, silently.
+    const unknown = keys?.filter((k) => !this.handlers.some((h) => h.method === k));
+    if (unknown?.length)
+      throw new Error(`rearm: no handler ${unknown.map((k) => `"${k}"`).join(", ")} in group "${this.ns}"`);
     const latches = new EventLatches(dp);
     for (const h of this.handlers) {
       if (h.opts.once === false) continue;

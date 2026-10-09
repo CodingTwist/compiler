@@ -205,9 +205,9 @@ export interface SoundOptions {
   to?: Selector;
   /** Where it plays. Default `~ ~ ~`. */
   at?: Pos;
-  /** Default 1. */
+  /** Default 1. Above 1 it carries further (16 blocks per 1), not louder. */
   volume?: number;
-  /** Default 1. */
+  /** 0.5 (low) to 2 (high); lower values play as 0.5. Default 1. */
   pitch?: number;
   /** Volume for players out of range. Default 0. */
   minVolume?: number;

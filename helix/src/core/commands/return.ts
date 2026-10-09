@@ -4,8 +4,9 @@ import { Effect } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 
-/** `return` */
+/** The `return` subcommands; get one from `ctx.return_()`. */
 export class ReturnBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `return fail` Not in 1.20.1. */
   fail(): this {
     this.$set(litPart("return"), litPart("fail"));
     return this;
@@ -14,7 +15,13 @@ export class ReturnBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `return` - `ctx.return_()...` */
+    /**
+     * Ends the current function, optionally with a value.
+     *
+     * `return [value]`
+     *
+     * Then one of `.fail()`.
+     */
     return_(value?: number): ReturnBuilder;
   }
 }

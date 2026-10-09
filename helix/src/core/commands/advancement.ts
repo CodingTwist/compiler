@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart } from "./base";
 import { Advancement } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `advancement` */
+/** The `advancement` subcommands; get one from `ctx.advancement()`. */
 export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `advancement grant <targets> everything` */
   grantEverything(targets: Selector): this {
     this.$set(
       litPart("advancement"),
@@ -18,6 +19,7 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `advancement grant <targets> from <advancement>` */
   grantFrom(targets: Selector, advancement: Advancement): this {
     this.$set(
       litPart("advancement"),
@@ -29,6 +31,7 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `advancement grant <targets> only <advancement> [criterion]` */
   grantOnly(
     targets: Selector,
     advancement: Advancement,
@@ -45,6 +48,7 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `advancement grant <targets> through <advancement>` */
   grantThrough(targets: Selector, advancement: Advancement): this {
     this.$set(
       litPart("advancement"),
@@ -56,6 +60,7 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `advancement grant <targets> until <advancement>` */
   grantUntil(targets: Selector, advancement: Advancement): this {
     this.$set(
       litPart("advancement"),
@@ -67,6 +72,7 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `advancement revoke <targets> everything` */
   revokeEverything(targets: Selector): this {
     this.$set(
       litPart("advancement"),
@@ -77,6 +83,7 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `advancement revoke <targets> from <advancement>` */
   revokeFrom(targets: Selector, advancement: Advancement): this {
     this.$set(
       litPart("advancement"),
@@ -88,6 +95,7 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `advancement revoke <targets> only <advancement> [criterion]` */
   revokeOnly(
     targets: Selector,
     advancement: Advancement,
@@ -104,6 +112,7 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `advancement revoke <targets> through <advancement>` */
   revokeThrough(targets: Selector, advancement: Advancement): this {
     this.$set(
       litPart("advancement"),
@@ -115,6 +124,7 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `advancement revoke <targets> until <advancement>` */
   revokeUntil(targets: Selector, advancement: Advancement): this {
     this.$set(
       litPart("advancement"),
@@ -129,7 +139,11 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `advancement` - `ctx.advancement()...` */
+    /**
+     * Grants or revokes advancements.
+     *
+     * Then one of `.grantEverything()`, `.grantFrom()`, `.grantOnly()`, `.grantThrough()`, `.grantUntil()`, `.revokeEverything()`, `.revokeFrom()`, `.revokeOnly()`, `.revokeThrough()`, `.revokeUntil()`.
+     */
     advancement(): AdvancementBuilder;
   }
 }

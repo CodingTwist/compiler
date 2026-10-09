@@ -27,6 +27,7 @@ ignoreSourceFrames(path.resolve(__dirname, "../../.."), { framework: true });
  * dormant area costs one check per tick. Areas get `<name>/activate` and `<name>/deactivate`.
  */
 export class DatapackFactory {
+  /** Builds a new Datapack from the module tree rooted at `root`. */
   static create(root: ModuleClass, opts: FactoryOptions): Datapack {
     const dp = new Datapack(opts.name, opts.version ?? v1_20_4, opts.target, {
       debug: opts.debug,

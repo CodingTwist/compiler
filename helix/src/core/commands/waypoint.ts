@@ -6,13 +6,15 @@ import { CommandBuilder, litPart, argPart, single } from "./base";
 import { HexColor, Id, TeamColor } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `waypoint` */
+/** The `waypoint` subcommands; get one from `ctx.waypoint()`. */
 export class WaypointBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `waypoint list` Not in 1.20.1, 1.20.4, 1.21.4. */
   list(): this {
     this.$set(litPart("waypoint"), litPart("list"));
     return this;
   }
 
+  /** `waypoint modify <waypoint> color <color>` Not in 1.20.1, 1.20.4, 1.21.4. */
   modifyColor(waypoint: Selector, color: TeamColor): this {
     this.$set(
       litPart("waypoint"),
@@ -24,6 +26,7 @@ export class WaypointBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `waypoint modify <waypoint> color hex <color>` Not in 1.20.1, 1.20.4, 1.21.4. */
   modifyColorHex(waypoint: Selector, color: HexColor): this {
     this.$set(
       litPart("waypoint"),
@@ -36,6 +39,7 @@ export class WaypointBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `waypoint modify <waypoint> color reset` Not in 1.20.1, 1.20.4, 1.21.4. */
   modifyColorReset(waypoint: Selector): this {
     this.$set(
       litPart("waypoint"),
@@ -47,6 +51,7 @@ export class WaypointBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `waypoint modify <waypoint> style reset` Not in 1.20.1, 1.20.4, 1.21.4. */
   modifyStyleReset(waypoint: Selector): this {
     this.$set(
       litPart("waypoint"),
@@ -58,6 +63,7 @@ export class WaypointBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `waypoint modify <waypoint> style set <style>` Not in 1.20.1, 1.20.4, 1.21.4. */
   modifyStyleSet(waypoint: Selector, style: Id): this {
     this.$set(
       litPart("waypoint"),
@@ -73,7 +79,13 @@ export class WaypointBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `waypoint` - `ctx.waypoint()...` */
+    /**
+     * Edits locator-bar waypoints.
+     *
+     * Then one of `.list()`, `.modifyColor()`, `.modifyColorHex()`, `.modifyColorReset()`, `.modifyStyleReset()`, `.modifyStyleSet()`.
+     *
+     * Not in 1.20.1, 1.20.4, 1.21.4.
+     */
     waypoint(): WaypointBuilder;
   }
 }

@@ -38,12 +38,18 @@ export class Score<S extends number = number> extends TellrawPart implements Exp
     return new Score(this.objective, this.target, scale);
   }
 
-  /** This slot read as a raw integer. */
+  /**
+   * This slot read as a raw integer.
+   * @internal
+   */
   unscaled(): Score<1> {
     return new Score(this.objective, this.target, 1);
   }
 
-  /** Whether `other` is the same scoreboard slot, whatever its scale. */
+  /**
+   * Whether `other` is the same scoreboard slot, whatever its scale.
+   * @internal
+   */
   sameSlot(other: Score): boolean {
     return this.objective === other.objective && this.target === other.target;
   }

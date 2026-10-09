@@ -43,33 +43,48 @@ export class DatapackCore {
   name: string;
   readonly version: VersionProfile;
   /**
-   * The runtime this build targets. Only `ctx.native(...)` depends on it. See {@link
-   * useTarget}.
+   * The runtime this build targets. Only `ctx.native(...)` depends on it. See
+   * {@link useTarget}.
    */
   target: RuntimeTarget;
+  /** @internal */
   functions: Map<string, FunctionNode> = new Map();
   protected objectives = new Map<string, Objective>();
+  /** @internal */
   public files = new Map<string, string>();
-  /** Private functions folded into their callers; must not be regenerated on a rebuild. */
+  /**
+   * Private functions folded into their callers; must not be regenerated on a rebuild.
+   * @internal
+   */
   readonly inlined = new Set<string>();
   public tags = new Map<FunctionTag, Set<string>>();
   /** Debug-only build settings (source tracking); all off by default. */
   readonly debug: DebugOptions;
   /** Which output optimization passes run; all on by default. */
   readonly optimize: OptimizeOptions;
-  /** Where private functions go in the output. Default `split`. */
+  /**
+   * Where private functions go in the output. Default `split`.
+   * @internal
+   */
   readonly layout: FunctionLayout;
   /** This view's group path; empty on the pack itself. See {@link group}. */
   readonly path: string = "";
   private readonly groups = new Map<string, this>();
-  /** Functions created with `public`, so the inliner keeps public plugin functions. */
+  /**
+   * Functions created with `public`, so the inliner keeps public plugin functions.
+   * @internal
+   */
   readonly publicNames = new Set<string>();
   /**
    * With `debug.sources`: the author line behind each rendered line (`undefined` for
    * comment lines).
+   * @internal
    */
   readonly sourceMap = new Map<string, (SourceLoc | undefined)[]>();
-  /** What each line of each function file is, indexed like the file. For output passes. */
+  /**
+   * What each line of each function file is, indexed like the file. For output passes.
+   * @internal
+   */
   readonly lineInfo = new Map<string, LineInfo[]>();
 
   /** How run-for-a-duration / periodic timing compiles. */
@@ -153,7 +168,10 @@ export class DatapackCore {
     return this;
   }
 
-  /** Source directories registered via {@link addStructures}, for codegen. */
+  /**
+   * Source directories registered via {@link addStructures}, for codegen.
+   * @internal
+   */
   get structureSources(): readonly string[] {
     return this.structureDirs;
   }
@@ -177,7 +195,10 @@ export class DatapackCore {
     this.clearVariants.set(key, fill);
   }
 
-  /** Requested `_clear` variants (path → fill block), for codegen. */
+  /**
+   * Requested `_clear` variants (path → fill block), for codegen.
+   * @internal
+   */
   get clearStructureVariants(): ReadonlyMap<string, ClearFill> {
     return this.clearVariants;
   }
@@ -196,7 +217,10 @@ export class DatapackCore {
     this.finalizers.push(fn);
   }
 
-  /** Run all registered finalizers exactly once (idempotent). */
+  /**
+   * Run all registered finalizers exactly once (idempotent).
+   * @internal
+   */
   runFinalizers() {
     if (this.finalizersRun) return;
     this.finalizersRun = true;

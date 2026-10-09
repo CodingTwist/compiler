@@ -9,8 +9,9 @@
 // Both generators derive the const name the same way so the imports line up.
 //
 // Only registries with stable, enumerable vanilla contents belong here.
-// Datapack-defined registries (loot tables, recipes, functions, advancements,
-// …) are intentionally absent: you author those, so there's nothing to list.
+// Datapack-defined registries (recipes, functions, advancements, …) are absent:
+// you author those, so there's nothing to list. Loot tables are the exception,
+// since packs often point at vanilla ones (`LootTable.EMPTY`).
 export const CONCEPT_REGISTRIES = [
   "minecraft:block",
   "minecraft:item",
@@ -25,6 +26,12 @@ export const CONCEPT_REGISTRIES = [
   "minecraft:sound_event",
   "minecraft:worldgen/biome",
   "minecraft:worldgen/structure",
+  "minecraft:loot_table",
+  "minecraft:villager_profession",
+  "minecraft:villager_type",
+  "minecraft:potion",
+  "minecraft:painting_variant",
+  "minecraft:data_component_type",
 ];
 
 // Tag registries that get a typed `<X>_TAGS` const namespace, so authors write
@@ -35,6 +42,7 @@ export const CONCEPT_TAG_REGISTRIES = [
   "tag/block",
   "tag/item",
   "tag/entity_type",
+  "tag/damage_type",
 ];
 
 /** "minecraft:entity_type" -> "ENTITY_TYPE_IDS"; "minecraft:worldgen/biome" -> "WORLDGEN_BIOME_IDS". */

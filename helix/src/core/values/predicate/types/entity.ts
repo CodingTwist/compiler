@@ -1,7 +1,7 @@
 import type { Nbt } from "../../nbt";
-import type { Id } from "../../id";
 import type { ItemValue } from "../../item";
 import type { Bound, IdList } from "./common";
+import type { EntityType, MobEffect } from "../../resource.generated";
 import type { LocationSpec } from "./location";
 import type { SlotRange } from "./slots";
 import type { TypeSpecificSpec } from "./type-specific";
@@ -56,7 +56,7 @@ export interface DistanceSpec {
 
 /** One active effect, e.g. `{ effect: MobEffect.SPEED, amplifier: { min: 1 } }`. */
 export interface EffectSpec {
-  effect: string | Id;
+  effect: string | MobEffect;
   amplifier?: Bound;
   duration?: Bound;
   ambient?: boolean;
@@ -66,7 +66,7 @@ export interface EffectSpec {
 /** The body of an `entity_properties` check. Fields are only emitted when set. */
 export interface EntityPredicateSpec {
   /** Entity type id, tag, or a list (1.20.5+), e.g. `EntityType.ZOMBIE`. */
-  type?: IdList;
+  type?: IdList<EntityType>;
   /** NBT match. Use {@link Nbt} so embedded values render for the version. */
   nbt?: Nbt;
   /** Team name. */

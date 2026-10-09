@@ -1,4 +1,4 @@
-import type { Datapack, FunctionRef, Id } from "helix";
+import type { Datapack, FunctionRef, Dimension } from "helix";
 import type { FunctionContext } from "helix";
 import type { AreaTrigger } from "./area";
 
@@ -15,7 +15,7 @@ export interface ModuleScope {
   readonly name: string;
 
   /** This module's dimension: its own, the nearest ancestor's, or `undefined`. */
-  readonly dimension?: Id;
+  readonly dimension?: Dimension;
 
   /**
    * Creates a function in this module's group whose body runs in {@link dimension}. Private
@@ -138,7 +138,7 @@ export interface ModuleMetadata {
    * Saves adding `.in(...)` to every handler, where one missed call silently checks the wrong
    * dimension. Child areas inherit it.
    */
-  dimension?: Id;
+  dimension?: Dimension;
 
   /** Build environments this module is included in, e.g. `["dev"]`. Omit for all. */
   env?: BuildEnv[];

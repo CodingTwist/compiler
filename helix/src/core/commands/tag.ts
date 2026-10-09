@@ -5,18 +5,21 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `tag` */
+/** The `tag` subcommands; get one from `ctx.tag()`. */
 export class TagBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `tag <targets> add <name>` */
   add(targets: Selector, name: string): this {
     this.$set(litPart("tag"), argPart(targets), litPart("add"), argPart(name));
     return this;
   }
 
+  /** `tag <targets> list` */
   list(targets: Selector): this {
     this.$set(litPart("tag"), argPart(targets), litPart("list"));
     return this;
   }
 
+  /** `tag <targets> remove <name>` */
   remove(targets: Selector, name: string): this {
     this.$set(
       litPart("tag"),
@@ -30,7 +33,11 @@ export class TagBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `tag` - `ctx.tag()...` */
+    /**
+     * Adds, removes or lists entity tags.
+     *
+     * Then one of `.add()`, `.list()`, `.remove()`.
+     */
     tag(): TagBuilder;
   }
 }

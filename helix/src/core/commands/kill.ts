@@ -5,12 +5,16 @@ import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `kill` */
+/** The `kill` subcommands; get one from `ctx.kill()`. */
 export class KillBuilder extends CommandBuilder<TreeCommandNode> {}
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `kill` - `ctx.kill()...` */
+    /**
+     * Kills entities.
+     *
+     * `kill [targets]`
+     */
     kill(targets?: Selector): KillBuilder;
   }
 }

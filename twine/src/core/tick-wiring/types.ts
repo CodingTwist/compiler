@@ -1,5 +1,5 @@
 // The state threaded through the tick-tree walk.
-import type { Datapack, FunctionContext, FunctionRef, Id } from "helix";
+import type { Datapack, FunctionContext, FunctionRef, Dimension } from "helix";
 import type { ModuleRef } from "../module.interface";
 import type { Graph, Node } from "../graph";
 import type { ActiveFlags } from "../flags";
@@ -23,9 +23,9 @@ export interface Wiring {
   /** Each `entrances` area's membership slot. */
   rooms: Map<ModuleRef, Room>;
   /** Each area's effective dimension (own or inherited); `undefined` if none. */
-  dims: Map<ModuleRef, Id | undefined>;
+  dims: Map<ModuleRef, Dimension | undefined>;
   /** A module's fire phase at a period; an explicit phase is used as-is. */
   phaseOf: (node: Node, period: number, explicit?: number) => number;
   /** Each module's `<name>/tick`, built once however many parents call it. */
-  ticks: Map<ModuleRef, { fn: FunctionRef; dim?: Id }>;
+  ticks: Map<ModuleRef, { fn: FunctionRef; dim?: Dimension }>;
 }

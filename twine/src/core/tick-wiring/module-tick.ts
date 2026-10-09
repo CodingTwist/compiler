@@ -1,6 +1,6 @@
 // One module's `<name>/tick`: its onTick and event handlers, throttled by period.
 import { Datapack } from "helix";
-import type { FunctionContext, FunctionRef, Id } from "helix";
+import type { FunctionContext, FunctionRef, Dimension } from "helix";
 import type {
   DatapackModule,
   ModuleMetadata,
@@ -125,7 +125,7 @@ function resolveMethodBody(
 export function moduleTick(
   w: Wiring,
   ref: ModuleRef,
-  dim: Id | undefined,
+  dim: Dimension | undefined,
   body: Emit,
 ): FunctionRef {
   const name = `${w.graph.nodes.get(ref)!.meta.name}/tick`;

@@ -2,6 +2,7 @@
 import type { DebugOptions, RuntimeTarget, VersionProfile } from "helix";
 import type { BuildEnv } from "../module.interface";
 
+/** Options for `DatapackFactory.create`. */
 export interface FactoryOptions {
   /** Datapack name (also the output namespace). */
   name: string;

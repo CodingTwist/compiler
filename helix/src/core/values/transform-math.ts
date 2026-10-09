@@ -29,11 +29,13 @@ export function lerpVec3(a: Vec3, b: Vec3, u: number): Vec3 {
   return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
 }
 
-export function add(a: Vec3, b: Vec3): Vec3 {
+/** Adds two 3-vectors. */
+export function addVec3(a: Vec3, b: Vec3): Vec3 {
   return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 }
 
-export function sub(a: Vec3, b: Vec3): Vec3 {
+/** Subtracts `b` from `a`. */
+export function subVec3(a: Vec3, b: Vec3): Vec3 {
   return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 }
 
@@ -120,5 +122,5 @@ export function rotateVec(v: Vec3, q: Quat): Vec3 {
 
 /** World position of a member at local `offset` after rotating about `pivot`. */
 export function rotateAboutPivot(offset: Vec3, pivot: Vec3, q: Quat): Vec3 {
-  return add(pivot, rotateVec(sub(offset, pivot), q));
+  return addVec3(pivot, rotateVec(subVec3(offset, pivot), q));
 }

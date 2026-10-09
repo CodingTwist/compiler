@@ -19,8 +19,8 @@ function packColor(color: BiomeColor): number {
 }
 
 /**
- * A biome's atmosphere: colours, particles, sounds and music. Built through {@link
- * BiomeDef.effects}.
+ * A biome's atmosphere: colours, particles, sounds and music. Built through
+ * {@link BiomeDef.effects}.
  *
  * Where each setting lands in the file depends on the version; see `ATTRIBUTES_DATA_VERSION`.
  */

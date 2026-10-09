@@ -7,19 +7,28 @@ import { FunctionContext } from "../../context";
 import { runInContext } from "../../context/ambient";
 import { SelectorFilters } from "./filters";
 
+/**
+ * A typed entity selector, e.g. `Selector.allEntities().type(EntityType.ZOMBIE).tag("boss")`.
+ * Builders change it in place, so don't reuse one local across clauses.
+ */
 export class Selector extends SelectorFilters {
+  /** Every player (`@a`). */
   static allPlayers(): Selector {
     return new Selector(SelectorBase.ALL_PLAYERS);
   }
+  /** Every entity (`@e`). Add `.type(...)` so the game doesn't scan them all. */
   static allEntities(): Selector {
     return new Selector(SelectorBase.ALL_ENTITIES);
   }
+  /** The nearest player (`@p`). */
   static nearest(): Selector {
     return new Selector(SelectorBase.NEAREST_PLAYER);
   }
+  /** A random player (`@r`). */
   static random(): Selector {
     return new Selector(SelectorBase.RANDOM_PLAYER);
   }
+  /** The entity running the command (`@s`). */
   static self(): Selector {
     return new Selector(SelectorBase.SELF);
   }
@@ -28,6 +37,7 @@ export class Selector extends SelectorFilters {
     return new Selector(id);
   }
 
+  /** @internal */
   build(): SelectorNode {
     return new SelectorNode(
       this.base,
@@ -57,11 +67,15 @@ export class Selector extends SelectorFilters {
     return renderSelector(this.build());
   }
 
-  /** `self` for `@s`, whatever its filters, since it can only pick the executor. */
+  /**
+   * `self` for `@s`, whatever its filters, since it can only pick the executor.
+   * @internal
+   */
   reach(): "self" | "world" {
     return this.base === SelectorBase.SELF ? "self" : "world";
   }
 
+  /** A body that runs `fn`'s commands as each matched entity, one `execute as` per command. */
   run(fn: (ctx: FunctionContext) => void): (ctx: FunctionContext) => void {
     return (ctx: FunctionContext) => {
       // build a scratch function to capture the inner commands

@@ -59,7 +59,10 @@ export class DatapackData extends DatapackTags {
     return new PredicateRef(this.defId(name));
   }
 
-  /** Registered predicates (name → definition), for codegen. */
+  /**
+   * Registered predicates (name → definition), for codegen.
+   * @internal
+   */
   get predicateDefs(): ReadonlyMap<string, Predicate> {
     return this.predicates;
   }
@@ -73,7 +76,10 @@ export class DatapackData extends DatapackTags {
     return Advancement(this.defId(name));
   }
 
-  /** Registered advancements (name → definition), for codegen. */
+  /**
+   * Registered advancements (name → definition), for codegen.
+   * @internal
+   */
   get advancementDefs(): ReadonlyMap<string, AdvancementDef> {
     return this.advancements;
   }
@@ -115,7 +121,10 @@ export class DatapackData extends DatapackTags {
     return new LootTableRef(this.defId(name));
   }
 
-  /** Registered loot tables (name → definition), for codegen. */
+  /**
+   * Registered loot tables (name → definition), for codegen.
+   * @internal
+   */
   get lootTableDefs(): ReadonlyMap<string, LootTableDef> {
     return this.lootTables;
   }
@@ -126,7 +135,10 @@ export class DatapackData extends DatapackTags {
     return new ItemModifierRef(this.defId(name));
   }
 
-  /** Registered item modifiers (name → definition), for codegen. */
+  /**
+   * Registered item modifiers (name → definition), for codegen.
+   * @internal
+   */
   get itemModifierDefs(): ReadonlyMap<string, ItemModifier> {
     return this.itemModifiers;
   }
@@ -137,7 +149,10 @@ export class DatapackData extends DatapackTags {
     return new RecipeRef(this.defId(name));
   }
 
-  /** Registered recipes (name → definition), for codegen. */
+  /**
+   * Registered recipes (name → definition), for codegen.
+   * @internal
+   */
   get recipeDefs(): ReadonlyMap<string, RecipeDef> {
     return this.recipes;
   }
@@ -156,7 +171,10 @@ export class DatapackData extends DatapackTags {
     return Biome(`${namespace}:${path}`);
   }
 
-  /** Registered biomes (name as authored → definition), for codegen. */
+  /**
+   * Registered biomes (name as authored → definition), for codegen.
+   * @internal
+   */
   get biomeDefs(): ReadonlyMap<string, BiomeDef> {
     return this.biomes;
   }

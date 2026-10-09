@@ -11,7 +11,8 @@ export interface TextStyle {
   underlined?: boolean;
   strikethrough?: boolean;
   obfuscated?: boolean;
-  color?: string;
+  /** A named colour or `#rrggbb` hex. */
+  color?: Color | (string & {});
   font?: string;
 }
 

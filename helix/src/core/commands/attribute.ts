@@ -6,8 +6,9 @@ import { CommandBuilder, litPart, argPart, single } from "./base";
 import { Attribute, Id } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
-/** `attribute` */
+/** The `attribute` subcommands; get one from `ctx.attribute()`. */
 export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
+  /** `attribute <target> <attribute> base get [scale]` */
   baseGet(target: Selector, attribute: Attribute, scale?: number): this {
     this.$set(
       litPart("attribute"),
@@ -20,6 +21,7 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `attribute <target> <attribute> base reset` Not in 1.20.1, 1.20.4. */
   baseReset(target: Selector, attribute: Attribute): this {
     this.$set(
       litPart("attribute"),
@@ -31,6 +33,7 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `attribute <target> <attribute> base set <value>` */
   baseSet(target: Selector, attribute: Attribute, value: number): this {
     this.$set(
       litPart("attribute"),
@@ -43,6 +46,7 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `attribute <target> <attribute> get [scale]` */
   get(target: Selector, attribute: Attribute, scale?: number): this {
     this.$set(
       litPart("attribute"),
@@ -54,6 +58,7 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `attribute <target> <attribute> modifier add <id> <value> add_multiplied_base` Not in 1.20.1, 1.20.4. */
   modifierAddAddMultipliedBase(
     target: Selector,
     attribute: Attribute,
@@ -73,6 +78,7 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `attribute <target> <attribute> modifier add <id> <value> add_multiplied_total` Not in 1.20.1, 1.20.4. */
   modifierAddAddMultipliedTotal(
     target: Selector,
     attribute: Attribute,
@@ -92,6 +98,7 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `attribute <target> <attribute> modifier add <id> <value> add_value` Not in 1.20.1, 1.20.4. */
   modifierAddAddValue(
     target: Selector,
     attribute: Attribute,
@@ -111,6 +118,7 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `attribute <target> <attribute> modifier remove <id>` */
   modifierRemove(target: Selector, attribute: Attribute, id: Id): this {
     this.$set(
       litPart("attribute"),
@@ -123,6 +131,7 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
+  /** `attribute <target> <attribute> modifier value get <id> [scale]` */
   modifierValueGet(
     target: Selector,
     attribute: Attribute,
@@ -145,7 +154,11 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** `attribute` - `ctx.attribute()...` */
+    /**
+     * Reads or changes an entity's attributes and their modifiers.
+     *
+     * Then one of `.baseGet()`, `.baseReset()`, `.baseSet()`, `.get()`, `.modifierAddAddMultipliedBase()`, `.modifierAddAddMultipliedTotal()`, `.modifierAddAddValue()`, `.modifierRemove()`, `.modifierValueGet()`.
+     */
     attribute(): AttributeBuilder;
   }
 }

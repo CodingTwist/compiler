@@ -1,3 +1,4 @@
+import type { Enchantment } from "../resource.generated";
 import type { Id } from "../id";
 import type { BlockValue } from "../block";
 import type { ItemValue } from "../item";
@@ -32,12 +33,12 @@ export type PredicateSpec =
   | { kind: "match_tool"; item: ItemValue }
   | { kind: "killed_by_player"; inverse?: boolean }
   | { kind: "survives_explosion" }
-  | { kind: "table_bonus"; enchantment: string | Id; chances: number[] }
+  | { kind: "table_bonus"; enchantment: string | Enchantment; chances: number[] }
   | { kind: "damage_source"; spec: DamageSourceSpec }
   | { kind: "enchantment_active"; active: boolean }
   | {
       kind: "random_chance_with_bonus";
-      enchantment: string | Id;
+      enchantment: string | Enchantment;
       chance: number;
       perLevel: number;
     }
@@ -166,7 +167,7 @@ export class Predicate {
   }
 
   /** `table_bonus` - the chance for each level of `enchantment` on the tool, level 0 first. */
-  static tableBonus(enchantment: string | Id, chances: number[]): Predicate {
+  static tableBonus(enchantment: string | Enchantment, chances: number[]): Predicate {
     return new Predicate({ kind: "table_bonus", enchantment, chances });
   }
 
@@ -186,7 +187,7 @@ export class Predicate {
    * Before 1.21 only looting works (`random_chance_with_looting`).
    */
   static randomChanceWithBonus(
-    enchantment: string | Id,
+    enchantment: string | Enchantment,
     chance: number,
     perLevel: number,
   ): Predicate {

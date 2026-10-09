@@ -1,4 +1,4 @@
-import type { Id } from "helix";
+import type { Dimension } from "helix";
 import { getModuleMetadata, isConfiguredModule } from "./module.decorator";
 import { getEventHandlers } from "./events";
 import type {
@@ -73,9 +73,9 @@ export function buildGraph(
 /** Each module's dimension: its own, or the nearest ancestor's. `undefined` if none. */
 export function resolveDimensions(
   graph: Graph,
-): Map<ModuleRef, Id | undefined> {
-  const dims = new Map<ModuleRef, Id | undefined>();
-  const walk = (ref: ModuleRef, inherited: Id | undefined): void => {
+): Map<ModuleRef, Dimension | undefined> {
+  const dims = new Map<ModuleRef, Dimension | undefined>();
+  const walk = (ref: ModuleRef, inherited: Dimension | undefined): void => {
     if (dims.has(ref)) return;
     const node = graph.nodes.get(ref)!;
     const own = node.meta.dimension ?? inherited;

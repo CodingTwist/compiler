@@ -15,12 +15,11 @@ export interface IdentifiedEntityNbt extends EntityNbtValue {
 /**
  * Builds a typed entity NBT factory from a field schema, for entities helix doesn't cover:
  *
- *   const Creeper = defineEntityNbt<MobFields & { fuse?: number }>({
- *     ...MOB,
- *     fuse: field({ key: "Fuse", encode: Short }),
- *   }, "minecraft:creeper");
+ *   const Blob = defineEntityNbt<{ size?: number }>({
+ *     size: field({ key: "Size", encode: Short }),
+ *   }, "mymod:blob");
  *
- * Name the entity so `ctx.summon(Creeper({ fuse: 20 }), pos)` knows its type.
+ * Name the entity so `ctx.summon(Blob({ size: 3 }), pos)` knows its type.
  */
 export function defineEntityNbt<F extends object>(
   schema: EntityNbtSchema<F>,
