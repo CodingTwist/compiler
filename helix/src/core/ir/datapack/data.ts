@@ -109,7 +109,7 @@ export class DatapackData extends DatapackTags {
     if (Object.keys(criteria).length > 1) def.anyOf();
     const advancement = this.advancement(path, def);
     fn.build((ctx) => {
-      ctx.advancement().revokeOnly(Selector.self(), advancement);
+      ctx.advancement().revokeOnly(ctx.self, advancement);
       body(ctx);
     });
     return { advancement, fn };

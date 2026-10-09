@@ -11,6 +11,7 @@
 import { FunctionId, Time } from "helix";
 import { FunctionNode } from "helix/internal";
 import type { FunctionContext } from "helix";
+import { framePath, keyframes } from "./compile";
 import { resolve } from "./resolve";
 import { ClipTimeline } from "./timeline";
 
@@ -54,7 +55,7 @@ export class Clip extends ClipTimeline {
 
   /** Emits the whole timeline into `ctx`, offset by `baseTick`. Used by {@link Cutscene}. */
   scheduleInto(ctx: FunctionContext, baseTick: number): void {
-    const { duration, mode, period: P } = resolve(this.s);
+    const { mode } = resolve(this.s);
     const ns = this.s.dp.name;
     if (mode === "smooth") {
       if (baseTick <= 0) ctx.emit(new FunctionNode(`${this.s.name}/play`));
@@ -64,11 +65,11 @@ export class Clip extends ClipTimeline {
           .function_(FunctionId(`${ns}:${this.s.name}/play`), Time(baseTick));
       return;
     }
-    for (let t = 0; t < duration; t++) {
-      const at = baseTick + t;
-      const id = FunctionId(`${ns}:${this.s.name}/frame_${t % P}`);
-      if (at <= 0) ctx.emit(new FunctionNode(`${this.s.name}/frame_${t % P}`));
-      else ctx.schedule().functionAppend(id, Time(at));
+    for (const k of keyframes(this.s, false)) {
+      const at = baseTick + k.tick;
+      const path = framePath(this.s, k);
+      if (at <= 0) ctx.emit(new FunctionNode(path));
+      else ctx.schedule().functionAppend(FunctionId(`${ns}:${path}`), Time(at));
     }
   }
 

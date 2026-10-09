@@ -43,6 +43,9 @@ export class TpTrack implements Track {
   revolution(): undefined {
     return undefined;
   }
+  stride(): number {
+    return 1;
+  }
 
   emitFrame(ctx: FunctionContext, f: number): void {
     // `teleport <targets> <location>` isn't valid grammar, so use `execute as <sel> run

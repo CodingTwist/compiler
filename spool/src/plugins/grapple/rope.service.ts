@@ -1,4 +1,4 @@
-import { Range, Pos, Particle, Selector, EntityAnchor } from "helix";
+import { Range, Pos, Particle, EntityAnchor } from "helix";
 import type { FunctionContext } from "helix";
 import type {
   GrappleConfig,
@@ -51,8 +51,8 @@ export function createRopeService(d: RopeDeps) {
       ctx
         .execute()
         .as(d.selectors.anchors())
-        .ifScore(d.repo.id.score(Selector.self()), "=", ropeId)
-        .run((b) => b.tag().add(Selector.self(), "grapple._aim"));
+        .ifScore(d.repo.id.score(ctx.self), "=", ropeId)
+        .run((b) => b.tag().add(b.self, "grapple._aim"));
 
       ropeStep.set(d.config.maxSteps);
       // Start at the hand (`^-0.4 ^-0.4 ^1`) so particles don't cover the first-person

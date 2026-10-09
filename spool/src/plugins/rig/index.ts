@@ -55,24 +55,24 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
       const ref = fn("face_one", (c) => {
         if (byRotate) {
           // Facing a point straight ahead copies the yaw without reading NBT.
-          const turn = (b: FunctionContext) => b.rotate().facing(Selector.self(), Pos.local(0, 0, 1));
+          const turn = (b: FunctionContext) => b.rotate().facing(b.self, Pos.local(0, 0, 1));
           turn(c);
           // Only its own members: other riders, like limb bones, keep their rotation.
-          c.execute().on(Relation.PASSENGERS).ifEntity(Selector.self().tag(group)).run(turn);
+          c.execute().on(Relation.PASSENGERS).ifEntity(c.self.tag(group)).run(turn);
           return;
         }
         // The rig tags itself so it's still findable after `on vehicle` switches `@s`.
         const cur = `${name}.cur`;
         const me = roots().tag(cur).limit(1);
-        c.tag().add(Selector.self(), cur);
+        c.tag().add(c.self, cur);
         c.execute()
           .on(Relation.VEHICLE)
-          .run((b) => b.entity(me).set(YAW, b.entity(Selector.self()).at(YAW)));
+          .run((b) => b.entity(me).set(YAW, b.entity(b.self).at(YAW)));
         c.execute()
           .on(Relation.PASSENGERS)
-          .ifEntity(Selector.self().tag(group))
-          .run((b) => b.entity(Selector.self()).set(YAW, b.entity(me).at(YAW)));
-        c.tag().remove(Selector.self(), cur);
+          .ifEntity(c.self.tag(group))
+          .run((b) => b.entity(b.self).set(YAW, b.entity(me).at(YAW)));
+        c.tag().remove(c.self, cur);
       });
       if (!byRotate) dp.allowNbtRead(ref, "rig yaw copy");
       return ref;
@@ -88,22 +88,22 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
       ctx
         .execute()
         .as(roots().tag(fresh).distance(Range.atMost(1)))
-        .run((b) => b.ride().mount(Selector.self(), vehicle()));
+        .run((b) => b.ride().mount(b.self, vehicle()));
       if (mounted) ctx.execute().as(vehicle()).run((b) => b.call(mounted));
       // Reached through the vehicle, since mounting may have moved it.
       ctx
         .execute()
         .as(vehicle())
         .on(Relation.PASSENGERS)
-        .run((b) => b.tag().remove(Selector.self(), fresh));
+        .run((b) => b.tag().remove(b.self, fresh));
     },
     face(ctx) {
       const one = faceOne();
       const chain = ctx.execute();
       // `rotated as @s` rereads the yaw: the `at @s` one is from before this tick's hooks turned it.
-      if (byRotate) chain.rotatedAs(Selector.self()).rotated(Pos.rel(0, Pos.abs(0)));
-      chain.on(Relation.PASSENGERS).ifEntity(Selector.self().tag(`${group}_0`));
-      if (byRotate) chain.positionedAs(Selector.self());
+      if (byRotate) chain.rotatedAs(ctx.self).rotated(Pos.rel(0, Pos.abs(0)));
+      chain.on(Relation.PASSENGERS).ifEntity(ctx.self.tag(`${group}_0`));
+      if (byRotate) chain.positionedAs(ctx.self);
       chain.run((b) => b.call(one));
     },
     relayHits(ctx, relay) {
@@ -115,27 +115,27 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         c.execute()
           .on(Relation.VEHICLE)
           .on(Relation.VEHICLE)
-          .run((b) => b.damage(Selector.self(), relay.damage, relay.type));
+          .run((b) => b.damage(b.self, relay.damage, relay.type));
         // ponytail: one relayed hit per poll - the record only keeps the last one.
-        c.entity(Selector.self()).remove(NbtPath("attack"));
+        c.entity(c.self).remove(NbtPath("attack"));
       });
       ctx
         .execute()
         .on(Relation.PASSENGERS)
         .on(Relation.PASSENGERS)
-        .ifEntity(Selector.self().tag(`${group}_hitbox`))
+        .ifEntity(ctx.self.tag(`${group}_hitbox`))
         .ifFunction(attacked)
         .run((b) => b.call(hit));
     },
     markOrphans: (ctx) => ctx.tag().add(roots(), orphan),
     claim: (ctx) =>
-      ctx.execute().on(Relation.PASSENGERS).run((b) => b.tag().remove(Selector.self(), orphan)),
+      ctx.execute().on(Relation.PASSENGERS).run((b) => b.tag().remove(b.self, orphan)),
     sweep(ctx) {
       // Passengers first, since killing a vehicle only dismounts its riders.
       const kill = once("kill_rig", () =>
         fn("kill_rig", (c) => {
-          c.execute().on(Relation.PASSENGERS).run((b) => b.kill(Selector.self()));
-          c.kill(Selector.self());
+          c.execute().on(Relation.PASSENGERS).run((b) => b.kill(b.self));
+          c.kill(c.self);
         }),
       );
       ctx.execute().as(roots().tag(orphan)).run((b) => b.call(kill));
@@ -148,7 +148,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         chain.on(Relation.PASSENGERS);
         if (i !== 0) chain.on(Relation.PASSENGERS);
         chain.run((b) =>
-          b.data().merge().entity(Selector.self().tag(`${group}_${i}`), displayPose(pose(i), duration)),
+          b.data().merge().entity(b.self.tag(`${group}_${i}`), displayPose(pose(i), duration)),
         );
       }
     },

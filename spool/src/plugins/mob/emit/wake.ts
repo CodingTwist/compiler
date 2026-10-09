@@ -9,7 +9,7 @@ export function wakeBody<S extends string>(
   m: MobParts<S>,
   ctx: FunctionContext,
 ): void {
-  const self = Selector.self();
+  const self = ctx.self;
   // Stay awake while a gesture's or state's clock runs, so walking away can't freeze it halfway.
   const clocks = m.def.gestures
     .filter((g) => g.cooldown !== 0)

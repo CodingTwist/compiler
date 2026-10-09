@@ -114,8 +114,8 @@ export class DisplayValue extends DisplayBuilder {
       .run((c) => {
         c.execute()
           .on(Relation.PASSENGERS)
-          .run((p) => p.kill(Selector.self()));
-        c.kill(Selector.self());
+          .run((p) => p.kill(p.self));
+        c.kill(c.self);
       });
   }
 

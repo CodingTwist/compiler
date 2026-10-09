@@ -10,6 +10,8 @@ export interface Resolved {
   mode: "smooth" | "frame";
   period: number;
   cycling: boolean;
+  /** Ticks between baked keyframes. */
+  stride: number;
 }
 
 /** Everything a {@link Clip} collects before it compiles. */
@@ -62,7 +64,12 @@ export function resolve(s: ClipState): Resolved {
     duration = snapDuration(s, duration, pureSpinRev);
   }
   const period = cycling ? pureSpinRev! : duration;
-  s.resolved = { duration, mode, period, cycling };
+  // Events fire inside frames, so they keep one frame per tick.
+  const stride =
+    mode === "frame" && s.events.size === 0
+      ? Math.min(...tracks.map((t) => t.stride()))
+      : 1;
+  s.resolved = { duration, mode, period, cycling, stride };
   return s.resolved;
 }
 

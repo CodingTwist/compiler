@@ -108,7 +108,7 @@ FunctionContext.prototype.whenPlayerNear = function (
   const child = new (this.constructor as new (
     fn: FunctionNode,
   ) => FunctionContext)(tmp);
-  runInContext(child, (c) => build(c, Selector.self()));
+  runInContext(child, (c) => build(c, c.self));
   for (const inner of tmp.nodes) {
     this.emit(new NearGuardNode(pos, radius, unlessSelector, inner, perPlayer));
   }

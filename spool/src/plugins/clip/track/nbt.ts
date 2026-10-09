@@ -32,6 +32,9 @@ export class NbtTrack implements Track {
   revolution(): undefined {
     return undefined;
   }
+  stride(): number {
+    return 1;
+  }
 
   emitFrame(ctx: FunctionContext, f: number): void {
     const v = sample(this.keys, f, mixNbt);

@@ -42,7 +42,7 @@ export function spawnBody(s: RigidState, ctx: FunctionContext, o: SpawnOptions):
   const fresh = Selector.allEntities().type(EntityType.ITEM_DISPLAY).tag("rb.new").limit(1);
   ctx.execute().as(fresh).run((b) => {
     const { body } = s;
-    body.pos.readEntity(Selector.self(), Path.Entity.Pos, { ctx: b });
+    body.pos.readEntity(b.self, Path.Entity.Pos, { ctx: b });
     for (const v of [body.vel, body.spin]) v.components.forEach((c) => c.set(0, b));
     body.qw.set(w, b);
     [x, y, z].forEach((q, i) => body.qv.components[i].set(q, b));
@@ -50,7 +50,7 @@ export function spawnBody(s: RigidState, ctx: FunctionContext, o: SpawnOptions):
     body.invMass.set(o.invMass ?? 0.8, b);
     body.invInertia.set(o.invInertia ?? 0.2, b);
     wake(s, b);
-    b.tag().remove(Selector.self(), "rb.new");
+    b.tag().remove(b.self, "rb.new");
   });
 }
 

@@ -77,7 +77,7 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
     ctx
       .execute()
       .as(s.bodies().limit(1))
-      .at(Selector.self())
+      .at(ctx.self)
       .run((b) => s.locator.ensure(b));
     ctx
       .execute()

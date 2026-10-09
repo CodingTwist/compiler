@@ -9,7 +9,7 @@
  * them. Bones ride the mob's rig root, so the rig's orphan sweep removes them, but keep yaw 0 and
  * are solved on world axes: easing a turn and a frame separately would swing the feet. Needs 26.3.
  */
-import { Selector } from "helix";
+
 import type { Datapack } from "helix";
 import { framesInit, poseBones, storeFrames, summonBones } from "./bone";
 import { solve } from "./solve";
@@ -39,9 +39,9 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
   update.build((ctx) => {
     s.locator.ensure(ctx);
     readBody(s, ctx);
-    ctx.execute().unlessEntity(Selector.self().tag(s.planted)).run((c) => {
+    ctx.execute().unlessEntity(ctx.self.tag(s.planted)).run((c) => {
       plant(s, c);
-      c.tag().add(Selector.self(), s.planted);
+      c.tag().add(c.self, s.planted);
     });
     countSteps(s, ctx);
     opts.legs.forEach((_, i) => {
@@ -57,7 +57,7 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
   dp.allow("missing-type", summon, "the rig root's display kind comes from its model; once per body");
   const pose = dp.createFunction("pose");
   pose.build((ctx) => {
-    ctx.execute().unlessEntity(Selector.self().tag(s.boned)).run((b) => b.call(summon));
+    ctx.execute().unlessEntity(ctx.self.tag(s.boned)).run((b) => b.call(summon));
     poseBones(s, ctx);
   });
 

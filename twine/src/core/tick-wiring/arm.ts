@@ -1,5 +1,5 @@
 // An area's activation check: score/players polls, or location advancements.
-import { Pos, Range, Selector, Trigger } from "helix";
+import { Pos, Range, Trigger } from "helix";
 import type { FunctionContext, Dimension, Score } from "helix";
 import type { ModuleRef } from "../module.interface";
 import type { Zone } from "../area";
@@ -79,7 +79,7 @@ function armByAdvancement(
       if (zone.shape === "sphere") {
         chain
           .positioned(Pos(...zone.center))
-          .ifEntity(Selector.self().distance(Range.atMost(zone.radius)));
+          .ifEntity(ctx.self.distance(Range.atMost(zone.radius)));
       }
       chain.run((hit) => hit.call(activate));
     });
@@ -106,11 +106,11 @@ function armEntrances(
     w.dp.event(name, trigger, (ctx) => {
       const chain = ctx.execute();
       for (const gate of gates) chain.ifScoreMatches(gate, Range.exactly(1));
-      chain.unlessScoreMatches(room.objective.score(Selector.self()), Range.exactly(room.id));
+      chain.unlessScoreMatches(room.objective.score(ctx.self), Range.exactly(room.id));
       if (zone.shape === "sphere") {
         chain
           .positioned(Pos(...zone.center))
-          .ifEntity(Selector.self().distance(Range.atMost(zone.radius)));
+          .ifEntity(ctx.self.distance(Range.atMost(zone.radius)));
       }
       chain.run((hit) => hit.call(enter));
     });

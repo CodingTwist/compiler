@@ -14,6 +14,14 @@ import type { Track, TrackMode } from "./types";
 
 const IDENTITY_QUAT: Quat = [0, 0, 0, 1];
 
+/**
+ * How far a spun member may stray from its true arc between keyframes, in blocks.
+ * Interpolation moves translation in a straight line, cutting the arc by r(1 - cos(a/2)).
+ */
+const MAX_CHORD_SAG = 1 / 32;
+/** Largest spin angle one keyframe may cover; slerp takes the short way past 180°. */
+const MAX_KEYFRAME_DEG = 90;
+
 /** Build the per-member transform NBT for one baked frame. */
 function transformNbt(
   translation: Vec3,
@@ -123,6 +131,23 @@ export class TransformTrack implements Track {
       : undefined;
   }
 
+  stride(): number {
+    if (this.forced || this.spinAxis === undefined) return 1;
+    const { members, pivot } = this.target;
+    const r = Math.max(
+      0,
+      ...members.map((m) =>
+        Math.hypot(...m.translation.map((v, i) => v - pivot[i])),
+      ),
+    );
+    const sagDeg =
+      r > MAX_CHORD_SAG
+        ? 2 * Math.acos(1 - MAX_CHORD_SAG / r) * (180 / Math.PI)
+        : 180;
+    const maxDeg = Math.min(MAX_KEYFRAME_DEG, sagDeg);
+    return Math.max(1, Math.floor(maxDeg / Math.abs(this.spinDegPerTick)));
+  }
+
   period(duration: number): number {
     const rev = this.revolution();
     return rev ?? Math.max(1, duration);
@@ -133,6 +158,7 @@ export class TransformTrack implements Track {
     f: number,
     period: number,
     duration: number,
+    interp: number,
   ): void {
     // A pure spin steps by an exact fraction of a revolution so it loops seamlessly.
     const rev = this.revolution();
@@ -162,7 +188,7 @@ export class TransformTrack implements Track {
       ctx
         .data()
         .merge()
-        .entity(m.selector, transformNbt(translation, scale, left, 1));
+        .entity(m.selector, transformNbt(translation, scale, left, interp));
     }
   }
 

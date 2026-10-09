@@ -33,7 +33,8 @@ const fn = (files: Map<string, string>, name: string) =>
 
 describe("Clip: baked spin", () => {
   const dp = new Datapack("anim", v1_21_4);
-  dp.clip(cog()).spin("z", 90); // N = 4, step 90°
+  const spin = dp.clip(cog()).spin("z", 90); // N = 4, step 90°
+  dp.load((ctx) => spin.play(ctx));
   const files = buildDatapack(dp);
 
   it("emits N = 4 frame functions (one revolution), no more", () => {
@@ -53,9 +54,34 @@ describe("Clip: baked spin", () => {
     );
   });
 
-  it("writes no driver functions until a driver is wired", () => {
-    expect(files.has("data/anim/function/zzzprivate/cog/play.mcfunction")).toBe(false);
-    expect(files.has("data/anim/function/zzzprivate/cog/tick.mcfunction")).toBe(false);
+  it("writes nothing until a driver is wired", () => {
+    const idle = new Datapack("anim", v1_21_4);
+    idle.clip(cog()).spin("z", 90);
+    const out = [...buildDatapack(idle).keys()];
+    expect(out.filter((p) => p.includes("zzzprivate/cog/"))).toEqual([]);
+  });
+});
+
+describe("Clip: slow spin keyframes", () => {
+  const dp = new Datapack("anim", v1_21_4);
+  const c = dp.clip(cog()).spin("z", 1).forSeconds(4.5); // 90 ticks, 1°/tick
+  dp.load((ctx) => c.play(ctx));
+  const files = buildDatapack(dp);
+
+  // Radius 1 sags 1/32 block at ~28.7°, so one keyframe covers 28 ticks.
+  it("bakes one tween per keyframe instead of a frame per tick", () => {
+    const play = fn(files, "zzzprivate/cog/play");
+    expect(play.trim().split("\n")).toHaveLength(4);
+    expect(play).toContain("function anim:zzzprivate/cog/frame_27");
+    expect(play).toContain("schedule function anim:zzzprivate/cog/frame_55 28 append");
+    expect(fn(files, "zzzprivate/cog/frame_27")).toContain("interpolation_duration:28");
+    expect(files.has("data/anim/function/zzzprivate/cog/frame_1.mcfunction")).toBe(false);
+  });
+
+  it("ends on a shorter tween when the duration isn't a whole number of strides", () => {
+    const play = fn(files, "zzzprivate/cog/play");
+    expect(play).toContain("schedule function anim:zzzprivate/cog/frame_89_6t 84 append");
+    expect(fn(files, "zzzprivate/cog/frame_89_6t")).toContain("interpolation_duration:6");
   });
 });
 
@@ -153,7 +179,7 @@ describe("Clip: continuous loop driver", () => {
 
 describe("Clip: generic NBT track + timeline events", () => {
   const dp = new Datapack("anim", v1_21_4);
-  dp.clip(door())
+  const scale = dp.clip(door())
     .nbt(
       Selector.allEntities().tag("door_0").limit(1),
       "transformation.scale",
@@ -163,6 +189,7 @@ describe("Clip: generic NBT track + timeline events", () => {
       ],
     )
     .at(5, (ctx) => ctx.say("halfway"));
+  dp.load((ctx) => scale.play(ctx));
   const files = buildDatapack(dp);
 
   it("samples the path at each tick and merges it", () => {
@@ -183,7 +210,7 @@ describe("Clip: gliding tp track", () => {
   const rig_model = Display(Block("minecraft:stone"))
     .named("swoop")
     .at("~ ~ ~");
-  dp.clip(rig_model).tp(
+  const swoop = dp.clip(rig_model).tp(
     rig,
     [
       { tick: 0, value: [0, 64, 0] },
@@ -192,6 +219,7 @@ describe("Clip: gliding tp track", () => {
     ],
     true,
   );
+  dp.load((ctx) => swoop.play(ctx));
   const files = buildDatapack(dp);
 
   it("teleports only on keyframes, with the gap ahead as teleport_duration", () => {

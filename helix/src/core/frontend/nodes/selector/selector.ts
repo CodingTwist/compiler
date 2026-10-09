@@ -91,3 +91,14 @@ export class Selector extends SelectorFilters {
     };
   }
 }
+
+declare module "../../context" {
+  interface FunctionContext {
+    /** The executor, `@s`. A fresh selector each read, since selectors change in place. */
+    readonly self: Selector;
+  }
+}
+
+Object.defineProperty(FunctionContext.prototype, "self", {
+  get: () => Selector.self(),
+});

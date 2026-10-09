@@ -1,4 +1,4 @@
-import { Range, Selector } from "helix";
+import { Range } from "helix";
 import type { FunctionContext } from "helix";
 import { triggers } from "./gestures";
 import type { MobParts } from "./parts";
@@ -14,7 +14,7 @@ export function tickOneBody<S extends string>(
   if (m.def.states.size) {
     ctx
       .execute()
-      .ifScoreMatches(m.stateObj.score(Selector.self()), Range.atLeast(1))
+      .ifScoreMatches(m.stateObj.score(ctx.self), Range.atLeast(1))
       .run((b) => b.call(m.fnRef("state")));
   }
   for (const g of m.def.gestures) {
@@ -22,12 +22,12 @@ export function tickOneBody<S extends string>(
     if (!g.sequenced) {
       m.poseMembers(
         ctx,
-        Selector.self().tag(m.gestureTag(g)),
+        ctx.self.tag(m.gestureTag(g)),
         g,
         undefined,
         g.fall,
       );
-      ctx.tag().remove(Selector.self().tag(m.gestureTag(g)), m.gestureTag(g));
+      ctx.tag().remove(ctx.self.tag(m.gestureTag(g)), m.gestureTag(g));
     }
     if (g.cooldown !== 0) {
       ctx

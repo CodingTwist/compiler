@@ -5,10 +5,9 @@ import {
   NbtPath,
   Path,
   Pos,
-  Selector,
   and,
   math,
-  not,
+  not
 } from "helix";
 import type { FunctionContext, FunctionRef, ScoreVec3 } from "helix";
 import { MM, type LimbState } from "./state";
@@ -20,11 +19,11 @@ const PROBE_DEPTH = 5;
 
 /** Reads the executing body's position and yaw. */
 export function readBody(s: LimbState, ctx: FunctionContext): void {
-  s.body.readEntity(Selector.self(), Path.Entity.Pos, { ctx });
+  s.body.readEntity(ctx.self, Path.Entity.Pos, { ctx });
   ctx
     .execute()
     .storeResultScore(s.yaw)
-    .run((c) => c.entity(Selector.self()).get(NbtPath("Rotation[0]"), MM));
+    .run((c) => c.entity(c.self).get(NbtPath("Rotation[0]"), MM));
   math`sin(${s.yaw} * ${Math.PI / 180})`.into(s.sin, ctx);
   math`cos(${s.yaw} * ${Math.PI / 180})`.into(s.cos, ctx);
 }

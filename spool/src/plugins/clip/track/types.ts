@@ -14,12 +14,15 @@ export interface Track {
   period(duration: number): number;
   /** If this track is a pure periodic spin, its revolution frame count (for snap). */
   revolution(): number | undefined;
-  /** Frame mode: emit the commands for frame index `f`. */
+  /** Most ticks one baked keyframe may span; native interpolation fills the gap. */
+  stride(): number;
+  /** Frame mode: emit the commands for frame index `f`, reached over `interp` ticks. */
   emitFrame(
     ctx: FunctionContext,
     f: number,
     period: number,
     duration: number,
+    interp: number,
   ): void;
   /** Smooth mode: emit the one-shot native tween toward the end pose (or base if `reverse`). */
   emitSmooth(ctx: FunctionContext, duration: number, reverse: boolean): void;

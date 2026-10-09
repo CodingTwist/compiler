@@ -1,5 +1,5 @@
 // Per-area `activate`/`deactivate` functions, and per-module `rearm` functions.
-import { Range, Selector } from "helix";
+import { Range } from "helix";
 import type { Datapack, FunctionContext, FunctionRef, Dimension } from "helix";
 import type { ModuleRef } from "../module.interface";
 import type { ActiveFlags } from "../flags";
@@ -79,7 +79,7 @@ export function buildLifecycle({
     };
     const place = own("place");
     place.build((ctx) => {
-      room.objective.score(Selector.self()).set(room.id);
+      room.objective.score(ctx.self).set(room.id);
       ctx
         .execute()
         .ifScoreMatches(flags.score(meta.name), Range.exactly(0))

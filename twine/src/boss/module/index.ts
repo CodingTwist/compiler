@@ -2,7 +2,7 @@
  * The module a {@link BossBuilder} compiles to: phases on a state machine, abilities, a bossbar
  * and victory/defeat.
  */
-import { Path, Range, Selector } from "helix";
+import { Path, Range } from "helix";
 import type { Datapack, FunctionContext, FunctionRef } from "helix";
 import type { DatapackModule, ModuleScope } from "../../core/module.interface";
 import { StateMachine } from "../../state-machine";
@@ -90,7 +90,7 @@ export class BossModule extends BossAbilities implements DatapackModule {
     ctx
       .execute()
       .as(this.boss)
-      .at(Selector.self())
+      .at(ctx.self)
       .run((b) => b.call(this.enterFirst));
   }
 
@@ -113,7 +113,7 @@ export class BossModule extends BossAbilities implements DatapackModule {
           alive
             .execute()
             .as(this.boss)
-            .at(Selector.self())
+            .at(alive.self)
             .run((b) => b.call(this.dispatch));
         });
       // Death means the entity is gone, not health 0: a 5-tick poll can miss the health-0 tick.

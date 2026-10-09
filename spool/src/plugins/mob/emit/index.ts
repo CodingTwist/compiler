@@ -1,5 +1,5 @@
 // The mob a builder compiles to. Wiring only: each job lives in its own file.
-import { Range, ScoreTarget, Selector } from "helix";
+import { Range, ScoreTarget } from "helix";
 import { rig } from "../../rig";
 import type { Datapack, FunctionContext, FunctionRef } from "helix";
 import { mobPreview, type MobPreview } from "../preview/rig";
@@ -122,7 +122,7 @@ export class Mob<S extends string = string> {
       .execute()
       .ifScoreMatches(m.awakeObj.score(ScoreTarget("#awake")), Range.atLeast(1))
       .as(m.mobs.tag(m.awakeTag))
-      .at(Selector.self())
+      .at(ctx.self)
       .run((b) => b.call(m.fnRef("tick_one")));
   }
 }

@@ -1,4 +1,4 @@
-import { Selector, Attribute } from "helix";
+import { Attribute } from "helix";
 import type { FunctionContext } from "helix";
 import { DEBUG, ZERO_GRAVITY, GRAVITY_MODIFIER_ID } from "./tuning";
 import { fixRopeLength } from "./physics";
@@ -41,7 +41,7 @@ export function createAttachService(d: AttachDeps) {
         .execute()
         .as(d.selectors.freshAnchor())
         .run((a) =>
-          d.repo.id.score(Selector.self()).assign(d.consts.nextId, a),
+          d.repo.id.score(a.self).assign(d.consts.nextId, a),
         );
 
       // Tag the player, then clear the temporary summon tag. The swing service draws the

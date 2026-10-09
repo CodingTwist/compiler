@@ -61,21 +61,21 @@ export function sequence(
   const seq: Sequence = {
     fn,
     running,
-    start(ctx, who = Selector.self()) {
+    start(ctx, who = ctx.self) {
       if (opts.tag) ctx.tag().add(who, opts.tag);
       ctx.schedule().functionReplace(dp.idOf(fn), Time(1));
     },
     finish(ctx) {
-      if (opts.tag) ctx.tag().remove(Selector.self(), opts.tag);
-      opts.timer.score(Selector.self()).reset();
+      if (opts.tag) ctx.tag().remove(ctx.self, opts.tag);
+      opts.timer.score(ctx.self).reset();
     },
   };
   fn.build((ctx) => {
-    ctx.execute().as(running()).run(() => opts.timer.score(Selector.self()).add(1));
+    ctx.execute().as(running()).run(() => opts.timer.score(ctx.self).add(1));
     for (const step of typeof steps === "function" ? steps(seq) : steps) {
       const who = step.who ? step.who() : step.only ? step.only(running()) : running();
-      const chain = ctx.execute().as(who).at(Selector.self());
-      if (step.at) chain.ifScoreMatches(opts.timer.score(step.timerOf ? step.timerOf() : Selector.self()), step.at);
+      const chain = ctx.execute().as(who).at(ctx.self);
+      if (step.at) chain.ifScoreMatches(opts.timer.score(step.timerOf ? step.timerOf() : ctx.self), step.at);
       chain.run(step.run);
     }
     ctx

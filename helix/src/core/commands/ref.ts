@@ -44,5 +44,5 @@ FunctionContext.prototype.ref = function (
   };
   this.tag().add(target, tag);
   body(this, ref);
-  this.tag().remove(self ? Selector.self() : ref(), tag);
+  this.tag().remove(self ? this.self : ref(), tag);
 };

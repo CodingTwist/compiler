@@ -92,9 +92,9 @@ export class Logger {
 
   private setLevel(ctx: FunctionContext, level: LogLevel | "off") {
     const rank = level === "off" ? OFF_RANK : SEVERITY[level];
-    this.objective!.score(ScoreTarget(Selector.self())).set(rank);
+    this.objective!.score(ScoreTarget(ctx.self)).set(rank);
     ctx.tellraw(
-      Selector.self(),
+      ctx.self,
       text(
         level === "off"
           ? "Logging disabled"

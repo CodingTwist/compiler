@@ -16,7 +16,7 @@ const SELF_TAG = "rb.self";
  * after its world contacts are solved, so both kinds of contact are solved together.
  */
 export function collidePairs(s: RigidState, t: RigidTuning, ctx: FunctionContext): void {
-  const self = Selector.self();
+  const self = ctx.self;
   // Cubes can touch while their centres are up to a diagonal apart, plus a tick of movement.
   const reach = t.maxSize * Math.sqrt(3) + 0.5;
   ctx.tag().add(self, SELF_TAG);
@@ -24,10 +24,10 @@ export function collidePairs(s: RigidState, t: RigidTuning, ctx: FunctionContext
   ownBox(s).half.assign(s.body.half);
   ctx
     .execute()
-    .at(Selector.self())
+    .at(ctx.self)
     .as(s.bodies().notTag(SELF_TAG).distance(Range.atMost(reach)))
     .run((b) => b.call(s.fn.pair));
-  ctx.tag().remove(Selector.self(), SELF_TAG);
+  ctx.tag().remove(ctx.self, SELF_TAG);
 }
 
 /**

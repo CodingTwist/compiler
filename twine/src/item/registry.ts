@@ -1,4 +1,4 @@
-import { Datapack, FunctionContext, ItemValue, Selector } from "helix";
+import { Datapack, FunctionContext, ItemValue } from "helix";
 import { isDev } from "../core/env";
 
 /**
@@ -31,7 +31,7 @@ export function registerItemGiveCommands(
   if (!isDev()) return;
   for (const { name, item } of REGISTRY) {
     dp.root.public(`${path}/${name}`).build((ctx: FunctionContext) =>
-      ctx.playerGive(Selector.self(), item),
+      ctx.playerGive(ctx.self, item),
     );
   }
 }

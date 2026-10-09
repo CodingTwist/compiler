@@ -85,7 +85,7 @@ export class BossParts {
 
   /** Run `body` once as (and at) each arena player, so `@s` is someone to reward. */
   protected asParticipants(ctx: FunctionContext, body: BossBody): void {
-    ctx.execute().as(this.participants).at(Selector.self()).run(body);
+    ctx.execute().as(this.participants).at(ctx.self).run(body);
   }
 
   protected styleBar(ctx: FunctionContext, style: BarStyle): void {

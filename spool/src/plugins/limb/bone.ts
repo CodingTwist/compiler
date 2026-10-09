@@ -65,7 +65,7 @@ export function summonBones(s: LimbState, ctx: FunctionContext): void {
   const { name, block, bones, thickness = 0.08 } = s.opts;
   const fresh = `${name}.new`;
   const root = `${name}.root`;
-  ctx.execute().on(Relation.PASSENGERS).run((b) => b.tag().add(Selector.self(), root));
+  ctx.execute().on(Relation.PASSENGERS).run((b) => b.tag().add(b.self, root));
   s.opts.legs.forEach((_, i) =>
     bones.forEach((length, k) =>
       ctx.summon(
@@ -92,11 +92,11 @@ export function summonBones(s: LimbState, ctx: FunctionContext): void {
     .execute()
     .as(Selector.allEntities().type(EntityType.BLOCK_DISPLAY).tag(fresh).distance(near))
     .run((b) => {
-      b.ride().mount(Selector.self(), Selector.allEntities().tag(root).distance(seat).limit(1));
-      b.tag().remove(Selector.self(), fresh);
+      b.ride().mount(b.self, Selector.allEntities().tag(root).distance(seat).limit(1));
+      b.tag().remove(b.self, fresh);
     });
-  ctx.execute().on(Relation.PASSENGERS).run((b) => b.tag().remove(Selector.self(), root));
-  ctx.tag().add(Selector.self(), s.boned);
+  ctx.execute().on(Relation.PASSENGERS).run((b) => b.tag().remove(b.self, root));
+  ctx.tag().add(ctx.self, s.boned);
 }
 
 /** Merges each bone's frame onto it. As the body: bones ride its rig root. */
@@ -107,9 +107,9 @@ export function poseBones(s: LimbState, ctx: FunctionContext): void {
         .execute()
         .on(Relation.PASSENGERS)
         .on(Relation.PASSENGERS)
-        .ifEntity(Selector.self().tag(s.boneTag(i, k)))
+        .ifEntity(ctx.self.tag(s.boneTag(i, k)))
         // ponytail: one passenger scan per bone; one dispatch per passenger if legs get many bones.
-        .run((b) => b.entity(Selector.self()).merge(NbtPath("{}"), b.storage(s.frames).at(NbtPath(s.boneKey(i, k))))),
+        .run((b) => b.entity(b.self).merge(NbtPath("{}"), b.storage(s.frames).at(NbtPath(s.boneKey(i, k))))),
     ),
   );
 }

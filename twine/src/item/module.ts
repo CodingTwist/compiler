@@ -65,7 +65,7 @@ export function itemGiveFunction(
   const existing = dp.functionRef(group.functionName("give", { public: true }));
   if (existing) return existing;
   const fn = group.public("give");
-  fn.build((ctx) => ctx.playerGive(Selector.self(), item));
+  fn.build((ctx) => ctx.playerGive(ctx.self, item));
   return fn;
 }
 
@@ -113,7 +113,7 @@ export class ItemModule implements DatapackModule {
     const held = this.opts.held;
     if (!held || !this.heldSelector) return;
     // Run the held body as each holder, at them.
-    this.heldSelector.run((as) => as.atEntity(Selector.self(), held, "xyz"))(
+    this.heldSelector.run((as) => as.atEntity(as.self, held, "xyz"))(
       ctx,
     );
   }
@@ -139,7 +139,7 @@ export class ItemModule implements DatapackModule {
       ctx
         .execute()
         .as(clicked)
-        .at(Selector.self())
+        .at(ctx.self)
         .run((b) => body(b));
       // Reset every player so this tick's use doesn't fire again next tick.
       rc.score(Selector.allPlayers()).set(0);

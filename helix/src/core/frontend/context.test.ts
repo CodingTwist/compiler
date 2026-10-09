@@ -17,6 +17,12 @@ import { Item, ItemValue } from "../values/item";
 import { v1_21_4 } from "../../versions/profiles";
 
 describe("FunctionContext", () => {
+  it("self is a fresh @s each read", () => {
+    const ctx = new FunctionContext(new FunctionNode("main"), v1_21_4);
+    expect(ctx.self).toEqual(Selector.self());
+    expect(ctx.self).not.toBe(ctx.self);
+  });
+
   it("say() pushes a SayNode", () => {
     const fn = new FunctionNode("main");
     const ctx = new FunctionContext(fn, v1_21_4);

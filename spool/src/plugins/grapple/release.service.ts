@@ -1,4 +1,4 @@
-import { Selector, Attribute } from "helix";
+import { Attribute } from "helix";
 import type { FunctionContext } from "helix";
 import { ZERO_GRAVITY, GRAVITY_MODIFIER_ID } from "./tuning";
 import { releaseKick } from "./physics";
@@ -56,8 +56,8 @@ export function createReleaseService(d: ReleaseDeps) {
       ctx
         .execute()
         .as(d.selectors.anchors())
-        .ifScore(d.repo.id.score(Selector.self()), "=", stopId)
-        .run((b) => b.kill(Selector.self()));
+        .ifScore(d.repo.id.score(ctx.self), "=", stopId)
+        .run((b) => b.kill(b.self));
     },
   };
 }

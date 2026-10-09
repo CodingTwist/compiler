@@ -27,46 +27,89 @@ function compileSmooth(s: ClipState): void {
 }
 
 function compileFrames(s: ClipState): void {
-  const { duration, period: P, cycling } = resolve(s);
-
-  const tracks = activeTracks(s);
-  // frame_0..frame_{P-1}: every track's contribution, plus any events on that tick.
-  for (let f = 0; f < P; f++) {
-    s.dp.functionAt(`${s.name}/frame_${f}`).build((ctx) => {
-      tracks.forEach((t) => t.emitFrame(ctx, f, P, duration));
-      s.events.get(f)?.forEach((cb) => cb(ctx));
-    });
-  }
-
+  const { duration, period: P, cycling, stride: S } = resolve(s);
   const ns = s.dp.name;
-  const frame = (k: number) => FunctionId(`${ns}:${s.name}/frame_${k}`);
+  const frames = new Map<string, Keyframe>();
 
+  const schedule = (ctx: FunctionContext, keys: Keyframe[]) => {
+    for (const k of keys) {
+      const path = framePath(s, k);
+      frames.set(path, k);
+      if (k.tick === 0) ctx.emit(new FunctionNode(path));
+      else
+        ctx
+          .schedule()
+          .functionAppend(FunctionId(`${ns}:${path}`), Time(k.tick));
+    }
+  };
   if (s.usedPlay) {
-    s.dp.functionAt(`${s.name}/play`).build((ctx) => {
-      ctx.emit(new FunctionNode(`${s.name}/frame_0`));
-      for (let t = 1; t < duration; t++) {
-        ctx.schedule().functionAppend(frame(t % P), Time(t));
-      }
-    });
+    s.dp
+      .functionAt(`${s.name}/play`)
+      .build((ctx) => schedule(ctx, keyframes(s, false)));
   }
   if (s.usedReverse) {
-    // Wind back: start on the rest frame and step backwards, landing on frame_0.
-    const rest = (((duration - 1) % P) + P) % P;
-    const rev = (t: number) => (((rest - t) % P) + P) % P;
-    s.dp.functionAt(`${s.name}/reverse`).build((ctx) => {
-      ctx.emit(new FunctionNode(`${s.name}/frame_${rest}`));
-      for (let t = 1; t < duration; t++) {
-        ctx.schedule().functionAppend(frame(rev(t)), Time(t));
-      }
-    });
+    s.dp
+      .functionAt(`${s.name}/reverse`)
+      .build((ctx) => schedule(ctx, keyframes(s, true)));
   }
   if (s.usedTick) {
-    emitTickDriver(s, P, cycling ? FOREVER : duration);
+    // The looping counter wraps at P, so its stride must divide P.
+    let T = S;
+    while (P % T !== 0) T--;
+    const keys: Keyframe[] = [];
+    for (let k = 0; k < P; k += T)
+      keys.push({ tick: k, pose: (k + T - 1) % P, interp: T });
+    keys.forEach((k) => frames.set(framePath(s, k), k));
+    emitTickDriver(s, keys, cycling ? FOREVER : duration);
+  }
+
+  // Only the frames a driver reaches: every track's contribution, plus events on that tick.
+  const tracks = activeTracks(s);
+  for (const [path, k] of frames) {
+    s.dp.functionAt(path).build((ctx) => {
+      tracks.forEach((t) => t.emitFrame(ctx, k.pose, P, duration, k.interp));
+      s.events.get(k.pose)?.forEach((cb) => cb(ctx));
+    });
   }
 }
 
+/** One baked frame to run at `tick`, which tweens to `pose` over `interp` ticks. */
+export interface Keyframe {
+  tick: number;
+  pose: number;
+  interp: number;
+}
+
+/** A frame's function path; a tween shorter than the clip's stride gets its own file. */
+export function framePath(s: ClipState, k: Keyframe): string {
+  const base = `${s.name}/frame_${k.pose}`;
+  return k.interp === resolve(s).stride ? base : `${base}_${k.interp}t`;
+}
+
+/**
+ * The frames `play` (or `reverse`) runs, one every `stride` ticks.
+ * Each targets the pose due when the next keyframe starts, so the tween lands on time.
+ */
+export function keyframes(s: ClipState, reverse: boolean): Keyframe[] {
+  const { duration, period: P, stride: S } = resolve(s);
+  // Reverse starts on the rest frame and steps backwards, landing on frame_0.
+  const rest = (duration - 1) % P;
+  const at = (t: number) => (reverse ? (((rest - t) % P) + P) % P : t % P);
+  const keys: Keyframe[] = [];
+  for (let t = 0; t < duration; t += S) {
+    const end = Math.min(t + S, duration);
+    keys.push({ tick: t, pose: at(end - 1), interp: end - t });
+  }
+  return keys;
+}
+
 /** The continuous tick driver (loop/start/stop), timed via `dp.timing`. */
-function emitTickDriver(s: ClipState, P: number, runTicks: number): void {
+function emitTickDriver(
+  s: ClipState,
+  keys: Keyframe[],
+  runTicks: number,
+): void {
+  const P = resolve(s).period;
   const name = s.name; // resolved function paths
   // The score holder is the label, so the counter reads `cog`, not `zzzprivate/cog`.
   const holder = s.label;
@@ -82,9 +125,9 @@ function emitTickDriver(s: ClipState, P: number, runTicks: number): void {
     timing.stop(ctx, life);
   });
   s.dp.functionAt(`${name}/step`).build((ctx) => {
-    for (let k = 0; k < P; k++) {
-      ctx.if(frame.equal(k), (c) =>
-        c.emit(new FunctionNode(`${name}/frame_${k}`)),
+    for (const k of keys) {
+      ctx.if(frame.equal(k.tick), (c) =>
+        c.emit(new FunctionNode(framePath(s, k))),
       );
     }
     frame.add(1);

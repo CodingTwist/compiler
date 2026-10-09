@@ -1,4 +1,4 @@
-import { Range, Selector } from "helix";
+import { Range } from "helix";
 import type { Datapack, FunctionContext } from "helix";
 import type { ResolvedGesture } from "../gesture";
 import type { MobParts } from "./parts";
@@ -33,7 +33,7 @@ export function registerGesture<S extends string>(
     m.fn(
       g.name,
       (ctx) => {
-        ctx.tag().add(Selector.self(), m.gestureTag(g));
+        ctx.tag().add(ctx.self, m.gestureTag(g));
         if (g.cooldown !== 0) m.cooldown(g).set(g.cooldown);
         m.poseMembers(ctx, undefined, g, g.steps[0], g.rise);
         if (!g.fireAfter) g.onFire?.(ctx, dp, m.handle);
@@ -86,7 +86,7 @@ function clockGesture<S extends string>(
       fn: m.internal(`${g.name}_step_${k + 1}`, (c) => {
         m.poseMembers(c, undefined, g, w.q, w.duration);
         if (k === later.length - 1)
-          c.tag().remove(Selector.self(), m.gestureTag(g));
+          c.tag().remove(c.self, m.gestureTag(g));
       }),
     }));
     ctx.call(
@@ -105,7 +105,7 @@ export function triggers<S extends string>(
   const all = m.def.gestures.filter((g) => g.when);
   const fire = (c: FunctionContext, g: ResolvedGesture<S>, guard: boolean) => {
     const chain = c.execute();
-    if (guard) chain.unlessEntity(Selector.self().tag(m.finishingTag));
+    if (guard) chain.unlessEntity(c.self.tag(m.finishingTag));
     if (g.cooldown !== 0)
       chain.unlessScoreMatches(m.cooldown(g), Range.atLeast(1));
     g.when!(chain);
@@ -119,7 +119,7 @@ export function triggers<S extends string>(
     );
     ctx
       .execute()
-      .unlessEntity(Selector.self().tag(m.finishingTag))
+      .unlessEntity(ctx.self.tag(m.finishingTag))
       .run((b) => b.call(fn));
   }
 }
