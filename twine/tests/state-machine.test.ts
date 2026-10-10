@@ -10,7 +10,7 @@ function compile(build: (dp: Datapack) => void): Map<string, string> {
 }
 
 describe("StateMachine", () => {
-  it("seeds the initial state in load and snapshots before dispatch", () => {
+  it("seeds the initial state in load and dispatches without a snapshot", () => {
     const files = compile((dp) => {
       const sm = new StateMachine(dp, "quest");
       sm.state("idle", { onEnter: (c) => c.say("start") })
@@ -29,15 +29,14 @@ describe("StateMachine", () => {
     expect(load).toContain("scoreboard players set #quest quest 1");
     expect(load).toContain("say start");
 
-    const dispatch = [...files].find(([p]) =>
-      p.endsWith("quest/dispatch.mcfunction"),
-    )![1];
-    // Snapshot of the live state into the frozen holder; one transition needs no guard.
-    expect(dispatch).toContain("operation #quest.cur quest = #quest quest");
-    expect(dispatch).not.toContain("#quest.done");
+    // The if/elif chain stops at the first state, so no frozen copy or guard is needed.
+    const all = [...files.values()].join("\n");
+    expect(all).toContain("if score #quest quest matches 1 run return run");
+    expect(all).not.toContain("#quest.cur");
+    expect(all).not.toContain("#quest.done");
   });
 
-  it("evaluates transitions against the snapshot behind the settled guard", () => {
+  it("fires only the first matching transition", () => {
     const files = compile((dp) => {
       const flag = dp.objective("flag").score(Selector.self());
       const sm = new StateMachine(dp, "quest");
@@ -53,12 +52,12 @@ describe("StateMachine", () => {
     // match across the whole pack rather than just the dispatch file.
     const all = [...files.values()].join("\n");
 
-    // State block keys off the snapshot; the second transition off the settled guard;
-    // on firing the first sets the live holder to b (id 2) and marks settled.
-    expect(all).toContain("if score #quest.cur quest matches 1");
-    expect(all).toContain("if score #quest.done quest matches 0");
-    expect(all).toContain("scoreboard players set #quest quest 2");
-    expect(all).toContain("scoreboard players set #quest.done quest 1");
+    // Transitions are an if/elif chain too: the first match returns before the second is checked.
+    expect(all).toContain(
+      "execute if score @s flag matches 1 run return run scoreboard players set #quest quest 2",
+    );
+    expect(all).toContain("scoreboard players set #quest quest 3");
+    expect(all).not.toContain("#quest.done");
   });
 
   it("exposes is(label) as a reusable condition", () => {

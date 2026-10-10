@@ -69,7 +69,7 @@ describe("defineMob", () => {
       "execute on passengers run tag @s remove sentinel.orphan",
     );
     expect(all).toContain(
-      "execute as @e[tag=sentinel_rig_0,tag=sentinel.orphan,type=minecraft:block_display] run function test:zzzprivate/sentinel/kill_rig",
+      "execute as @e[tag=sentinel_rig_0,tag=sentinel.orphan,type=minecraft:block_display] run function test:zzzplugin/rig/kill",
     );
     // The rig root's own passengers (children + hitbox) have to be killed first.
     expect(all).toContain("execute on passengers run kill @s");
@@ -79,7 +79,7 @@ describe("defineMob", () => {
     const all = build();
     // `on attacker` is the hit test, so no NBT is read until there is a hit.
     expect(all).toContain(
-      "execute on passengers on passengers if entity @s[tag=sentinel_rig_hitbox] if function test:zzzprivate/sentinel/attacked run function test:zzzprivate/sentinel/relay_hit",
+      "execute on passengers on passengers if entity @s[tag=sentinel_rig_hitbox] if function test:zzzplugin/rig/attacked run function test:zzzplugin/rig/relay_hit/4_generic",
     );
     expect(all).toContain("execute on attacker run return 1");
     expect(all).toContain(

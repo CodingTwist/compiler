@@ -1,5 +1,5 @@
 // Contact response: accumulated velocity impulses with friction, for world and body-body slots.
-import { and, math } from "helix";
+import { and, math, or } from "helix";
 import type { FunctionContext, MathExpr, Score, ScoreVec3 } from "helix";
 import { isPaired, type RigidState } from "./state";
 import type { RigidTuning } from "./tuning";
@@ -49,12 +49,10 @@ export function prepareContact(s: RigidState, t: RigidTuning, ctx: FunctionConte
     c.oim.assign(o.invMass);
     c.oii.assign(o.invInertia);
     // Resting on a grounded or sleeping body treats it as ground, or stacks sink and jitter.
-    for (const ground of [o.sleeping.equal(1), and(o.support.atLeast(3), upward)]) {
-      ctx.if(ground, () => {
-        c.oim.set(0);
-        c.oii.set(0);
-      });
-    }
+    ctx.if(or(o.sleeping.equal(1), and(o.support.atLeast(3), upward)), () => {
+      c.oim.set(0);
+      c.oii.set(0);
+    });
     ctx.if(and(o.sleeping.equal(1), vn.lessThan(-t.bounceBelow)), () => {
       c.oim.assign(o.invMass);
       c.oii.assign(o.invInertia);

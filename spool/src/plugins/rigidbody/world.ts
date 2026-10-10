@@ -71,19 +71,27 @@ export function defineDetect(s: RigidState, t: RigidTuning, i: number): void {
     math`${c.point} - vec(floor(${c.point.x}), floor(${c.point.y}), floor(${c.point.z}))`.into(frac);
     best.set(NONE);
 
-    const tryFaces = (b: FunctionContext, movingIn: boolean) => {
-      for (const f of FACES) {
+    // Each face's pick is built once, since both passes below try every face.
+    const pick = FACES.map((f, fi) => {
+      const ref = s.dp.createFunction(`contact/detect_${i}/face_${fi}`);
+      ref.build((d) => {
         const along: Score = frac.components[f.axis];
-        const v = s.body.vel.components[f.axis];
-        b.if(and(Detect.block(Pos.rel(...f.off), open), ...(movingIn ? [f.sign > 0 ? v.lessThan(0) : v.greaterThan(0)] : [])), (d) => {
-          if (f.sign > 0) math`1 - ${along}`.into(depth);
-          else depth.assign(along);
-          d.if(depth.lessThan(best), (e) => {
-            best.assign(depth, e);
-            c.normal.components.forEach((n, axis) => n.set(axis === f.axis ? f.sign : 0, e));
-          });
+        if (f.sign > 0) math`1 - ${along}`.into(depth);
+        else depth.assign(along);
+        d.if(depth.lessThan(best), (e) => {
+          best.assign(depth, e);
+          c.normal.components.forEach((n, axis) => n.set(axis === f.axis ? f.sign : 0, e));
         });
-      }
+      });
+      return ref;
+    });
+    const tryFaces = (b: FunctionContext, movingIn: boolean) => {
+      FACES.forEach((f, fi) => {
+        const v = s.body.vel.components[f.axis];
+        b.if(and(Detect.block(Pos.rel(...f.off), open), ...(movingIn ? [f.sign > 0 ? v.lessThan(0) : v.greaterThan(0)] : [])), (d) =>
+          d.call(pick[fi]),
+        );
+      });
     };
     tryFaces(ctx, true);
     ctx.if(best.equal(NONE), (b) => tryFaces(b, false));

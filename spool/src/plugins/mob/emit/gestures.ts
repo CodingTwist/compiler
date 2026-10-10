@@ -1,5 +1,5 @@
 import { Range } from "helix";
-import type { Datapack, FunctionContext } from "helix";
+import type { Datapack, FunctionContext, FunctionRef } from "helix";
 import type { ResolvedGesture } from "../gesture";
 import type { MobParts } from "./parts";
 
@@ -81,14 +81,21 @@ function clockGesture<S extends string>(
   // the short way, so a sequence just short of a full turn still finishes forwards.
   if (g.sequenced) {
     const later = g.schedule.slice(1);
-    const cases = later.map((w, k) => ({
-      range: Range.exactly(g.cooldown - w.poll),
-      fn: m.internal(`${g.name}_step_${k + 1}`, (c) => {
-        m.poseMembers(c, undefined, g, w.q, w.duration);
-        if (k === later.length - 1)
-          c.tag().remove(c.self, m.gestureTag(g));
-      }),
-    }));
+    // Steps that repeat a pose (a loop, a swing back) share one function.
+    const steps = new Map<string, FunctionRef>();
+    const cases = later.map((w, k) => {
+      const last = k === later.length - 1;
+      const key = JSON.stringify([w.q, w.duration, last]);
+      if (!steps.has(key))
+        steps.set(
+          key,
+          m.internal(`${g.name}_step_${steps.size + 1}`, (c) => {
+            m.poseMembers(c, undefined, g, w.q, w.duration);
+            if (last) c.tag().remove(c.self, m.gestureTag(g));
+          }),
+        );
+      return { range: Range.exactly(g.cooldown - w.poll), fn: steps.get(key)! };
+    });
     ctx.call(
       m.internal(`${g.name}_pose`, (c) =>
         c.dispatchScore(m.cooldown(g), cases),

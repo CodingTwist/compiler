@@ -23,8 +23,20 @@ describe("rig", () => {
     expect(text("spawn")).toContain("run ride @s mount @e[tag=cart,limit=1]");
     expect(text("spawn")).toContain("on passengers run tag @s remove cart.new");
     expect(text("poll").match(/function test:zzzprivate\/cart\/face_one/g)).toHaveLength(2);
-    expect(text("zzzprivate/cart/relay_hit")).toContain("damage @s 2");
+    expect(text("zzzplugin/rig/relay_hit/2_generic")).toContain("damage @s 2");
     expect(text("sweep")).toContain("tag @e[tag=cart_rig_0,type=minecraft:block_display] add cart.orphan");
-    expect(text("zzzprivate/cart/kill_rig")).toContain("on passengers run kill @s");
+    expect(text("zzzplugin/rig/kill")).toContain("on passengers run kill @s");
+  });
+
+  it("shares helpers between rigs", () => {
+    const dp = new Datapack("test", v26_3);
+    for (const name of ["cart", "boat"]) {
+      const r = rig(dp.group(name), { name, model: Display(Block.STONE).hitbox(1, 1) });
+      dp.public(`${name}/poll`).build((ctx) => r.relayHits(ctx, { damage: 2 }));
+      dp.public(`${name}/sweep`).build((ctx) => r.sweep(ctx));
+    }
+    const names = [...buildDatapack(dp).keys()].filter((k) => k.includes("/rig/"));
+    expect(names.filter((k) => k.includes("relay_hit"))).toHaveLength(1);
+    expect(names.filter((k) => k.endsWith("/kill.mcfunction"))).toHaveLength(1);
   });
 });

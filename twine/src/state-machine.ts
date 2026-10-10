@@ -28,8 +28,8 @@ interface Transition {
 /**
  * A scoreboard state machine for quests, dialogue, puzzles and story flow.
  *
- * The dispatch reads a snapshot of the state, so a transition doesn't also run the new state in the
- * same tick. Call the returned dispatch from a module's `onTick`.
+ * The dispatch is one if/elif chain, so a transition doesn't also run the new state in the same
+ * tick. Call the returned dispatch from a module's `onTick`.
  */
 export class StateMachine {
   private readonly states = new Map<string, StateConfig>();
@@ -39,8 +39,6 @@ export class StateMachine {
 
   private readonly obj: Objective;
   private readonly holder: ScoreTarget; // the live current-state value
-  private readonly snapshot: ScoreTarget; // per-tick frozen copy of holder
-  private readonly settled: ScoreTarget; // 1 once a transition fired this tick
 
   constructor(
     private readonly dp: Datapack,
@@ -49,21 +47,11 @@ export class StateMachine {
   ) {
     this.obj = dp.objective(name);
     this.holder = ScoreTarget(instance);
-    this.snapshot = ScoreTarget(`${instance}.cur`);
-    this.settled = ScoreTarget(`${instance}.done`);
   }
 
   /** The live current-state score. */
   private get cur() {
     return this.obj.score(this.holder);
-  }
-  /** The per-tick frozen copy of {@link cur}. */
-  private get snap() {
-    return this.obj.score(this.snapshot);
-  }
-  /** The "a transition already fired this tick" guard. */
-  private get done() {
-    return this.obj.score(this.settled);
   }
 
   /** Declare a state and its lifecycle bodies. */
@@ -130,36 +118,30 @@ export class StateMachine {
     return dispatch;
   }
 
-  /** Per-tick body: freeze the state, clear the guard, then run the matching state. */
+  /**
+   * Per-tick body: one if/elif chain over the states.
+   *
+   * The chain stops at the first match, so a transition can't also run the new state this tick.
+   */
   private dispatch(ctx: FunctionContext): void {
-    this.snap.assign(this.cur, ctx);
-    if (this.needsGuard()) this.done.set(0);
-    for (const from of this.order) {
-      ctx.if(this.snap.equal(this.id(from)), (sc) => this.runState(sc, from));
-    }
+    const [first, ...rest] = this.order;
+    if (first === undefined) return;
+    let chain = ctx.if(this.is(first), (sc) => this.runState(sc, first));
+    for (const from of rest)
+      chain = chain.elif(this.is(from), (sc) => this.runState(sc, from));
   }
 
   /** The body for one state: its `onTick`, then its transitions (first match wins). */
   private runState(ctx: FunctionContext, from: string): void {
     const cfg = this.states.get(from)!;
     cfg.onTick?.(ctx);
-    const outs = this.transitions.filter((t) => t.from === from);
-    outs.forEach((t, i) => {
-      const fire = (hit: FunctionContext) => {
-        cfg.onExit?.(hit);
-        this.enter(hit, t.to);
-        if (outs.length > 1) this.done.set(1, hit);
-      };
-      // Later transitions gate on the settled flag so only the first match fires; the first can't
-      // be settled yet.
-      if (i === 0) ctx.if(t.when, fire);
-      else ctx.if(this.done.equal(0), (g) => g.if(t.when, fire));
-    });
-  }
-
-  /** Whether any state has more than one transition, so the first-match flag is needed. */
-  private needsGuard(): boolean {
-    const froms = this.transitions.map((t) => t.from);
-    return new Set(froms).size < froms.length;
+    const fire = (to: string) => (hit: FunctionContext) => {
+      cfg.onExit?.(hit);
+      this.enter(hit, to);
+    };
+    const [first, ...rest] = this.transitions.filter((t) => t.from === from);
+    if (first === undefined) return;
+    let chain = ctx.if(first.when, fire(first.to));
+    for (const t of rest) chain = chain.elif(t.when, fire(t.to));
   }
 }

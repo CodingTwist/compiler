@@ -91,7 +91,8 @@ export type LintRule =
   | "macro-score-set"
   | "poll-trigger"
   | "constant-condition"
-  | "group-execute";
+  | "group-execute"
+  | "duplicate-function";
 
 export interface Lint {
   rule: LintRule;

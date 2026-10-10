@@ -18,6 +18,23 @@ describe("wiki lints", () => {
   const rules = (files: Record<string, string>) =>
     lintsOf(files).lints.map((l) => l.rule);
 
+  it("duplicate-function: flags private copies, ignoring comments", () => {
+    const found = lintsOf({
+      tick: "function p:zzz/a\nfunction p:zzz/b",
+      "zzz/a": "say x\nkill @s",
+      "zzz/b": "# from b.ts\nsay x\nkill @s",
+      pub: "say x\nkill @s",
+    }).lints.filter((l) => l.rule === "duplicate-function");
+    expect(found.map((l) => l.fn)).toEqual(["zzz/a"]);
+    expect(found[0].hint).toContain("p:pub (2 copies)");
+    expect(
+      lintsOf(
+        { "zzz/a": "say x", "zzz/b": "say x" },
+        ["duplicate-function", "zzz/b", "kept apart on purpose"],
+      ).lints,
+    ).toEqual([]);
+  });
+
   it("vacuous-execute: only with no subcommands", () => {
     expect(rules({ tick: "execute run say hi" })).toEqual(["vacuous-execute"]);
     expect(rules({ tick: "execute as @a run say hi" })).toEqual([]);

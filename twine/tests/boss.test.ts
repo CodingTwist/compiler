@@ -86,7 +86,6 @@ describe("defineBoss", () => {
 
   it("sums only the off-cooldown abilities' weights before rolling", () => {
     const two = build().file("king/two/pick.mcfunction")!;
-    const dispatch = build().file("king/dispatch.mcfunction")!;
     const phaseTwo = build().all;
 
     expect(phaseTwo).toContain("scoreboard players set #king.total king 0");
@@ -98,7 +97,8 @@ describe("defineBoss", () => {
     );
     // Everything on cooldown => total 0 => the guard fails and nothing rolls.
     expect(phaseTwo).toContain("if score #king.total king matches 1..");
-    expect(dispatch).toBeTruthy();
+    // The dispatch is a single chain call, so it's inlined into its caller.
+    expect(phaseTwo).toContain("king/dispatch/if_0_chain");
     expect(two).toBeTruthy();
   });
 

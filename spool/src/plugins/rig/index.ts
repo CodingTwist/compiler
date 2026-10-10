@@ -21,6 +21,22 @@ export type { Relay, Rig, RigFn, RigOptions } from "./types";
 /** The yaw half of `Rotation` - index 1 is the pitch. */
 const YAW = NbtPath("Rotation[0]");
 
+/** Functions every rig in a pack shares, by key; their bodies don't depend on the rig. */
+const shared = new WeakMap<Datapack, Map<string, FunctionRef>>();
+
+/** The pack-wide `rig/<key>` function, built by `body` on first use. */
+function sharedFn(dp: Datapack, key: string, body: (ctx: FunctionContext) => void): FunctionRef {
+  let fns = shared.get(dp.root);
+  if (!fns) shared.set(dp.root, (fns = new Map()));
+  let ref = fns.get(key);
+  if (!ref) {
+    ref = dp.root.plugin("rig").createFunction(key);
+    ref.build(body);
+    fns.set(key, ref);
+  }
+  return ref;
+}
+
 /** A rig for `model`; its functions are created on first use. */
 export function rig(dp: Datapack, opts: RigOptions): Rig {
   const { name, model } = opts;
@@ -39,12 +55,6 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
     if (!created.has(key)) created.set(key, make());
     return created.get(key)!;
   };
-  const internal = (short: string, body: (ctx: FunctionContext) => void) =>
-    once(short, () => {
-      const ref = dp.createFunction(short);
-      ref.build(body);
-      return ref;
-    });
   // A fresh selector each use, since Selector builders mutate in place.
   const roots = () => model.rootSelector();
   const orphan = `${name}.orphan`;
@@ -108,10 +118,11 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
     },
     relayHits(ctx, relay) {
       // `on attacker` finds the hitter without reading NBT.
-      const attacked = internal("attacked", (c) =>
+      const attacked = sharedFn(dp, "attacked", (c) =>
         c.execute().on(Relation.ATTACKER).run((b) => b.return_(1)),
       );
-      const hit = internal("relay_hit", (c) => {
+      const key = `relay_hit/${relay.damage}_${relay.type ?? "generic"}`.replace(/\W/g, (ch) => (ch === "/" ? ch : "_"));
+      const hit = sharedFn(dp, key, (c) => {
         c.execute()
           .on(Relation.VEHICLE)
           .on(Relation.VEHICLE)
@@ -132,12 +143,10 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
       ctx.execute().on(Relation.PASSENGERS).run((b) => b.tag().remove(b.self, orphan)),
     sweep(ctx) {
       // Passengers first, since killing a vehicle only dismounts its riders.
-      const kill = once("kill_rig", () =>
-        fn("kill_rig", (c) => {
-          c.execute().on(Relation.PASSENGERS).run((b) => b.kill(b.self));
-          c.kill(c.self);
-        }),
-      );
+      const kill = sharedFn(dp, "kill", (c) => {
+        c.execute().on(Relation.PASSENGERS).run((b) => b.kill(b.self));
+        c.kill(c.self);
+      });
       ctx.execute().as(roots().tag(orphan)).run((b) => b.call(kill));
     },
     pose(ctx, self, members, pose, duration) {

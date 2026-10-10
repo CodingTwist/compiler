@@ -1,7 +1,7 @@
 // Body-body contacts by separating axes: the face axis with the least overlap gives the normal,
 // and vertices of either box that sit against the other along it become contacts.
 import { and, math } from "helix";
-import type { Condition, FunctionContext, Score, ScoreVec3 } from "helix";
+import type { Condition, FunctionContext, FunctionRef, Score, ScoreVec3 } from "helix";
 import { VERTICES, type RigidState } from "./state";
 import type { RigidTuning } from "./tuning";
 
@@ -75,10 +75,28 @@ export function findContacts(s: RigidState, ctx: FunctionContext): void {
  */
 export function defineAxes(s: RigidState, t: RigidTuning): void {
   const hits = s.count("pair_hits");
+  const n = s.vector("sat_n");
+  // Records slot `i` at depth `deep`, built once since every axis records the same slots.
+  const recorders = new Map<string, FunctionRef>();
+  const record = (i: number, deep: Score, label: string) => {
+    const key = `pair/hit_${i}_${label}`;
+    let ref = recorders.get(key);
+    if (!ref) {
+      ref = s.dp.createFunction(key);
+      ref.build(() => {
+        const c = s.contact(i);
+        c.hit.set(1);
+        c.normal.assign(n);
+        c.depth.assign(deep);
+        hits.add(1);
+      });
+      recorders.set(key, ref);
+    }
+    return ref;
+  };
   s.fn.pairAxes.forEach((fn, m) =>
     fn.build((ctx) => {
       const { ref, inc, k, dot } = axisOf(s, m);
-      const n = s.vector("sat_n");
       const sign = s.count("sat_sign");
       const local = s.vector("sat_l");
       const depth = s.scalar("sat_depth");
@@ -87,14 +105,8 @@ export function defineAxes(s: RigidState, t: RigidTuning): void {
       ctx.if(dot.lessThan(0), () => sign.set(-1));
       math`${ref.axes[k]} * ${sign} / ${ref.half}`.into(n);
 
-      const hit = (i: number, deep: Score, extra: Condition[]) =>
-        ctx.if(and(deep.greaterThan(0), ...extra), () => {
-          const c = s.contact(i);
-          c.hit.set(1);
-          c.normal.assign(n);
-          c.depth.assign(deep);
-          hits.add(1);
-        });
+      const hit = (i: number, deep: Score, label: string, extra: Condition[]) =>
+        ctx.if(and(deep.greaterThan(0), ...extra), (b) => b.call(record(i, deep, label)));
       // How far inside each face of `box` the local point is, counting `slop` past the edge.
       const room = s.vector("sat_room");
       const within = (box: Box) => {
@@ -111,7 +123,7 @@ export function defineAxes(s: RigidState, t: RigidTuning): void {
         const facing = m < 3 ? math`${ref.half} - ${local.components[k]} * ${sign}` : math`${ref.half} + ${local.components[k]} * ${sign}`;
         facing.into(depth);
         within(ref).into(room);
-        hit(i, depth, [0, 1, 2].filter((a) => a !== k).map((a) => room.components[a].atLeast(0)));
+        hit(i, depth, "crossed", [0, 1, 2].filter((a) => a !== k).map((a) => room.components[a].atLeast(0)));
       }
       for (let j = 0; j < VERTICES; j++) {
         // A vertex of the reference box inside the incident box sinks by the full overlap.
@@ -119,7 +131,7 @@ export function defineAxes(s: RigidState, t: RigidTuning): void {
         const p = s.contact(i).point;
         math`vec((${p} - ${inc.centre}) · ${inc.axes[0]}, (${p} - ${inc.centre}) · ${inc.axes[1]}, (${p} - ${inc.centre}) · ${inc.axes[2]}) / ${inc.half}`.into(local);
         within(inc).into(room);
-        hit(i, s.scalar("sat_best"), room.components.map((r) => r.atLeast(0)));
+        hit(i, s.scalar("sat_best"), "inside", room.components.map((r) => r.atLeast(0)));
       }
     }),
   );

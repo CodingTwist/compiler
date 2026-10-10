@@ -312,7 +312,9 @@ an equivalent cheaper form and check every function: `vacuous-execute`, `fold-in
 (bare `@e` in tick code is an unbounded scan instead), `constant-condition` (a `matches` check
 on a fake player set earlier in the function; any call or other mention forgets the value) and
 `group-execute` (≥3 consecutive lines sharing an `if`/`unless`-free execute prefix, ≥2 when it scans). The last three
-mirror the datapack-optimization VS Code extension. **Tick-only**
+mirror the datapack-optimization VS Code extension. `duplicate-function` flags each set of private
+functions whose command lines (comments ignored) match another function's, once per set: the fix is
+building it once where it's made. **Tick-only**
 rules: `nbt-write` (only fields a command can set: item/Rotation/Pos/Tags/effects/attributes),
 `repeated-selector` (positional selectors are keyed by their execute context),
 and `poll-trigger` (stat objectives polled per player, `as @a[…]` in a fixed area, and

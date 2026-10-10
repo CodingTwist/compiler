@@ -120,7 +120,7 @@ describe("defineItem", () => {
     })
     class Root {}
 
-    const { file } = compile(Root);
+    const { file, all, tick } = compile(Root);
 
     // A per-item statistic objective with the dotted-id criterion.
     const load = file("zzzprivate/item/carrot_on_a_stick/rc_load.mcfunction");
@@ -128,19 +128,18 @@ describe("defineItem", () => {
       "scoreboard objectives add rc_carrot_on_a_stick minecraft.used:minecraft.carrot_on_a_stick",
     );
 
-    // The tick scan: as every holder whose count went >=1, gated by the holding
-    // predicate, then a blanket reset so a use can't linger.
-    const rcTick = file("zzzprivate/item/carrot_on_a_stick/rc_tick.mcfunction");
-    expect(rcTick).toContain(
-      "execute as @a[scores={rc_carrot_on_a_stick=1..},predicate=test:zzz/holding/carrot_on_a_stick] at @s run function",
-    );
-    expect(rcTick).toContain(
-      "scoreboard players set @a[scores={rc_carrot_on_a_stick=1..}] rc_carrot_on_a_stick 0",
+    // One scan per tick: every player whose count went >=1. It's one line, so it's inlined.
+    expect(tick).toContain(
+      "execute as @a[scores={rc_carrot_on_a_stick=1..}] at @s run function test:zzzprivate/item/carrot_on_a_stick/rc_tick/exec_0",
     );
 
-    // The body runs in the scan's child function.
-    const exec = file("zzzprivate/item/carrot_on_a_stick/rc_tick/exec_0.mcfunction");
-    expect(exec).toContain("click");
+    // Inside: reset first, then the body only for holders.
+    const exec = file("zzzprivate/item/carrot_on_a_stick/rc_tick/exec_0.mcfunction")!;
+    expect(exec.split("\n")[0]).toBe(
+      "scoreboard players set @s rc_carrot_on_a_stick 0",
+    );
+    expect(exec).toContain("if predicate test:zzz/holding/carrot_on_a_stick run function");
+    expect(all).toContain("click");
   });
 
   it("onHeldTick() sweeps holders each tick via the holding predicate", () => {

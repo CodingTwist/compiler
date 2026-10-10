@@ -16,6 +16,7 @@ import {
   redundantAs,
   vacuousExecute,
 } from "./exact";
+import { duplicateFunctions } from "./duplicate";
 import { collectScans, nbtWrite, pollTrigger, repeatedSelector } from "./tick";
 import type { AddLint, FnState, LineCheck } from "./types";
 
@@ -32,11 +33,9 @@ export function lint(
 
   const lints: Lint[] = [];
   const allowedLints: Lint[] = [];
-  for (const [fn, text] of [...dp.files].sort(([a], [b]) =>
-    a.localeCompare(b),
-  )) {
+  const addFor = (fn: string): AddLint => {
     const p = period.get(fn);
-    const add: AddLint = (rule, line, i, hint) => {
+    return (rule, line, i, hint) => {
       const source = dp.sourceMap.get(fn)?.[i];
       const allowed = allowedFor(rule, fn);
       const l: Lint = {
@@ -51,6 +50,12 @@ export function lint(
       };
       (allowed ? allowedLints : lints).push(l);
     };
+  };
+  for (const [fn, text] of [...dp.files].sort(([a], [b]) =>
+    a.localeCompare(b),
+  )) {
+    const p = period.get(fn);
+    const add = addFor(fn);
     const state: FnState = {
       known: new Map(),
       scans: new Map(),
@@ -83,6 +88,7 @@ export function lint(
     flushGroup(state, add);
     repeatedSelector(state, add);
   }
+  duplicateFunctions(dp, addFor);
   return { lints: collapse(lints), allowedLints: collapse(allowedLints) };
 }
 

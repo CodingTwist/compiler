@@ -121,28 +121,28 @@ export class ItemModule implements DatapackModule {
   /**
    * Wires right-click detection with the `used:<item>` statistic (the carrot-on-a-stick trick).
    *
-   * Each tick, runs the body as holders whose count went up, then resets it. Gated by the holding
-   * predicate so plain items don't fire. Makes its own load and tick functions; idempotent per
-   * item.
+   * Each tick, resets every player whose count went up and runs the body for those holding the
+   * item, so plain items don't fire. One `@a` scan, and the reset comes first so a `return` in the
+   * body can't skip it. Makes its own load and tick functions; idempotent per item.
    */
   private rightClick(dp: Datapack, body: ItemBehaviour): void {
     if (dp.functionRef(dp.functionName("rc_tick"))) return;
 
     const rc = new Objective(`rc_${this.slug}`, usedStatCriteria(this.item));
     const holder = holdingPredicate(dp, this.item, { exact: this.opts.exact });
-    const clicked = Selector.allPlayers()
-      .score(rc, Range.atLeast(1))
-      .predicate(holder);
 
     dp.createFunction("rc_load", "load").build(() => rc.init());
     dp.createFunction("rc_tick", "tick").build((ctx) => {
       ctx
         .execute()
-        .as(clicked)
+        .as(Selector.allPlayers().score(rc, Range.atLeast(1)))
         .at(ctx.self)
-        .run((b) => body(b));
-      // Reset every clicker, held or not, so this tick's use doesn't fire again next tick.
-      rc.score(Selector.allPlayers().score(rc, Range.atLeast(1))).set(0);
+        .run((b) => {
+          rc.score(b.self).set(0);
+          b.execute()
+            .ifPredicate(holder)
+            .run((h) => body(h));
+        });
     });
   }
 }
