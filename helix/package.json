@@ -29,7 +29,8 @@
     "scripts/supported-versions.json"
   ],
   "scripts": {
-    "build": "node scripts/versions.mjs sync && rm -rf dist && tsc && node scripts/copy-data.mjs",
+    "build": "node scripts/versions.mjs sync && tsc && node scripts/copy-data.mjs",
+    "clean": "rm -rf dist",
     "gen:commands": "node scripts/gen-commands.mjs",
     "watch": "tsc -w",
     "lint": "eslint .",

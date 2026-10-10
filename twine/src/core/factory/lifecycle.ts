@@ -2,7 +2,7 @@
 import { Range } from "helix";
 import type { Datapack, FunctionContext, FunctionRef, Dimension } from "helix";
 import type { ModuleRef } from "../module.interface";
-import type { ActiveFlags } from "../flags";
+import type { ActiveFlags, ModuleSwitches } from "../flags";
 import { getEventHandlers, type EventLatches } from "../events";
 import type { Graph } from "../graph";
 import type { Room } from "../rooms";
@@ -12,6 +12,7 @@ export interface LifecycleDeps {
   dp: Datapack;
   graph: Graph;
   flags: ActiveFlags;
+  switches: ModuleSwitches;
   latches: EventLatches;
   dims: Map<ModuleRef, Dimension | undefined>;
   areas: ModuleRef[];
@@ -26,6 +27,7 @@ export function buildLifecycle({
   dp,
   graph,
   flags,
+  switches,
   latches,
   dims,
   areas,
@@ -48,11 +50,17 @@ export function buildLifecycle({
   for (const ref of areas) {
     const { instance, meta } = graph.nodes.get(ref)!;
     // An area with no trigger is switched by hand, so its switches are public.
-    const group = dp.root.group(meta.name);
+    const path = graph.paths.get(ref)!;
+    const group = dp.root.group(path);
     const make = (name: string) =>
       meta.trigger ? group.createFunction(name) : group.public(name);
     const activate = make("activate");
     activate.build((ctx) => {
+      // Every way in (trigger, advancement reward, room, by hand) ends here, so this holds it off.
+      ctx
+        .execute()
+        .ifScoreMatches(switches.score(meta.name), Range.exactly(1))
+        .run((b) => b.return_(0));
       flags.score(meta.name).set(1);
       if (instance.onActivate)
         inDimension(ref, ctx, (c) => instance.onActivate!(c));
@@ -74,7 +82,7 @@ export function buildLifecycle({
     const own = (name: string) => {
       const fn = group.getOrCreateFunction(name);
       if (fn.node.nodes.length > 0)
-        throw new Error(`Area "${meta.name}": \`${meta.name}/${name}\` already exists; rename yours`);
+        throw new Error(`Area "${meta.name}": \`${path}/${name}\` already exists; rename yours`);
       return fn;
     };
     const place = own("place");
@@ -93,7 +101,7 @@ export function buildLifecycle({
     enterOf.set(ref, enter);
   }
 
-  // `<name>/rearm` for modules with latched handlers, clearing their latches.
+  // `<path>/rearm` for modules with latched handlers, clearing their latches.
   //
   // Latches survive /reload, so a pack's reset needs something to call.
   for (const ref of graph.order) {
@@ -102,7 +110,7 @@ export function buildLifecycle({
       (h) => h.opts.once !== false,
     );
     if (latched.length === 0) continue;
-    dp.createFunction(`${meta.name}/rearm`).build((ctx) => {
+    dp.createFunction(`${graph.paths.get(ref)!}/rearm`).build((ctx) => {
       for (const h of latched) latches.score(meta.name, h.method!).set(0);
     });
   }

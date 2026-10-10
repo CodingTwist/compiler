@@ -12,7 +12,8 @@
     "twine-stage-assets": "bin/stage-assets.mjs"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc",
+    "build": "tsc",
+    "clean": "rm -rf dist",
     "watch": "tsc -w",
     "test": "vitest run",
     "test:watch": "vitest",

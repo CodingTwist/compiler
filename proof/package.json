@@ -29,7 +29,8 @@
   "dependencies": {
     "helix": "file:../helix",
     "spool": "file:../spool",
-    "tsx": "^4.19.0"
+    "tsx": "^4.19.0",
+    "twine": "file:../twine"
   },
   "devDependencies": {
     "@types/node": "^25.3.1",

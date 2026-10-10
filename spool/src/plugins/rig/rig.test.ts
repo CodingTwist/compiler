@@ -1,6 +1,6 @@
 // A rig on its own: summon, face, relay, and cleanup, emitted once however often they're called.
 import { describe, expect, it } from "vitest";
-import { Block, Datapack, Display, Selector, buildDatapack, v26_3 } from "helix";
+import { Block, DamageType, Datapack, Display, Selector, buildDatapack, v26_3 } from "helix";
 import { rig } from ".";
 
 describe("rig", () => {
@@ -38,5 +38,17 @@ describe("rig", () => {
     const names = [...buildDatapack(dp).keys()].filter((k) => k.includes("/rig/"));
     expect(names.filter((k) => k.includes("relay_hit"))).toHaveLength(1);
     expect(names.filter((k) => k.endsWith("/kill.mcfunction"))).toHaveLength(1);
+  });
+
+  it("keeps a relay per damage type", () => {
+    const dp = new Datapack("test", v26_3);
+    const r = rig(dp.group("cart"), { name: "cart", model: Display(Block.STONE).hitbox(1, 1) });
+    dp.public("poll").build((ctx) => {
+      r.relayHits(ctx, { damage: 2, type: DamageType.PLAYER_ATTACK });
+      r.relayHits(ctx, { damage: 2, type: DamageType.MAGIC });
+    });
+    const files = buildDatapack(dp);
+    expect(String(files.get("data/test/function/zzzplugin/rig/relay_hit/2_minecraft_magic.mcfunction"))).toContain("minecraft:magic");
+    expect([...files.keys()].filter((k) => k.includes("relay_hit"))).toHaveLength(2);
   });
 });

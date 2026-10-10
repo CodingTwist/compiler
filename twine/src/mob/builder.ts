@@ -26,8 +26,16 @@ export class MobBuilder<S extends string = never> extends SpoolMobBuilder<S> {
   toModule(name: string, opts: MobModuleOpts = {}): MobModuleRef {
     const mob = this.build(name, opts);
     const module: DatapackModule = {
-      register: (dp, scope) => mob.register(dp, (n, body, o) => scope.fn(n, body, o)),
+      register: (dp, scope) =>
+        mob.register(
+          dp,
+          (n, body, o) => scope.fn(n, body, o),
+          // A mob summoned while its module is off would otherwise walk around with a stalled rig.
+          (ctx, fresh) => ctx.call(scope.whenOff("freeze_new", (c) => mob.freeze(c, fresh))),
+        ),
       onTick: (ctx: FunctionContext) => mob.tick(ctx),
+      onDisable: (ctx: FunctionContext) => mob.freeze(ctx),
+      onEnable: (ctx: FunctionContext) => mob.thaw(ctx),
     };
     // On the shared clock, so each mob's scans get their own phase instead of all firing on one tick.
     every(module, TICKS_PER_SECOND, (c) => c.call(mob.wake));

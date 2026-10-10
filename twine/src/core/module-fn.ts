@@ -3,8 +3,15 @@ import type { Datapack, FunctionRef } from "helix";
 import { getModuleMetadata, isConfiguredModule } from "./module.decorator";
 import type { ModuleRef } from "./module.interface";
 
+const paths = new WeakMap<Datapack, Map<ModuleRef, string>>();
+
+/** Records each module's folder for {@link moduleFn}, which only has the pack. */
+export function setModulePaths(dp: Datapack, map: Map<ModuleRef, string>): void {
+  paths.set(dp.root, map);
+}
+
 /**
- * A handle to the function `<owner>/<name>`: the owner builds it, any module calls it.
+ * A handle to the function `<owner's folder>/<name>`: the owner builds it, any module calls it.
  *
  *   export const lightCampfire = moduleFn(CampfireModule, "light");
  *   lightCampfire(dp).build(...);          // in CampfireModule.register
@@ -14,7 +21,9 @@ import type { ModuleRef } from "./module.interface";
  */
 export function moduleFn(owner: ModuleRef, name: string, opts?: { public?: boolean }): (dp: Datapack) => FunctionRef {
   return (dp) => {
-    const module = isConfiguredModule(owner) ? owner.metadata.name : getModuleMetadata(owner).name;
+    const module =
+      paths.get(dp.root)?.get(owner) ??
+      (isConfiguredModule(owner) ? owner.metadata.name : getModuleMetadata(owner).name);
     const group = dp.root.group(module);
     if (!opts?.public) return group.getOrCreateFunction(name);
     return dp.root.functionRef(`${module}/${name}`) ?? group.public(name);

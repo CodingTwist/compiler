@@ -1,4 +1,4 @@
-// One module's `<name>/tick`: its onTick and event handlers, throttled by period.
+// One module's `<path>/tick`: its onTick and event handlers, throttled by period.
 import { Datapack } from "helix";
 import type { FunctionContext, FunctionRef, Dimension } from "helix";
 import type {
@@ -25,6 +25,9 @@ export function emitTick(w: Wiring, node: Node, ctx: FunctionContext): void {
     found.bodies.push(body);
     buckets.set(key, found);
   };
+
+  // Claimed tick functions were tagged to run every tick, so they skip the module's throttle.
+  for (const emit of w.owned.get(node.ref) ?? []) emit(ctx);
 
   const onTick = node.instance.onTick;
   if (onTick) {
@@ -78,7 +81,7 @@ function emitHandlerOf(
   // An own body is created once, and every guard calls it.
   let own: FunctionRef | undefined;
   if (handler.opts.own) {
-    const group = w.dp.root.group(handler.group ?? meta.name);
+    const group = w.dp.root.group(handler.group ?? w.graph.paths.get(node.ref)!);
     const name = ownName(handler, meta.name);
     own = instance.defineFunction
       ? instance.defineFunction(group, name, body0)
@@ -119,7 +122,7 @@ function resolveMethodBody(
 }
 
 /**
- * A module's tick subtree goes in its own `<name>/tick`, so each module's cost shows under its
+ * A module's tick subtree goes in its own `<path>/tick`, so each module's cost shows under its
  * name.
  */
 export function moduleTick(
@@ -128,7 +131,7 @@ export function moduleTick(
   dim: Dimension | undefined,
   body: Emit,
 ): FunctionRef {
-  const name = `${w.graph.nodes.get(ref)!.meta.name}/tick`;
+  const name = `${w.graph.paths.get(ref)!}/tick`;
   // A module imported by several parents is built once and called from each.
   const built = w.ticks.get(ref);
   if (built) {
@@ -138,6 +141,12 @@ export function moduleTick(
       );
     }
     return built.fn;
+  }
+  const adopted = w.adopted.get(ref);
+  if (adopted) {
+    w.ticks.set(ref, { fn: adopted, dim });
+    adopted.build(body);
+    return adopted;
   }
   if (w.dp.functionRef(w.dp.functionName(name))) {
     throw new Error(

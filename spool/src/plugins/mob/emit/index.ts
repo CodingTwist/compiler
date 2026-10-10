@@ -1,7 +1,7 @@
 // The mob a builder compiles to. Wiring only: each job lives in its own file.
-import { Range, ScoreTarget } from "helix";
+import { Mob as MobNbt, Range, ScoreTarget } from "helix";
 import { rig } from "../../rig";
-import type { Datapack, FunctionContext, FunctionRef } from "helix";
+import type { Datapack, FunctionContext, FunctionRef, Selector } from "helix";
 import { mobPreview, type MobPreview } from "../preview/rig";
 import { registerGesture } from "./gestures";
 import { MobParts } from "./parts";
@@ -69,11 +69,13 @@ export class Mob<S extends string = string> {
    * Emits the mob's functions into `dp`. Pass a group (`dp.group("sentinel")`) to keep them together.
    *
    * `fn` creates the functions called from outside the tick tree (summon, gestures, wake), so
-   * a caller can wrap them, e.g. in a dimension.
+   * a caller can wrap them, e.g. in a dimension. `onSummon` runs inside `summon` on the new mob,
+   * e.g. to {@link freeze} it while the caller's mobs are switched off.
    */
-  register(dp: Datapack, fn?: MobFn): void {
+  register(dp: Datapack, fn?: MobFn, onSummon?: MobParts<S>["onSummon"]): void {
     const m = this.m;
     m.dp = dp;
+    m.onSummon = onSummon;
     m.fn =
       fn ??
       ((name, body, opts) => {
@@ -124,5 +126,33 @@ export class Mob<S extends string = string> {
       .as(m.mobs.tag(m.awakeTag))
       .at(ctx.self)
       .run((b) => b.call(m.fnRef("tick_one")));
+  }
+
+  /**
+   * Turns off every loaded mob's AI, so it stands still while its tick is off. Undo with {@link thaw}.
+   *
+   * `who` narrows it to some of the mobs; it is a factory because selectors mutate in place.
+   */
+  freeze(ctx: FunctionContext, who: () => Selector = () => this.m.mobs): void {
+    // Tag the mobs already without AI (e.g. a state that set NoAI) so thaw leaves them alone.
+    ctx
+      .execute()
+      .as(who().nbt(MobNbt({ noAI: true })))
+      .run((b) => b.tag().add(b.self, this.noAiTag));
+    ctx.execute().as(who()).run((b) => b.entity(b.self).mergeAll(MobNbt({ noAI: true })));
+  }
+
+  /** Gives back the AI {@link freeze} took. */
+  thaw(ctx: FunctionContext): void {
+    const m = this.m;
+    ctx
+      .execute()
+      .as(m.mobs.notTag(this.noAiTag))
+      .run((b) => b.entity(b.self).mergeAll(MobNbt({ noAI: false })));
+    ctx.execute().as(m.mobs).run((b) => b.tag().remove(b.self, this.noAiTag));
+  }
+
+  private get noAiTag(): string {
+    return `${this.m.name}.no_ai`;
   }
 }

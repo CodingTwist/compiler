@@ -21,6 +21,8 @@ export interface Graph {
   nodes: Map<ModuleRef, Node>;
   /** Children-before-parent order, for register/load iteration. */
   order: ModuleRef[];
+  /** Each module's function folder: under its parent if it has exactly one, else its name. */
+  paths: Map<ModuleRef, string>;
 }
 
 /** Resolve a class or configured module to its metadata + a built instance. */
@@ -67,7 +69,27 @@ export function buildGraph(
 
   if (!only?.length) only = undefined;
   visit(root, !only);
-  return { root, nodes, order };
+  return { root, nodes, order, paths: modulePaths(root, nodes, order) };
+}
+
+/**
+ * Nests each module's folder under its parent's, so `floating/sword/disable` reads like the imports.
+ *
+ * A module imported by several parents stays at the top: its switch turns it off everywhere, so a
+ * path under one parent would look local. The root is never a segment.
+ */
+function modulePaths(root: ModuleRef, nodes: Map<ModuleRef, Node>, order: ModuleRef[]): Map<ModuleRef, string> {
+  const parents = new Map<ModuleRef, ModuleRef[]>();
+  for (const [ref, node] of nodes)
+    for (const child of node.children) parents.set(child, [...(parents.get(child) ?? []), ref]);
+  const paths = new Map<ModuleRef, string>();
+  // Reversed children-first order puts every parent before its children.
+  for (const ref of [...order].reverse()) {
+    const name = nodes.get(ref)!.meta.name;
+    const up = parents.get(ref) ?? [];
+    paths.set(ref, up.length === 1 && up[0] !== root ? `${paths.get(up[0])}/${name}` : name);
+  }
+  return paths;
 }
 
 /** Each module's dimension: its own, or the nearest ancestor's. `undefined` if none. */
@@ -87,10 +109,13 @@ export function resolveDimensions(
 }
 
 /**
- * Memoized: does `ref` need any tick output? True for `onTick`, `@On` handlers, triggered areas, or
- * any descendant that does. Lets empty subtrees be skipped.
+ * Memoized: does `ref` need any tick output? True for `onTick`, `@On` handlers, claimed tick
+ * functions, triggered areas, or any descendant that does. Lets empty subtrees be skipped.
  */
-export function needsTickMemo(graph: Graph): (ref: ModuleRef) => boolean {
+export function needsTickMemo(
+  graph: Graph,
+  claimed: (ref: ModuleRef) => boolean = () => false,
+): (ref: ModuleRef) => boolean {
   const cache = new Map<ModuleRef, boolean>();
   const has = (ref: ModuleRef): boolean => {
     const cached = cache.get(ref);
@@ -98,6 +123,7 @@ export function needsTickMemo(graph: Graph): (ref: ModuleRef) => boolean {
     const node = graph.nodes.get(ref)!;
     const result =
       Boolean(node.instance.onTick) ||
+      claimed(ref) ||
       getEventHandlers(node.instance).length > 0 ||
       Boolean(node.meta.area && node.meta.trigger) ||
       node.children.some((c) => has(c));

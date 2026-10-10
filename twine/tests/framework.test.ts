@@ -8,10 +8,12 @@ import {
   Selector,
   Datapack,
   v1_20_4,
+  Trigger,
 } from "helix";
 import { Module, defineModule } from "../src/core/module.decorator";
 import { DatapackFactory, consolidateTick } from "../src/core/factory";
 import { isDev, setBuildEnv } from "../src/core/env";
+import { moduleFn } from "../src/core/module-fn";
 
 /** Render a function node's body to joined command text. */
 function bodyOf(dp: Datapack, name: string): string {
@@ -135,6 +137,312 @@ describe("tick consolidation", () => {
   });
 });
 
+describe("module-owned ticks", () => {
+  /** A stand-in plugin with a tick, homed like a spool plugin. */
+  const usePlugin = (dp: Datapack) => {
+    const home = dp.root.plugin("fake");
+    if (!dp.functionRef(home.functionName("tick")))
+      home.createFunction("tick", "tick").build((c) => c.say("plugin"));
+  };
+
+  it("gates a tick function a module adds in its own group", () => {
+    @Module({ name: "phys" })
+    class Phys {
+      register(dp: Datapack) {
+        dp.createFunction("raw", "tick").build((c) => c.say("raw"));
+      }
+    }
+    @Module({ name: "zone", area: true, imports: [Phys] })
+    class Zone {}
+    @Module({ name: "root", imports: [Zone] })
+    class Root {}
+
+    const { tick } = compileRoot(Root);
+    expect(tick).toContain(
+      "execute if score #zone active matches 1 unless score #phys off matches 1 run say raw",
+    );
+  });
+
+  it("claims a tick its module names outside its own group", () => {
+    @Module({ name: "door_lobby" })
+    class Door {
+      register(dp: Datapack) {
+        dp.root.group("door/lobby").createFunction("watch", "tick").build((c) => c.say("watch"));
+      }
+    }
+    @Module({ name: "zone", area: true, imports: [Door] })
+    class Zone {}
+    @Module({ name: "root", imports: [Zone] })
+    class Root {}
+
+    const { tick } = compileRoot(Root);
+    expect(tick).toContain(
+      "execute if score #zone active matches 1 unless score #door_lobby off matches 1 run say watch",
+    );
+  });
+
+  it("adopts a module's own function named tick as its module tick", () => {
+    @Module({ name: "phys" })
+    class Phys {
+      register(dp: Datapack) {
+        dp.createFunction("tick", "tick").build((c) => c.say("own"));
+      }
+      onTick(ctx: any) {
+        ctx.say("hook");
+      }
+    }
+    @Module({ name: "root", imports: [Phys] })
+    class Root {}
+
+    const { files, root } = compileRoot(Root);
+    const tick = files.get("data/test/functions/zzzprivate/phys/tick.mcfunction")!;
+    expect(tick.indexOf("say own")).toBeLessThan(tick.indexOf("say hook"));
+    expect(tick).not.toContain("function test:zzzprivate/phys/tick");
+    expect(root).toContain("unless score #phys off matches 1 run function test:zzzprivate/phys/tick");
+  });
+
+  it("runs a plugin's tick from its only user", () => {
+    @Module({ name: "user" })
+    class User {
+      register(dp: Datapack) {
+        usePlugin(dp);
+      }
+    }
+    @Module({ name: "zone", area: true, imports: [User] })
+    class Zone {}
+    @Module({ name: "root", imports: [Zone] })
+    class Root {}
+
+    const { tick } = compileRoot(Root);
+    expect(tick).toContain(
+      "execute if score #zone active matches 1 unless score #user off matches 1 run",
+    );
+    expect(tick).not.toMatch(/^(function test:zzzplugin\/fake\/tick|say plugin)$/m);
+  });
+
+  it("runs a shared plugin's tick once, from whichever user ticks first", () => {
+    @Module({ name: "a" })
+    class A {
+      register(dp: Datapack) {
+        usePlugin(dp);
+      }
+    }
+    @Module({ name: "b" })
+    class B {
+      register(dp: Datapack) {
+        usePlugin(dp);
+      }
+    }
+    @Module({ name: "za", area: true, imports: [A] })
+    class Za {}
+    @Module({ name: "zb", area: true, imports: [B] })
+    class Zb {}
+    @Module({ name: "root", imports: [Za, Zb] })
+    class Root {}
+
+    const { root, all } = compileRoot(Root);
+    expect(root.split("\n").find((l) => l && !l.startsWith("#"))).toBe(
+      "scoreboard players set #fake twine.ran 0",
+    );
+    const once = "unless score #fake twine.ran matches 1 run function test:zzzprivate/twine/plugin/fake";
+    expect(root).toContain(`if score #za active matches 1 unless score #a off matches 1 ${once}`);
+    expect(root).toContain(`if score #zb active matches 1 unless score #b off matches 1 ${once}`);
+    expect(all).toContain("scoreboard players set #fake twine.ran 1");
+  });
+
+  it("leaves helix's clock in the root tick", () => {
+    @Module({ name: "slow", area: true, tickEvery: 20 })
+    class Slow {
+      onTick(ctx: any) {
+        ctx.say("slow");
+      }
+      register(dp: Datapack) {
+        dp.timing.phaseGate(dp, 20, 0);
+      }
+    }
+    @Module({ name: "root", imports: [Slow] })
+    class Root {}
+
+    const { root } = compileRoot(Root);
+    expect(root).toMatch(/function test:\S*clock/);
+  });
+});
+
+describe("in-game switches", () => {
+  it("gives every ticking module disable/enable and checks it before its tick", () => {
+    @Module({ name: "mover" })
+    class Mover {
+      onTick(ctx: any) {
+        ctx.say("move");
+      }
+    }
+    @Module({ name: "quiet" })
+    class Quiet {}
+    @Module({ name: "root", imports: [Mover, Quiet] })
+    class Root {}
+
+    const { files, root } = compileRoot(Root);
+    expect(files.get("data/test/functions/mover/disable.mcfunction")).toContain("scoreboard players set #mover off 1");
+    expect(files.get("data/test/functions/mover/enable.mcfunction")).toContain("scoreboard players set #mover off 0");
+    expect(root).toContain("unless score #mover off matches 1");
+    // Nothing to switch off, and the plain root is the pack itself.
+    expect(files.has("data/test/functions/quiet/disable.mcfunction")).toBe(false);
+    expect(files.has("data/test/functions/root/disable.mcfunction")).toBe(false);
+  });
+
+  it("gives a module that only forwards to one child that child's switch", () => {
+    @Module({ name: "blade" })
+    class Blade {
+      onTick(ctx: any) {
+        ctx.say("spin");
+      }
+    }
+    @Module({ name: "blade_demo", imports: [Blade] })
+    class BladeDemo {}
+    @Module({ name: "root", imports: [BladeDemo] })
+    class Root {}
+
+    const { files, root } = compileRoot(Root);
+    expect(files.get("data/test/functions/blade_demo/disable.mcfunction")).toContain("function test:blade_demo/blade/disable");
+    expect(files.get("data/test/functions/blade_demo/enable.mcfunction")).toContain("function test:blade_demo/blade/enable");
+    expect(root).toContain("unless score #blade off matches 1");
+    expect(root).not.toContain("#blade_demo off");
+  });
+
+  it("runs onDisable / onEnable once per switch, even on a module that doesn't tick", () => {
+    @Module({ name: "held" })
+    class Held {
+      onDisable(ctx: any) {
+        ctx.say("frozen");
+      }
+      onEnable(ctx: any) {
+        ctx.say("thawed");
+      }
+    }
+    @Module({ name: "root", imports: [Held] })
+    class Root {}
+
+    const { files } = compileRoot(Root);
+    const disable = files.get("data/test/functions/held/disable.mcfunction")!;
+    const enable = files.get("data/test/functions/held/enable.mcfunction")!;
+    expect(disable).toContain("if score #held off matches 1 run return 0");
+    expect(disable).toContain("say frozen");
+    expect(enable).toContain("unless score #held off matches 1 run return 0");
+    expect(enable).toContain("say thawed");
+  });
+
+  it("runs the hooks of every module below a disabled parent, unless a module above is already off", () => {
+    @Module({ name: "held" })
+    class Held {
+      onDisable(ctx: any) {
+        ctx.say("frozen");
+      }
+      onEnable(ctx: any) {
+        ctx.say("thawed");
+      }
+    }
+    @Module({ name: "spin" })
+    class Spin {
+      onTick(ctx: any) {
+        ctx.say("spin");
+      }
+    }
+    @Module({ name: "group", imports: [Held, Spin] })
+    class Group {}
+    @Module({ name: "root", imports: [Group] })
+    class Root {}
+
+    const { files } = compileRoot(Root);
+    const fn = (path: string) => files.get(`data/test/functions/${path}.mcfunction`)!;
+    // One-command hook functions are inlined into the switch.
+    expect(fn("group/disable")).toContain("unless score #held off matches 1 run say frozen");
+    expect(fn("group/enable")).toContain("unless score #held off matches 1 run say thawed");
+    expect(fn("group/held/disable")).toContain("unless score #group off matches 1 run say frozen");
+    expect(fn("group/held/enable")).toContain("unless score #group off matches 1 run say thawed");
+  });
+
+  it("gates a module's advancement rewards, revoking them while off so they re-arm", () => {
+    @Module({ name: "box" })
+    class Box {
+      register(dp: Datapack) {
+        dp.event("punch", Trigger.playerHurtEntityMatching({ type: "minecraft:interaction" }), (ctx) => ctx.say("hit"));
+      }
+    }
+    @Module({ name: "root", imports: [Box] })
+    class Root {}
+
+    const { files } = compileRoot(Root);
+    expect(files.has("data/test/functions/box/disable.mcfunction")).toBe(true);
+    const adv = JSON.parse(files.get("data/test/advancements/zzzprivate/box/punch.json")!);
+    const gate = files.get(`data/test/functions/${adv.rewards.function.split(":")[1]}.mcfunction`)!;
+    expect(gate).toContain("if score #box off matches 1 run advancement revoke @s only test:zzzprivate/box/punch");
+    expect(gate).toContain("unless score #box off matches 1 run function test:zzzprivate/box/punch");
+  });
+
+  it("blocks a reward while its triggered area is dormant", () => {
+    @Module({ name: "box" })
+    class Box {
+      register(dp: Datapack) {
+        dp.event("punch", Trigger.playerHurtEntityMatching({ type: "minecraft:interaction" }), (ctx) => ctx.say("hit"));
+      }
+    }
+    @Module({ name: "yard", area: true, trigger: { kind: "score", objective: "phase", target: "#game", equals: 2 }, imports: [Box] })
+    class Yard {}
+    @Module({ name: "root", imports: [Yard] })
+    class Root {}
+
+    const { files } = compileRoot(Root);
+    const gate = files.get("data/test/functions/zzzprivate/twine/reward/yard/box/punch.mcfunction")!;
+    expect(gate).toContain("unless score #yard active matches 1 run advancement revoke @s only test:zzzprivate/yard/box/punch");
+    expect(gate).toContain("unless score #box off matches 1 if score #yard active matches 1 run function test:zzzprivate/yard/box/punch");
+  });
+
+  it("deactivates a disabled area and refuses to activate it", () => {
+    @Module({ name: "zone", area: true, trigger: { kind: "score", objective: "phase", target: "#game", equals: 2 } })
+    class Zone {
+      onTick(ctx: any) {
+        ctx.say("in");
+      }
+    }
+    @Module({ name: "root", imports: [Zone] })
+    class Root {}
+
+    const { files } = compileRoot(Root);
+    expect(files.get("data/test/functions/zone/disable.mcfunction")).toContain(
+      "if score #zone active matches 1 run scoreboard players set #zone active 0",
+    );
+    const activate = files.get("data/test/functions/zzzprivate/zone/activate.mcfunction")!;
+    expect(activate.indexOf("if score #zone off matches 1 run return 0")).toBeLessThan(
+      activate.indexOf("scoreboard players set #zone active 1"),
+    );
+  });
+
+  it("gives an imports-only module its own switched tick over its children", () => {
+    @Module({ name: "leaf" })
+    class Leaf {
+      onTick(ctx: any) {
+        ctx.say("a");
+      }
+    }
+    @Module({ name: "leaf2" })
+    class Leaf2 {
+      onTick(ctx: any) {
+        ctx.say("b");
+      }
+    }
+    @Module({ name: "group", imports: [Leaf, Leaf2] })
+    class Group {}
+    @Module({ name: "root", imports: [Group] })
+    class Root {}
+
+    const { files, root } = compileRoot(Root);
+    expect(root).toContain("unless score #group off matches 1 run function test:zzzprivate/group/tick");
+    const group = files.get("data/test/functions/zzzprivate/group/tick.mcfunction")!;
+    expect(group).toContain("unless score #leaf off matches 1 run say a");
+    expect(group).toContain("unless score #leaf2 off matches 1 run say b");
+  });
+});
+
 describe("triggers", () => {
   it("emits a region detector that runs only while the area is inactive", () => {
     @Module({
@@ -159,7 +467,7 @@ describe("triggers", () => {
       p.endsWith("zzzprivate/vaultlike/enter_0.mcfunction"),
     )![1];
     expect(reward).toContain(
-      "if score #vaultlike active matches 0 positioned 1 2 3 if entity @s[distance=..12] run scoreboard players set #vaultlike active 1",
+      "if score #vaultlike active matches 0 positioned 1 2 3 if entity @s[distance=..12] run function test:zzzprivate/vaultlike/activate",
     );
     expect(reward).toContain(
       "advancement revoke @s only test:zzzprivate/vaultlike/enter_0",
@@ -185,7 +493,7 @@ describe("triggers", () => {
 
     expect(tick).toContain("if score #scored active matches 0");
     expect(tick).toContain("if score #game phase matches 2");
-    expect(tick).toContain("scoreboard players set #scored active 1");
+    expect(tick).toContain("run function test:zzzprivate/scored/activate");
   });
 
   it("activates a score area across a band of values, not just one", () => {
@@ -206,7 +514,7 @@ describe("triggers", () => {
     const { tick } = compileRoot(Root);
 
     expect(tick).toContain("if score CurrentLevel Tunnel matches 110..161");
-    expect(tick).toContain("scoreboard players set #stage active 1");
+    expect(tick).toContain("run function test:zzzprivate/stage/activate");
   });
 
   it("latches a score area by default (no deactivate side)", () => {
@@ -269,7 +577,7 @@ describe("triggers", () => {
     // Armed only while inactive, disarmed once the set empties.
     expect(tick).toContain("if score #occupied active matches 0");
     expect(tick).toContain(
-      "if entity @a[tag=Inside,limit=1] run scoreboard players set #occupied active 1",
+      "if entity @a[tag=Inside,limit=1] run function test:zzzprivate/occupied/activate",
     );
     expect(tick).toContain(
       "unless entity @a[tag=Inside,limit=1] run scoreboard players set #occupied active 0",
@@ -292,7 +600,7 @@ describe("triggers", () => {
 
     const { tick } = compileRoot(Root);
 
-    expect(tick).toContain("scoreboard players set #sticky active 1");
+    expect(tick).toContain("run function test:zzzprivate/sticky/activate");
     expect(tick).not.toContain("set #sticky active 0");
   });
 
@@ -373,7 +681,7 @@ describe("triggers", () => {
     );
     // The inner area's entry advancement re-checks the parent flag before activating.
     expect(all).toContain(
-      "if score #outer active matches 1 if score #inner active matches 0 positioned 9 9 9 if entity @s[distance=..3] run scoreboard players set #inner active 1",
+      "if score #outer active matches 1 if score #inner active matches 0 positioned 9 9 9 if entity @s[distance=..3] run function test:zzzprivate/outer/inner/activate",
     );
   });
 
@@ -446,7 +754,7 @@ describe("triggers", () => {
       "positioned 200 64 200 if entity @a[distance=..5,limit=1]",
     );
     expect(
-      all.match(/scoreboard players set #yard active 1/g)?.length,
+      all.match(/run function test:zzzprivate\/yard\/activate/g)?.length,
     ).toBeGreaterThanOrEqual(2);
   });
 
@@ -667,5 +975,36 @@ describe("register scope", () => {
 
     expect(thing).not.toContain("execute in");
     expect(thing).toContain("setblock 0 64 0 minecraft:stone");
+  });
+});
+
+describe("module folders", () => {
+  it("nests a module under its only parent, but keeps shared and root-level ones at the top", () => {
+    @Module({ name: "c" })
+    class C {
+      onTick(ctx: any) {
+        ctx.say("c");
+      }
+    }
+    @Module({ name: "b" })
+    class B {
+      onTick(ctx: any) {
+        ctx.say("b");
+      }
+      register(dp: Datapack) {
+        moduleFn(B, "x", { public: true })(dp).build((ctx) => ctx.say("x"));
+      }
+    }
+    @Module({ name: "a", imports: [B, C] })
+    class A {}
+    @Module({ name: "root", imports: [A, C] })
+    class Root {}
+
+    const { files } = compileRoot(Root);
+    const has = (path: string) => files.has(`data/test/functions/${path}.mcfunction`);
+    expect(has("a/disable")).toBe(true);
+    expect(has("a/b/disable")).toBe(true);
+    expect(has("a/b/x")).toBe(true);
+    expect(has("c/disable")).toBe(true);
   });
 });

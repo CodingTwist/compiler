@@ -2,7 +2,7 @@
 import type { Datapack, FunctionContext, FunctionRef, Dimension } from "helix";
 import type { ModuleRef } from "../module.interface";
 import type { Graph, Node } from "../graph";
-import type { ActiveFlags } from "../flags";
+import type { ActiveFlags, ModuleSwitches } from "../flags";
 import type { Room } from "../rooms";
 import type { EventLatches } from "../events";
 
@@ -13,9 +13,17 @@ export type Emit = (ctx: FunctionContext) => void;
 export interface Wiring {
   graph: Graph;
   flags: ActiveFlags;
+  /** Each module's in-game disable switch. */
+  switches: ModuleSwitches;
+  /** Tick functions each module's `register` added, run first in its tick every tick. */
+  owned: Map<ModuleRef, Emit[]>;
+  /** A module's own `tick` function, built into instead of creating `<name>/tick`. */
+  adopted: Map<ModuleRef, FunctionRef>;
   latches: EventLatches;
   dp: Datapack;
   needsTick: (ref: ModuleRef) => boolean;
+  /** Modules that only forward to one child and share its switch, so their tick call isn't gated. */
+  forwards: Map<ModuleRef, ModuleRef>;
   activateOf: Map<ModuleRef, FunctionRef>;
   deactivateOf: Map<ModuleRef, FunctionRef>;
   /** Each `entrances` area's `<name>/enter`. */

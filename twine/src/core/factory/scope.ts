@@ -1,14 +1,18 @@
 // The `ModuleScope` a module's `register` receives.
-import type { Datapack, Dimension } from "helix";
+import { Range } from "helix";
+import type { Datapack, Dimension, Score } from "helix";
 import type { ModuleScope } from "../module.interface";
 
 /**
  * The {@link ModuleScope} passed to `register`: its dimension and a function factory that uses it.
+ *
+ * `offs` are the switch scores of the module and the modules above it.
  */
 export function scopeFor(
   dp: Datapack,
   name: string,
   dimension: Dimension | undefined,
+  offs: Score[],
 ): ModuleScope {
   return {
     name,
@@ -20,6 +24,14 @@ export function scopeFor(
         else body(ctx);
       });
       return fn;
+    },
+    whenOff(fnName, body) {
+      return this.fn(fnName, (ctx) => {
+        let none = ctx.execute();
+        for (const off of offs) none = none.unlessScoreMatches(off, Range.exactly(1));
+        none.run((b) => b.return_(0));
+        body(ctx);
+      });
     },
   };
 }

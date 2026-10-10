@@ -3,9 +3,10 @@ import "reflect-metadata";
 import path from "path";
 import { Datapack, ignoreSourceFrames, v1_20_4 } from "helix";
 import { difficulty } from "spool/plugins/difficulty";
-import type { BuildEnv, ModuleClass } from "../module.interface";
+import type { BuildEnv, ModuleClass, ModuleRef } from "../module.interface";
 import { buildEnv, setBuildEnv } from "../env";
-import { ActiveFlags } from "../flags";
+import { setModulePaths } from "../module-fn";
+import { ActiveFlags, ModuleSwitches } from "../flags";
 import { EventLatches } from "../events";
 import { buildGraph, needsTickMemo, resolveDimensions } from "../graph";
 import { emitArea, wireTick, type Wiring } from "../tick-wiring";
@@ -15,6 +16,8 @@ import { assignRooms } from "../rooms";
 import type { FactoryOptions } from "./options";
 import { makePhaseAllocator } from "./phase";
 import { scopeFor } from "./scope";
+import { buildSwitches, findForwarders, gateRewards } from "./switches";
+import { registerAndClaimTicks } from "./tick-owners";
 
 // Debug source tracking: lines twine emits itself point at twine, not the user's code.
 // `../../..` is the package root from `dist/core/factory/`; update it if this file moves.
@@ -52,6 +55,7 @@ export class DatapackFactory {
 
     const graph = buildGraph(root, env, opts.only);
     if (!graph.nodes.size) return dp; // `only` selected no modules
+    setModulePaths(dp, graph.paths);
 
     // ponytail: every twine pack gets this, used or not; gate on use if that ever matters.
     difficulty(dp);
@@ -59,12 +63,25 @@ export class DatapackFactory {
     // Each module's dimension, so its lifecycle, ticks and functions run where the module is.
     const dims = resolveDimensions(graph);
 
-    // register: arbitrary one-off setup, children-first.
-    for (const ref of graph.order) {
+    const switches = new ModuleSwitches(dp);
+    // ponytail: a shared import checks its first parent's chain only, like gateRewards.
+    const parent = new Map<ModuleRef, ModuleRef>();
+    for (const [ref, node] of graph.nodes)
+      for (const child of node.children) if (!parent.has(child)) parent.set(child, ref);
+    // Unswitched modules' scores are never set, so checking them too is harmless.
+    const offsOf = (ref: ModuleRef) => {
+      const offs = [];
+      for (let at: ModuleRef | undefined = ref; at; at = parent.get(at))
+        offs.push(switches.score(graph.nodes.get(at)!.meta.name));
+      return offs;
+    };
+
+    // register: arbitrary one-off setup, children-first. Tick functions it adds tick under the module.
+    const { owned, resets, adopted, rewards } = registerAndClaimTicks(dp, graph, (ref) => {
       const { instance, meta } = graph.nodes.get(ref)!;
-      const group = dp.root.group(meta.name);
-      instance.register?.(group, scopeFor(group, meta.name, dims.get(ref)));
-    }
+      const group = dp.root.group(graph.paths.get(ref)!);
+      instance.register?.(group, scopeFor(group, meta.name, dims.get(ref), offsOf(ref)));
+    });
 
     // load: seed every area's flag, then run all (ungated) load bodies.
     const loaders = graph.order.filter(
@@ -86,6 +103,7 @@ export class DatapackFactory {
       dp,
       graph,
       flags,
+      switches,
       latches,
       dims,
       areas,
@@ -94,12 +112,34 @@ export class DatapackFactory {
 
     // tick: one tree walk. An area's ticks, its children's ticks, and its children's triggers are
     // all behind its `active` flag, so a dormant area costs one check.
+    const needsTick = needsTickMemo(
+      graph,
+      (ref) => Boolean(owned.get(ref)?.length) || adopted.has(ref),
+    );
+    const rootIsArea = graph.nodes.get(graph.root)!.meta.area;
+    // A module that ticks, answers an advancement or has a disable hook can be switched off in
+    // game; a plain root can't, as it is the pack.
+    const switched = graph.order.filter((ref) => {
+      const { instance } = graph.nodes.get(ref)!;
+      const has = needsTick(ref) || rewards.has(ref) || instance.onDisable || instance.onEnable;
+      return has && (rootIsArea || ref !== graph.root);
+    });
+    const forwards = findForwarders(graph, switched, (ref) =>
+      Boolean(owned.get(ref)?.length) || adopted.has(ref) || rewards.has(ref),
+    );
+    buildSwitches(dp, graph, switched, switches, flags, deactivateOf, forwards);
+    const gated = new Set(switched.filter((ref) => !forwards.has(ref)));
+    gateRewards(dp, graph, rewards, gated, switches, flags);
     const w: Wiring = {
       graph,
       flags,
+      switches,
+      owned,
+      adopted,
       latches,
       dp,
-      needsTick: needsTickMemo(graph),
+      needsTick,
+      forwards,
       activateOf,
       deactivateOf,
       enterOf,
@@ -111,12 +151,11 @@ export class DatapackFactory {
     // A root that is an area gets the same gating as a child area, so it doesn't need a wrapper
     // module.
     if (w.needsTick(graph.root)) {
-      const rootIsArea = graph.nodes.get(graph.root)!.meta.area;
-      dp.tick((ctx) =>
-        rootIsArea
-          ? emitArea(w, graph.root, ctx)
-          : wireTick(w, graph.root, ctx),
-      );
+      dp.tick((ctx) => {
+        for (const reset of resets) reset(ctx);
+        if (rootIsArea) emitArea(w, graph.root, ctx);
+        else wireTick(w, graph.root, ctx);
+      });
     }
 
     consolidateTick(dp);

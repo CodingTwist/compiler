@@ -87,8 +87,9 @@ A `DatapackModule` may implement any of:
   only reaches what the framework itself emits.
 - `onLoad(ctx)` - appended to the shared `load` function; always runs (not gated).
 - `onTick(ctx)` - appended to the shared `tick` function, but **only reached while every
-  `area` ancestor is active** - the parent's single `active` check skips the whole subtree
-  for free when dormant. Put per-tick work here.
+  `area` ancestor is active and the module isn't switched off** - the parent's single `active`
+  check skips the whole subtree for free when dormant. Put per-tick work here. A `tick`-tagged
+  function created in `register` ticks under the module the same way.
 - `onActivate(ctx)` / `onDeactivate(ctx)` - edge functions for an `area` module
   (`<name>/activate` / `<name>/deactivate`), e.g. summon / despawn a level's entities.
 - `onEnter(ctx)` - for an `entrances` area only: runs as the player who walks in
@@ -100,8 +101,12 @@ A `DatapackModule` may implement any of:
   function, so a pack can apply its own conventions (trace line, tag). Defaults to
   `group.createFunction(name)`.
 
-`register(dp)` receives the module's group (`dp.root.group(name)`), so its functions land
-under `<name>/`. Functions are private (`zzzprivate/<name>/...`) unless created with
+`register(dp)` receives the module's group, so its functions land under its folder, and every
+`<name>/...` below means that folder. The folder is `<name>/`, nested under the parent's folder
+when exactly one non-root module imports it (`floating/sword_demo/sword/`), so it follows the
+import tree. A module imported by several parents stays at the top, since its switch is global.
+The paths are `Graph.paths` (`graph.ts`), and `moduleFn` reads them too. Scores still use the
+bare name. A module whose second parent is pruned by `env` nests in that build only. Functions are private (`zzzprivate/<name>/...`) unless created with
 `dp.public` / `scope.fn(n, body, { public: true })`. Framework plumbing (tick, rearm,
 enter_N, dispatch, and activate/deactivate of triggered areas) is private; an area with no
 trigger gets public `activate`/`deactivate`, and item give / `debug/*` commands are public.
@@ -163,6 +168,37 @@ single owned entry: `consolidateTick(dp)` (run automatically at the end of
 after_ `create` (raw helix/spool calls, as `lab/src/pack.ts` does for grapple), call
 `consolidateTick(datapack)` again just before `writeDatapack` to sweep those too. Backed by
 helix's `dp.untag(name, tag)` / `dp.functionRef(name)` mechanism primitives.
+
+**Ticks a module creates tick under that module.** `registerAndClaimTicks`
+(`core/factory/tick-owners.ts`) runs each module's `register` and takes any `tick`-tagged function
+it creates out of the root tick, wherever it is named, so area gates and switches cover it:
+
+- A tick the module creates runs first in its `<name>/tick`, every tick (not throttled). A
+  function the module names `tick` in its own group becomes its `<name>/tick`.
+- A plugin's tick (`zzzplugin/<P>/`) runs from each module whose `register` called `dp.plugin(P)`
+  (helix's `onPluginUse` hook). With several users it sits behind a `#<P> twine.ran` latch that
+  the root tick resets, so it runs once if any user is ticking. A plugin that memoizes must still
+  call `this.root.plugin(name)` on every use, or later users go unseen (see rigidbody/grapple).
+- helix's own `helix/` group (the clock) and ticks added after `register` stay in the root tick.
+  Shared per-tick work belongs in a plugin home, never in one module's group.
+
+**Switching a module off in game.** Every module that ticks or adds an advancement reward (and a
+root area) gets public
+`<name>/disable` / `<name>/enable`, writing `#<name> off` (`ModuleSwitches` in `flags.ts`; never
+reset on load, so it survives `/reload`). Each child tick call carries `unless score #<name> off
+matches 1`, which helix merges into the existing `execute`. A module with only imports gets its own
+`<name>/tick` so the switch covers its children. Areas aren't gated in the tick: `disable` runs
+`deactivate`, and `activate` returns early while off, which covers every way in (trigger,
+advancement reward, room, by hand). Advancement rewards a module's `register` adds are re-pointed at
+`twine/reward/<path>` (`gateRewards`), which runs the reward only while the module and its switched
+ancestors are on and every triggered area above it is active, and otherwise revokes so it
+re-arms. Manual areas don't gate rewards, since a reward may be what activates them. Plugin rewards are not gated. Vanilla AI
+keeps running, and `/function` calls still work. A shared plugin tick (one with several users) keeps
+running for the other users and still reaches this module's entities, so a module freezes them in
+`onDisable` and releases them in `onEnable` (e.g. rigidbody `freeze`/`thaw`). Each hook runs once per switch. A
+parent's switch runs the hooks of every module below it that isn't off itself, and a module's own
+switch skips its hooks while a module above it is off (`switch-hooks.ts`). Things made outside the tick while off use `scope.whenOff(name, body)`: a mob's `summon`
+freezes the new mob through it, so a mob summoned while disabled doesn't walk around.
 
 **One call per module, never inlined.** Each ticking module's subtree (its `onTick`, `@On`
 polls, child modules, area presence checks) lands in its own `<name>/tick`

@@ -7,3 +7,9 @@ export * from "./core/ir/lower";
 export { analyzeCost, formatCostReport, NBT_READ_MIN_PERIOD } from "./core/report/cost";
 export { analyzeProfile, formatProfileReport, toFoldedStacks } from "./core/report/profile";
 export { normalizeId, validateRegistryId } from "./versions/registry";
+
+import type { Datapack } from "./core/ir/datapack";
+import type { AdvancementDef } from "./core/values/advancement";
+
+/** The pack's registered advancements (name → definition), for layers that rewire rewards. */
+export const advancementDefs = (dp: Datapack): ReadonlyMap<string, AdvancementDef> => dp.advancementDefs;

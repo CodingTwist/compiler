@@ -121,7 +121,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
       const attacked = sharedFn(dp, "attacked", (c) =>
         c.execute().on(Relation.ATTACKER).run((b) => b.return_(1)),
       );
-      const key = `relay_hit/${relay.damage}_${relay.type ?? "generic"}`.replace(/\W/g, (ch) => (ch === "/" ? ch : "_"));
+      const key = `relay_hit/${relay.damage}_${relay.type?.render() ?? "generic"}`.replace(/\W/g, (ch) => (ch === "/" ? ch : "_"));
       const hit = sharedFn(dp, key, (c) => {
         c.execute()
           .on(Relation.VEHICLE)

@@ -19,7 +19,7 @@ import { defineSolve } from "./solve";
 import { definePass, resolvePenetration } from "./passes";
 import { collidePairs, definePairs } from "./pairs";
 import { checkSleep, render, RENDER_INIT } from "./render";
-import { defineImpulse, spawnBody, type SpawnOptions } from "./body";
+import { defineImpulse, freeze, spawnBody, thaw, type SpawnOptions } from "./body";
 import { defineRay, raycast } from "./ray";
 import type { Ray } from "../raycast";
 import { pointOnBody, spring, type LocalPoint, type SpringOptions } from "./spring";
@@ -38,6 +38,10 @@ export interface RigidOptions extends Partial<RigidTuning> {
 export interface RigidBodies {
   /** Summons a body at the current position. */
   spawn(ctx: FunctionContext, opts: SpawnOptions): void;
+  /** Holds the executing body still until {@link thaw}, even while other bodies keep simulating. */
+  freeze(ctx: FunctionContext): void;
+  /** Lets a body held by {@link freeze} move again. */
+  thaw(ctx: FunctionContext): void;
   /** Applies {@link input} to the executing body. */
   impulse(ctx: FunctionContext): void;
   /** Where to write an impulse before {@link impulse}: world point and impulse vector. */
@@ -109,6 +113,8 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
 
   return {
     spawn: (ctx, o) => spawnBody(s, ctx, o),
+    freeze: (ctx) => freeze(s, ctx),
+    thaw: (ctx) => thaw(s, ctx),
     impulse: (ctx) => ctx.call(s.fn.impulse),
     spring: (ctx, o) => spring(s, t.gravity, ctx, o, input),
     halfAxes: () => {
@@ -136,9 +142,11 @@ export const rigidbody: KitPlugin = {
   name: "rigidbody",
   install() {
     Datapack.prototype.rigidbody = function (this: Datapack, opts: RigidOptions = {}) {
+      // Asked for on every call, not just the first, so the pack sees each use.
+      const home = this.root.plugin("rigidbody");
       const existing = installed.get(this.root);
       if (existing) return existing;
-      const rb = defineRigidBodies(this.root.plugin("rigidbody"), opts);
+      const rb = defineRigidBodies(home, opts);
       installed.set(this.root, rb);
       return rb;
     };

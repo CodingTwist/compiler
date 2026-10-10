@@ -77,7 +77,11 @@ describe("defineItem", () => {
     expect(adv).toBeDefined();
     const json = JSON.parse(adv!);
     expect(json.criteria.trigger.trigger).toBe("minecraft:player_hurt_entity");
-    expect(json.rewards.function).toBe("test:zzzprivate/item/stick/on_attack");
+    // The item's off switch gates the reward, which then runs the item's own.
+    expect(json.rewards.function).toBe("test:zzzprivate/twine/reward/item/stick/on_attack");
+    expect(file("zzzprivate/twine/reward/item/stick/on_attack.mcfunction")).toContain(
+      "run function test:zzzprivate/item/stick/on_attack",
+    );
 
     const reward = file("zzzprivate/item/stick/on_attack.mcfunction");
     expect(reward).toBeDefined();
@@ -130,7 +134,7 @@ describe("defineItem", () => {
 
     // One scan per tick: every player whose count went >=1. It's one line, so it's inlined.
     expect(tick).toContain(
-      "execute as @a[scores={rc_carrot_on_a_stick=1..}] at @s run function test:zzzprivate/item/carrot_on_a_stick/rc_tick/exec_0",
+      "as @a[scores={rc_carrot_on_a_stick=1..}] at @s run function test:zzzprivate/item/carrot_on_a_stick/rc_tick/exec_0",
     );
 
     // Inside: reset first, then the body only for holders.
@@ -154,7 +158,7 @@ describe("defineItem", () => {
     class Root {}
 
     const { tick, files } = compile(Root);
-    expect(tick).toContain("execute as @a[predicate=test:zzz/holding/stick]");
+    expect(tick).toContain("as @a[predicate=test:zzz/holding/stick]");
     expect(
       [...files.keys()].some((p) => p.includes("zzz/holding/stick.json")),
     ).toBe(true);

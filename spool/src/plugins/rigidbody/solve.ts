@@ -48,8 +48,8 @@ export function prepareContact(s: RigidState, t: RigidTuning, ctx: FunctionConte
     const upward = c.normal.y.greaterThan(0.5);
     c.oim.assign(o.invMass);
     c.oii.assign(o.invInertia);
-    // Resting on a grounded or sleeping body treats it as ground, or stacks sink and jitter.
-    ctx.if(or(o.sleeping.equal(1), and(o.support.atLeast(3), upward)), () => {
+    // Resting on a grounded, sleeping or frozen body treats it as ground, or stacks sink and jitter.
+    ctx.if(or(o.sleeping.atLeast(1), and(o.support.atLeast(3), upward)), () => {
       c.oim.set(0);
       c.oii.set(0);
     });

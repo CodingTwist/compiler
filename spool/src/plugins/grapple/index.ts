@@ -39,9 +39,11 @@ export const grapple: KitPlugin = {
       this: Datapack,
       opts: GrappleOptions = {},
     ): Grapple {
+      // Asked for on every call, not just the first, so the pack sees each use.
+      const home = this.root.plugin("grapple");
       const existing = installed.get(this.root);
       if (existing) return existing;
-      const g = defineGrapple(this.root.plugin("grapple"), opts);
+      const g = defineGrapple(home, opts);
       installed.set(this.root, g);
       return g;
     };

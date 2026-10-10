@@ -32,9 +32,9 @@ describe("entrances areas", () => {
   });
 
   it("is on while anyone is a member", () => {
-    expect(all).toContain("if score #hall active matches 0 if entity @a[scores={where=1},limit=1] run scoreboard players set #hall active 1");
+    expect(all).toContain("if score #hall active matches 0 if entity @a[scores={where=1},limit=1] run function t:zzzprivate/hall/activate");
     expect(fn("hall/tick")).toContain("unless entity @a[scores={where=1},limit=1] run scoreboard players set #hall active 0");
-    expect(fn("hall/place")).toContain("if score #hall active matches 0 run scoreboard players set #hall active 1");
+    expect(fn("hall/place")).toContain("if score #hall active matches 0 run function t:zzzprivate/hall/activate");
   });
 });
 

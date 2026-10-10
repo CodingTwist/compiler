@@ -69,7 +69,7 @@ function armByAdvancement(
   const activate = w.activateOf.get(ref)!;
   const self = w.flags.score(meta.name);
   zones.forEach((zone, i) => {
-    const name = `${meta.name}/enter_${i}`;
+    const name = `${w.graph.paths.get(ref)!}/enter_${i}`;
     if (w.dp.functionRef(w.dp.functionName(name))) return; // area reached from a second parent: already armed
     const trigger = locationOf(zone, dim);
     w.dp.event(name, trigger, (ctx) => {
@@ -88,7 +88,7 @@ function armByAdvancement(
 
 /**
  * One `location` advancement per entrance: walking in as someone not already in the room runs
- * `<name>/enter` as them.
+ * `<path>/enter` as them.
  */
 function armEntrances(
   w: Wiring,
@@ -100,7 +100,7 @@ function armEntrances(
   const room = w.rooms.get(ref)!;
   const enter = w.enterOf.get(ref)!;
   triggerZones(meta.trigger!).forEach((zone, i) => {
-    const name = `${meta.name}/enter_${i}`;
+    const name = `${w.graph.paths.get(ref)!}/enter_${i}`;
     if (w.dp.functionRef(w.dp.functionName(name))) return; // reached from a second parent
     const trigger = locationOf(zone, dim);
     w.dp.event(name, trigger, (ctx) => {

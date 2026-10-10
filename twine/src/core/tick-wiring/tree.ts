@@ -1,7 +1,8 @@
-// Walks the module graph and emits each tick, gating child areas.
+// Walks the module graph and emits each tick, gating child areas and disabled modules.
+// A disabled area needs no tick gate: `disable` deactivates it and `activate` refuses while off.
+import { Range } from "helix";
 import type { FunctionContext, Dimension, Score } from "helix";
 import type { ModuleRef } from "../module.interface";
-import { getEventHandlers } from "../events";
 import type { Wiring } from "./types";
 import { emitTick, moduleTick } from "./module-tick";
 import { emitArm } from "./arm";
@@ -9,7 +10,8 @@ import { emitPresence } from "./presence";
 
 /**
  * Appends a module's tick body, then recurses into children.
- * Each child area adds a trigger check (while inactive) and a gated block (while active).
+ * Each child is skipped while disabled. A child area adds a trigger check (while inactive) and a
+ * gated block (while active).
  */
 export function wireTick(
   w: Wiring,
@@ -23,24 +25,21 @@ export function wireTick(
   for (const childRef of node.children) {
     if (!w.needsTick(childRef)) continue; // nothing to run below → emit nothing
     const child = w.graph.nodes.get(childRef)!;
-    if (!child.meta.area) {
-      // A module with only imports gets no `<name>/tick`; it would just forward.
-      if (
-        !child.instance.onTick &&
-        getEventHandlers(child.instance).length === 0
-      ) {
-        wireTick(w, childRef, ctx, dim, gates);
-        continue;
-      }
-      // gated by (and in the dimension of) ancestors
-      ctx.call(
-        moduleTick(w, childRef, dim, (c) =>
-          wireTick(w, childRef, c, dim, gates),
-        ),
-      );
+    if (child.meta.area) {
+      emitArea(w, childRef, ctx, dim, gates);
       continue;
     }
-    emitArea(w, childRef, ctx, dim, gates);
+    // Its own `<name>/tick` behind its switch, so disabling it stops its whole subtree. A forwarder
+    // shares its child's switch, which the child's call checks.
+    const tick = moduleTick(w, childRef, dim, (c) =>
+      wireTick(w, childRef, c, dim, gates),
+    );
+    if (w.forwards.has(childRef)) ctx.call(tick);
+    else
+      ctx
+        .execute()
+        .unlessScoreMatches(w.switches.score(child.meta.name), Range.exactly(1))
+        .run((b) => b.call(tick));
   }
 }
 

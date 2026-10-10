@@ -28,6 +28,12 @@ export interface ModuleScope {
     body: (ctx: FunctionContext) => void,
     opts?: { public?: boolean },
   ): FunctionRef;
+
+  /**
+   * Creates a private function that runs `body` only while this module, or a module above it, is
+   * switched off in game. For things made outside the tick while off, e.g. freezing a new mob.
+   */
+  whenOff(name: string, body: (ctx: FunctionContext) => void): FunctionRef;
 }
 
 /**
@@ -79,6 +85,15 @@ export interface DatapackModule {
    * `<name>/deactivate`.
    */
   onDeactivate?(ctx: FunctionContext): void;
+
+  /**
+   * Runs once when this module is switched off in game (`<name>/disable`), e.g. to freeze its
+   * entities, since shared plugin ticks may still reach them.
+   */
+  onDisable?(ctx: FunctionContext): void;
+
+  /** Runs once when this module is switched back on (`<name>/enable`), to undo {@link onDisable}. */
+  onEnable?(ctx: FunctionContext): void;
 }
 
 /** A class implementing {@link DatapackModule}, decorated with {@link Module}. */
@@ -104,7 +119,10 @@ export type BuildEnv = "dev" | "prod";
 
 /** Metadata attached to a class by the {@link Module} decorator. */
 export interface ModuleMetadata {
-  /** Stable module id. Used as the scoreboard name and the namespace for its functions. */
+  /**
+   * Stable module id, used for its scores and its function folder. The folder sits under its
+   * parent's (`floating/sword/`) when exactly one non-root module imports it.
+   */
   name: string;
 
   /**

@@ -20,6 +20,8 @@ function world(...bodies: BodyInit[]) {
   const dp = new Datapack("test", v26_3);
   const rb = dp.rigidbody();
   bodies.forEach((b, n) => dp.public(`spawn_${n}`).build((ctx) => rb.spawn(ctx, { item: Item.STONE, rotation: b.rotation })));
+  dp.public("freeze").build((ctx) => ctx.execute().as(rb.bodies()).run((b) => rb.freeze(b)));
+  dp.public("thaw").build((ctx) => ctx.execute().as(rb.bodies()).run((b) => rb.thaw(b)));
   const sim = new Sim(buildDatapack(dp), {
     block: (x, y) => (y < FLOOR || x >= WALL ? "minecraft:stone" : "minecraft:air"),
     blockTags: { "minecraft:air": ["minecraft:air"] },
@@ -55,6 +57,22 @@ function tiltFromFlat([w, i, j, k]: number[]): number {
 }
 
 const REST = FLOOR + 0.5;
+
+describe("rigidbody freeze (emitted commands, interpreted)", () => {
+  it("holds a falling body in the air until thawed, then lets it land", () => {
+    const w = world({ at: [0.5, 68.5, 0.5] });
+    w.run(3);
+    w.sim.run("function test:freeze");
+    const held = w.pos(0);
+    w.run(20);
+    expect(w.pos(0)).toEqual(held);
+    w.sim.run("function test:thaw");
+    w.run(400);
+    expect(w.sim.errors).toEqual([]);
+    expect(w.asleep()).toBe(true);
+    expect(Math.abs(w.pos(0)[1] - REST)).toBeLessThanOrEqual(0.025);
+  });
+});
 
 describe("rigidbody on a flat floor (emitted commands, interpreted)", () => {
   it("lands a level cube on the floor and sleeps", () => {

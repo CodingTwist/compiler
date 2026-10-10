@@ -1,5 +1,5 @@
 // Spawning bodies and pushing them.
-import { EntityType, Float, ItemDisplay, Nbt, Path, Pos, Selector, math } from "helix";
+import { EntityType, Float, ItemDisplay, Nbt, Path, Pos, Range, Selector, math } from "helix";
 import type { FunctionContext, ItemValue, Quat, ScoreVec3 } from "helix";
 import { type RigidState } from "./state";
 
@@ -69,8 +69,28 @@ export function defineImpulse(s: RigidState, input: { point: ScoreVec3; impulse:
   });
 }
 
+/** Sleep state of a frozen body: never stepped or woken, and others treat it as ground. */
+const FROZEN = 2;
+
 /** Clears the sleep flag and primes the motion sum so the body can't fall straight back asleep. */
 export function wake(s: RigidState, ctx: FunctionContext): void {
-  s.body.sleeping.set(0, ctx);
-  s.body.motion.set(0.01, ctx);
+  // A frozen body stays put until thawed.
+  ctx.execute().unlessScoreMatches(s.body.sleeping, Range.exactly(FROZEN)).run((b) => {
+    s.body.motion.set(0.01, b);
+    s.body.sleeping.set(0, b);
+  });
+}
+
+/** Holds the executing body still, keeping its velocity for {@link thaw}. */
+export function freeze(s: RigidState, ctx: FunctionContext): void {
+  // ponytail: a frozen body keeps its velocity, so a body resting on it feels that drift; zero it if that shows.
+  s.body.sleeping.set(FROZEN, ctx);
+}
+
+/** Lets a frozen body move again. */
+export function thaw(s: RigidState, ctx: FunctionContext): void {
+  ctx.execute().ifScoreMatches(s.body.sleeping, Range.exactly(FROZEN)).run((b) => {
+    s.body.motion.set(0.01, b);
+    s.body.sleeping.set(0, b);
+  });
 }

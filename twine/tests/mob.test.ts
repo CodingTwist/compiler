@@ -40,6 +40,40 @@ function build(version?: VersionProfile) {
 }
 
 describe("defineMob", () => {
+  it("freezes its mobs on disable and thaws all but the ones already without AI on enable", () => {
+    const mob = defineMob(Husk({}), Display(Block.STONE)).toModule("sentinel");
+    @Module({ name: "root", imports: [mob] })
+    class Root {}
+    const files = buildDatapack(DatapackFactory.create(Root as never, { name: "test", env: "dev" }));
+    const fn = (name: string) =>
+      [...files].find(([path]) => path.endsWith(`twine/${name}/sentinel.mcfunction`))![1];
+    expect(fn("disable")).toContain(
+      "execute as @e[tag=sentinel,nbt={NoAI:1b},type=minecraft:husk] run tag @s add sentinel.no_ai",
+    );
+    expect(fn("disable")).toContain(
+      "execute as @e[tag=sentinel,type=minecraft:husk] run data merge entity @s {NoAI:1b}",
+    );
+    expect(fn("enable")).toContain(
+      "execute as @e[tag=sentinel,tag=!sentinel.no_ai,type=minecraft:husk] run data merge entity @s {NoAI:0b}",
+    );
+  });
+
+  it("freezes a mob summoned while its module, or one above it, is off", () => {
+    const mob = defineMob(Husk({}), Display(Block.STONE)).toModule("sentinel");
+    @Module({ name: "keep", imports: [mob] })
+    class Keep {}
+    @Module({ name: "root", imports: [Keep] })
+    class Root {}
+    const files = buildDatapack(DatapackFactory.create(Root as never, { name: "test", env: "dev" }));
+    const fn = (name: string) => [...files].find(([path]) => path.endsWith(`/${name}.mcfunction`))![1];
+    expect(fn("keep/sentinel/summon")).toContain("function test:zzzprivate/keep/sentinel/freeze_new");
+    const freeze = fn("keep/sentinel/freeze_new");
+    expect(freeze).toContain("execute unless score #sentinel off matches 1 unless score #keep off matches 1");
+    expect(freeze).toContain(
+      "execute as @e[distance=..1,tag=sentinel,tag=sentinel.new,type=minecraft:husk] run data merge entity @s {NoAI:1b}",
+    );
+  });
+
   it("summons the mob and its rig, then mounts one on the other", () => {
     const all = build();
     expect(all).toContain(
@@ -85,7 +119,8 @@ describe("defineMob", () => {
     expect(all).toContain(
       "execute on vehicle on vehicle run damage @s 4\ndata remove entity @s attack",
     );
-    expect(all).not.toContain("nbt=");
+    // Only the once-off freeze on disable reads NBT.
+    expect(all.split("\n").filter((l) => l.includes("nbt=") && !l.includes("sentinel.no_ai"))).toEqual([]);
     // Exactly the rig's own vehicle, and yaw only - a copied pitch tilts the model.
     expect(all).toContain(
       "execute on passengers if entity @s[tag=sentinel_rig_0] run function test:zzzprivate/sentinel/face_one",

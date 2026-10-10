@@ -22,3 +22,24 @@ export class ActiveFlags {
     this.score(name).set(active ? 1 : 0);
   }
 }
+
+/** Scoreboard objective holding every module's disable switch (`#<module> off`). */
+export const OFF_OBJECTIVE = "off";
+
+/**
+ * Owns the `off` objective: `#<module> off` is 1 while the module is disabled in game.
+ *
+ * Never seeded on load, so a disable survives `/reload`; an unset score reads as enabled.
+ */
+export class ModuleSwitches {
+  private readonly objective;
+
+  constructor(dp: Datapack) {
+    this.objective = dp.objective(OFF_OBJECTIVE);
+  }
+
+  /** The switch score for module `name`, e.g. `#physics off`. */
+  score(name: string): Score {
+    return this.objective.score(ScoreTarget(`#${name}`));
+  }
+}

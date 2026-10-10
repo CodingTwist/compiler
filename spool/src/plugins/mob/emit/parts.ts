@@ -35,6 +35,8 @@ export class MobParts<S extends string> {
   byDifficultyCalls = 0;
   /** The model riding each mob. */
   rig!: Rig;
+  /** Runs in `summon` with the just-summoned mob, before it loses its `.new` tag. */
+  onSummon?: (ctx: FunctionContext, fresh: () => Selector) => void;
 
   constructor(readonly def: MobDef<S>) {}
 

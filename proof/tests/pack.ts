@@ -13,6 +13,7 @@ import {
   v26_3,
 } from "helix";
 import { defineMob } from "spool/plugins/mob";
+import { DatapackFactory, defineModule } from "twine";
 
 export const dp = new Datapack("proof", v26_3);
 
@@ -39,3 +40,10 @@ dp.public("compute_overflow").build((ctx) => {
     .storeResultScore(s("#out"))
     .run((c) => c.compute().defaultInteger(i.mul(i.score(s("#big")), i.score(s("#big")))));
 });
+
+/** A twine module that counts its own ticks, so tests can switch it off and on in game. */
+export const counter = defineModule(
+  { name: "counter" },
+  { onTick: () => s("#ticked").add(1) },
+);
+DatapackFactory.mount(dp, defineModule({ name: "app", imports: [counter] }, {}));

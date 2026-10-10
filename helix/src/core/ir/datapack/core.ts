@@ -70,6 +70,8 @@ export class DatapackCore {
   /** This view's group path; empty on the pack itself. See {@link group}. */
   readonly path: string = "";
   private readonly groups = new Map<string, this>();
+  /** Called with the name each time {@link plugin} is asked for a plugin's home, e.g. to see who uses it. */
+  onPluginUse?: (name: string) => void;
   /**
    * Functions created with `public`, so the inliner keeps public plugin functions.
    * @internal
@@ -144,6 +146,7 @@ export class DatapackCore {
    * Keeps plugin code out of the pack's own `zzzprivate/` tree.
    */
   plugin(name: string): this {
+    this.root.onPluginUse?.(name);
     return this.root.group(`${PLUGIN_ROOT}/${name}`);
   }
 
