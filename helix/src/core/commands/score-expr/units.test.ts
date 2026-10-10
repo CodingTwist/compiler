@@ -51,6 +51,16 @@ describe("scaled scores", () => {
     expect(read("len")).toBe(5000);
   });
 
+  it("cancels matching scales instead of dividing each slot out", () => {
+    const { read, lines } = run(
+      (s) => math`${s("a").scaled(1000)} * ${s("sign")} / ${s("h").scaled(1000)}`.into(s("n").scaled(1000)),
+      v26_3,
+      { a: 1500, sign: -1, h: 500 },
+    );
+    expect(read("n")).toBe(-3000);
+    expect(lines).not.toContain("0.001");
+  });
+
   it("reads a scaled slot into a plain score as its truncated real value", () => {
     const { read } = run((s) => math`${s("mm").scaled(1000)} + 0.0`.into(s("n")), v26_3, { mm: 2750 });
     expect(read("n")).toBe(2);

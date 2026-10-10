@@ -95,7 +95,7 @@ describe("defineMob", () => {
     );
     // ...and on down to the members riding the root, which keep their own rotation.
     expect(all).toContain(
-      "execute on passengers run data modify entity @s Rotation[0] set from entity @e[tag=sentinel_rig_0,tag=sentinel.cur,limit=1,type=minecraft:block_display] Rotation[0]",
+      "execute on passengers if entity @s[tag=sentinel_rig] run data modify entity @s Rotation[0] set from entity @e[tag=sentinel_rig_0,tag=sentinel.cur,limit=1,type=minecraft:block_display] Rotation[0]",
     );
   });
 
@@ -105,7 +105,7 @@ describe("defineMob", () => {
       "execute rotated as @s rotated ~ 0 on passengers if entity @s[tag=sentinel_rig_0] positioned as @s run function test:zzzprivate/sentinel/face_one",
     );
     expect(all).toContain(
-      "rotate @s facing ^ ^ ^1\nexecute on passengers run rotate @s facing ^ ^ ^1",
+      "rotate @s facing ^ ^ ^1\nexecute on passengers if entity @s[tag=sentinel_rig] run rotate @s facing ^ ^ ^1",
     );
     expect(all).not.toContain("Rotation[0]");
   });

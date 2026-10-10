@@ -7,6 +7,7 @@ import type { RopeService } from "./rope.service";
 import { swingScratch } from "./state";
 import type {
   Constants,
+  GrappleConfig,
   GrappleFunctions,
   GrappleSelectors,
   Scratch,
@@ -15,6 +16,7 @@ import type {
 
 interface SwingDeps {
   repo: StateRepository;
+  config: GrappleConfig;
   consts: Constants;
   selectors: GrappleSelectors;
   motion: PlayerMotion;
@@ -33,6 +35,14 @@ export function createSwingService(d: SwingDeps) {
 
   // drive - one grappling player's per-tick swing step (run as + at them).
   d.fn.drive.build((ctx) => {
+    const releaseWhen = d.config.releaseWhen;
+    if (releaseWhen)
+      ctx.if(releaseWhen, (c) => c.call(d.fn.stop)).else(swingStep);
+    else swingStep(ctx);
+  });
+
+  /** One swing step for the executing player. */
+  function swingStep(ctx: FunctionContext): void {
     senseSwingState(d, scratch, ctx); // position, velocity, vector-to-anchor, dist²/dot
 
     if (DEBUG) d.debug.readout(scratch, ctx);
@@ -41,7 +51,7 @@ export function createSwingService(d: SwingDeps) {
     applyRopeImpulse(ctx); // rope correction → player_motion, if taut
 
     d.rope.draw(ctx); // the visible particle line
-  });
+  }
 
   // constrain - the rigid-rope constraint for one taut tick (see physics).
   d.fn.constrain.build(() => solveConstraint(d, scratch));

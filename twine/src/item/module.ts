@@ -141,8 +141,8 @@ export class ItemModule implements DatapackModule {
         .as(clicked)
         .at(ctx.self)
         .run((b) => body(b));
-      // Reset every player so this tick's use doesn't fire again next tick.
-      rc.score(Selector.allPlayers()).set(0);
+      // Reset every clicker, held or not, so this tick's use doesn't fire again next tick.
+      rc.score(Selector.allPlayers().score(rc, Range.atLeast(1))).set(0);
     });
   }
 }

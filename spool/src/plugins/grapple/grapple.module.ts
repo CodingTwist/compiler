@@ -48,6 +48,7 @@ export function defineGrapple(dp: Datapack, opts: GrappleOptions): Grapple {
   const attach = createAttachService({ repo, consts, selectors, scratch });
   const swing = createSwingService({
     repo,
+    config,
     consts,
     selectors,
     motion,

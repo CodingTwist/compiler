@@ -1,6 +1,6 @@
 // Grapple options and the resolved per-install config.
 import { Marker } from "helix";
-import type { Block, Datapack, Nbt as NbtType } from "helix";
+import type { Block, Condition, Datapack, Nbt as NbtType } from "helix";
 import { ANCHOR_TYPE, MAX_STEPS } from "../tuning";
 
 /**
@@ -15,6 +15,8 @@ export interface GrappleOptions {
   anchorOn?: Block;
   /** Maximum web reach in blocks (the raycast length). Default 50. */
   maxReach?: number;
+  /** Releases a grappling player when this holds, checked as them in the drive loop so it costs no scan of its own. */
+  releaseWhen?: Condition;
 }
 
 /** Resolved config for one grapple install, so services don't re-derive values. */
@@ -28,6 +30,8 @@ export function createConfig(opts: GrappleOptions = {}) {
   return {
     /** The anchor block filter (or `undefined` = anchor on anything). */
     anchorOn: opts.anchorOn,
+    /** Release condition, checked as each grappling player before their swing step. */
+    releaseWhen: opts.releaseWhen,
     /** Raycast reach in 0.5-block steps. */
     maxSteps,
     /** The invisible marker entity the anchor is (a position holder; no leash is drawable). */

@@ -135,7 +135,7 @@ describe("defineItem", () => {
       "execute as @a[scores={rc_carrot_on_a_stick=1..},predicate=test:zzz/holding/carrot_on_a_stick] at @s run function",
     );
     expect(rcTick).toContain(
-      "scoreboard players set @a rc_carrot_on_a_stick 0",
+      "scoreboard players set @a[scores={rc_carrot_on_a_stick=1..}] rc_carrot_on_a_stick 0",
     );
 
     // The body runs in the scan's child function.
