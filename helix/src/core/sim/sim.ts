@@ -11,7 +11,12 @@ export interface SimOptions {
   readonly block?: (x: number, y: number, z: number) => string;
   /** Members of vanilla block tags the pack tests, e.g. `{ "minecraft:air": ["minecraft:air"] }`. */
   readonly blockTags?: Readonly<Record<string, readonly string[]>>;
+  /** The game's `maxCommandChainLength`; one chain stops after this many commands. */
+  readonly commandLimit?: number;
 }
+
+/** Thrown when a chain runs out of commands; unwinds to where the chain started. */
+class ChainLimit extends Error {}
 
 /**
  * Runs a built datapack's functions without the game, for tests. Covers the command subset
@@ -39,6 +44,8 @@ export class Sim {
   private time = 0;
   /** Functions waiting on `schedule`, by the tick they run at. */
   private readonly scheduled: { id: string; at: number }[] = [];
+  /** Commands the running chain has left, as the game counts them; unlimited outside one. */
+  private quota = Infinity;
 
   constructor(
     readonly files: ReadonlyMap<string, string>,
@@ -56,7 +63,7 @@ export class Sim {
     this.callTag("minecraft:tick");
     const due = this.scheduled.filter((s) => s.at <= this.time);
     this.scheduled.splice(0, this.scheduled.length, ...this.scheduled.filter((s) => s.at > this.time));
-    for (const s of due) this.run(`function ${s.id}`);
+    for (const s of due) this.chain(s.id, () => this.callCaught(s.id));
   }
 
   /** Queues `id` to run `ticks` from now; `replace` drops its earlier entries first. */
@@ -75,23 +82,72 @@ export class Sim {
   /** Runs one command as the server, at the world origin unless `source` says otherwise. */
   run(command: string, source: Partial<Omit<SimSource, "sim">> = {}): number {
     const src: SimSource = { sim: this, self: null, at: [0, 0, 0], ...source };
+    return this.chain(command, () => {
+      try {
+        return runCommand(this, command, src);
+      } catch (e) {
+        if (e instanceof Return) return e.value;
+        if (!(e instanceof CommandError)) throw e;
+        this.errors.push(`${command}: ${e.message}`);
+        return 0;
+      }
+    });
+  }
+
+  /** Calls `id` as the server, logging a failure instead of throwing, as a chain start does. */
+  private callCaught(id: string): number {
     try {
-      return runCommand(this, command, src);
+      return this.call(id, { sim: this, self: null, at: [0, 0, 0] });
     } catch (e) {
-      if (e instanceof Return) return e.value;
       if (!(e instanceof CommandError)) throw e;
-      this.errors.push(`${command}: ${e.message}`);
+      this.errors.push(`function ${id}: ${e.message}`);
       return 0;
     }
   }
 
-  /** Runs a function (`ns:path`) line by line; returns its `return` value, or 0. */
-  call(id: string, src: SimSource): number {
+  /**
+   * Counts one command against the running chain. Matches the game's charges: each command
+   * run (per source), each `execute` clause, and each function call cost 1.
+   */
+  charge(): void {
+    if (--this.quota < 0) throw new ChainLimit();
+  }
+
+  /** Runs `body` as a fresh chain; running out of commands stops it, as in game, and logs why. */
+  private chain(root: string, body: () => number): number {
+    const limit = this.options.commandLimit ?? 65536;
+    this.quota = limit;
+    try {
+      return body();
+    } catch (e) {
+      if (!(e instanceof ChainLimit)) throw e;
+      this.errors.push(`chain limit: stopped after ${limit} commands (${root})`);
+      return 0;
+    } finally {
+      this.quota = Infinity;
+    }
+  }
+
+  /**
+   * Runs a function (`ns:path`) line by line; returns its `return` value, or 0. `args` fill a
+   * macro's `$(name)`s; like the game, a missing one fails the whole call.
+   */
+  call(id: string, src: SimSource, args?: Compound): number {
     const [ns, path] = id.split(":");
     const body = this.file(ns, ["function", "functions"], path, ".mcfunction");
     if (body === undefined) throw new Error(`no function ${id}`);
-    for (const line of body.split("\n")) {
+    this.charge();
+    const lines = body.split("\n");
+    if (lines.some((l) => l.startsWith("$"))) {
+      const missing = [...body.matchAll(/\$\(([a-zA-Z0-9_]+)\)/g)].find(([, k]) => args?.[k] === undefined);
+      if (missing) {
+        this.errors.push(`${id}: missing macro argument ${missing[1]}`);
+        return 0;
+      }
+    }
+    for (let line of lines) {
       if (!line.trim() || line.startsWith("#")) continue;
+      if (line.startsWith("$")) line = line.slice(1).replace(/\$\(([a-zA-Z0-9_]+)\)/g, (_, k) => String(args![k]));
       try {
         runCommand(this, line, src);
       } catch (e) {
@@ -178,8 +234,9 @@ export class Sim {
   private callTag(name: string): void {
     const [ns, path] = name.split(":");
     if (!this.file(ns, ["tags/function", "tags/functions"], path, ".json")) return;
+    // Like the game, each tag member is its own chain.
     for (const id of this.tagMembers("function", `#${name}`)) {
-      this.call(id, { sim: this, self: null, at: [0, 0, 0] });
+      this.chain(id, () => this.callCaught(id));
     }
   }
 

@@ -1,12 +1,14 @@
 import { ASTNode } from "../../ir/node";
 // Type-only, or it would close the command-file import cycle.
 import type { FunctionRef } from "../../function_ref";
+import type { Dialog } from "../../values/resource.generated";
 
 export type ClickAction =
   | "run_command"
   | "suggest_command"
   | "open_url"
-  | "copy_to_clipboard";
+  | "copy_to_clipboard"
+  | "show_dialog";
 
 export class ClickEvent {
   constructor(
@@ -24,4 +26,6 @@ export const click = {
     new ClickEvent("suggest_command", text),
   url: (url: string): ClickEvent => new ClickEvent("open_url", url),
   copy: (text: string): ClickEvent => new ClickEvent("copy_to_clipboard", text),
+  /** Opens `dialog` for the player who clicks; 1.21.6+. */
+  dialog: (dialog: Dialog): ClickEvent => new ClickEvent("show_dialog", dialog.render()),
 };

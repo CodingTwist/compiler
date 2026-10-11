@@ -11,12 +11,14 @@ import {
 import { v26_2, v26_3 } from "../../../versions/profiles";
 import { buildDatapack } from "../../codegen/codegen";
 import { supportsCommand } from "../../../versions/capabilities";
+import { float32Text } from "./provider";
 
 const dummy = new Objective("d");
 const D = (n: string) => dummy.score(ScoreTarget(n));
 
 function render(build: (ctx: any) => void, version = v26_3): string[] {
-  const dp = new Datapack("t", version);
+  // Interning would swap repeated reads for ids; these tests check the lowering itself.
+  const dp = new Datapack("t", version, undefined, { optimize: { internReads: false } });
   dp.public("fn").build(build);
   buildDatapack(dp);
   return dp.files.get("fn")!.split("\n");
@@ -26,6 +28,23 @@ describe("compute capability", () => {
   it("exists in 26.3 and not in 26.2", () => {
     expect(supportsCommand(v26_3, ["compute"])).toBe(true);
     expect(supportsCommand(v26_2, ["compute"])).toBe(false);
+  });
+});
+
+describe("float32Text", () => {
+  it("writes the shortest decimal with the same 32-bit float", () => {
+    expect(float32Text(-0.14074622094631195)).toBe("-0.14074622");
+    expect(float32Text(0.1)).toBe("0.1");
+    expect(float32Text(1000.0000000000001)).toBe("1000.0");
+    for (const x of [Math.PI, 1e-7, -123.456, 0.012507463805377483])
+      expect(Math.fround(+float32Text(x))).toBe(Math.fround(x));
+    // Whole floats past int range keep `.0`, even for a double near a float32 rounding boundary.
+    for (let i = 0; i < 10000; i++) {
+      const x = 4418055680 + (Math.random() - 0.5) * 2048;
+      const text = float32Text(x);
+      expect(Math.fround(+text)).toBe(Math.fround(x));
+      if (Number.isInteger(+text)) expect(text).toMatch(/\.0$/);
+    }
   });
 });
 
@@ -41,6 +60,12 @@ describe("context provider JSON", () => {
     expect(renderValue(dist, v26_3)).toBe(
       '{"type":"sqrt","input":{"type":"add","inputs":' +
         '[{"type":"mul","inputs":[3,3]},{"type":"mul","inputs":[4,4]}]}}',
+    );
+  });
+
+  it("writes a whole number past int range as a float, which the game would reject bare", () => {
+    expect(renderValue(f.mul(1e11, -3e9), v26_3)).toBe(
+      '{"type":"mul","inputs":[100000000000.0,-3000000000.0]}',
     );
   });
 

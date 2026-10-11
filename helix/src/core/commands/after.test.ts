@@ -29,4 +29,13 @@ describe("dp.after", () => {
       "schedule function mypack:zzzprivate/tick/after_0 20 append",
     );
   });
+
+  it("schedule takes a function ref, rendered as its id", () => {
+    const dp = new Datapack("mypack", v1_21_4);
+    const next = dp.group("door").createFunction("next").build((c) => c.say("hi"));
+    dp.tick((ctx) => ctx.schedule().function_(next, Time(1)));
+    expect(buildDatapack(dp).get("data/mypack/function/tick.mcfunction")).toBe(
+      "schedule function mypack:zzzprivate/door/next 1",
+    );
+  });
 });

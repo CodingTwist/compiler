@@ -4,6 +4,7 @@ import { Effect } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
 import { FunctionId, Id, Time } from "../values";
+import type { FunctionRef } from "../function_ref";
 
 /** The `schedule` subcommands; get one from `ctx.schedule()`. */
 export class ScheduleBuilder extends CommandBuilder<TreeCommandNode> {
@@ -14,7 +15,7 @@ export class ScheduleBuilder extends CommandBuilder<TreeCommandNode> {
   }
 
   /** `schedule function <function> <time>` */
-  function_(function_: FunctionId, time: Time): this {
+  function_(function_: FunctionId | FunctionRef, time: Time): this {
     this.$set(
       litPart("schedule"),
       litPart("function"),
@@ -25,7 +26,7 @@ export class ScheduleBuilder extends CommandBuilder<TreeCommandNode> {
   }
 
   /** `schedule function <function> <time> append` */
-  functionAppend(function_: FunctionId, time: Time): this {
+  functionAppend(function_: FunctionId | FunctionRef, time: Time): this {
     this.$set(
       litPart("schedule"),
       litPart("function"),
@@ -37,7 +38,7 @@ export class ScheduleBuilder extends CommandBuilder<TreeCommandNode> {
   }
 
   /** `schedule function <function> <time> replace` */
-  functionReplace(function_: FunctionId, time: Time): this {
+  functionReplace(function_: FunctionId | FunctionRef, time: Time): this {
     this.$set(
       litPart("schedule"),
       litPart("function"),

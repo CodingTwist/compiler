@@ -77,6 +77,8 @@ and helix emits no test JSON.
 - One server is shared by every live test file, so `vitest.config.mts` pins them to one process
   (`isolate: false`, no file parallelism). Don't undo that.
 - `launch()` kills the JVM on process exit: a leaked one holds the world lock.
+- The server gets `-Xmx2G` unless `PROOF_HEAP` says otherwise (e.g. `PROOF_HEAP=4G`); a pack of
+  several hundred MB of functions thrashes GC at 2G instead of failing.
 
 ## Version coupling
 

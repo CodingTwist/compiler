@@ -35,6 +35,8 @@ export class FunctionNode extends ASTNode {
   layout: FunctionLayout = "split";
   /** The `dp.macro` arg names this root's lines read; only lines using one become macro lines. */
   macroParams?: ReadonlySet<string>;
+  /** The pack's namespace, set when the pack creates the function, so a ref can render its id. */
+  namespace?: string;
   constructor(public name: string) {
     super();
   }

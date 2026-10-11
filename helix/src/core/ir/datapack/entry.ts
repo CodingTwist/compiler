@@ -34,10 +34,9 @@ export class DatapackEntry extends DatapackAssets {
   ): FunctionRef {
     const ref = this.functionAt(ctx.createChildFunction("after").name);
     ref.build(build);
-    const id = this.idOf(ref);
     const schedule = ctx.schedule();
-    if (append) schedule.functionAppend(id, time);
-    else schedule.function_(id, time);
+    if (append) schedule.functionAppend(ref, time);
+    else schedule.function_(ref, time);
     return ref;
   }
 

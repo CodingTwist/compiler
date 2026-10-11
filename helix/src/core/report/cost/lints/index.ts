@@ -17,6 +17,7 @@ import {
   vacuousExecute,
 } from "./exact";
 import { duplicateFunctions } from "./duplicate";
+import { chainLimit } from "./chain";
 import { collectScans, nbtWrite, pollTrigger, repeatedSelector } from "./tick";
 import type { AddLint, FnState, LineCheck } from "./types";
 
@@ -89,6 +90,7 @@ export function lint(
     repeatedSelector(state, add);
   }
   duplicateFunctions(dp, addFor);
+  chainLimit(dp, addFor);
   return { lints: collapse(lints), allowedLints: collapse(allowedLints) };
 }
 

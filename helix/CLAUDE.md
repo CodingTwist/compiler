@@ -225,7 +225,14 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   macro line that tags gives up on the whole pack. Entities tagged outside the pack's commands
   (world save, structures, other packs) are assumed to be the same type; if one isn't, it stops
   matching, so turn the pass off.
-- **Turning passes off**: `new Datapack(..., { optimize: { inline: false, group: false, reorderForks: false, inferTypes: false } })` or
+- **Interned `/compute` reads** (`codegen/intern-reads.ts`, after type inference): a rendered
+  score read (`from_int` of a `score`, or a bare `score`) used at least twice across the pack's
+  `compute` lines is written once to `data/<ns>/context_float_provider|context_int_provider/zzz/<n>.json`
+  and each use becomes the quoted id. The game resolves provider inputs as registry holders, and
+  both registries reload with `/reload` (checked in proof). Single-use reads stay inline. Sim
+  resolves the ids through the pack's files. Fractional literals render as the shortest decimal
+  with the same float32 (`float32Text` in `ir/lower/provider.ts`).
+- **Turning passes off**: `new Datapack(..., { optimize: { inline: false, group: false, reorderForks: false, inferTypes: false, internReads: false } })` or
   `optimize` in `helix.config.ts` (every mode) skips that pass in `buildDatapack`.
 - **Entity-test limit** (`commands/selector.ts` `renderExistence`): every `if`/`unless entity`
   rendered by the execute chain, `if` links, and the entity/near guards gives an unbounded
@@ -290,6 +297,12 @@ would fail in game. It reads rendered files, like the report. It covers the comm
 emit and throws `unsupported` on anything else; extend it there, never in a consumer.
 `/compute` follows the 26.3 jar: floats are 32-bit, int overflow / division by zero / a missing
 score fails the command (stores 0) instead of wrapping. Scoreboard operations still wrap.
+It enforces the command chain limit (`SimOptions.commandLimit`, default 65,536 like
+`max_command_sequence_length`): each command run costs 1 per source, each `execute` clause 1,
+each function call 1 (the `function` command itself is free), `return run` nothing. A chain
+starts at `run()`, each tag member and each scheduled function; running out logs
+`chain limit: …` to `errors` and stops the chain, as the game does silently. These charges are
+checked against the real server in `proof/tests/live/chain.test.ts`.
 
 ### Cost report NBT-read warnings (`src/core/report/cost/`)
 
@@ -314,7 +327,10 @@ on a fake player set earlier in the function; any call or other mention forgets 
 `group-execute` (≥3 consecutive lines sharing an `if`/`unless`-free execute prefix, ≥2 when it scans). The last three
 mirror the datapack-optimization VS Code extension. `duplicate-function` flags each set of private
 functions whose command lines (comments ignored) match another function's, once per set: the fix is
-building it once where it's made. **Tick-only**
+building it once where it's made. `chain-limit` (`lints/chain.ts`) flags each entry function (tag
+member, scheduled, public, or never called) whose worst case passes 65,536 commands, using the
+Sim's charges; a guarded `return run` counts as one branch, so a dispatch tree costs its heaviest
+path. A worst case where every guard passes can be unrealistic: `dp.allow` it with the reason. **Tick-only**
 rules: `nbt-write` (only fields a command can set: item/Rotation/Pos/Tags/effects/attributes),
 `repeated-selector` (positional selectors are keyed by their execute context),
 and `poll-trigger` (stat objectives polled per player, `as @a[…]` in a fixed area, and

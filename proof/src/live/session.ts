@@ -20,7 +20,7 @@ export interface ServerOptions {
 export async function server(dp: Datapack, opts: ServerOptions = {}): Promise<Mc> {
   const pack = path.join(build.packs, dp.name);
   fs.rmSync(build.packs, { recursive: true, force: true });
-  dp.writeDatapack(pack);
+  await dp.writeDatapack(pack);
 
   const proc = await launch({
     version: dp.version.id,

@@ -41,15 +41,14 @@ function exact(e: ExprNode, k: number): ExprNode | undefined {
     case "provider":
       return undefined;
     case "op": {
-      if (e.op === "mul" && e.args.length === 2) {
-        // A unitless integer factor, like `v * 2`.
-        const [a, b] = e.args;
-        const lit = [a, b].find(
-          (x) => x.kind === "lit" && Number.isInteger(x.value),
-        );
-        const other = lit === a ? b : a;
-        const scaled = lit && exact(other, k);
-        return scaled && opE("mul", scaled, lit);
+      if (e.op === "mul") {
+        // Unitless integer factors, like `v * 2 * 3`, around at most one scaled value.
+        const isInt = (x: ExprNode) => x.kind === "lit" && Number.isInteger(x.value);
+        const factors = e.args.filter(isInt);
+        const rest = e.args.filter((x) => !isInt(x));
+        if (!factors.length || rest.length > 1) return undefined;
+        const scaled = exact(rest[0] ?? factors.shift()!, k);
+        return scaled && opE("mul", scaled, ...factors);
       }
       if (!LINEAR.has(e.op)) return undefined;
       const args = e.args.map((x) => exact(x, k));

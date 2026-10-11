@@ -83,6 +83,10 @@ export const providerE = (
 ): ExprNode => ({ kind: "provider", provider });
 /**
  * An op node, with `x + 0`, `x - 0` and `x * 1` dropped since each would emit a no-op command.
+ *
+ * A left-nested `(a + b) + c` becomes one `add` of `[a, b, c]`: the game sums inputs in order,
+ * so floats round the same, and a long sum no longer nests deep enough to overflow the game's
+ * parser.
  * @internal
  */
 export const opE = (op: ExprOp, ...args: ExprNode[]): ExprNode => {
@@ -94,5 +98,8 @@ export const opE = (op: ExprOp, ...args: ExprNode[]): ExprNode => {
     if (op === "mul" && isLit(b, 1)) return a;
     if (op === "mul" && isLit(a, 1)) return b;
   }
+  const [first, ...rest] = args;
+  if ((op === "add" || op === "mul") && first?.kind === "op" && first.op === op)
+    return { kind: "op", op, args: [...first.args, ...rest] };
   return { kind: "op", op, args };
 };

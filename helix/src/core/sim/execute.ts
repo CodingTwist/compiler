@@ -10,8 +10,19 @@ import type { SimSource } from "./types";
 type Store = (result: number, success: boolean) => void;
 
 /** Runs the subcommands in `t` (everything after `execute`). Returns the last branch's result. */
-export function execute(sim: Sim, t: string[], src: SimSource, stores: Store[] = []): number {
-  const next = (n: number, s: SimSource = src) => execute(sim, t.slice(n), s, stores);
+export function execute(
+  sim: Sim,
+  t: string[],
+  src: SimSource,
+  stores: Store[] = [],
+  charged = new Set<number>(),
+): number {
+  // The game charges each clause once, however many sources it forks into.
+  if (t.length > 0 && t[0] !== "run" && !charged.has(t.length)) {
+    charged.add(t.length);
+    sim.charge();
+  }
+  const next = (n: number, s: SimSource = src) => execute(sim, t.slice(n), s, stores, charged);
   const finish = (result: number, success: boolean) => {
     for (const store of stores) store(result, success);
     return result;
@@ -60,7 +71,7 @@ export function execute(sim: Sim, t: string[], src: SimSource, stores: Store[] =
       if (into === "score") {
         const targets = holders(sim, t[3], src);
         const store: Store = (r, s) => targets.forEach((h) => sim.setScore(h, t[4], pick(r, s)));
-        return execute(sim, t.slice(5), src, [...stores, store]);
+        return execute(sim, t.slice(5), src, [...stores, store], charged);
       }
       if (into === "storage" || into === "entity") {
         const root = into === "storage" ? sim.storage(t[3]) : one(sim, t[3], src).nbt;
@@ -69,9 +80,9 @@ export function execute(sim: Sim, t: string[], src: SimSource, stores: Store[] =
           const v = pick(r, s) * scale;
           setPath(root, path, type === "float" ? Math.fround(v) : type === "double" ? v : Math.trunc(v));
         };
-        return execute(sim, t.slice(7), src, [...stores, store]);
+        return execute(sim, t.slice(7), src, [...stores, store], charged);
       }
-      if (into === "bossbar") return execute(sim, t.slice(5), src, stores);
+      if (into === "bossbar") return execute(sim, t.slice(5), src, stores, charged);
       throw new Error(`unsupported store ${into}`);
     }
     default:

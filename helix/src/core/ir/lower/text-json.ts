@@ -51,6 +51,8 @@ export function textJson(part: TellrawPart, ctx?: CodegenContext): any {
     const c = needs(ctx, "an NBT reference");
     json.nbt = renderValue(part.path, c.version);
     json[part.target.kind] = renderValue(part.target.locator, c.version);
+    if (part.parsed) json.interpret = true;
+    if (part.joiner) json.separator = textJson(part.joiner, ctx);
   } else {
     throw new Error(`Unknown TellrawPart type: ${part.constructor.name}`);
   }
@@ -61,6 +63,8 @@ export function textJson(part: TellrawPart, ctx?: CodegenContext): any {
   const legacy = ctx !== undefined && !atLeast(ctx.version, "1.21.5");
   if (part.clickEvent) {
     const click = clickJson(part.clickEvent, ctx);
+    if (part.clickEvent.action === "show_dialog" && (ctx === undefined || !atLeast(ctx.version, "1.21.6")))
+      throw new Error("click.dialog needs 1.21.6 or later");
     if (legacy) json.clickEvent = { action: click.action, value: click[CLICK_FIELD[part.clickEvent.action]] };
     else json.click_event = click;
   }
@@ -95,6 +99,7 @@ const CLICK_FIELD: Record<ClickEvent["action"], string> = {
   suggest_command: "command",
   open_url: "url",
   copy_to_clipboard: "value",
+  show_dialog: "dialog",
 };
 
 function clickJson(event: ClickEvent, ctx?: CodegenContext): any {

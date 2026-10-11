@@ -1,7 +1,7 @@
 // Runs one command line against the simulator. Returns the command's result value.
-import { CommandError, evalFloat, evalInt } from "./compute";
+import { CommandError, evalFloat, evalInt, parseProvider } from "./compute";
 import { execute } from "./execute";
-import { data } from "./data";
+import { data, dataTarget } from "./data";
 import { scoreboard } from "./scoreboard";
 import { getPath, parseSnbt, type Compound } from "./nbt";
 import { select } from "./selector";
@@ -46,9 +46,15 @@ export function one(sim: Sim, arg: string, src: SimSource): SimEntity {
 
 export function runCommand(sim: Sim, line: string, src: SimSource): number {
   const t = splitArgs(line);
+  // As in game: `execute` is charged per clause, `function` as the call it makes, and `return run` not at all.
+  if (t[0] !== "execute" && t[0] !== "function" && !(t[0] === "return" && t[1] === "run")) sim.charge();
   switch (t[0]) {
-    case "function":
-      return sim.call(t[1], src);
+    case "function": {
+      if (t[2] === undefined) return sim.call(t[1], src);
+      const args = t[2] === "with" ? getPath(dataTarget(sim, t[3], t[4], src), t[5] ?? "{}") : parseSnbt(t[2]);
+      if (args === undefined || typeof args !== "object" || Array.isArray(args)) return fail(`no macro arguments for ${line}`);
+      return sim.call(t[1], src, args);
+    }
     case "return":
       if (t[1] === "run") throw new Return(runCommand(sim, t.slice(2).join(" "), src));
       if (t[1] === "fail") throw new Return(0);
@@ -80,8 +86,8 @@ export function runCommand(sim: Sim, line: string, src: SimSource): number {
     case "compute": {
       if (t[1] !== "default") throw new Error(`unsupported: ${line}`);
       const source = computeSource(sim, src);
-      if (t[2] === "integer") return evalInt(JSON.parse(t[3]), source);
-      const v = evalFloat(JSON.parse(t[3]), source) * Math.fround(t[4] === undefined ? 1 : +t[4]);
+      if (t[2] === "integer") return evalInt(parseProvider(t[3]), source);
+      const v = evalFloat(parseProvider(t[3]), source) * Math.fround(t[4] === undefined ? 1 : +t[4]);
       return Number.isFinite(v) ? Math.floor(Math.fround(v)) : fail(`not finite: ${v}`);
     }
     case "teleport":
@@ -115,6 +121,7 @@ export function runCommand(sim: Sim, line: string, src: SimSource): number {
       return 1;
     // Output only: nothing a pack can read back.
     case "tellraw":
+    case "title":
     case "particle":
     case "playsound":
     case "bossbar":
@@ -143,5 +150,10 @@ const computeSource = (sim: Sim, src: SimSource) => ({
   storage: (id: string, path: string) => {
     const v = getPath(sim.storage(id), path);
     return typeof v === "number" ? v : undefined;
+  },
+  provider: (registry: string, id: string) => {
+    const [ns, path] = id.includes(":") ? id.split(":") : ["minecraft", id];
+    const json = sim.files.get(`data/${ns}/${registry}/${path}.json`);
+    return json === undefined ? fail(`no ${registry} ${id}`) : parseProvider(json);
   },
 });

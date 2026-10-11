@@ -17,7 +17,7 @@ import { itemStack, toStackNbt } from "./item/forms";
 import { ParticleOptionsValue } from "../../values/particle";
 import { particleString } from "./particle";
 import { ProviderBase } from "../../values/context-provider/types";
-import { providerJson } from "./provider";
+import { providerText } from "./provider";
 import { SelectorSource } from "../../commands/selector";
 import { renderSelector } from "./selector";
 import { ScoreTargetValue } from "../../values/score_target";
@@ -40,7 +40,7 @@ export function renderValue(
   if (x instanceof SlottedStack) return slottedStack(x, v);
   const nbt = x instanceof LoweredValue ? lowerNbt(x, v) : undefined;
   if (nbt !== undefined) return toSnbt(nbt, v);
-  if (x instanceof ProviderBase) return JSON.stringify(providerJson(x, v));
+  if (x instanceof ProviderBase) return providerText(x, v);
   if (x instanceof ParticleOptionsValue) return particleString(x, v);
   if (isCommandValue(x)) return x.render();
   return String(x);

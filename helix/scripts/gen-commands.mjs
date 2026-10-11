@@ -363,7 +363,8 @@ const PARSERS = {
   "minecraft:loot_table": R("LootTable", "minecraft:loot_table"),
   "minecraft:loot_modifier": R("LootModifier", "minecraft:loot_modifier"),
   "minecraft:loot_predicate": R("LootPredicate", "minecraft:predicate"),
-  "minecraft:function": R("FunctionId", "minecraft:function"),
+  // A FunctionRef renders as its id, so commands take one directly.
+  "minecraft:function": { ...R("FunctionId", "minecraft:function"), type: "FunctionId | FunctionRef", ref: true },
   "minecraft:dialog": R("Dialog", "minecraft:dialog"),
   "minecraft:heightmap": R("Heightmap", "minecraft:heightmap"),
 
@@ -603,6 +604,7 @@ function planSegments(cmd, segments, forceOptional, imports) {
       ARG_OVERRIDES[`${cmd}.${seg.name}`] ??
       argType(seg.parser, seg.properties);
     if (t.ident && t.source) imports[t.source].add(t.ident);
+    if (t.ref) imports.frontend.add("FunctionRef");
     if (t.registry) RESOURCE_TYPES.set(t.ident, t.registry);
     params.push(`${id}${optional ? "?" : ""}: ${t.type}`);
     // A multi-target selector here fails to parse and breaks the whole function.
@@ -774,6 +776,10 @@ function renderFile(cmd, groups) {
   }
   if (imports.frontend.has("Selector")) {
     conceptLines.push(`import { Selector } from "../frontend/nodes/selector";`);
+  }
+  if (imports.frontend.has("FunctionRef")) {
+    // Type-only, so it can't pull the frontend in before the commands it needs.
+    conceptLines.push(`import type { FunctionRef } from "../function_ref";`);
   }
   const conceptImports = conceptLines.length
     ? "\n" + conceptLines.join("\n")

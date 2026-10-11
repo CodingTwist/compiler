@@ -68,6 +68,7 @@ export class DatapackFunctions extends DatapackCore {
   private newFunction(name: string, tags: FunctionTag[]): FunctionRef {
     const fn = new FunctionNode(name);
     fn.layout = this.layout;
+    fn.namespace = this.name;
     this.functions.set(name, fn);
     this.tagFunction(name, tags);
     return new FunctionRef(fn);

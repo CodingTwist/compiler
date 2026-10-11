@@ -2,9 +2,14 @@ import { FunctionContext } from "./frontend";
 import type { Score } from "./frontend/nodes/score";
 import { FunctionNode } from "./ir/node";
 import { runInContext } from "./frontend/context/ambient";
+import type { CommandValue } from "./values/value";
 
-/** A function in the pack. Run it with `ctx.call(ref)`; add commands with `.build(...)`. */
-export class FunctionRef {
+/**
+ * A function in the pack. Run it with `ctx.call(ref)`; add commands with `.build(...)`.
+ *
+ * It renders as its id, so it can go wherever a command takes a function (`schedule`).
+ */
+export class FunctionRef implements CommandValue {
   constructor(public node: FunctionNode) {}
 
   /** Appends `builder`'s commands to the function; returns the ref. */
@@ -17,6 +22,12 @@ export class FunctionRef {
   /** The function's output name, e.g. `zzzprivate/door/open`. */
   getName() {
     return this.node.name;
+  }
+
+  /** The function's id, e.g. `pack:zzzprivate/door/open`. */
+  render(): string {
+    if (!this.node.namespace) throw new Error(`function ${this.node.name} wasn't made by a pack, so it has no id`);
+    return `${this.node.namespace}:${this.node.name}`;
   }
 }
 /** A function built by `dp.fn`: score params, and a score result if `returns`. Call it with `ctx.invoke`. */

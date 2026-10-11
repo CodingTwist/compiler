@@ -37,6 +37,38 @@ function fieldJson(f: ProviderField, v: VersionProfile): unknown {
   }
 }
 
+/**
+ * The provider for `p` on `v` as command text.
+ *
+ * A whole number outside int range is written with `.0`: the game reads a bare one as an int
+ * and rejects the command ("Expected literal ."). A fraction is written as the shortest
+ * decimal with the same 32-bit float, since that's all `/compute` keeps.
+ */
+export function providerText(p: ProviderBase, v: VersionProfile): string {
+  return toText(providerJson(p, v));
+}
+
+function toText(x: unknown): string {
+  if (typeof x === "number" && Number.isInteger(x) && (x | 0) !== x && Math.abs(x) < 1e21) return `${x}.0`;
+  if (typeof x === "number" && Number.isFinite(x) && !Number.isInteger(x)) return float32Text(x);
+  if (Array.isArray(x)) return `[${x.map(toText).join(",")}]`;
+  if (x !== null && typeof x === "object") {
+    const fields = Object.entries(x).filter(([, f]) => f !== undefined);
+    return `{${fields.map(([k, f]) => `${JSON.stringify(k)}:${toText(f)}`).join(",")}}`;
+  }
+  return JSON.stringify(x);
+}
+
+/** The shortest decimal that reads back as the same 32-bit float as `x`. */
+export function float32Text(x: number): string {
+  // Search from the float itself: 9 digits of it always read back, so the loop always returns.
+  const f = Math.fround(x);
+  for (let digits = 1; ; digits++) {
+    const s = +f.toPrecision(digits);
+    if (Math.fround(s) === f) return Number.isInteger(s) && Math.abs(s) < 1e21 ? `${s}.0` : `${s}`;
+  }
+}
+
 /** The provider JSON for `p` on `v`. */
 export function providerJson(p: ProviderBase, v: VersionProfile): unknown {
   const n = p.node;

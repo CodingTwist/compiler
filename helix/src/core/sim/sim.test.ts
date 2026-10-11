@@ -23,6 +23,36 @@ function tickOnce(version: VersionProfile, a: number, b: number, formula: (a: Sc
 }
 
 describe("Sim", () => {
+  it("stops a chain at commandLimit, charging per command, clause and call like the game", () => {
+    // `f` costs 1 (the call) + 3 (say) = 4; `execute if … run function t:f` adds 1 for the clause.
+    const files = new Map([
+      ["data/t/function/f.mcfunction", "say a\nsay b\nsay c"],
+      ["data/t/function/g.mcfunction", "function t:f\nexecute if score #x o matches 0.. run function t:f"],
+    ]);
+    const sim = new Sim(files, { commandLimit: 10 });
+    sim.setScore("#x", "o", 0);
+    sim.run("function t:g"); // 1 (call g) + 4 + 1 + 4 = 10
+    expect(sim.errors).toEqual([]);
+    expect(sim.said).toHaveLength(6);
+
+    const tight = new Sim(files, { commandLimit: 9 });
+    tight.setScore("#x", "o", 0);
+    tight.run("function t:g");
+    expect(tight.said).toHaveLength(5);
+    expect(tight.errors).toEqual(["chain limit: stopped after 9 commands (function t:g)"]);
+  });
+
+  it("gives each scheduled function a fresh chain", () => {
+    const files = new Map([["data/t/function/f.mcfunction", "say a\nsay b"]]);
+    const sim = new Sim(files, { commandLimit: 3 });
+    sim.run("schedule function t:f 1t");
+    sim.tick();
+    sim.run("schedule function t:f 1t");
+    sim.tick();
+    expect(sim.said).toEqual(["a", "b", "a", "b"]);
+    expect(sim.errors).toEqual([]);
+  });
+
   it("runs scheduled functions on the tick they're due, replacing by default", () => {
     const sim = new Sim(new Map([["data/t/function/f.mcfunction", "say hi"]]));
     sim.run("schedule function t:f 2t");
@@ -44,6 +74,15 @@ describe("Sim", () => {
     const [x, y, z] = sim.entities[1].nbt.Pos as number[];
     // Yaw 90 faces -x, so left is +z.
     expect([x, y, z].map((v) => +v.toFixed(6))).toEqual([-2, 71.62, 1]);
+  });
+
+  it("fails a /compute with a bare whole number past int range, like the game's parser", () => {
+    const sim = new Sim(buildDatapack(new Datapack("test", v26_3)));
+    sim.run('execute store result score #a x run compute default integer {"type":"from_float","input":{"type":"mul","inputs":[100000000000,0.5]}}');
+    expect(sim.errors).toHaveLength(1);
+    sim.run('execute store result score #a x run compute default integer {"type":"from_float","input":{"type":"mul","inputs":[100000000.0,0.5]}}');
+    expect(sim.errors).toHaveLength(1);
+    expect(sim.score("#a", "x")).toBe(50000000);
   });
 
   it("agrees on math`` between /compute and scoreboard operations", () => {
@@ -111,5 +150,50 @@ describe("Sim", () => {
     const sim = new Sim(files);
     sim.run("function test:g");
     expect(sim.score("#r", "x")).toBe(42);
+  });
+
+  it("appends and prepends to a storage list, creating it when missing", () => {
+    const sim = new Sim(new Map());
+    sim.run('data modify storage t:s story append value " Once"');
+    sim.run('data modify storage t:s story append value " upon"');
+    sim.run("data modify storage t:s story prepend value 0");
+    expect(sim.storage("t:s").story).toEqual([0, " Once", " upon"]);
+    expect(sim.errors).toEqual([]);
+  });
+
+  it("rolls uniform providers within their bounds", () => {
+    const sim = new Sim(new Map());
+    for (let n = 0; n < 50; n++) {
+      sim.run('execute store result score #i x run compute default integer {"type":"uniform","min":3,"max":5}');
+      sim.run('execute store result score #f x run compute default float {"type":"uniform","min":0.0,"max":1.0} 100');
+      expect(sim.score("#i", "x")).toBeGreaterThanOrEqual(3);
+      expect(sim.score("#i", "x")).toBeLessThanOrEqual(5);
+      expect(sim.score("#f", "x")).toBeGreaterThanOrEqual(0);
+      expect(sim.score("#f", "x")).toBeLessThan(100);
+    }
+    expect(sim.errors).toEqual([]);
+  });
+
+  it("slices strings and reads a string's length", () => {
+    const sim = new Sim(new Map());
+    sim.run('data modify storage t:s text set value "Lily"');
+    sim.run("data modify storage t:s char set string storage t:s text 0 1");
+    sim.run("data modify storage t:s text set string storage t:s text 1");
+    sim.run("execute store result score #n x run data get storage t:s text");
+    expect(sim.storage("t:s")).toMatchObject({ char: "L", text: "ily" });
+    expect(sim.score("#n", "x")).toBe(3);
+    expect(sim.errors).toEqual([]);
+  });
+
+  it("fills macro lines from inline or stored arguments, and fails a call missing one", () => {
+    const sim = new Sim(new Map([["data/t/function/m.mcfunction", "$scoreboard players set #$(who) x $(n)"]]));
+    sim.run("function t:m {who:a,n:3}");
+    sim.run("data modify storage t:s args set value {who:b,n:4}");
+    sim.run("function t:m with storage t:s args");
+    expect([sim.score("#a", "x"), sim.score("#b", "x")]).toEqual([3, 4]);
+    expect(sim.errors).toEqual([]);
+    sim.run("function t:m {who:c}");
+    expect(sim.score("#c", "x")).toBeUndefined();
+    expect(sim.errors).toHaveLength(1);
   });
 });

@@ -8,9 +8,12 @@ export class CommandError extends Error {}
 export interface ComputeSource {
   score(holder: string | null, objective: string): number | undefined;
   storage(id: string, path: string): number | undefined;
+  /** The provider registered as `id` (`ns:path`) in `registry`, e.g. `context_float_provider`. */
+  provider(registry: string, id: string): Node;
 }
 
-type Node = number | { type: string; [k: string]: unknown };
+/** A provider: a constant, an inline tree, or the id of a registered one. */
+export type Node = number | string | { type: string; [k: string]: unknown };
 
 const f32 = Math.fround;
 const fail = (why: string): never => {
@@ -20,9 +23,17 @@ const fail = (why: string): never => {
 const exact = (v: number): number =>
   Number.isSafeInteger(v) && v === (v | 0) ? v : fail(`int overflow: ${v}`);
 
+/** Parses a provider argument; like the game, a bare whole number outside int range fails. */
+export function parseProvider(text: string): Node {
+  for (const [n] of text.matchAll(/(?<=[:,[])-?\d+(?=[,\]}])/g))
+    if (+n !== (+n | 0)) fail(`Expected literal . after ${n}`);
+  return JSON.parse(text);
+}
+
 /** Evaluates an int provider (`compute ... integer`). */
 export function evalInt(n: Node, src: ComputeSource): number {
   if (typeof n === "number") return n;
+  if (typeof n === "string") return evalInt(src.provider("context_int_provider", n), src);
   const i = (k: string) => evalInt(n[k] as Node, src);
   const all = () => (n.inputs as Node[]).map((x) => evalInt(x, src));
   switch (n.type) {
@@ -60,6 +71,10 @@ export function evalInt(n: Node, src: ComputeSource): number {
       if (a === 0 && b === 0) fail("0 to the power of 0");
       return exact(a ** b);
     }
+    case "uniform": {
+      const [lo, hi] = [i("min"), i("max")];
+      return lo + Math.floor(Math.random() * (hi - lo + 1));
+    }
     case "from_float": {
       const v = evalFloat(n.input as Node, src);
       return Number.isFinite(v) ? exact(Math.trunc(v)) : fail(`not finite: ${v}`);
@@ -76,6 +91,7 @@ export function evalInt(n: Node, src: ComputeSource): number {
 /** Evaluates a float provider; every step is rounded to a Java float. */
 export function evalFloat(n: Node, src: ComputeSource): number {
   if (typeof n === "number") return f32(n);
+  if (typeof n === "string") return evalFloat(src.provider("context_float_provider", n), src);
   const x = (k: string) => evalFloat(n[k] as Node, src);
   const all = () => (n.inputs as Node[]).map((y) => evalFloat(y, src));
   switch (n.type) {
@@ -124,6 +140,10 @@ export function evalFloat(n: Node, src: ComputeSource): number {
       return f32(Math.floor(x("input") + 0.5));
     case "truncate":
       return f32(Math.trunc(x("input")));
+    case "uniform": {
+      const [lo, hi] = [x("min"), x("max")];
+      return f32(lo + Math.random() * (hi - lo));
+    }
     case "from_int":
       return f32(evalInt(n.input as Node, src));
     case "score":

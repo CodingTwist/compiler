@@ -37,6 +37,8 @@ export interface OptimizeOptions {
   reorderForks?: boolean;
   /** Add `type=` to `@e`/`@n` selectors whose tags the pack only gives one entity type. */
   inferTypes?: boolean;
+  /** Write each `/compute` score read used more than once as a registered provider's id. */
+  internReads?: boolean;
 }
 
 export class DatapackCore {

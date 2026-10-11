@@ -207,6 +207,11 @@ export class ExecuteBuilder extends ExecuteShifts {
     this.node.runBody = body;
   }
 
+  /** Ends the chain with `run return run <body>`: when the conditions hold, the function ends here. */
+  returnRun(build: (ctx: FunctionContext) => void): void {
+    this.run((c) => c.returnRun(build));
+  }
+
   /**
    * {@link run}, or if no clauses were added, emits `build` directly instead of `execute
    * run …`.

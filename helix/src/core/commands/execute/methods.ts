@@ -12,6 +12,15 @@ import { ExecuteBuilder } from "./builder";
 import { ReturnRunNode } from "./handler";
 import { ExecuteNode, type Cond } from "./types";
 
+/** One {@link FunctionContext.dispatchScore} case: the range, and what runs in it. */
+export interface DispatchCase {
+  range: Range;
+  fn: FunctionRef | ((ctx: FunctionContext) => void);
+}
+
+/** Cases per function before a dispatch splits in two. */
+const DISPATCH_LEAF = 8;
+
 declare module "../../frontend/context" {
   interface FunctionContext {
     /** A general `execute … run …` chain. See {@link ExecuteBuilder}. */
@@ -43,13 +52,12 @@ declare module "../../frontend/context" {
     /** `return run <command>` - return the result of running `build`'s command. */
     returnRun(build: (ctx: FunctionContext) => void): void;
     /**
-     * Score-range switch: the first matching range calls its function and returns its
-     * result.
+     * Score-range switch: the first matching range runs its case and returns its result.
+     *
+     * A case is a function or the commands to run. More than 8 sorted, non-overlapping cases
+     * become a binary search, so a lookup costs about 2·log2(n) commands instead of n.
      */
-    dispatchScore(
-      score: Score,
-      cases: readonly { range: Range; fn: FunctionRef }[],
-    ): void;
+    dispatchScore(score: Score, cases: readonly DispatchCase[]): void;
   }
 }
 
@@ -104,11 +112,29 @@ FunctionContext.prototype.whenItems = function (
 FunctionContext.prototype.dispatchScore = function (
   this: FunctionContext,
   score: Score,
-  cases: readonly { range: Range; fn: FunctionRef }[],
+  cases: readonly DispatchCase[],
 ): void {
-  for (const { range, fn } of cases) {
-    this.execute()
-      .ifScoreMatches(score, range)
-      .run((c) => c.returnRun((x) => x.call(fn)));
+  const branch = (range: Range, build: (ctx: FunctionContext) => void) =>
+    this.execute().ifScoreMatches(score, range).returnRun(build);
+  // Overlapping cases rely on first-match order, so only disjoint ones split; they can go in any order.
+  const sorted = [...cases].sort((a, b) => (a.range.min ?? -Infinity) - (b.range.min ?? -Infinity));
+  if (cases.length <= DISPATCH_LEAF || !disjoint(sorted)) {
+    for (const { range, fn } of cases)
+      branch(range, (x) => (typeof fn === "function" ? fn(x) : x.call(fn)));
+    return;
   }
+  const mid = sorted.length >> 1;
+  for (const half of [sorted.slice(0, mid), sorted.slice(mid)])
+    branch(new Range(half[0].range.min, half[half.length - 1].range.max), (x) =>
+      x.dispatchScore(score, half),
+    );
 };
+
+/** Whether each sorted case ends below where the next starts, with only the outer ends open. */
+function disjoint(cases: readonly DispatchCase[]): boolean {
+  return cases.every(({ range }, i) => {
+    const next = cases[i + 1]?.range;
+    if (!next) return true;
+    return range.max !== undefined && next.min !== undefined && range.max < next.min;
+  });
+}

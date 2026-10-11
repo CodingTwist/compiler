@@ -16,7 +16,8 @@ const vec = (n: string) => ScoreVec3.from((axis) => sc(`${n}_${axis}`));
 
 /** Build one function body and return its rendered command lines. */
 function emit(build: () => void, version: VersionProfile = v1_21_4): string[] {
-  const dp = new Datapack("test", version);
+  // Interning would swap repeated reads for ids; these tests check the lowering itself.
+  const dp = new Datapack("test", version, undefined, { optimize: { internReads: false } });
   dp.public("f").build(() => build());
   dp.report();
   return dp.files.get("f")!.split("\n").filter(Boolean);
@@ -30,6 +31,27 @@ const bad2 = (f: () => void) => {
   }
   throw new Error("expected math`` to reject this");
 };
+
+describe("math`` sums", () => {
+  it("flatten a long chain into one add, since deep nesting overflows the game's parser", () => {
+    const terms = Array.from({ length: 300 }, (_, i) => sc(`p${i}`));
+    const [line] = emit(
+      () => terms.slice(1).reduce((acc, t) => math`${acc} + ${t}`, math`${terms[0]}`).into(sc("sum")),
+      v26_3,
+    );
+    expect(line.match(/"type":"add"/g)).toHaveLength(1);
+  });
+
+  it("keep integer factors exact on scoreboards, however many", () => {
+    const v = work.score(ScoreTarget("#v")).scaled(1000);
+    expect(emit(() => math`${v} * 2 * 3`.into(v))).toEqual([
+      "scoreboard players set #_t0 work 2",
+      "scoreboard players operation #v work *= #_t0 work",
+      "scoreboard players set #_t0 work 3",
+      "scoreboard players operation #v work *= #_t0 work",
+    ]);
+  });
+});
 
 describe("math`` on /compute (26.3+)", () => {
   // The grapple rope constraint:

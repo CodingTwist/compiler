@@ -47,7 +47,8 @@ export async function launch(opts: LaunchOptions): Promise<ChildProcess> {
   compile([cp.value, build.agent].join(path.delimiter), [TEST_SRC], build.tests);
 
   const args = [
-    "-Xmx2G",
+    // Big packs need more: a 425 MB pack doesn't load in 2G.
+    `-Xmx${process.env.PROOF_HEAP ?? "2G"}`,
     `-Dproof.classes=${path.resolve(build.tests)}`,
     `-Dproof.instances=${path.resolve(opts.data)}`,
     "-cp",

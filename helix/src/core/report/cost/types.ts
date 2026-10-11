@@ -92,7 +92,8 @@ export type LintRule =
   | "poll-trigger"
   | "constant-condition"
   | "group-execute"
-  | "duplicate-function";
+  | "duplicate-function"
+  | "chain-limit";
 
 export interface Lint {
   rule: LintRule;

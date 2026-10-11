@@ -33,7 +33,7 @@ export async function runTests(dp: Datapack, opts: RunOptions = {}): Promise<Res
   const pack = path.join(build.packs, dp.name);
   fs.rmSync(build.packs, { recursive: true, force: true });
   fs.rmSync(build.report, { force: true });
-  dp.writeDatapack(pack);
+  await dp.writeDatapack(pack);
 
   const proc = await launch({
     version: dp.version.id,

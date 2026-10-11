@@ -9,11 +9,34 @@ import type { NbtTargetSpec, DataSourceSpec } from "../../commands/data_op";
  * augmentation.
  */
 export class NbtRef extends TellrawPart {
+  /** @internal What goes between values when the path matches several, as text. */
+  joiner?: TellrawPart;
+  /** @internal Whether each value is parsed as a text component. */
+  parsed = false;
+
   constructor(
     readonly target: NbtTargetSpec,
     readonly path?: ArgInput,
   ) {
     super();
+  }
+
+  /**
+   * Sets what goes between values when the path matches several (`list[]`), as text; the
+   * game's default is `", "`.
+   */
+  separator(part: TellrawPart): this {
+    this.joiner = part;
+    return this;
+  }
+
+  /**
+   * Shows each value as a text component instead of as SNBT, so a string tag prints without
+   * quotes.
+   */
+  interpret(): this {
+    this.parsed = true;
+    return this;
   }
 
   /** Use a substring of the referenced string tag as the source. */
