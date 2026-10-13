@@ -104,6 +104,12 @@ describe("item modifiers", () => {
     expect(json).toHaveLength(2);
   });
 
+  it("emits set_item as the bare item id", () => {
+    const dp = new Datapack("testpack", v26_3);
+    dp.itemModifier("swap", new ItemModifier().apply(LootFunction.setItem(Item("spyglass").named("x"))));
+    expect(emitted(dp, "data/testpack/item_modifier/swap.json")).toEqual({ type: "minecraft:set_item", item: "minecraft:spyglass" });
+  });
+
   it("keys each function by type from 26.3", () => {
     const dp = new Datapack("testpack", v26_3);
     dp.itemModifier("two", new ItemModifier().apply(LootFunction.setCount(2)));

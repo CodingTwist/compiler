@@ -1,4 +1,4 @@
-import { Item, ItemModifier, LootFunction, Range, Selector, Slot, Trigger } from "helix";
+import { Id, Item, ItemModifier, LootFunction, NbtPath, Range, ScoreTarget, Selector, Slot, Trigger } from "helix";
 import type { Datapack, FunctionContext, FunctionRef, ItemSlot } from "helix";
 import { ejectVia } from "./eject";
 import type { GuiState } from "./context";
@@ -10,12 +10,14 @@ import type { CarryEdit, Held } from "./types";
 export const HOLDER = "gui.holder";
 
 const ANY = () => Item("*");
+/** The last cart contents each editor synced, by GUI id. */
+const SNAP = Id("gui:snap");
 
 /** The functions a carried editor adds, each run as the cart. */
 export interface EditParts {
   /** Fills the menu from the held item. */
   readonly load: FunctionRef;
-  /** Writes the menu onto the held item and shows it again. */
+  /** Writes the menu onto the held item and shows it again, if the menu changed since the last time. */
   readonly sync: FunctionRef;
   /** Saves onto any item swapped into the menu and pushes it out, before the cart goes. */
   readonly rescue: (ctx: FunctionContext) => void;
@@ -66,15 +68,26 @@ export function buildEdit(
     );
   };
 
+  // Saving reads the cart's NBT, so it runs only when the cart's items changed.
+  // ponytail: one snapshot per GUI, so two players in the same GUI resync every tick; key it per cart if that matters.
+  const snap = NbtPath(id);
+  const snapshot = (ctx: FunctionContext) => ctx.storage(SNAP).set(snap, ctx.entity(Selector.self()).at(NbtPath("Items")));
+  const dirty = s.work.score(ScoreTarget("#dirty"));
   const load = g.createFunction("load").build((ctx) => {
     edit.load(ctx, cartHost, held);
     redraw(ctx);
+    snapshot(ctx);
   });
-  const sync = g.createFunction("sync").build((ctx) => {
+  const save = g.createFunction("save").build((ctx) => {
     rescue(ctx);
     ctx.clear(near(), shown);
     edit.save(ctx, cartHost, held);
     redraw(ctx);
+    snapshot(ctx);
+  });
+  const sync = g.createFunction("sync").build((ctx) => {
+    ctx.execute().storeSuccessScore(dirty).run((b) => snapshot(b));
+    ctx.execute().ifScoreMatches(dirty, Range.exactly(1)).run((b) => b.call(save));
   });
   // ponytail: a shown copy dropped out of the menu lies on the ground until someone picks it up.
   g.event("stray_shown", Trigger.inventoryChanged(shown), (ctx) => void ctx.clear(Selector.self(), shown));

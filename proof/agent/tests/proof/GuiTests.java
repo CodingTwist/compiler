@@ -175,7 +175,11 @@ public final class GuiTests {
         h,
         join(
         new Runnable[] {
-        () -> p.setItemSlot(EquipmentSlot.OFFHAND, loaded),
+        // Sneaking, as F without sneaking sends an off-hand crossbow back to cycle its arrows.
+        () -> {
+          p.setPose(Pose.CROUCHING);
+          p.setItemSlot(EquipmentSlot.OFFHAND, loaded);
+        },
         () -> {
           h.assertTrue(cart(h) == null, "a loaded crossbow made a cart");
           p.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
@@ -198,6 +202,7 @@ public final class GuiTests {
           h.assertTrue(
               p.containerMenu instanceof ChestMenu m && m.getContainer() == cart[0], "right-clicking didn't open the cart");
           click(p, MOD);
+          p.setPose(Pose.STANDING);
         },
         () -> {
           h.assertFalse(p.getOffhandItem().isEnchanted(), "taking the mod out left it on the crossbow");
@@ -236,11 +241,13 @@ public final class GuiTests {
     Entity[] cart = new Entity[1];
     return new Runnable[] {
         () -> {
+          p.setPose(Pose.CROUCHING);
           p.setItemSlot(EquipmentSlot.OFFHAND, p.getInventory().getItem(0));
           p.getInventory().setItem(0, ItemStack.EMPTY);
           run(h, "proof:gui/give_fire", new BlockPos(4, 2, 4));
         },
         () -> {
+          p.setPose(Pose.STANDING);
           cart[0] = cart(h);
           h.assertTrue(cart[0] != null, "an offhand crossbow made no cart");
           ItemStack fire = p.getInventory().getItem(0);
@@ -293,6 +300,8 @@ public final class GuiTests {
           ItemStack bow = p.getMainHandItem();
           h.assertTrue(loadedWith(bow) == Items.TIPPED_ARROW, "the second charge didn't load a fire arrow");
           h.assertTrue(data(bow).contains("count:2"), "the reload didn't use an arrow: " + data(bow));
+          // Sneak + F: it stays in the off hand and gives the loaded arrow back.
+          p.setPose(Pose.CROUCHING);
           p.setItemSlot(EquipmentSlot.OFFHAND, bow);
           p.getInventory().setItem(0, ItemStack.EMPTY);
         },
@@ -300,13 +309,18 @@ public final class GuiTests {
           ItemStack bow = p.getOffhandItem();
           h.assertTrue(loadedWith(bow) == null, "the off hand kept it loaded");
           h.assertTrue(data(bow).contains("count:3"), "the loaded arrow wasn't given back: " + data(bow));
-          p.setPose(Pose.CROUCHING);
-          p.getInventory().setItem(0, bow);
+          // The menu's button picks kinds it has none of, unlike F.
+          p.interactOn(cart(h), InteractionHand.MAIN_HAND, Vec3.ZERO);
+          click(p, PICK);
+        },
+        () -> {
+          h.assertTrue(data(p.getOffhandItem()).contains("pick:2"), "the button didn't pick ice: " + data(p.getOffhandItem()));
+          p.closeContainer();
+          p.setPose(Pose.STANDING);
+          p.getInventory().setItem(0, p.getOffhandItem());
           p.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
         },
         () -> {
-          h.assertTrue(data(p.getMainHandItem()).contains("pick:2"), "sneak + F didn't pick ice: " + data(p.getMainHandItem()));
-          p.setPose(Pose.STANDING);
           p.getMainHandItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
           charge(p);
         },

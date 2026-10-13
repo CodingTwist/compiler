@@ -14,6 +14,8 @@ export interface TextStyle {
   /** A named colour or `#rrggbb` hex. */
   color?: Color | (string & {});
   font?: string;
+  /** Shadow colour as packed ARGB; 0 hides the shadow. */
+  shadow_color?: number;
 }
 
 export abstract class TellrawPart {
@@ -56,6 +58,12 @@ export abstract class TellrawPart {
   /** Renders this span in another font, e.g. `minecraft:illageralt`. */
   font(id: string): this {
     this.style.font = id;
+    return this;
+  }
+
+  /** Sets the drop shadow's colour as packed ARGB, e.g. `0x80000000`. 0 hides it (1.21.4+). */
+  shadowColor(argb: number): this {
+    this.style.shadow_color = argb | 0;
     return this;
   }
 

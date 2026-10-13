@@ -17,6 +17,10 @@ describe("Component", () => {
       componentString(Component(text("hi").bold().color(Color.GOLD))),
     ).toBe('{"text":"hi","bold":true,"color":"gold"}');
   });
+
+  it("renders a shadow colour as a signed ARGB int", () => {
+    expect(componentString(Component(text("hi").shadowColor(0xff000000)))).toBe('{"text":"hi","shadow_color":-16777216}');
+  });
 });
 
 describe("nbt components", () => {

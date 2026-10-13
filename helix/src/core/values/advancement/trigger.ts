@@ -24,6 +24,7 @@ export type TriggerSpec =
   | { kind: "player_matches"; player: EntityPredicateSpec }
   | { kind: "enter_block"; block: string | BlockValue }
   | { kind: "consume_item"; item: ItemValue }
+  | { kind: "shot_crossbow"; item: ItemValue }
   | { kind: "player_killed_entity"; entity?: EntityPredicateSpec }
   | { kind: "placed_block"; block: string | Id | BlockValue; at?: LocationSpec }
   | { kind: "inventory_changed"; items: ItemValue[] }
@@ -93,6 +94,14 @@ export class Trigger {
   /** `minecraft:consume_item` - fires when the player eats/drinks `item`. */
   static consumeItem(item: ItemValue): Trigger {
     return new Trigger({ kind: "consume_item", item });
+  }
+
+  /**
+   * `minecraft:shot_crossbow`: fires when the player shoots a crossbow matching `item`.
+   * Runs after the projectiles spawn, so the reward can find them.
+   */
+  static shotCrossbow(item: ItemValue): Trigger {
+    return new Trigger({ kind: "shot_crossbow", item });
   }
 
   /**

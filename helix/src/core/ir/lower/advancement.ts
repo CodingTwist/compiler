@@ -96,6 +96,11 @@ export function criterionJson(
         trigger: "minecraft:consume_item",
         conditions: { item: itemPredicate(s.item, v) },
       };
+    case "shot_crossbow":
+      return {
+        trigger: "minecraft:shot_crossbow",
+        conditions: { item: itemPredicate(s.item, v) },
+      };
     case "player_killed_entity":
       return {
         trigger: "minecraft:player_killed_entity",

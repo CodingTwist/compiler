@@ -98,6 +98,14 @@ describe("Trigger location/entity/block helpers", () => {
     });
   });
 
+  it("shotCrossbow renders the item's predicate form", () => {
+    const bow = Item("crossbow");
+    expect(criterionJson(Trigger.shotCrossbow(bow), v1_21_4)).toEqual({
+      trigger: "minecraft:shot_crossbow",
+      conditions: { item: itemPredicate(bow, v1_21_4) },
+    });
+  });
+
   it("playerKilledEntity renders the entity spec, or omits conditions entirely", () => {
     expect(
       criterionJson(

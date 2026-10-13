@@ -7,7 +7,7 @@ import { v26_2 } from "../../versions/profiles";
 import { v1_21_4 } from "../../versions/profiles";
 import { v1_20_4 } from "../../versions/profiles";
 import { Item } from "./item";
-import { Model, ModelRef } from "./model";
+import { DisplayContext, Model, ModelRef } from "./model";
 import { BlockState } from "./block-state";
 import { ItemModel } from "./item-model";
 
@@ -19,6 +19,15 @@ function emitted(dp: Datapack, path: string): any {
 }
 
 describe("Model builder", () => {
+  it("display sets one context's transform", () => {
+    expect(
+      new Model().parent("item/crossbow").display(DisplayContext.HEAD, { rotation: [-90, 0, 45], scale: [1, 1, 1] }).toJson(),
+    ).toEqual({
+      parent: "minecraft:item/crossbow",
+      display: { head: { rotation: [-90, 0, 45], scale: [1, 1, 1] } },
+    });
+  });
+
   it("Model.item renders a flat generated sprite", () => {
     expect(Model.item("minecraft:item/carrot_on_a_stick").toJson()).toEqual({
       parent: "minecraft:item/generated",

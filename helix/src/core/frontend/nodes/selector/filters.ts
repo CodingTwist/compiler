@@ -201,4 +201,11 @@ export abstract class SelectorFilters extends SelectorSource {
     this.predicateIds.push(id);
     return this;
   }
+
+  /** Matches entities failing a predicate (`predicate=!<id>`). Repeat to exclude several. */
+  notPredicate(ref: PredicateRef | Id | string): this {
+    this.predicate(ref);
+    this.predicateIds.push(`!${this.predicateIds.pop()}`);
+    return this;
+  }
 }

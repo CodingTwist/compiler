@@ -107,6 +107,11 @@ export class LootFunction {
     });
   }
 
+  /** `minecraft:set_item`: changes the stack's item type, keeping its count and components. */
+  static setItem(item: ItemValue): LootFunction {
+    return LootFunction.json({ function: "minecraft:set_item", item: item.baseId() });
+  }
+
   /** `minecraft:furnace_smelt` - replace with the item's smelting result. */
   static furnaceSmelt(): LootFunction {
     return LootFunction.json({ function: "minecraft:furnace_smelt" });

@@ -1,6 +1,28 @@
 import { normalizeId } from "../../versions/registry";
 import { CommandValue } from "./value";
 
+/** Where an item model is being drawn, for {@link Model.display}. Use `DisplayContext.HEAD`. */
+export const DisplayContext = {
+  THIRDPERSON_RIGHTHAND: "thirdperson_righthand",
+  THIRDPERSON_LEFTHAND: "thirdperson_lefthand",
+  FIRSTPERSON_RIGHTHAND: "firstperson_righthand",
+  FIRSTPERSON_LEFTHAND: "firstperson_lefthand",
+  GUI: "gui",
+  /** Worn on the head, and also a spyglass (or anything using its model) held to the eye. */
+  HEAD: "head",
+  GROUND: "ground",
+  FIXED: "fixed",
+  ON_SHELF: "on_shelf",
+} as const;
+export type DisplayContext = (typeof DisplayContext)[keyof typeof DisplayContext];
+
+/** A model's placement in one {@link DisplayContext}: degrees, pixels, and size multipliers. */
+export interface DisplayTransform {
+  rotation?: [number, number, number];
+  translation?: [number, number, number];
+  scale?: [number, number, number];
+}
+
 /**
  * A resource pack model. `Model.item(texture)` is a flat item sprite; `.parent`/`.texture`
  * for
@@ -11,6 +33,7 @@ import { CommandValue } from "./value";
 export class Model {
   private parentId?: string;
   private textureMap: Record<string, string> = {};
+  private displayMap: Partial<Record<DisplayContext, DisplayTransform>> = {};
   private rawJson?: Record<string, unknown>;
 
   /** A flat sprite item model (`parent: item/generated`, `textures.layer0 = texture`). */
@@ -47,6 +70,12 @@ export class Model {
     return this;
   }
 
+  /** Sets how the model sits in `context`; other contexts keep the parent's. */
+  display(context: DisplayContext, transform: DisplayTransform): this {
+    this.displayMap[context] = transform;
+    return this;
+  }
+
   /** Verbatim model JSON escape hatch; wins over the typed fields. */
   raw(json: Record<string, unknown>): this {
     this.rawJson = json;
@@ -62,6 +91,9 @@ export class Model {
         : {}),
       ...(Object.keys(this.textureMap).length
         ? { textures: this.textureMap }
+        : {}),
+      ...(Object.keys(this.displayMap).length
+        ? { display: this.displayMap }
         : {}),
     };
   }
