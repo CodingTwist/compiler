@@ -10,7 +10,7 @@ import { componentsJson } from "./item/forms";
 const RECIPE_FLAT_DATA_VERSION = 3837;
 
 /** An ingredient's id string (`minecraft:stick`, `#minecraft:planks`). */
-function ingredientId(ing: Ingredient): string {
+export function ingredientId(ing: Ingredient): string {
   if (ing instanceof ItemValue) return ing.baseId();
   if (ing instanceof IdValue) return ing.render();
   return ing.startsWith("#")

@@ -63,6 +63,8 @@ export interface CarryOptions<K extends string = string> {
   readonly slot?: "mainhand" | "offhand";
   /** Opens only on a sneaking right-click, so `item` keeps its own use. */
   readonly sneak?: boolean;
+  /** Only players with this tag carry the GUI, so the caller can hold it back while `item` is passing through. */
+  readonly tag?: string;
   /** Edits the held item in place instead of crafting a new one; see {@link CarryEdit}. */
   readonly edit?: CarryEdit<K>;
 }
@@ -74,12 +76,15 @@ export interface Held {
 }
 
 /**
- * Turns a carried GUI into an editor for the item that opens it. The menu has no output or
- * buttons: `show` holds a locked copy of the item, and the sockets stand for what's on it.
+ * Turns a carried GUI into an editor for the item that opens it. The menu drops the output and
+ * buttons for its own `slots`: `show` holds a locked copy of the item, and the sockets stand for
+ * what's on it. A button's clicker is `@p`.
  */
 export interface CarryEdit<K extends string> {
   /** The socket that shows the held item. */
   readonly show: K;
+  /** Slots only the carried menu has, in slots the barrel fills or uses for output and buttons. */
+  readonly slots?: Record<string, SocketSlot | ButtonSlot>;
   /** Fills the sockets from `held` as the menu opens. Runs as the cart. */
   load(ctx: FunctionContext, host: GuiHost, held: Held): void;
   /**

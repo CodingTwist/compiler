@@ -71,3 +71,13 @@ describe("PlayerGiveCommand - NBT vs components (model change)", () => {
     expect(give(v1_21_4, plain)).toBe("give @a minecraft:diamond 2");
   });
 });
+
+describe("playerGive", () => {
+  it("leaves the caller's item without the count", async () => {
+    const { Item } = await import("../values/item");
+    const dp = new Datapack("testpack", v1_21_4);
+    const arrow = Item("minecraft:arrow");
+    dp.createFunction("give").build((ctx) => ctx.playerGive(Selector.self(), arrow, 16));
+    expect(arrow.getCount()).toBeUndefined();
+  });
+});

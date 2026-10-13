@@ -50,13 +50,21 @@ export function placerContents(layout: Layout, filler: Item): Record<number, Ite
   return out;
 }
 
-/** `layout` for editing a held item: the shown socket leaves the sockets, output and buttons become filler. */
-export function editLayout(layout: Layout, showAt: number): Layout {
-  const extra = [...layout.buttons.map((b) => b.at), ...(layout.output ? [layout.output.at] : [])];
+/**
+ * `layout` for editing a held item: the shown socket leaves the sockets, output and buttons become
+ * filler, and `extra` (the carried menu's own slots) take filler slots. Throws if one can't.
+ */
+export function editLayout(layout: Layout, showAt: number, extra: (SocketSlot | ButtonSlot)[] = []): Layout {
+  const freed = [...layout.buttons.map((b) => b.at), ...(layout.output ? [layout.output.at] : [])];
+  const fillers = [...layout.fillers, ...freed];
+  for (const slot of extra)
+    if (!fillers.includes(slot.at) || slot.at === layout.idSlot)
+      throw new Error(`gui carry: slot at ${slot.at} is taken`);
+  const taken = new Set(extra.map((slot) => slot.at));
   return {
-    fillers: [...layout.fillers, ...extra].sort((a, b) => a - b),
-    sockets: layout.sockets.filter((s) => s.at !== showAt),
-    buttons: [],
+    fillers: fillers.filter((n) => !taken.has(n)).sort((a, b) => a - b),
+    sockets: [...layout.sockets.filter((sock) => sock.at !== showAt), ...extra.filter((slot) => !isButton(slot))] as SocketSlot[],
+    buttons: extra.filter(isButton),
     idSlot: layout.idSlot,
   };
 }

@@ -209,4 +209,16 @@ describe("dimension, heightmap and container clauses", () => {
       "execute if items block ~ ~ ~ container.* minecraft:dragon_egg run say x",
     );
   });
+
+  it("renders if data entity", () => {
+    const [line] = render((ctx) =>
+      ctx
+        .execute()
+        .ifEntityData(Selector.self(), NbtPath('SelectedItem.components."minecraft:charged_projectiles"[{id:"minecraft:crossbow"}]'))
+        .run((b: any) => b.say("x")),
+    );
+    expect(line).toBe(
+      'execute if data entity @s SelectedItem.components."minecraft:charged_projectiles"[{id:"minecraft:crossbow"}] run say x',
+    );
+  });
 });

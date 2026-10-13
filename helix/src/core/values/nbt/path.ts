@@ -1,5 +1,25 @@
 // NBT paths (`Inventory[0].id`).
 import { CommandValue } from "../value";
+import { NbtNum } from "./numbers";
+
+/** A value in a path filter or item-model match: primitives, typed numbers, lists and compounds. */
+export type PlainNbt = string | number | boolean | NbtNum | PlainNbt[] | { [key: string]: PlainNbt | undefined };
+
+const BARE = /^[A-Za-z0-9_+-]+$/;
+const key = (k: string) => (BARE.test(k) ? k : JSON.stringify(k));
+
+/**
+ * SNBT for a value that's the same on every version.
+ * @internal
+ */
+export function plainSnbt(v: PlainNbt): string {
+  if (v instanceof NbtNum) return v.render();
+  if (typeof v === "string") return JSON.stringify(v);
+  if (typeof v !== "object") return String(v);
+  if (Array.isArray(v)) return `[${v.map(plainSnbt).join(",")}]`;
+  const fields = Object.entries(v).filter(([, x]) => x !== undefined);
+  return `{${fields.map(([k, x]) => `${key(k)}:${plainSnbt(x!)}`).join(",")}}`;
+}
 
 /**
  * An NBT path (`nbt_path`), rendered verbatim:
@@ -17,9 +37,19 @@ export class NbtPathValue implements CommandValue {
     return new NbtPathValue(`${this.path}[${i}]`);
   }
 
-  /** Descend into a compound tag: `Path.Player.abilities.child("mayfly")`. */
-  child(key: string): NbtPathValue {
-    return new NbtPathValue(`${this.path}.${key}`);
+  /** Descend into a compound tag: `Path.Player.abilities.child("mayfly")`. Quotes keys like `minecraft:custom_data`. */
+  child(name: string): NbtPathValue {
+    return new NbtPathValue(this.path ? `${this.path}.${key(name)}` : key(name));
+  }
+
+  /** The list elements that match `filter`: `NbtPath("Items").where({ Slot: Byte(3) })` -> `Items[{Slot:3b}]`. */
+  where(filter: { [key: string]: PlainNbt }): NbtPathValue {
+    return new NbtPathValue(`${this.path}[${plainSnbt(filter)}]`);
+  }
+
+  /** Every element of the list: `Items[]`. */
+  all(): NbtPathValue {
+    return new NbtPathValue(`${this.path}[]`);
   }
 
   /** Whether this path is `other` or inside it: `Pos[1]` is within `Pos`. */

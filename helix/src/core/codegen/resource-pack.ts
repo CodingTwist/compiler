@@ -29,6 +29,14 @@ export function buildResourcePack(dp: Datapack): Map<string, string> {
         JSON.stringify(serializeItemDef(def), null, 2),
       );
     }
+    // Item overrides, written under the item's own namespace.
+    for (const [id, model] of dp.itemOverrideDefs) {
+      const [ns, itemPath] = id.split(":");
+      files.set(
+        `assets/${ns}/items/${itemPath}.json`,
+        JSON.stringify(serializeItemDef({ model }), null, 2),
+      );
+    }
   }
 
   // Block models (`models/block/<name>.json`); referenced by blockstate variants.

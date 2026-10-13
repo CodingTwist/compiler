@@ -95,8 +95,8 @@ FunctionContext.prototype.playerGive = function (
   count?: number,
 ) {
   // Convert to an Item. An explicit `count` wins; otherwise the item keeps its own count.
-  const resolved = toItem(item);
-  if (count !== undefined) resolved.count(count);
+  // Copied first, so the count never sticks to an item the caller uses elsewhere.
+  const resolved = count === undefined ? toItem(item) : toItem(item).copy().count(count);
   this.emit(new PlayerGiveNode(selector.build(), resolved));
 };
 

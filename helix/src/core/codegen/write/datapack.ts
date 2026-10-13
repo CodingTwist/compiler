@@ -20,9 +20,10 @@ export function writeDatapack(
     return;
   }
 
-  // This build owns `data/<ns>/`: files it didn't produce are deleted, unchanged files are
-  // left alone.
-  syncFiles(outDir, collectDatapackFiles(dp), [path.join("data", dp.name)]);
+  // This build owns all of `data/`: files it didn't produce are deleted, unchanged files are
+  // left alone. Owning only `data/<ns>/` left stale `minecraft` tag entries pointing at
+  // removed resources, which stops the world loading.
+  syncFiles(outDir, collectDatapackFiles(dp), ["data"]);
   if (!sourceMapJson(dp)) {
     // a stale map from a debug build would lie
     fs.rmSync(path.join(outDir, SOURCE_MAP_FILE), { force: true });

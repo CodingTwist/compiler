@@ -4,7 +4,7 @@
 // stack, item predicate, components map, stack NBT), so an item always matches its own predicate.
 export { ItemValue, ItemStackNbt, ItemPredicateArg, Item } from "./value";
 export type { ItemState } from "./state";
-export { ItemBuilder } from "./builder";
+export { ItemBuilder, type PotionContents } from "./builder";
 export type { TextComponent } from "./state";
 /** Typed vanilla item tag ids, e.g. `ITEM_TAGS.PLANKS`. */
 export { ITEM_TAGS } from "../../../versions/data/ids";

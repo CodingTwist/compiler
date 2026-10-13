@@ -9,6 +9,7 @@ import { v1_20_4 } from "../../versions/profiles";
 import { Item } from "./item";
 import { Model, ModelRef } from "./model";
 import { BlockState } from "./block-state";
+import { ItemModel } from "./item-model";
 
 /** Build the resource pack and return the parsed JSON at `path` (fails if missing). */
 function emitted(dp: Datapack, path: string): any {
@@ -127,6 +128,14 @@ describe("block models + blockstates", () => {
         },
       },
     );
+  });
+
+  it("itemOverride writes under the item's own namespace", () => {
+    const dp = new Datapack("testpack", v26_2);
+    dp.itemOverride("crossbow", ItemModel.model("testpack:item/x"));
+    expect(emitted(dp, "assets/minecraft/items/crossbow.json")).toEqual({
+      model: { type: "minecraft:model", model: "testpack:item/x" },
+    });
   });
 
   it("BlockState.part produces a multipart file", () => {

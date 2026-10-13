@@ -49,7 +49,7 @@ is the helix prototype, and each plugin only ever writes its own slot on it.
   `plugins/<name>/` folder whose `index.ts` is the plugin entry (the `KitPlugin` + its
   `declare module` augmentation). Current: `holding`, `clip`, `entity_set`, `native`,
   `player_motion`, `gui` and more. Plugins that are per-use values rather than methods (`locator`,
-  `rig`, `mob`, `difficulty`, `sequence`) skip the `KitPlugin` and export plain functions. A plugin's
+  `rig`, `mob`, `difficulty`, `sequence`, `item_event`) skip the `KitPlugin` and export plain functions. A plugin's
   whole implementation - engine code, concern files, its own `*.test.ts` - lives inside its folder and nowhere else, so the folder is the unit you
   read, move, or delete. There are **no flat files** under `plugins/` - a loose file
   would not resolve through the `./plugins/*` → `*/index.js` subpath mapping.
@@ -189,7 +189,10 @@ item that places the GUI, usable as a recipe result) and `place(ctx)`.
   marked `custom_data.gui_shown` (a taken copy is `clear`ed, then redrawn), `load` fills the
   sockets from it on spawn and `save` writes them back each tick. The holder is tagged
   `gui.holder` while their cart runs. When the cart goes, socket contents are dropped silently
-  (they live on the item), except anything F-swapped in, which gets `save`d onto and ejected.
+  (they live on the item), except anything F-swapped in, which gets `save`d onto (only if it's
+  the carry item's id) and ejected. `edit.slots` adds sockets/buttons only the carried menu has,
+  in slots the barrel fills or uses for output and buttons. `item modify` on a player fires
+  `inventory_changed` at once, so an event that modifies the held item must guard re-entry.
 
 ## Commands
 

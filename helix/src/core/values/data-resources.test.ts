@@ -9,6 +9,11 @@ import { LootFunction } from "./loot-function";
 import { ItemModifier, ItemModifierRef } from "./item-modifier";
 import { RecipeDef, RecipeRef } from "./recipe";
 import { Enchantment } from "./resource.generated";
+import { Id } from "./id";
+import { NbtPath } from "./nbt";
+import { NbtRef } from "../frontend/nodes/nbt_ref";
+import { text } from "../frontend/nodes/text";
+import { Predicate } from "./predicate";
 
 /** Build `dp` and return the parsed JSON at `path` (fails if missing). */
 function emitted(dp: Datapack, path: string): any {
@@ -105,6 +110,18 @@ describe("item modifiers", () => {
     expect(emitted(dp, "data/testpack/item_modifier/two.json")).toEqual({ type: "minecraft:set_count", count: 2 });
   });
 
+  it("wraps several functions in a sequence from 26.3", () => {
+    const dp = new Datapack("testpack", v26_3);
+    dp.itemModifier("two", new ItemModifier().apply(LootFunction.setCount(2)).apply(LootFunction.setCustomData({ a: 1 })));
+    expect(emitted(dp, "data/testpack/item_modifier/two.json")).toEqual({
+      type: "minecraft:sequence",
+      functions: [
+        { type: "minecraft:set_count", count: 2 },
+        { type: "minecraft:set_custom_data", tag: "{a:1}" },
+      ],
+    });
+  });
+
   it("emits set_enchantments and set_custom_data", () => {
     const dp = new Datapack("testpack", v1_21_4);
     dp.itemModifier(
@@ -117,6 +134,60 @@ describe("item modifiers", () => {
       { function: "minecraft:set_enchantments", enchantments: { "testpack:scope": 0 }, add: true },
       { function: "minecraft:set_custom_data", tag: "{gui:{preview:1}}" },
     ]);
+  });
+  it("emits copy_custom_data from storage", () => {
+    const dp = new Datapack("testpack", v1_21_4);
+    dp.itemModifier("mag", new ItemModifier().apply(LootFunction.copyCustomData(Id("testpack:tmp"), [[NbtPath("it"), NbtPath("mag")]])));
+    expect(emitted(dp, "data/testpack/item_modifier/mag.json")).toEqual({
+      function: "minecraft:copy_custom_data",
+      source: { type: "minecraft:storage", source: "testpack:tmp" },
+      ops: [{ source: "it", target: "mag", op: "replace" }],
+    });
+  });
+  it("emits set_lore with storage text resolved as this", () => {
+    const dp = new Datapack("testpack", v1_21_4);
+    const count = NbtRef.storage(Id("testpack:tmp"), NbtPath("n"));
+    dp.itemModifier("tip", new ItemModifier().apply(LootFunction.setLore(["Ammo", [text("Left: "), count]])));
+    expect(emitted(dp, "data/testpack/item_modifier/tip.json")).toEqual({
+      function: "minecraft:set_lore",
+      lore: [{ text: "Ammo" }, { text: "", extra: [{ text: "Left: " }, { nbt: "n", storage: "testpack:tmp" }] }],
+      mode: "replace_all",
+      entity: "this",
+    });
+  });
+});
+
+describe("enchantments", () => {
+  it("emits typed effects with version-shaped requirements", () => {
+    const dp = new Datapack("testpack", v26_3);
+    const id = dp.enchantment("scope", {
+      description: "Scope",
+      supportedItems: "minecraft:crossbow",
+      slots: ["mainhand", "offhand"],
+      effects: {
+        damage: [{ effect: { add: 2 }, requirements: Predicate.randomChance(0.5) }],
+        crossbowChargeTime: { set: 3600 },
+        projectileSpawned: [{ effect: { ignite: 100 } }],
+      },
+    });
+    expect(id.render()).toBe("testpack:scope");
+    expect(emitted(dp, "data/testpack/enchantment/scope.json")).toEqual({
+      description: "Scope",
+      supported_items: "minecraft:crossbow",
+      weight: 1,
+      max_level: 1,
+      min_cost: { base: 1, per_level_above_first: 0 },
+      max_cost: { base: 1, per_level_above_first: 0 },
+      anvil_cost: 1,
+      slots: ["mainhand", "offhand"],
+      effects: {
+        "minecraft:damage": [
+          { effect: { type: "minecraft:add", value: 2 }, requirements: { type: "minecraft:random_chance", chance: 0.5 } },
+        ],
+        "minecraft:projectile_spawned": [{ effect: { type: "minecraft:ignite", duration: 100 } }],
+        "minecraft:crossbow_charge_time": { type: "minecraft:set", value: 3600 },
+      },
+    });
   });
 });
 

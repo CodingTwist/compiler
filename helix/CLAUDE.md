@@ -261,7 +261,7 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   `splitDefName` in `ir/datapack/data.ts`.
 - **`src/core/codegen/write/`** - the **disk** half, and the _only_ codegen module that imports
   `fs`/`path` (and, via `structure/`, `zlib`): `writeDatapack`/`writeResourcePack` (build, then
-  `syncFiles` the owned trees - `data/<ns>/`, `assets/<ns>/models|items` - writing only files whose
+  `syncFiles` the owned trees - all of `data/`, `assets/<ns>/models|items` - writing only files whose
   content changed and deleting anything the build no longer produces; `addStructures`/`addAssets`
   files are copied verbatim). `dp.writeDatapack()`
   /`dp.writeResourcePack()` reach it via a lazy **dynamic `import("./write.js")`** (so the methods are

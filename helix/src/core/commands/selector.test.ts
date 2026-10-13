@@ -23,6 +23,10 @@ describe("Selector rendering", () => {
     expect(sel.toString()).toBe("@e[tag=body,tag=!self]");
   });
 
+  it("renders notTeam() as a negated team", () => {
+    expect(Selector.allEntities().notTeam("ghost").toString()).toBe("@e[team=!ghost]");
+  });
+
   it("renders a volume box as x/y/z/dx/dy/dz", () => {
     const sel = Selector.allPlayers().volume([4, 66, 4], [0, 64, 0]);
     expect(renderSelector(sel.build())).toBe("@a[x=0,y=64,z=0,dx=4,dy=2,dz=4]");

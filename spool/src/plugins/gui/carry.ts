@@ -46,7 +46,7 @@ export interface CarryParts {
  * around their eyes, so every right-click lands on it.
  *
  * The cart only hides with a resource pack that makes the minecart texture transparent; its
- * own display block is air.
+ * own display block is cave air.
  */
 export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, opts: CarryOptions = {}): Item {
   const owner = ownerObjective(g);
@@ -59,6 +59,7 @@ export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, 
   const carts = () => Selector.allEntities().type(EntityType("minecraft:chest_minecart")).tag(cartTag);
 
   const holders = Selector.allPlayers().predicate(holdingPredicate(g, item, { exact: true, slot: opts.slot }));
+  if (opts.tag) holders.tag(opts.tag);
   const edit =
     opts.edit && p.showAt !== undefined
       ? buildEdit(g, s, p.id, p.layout, p.showAt, item, opts.slot === "offhand" ? Slot.OFFHAND : Slot.MAINHAND, opts.edit)
@@ -114,7 +115,8 @@ export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, 
         invulnerable: true,
         silent: true,
         customName: p.title,
-        displayState: Block("minecraft:air"),
+        // Not air: air is block id 0, which the client reads as "no custom block" and draws the chest.
+        displayState: Block("minecraft:cave_air"),
         items: p.items,
         passengers: [Marker({}).asPassenger()],
       }),

@@ -16,12 +16,18 @@ import { generateSingleNode } from "../generate";
 import { renderValue } from "./render";
 
 /**
+ * What rendering text needs: the version, and for selectors and command clicks the datapack.
+ * Data files such as loot functions only have the version.
+ */
+export type TextContext = Pick<CodegenContext, "version"> & Partial<Pick<CodegenContext, "datapack" | "dispatcher">>;
+
+/**
  * A text span as vanilla JSON, for tellraw, signs, books, item names and lore.
  *
  * `ctx` is needed for parts that reference a selector, NBT holder or command; without it
  * they throw.
  */
-export function textJson(part: TellrawPart, ctx?: CodegenContext): any {
+export function textJson(part: TellrawPart, ctx?: TextContext): any {
   const json: any = {};
 
   if (part instanceof Text) {
@@ -36,7 +42,7 @@ export function textJson(part: TellrawPart, ctx?: CodegenContext): any {
       objective: part.objective.objective,
     };
   } else if (part instanceof SelectorText) {
-    const c = needs(ctx, "a selector");
+    const c = codegen(ctx, "a selector");
     json.selector = generateSingleNode(
       part.selector.build(),
       c.datapack,
@@ -80,7 +86,7 @@ export function textJson(part: TellrawPart, ctx?: CodegenContext): any {
 /** A `Component` as its JSON text, a single span or an array of them. */
 export function componentString(
   c: ComponentValue,
-  ctx?: CodegenContext,
+  ctx?: TextContext,
 ): string {
   const parts =
     c.value instanceof TellrawText
@@ -102,12 +108,12 @@ const CLICK_FIELD: Record<ClickEvent["action"], string> = {
   show_dialog: "dialog",
 };
 
-function clickJson(event: ClickEvent, ctx?: CodegenContext): any {
+function clickJson(event: ClickEvent, ctx?: TextContext): any {
   const payload =
     typeof event.value === "string"
       ? event.value
       : (() => {
-          const c = needs(ctx, "a command-node click action");
+          const c = codegen(ctx, "a command-node click action");
           return generateSingleNode(
             event.value as any,
             c.datapack,
@@ -117,14 +123,14 @@ function clickJson(event: ClickEvent, ctx?: CodegenContext): any {
   return { action: event.action, [CLICK_FIELD[event.action]]: payload };
 }
 
-function hoverJson(event: HoverEvent, ctx?: CodegenContext): any {
+function hoverJson(event: HoverEvent, ctx?: TextContext): any {
   return {
     action: "show_text",
     value: event.parts.map((p) => textJson(p, ctx)),
   };
 }
 
-function needs(ctx: CodegenContext | undefined, what: string): CodegenContext {
+function needs(ctx: TextContext | undefined, what: string): TextContext {
   if (!ctx) {
     throw new Error(
       `This text component contains ${what}, which can only be rendered during codegen - ` +
@@ -132,4 +138,11 @@ function needs(ctx: CodegenContext | undefined, what: string): CodegenContext {
     );
   }
   return ctx;
+}
+
+/** Like {@link needs}, for parts that render a command: those need the whole datapack. */
+function codegen(ctx: TextContext | undefined, what: string): Required<TextContext> {
+  const c = needs(ctx, what);
+  if (!c.datapack || !c.dispatcher) throw new Error(`${what} in text can only be rendered inside a function`);
+  return c as Required<TextContext>;
 }

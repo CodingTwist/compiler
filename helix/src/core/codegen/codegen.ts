@@ -13,6 +13,7 @@ import { advancementJson } from "../ir/lower/advancement";
 import { predicateJson } from "../ir/lower/predicate";
 import { itemModifierJson, lootTableJson } from "../ir/lower/loot";
 import { recipeJson } from "../ir/lower/recipe";
+import { enchantmentJson } from "../ir/lower/enchantment";
 import { biomeJson } from "../ir/lower/biome/def-json";
 
 // Re-exported from their leaf home so existing importers keep working.
@@ -75,6 +76,10 @@ export function buildDatapack(dp: Datapack): Map<string, string> {
       defPath(dp, dp.version.paths.recipe, name),
       JSON.stringify(recipeJson(recipe, dp.version), null, 2),
     );
+  }
+
+  for (const [name, def] of dp.enchantmentDefs) {
+    files.set(defPath(dp, "enchantment", name), JSON.stringify(enchantmentJson(def, dp.version), null, 2));
   }
 
   // Emit biomes. A namespaced name overrides another pack's biome (usually vanilla's).

@@ -25,6 +25,8 @@ import { gui } from "spool/plugins/gui";
 import { defineMob } from "spool/plugins/mob";
 import { raycast } from "spool/plugins/raycast";
 import { DatapackFactory, defineModule } from "twine";
+import { AMMO } from "../../../compiler_projects/lab/src/modules/crossbow/ammo";
+import { magazine } from "../../../compiler_projects/lab/src/modules/crossbow/magazine";
 
 installKit([raycast, gui]);
 
@@ -100,14 +102,21 @@ const bench = dp.gui("bench", {
 });
 dp.public("gui/place").build((ctx) => bench.place(ctx));
 const unmultishot = dp.itemModifier("gui_unmultishot", new ItemModifier().apply(LootFunction.setEnchantments([[Enchantment.MULTISHOT, 0]])));
+// The lab crossbow's magazine: arrow sockets at 6-8 and a pick button at 16.
+const mag = magazine(dp, multishotCrossbow);
+dp.public("gui/give_fire").build((ctx) => ctx.playerGive(Selector.nearest(), AMMO[1].item, 4));
 // An unloaded crossbow in the off hand opens the bench on itself: multishot shows as the mod.
 bench.carry(Item("minecraft:crossbow").chargedProjectiles(), {
   slot: "offhand",
   edit: {
     show: "base",
-    load: (ctx, host, held) =>
-      ctx.execute().ifItems(held.who, held.slot, multishotCrossbow).run((b) => host.set(b, bench.slots.mod, modItem)),
+    slots: mag.slots,
+    load: (ctx, host, held) => {
+      ctx.execute().ifItems(held.who, held.slot, multishotCrossbow).run((b) => host.set(b, bench.slots.mod, modItem));
+      mag.load(ctx, host, held);
+    },
     save: (ctx, host, held) => {
+      mag.save(ctx, host, held);
       host.ifItems(ctx.execute().unlessItems(held.who, held.slot, multishotCrossbow), bench.slots.mod, modItem)
         .run((b) => b.item().modifyEntity(held.who, held.slot, multishot));
       host.unlessItems(ctx.execute().ifItems(held.who, held.slot, multishotCrossbow), bench.slots.mod, modItem)

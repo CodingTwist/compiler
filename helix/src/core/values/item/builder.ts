@@ -5,7 +5,7 @@ import { FireworkValue } from "../firework";
 import { ModelRef } from "../model";
 import { CommandValue, LoweredValue } from "../value";
 import { Nbt, type NbtInput } from "../nbt";
-import type { DataComponentType, Enchantment } from "../resource.generated";
+import type { DataComponentType, Enchantment, MobEffect } from "../resource.generated";
 import type { BlockValue } from "../block";
 import type { DAMAGE_TYPE_TAGS } from "../../../versions/data/ids";
 import type { ItemState } from "./state";
@@ -17,6 +17,14 @@ function normalizeBlockRef(ref: string): string {
   return ref.startsWith("#")
     ? "#" + normalizeId(ref.slice(1))
     : normalizeId(ref);
+}
+
+/** A potion's colour and effects, for {@link ItemBuilder.potionContents}. */
+export interface PotionContents {
+  /** `0xRRGGBB`. */
+  readonly color?: number;
+  /** Each `duration` is in ticks; `amplifier` 0 is level I. */
+  readonly effects?: { id: MobEffect; amplifier?: number; duration?: number }[];
 }
 
 /** The setters of {@link ItemValue}; each returns the item for chaining. */
@@ -114,6 +122,17 @@ export class ItemBuilder extends LoweredValue {
       key: "minecraft:custom_data",
       json: value,
     });
+  }
+
+  /** `minecraft:potion_contents` with a custom colour and effects, as on a tipped arrow or potion. */
+  potionContents(spec: PotionContents): this {
+    const json = {
+      ...(spec.color !== undefined && { custom_color: spec.color }),
+      ...(spec.effects && {
+        custom_effects: spec.effects.map((e) => ({ ...e, id: e.id.render() })),
+      }),
+    };
+    return this.component("potion_contents", Nbt(json), { key: "minecraft:potion_contents", json });
   }
 
   /** `minecraft:container`: what a placed chest, barrel or shulker box holds, by slot. */
@@ -220,5 +239,10 @@ export class ItemBuilder extends LoweredValue {
   subPredicate(type: string, json: unknown): this {
     this.s.subPredicates.push({ type: normalizeId(type), json });
     return this;
+  }
+
+  /** Predicate-only: the item has `enchantment` at any level. */
+  hasEnchantment(enchantment: Enchantment): this {
+    return this.subPredicate("enchantments", [{ enchantments: enchantment.render() }]);
   }
 }

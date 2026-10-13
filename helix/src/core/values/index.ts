@@ -38,6 +38,8 @@ export * from "./advancement";
 export * from "./loot-function";
 export * from "./loot-table";
 export * from "./item-modifier";
+export * from "./item-data";
+export * from "./enchantment";
 export * from "./recipe";
 export * from "./sound";
 export * from "./biome";

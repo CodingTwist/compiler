@@ -70,6 +70,7 @@ export type Clause =
   | { k: "block"; mode: Cond; pos: Pos; block: Block }
   | { k: "itemsBlock"; mode: Cond; pos: Pos; slot: ItemSlot; item: ItemValue }
   | { k: "dimension"; mode: Cond; dim: Id }
+  | { k: "entityData"; mode: Cond; sel: Selector; path: NbtPath }
   | { k: "predicate"; mode: Cond; id: string }
   | { k: "callFunction"; mode: Cond; fn: FunctionRef }
   | { k: "storeScore"; mode: StoreMode; score: Score }

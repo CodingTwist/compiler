@@ -98,7 +98,7 @@ describe("dp.gui", () => {
     expect(report.lints).toEqual([]);
     expect(dp.files.get("zzzplugin/gui/tick")).toMatch(/as @a\[predicate=test:zzz\/holding\/stick_\w+\] at @s run function/);
     const spawn = dp.files.get("zzzprivate/bench/cart/spawn")!;
-    expect(spawn).toMatch(/^summon minecraft:chest_minecart ~ ~ ~ \{.*DisplayState:\{id:"minecraft:air"\}/);
+    expect(spawn).toMatch(/^summon minecraft:chest_minecart ~ ~ ~ \{.*DisplayState:\{id:"minecraft:cave_air"\}/);
     expect(spawn).toContain('Passengers:[{id:"minecraft:marker"}]');
     const carried = dp.files.get("zzzprivate/bench/cart/carried")!;
     expect(carried).toContain("item replace entity @s container.16 from entity @s container.10");

@@ -158,6 +158,8 @@ export const Slot = {
   FEET: "armor.feet",
   /** `contents` - the one item an item display, item frame or dropped item holds. */
   CONTENTS: "contents",
+  /** `player.cursor` - the item a player is carrying with the mouse in an open screen. */
+  CURSOR: "player.cursor",
   /** `container.<n>` - a slot in the target's container (chest, player inventory). */
   container: (n: number): ItemSlot => `container.${n}`,
   /** `hotbar.<n>` - a player's hotbar slot 0-8. */

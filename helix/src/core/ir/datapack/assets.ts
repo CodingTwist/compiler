@@ -37,6 +37,8 @@ export class DatapackAssets extends DatapackData {
   // Block models by name; block states by the block id they override.
   private blockModels = new Map<string, Model>();
   private blockStates = new Map<string, BlockState>();
+  // Item definitions by the vanilla item id they override.
+  private itemOverrides = new Map<string, ItemModel>();
   private resourceFiles = new Map<string, unknown>();
   private assetDirs: string[] = [];
 
@@ -130,6 +132,27 @@ export class DatapackAssets extends DatapackData {
       );
     }
     this.blockStates.set(id, def);
+  }
+
+  /**
+   * Overrides an existing item's appearance (1.21.4+). `item` defaults to the `minecraft:`
+   * namespace.
+   */
+  itemOverride(item: string, model: ItemModel): void {
+    const id = normalizeId(item);
+    const existing = this.itemOverrides.get(id);
+    if (existing && JSON.stringify(existing.toJson()) !== JSON.stringify(model.toJson())) {
+      throw new Error(`Item override "${id}" already registered with a different model`);
+    }
+    this.itemOverrides.set(id, model);
+  }
+
+  /**
+   * Registered item overrides (`<ns>:<item>` → model), for codegen.
+   * @internal
+   */
+  get itemOverrideDefs(): ReadonlyMap<string, ItemModel> {
+    return this.itemOverrides;
   }
 
   /**

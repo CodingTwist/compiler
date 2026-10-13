@@ -1,7 +1,7 @@
 // Lowers loot tables, loot functions and item modifiers to JSON for a version.
 import type { VersionProfile } from "../../../versions/profile";
 import type { ItemModifier } from "../../values/item-modifier";
-import { LootFunction } from "../../values/loot-function";
+import { LootFunction, type LoreLine } from "../../values/loot-function";
 import type {
   LootEntry,
   LootPool,
@@ -11,6 +11,7 @@ import { normalizeId } from "../../../versions/registry";
 import { itemComponents } from "./item/forms";
 import { toSnbt } from "./nbt/snbt";
 import { CONDITION_TYPE_DATA_VERSION } from "./predicate/versions";
+import { textJson } from "./text-json";
 
 /** The function JSON for `f` on `v`. */
 export function lootFunctionJson(
@@ -34,6 +35,12 @@ function functionJson(f: LootFunction, v: VersionProfile): Record<string, unknow
       };
     case "set_custom_data":
       return { function: "minecraft:set_custom_data", tag: toSnbt(s.tag, v) };
+    case "set_lore": {
+      const ctx = { version: v };
+      const line = (l: LoreLine) =>
+        typeof l === "string" ? { text: l } : Array.isArray(l) ? { text: "", extra: l.map((p) => textJson(p, ctx)) } : textJson(l, ctx);
+      return { function: "minecraft:set_lore", lore: s.lines.map(line), mode: "replace_all", entity: s.entity };
+    }
   }
 }
 
@@ -91,5 +98,7 @@ export function lootTableJson(
 /** The item-modifier JSON: a single function object, or an array of them. */
 export function itemModifierJson(m: ItemModifier, v: VersionProfile): unknown {
   const out = m.functions.map((f) => lootFunctionJson(f, v));
-  return out.length === 1 ? out[0] : out;
+  if (out.length === 1) return out[0];
+  // 26.3 loads item modifiers as a registry, which needs each file to be an object.
+  return v.dataVersion >= CONDITION_TYPE_DATA_VERSION ? lootFunctionJson(LootFunction.of("sequence", { functions: out }), v) : out;
 }

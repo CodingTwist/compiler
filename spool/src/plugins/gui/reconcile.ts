@@ -1,4 +1,4 @@
-import { Item, NbtPath, Range, ScoreTarget, Selector, Slot } from "helix";
+import { Byte, Item, NbtPath, Range, ScoreTarget, Selector, Slot } from "helix";
 import type { Datapack, FunctionContext, ItemSlot } from "helix";
 import type { GuiState } from "./context";
 import { ejectVia } from "./eject";
@@ -88,7 +88,7 @@ export function buildReconcile<K extends string>(
     if (!out || !take) return;
 
     // The marker keeps a copy of the result it wrote; a copy that changes nothing means untouched.
-    const slotNbt = NbtPath(`Items[{Slot:${out.at}b}]`);
+    const slotNbt = NbtPath("Items").where({ Slot: Byte(out.at) });
     host.remember(ctx, slotNbt, changed);
     host.unlessItems(ctx.execute(), at(out.at), ANY()).run(() => void changed.set(1));
     ctx.execute().ifScoreMatches(ready, Range.exactly(1)).ifScoreMatches(changed, Range.exactly(1)).run((b) => b.call(take));

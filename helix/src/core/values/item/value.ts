@@ -26,6 +26,22 @@ export class ItemValue extends ItemBuilder {
     return baseId(this.s);
   }
 
+  /** A separate copy, so setting it up for one use leaves this item as it was. */
+  copy(): ItemValue {
+    const c = new ItemValue(this.s.id);
+    const s = this.s;
+    Object.assign(c.s, s, {
+      enchantments: [...s.enchantments],
+      lore: [...s.lore],
+      canPlaceOn: [...s.canPlaceOn],
+      hiddenTooltips: [...s.hiddenTooltips],
+      extraComponents: [...s.extraComponents],
+      subPredicates: [...s.subPredicates],
+      container: s.container && [...s.container],
+    });
+    return c;
+  }
+
   /** The count set via {@link count}, if any. */
   getCount(): number | undefined {
     return this.s.count;

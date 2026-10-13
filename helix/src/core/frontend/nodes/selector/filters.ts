@@ -67,6 +67,11 @@ export abstract class SelectorFilters extends SelectorSource {
     this.teamValue = name;
     return this;
   }
+  /** Excludes members of a team (`team=!name`). */
+  notTeam(name: string): this {
+    this.teamValue = `!${name}`;
+    return this;
+  }
   /** Matches entities with this name (`name=`). */
   name(name: string): this {
     this.nameValue = name;

@@ -88,6 +88,17 @@ export class ExecuteBuilder extends ExecuteShifts {
   unlessItemsBlock(pos: Pos, slot: ItemSlot, item: ItemValue): this {
     return this.push({ k: "itemsBlock", mode: "unless", pos, slot, item });
   }
+  /**
+   * `if data entity <sel> <path>`: passes when `path` matches anything on the entity. Unlike
+   * `data get`, it passes when the path matches several elements.
+   */
+  ifEntityData(sel: Selector, path: NbtPath): this {
+    return this.push({ k: "entityData", mode: "if", sel, path });
+  }
+  /** Passes when `path` matches nothing on the entity. */
+  unlessEntityData(sel: Selector, path: NbtPath): this {
+    return this.push({ k: "entityData", mode: "unless", sel, path });
+  }
   /** `if dimension <dim>` - the execution position is in `dim`. */
   ifDimension(dim: Id): this {
     return this.push({ k: "dimension", mode: "if", dim });

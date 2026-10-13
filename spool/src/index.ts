@@ -27,7 +27,7 @@ export type { PlayerMotion } from "./plugins/player_motion";
 export type { RaycastRef, RaycastOptions, Ray, LookRay } from "./plugins/raycast";
 
 // Types for `dp.gui()` results. Doesn't install the plugin.
-export type { Gui, GuiHost, GuiSpec, GuiSlot, SocketSlot, ButtonSlot, OutputSlot } from "./plugins/gui";
+export type { Gui, GuiHost, GuiSpec, GuiSlot, SocketSlot, ButtonSlot, OutputSlot, CarryOptions, CarryEdit, Held } from "./plugins/gui";
 
 // Types for `dp.grapple()` results. Doesn't install the plugin.
 export type { Grapple, GrappleOptions } from "./plugins/grapple";

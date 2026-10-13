@@ -5,7 +5,8 @@ import { FunctionRef } from "../../function_ref";
 import { Predicate, PredicateRef } from "../../values/predicate";
 import { AdvancementDef, Trigger } from "../../values/advancement";
 import { Selector } from "../../frontend/nodes/selector";
-import { Advancement, Biome } from "../../values/resource.generated";
+import { Advancement, Biome, Enchantment } from "../../values/resource.generated";
+import type { EnchantmentDef } from "../../values/enchantment";
 import { BiomeDef } from "../../values/biome";
 import { LootTableDef, LootTableRef } from "../../values/loot-table";
 import { ItemModifier, ItemModifierRef } from "../../values/item-modifier";
@@ -46,6 +47,7 @@ export class DatapackData extends DatapackTags {
   private lootTables = new Map<string, LootTableDef>();
   private itemModifiers = new Map<string, ItemModifier>();
   private recipes = new Map<string, RecipeDef>();
+  private enchantments = new Map<string, EnchantmentDef>();
   // Keyed by the name as authored, which may include a namespace.
   private biomes = new Map<string, BiomeDef>();
 
@@ -155,6 +157,20 @@ export class DatapackData extends DatapackTags {
    */
   get recipeDefs(): ReadonlyMap<string, RecipeDef> {
     return this.recipes;
+  }
+
+  /** Registers an {@link EnchantmentDef} and returns its id. The same name with a different object throws. */
+  enchantment(name: string, def: EnchantmentDef): Enchantment {
+    this.registerDef(this.enchantments, "Enchantment", name, def);
+    return Enchantment(this.defId(name));
+  }
+
+  /**
+   * Registered enchantments (name → definition), for codegen.
+   * @internal
+   */
+  get enchantmentDefs(): ReadonlyMap<string, EnchantmentDef> {
+    return this.enchantments;
   }
 
   /**

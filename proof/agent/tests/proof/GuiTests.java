@@ -18,9 +18,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -38,6 +40,7 @@ public final class GuiTests {
   private static final BlockPos BARREL = new BlockPos(4, 3, 5);
 
   private static final int BASE = 11, MOD = 2, OUT = 15, PING = 24, FILLER = 0;
+  private static final int ARROWS = 6, FIRE = 7, PICK = 16;
 
   @Test(maxTicks = 40)
   static void fillerCannotBeTaken(GameTestHelper h) {
@@ -162,7 +165,7 @@ public final class GuiTests {
    * One test for the whole cart: mock players all share one name, so two at once would share
    * one owner score.
    */
-  @Test(maxTicks = 80)
+  @Test(maxTicks = 100)
   static void offhandCartEditsTheCrossbowInPlace(GameTestHelper h) {
     ServerPlayer p = standing(h);
     ItemStack loaded = new ItemStack(Items.CROSSBOW);
@@ -170,6 +173,8 @@ public final class GuiTests {
     Entity[] cart = new Entity[1];
     steps(
         h,
+        join(
+        new Runnable[] {
         () -> p.setItemSlot(EquipmentSlot.OFFHAND, loaded),
         () -> {
           h.assertTrue(cart(h) == null, "a loaded crossbow made a cart");
@@ -218,7 +223,138 @@ public final class GuiTests {
           h.assertFalse(dropped(h, Items.CROSSBOW), "a crossbow was dropped");
           h.assertFalse(dropped(h, Items.STAINED_GLASS_PANE.gray()), "the cart dropped its filler");
           h.assertFalse(dropped(h, Items.CHEST_MINECART), "the cart dropped itself");
-        });
+        }
+        },
+        magazineSteps(h, p)));
+  }
+
+  /**
+   * Steps that store fire arrows in the main-hand crossbow's magazine, pick and fire them, and give
+   * the loaded one back in the off hand. Mock players share one name, so this can't be its own test.
+   */
+  private static Runnable[] magazineSteps(GameTestHelper h, ServerPlayer p) {
+    Entity[] cart = new Entity[1];
+    return new Runnable[] {
+        () -> {
+          p.setItemSlot(EquipmentSlot.OFFHAND, p.getInventory().getItem(0));
+          p.getInventory().setItem(0, ItemStack.EMPTY);
+          run(h, "proof:gui/give_fire", new BlockPos(4, 2, 4));
+        },
+        () -> {
+          cart[0] = cart(h);
+          h.assertTrue(cart[0] != null, "an offhand crossbow made no cart");
+          ItemStack fire = p.getInventory().getItem(0);
+          h.assertTrue(fire.getHoverName().getString().equals("Fire Arrow"), "the fire arrow is called " + fire.getHoverName().getString());
+          p.getInventory().setItem(0, ItemStack.EMPTY);
+          p.interactOn(cart[0], InteractionHand.MAIN_HAND, Vec3.ZERO);
+          put(p, FIRE, fire);
+          put(p, ARROWS, new ItemStack(Items.ARROW, 5));
+        },
+        () -> {
+          String mag = data(p.getOffhandItem());
+          h.assertTrue(mag.contains("count:4") && mag.contains("count:5"), "the arrows weren't stored on the crossbow: " + mag);
+          click(p, PICK);
+        },
+        () -> {
+          h.assertTrue(data(p.getOffhandItem()).contains("pick:1"), "the button didn't pick fire arrows");
+          h.assertTrue(p.containerMenu.getCarried().isEmpty(), "the player kept the button");
+          p.closeContainer();
+          p.getInventory().setItem(0, p.getOffhandItem());
+          p.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        },
+        // No arrows anywhere: it charges anyway, and gets Magazine while charging.
+        () -> {
+          h.assertTrue(loadedWith(p.getMainHandItem()) == null, "it loaded before being charged");
+          p.getMainHandItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+          h.assertTrue(p.isUsingItem(), "an empty crossbow with no arrows didn't start charging");
+          p.doTick(); // mock players don't tick themselves, and using_item fires from the tick
+        },
+        () -> {
+          h.assertTrue(enchants(p.getMainHandItem()).contains("magazine"), "charging didn't add Magazine: " + enchants(p.getMainHandItem()));
+          charge(p);
+        },
+        () -> {
+          ItemStack bow = p.getMainHandItem();
+          h.assertTrue(bow.getItem() == Items.CROSSBOW, "the crossbow used itself up");
+          h.assertTrue(loadedWith(bow) == Items.TIPPED_ARROW, "the charge didn't load a fire arrow: " + loadedWith(bow));
+          h.assertTrue(enchants(bow).contains("fire_bolts"), "a loaded fire arrow didn't bring Fire Bolts");
+          h.assertTrue(data(bow).contains("count:3"), "loading didn't use an arrow: " + data(bow));
+          bow.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+          boolean burning = false;
+          for (Entity e : inArea(h)) if (e.getType() == EntityTypes.ARROW && e.isOnFire()) burning = true;
+          h.assertTrue(burning, "the fire arrow isn't burning");
+        },
+        () -> {
+          h.assertTrue(loadedWith(p.getMainHandItem()) == null, "it reloaded without charging");
+          p.getMainHandItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+          charge(p);
+        },
+        () -> {
+          ItemStack bow = p.getMainHandItem();
+          h.assertTrue(loadedWith(bow) == Items.TIPPED_ARROW, "the second charge didn't load a fire arrow");
+          h.assertTrue(data(bow).contains("count:2"), "the reload didn't use an arrow: " + data(bow));
+          p.setItemSlot(EquipmentSlot.OFFHAND, bow);
+          p.getInventory().setItem(0, ItemStack.EMPTY);
+        },
+        () -> {
+          ItemStack bow = p.getOffhandItem();
+          h.assertTrue(loadedWith(bow) == null, "the off hand kept it loaded");
+          h.assertTrue(data(bow).contains("count:3"), "the loaded arrow wasn't given back: " + data(bow));
+          p.setPose(Pose.CROUCHING);
+          p.getInventory().setItem(0, bow);
+          p.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        },
+        () -> {
+          h.assertTrue(data(p.getMainHandItem()).contains("pick:2"), "sneak + F didn't pick ice: " + data(p.getMainHandItem()));
+          p.setPose(Pose.STANDING);
+          p.getMainHandItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+          charge(p);
+        },
+        () -> {
+          // Ice is picked, but it has none, so it falls back to the arrows it has.
+          h.assertTrue(data(p.getMainHandItem()).contains("pick:0"), "an empty pick didn't fall back: " + data(p.getMainHandItem()));
+          h.assertTrue(loadedWith(p.getMainHandItem()) == Items.ARROW, "it didn't load the kind it has");
+          p.getMainHandItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+          p.getMainHandItem().remove(DataComponents.CUSTOM_DATA);
+        },
+        // An empty magazine never finishes charging.
+        () -> {
+          p.getMainHandItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+          charge(p);
+        },
+        () -> {
+          h.assertFalse(CrossbowItem.isCharged(p.getMainHandItem()), "an empty magazine loaded: " + loadedWith(p.getMainHandItem()));
+          h.assertTrue(enchants(p.getMainHandItem()).contains("empty"), "an empty magazine wasn't marked Empty");
+        }
+    };
+  }
+
+
+  /**
+   * Holds right-click on the main-hand crossbow until it's charged, then lets go. A crossbow loads
+   * during its use ticks, and mock players don't tick themselves.
+   */
+  private static void charge(ServerPlayer p) {
+    for (int i = 0; i < 40 && !CrossbowItem.isCharged(p.getMainHandItem()); i++) p.doTick();
+    p.releaseUsingItem();
+    p.tick(); // sends the loaded stack, which fires inventory_changed
+  }
+
+  /** An item's enchantments, as text. */
+  private static String enchants(ItemStack stack) {
+    return String.valueOf(stack.get(DataComponents.ENCHANTMENTS));
+  }
+
+  /** The item a crossbow is loaded with, or null. */
+  private static Item loadedWith(ItemStack bow) {
+    ChargedProjectiles c = bow.get(DataComponents.CHARGED_PROJECTILES);
+    return c == null || c.isEmpty() ? null : c.itemCopies().findFirst().orElseThrow().getItem();
+  }
+
+  /** An item's `custom_data` as SNBT. */
+  private static String data(ItemStack stack) {
+    CustomData d = stack.get(DataComponents.CUSTOM_DATA);
+    return d == null ? "" : d.copyTag().toString();
   }
 
   /** An unloaded crossbow with multishot. */
@@ -252,6 +388,10 @@ public final class GuiTests {
     p.snapTo(h.absoluteVec(new Vec3(4.5, 2, 3.5)), 0, 0);
     h.useBlock(BARREL, p);
     return p;
+  }
+
+  private static Runnable[] join(Runnable[] a, Runnable[] b) {
+    return java.util.stream.Stream.concat(java.util.Arrays.stream(a), java.util.Arrays.stream(b)).toArray(Runnable[]::new);
   }
 
   /** Runs each step 3 ticks after the last, starting 3 ticks in, then passes. */

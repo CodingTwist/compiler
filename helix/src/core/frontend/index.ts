@@ -9,3 +9,4 @@ import "../commands";
 
 // Side-effect import: installs the code-first data facade (ctx.storage/entity/block).
 import "./data";
+export { NbtRef } from "./nodes/nbt_ref";

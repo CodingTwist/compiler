@@ -1,0 +1,58 @@
+// `ItemData`: one typed schema for an item's `custom_data`, for predicates, modifiers, paths and models.
+import type { ItemValue } from "./item";
+import { LootFunction } from "./loot-function";
+import { CONDITION_PROPERTIES, ItemModel } from "./item-model";
+import { NbtNum, NbtPath, plainSnbt, type NbtInput, type PlainNbt } from "./nbt";
+
+/** A partial match on `T`: any of its fields, and a list matches when it holds these elements. */
+export type DataMatch<T> = T extends readonly (infer U)[]
+  ? DataMatch<U>[]
+  : T extends NbtNum
+    ? T
+    : T extends object
+      ? { [K in keyof T]?: DataMatch<T[K]> }
+      : T;
+
+/**
+ * An item's `custom_data`, typed by `T`, so a wrong key or value fails to compile.
+ *
+ *   const Bow = ItemData<{ pick?: number }>(Item("minecraft:crossbow"));
+ *   Bow.is({ pick: 1 })                               // item predicate
+ *   Bow.set({ pick: 1 })                              // loot function for an item modifier
+ *   Bow.on(Path.Player.held(Slot.MAINHAND), "pick")   // path on a holder
+ *   Bow.model({ pick: 1 }, picked)                    // item-model condition
+ */
+export class ItemDataSchema<T extends object> {
+  constructor(readonly item: ItemValue) {}
+
+  /** The item, when its `custom_data` holds `match`. A copy, so the base item is left as it was. */
+  is(match: DataMatch<T>): ItemValue {
+    return this.item.copy().subPredicate("custom_data", match);
+  }
+
+  /** Merges `data` into the stack's `custom_data`. */
+  set(data: Partial<T>): LootFunction {
+    return LootFunction.setCustomData(data as NbtInput);
+  }
+
+  /** `key` inside `custom_data`, as for storage that `copy_custom_data` reads from. */
+  key(key: keyof T & string): NbtPath {
+    return NbtPath("").child(key);
+  }
+
+  /** `key` in the `custom_data` of the item at `item`, e.g. `Path.Player.held(Slot.OFFHAND)`. */
+  on(item: NbtPath, key: keyof T & string): NbtPath {
+    return item.child("components").child("minecraft:custom_data").child(key);
+  }
+
+  /** Draws `onTrue` when the stack's `custom_data` holds `match`, `onFalse` otherwise. */
+  model(match: DataMatch<T>, onTrue: ItemModel, onFalse: ItemModel = ItemModel.empty()): ItemModel {
+    return ItemModel.condition(CONDITION_PROPERTIES.COMPONENT, onTrue, onFalse, {
+      predicate: "minecraft:custom_data",
+      value: plainSnbt(match as PlainNbt),
+    });
+  }
+}
+
+/** A typed `custom_data` schema on `item`. See {@link ItemDataSchema}. */
+export const ItemData = <T extends object>(item: ItemValue): ItemDataSchema<T> => new ItemDataSchema<T>(item);

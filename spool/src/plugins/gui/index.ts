@@ -29,6 +29,8 @@ import { buildReconcile } from "./reconcile";
 import type { Gui, GuiSpec } from "./types";
 
 export type { GuiHost } from "./host";
+/** The team every carried cart is on, so a pack can leave those carts out of its own minecart handling. */
+export { GHOST as CART_TEAM } from "./carry-shared";
 export type { Gui, GuiSpec, GuiSlot, SocketSlot, ButtonSlot, OutputSlot, CarryOptions, CarryEdit, Held } from "./types";
 
 function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K>): Gui<K> {
@@ -88,7 +90,9 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
     carry: (item, opts) => {
       const cart = g.group("cart");
       const showAt = opts?.edit && (spec.slots[opts.edit.show] as { at: number }).at;
-      const cartLayout = showAt === undefined ? layout : editLayout(layout, showAt);
+      const extra = Object.values(opts?.edit?.slots ?? {});
+      for (const slot of extra) if ("button" in slot) slot.button.customData({ gui: id }).maxStackSize(1);
+      const cartLayout = showAt === undefined ? layout : editLayout(layout, showAt, extra);
       const cartSpec = showAt === undefined ? spec : { ...spec, preview: undefined };
       const reconcile = buildReconcile(cart, s, cartLayout, cartSpec, slots, cartHost);
       const cartItems = showAt === undefined ? items : toItems(placerContents(cartLayout, spec.filler));
