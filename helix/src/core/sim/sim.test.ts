@@ -142,6 +142,14 @@ describe("Sim", () => {
     expect(sim.errors).toEqual([]);
   });
 
+  it("runs the rest of an execute summon chain as the new entity", () => {
+    const sim = new Sim(new Map());
+    sim.run('execute positioned 1 2 3 summon minecraft:marker run tag @s add fresh');
+    const [m] = sim.entities;
+    expect(m.nbt.Pos).toEqual([1, 2, 3]);
+    expect([...m.tags]).toEqual(["fresh"]);
+  });
+
   it("returns from a function and reads its result", () => {
     const dp = new Datapack("test", v26_3);
     const files = new Map(buildDatapack(dp));

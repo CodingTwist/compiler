@@ -4,7 +4,7 @@ import { TellrawPart } from "../../frontend/nodes/tellraw_part";
 import { FireworkValue } from "../firework";
 import { ModelRef } from "../model";
 import { CommandValue, LoweredValue } from "../value";
-import { Nbt } from "../nbt";
+import { Nbt, type NbtInput } from "../nbt";
 import type { DataComponentType, Enchantment } from "../resource.generated";
 import type { BlockValue } from "../block";
 import type { DAMAGE_TYPE_TAGS } from "../../../versions/data/ids";
@@ -103,6 +103,25 @@ export class ItemBuilder extends LoweredValue {
     return this;
   }
 
+  /**
+   * `minecraft:custom_data`: pack-owned data on the stack.
+   *
+   * Matches exactly in item predicates; use `.subPredicate("custom_data", ...)` for a
+   * partial match.
+   */
+  customData(value: NbtInput): this {
+    return this.component("custom_data", Nbt(value), {
+      key: "minecraft:custom_data",
+      json: value,
+    });
+  }
+
+  /** `minecraft:container`: what a placed chest, barrel or shulker box holds, by slot. */
+  container(slots: Record<number, ItemValue>): this {
+    this.s.container = Object.entries(slots).map(([k, v]) => [Number(k), v]);
+    return this;
+  }
+
   /** `minecraft:max_stack_size`: how many fit in one slot (1-99). */
   maxStackSize(n: number): this {
     return this.component("max_stack_size", String(n), {
@@ -127,9 +146,11 @@ export class ItemBuilder extends LoweredValue {
 
   /**
    * Hides these components' lines from the tooltip (`tooltip_display`, 1.21.5+), e.g.
-   * `DataComponentType.ENCHANTMENTS`. Throws on older versions.
+   * `DataComponentType.ENCHANTMENTS`; with none, hides the whole tooltip. Throws on older
+   * versions.
    */
   hideTooltip(...components: (DataComponentType | string)[]): this {
+    if (components.length === 0) this.s.hideWholeTooltip = true;
     this.s.hiddenTooltips.push(
       ...components.map((c) => (typeof c === "string" ? normalizeId(c) : c.render())),
     );

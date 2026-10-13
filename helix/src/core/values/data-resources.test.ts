@@ -2,12 +2,13 @@ import { describe, it, expect } from "vitest";
 import { Datapack } from "../ir/datapack";
 import { buildDatapack } from "../codegen/codegen";
 import { v1_21_4 } from "../../versions/profiles";
-import { v1_20_4 } from "../../versions/profiles";
+import { v1_20_4, v26_3 } from "../../versions/profiles";
 import { Item } from "./item";
 import { LootTableDef, LootPool, LootTableRef } from "./loot-table";
 import { LootFunction } from "./loot-function";
 import { ItemModifier, ItemModifierRef } from "./item-modifier";
 import { RecipeDef, RecipeRef } from "./recipe";
+import { Enchantment } from "./resource.generated";
 
 /** Build `dp` and return the parsed JSON at `path` (fails if missing). */
 function emitted(dp: Datapack, path: string): any {
@@ -96,6 +97,26 @@ describe("item modifiers", () => {
     const json = emitted(dp, "data/testpack/item_modifier/chain.json");
     expect(Array.isArray(json)).toBe(true);
     expect(json).toHaveLength(2);
+  });
+
+  it("keys each function by type from 26.3", () => {
+    const dp = new Datapack("testpack", v26_3);
+    dp.itemModifier("two", new ItemModifier().apply(LootFunction.setCount(2)));
+    expect(emitted(dp, "data/testpack/item_modifier/two.json")).toEqual({ type: "minecraft:set_count", count: 2 });
+  });
+
+  it("emits set_enchantments and set_custom_data", () => {
+    const dp = new Datapack("testpack", v1_21_4);
+    dp.itemModifier(
+      "mod",
+      new ItemModifier()
+        .apply(LootFunction.setEnchantments([[Enchantment("testpack:scope"), 0]], true))
+        .apply(LootFunction.setCustomData({ gui: { preview: 1 } })),
+    );
+    expect(emitted(dp, "data/testpack/item_modifier/mod.json")).toEqual([
+      { function: "minecraft:set_enchantments", enchantments: { "testpack:scope": 0 }, add: true },
+      { function: "minecraft:set_custom_data", tag: "{gui:{preview:1}}" },
+    ]);
   });
 });
 

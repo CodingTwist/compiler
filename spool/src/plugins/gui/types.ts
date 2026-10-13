@@ -1,0 +1,90 @@
+import type { FunctionContext, Item, ItemSlot, Selector, TextComponent } from "helix";
+import type { GuiHost } from "./host";
+
+/** A slot the player puts items into; anything `accepts` doesn't match is pushed back out. */
+export interface SocketSlot {
+  readonly at: number;
+  readonly accepts: Item;
+}
+
+/**
+ * A slot holding a locked item that acts as a button.
+ *
+ * `onClick` runs at the GUI, with `host` to reach its slots; the clicker is `@p`.
+ */
+export interface ButtonSlot {
+  readonly at: number;
+  readonly button: Item;
+  onClick(ctx: FunctionContext, host: GuiHost): void;
+}
+
+/** The slot the result appears in; taking it uses one item from each socket. */
+export interface OutputSlot {
+  readonly at: number;
+  readonly output: true;
+}
+
+export type GuiSlot = SocketSlot | ButtonSlot | OutputSlot;
+
+/** What {@link Gui} is built from. Every slot not named in `slots` holds `filler`. */
+export interface GuiSpec<K extends string> {
+  /** The barrel's name, shown as the menu title. */
+  readonly title: TextComponent;
+  /** The locked item in unused slots. Gets this GUI's `custom_data`, so pass a fresh item. */
+  readonly filler: Item;
+  readonly slots: Record<K, GuiSlot>;
+  /**
+   * Writes the output slot from the sockets, run each tick while open. Leave it empty for no
+   * result. Read and write slots through `host`, since the GUI may be a barrel or a minecart.
+   */
+  preview?(ctx: FunctionContext, slots: Record<K, ItemSlot>, host: GuiHost): void;
+  /** Runs after the result is taken and the sockets are used up. */
+  onTake?(ctx: FunctionContext, host: GuiHost): void;
+}
+
+/** The handle `dp.gui(...)` returns. */
+export interface Gui<K extends string> {
+  /** A barrel item that places this GUI: named, and filled with its filler and buttons. */
+  readonly placer: Item;
+  /** Each named slot as a `container.<n>` slot. */
+  readonly slots: Record<K, ItemSlot>;
+  /** Sets this GUI's barrel down at the current position, replacing what's there. */
+  place(ctx: FunctionContext): void;
+  /**
+   * Makes `item` open this GUI anywhere: right-click while holding it. `item` is matched as given,
+   * so mark it yourself (e.g. `customData`) if other copies shouldn't open it. Call once.
+   */
+  carry(item: Item, opts?: CarryOptions<K>): Item;
+}
+
+/** Options for {@link Gui.carry}. */
+export interface CarryOptions<K extends string = string> {
+  /** Where `item` must be held (default `mainhand`); `offhand` lets the main hand keep its use. */
+  readonly slot?: "mainhand" | "offhand";
+  /** Opens only on a sneaking right-click, so `item` keeps its own use. */
+  readonly sneak?: boolean;
+  /** Edits the held item in place instead of crafting a new one; see {@link CarryEdit}. */
+  readonly edit?: CarryEdit<K>;
+}
+
+/** The held item, as an entity and slot for `item` commands. */
+export interface Held {
+  readonly who: Selector;
+  readonly slot: ItemSlot;
+}
+
+/**
+ * Turns a carried GUI into an editor for the item that opens it. The menu has no output or
+ * buttons: `show` holds a locked copy of the item, and the sockets stand for what's on it.
+ */
+export interface CarryEdit<K extends string> {
+  /** The socket that shows the held item. */
+  readonly show: K;
+  /** Fills the sockets from `held` as the menu opens. Runs as the cart. */
+  load(ctx: FunctionContext, host: GuiHost, held: Held): void;
+  /**
+   * Writes the sockets onto `held`. Runs as the cart every tick it's held, and once on an item
+   * swapped into the menu before it's pushed out, so whatever left the sockets also leaves it.
+   */
+  save(ctx: FunctionContext, host: GuiHost, held: Held): void;
+}

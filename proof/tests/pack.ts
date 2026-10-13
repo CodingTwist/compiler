@@ -4,6 +4,11 @@
 import {
   Block,
   ContextInt as i,
+  Enchantment,
+  Item,
+  ItemModifier,
+  LootFunction,
+  Pos,
   Datapack,
   Display,
   EntityType,
@@ -15,8 +20,13 @@ import {
   quat,
   v26_3,
 } from "helix";
+import { installKit } from "spool";
+import { gui } from "spool/plugins/gui";
 import { defineMob } from "spool/plugins/mob";
+import { raycast } from "spool/plugins/raycast";
 import { DatapackFactory, defineModule } from "twine";
+
+installKit([raycast, gui]);
 
 export const dp = new Datapack("proof", v26_3);
 
@@ -67,6 +77,49 @@ const forked = Selector.allEntities().type(EntityType.MARKER).tag("proof.fork");
 dp.public("chain/forked").build((ctx) => {
   for (let k = 0; k < 5; k++) ctx.execute().as(forked).run(() => n.add(1));
 });
+
+/** A spool GUI: a crossbow socket, a mod socket, an output and a button. */
+const here = Pos.here();
+const multishot = dp.itemModifier("gui_multishot", new ItemModifier().apply(LootFunction.setEnchantments([[Enchantment.MULTISHOT, 1]])));
+export const modItem = Item("minecraft:iron_nugget").customData({ mod: "split" });
+const multishotCrossbow = Item("minecraft:crossbow").subPredicate("enchantments", [{ enchantments: "minecraft:multishot" }]);
+const bench = dp.gui("bench", {
+  title: "Bench",
+  filler: Item("minecraft:gray_stained_glass_pane").hideTooltip(),
+  slots: {
+    base: { at: 11, accepts: Item("minecraft:crossbow") },
+    mod: { at: 2, accepts: modItem },
+    out: { at: 15, output: true },
+    // Marks the click with a block under the barrel, which the test reads back.
+    ping: { at: 24, button: Item("minecraft:barrier"), onClick: (ctx) => void ctx.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK) },
+  },
+  preview: (ctx, s, host) => {
+    host.copy(ctx, s.out, s.base);
+    host.ifItems(ctx.execute(), s.mod, modItem).run((b) => host.modify(b, s.out, multishot));
+  },
+});
+dp.public("gui/place").build((ctx) => bench.place(ctx));
+const unmultishot = dp.itemModifier("gui_unmultishot", new ItemModifier().apply(LootFunction.setEnchantments([[Enchantment.MULTISHOT, 0]])));
+// An unloaded crossbow in the off hand opens the bench on itself: multishot shows as the mod.
+bench.carry(Item("minecraft:crossbow").chargedProjectiles(), {
+  slot: "offhand",
+  edit: {
+    show: "base",
+    load: (ctx, host, held) =>
+      ctx.execute().ifItems(held.who, held.slot, multishotCrossbow).run((b) => host.set(b, bench.slots.mod, modItem)),
+    save: (ctx, host, held) => {
+      host.ifItems(ctx.execute().unlessItems(held.who, held.slot, multishotCrossbow), bench.slots.mod, modItem)
+        .run((b) => b.item().modifyEntity(held.who, held.slot, multishot));
+      host.unlessItems(ctx.execute().ifItems(held.who, held.slot, multishotCrossbow), bench.slots.mod, modItem)
+        .run((b) => b.item().modifyEntity(held.who, held.slot, unmultishot));
+    },
+  },
+});
+dp.public("gui/give_mod").build((ctx) => ctx.playerGive(Selector.self(), modItem));
+// A sub-predicate in `execute if items`: marks the block below when slot 11 holds a multishot crossbow.
+dp.public("gui/mark_multishot").build((ctx) =>
+  ctx.execute().ifItemsBlock(here, "container.11", multishotCrossbow).run((b) => void b.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK)),
+);
 
 /** A twine module that counts its own ticks, so tests can switch it off and on in game. */
 export const counter = defineModule(

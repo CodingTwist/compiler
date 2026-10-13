@@ -16,6 +16,7 @@ import {
 } from "./entity-nbt";
 import { Byte, Double, Float, IntArray, Long, Short, type NbtInput } from "./nbt";
 import type { BlockValue } from "./block";
+import { asItems, type SlottedItems } from "./block-entity-nbt/fields";
 import type { TextComponent } from "./item/state";
 import type { Attribute, Dimension, EntityType, LootTable, MobEffect, PaintingVariant, PotionType, VillagerProfession, VillagerType } from "./resource.generated";
 import type { SoundEvent } from "./sound";
@@ -176,7 +177,7 @@ export interface ChestBoatFields extends BoatFields {
   /** Seed of the loot table. */
   lootTableSeed?: number;
   /** Slots from 0 to 26. */
-  items?: readonly NbtInput[];
+  items?: SlottedItems;
 }
 
 /** @internal */
@@ -184,7 +185,7 @@ export const CHEST_BOAT: EntityNbtSchema<ChestBoatFields> = {
   ...BOAT,
   lootTable: field({ key: "LootTable", encode: (v: LootTable) => v.render() }),
   lootTableSeed: field({ key: "LootTableSeed", encode: Long }),
-  items: field({ key: "Items", encode: asList }),
+  items: field({ key: "Items", encode: asItems }),
 };
 
 /** `minecraft:leash_knot` */
@@ -614,7 +615,7 @@ export interface MinecartFields extends EntityFields {
   /** Whether to display a custom block. Must be true for custom display block to be displayed. */
   customDisplayTile?: boolean;
   /** Custom block to display. */
-  displayState?: NbtInput;
+  displayState?: BlockValue;
   /** Vertical offset of the block display. */
   displayOffset?: number;
 }
@@ -623,21 +624,21 @@ export interface MinecartFields extends EntityFields {
 export const MINECART: EntityNbtSchema<MinecartFields> = {
   ...ENTITY,
   customDisplayTile: field({ key: "CustomDisplayTile", encode: asByte, until: "1.21.5" }),
-  displayState: field({ key: "DisplayState" }),
+  displayState: field({ key: "DisplayState", encode: asBlockState }),
   displayOffset: field({ key: "DisplayOffset" }),
 };
 
 /** `minecraft:chest_minecart` */
 export interface ChestMinecartFields extends MinecartFields, ContainerMinecartFields {
   /** Slots from 0 to 26. */
-  items?: readonly NbtInput[];
+  items?: SlottedItems;
 }
 
 /** @internal */
 export const CHEST_MINECART: EntityNbtSchema<ChestMinecartFields> = {
   ...MINECART,
   ...CONTAINER_MINECART,
-  items: field({ key: "Items", encode: asList }),
+  items: field({ key: "Items", encode: asItems }),
 };
 
 /** `minecraft:command_block_minecart` */
@@ -670,7 +671,7 @@ export const FURNACE_MINECART: EntityNbtSchema<FurnaceMinecartFields> = {
 /** `minecraft:hopper_minecart` */
 export interface HopperMinecartFields extends MinecartFields, ContainerMinecartFields {
   /** Slots from 0 to 4. */
-  items?: readonly NbtInput[];
+  items?: SlottedItems;
   /** Ticks until an item can be transferred. */
   transferCooldown?: number;
   /** Whether it should pick up items. */
@@ -681,7 +682,7 @@ export interface HopperMinecartFields extends MinecartFields, ContainerMinecartF
 export const HOPPER_MINECART: EntityNbtSchema<HopperMinecartFields> = {
   ...MINECART,
   ...CONTAINER_MINECART,
-  items: field({ key: "Items", encode: asList }),
+  items: field({ key: "Items", encode: asItems }),
   transferCooldown: field({ key: "TransferCooldown" }),
   enabled: field({ key: "Enabled", encode: asByte }),
 };
@@ -1297,14 +1298,14 @@ export interface ChestedHorseFields extends HorseBaseFields {
   /** Whether it has a chest. */
   chestedHorse?: boolean;
   /** Slots from 0 to 14. */
-  items?: readonly NbtInput[];
+  items?: SlottedItems;
 }
 
 /** @internal */
 export const CHESTED_HORSE: EntityNbtSchema<ChestedHorseFields> = {
   ...HORSE_BASE,
   chestedHorse: field({ key: "ChestedHorse", encode: asByte }),
-  items: field({ key: "Items", encode: asList }),
+  items: field({ key: "Items", encode: asItems }),
 };
 
 /** `minecraft:skeleton_horse` */

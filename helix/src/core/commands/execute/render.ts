@@ -12,6 +12,7 @@ import { Relation } from "../../values";
 import { isRelativePos } from "../../values/pos";
 import { renderArg } from "../../ir/command-builder";
 import { renderValue } from "../../ir/lower/render";
+import { itemPredicateArg } from "../../ir/lower/item/forms";
 import { renderExistence } from "../../ir/lower/selector";
 import { SelectorBase } from "../selector";
 import type { Clause } from "./types";
@@ -65,6 +66,7 @@ export function shared(c: Clause, text: string): SharedClause | undefined {
     case "storeEntity":
     case "storeStorage":
     case "storeBossbar":
+    case "summon":
       return undefined;
   }
 }
@@ -105,12 +107,14 @@ export function staysPlaced(c: Clause): boolean {
     case "storeEntity":
     case "storeStorage":
     case "storeBossbar":
+    case "summon":
       return false;
   }
 }
 
 /** What `c` itself writes. */
 export function effect(c: Clause): Effect {
+  if (c.k === "summon") return Effect.EDITS;
   return c.k === "storeEntity" ? entityWriteEffect(c.path) : Effect.NONE;
 }
 
@@ -152,6 +156,8 @@ export function clause(
       return `on ${c.relation}`;
     case "align":
       return `align ${c.axes}`;
+    case "summon":
+      return `summon ${renderArg(c.entity, v)}`;
     case "scoreMatches":
       return `${c.mode} score ${score(c.score, v)} matches ${c.range}`;
     case "scoreCompare":
@@ -161,11 +167,11 @@ export function clause(
         existence ? renderExistence(c.sel, v) : renderArg(c.sel, v)
       }`;
     case "items":
-      return `${c.mode} items entity ${renderArg(c.sel, v)} ${c.slot} ${renderValue(c.item, v)}`;
+      return `${c.mode} items entity ${renderArg(c.sel, v)} ${c.slot} ${itemPredicateArg(c.item, v)}`;
     case "block":
       return `${c.mode} block ${renderArg(c.pos, v)} ${renderValue(c.block, v)}`;
     case "itemsBlock":
-      return `${c.mode} items block ${renderArg(c.pos, v)} ${c.slot} ${renderValue(c.item, v)}`;
+      return `${c.mode} items block ${renderArg(c.pos, v)} ${c.slot} ${itemPredicateArg(c.item, v)}`;
     case "dimension":
       return `${c.mode} dimension ${c.dim.render()}`;
     case "predicate":

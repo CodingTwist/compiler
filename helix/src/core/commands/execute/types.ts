@@ -13,6 +13,7 @@ import {
   Swizzle,
 } from "../../values";
 import { ItemValue } from "../../values/item";
+import type { EntityType } from "../../values/resource.generated";
 import { PredicateRef } from "../../values/predicate";
 // Type-only: erased at runtime, so it can't form the import cycle a value import would.
 import type { FunctionRef } from "../../function_ref";
@@ -55,6 +56,7 @@ export type Clause =
   | { k: "anchored"; anchor: EntityAnchor }
   | { k: "on"; relation: Relation }
   | { k: "align"; axes: Swizzle }
+  | { k: "summon"; entity: EntityType }
   | { k: "scoreMatches"; mode: Cond; score: Score; range: Range }
   | {
       k: "scoreCompare";

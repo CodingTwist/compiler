@@ -57,6 +57,8 @@ export function execute(
         return last;
       }
       return next(4, { ...src, at: parsePos(t.slice(1, 4), src.at, src), eyes: false });
+    case "summon":
+      return next(2, { ...src, self: sim.summon(t[1], [...src.at]) });
     case "align":
       return next(2, { ...src, at: src.at.map((v, i) => (t[1].includes("xyz"[i]) ? Math.floor(v) : v)) as typeof src.at });
     case "if":

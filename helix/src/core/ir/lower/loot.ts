@@ -9,19 +9,32 @@ import type {
 } from "../../values/loot-table";
 import { normalizeId } from "../../../versions/registry";
 import { itemComponents } from "./item/forms";
+import { toSnbt } from "./nbt/snbt";
+import { CONDITION_TYPE_DATA_VERSION } from "./predicate/versions";
 
 /** The function JSON for `f` on `v`. */
 export function lootFunctionJson(
   f: LootFunction,
   v: VersionProfile,
 ): Record<string, unknown> {
+  const { function: id, ...rest } = functionJson(f, v);
+  // ponytail: gated on the snapshot conditions moved to `type` in; the exact one for functions is unchecked.
+  return v.dataVersion >= CONDITION_TYPE_DATA_VERSION ? { type: id, ...rest } : { function: id, ...rest };
+}
+
+function functionJson(f: LootFunction, v: VersionProfile): Record<string, unknown> {
   const s = f.spec;
-  return s.kind === "json"
-    ? s.json
-    : {
+  switch (s.kind) {
+    case "json":
+      return s.json;
+    case "set_components":
+      return {
         function: "minecraft:set_components",
         components: itemComponents(s.item, v),
       };
+    case "set_custom_data":
+      return { function: "minecraft:set_custom_data", tag: toSnbt(s.tag, v) };
+  }
 }
 
 const functionsField = (fns: LootFunction[] | undefined, v: VersionProfile) =>

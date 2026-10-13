@@ -7,8 +7,8 @@ import { toSnbt } from "../nbt/snbt";
 import { atLeast } from "../since";
 import type { ArgInput } from "../../../values/value";
 import { renderValue } from "../render";
-import { toStackNbt } from "./forms";
-import type { ItemState } from "../../../values/item/state";
+import { componentsJson, toStackNbt } from "./forms";
+import { baseId, type ItemState } from "../../../values/item/state";
 import { pageNbt, textCompound, textJson } from "./text";
 import {
   CUSTOM_MODEL_DATA_STRUCT_DATA_VERSION,
@@ -142,15 +142,34 @@ export function modernComponents(
       : `"${v}"`;
     out.push({ stack: `can_place_on=${snbt(json)}`, key: "minecraft:can_place_on", json });
   }
-  if (s.hiddenTooltips.length > 0) {
+  if (s.hiddenTooltips.length > 0 || s.hideWholeTooltip) {
     if (!atLeast(version, "1.21.5"))
       throw new Error(`Item.hideTooltip() needs 1.21.5+, not ${version.id}`);
-    const hidden = s.hiddenTooltips;
+    const json: Record<string, NbtInput> = s.hideWholeTooltip
+      ? { hide_tooltip: true }
+      : { hidden_components: s.hiddenTooltips };
     out.push({
-      stack: `tooltip_display=${toSnbt({ hidden_components: hidden }, version)}`,
+      stack: `tooltip_display=${toSnbt(json, version)}`,
       key: "minecraft:tooltip_display",
-      json: { hidden_components: hidden },
+      json,
     });
+  }
+  if (s.container !== undefined) {
+    const slots = s.container.map(
+      ([slot, item]) => `{slot:${slot},item:${toStackNbt(item.s, version)}}`,
+    );
+    const json = s.container.map(([slot, item]) => {
+      const components = componentsJson(item.s, version);
+      return {
+        slot,
+        item: {
+          id: baseId(item.s),
+          count: item.s.count ?? 1,
+          ...(Object.keys(components).length ? { components } : {}),
+        },
+      };
+    });
+    out.push({ stack: `container=[${slots.join(",")}]`, key: "minecraft:container", json });
   }
   if (s.writtenBook !== undefined) {
     const { title, author, pages, generation } = s.writtenBook;
@@ -160,12 +179,27 @@ export function modernComponents(
     out.push({ stack: `written_book_content=${toSnbt(value, version)}` });
   }
   for (const c of s.extraComponents) {
-    const value = Array.isArray(c.value)
-      ? `[${c.value.map((i) => toStackNbt(i.s, version)).join(",")}]`
-      : typeof c.value === "string"
-        ? c.value
-        : renderValue(c.value, version);
+    if (Array.isArray(c.value)) {
+      // An item list is typed, so it can match in predicates too (e.g. an unloaded crossbow).
+      out.push({
+        stack: `${c.name}=[${c.value.map((i) => toStackNbt(i.s, version)).join(",")}]`,
+        key: c.key ?? `minecraft:${c.name}`,
+        json: c.json ?? c.value.map((i) => stackJson(i.s, version)),
+      });
+      continue;
+    }
+    const value = typeof c.value === "string" ? c.value : renderValue(c.value, version);
     out.push({ stack: `${c.name}=${value}`, key: c.key, json: c.json });
   }
   return out;
+}
+
+/** An item stack as JSON (`{ id, count, components? }`), as stack-list components store it. */
+function stackJson(s: ItemState, version: VersionProfile): Record<string, unknown> {
+  const components = componentsJson(s, version);
+  return {
+    id: baseId(s),
+    count: s.count ?? 1,
+    ...(Object.keys(components).length ? { components } : {}),
+  };
 }

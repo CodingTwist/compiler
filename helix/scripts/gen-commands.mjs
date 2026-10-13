@@ -611,9 +611,14 @@ function planSegments(cmd, segments, forceOptional, imports) {
     const oneEntity =
       seg.parser === "minecraft:entity" && seg.properties?.amount === "single";
     if (oneEntity) imports.frontend.add("single");
+    // An item predicate keeps its sub-predicates, which a plain item drops as a stack.
+    const isPredicate = seg.parser === "minecraft:item_predicate";
+    if (isPredicate) imports.values.add("ItemPredicateArg");
     const part = oneEntity
       ? `argPart(single(${id}, ${JSON.stringify(cmd)}))`
-      : `argPart(${id})`;
+      : isPredicate
+        ? `argPart(new ItemPredicateArg(${id}))`
+        : `argPart(${id})`;
     if (optional) optionalArgs.push({ id, part });
     else requiredParts.push(part);
   }

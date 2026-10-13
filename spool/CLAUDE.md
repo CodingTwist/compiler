@@ -48,7 +48,7 @@ is the helix prototype, and each plugin only ever writes its own slot on it.
 - [src/plugins/](src/plugins/) - **one directory per plugin**, each a self-contained
   `plugins/<name>/` folder whose `index.ts` is the plugin entry (the `KitPlugin` + its
   `declare module` augmentation). Current: `holding`, `clip`, `entity_set`, `native`,
-  `player_motion` and more. Plugins that are per-use values rather than methods (`locator`,
+  `player_motion`, `gui` and more. Plugins that are per-use values rather than methods (`locator`,
   `rig`, `mob`, `difficulty`, `sequence`) skip the `KitPlugin` and export plain functions. A plugin's
   whole implementation - engine code, concern files, its own `*.test.ts` - lives inside its folder and nowhere else, so the folder is the unit you
   read, move, or delete. There are **no flat files** under `plugins/` - a loose file
@@ -144,6 +144,52 @@ author's own `when` clause on `DIFFICULTY`.
 A `Mob` exposes **handles** (`.summon`, `.spawn`, `.wake`, `.gestures.x`, `.states.x`,
 `.onTickFn`), so a consumer never looks a function name up. The plugin
 `dp.allowNbtRead`s `face_one` and cooldown-capped gesture bodies so the report doesn't warn.
+
+### Barrel GUIs: `gui`
+
+`dp.gui(name, { title, filler, slots, preview?, onTake? })` (needs `raycast` installed) makes a
+barrel act as a menu: **sockets** push out items their `accepts` doesn't match, **buttons** are
+locked items whose `onClick` runs when taken, and one **output** slot shows what `preview`
+writes. Taking the output uses one item from each socket. The handle gives `placer` (a barrel
+item that places the GUI, usable as a recipe result) and `place(ctx)`.
+
+- **Open:** a `minecraft.custom:minecraft.open_barrel` stat plus a look raycast finds the
+  barrel; the filler in its first filler slot says which GUI it is, and a marker is summoned
+  inside it. **Close:** the marker dies when the block stops being `barrel[open=true]`. Closed
+  GUIs cost one score check per tick for the whole pack.
+- **While open** the marker runs `<name>/tick` at the barrel: a filler count (fillers are
+  `max_stack_size=1`, so a merge can't hide a move) gates one `repair` function; each button,
+  socket and the output is one `if items` line.
+- **Output taken** is detected by copying the slot into the marker's `data.out` with
+  `store success`: a copy that changes nothing means untouched. A marker on the item itself
+  can't work - a player can swap an older marked item in.
+- **Eject** is the shared `eject_<host> {slot:N}` macro: summon an item with a placeholder
+  stack, then `item replace … from block|entity`. `execute summon minecraft:item` doesn't work: an item
+  entity with no item discards itself as it loads.
+- **Shift-click** fills the first empty slot, which can be the wrong socket: `misplaced_<i>` moves
+  the item to an empty socket that accepts it, and only pushes it out if none does.
+- `clear` does take a filler off the player's cursor (checked in `proof`, `GuiTests.java`).
+- **Hosts:** every slot op goes through a `GuiHost` (`host.ts`): `barrelHost` (block `~ ~ ~`, the
+  marker is `@s`) or `cartHost` (a chest minecart is `@s`, its marker rides it and gets the
+  output copy through storage). `preview`/`onTake`/`onClick` get the host, so author code runs
+  in both.
+- **Carry:** `gui.carry(item)` keeps a chest minecart (no gravity, invulnerable, `collisionRule
+  never` team, air display block) centred on the eyes of each player holding `item`, matched by a
+  `gui.owner` id score. An entity whose box holds the eye is hit at distance 0, so every
+  right-click opens it. A cart nobody held this tick ejects its sockets and is killed with its
+  `Items` removed (so it drops nothing). Hiding it needs a resource pack with a transparent
+  `entity/minecart/minecart.png`, which blanks every minecart's body.
+- `item` is matched as given (mark it yourself if other copies shouldn't open it). `slot: "offhand"`
+  holds it in the off hand, so the main hand keeps its use; the lab workbench carries an unloaded
+  crossbow (`chargedProjectiles()` with no items) there, swapped in with F.
+- **Sneak carry:** `carry(item, { sneak: true })` only makes a cart while sneaking. Opening a menu makes the client stop sneaking but freezes its look, so the marker keeps the
+  player's rotation and an unsneaked cart stays (unmoved) while the look still matches.
+- **Edit carry:** `carry(item, { edit: { show, load, save } })` (`carry-edit.ts`) edits the held
+  item instead of crafting: output and buttons become filler, `show` holds a copy of the item
+  marked `custom_data.gui_shown` (a taken copy is `clear`ed, then redrawn), `load` fills the
+  sockets from it on spawn and `save` writes them back each tick. The holder is tagged
+  `gui.holder` while their cart runs. When the cart goes, socket contents are dropped silently
+  (they live on the item), except anything F-swapped in, which gets `save`d onto and ejected.
 
 ## Commands
 

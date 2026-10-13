@@ -2,7 +2,7 @@
 //
 // One `ItemValue` renders per version (components on 1.20.5+, NBT before) and per use (give
 // stack, item predicate, components map, stack NBT), so an item always matches its own predicate.
-export { ItemValue, ItemStackNbt, Item } from "./value";
+export { ItemValue, ItemStackNbt, ItemPredicateArg, Item } from "./value";
 export type { ItemState } from "./state";
 export { ItemBuilder } from "./builder";
 export type { TextComponent } from "./state";

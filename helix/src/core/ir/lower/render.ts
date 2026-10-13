@@ -1,7 +1,7 @@
 // Renders any command argument for a version, lowering input-only values.
 import type { VersionProfile } from "../../../versions/profile";
 import type { CodegenContext } from "../commandhandler";
-import { ItemStackNbt, ItemValue } from "../../values/item";
+import { ItemPredicateArg, ItemStackNbt, ItemValue } from "../../values/item";
 import { setArgRenderer } from "../command-builder/tokens";
 import {
   ArgInput,
@@ -13,7 +13,7 @@ import { SlottedStack } from "../../values/block-entity-nbt";
 import { blockString } from "./block";
 import { toSnbt } from "./nbt/snbt";
 import { lowerNbt } from "./nbt/values";
-import { itemStack, toStackNbt } from "./item/forms";
+import { itemPredicateArg, itemStack, toStackNbt } from "./item/forms";
 import { ParticleOptionsValue } from "../../values/particle";
 import { particleString } from "./particle";
 import { ProviderBase } from "../../values/context-provider/types";
@@ -36,6 +36,7 @@ export function renderValue(
   if (x instanceof ComponentValue) return componentString(x, ctx);
   if (x instanceof ItemValue) return itemStack(x, v);
   if (x instanceof ItemStackNbt) return toStackNbt(x.item.s, v);
+  if (x instanceof ItemPredicateArg) return itemPredicateArg(x.item, v);
   if (x instanceof BlockValue) return blockString(x, v);
   if (x instanceof SlottedStack) return slottedStack(x, v);
   const nbt = x instanceof LoweredValue ? lowerNbt(x, v) : undefined;

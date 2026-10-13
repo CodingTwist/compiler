@@ -39,7 +39,8 @@ export function holdingPredicateName(
   opts: HoldingOptions,
   _dp: Datapack,
 ): string {
-  const base = slugify(item.baseId());
+  // The slot is in the name, so a mainhand and an offhand check of one item don't share a file.
+  const base = slugify(item.baseId()) + (opts.slot && opts.slot !== "mainhand" ? `_${opts.slot}` : "");
   return opts.exact
     ? `zzz/holding/${base}_${shortHash(JSON.stringify(item.s))}`
     : `zzz/holding/${base}`;

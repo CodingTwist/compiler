@@ -3,6 +3,7 @@ import { FunctionContext } from "../../frontend/context";
 import { Selector } from "../../frontend/nodes/selector";
 import { EntityAnchor, Id, Pos, Relation, Swizzle } from "../../values";
 import type { Clause, ExecuteNode, Heightmap } from "./types";
+import type { EntityType } from "../../values/resource.generated";
 
 /** Context-shift clauses of {@link ExecuteBuilder}; each adds a clause and returns the chain. */
 export class ExecuteShifts {
@@ -82,5 +83,9 @@ export class ExecuteShifts {
   /** `align <axes>` - snap the position to the block grid on those axes (e.g. "xyz"). */
   align(axes: Swizzle): this {
     return this.push({ k: "align", axes });
+  }
+  /** `summon <entity>`: summons one entity here and runs the rest of the chain as it. */
+  summon(entity: EntityType): this {
+    return this.push({ k: "summon", entity });
   }
 }

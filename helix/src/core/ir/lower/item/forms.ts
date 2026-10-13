@@ -10,10 +10,32 @@ import {
 } from "../../../values/item/state";
 import type { ItemValue } from "../../../values/item";
 import { COMPONENTS_DATA_VERSION } from "./versions";
+import { toSnbt } from "../nbt/snbt";
+import type { NbtInput } from "../../../values/nbt";
 
 /** The full item-stack string (`id` + data) for `item`. */
 export function itemStack(item: ItemValue, version: VersionProfile): string {
   return baseId(item.s) + renderData(item.s, version);
+}
+
+/**
+ * `item` as a command `item_predicate` argument (`execute if items`): the stack form plus
+ * each sub-predicate as `type~snbt`.
+ */
+export function itemPredicateArg(item: ItemValue, version: VersionProfile): string {
+  const s = item.s;
+  if (!s.subPredicates.length) return itemStack(item, version);
+  if (version.dataVersion < COMPONENTS_DATA_VERSION) {
+    throw new Error(
+      `Item sub-predicates need data components (1.20.5+); target version ${version.id} predates them.`,
+    );
+  }
+  const data = renderData(s, version);
+  const parts = data ? [data.slice(1, -1)] : [];
+  for (const p of s.subPredicates) {
+    parts.push(`${p.type.replace(/^minecraft:/, "")}~${toSnbt(p.json as NbtInput, version)}`);
+  }
+  return `${baseId(s)}[${parts.join(",")}]`;
 }
 
 /** `item` as `item_predicate` JSON. */

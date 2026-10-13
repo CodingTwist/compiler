@@ -47,6 +47,16 @@ export class ItemStackNbt extends LoweredValue {
   }
 }
 
+/**
+ * An item passed where a command takes an item predicate, so its sub-predicates render too.
+ * @internal
+ */
+export class ItemPredicateArg extends LoweredValue {
+  constructor(readonly item: ItemValue) {
+    super();
+  }
+}
+
 export type Item = ItemValue;
 
 /** An item from any id, or a generated member like `Item.DIAMOND`. */

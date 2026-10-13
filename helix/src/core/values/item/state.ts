@@ -19,6 +19,10 @@ export interface ItemState {
   canPlaceOn: string[];
   /** Components named in `tooltip_display.hidden_components`. */
   hiddenTooltips: string[];
+  /** `tooltip_display.hide_tooltip`: no tooltip at all. */
+  hideWholeTooltip?: boolean;
+  /** `container` contents as `[slot, item]` pairs. */
+  container?: [number, ItemValue][];
   writtenBook?: {
     title: string;
     author: string;
@@ -46,6 +50,8 @@ export function hasStructuredData(s: ItemState): boolean {
     s.lore.length > 0 ||
     s.canPlaceOn.length > 0 ||
     s.hiddenTooltips.length > 0 ||
+    s.hideWholeTooltip !== undefined ||
+    s.container !== undefined ||
     s.writtenBook !== undefined ||
     s.extraComponents.length > 0
   );
@@ -53,6 +59,7 @@ export function hasStructuredData(s: ItemState): boolean {
 
 /** The normalized item id with no data/components (`minecraft:diamond`, `#minecraft:planks`). */
 export function baseId(s: ItemState): string {
+  if (s.id === "*") return "*";
   return s.id.startsWith("#")
     ? "#" + normalizeId(s.id.slice(1))
     : normalizeId(s.id);

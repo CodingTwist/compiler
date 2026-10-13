@@ -1,4 +1,4 @@
-import { CommandValue } from "./value";
+import { ResourceId } from "./resource";
 import { LootFunction } from "./loot-function";
 
 /**
@@ -18,10 +18,12 @@ export class ItemModifier {
   }
 }
 
-/** A reference to a registered item modifier (`<ns>:name`). */
-export class ItemModifierRef implements CommandValue {
-  constructor(readonly id: string) {}
-  render(): string {
-    return this.id;
+/**
+ * A reference to a registered item modifier (`<ns>:name`), usable wherever `item modify`
+ * takes one.
+ */
+export class ItemModifierRef extends ResourceId<"minecraft:loot_modifier"> {
+  constructor(id: string) {
+    super(id, "minecraft:loot_modifier");
   }
 }

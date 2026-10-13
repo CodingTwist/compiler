@@ -241,6 +241,9 @@ function parseFile(text) {
  */
 const OVERRIDES = {
   blockState: { enc: "asBlockState", ts: "BlockValue" },
+  displayState: { enc: "asBlockState", ts: "BlockValue" },
+  // Every entity `Items` list is a slotted container (chest boats and minecarts, llamas).
+  items: { enc: "asItems", ts: "SlottedItems" },
   // mcdoc spells this as a slot-keyed map, which the parser leaves opaque.
   equipment: { enc: "asEquipment", ts: "EquipmentInput" },
 };
@@ -530,6 +533,7 @@ import {
 } from "./entity-nbt";
 import { Byte, Double, Float, IntArray, Long, Short, type NbtInput } from "./nbt";
 import type { BlockValue } from "./block";
+import { asItems, type SlottedItems } from "./block-entity-nbt/fields";
 import type { TextComponent } from "./item/state";
 ${conceptImports()}`;
 
