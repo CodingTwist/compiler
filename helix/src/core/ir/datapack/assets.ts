@@ -51,12 +51,9 @@ export class DatapackAssets extends DatapackData {
   model(name: string, def: Model, legacyModelData?: number): ModelRef {
     this.registerDef(this.models, "Model", name, def);
     // Register through `itemDefinition` so codegen has one source.
-    return this.itemDefinition(
-      name,
-      ItemModel.model(`${this.name}:item/${name}`),
-      undefined,
-      legacyModelData,
-    );
+    const file = `${this.name}:item/${name}`;
+    const ref = this.itemDefinition(name, ItemModel.model(file), undefined, legacyModelData);
+    return new ModelRef(ref.id, legacyModelData, file);
   }
 
   /**
@@ -108,7 +105,8 @@ export class DatapackAssets extends DatapackData {
   /** Registers a block {@link Model} and returns a ref for {@link BlockState} variants. */
   blockModel(name: string, def: Model): ModelRef {
     this.registerDef(this.blockModels, "Block model", name, def);
-    return new ModelRef(`${this.name}:block/${name}`);
+    const file = `${this.name}:block/${name}`;
+    return new ModelRef(file, undefined, file);
   }
 
   /**

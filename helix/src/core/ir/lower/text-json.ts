@@ -65,6 +65,8 @@ export function textJson(part: TellrawPart, ctx?: TextContext): any {
 
   // Style keys map 1:1 to text-component fields - spread them straight on.
   Object.assign(json, part.style);
+  if (part.style.shadow_color !== undefined && ctx !== undefined && !atLeast(ctx.version, "1.21.4"))
+    throw new Error("shadowColor needs 1.21.4 or later");
   // Before 1.21.5 the keys were camelCase and every payload sat under `value`/`contents`.
   const legacy = ctx !== undefined && !atLeast(ctx.version, "1.21.5");
   if (part.clickEvent) {

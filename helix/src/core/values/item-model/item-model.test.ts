@@ -24,12 +24,16 @@ describe("ItemModel union", () => {
     });
   });
 
-  it("accepts a ModelRef as the model reference", () => {
-    const ref = new ModelRef("ns:sword");
+  it("accepts a ModelRef as the model reference, drawing its model file", () => {
+    const ref = new ModelRef("ns:sword", undefined, "ns:item/sword");
     expect(ItemModel.model(ref).toJson()).toEqual({
       type: "minecraft:model",
-      model: "ns:sword",
+      model: "ns:item/sword",
     });
+  });
+
+  it("rejects an item-definition ref, which names no model file", () => {
+    expect(() => ItemModel.model(new ModelRef("ns:sword"))).toThrow(/item definition/);
   });
 
   it("composite nests sub-models", () => {

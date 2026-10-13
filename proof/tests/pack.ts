@@ -27,6 +27,7 @@ import { raycast } from "spool/plugins/raycast";
 import { DatapackFactory, defineModule } from "twine";
 import { AMMO } from "../../../compiler_projects/lab/src/modules/crossbow/ammo";
 import { magazine } from "../../../compiler_projects/lab/src/modules/crossbow/magazine";
+import { crossbowLooks } from "../../../compiler_projects/lab/src/modules/crossbow/looks";
 import { registerMods } from "../../../compiler_projects/lab/src/modules/crossbow/mods";
 import { scope } from "../../../compiler_projects/lab/src/modules/crossbow/scope";
 
@@ -107,7 +108,8 @@ const unmultishot = dp.itemModifier("gui_unmultishot", new ItemModifier().apply(
 // The lab crossbow's magazine: arrow sockets at 6-8 and a pick button at 16.
 const mag = magazine(dp, multishotCrossbow);
 // The lab crossbow's Scope: a loaded scoped crossbow becomes a spyglass while sneaking.
-dp.createFunction("scope_tick", "tick").build(scope(dp, registerMods(dp).find((m) => m.mod.id === "scope")!, mag));
+const mods = registerMods(dp);
+dp.createFunction("scope_tick", "tick").build(scope(dp, mods.find((m) => m.mod.id === "scope")!, mag, crossbowLooks(dp, mods)));
 dp.public("gui/give_fire").build((ctx) => ctx.playerGive(Selector.nearest(), AMMO[1].item, 4));
 // An unloaded crossbow in the off hand opens the bench on itself: multishot shows as the mod.
 bench.carry(Item("minecraft:crossbow").chargedProjectiles(), {

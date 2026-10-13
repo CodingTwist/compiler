@@ -1,6 +1,6 @@
 // `ItemModel`: how a stack renders, as a flat model or a branching arm.
 import { normalizeId } from "../../../versions/registry";
-import { ModelRef } from "../model";
+import { ModelRef, modelId } from "../model";
 import type { SpecialModel } from "./special-model";
 import type { TintSource } from "./tint-source";
 
@@ -8,7 +8,7 @@ import type { TintSource } from "./tint-source";
 export type ModelResource = ModelRef | string;
 
 function refId(ref: ModelResource): string {
-  return ref instanceof ModelRef ? ref.render() : normalizeId(ref);
+  return normalizeId(modelId(ref));
 }
 
 /** One `minecraft:select` case: render `model` when the property matches `when`. */

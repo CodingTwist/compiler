@@ -58,9 +58,9 @@ export class Model {
       .texture("end", end);
   }
 
-  /** Set the `parent` model id (namespace defaults to `minecraft:`). */
-  parent(id: string): this {
-    this.parentId = id;
+  /** Set the `parent` model: a registered model's ref, or an id (namespace defaults to `minecraft:`). */
+  parent(id: ModelRef | string): this {
+    this.parentId = modelId(id);
     return this;
   }
 
@@ -108,9 +108,22 @@ export class ModelRef implements CommandValue {
     readonly id: string,
     /** Fallback `custom_model_data` for versions predating the `item_model` component. */
     readonly legacyModelData?: number,
+    /** The model file this ref draws, for `parent`s and `ItemModel.model`. Unset for item definitions with no single model. */
+    readonly model?: string,
   ) {}
 
   render(): string {
     return normalizeId(this.id);
   }
+}
+
+/**
+ * The model file id `ref` names; throws for an item-definition ref, which isn't a model.
+ * @internal
+ */
+export function modelId(ref: ModelRef | string): string {
+  if (typeof ref === "string") return ref;
+  if (ref.model === undefined)
+    throw new Error(`ModelRef "${ref.id}" is an item definition, not a model; pass the ref from dp.model() or dp.blockModel()`);
+  return ref.model;
 }

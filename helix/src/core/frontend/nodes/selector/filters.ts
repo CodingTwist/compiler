@@ -192,20 +192,18 @@ export abstract class SelectorFilters extends SelectorSource {
    * Cheaper than inline `nbt={…}`.
    */
   predicate(ref: PredicateRef | Id | string): this {
-    const id =
-      ref instanceof PredicateRef
-        ? ref.id
-        : typeof ref === "string"
-          ? Id(ref).render()
-          : ref.render();
-    this.predicateIds.push(id);
+    this.predicateIds.push(predicateId(ref));
     return this;
   }
 
   /** Matches entities failing a predicate (`predicate=!<id>`). Repeat to exclude several. */
   notPredicate(ref: PredicateRef | Id | string): this {
-    this.predicate(ref);
-    this.predicateIds.push(`!${this.predicateIds.pop()}`);
+    this.predicateIds.push(`!${predicateId(ref)}`);
     return this;
   }
+}
+
+function predicateId(ref: PredicateRef | Id | string): string {
+  if (ref instanceof PredicateRef) return ref.id;
+  return typeof ref === "string" ? Id(ref).render() : ref.render();
 }

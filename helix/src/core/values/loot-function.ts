@@ -1,4 +1,5 @@
 import { ItemValue } from "./item";
+import { hasStructuredData } from "./item/state";
 import { normalizeId } from "../../versions/registry";
 import type { NbtInput, NbtPath } from "./nbt";
 import type { Id } from "./id";
@@ -107,8 +108,13 @@ export class LootFunction {
     });
   }
 
-  /** `minecraft:set_item`: changes the stack's item type, keeping its count and components. */
+  /**
+   * `minecraft:set_item`: changes the stack's item type, keeping its count and components.
+   * Takes a bare item: the function sets only the type, so components on `item` would be lost.
+   */
   static setItem(item: ItemValue): LootFunction {
+    if (hasStructuredData(item.s) || item.s.subPredicates.length)
+      throw new Error(`LootFunction.setItem sets only the item type; drop the components from ${item.baseId()} and add them with setComponents`);
     return LootFunction.json({ function: "minecraft:set_item", item: item.baseId() });
   }
 

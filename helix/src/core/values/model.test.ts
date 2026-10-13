@@ -69,6 +69,13 @@ describe("dp.model registration + resource-pack codegen", () => {
     });
   });
 
+  it("a dp.model ref works as a parent and in ItemModel.model, naming the model file", () => {
+    const dp = new Datapack("testpack", v26_2);
+    const base = dp.model("base", Model.item("minecraft:item/stick"));
+    expect(new Model().parent(base).toJson()).toEqual({ parent: "testpack:item/base" });
+    expect(ItemModel.model(base).toJson()).toEqual({ type: "minecraft:model", model: "testpack:item/base" });
+  });
+
   it("omits the item definition on versions predating it (pre-1.21.4)", () => {
     const dp = new Datapack("testpack", v1_20_4);
     dp.model("web", Model.item("minecraft:item/carrot_on_a_stick"));

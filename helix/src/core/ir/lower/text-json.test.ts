@@ -5,7 +5,7 @@ import { Color } from "../../values/enums";
 import { componentString } from "./text-json";
 import { click, Datapack, Dialog, Id, NbtPath, Selector } from "../../../index";
 import { buildDatapack } from "../../codegen/codegen";
-import { v26_3 } from "../../../versions/profiles";
+import { v1_20_4, v26_3 } from "../../../versions/profiles";
 
 describe("Component", () => {
   it("renders a plain string as {text}", () => {
@@ -20,6 +20,10 @@ describe("Component", () => {
 
   it("renders a shadow colour as a signed ARGB int", () => {
     expect(componentString(Component(text("hi").shadowColor(0xff000000)))).toBe('{"text":"hi","shadow_color":-16777216}');
+  });
+
+  it("rejects a shadow colour before 1.21.4", () => {
+    expect(() => componentString(Component(text("hi").shadowColor(0)), { version: v1_20_4 })).toThrow(/1.21.4/);
   });
 });
 

@@ -106,8 +106,12 @@ describe("item modifiers", () => {
 
   it("emits set_item as the bare item id", () => {
     const dp = new Datapack("testpack", v26_3);
-    dp.itemModifier("swap", new ItemModifier().apply(LootFunction.setItem(Item("spyglass").named("x"))));
+    dp.itemModifier("swap", new ItemModifier().apply(LootFunction.setItem(Item("spyglass"))));
     expect(emitted(dp, "data/testpack/item_modifier/swap.json")).toEqual({ type: "minecraft:set_item", item: "minecraft:spyglass" });
+  });
+
+  it("rejects set_item with components, which it would drop", () => {
+    expect(() => LootFunction.setItem(Item("spyglass").named("x"))).toThrow(/setComponents/);
   });
 
   it("keys each function by type from 26.3", () => {
