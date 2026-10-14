@@ -1,8 +1,8 @@
 import { Objective, Predicate } from "helix";
 import type { Datapack, PredicateRef } from "helix";
 
-/** No collisions, so the cart never pushes the player it sits in. */
-export const GHOST = "gui.ghost";
+/** On every carried GUI's cart. */
+export const CART_TAG = "gui.cart";
 const owners = new WeakMap<Datapack, Objective>();
 const sneakings = new WeakMap<Datapack, PredicateRef>();
 
@@ -14,8 +14,6 @@ export function ownerObjective(dp: Datapack): Objective {
     const o = owner;
     dp.root.plugin("gui").createFunction("carry_init", "load").build((ctx) => {
       o.init();
-      ctx.team().add(GHOST);
-      ctx.team().modifyCollisionRuleNever(GHOST);
     });
   }
   return owner;

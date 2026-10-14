@@ -4,11 +4,15 @@
  *   installKit([raycast, gui]);
  *   const bench = dp.gui("bench", {
  *     title: "Bench",
+ *     background: "my_pack:gui/bench.png", // optional, 176x72
  *     filler: Item.GRAY_STAINED_GLASS_PANE.hideTooltip(),
  *     slots: { base: { at: 10, accepts: Item.CROSSBOW }, out: { at: 16, output: true } },
  *     preview: (ctx, s) => ctx.item().replaceBlockFromBlock(Pos.here(), s.out, Pos.here(), s.base),
  *   });
  *   // hand out bench.placer, or set the block yourself
+ *
+ * Each socket shows a faded icon of what it accepts (`ghost` overrides it), baked from the
+ * client jar. The background and icons are font glyphs in the title, so they need the resource pack.
  *
  * `bench.carry(item, { slot?, sneak?, edit? })` opens the same GUI anywhere: right-click while holding `item`;
  * `edit` makes it change that item in place. It needs a
@@ -26,11 +30,12 @@ import { guiState } from "./context";
 import { barrelHost, cartHost } from "./host";
 import { editLayout, placerContents, resolveLayout } from "./layout";
 import { buildReconcile } from "./reconcile";
+import { menuTitle } from "./title";
 import type { Gui, GuiSpec } from "./types";
 
 export type { GuiHost } from "./host";
 /** The team every carried cart is on, so a pack can leave those carts out of its own minecart handling. */
-export { GHOST as CART_TEAM } from "./carry-shared";
+export { CART_TAG } from "./carry-shared";
 export type { Gui, GuiSpec, GuiSlot, SocketSlot, ButtonSlot, OutputSlot, CarryOptions, CarryEdit, Held } from "./types";
 
 function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K>): Gui<K> {
@@ -79,10 +84,11 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
   });
 
   const contents = placerContents(layout, spec.filler);
-  const placer = Item("minecraft:barrel").named(spec.title).container(contents);
+  const title = menuTitle(dp, layout, spec.title, spec);
+  const placer = Item("minecraft:barrel").named(title).container(contents);
   const toItems = (c: Record<number, Item>) => Object.entries(c).map(([slot, item]) => ({ slot: Number(slot), item }));
   const items = toItems(contents);
-  const block = Block("minecraft:barrel").data(Barrel({ customName: spec.title, items }));
+  const block = Block("minecraft:barrel").data(Barrel({ customName: title, items }));
   return {
     placer,
     slots,
@@ -96,7 +102,11 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
       const cartSpec = showAt === undefined ? spec : { ...spec, preview: undefined };
       const reconcile = buildReconcile(cart, s, cartLayout, cartSpec, slots, cartHost);
       const cartItems = showAt === undefined ? items : toItems(placerContents(cartLayout, spec.filler));
-      return buildCarry(cart, s, { id, title: spec.title, items: cartItems, layout: cartLayout, reconcile, showAt }, item, opts);
+      const cartTitle = menuTitle(dp, cartLayout, opts?.title ?? spec.title, {
+        background: opts?.background ?? spec.background,
+        ghostOpacity: spec.ghostOpacity,
+      });
+      return buildCarry(cart, s, { id, title: cartTitle, items: cartItems, layout: cartLayout, reconcile, showAt }, item, opts);
     },
   };
 }

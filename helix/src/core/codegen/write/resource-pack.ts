@@ -5,8 +5,9 @@ import { Datapack } from "../../ir/datapack";
 import { buildResourcePack } from "../resource-pack";
 import { buildPackMcmeta } from "../mcmeta";
 import { syncFiles, walkFiles } from "./sync";
+import { writeVanillaTextures } from "./vanilla";
 
-export function writeResourcePack(dp: Datapack, outDir: string) {
+export async function writeResourcePack(dp: Datapack, outDir: string) {
   const files = buildResourcePack(dp);
 
   // Create outDir up front; a pack with no models or assets wouldn't otherwise create it.
@@ -22,6 +23,7 @@ export function writeResourcePack(dp: Datapack, outDir: string) {
 
   // Copy any verbatim assets (pre-made models, textures, custom-block assets).
   copyAssets(dp, outDir);
+  await writeVanillaTextures(dp, outDir);
 
   // Resource-pack pack.mcmeta uses the version's RESOURCE format, not the data one.
   fs.writeFileSync(

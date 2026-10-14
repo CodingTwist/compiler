@@ -1,10 +1,16 @@
-import type { FunctionContext, Item, ItemSlot, Selector, TextComponent } from "helix";
+import type { FunctionContext, Item, ItemSlot, Selector, TellrawPart } from "helix";
 import type { GuiHost } from "./host";
 
 /** A slot the player puts items into; anything `accepts` doesn't match is pushed back out. */
 export interface SocketSlot {
   readonly at: number;
   readonly accepts: Item;
+  /**
+   * The faded icon behind the empty slot, as a vanilla texture like `minecraft:item/arrow`.
+   * Defaults to the icon of `accepts`'s item model or id; `false` draws none. Baked from the
+   * client jar when the resource pack is written.
+   */
+  readonly ghost?: string | false;
 }
 
 /**
@@ -29,7 +35,14 @@ export type GuiSlot = SocketSlot | ButtonSlot | OutputSlot;
 /** What {@link Gui} is built from. Every slot not named in `slots` holds `filler`. */
 export interface GuiSpec<K extends string> {
   /** The barrel's name, shown as the menu title. */
-  readonly title: TextComponent;
+  readonly title: string | TellrawPart;
+  /**
+   * A 176x72 texture drawn behind the menu, like `my_pack:gui/bench.png`. Its right column must
+   * not be fully transparent, since a font glyph is only as wide as its last opaque column.
+   */
+  readonly background?: string;
+  /** The ghost icons' opacity, 0-1 (default 0.4). */
+  readonly ghostOpacity?: number;
   /** The locked item in unused slots. Gets this GUI's `custom_data`, so pass a fresh item. */
   readonly filler: Item;
   readonly slots: Record<K, GuiSlot>;
@@ -67,6 +80,10 @@ export interface CarryOptions<K extends string = string> {
   readonly tag?: string;
   /** Edits the held item in place instead of crafting a new one; see {@link CarryEdit}. */
   readonly edit?: CarryEdit<K>;
+  /** The carried menu's title, if it differs from the barrel's. */
+  readonly title?: string | TellrawPart;
+  /** The carried menu's background, if it differs from the barrel's. */
+  readonly background?: string;
 }
 
 /** The held item, as an entity and slot for `item` commands. */

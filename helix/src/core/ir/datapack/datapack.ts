@@ -53,7 +53,7 @@ export class Datapack extends DatapackEntry {
   async writeResourcePack(outputPath: string) {
     this.prepareForCodegen();
     const { writeResourcePack } = await import("../../codegen/write/index.js");
-    writeResourcePack(this, outputPath);
+    await writeResourcePack(this, outputPath);
   }
 
   /**

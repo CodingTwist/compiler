@@ -11,6 +11,8 @@ export function textObj(value: TextComponent): Record<string, unknown> {
   if (typeof value === "string") return { text: value };
   // No codegen context here, so a span referencing a selector/score/NBT throws by design.
   if (value instanceof TellrawPart) return tellrawJson(value);
+  // An empty root, so no part's style carries on to the next.
+  if (Array.isArray(value)) return { text: "", extra: value.map((p) => tellrawJson(p)) };
   return value;
 }
 

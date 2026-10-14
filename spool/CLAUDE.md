@@ -168,6 +168,11 @@ item that places the GUI, usable as a recipe result) and `place(ctx)`.
   entity with no item discards itself as it loads.
 - **Shift-click** fills the first empty slot, which can be the wrong socket: `misplaced_<i>` moves
   the item to an empty socket that accepts it, and only pushes it out if none does.
+- **Art:** `title.ts` builds the menu title as font glyphs in a shared `<ns>:spool_gui` font:
+  the optional `background` (176x72), then a `ghost` icon behind each socket, then the title.
+  Ghosts are faded copies baked by helix `dp.vanillaTexture` from the client jar (default: the
+  gui icon of `accepts`'s model or id; `ghost: "minecraft:item/x"` names a texture, `false`
+  drops it). Ghosts must follow the background or it paints over them. Needs the resource pack.
 - `clear` does take a filler off the player's cursor (checked in `proof`, `GuiTests.java`).
 - **Hosts:** every slot op goes through a `GuiHost` (`host.ts`): `barrelHost` (block `~ ~ ~`, the
   marker is `@s`) or `cartHost` (a chest minecart is `@s`, its marker rides it and gets the

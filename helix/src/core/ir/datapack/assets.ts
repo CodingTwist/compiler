@@ -28,6 +28,19 @@ export function serializeItemDef(def: ItemDefinition): Record<string, unknown> {
   };
 }
 
+/** A texture copied from the vanilla client jar into the pack; see `dp.vanillaTexture`. */
+export interface VanillaTexture {
+  /** An item, drawn as its flat inventory icon, or a texture id like `minecraft:item/arrow`. */
+  readonly from: { item: string } | { texture: string };
+  /** Multiplies every pixel's alpha, 0-1. */
+  readonly opacity: number;
+  /**
+   * Gives the last column an invisible pixel, so a font glyph made from it advances its full
+   * width: fonts measure a glyph up to its last non-transparent column.
+   */
+  readonly fullWidth?: boolean;
+}
+
 export class DatapackAssets extends DatapackData {
   // Resource pack models by name; raw assets by `<folder>/<name>`; copied asset dirs.
   private models = new Map<string, Model>();
@@ -41,6 +54,7 @@ export class DatapackAssets extends DatapackData {
   private itemOverrides = new Map<string, ItemModel>();
   private resourceFiles = new Map<string, unknown>();
   private assetDirs: string[] = [];
+  private vanillaTextures = new Map<string, VanillaTexture>();
 
   /**
    * Registers a {@link Model} and (1.21.4+) its item definition, returning a ref for
@@ -184,6 +198,30 @@ export class DatapackAssets extends DatapackData {
   addAssets(dir: string): this {
     this.assetDirs.push(dir);
     return this;
+  }
+
+  /**
+   * Copies a vanilla texture into the pack as `assets/<ns>/textures/<name>.png` and returns
+   * its id, e.g. `dp.vanillaTexture("gui/arrow", { item: "minecraft:arrow" }, { opacity: 0.4 })`.
+   *
+   * Read from the client jar at `MC_CLIENT_JAR`, or one downloaded once into the cache, when the
+   * resource pack is written. An item with no flat icon (most blocks) fails the write.
+   */
+  vanillaTexture(name: string, from: VanillaTexture["from"], opts: { opacity?: number; fullWidth?: boolean } = {}): string {
+    const def: VanillaTexture = { from, opacity: opts.opacity ?? 1, ...(opts.fullWidth && { fullWidth: true }) };
+    const existing = this.vanillaTextures.get(name);
+    if (existing && JSON.stringify(existing) !== JSON.stringify(def))
+      throw new Error(`Vanilla texture "${name}" already registered with a different source`);
+    this.vanillaTextures.set(name, def);
+    return `${this.name}:${name}`;
+  }
+
+  /**
+   * Registered vanilla textures (name → source), for the resource-pack writer.
+   * @internal
+   */
+  get vanillaTextureDefs(): ReadonlyMap<string, VanillaTexture> {
+    return this.vanillaTextures;
   }
 
   /**

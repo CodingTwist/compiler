@@ -259,6 +259,11 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   `ir/lower/biome/` decides the half. Biomes are also the one registry whose registered name is
   **namespace-aware** (`dp.biome("minecraft:plains", …)` overrides vanilla) - see
   `splitDefName` in `ir/datapack/data.ts`.
+- **Vanilla textures** (`codegen/write/vanilla/`): `dp.vanillaTexture(name, { item } | { texture }, { opacity })`
+  copies a texture out of the client jar into `assets/<ns>/textures/<name>.png` when the resource
+  pack is written (`MC_CLIENT_JAR`, else `~/.cache/helix/client/<ver>/client.jar`, downloaded once).
+  `{ item }` follows the item definition's `gui` case down the model parents to `layer0`; an item
+  with no flat icon (block models) fails the write. Reads entries with the system `unzip`.
 - **`src/core/codegen/write/`** - the **disk** half, and the _only_ codegen module that imports
   `fs`/`path` (and, via `structure/`, `zlib`): `writeDatapack`/`writeResourcePack` (build, then
   `syncFiles` the owned trees - all of `data/`, `assets/<ns>/models|items` - writing only files whose

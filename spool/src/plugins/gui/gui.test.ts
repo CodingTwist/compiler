@@ -54,6 +54,51 @@ describe("dp.gui", () => {
     expect(placer.match(/"minecraft:max_stack_size":1/g)).toHaveLength(25);
   });
 
+  it("draws the background, then a ghost of each socket's item at its slot, then the title", () => {
+    const dp = new Datapack("test", v26_3);
+    const slots = {
+      base: { at: 10, accepts: Item("minecraft:crossbow"), ghost: "minecraft:item/crossbow_standby" },
+      ammo: { at: 6, accepts: Item("minecraft:arrow") },
+      mod: { at: 12, accepts: Item("minecraft:iron_nugget").model("minecraft:spyglass") },
+      any: { at: 13, accepts: Item("#minecraft:arrows") },
+      out: { at: 16, output: true as const },
+    };
+    const bench = dp.gui("bench", { ...spec(), background: "test:gui/bench.png", slots });
+    dp.public("place").build((ctx) => ctx.item().replaceBlockWith(Pos.here(), "container.0", bench.placer));
+    dp.report();
+
+    type Provider = { type: string; file?: string; ascent?: number; chars?: string[]; advances?: Record<string, number> };
+    const { providers } = dp.resourceFileDefs.get("font/spool_gui") as { providers: Provider[] };
+    const glyph = (file: string) => providers.find((p) => p.file === file)!;
+    expect(glyph("test:gui/bench.png").ascent).toBe(13);
+    const baked = (kind: string, id: string) => `test:spool_gui/${kind}/${id}_40.png`;
+    expect(glyph(baked("item", "minecraft/arrow")).ascent).toBe(-5);
+    expect(glyph(baked("texture", "minecraft/item/crossbow_standby")).ascent).toBe(-23);
+    expect(glyph(baked("item", "minecraft/spyglass"))).toBeDefined();
+    expect(dp.vanillaTextureDefs.get("spool_gui/item/minecraft/spyglass_40")).toEqual({ from: { item: "minecraft:spyglass" }, opacity: 0.4, fullWidth: true });
+    expect(providers.filter((p) => p.type === "bitmap")).toHaveLength(4);
+
+    // Walk the title's glyphs: each ghost must start where its slot's item draws.
+    const advances = providers.find((p) => p.type === "space")!.advances!;
+    const width = (c: string) => advances[c] ?? (c === glyph("test:gui/bench.png").chars![0] ? 177 : 17);
+    const name = JSON.parse(placerName(dp));
+    const [art, ghosts] = name.extra.slice(1).map((p: { text: string }) => [...p.text]);
+    let x = 8;
+    for (const c of art) x += width(c);
+    const drawn: Record<string, number> = {};
+    for (const c of ghosts) {
+      if (!(c in advances)) drawn[providers.find((p) => p.chars?.includes(c))!.file!] = x;
+      x += width(c);
+    }
+    expect(drawn).toEqual({
+      [baked("item", "minecraft/arrow")]: 8 + 18 * 6,
+      [baked("texture", "minecraft/item/crossbow_standby")]: 8 + 18,
+      [baked("item", "minecraft/spyglass")]: 8 + 18 * 3,
+    });
+    expect(x).toBe(8);
+    expect(name.extra[3]).toEqual({ text: "Bench" });
+  });
+
   it("places a named barrel holding the same filler and buttons", () => {
     const dp = new Datapack("test", v26_3);
     const bench = dp.gui("bench", spec());
@@ -133,3 +178,15 @@ describe("dp.gui", () => {
     expect(report.lints).toEqual([]);
   });
 });
+
+/** The JSON of the placer's `custom_name`, from a `place` function. */
+function placerName(dp: Datapack): string {
+  const line = dp.files.get("place")!;
+  const start = line.indexOf("custom_name=") + "custom_name=".length;
+  let depth = 0;
+  for (let i = start; i < line.length; i++) {
+    if (line[i] === "{") depth++;
+    else if (line[i] === "}" && --depth === 0) return line.slice(start, i + 1);
+  }
+  throw new Error("no custom_name");
+}

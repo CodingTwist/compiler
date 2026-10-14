@@ -14,8 +14,9 @@ import {
   Slot,
   holdingPredicate,
 } from "helix";
-import type { Datapack, FunctionContext, TextComponent } from "helix";
-import { GHOST, ownerObjective, sneakingPredicate } from "./carry-shared";
+import { Component } from "helix";
+import type { Datapack, FunctionContext, TellrawPart } from "helix";
+import { CART_TAG, ownerObjective, sneakingPredicate } from "./carry-shared";
 import { buildEdit, HOLDER } from "./carry-edit";
 import { ejectVia } from "./eject";
 import { cartHost } from "./host";
@@ -33,7 +34,7 @@ const SAME_LOOK = 0.001;
 
 export interface CarryParts {
   readonly id: string;
-  readonly title: TextComponent;
+  readonly title: TellrawPart[];
   readonly items: { slot: number; item: Item }[];
   readonly layout: Layout;
   readonly reconcile: (ctx: FunctionContext) => void;
@@ -46,7 +47,9 @@ export interface CarryParts {
  * around their eyes, so every right-click lands on it.
  *
  * The cart only hides with a resource pack that makes the minecart texture transparent; its
- * own display block is cave air.
+ * own display block is cave air. The title is its team's prefix, since a named cart shows a
+ * nametag to anyone looking at it; the pack should blank `entity.minecraft.chest_minecart`, which
+ * the menu title shows after the prefix.
  */
 export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, opts: CarryOptions = {}): Item {
   const owner = ownerObjective(g);
@@ -106,15 +109,22 @@ export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, 
       .run((b) => b.call(kept));
   });
 
+  // No collisions, so the cart never pushes the player it sits in.
+  const team = `gui.${p.id}`;
+  g.createFunction("team", "load").build((ctx) => {
+    ctx.team().add(team);
+    ctx.team().modifyCollisionRuleNever(team);
+    ctx.team().modifyPrefix(team, Component(p.title));
+  });
+
   const spawn = g.createFunction("spawn").build((ctx) => {
     ctx.summon(
       ChestMinecart({
-        tags: [cartTag, HELD, NEW],
-        team: GHOST,
+        tags: [cartTag, CART_TAG, HELD, NEW],
+        team,
         noGravity: true,
         invulnerable: true,
         silent: true,
-        customName: p.title,
         // Not air: air is block id 0, which the client reads as "no custom block" and draws the chest.
         displayState: Block("minecraft:cave_air"),
         items: p.items,

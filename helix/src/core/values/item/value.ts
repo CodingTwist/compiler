@@ -4,6 +4,7 @@ import { withMembers } from "../members";
 import { LoweredValue } from "../value";
 import { ItemBuilder } from "./builder";
 import { baseId } from "./state";
+import { normalizeId } from "../../../versions/registry";
 
 /**
  * An item: id plus its name, model, enchantments, lore and components.
@@ -24,6 +25,12 @@ export class ItemValue extends ItemBuilder {
   /** The normalized item id with no data/components (`minecraft:diamond`, `#minecraft:planks`). */
   baseId(): string {
     return baseId(this.s);
+  }
+
+  /** The `item_model` id set with {@link model}, if any (`minecraft:spyglass`). */
+  modelId(): string | undefined {
+    const m = this.s.itemModel;
+    return typeof m === "string" ? normalizeId(m) : m?.id;
   }
 
   /** A separate copy, so setting it up for one use leaves this item as it was. */
