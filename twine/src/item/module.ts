@@ -18,6 +18,8 @@ import type {
   DatapackModule,
 } from "../core/module.interface";
 import { defineModule } from "../core/module.decorator";
+import { defineMods, type Mods } from "spool/plugins/mods";
+import { registerTapAndBench, type ItemMods } from "./mods";
 
 /** A behaviour body: commands emitted into a generated function. */
 export type ItemBehaviour = (ctx: FunctionContext) => void;
@@ -30,6 +32,8 @@ export interface ItemOpts {
   attack?: ItemBehaviour;
   use?: ItemBehaviour;
   rightClick?: ItemBehaviour;
+  mods?: ItemMods;
+  tap?: ItemBehaviour;
 }
 
 /** Filesystem-safe slug for an item's base id, e.g. `minecraft:soul_lantern` -> `soul_lantern`. */
@@ -72,6 +76,8 @@ export function itemGiveFunction(
 /** The module an `ItemBuilder` compiles to. Only attached behaviours emit anything. */
 export class ItemModule implements DatapackModule {
   private heldSelector?: Selector;
+  /** Set once registered, so behaviour bodies can check for mods. */
+  mods?: Mods;
 
   constructor(
     private readonly item: Item,
@@ -88,6 +94,10 @@ export class ItemModule implements DatapackModule {
     const group = dp.root.group(`item/${this.slug}`);
 
     if (this.opts.give) itemGiveFunction(dp, this.item, this.slug);
+    // Before the behaviours, whose bodies may ask which mods are fitted. Named after the item.
+    const modSpec = this.opts.mods?.spec;
+    this.mods = modSpec && defineMods(group, { prefix: this.slug, ...modSpec, base: this.item });
+    registerTapAndBench(group, this.item, this.slug, this.opts, this.mods);
 
     if (this.opts.attack) {
       group.event(

@@ -92,6 +92,16 @@ describe("dp.model registration + resource-pack codegen", () => {
     });
   });
 
+  it("resourceFile and vanillaTexture take a namespaced name", () => {
+    const dp = new Datapack("testpack", v26_2);
+    dp.resourceFile("atlases", "minecraft:blocks", { sources: [] });
+    expect(emitted(dp, "assets/minecraft/atlases/blocks.json")).toEqual({ sources: [] });
+    expect(dp.vanillaTexture("minecraft:entity/minecart/minecart", { texture: "minecraft:entity/minecart/minecart" }, { opacity: 0 })).toBe(
+      "minecraft:entity/minecart/minecart",
+    );
+    expect(dp.vanillaTexture("block/minecart", { texture: "minecraft:entity/minecart/minecart" })).toBe("testpack:block/minecart");
+  });
+
   it("the resource pack.mcmeta uses the RESOURCE format, not the data one", () => {
     const dp = new Datapack("testpack", v26_2);
     const mcmeta = buildPackMcmeta(dp, dp.version.resourcePack).pack as any;

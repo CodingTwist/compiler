@@ -27,12 +27,12 @@ export function splitDefName(
   return { namespace: name.slice(0, colon), path: name.slice(colon + 1) };
 }
 
-/** Where a `registryFile` key (`<folder>/<name>`, name maybe namespaced) is written. */
-export function registryFilePath(dp: { name: string }, key: string): string {
+/** Where a `registryFile` key (`<folder>/<name>`, name maybe namespaced) is written; `root` is `assets` for resource files. */
+export function registryFilePath(dp: { name: string }, key: string, root = "data"): string {
   const colon = key.indexOf(":");
   const slash = colon === -1 ? key.lastIndexOf("/") : key.lastIndexOf("/", colon);
   const { namespace, path } = splitDefName(dp, key.slice(slash + 1));
-  return `data/${namespace}/${key.slice(0, slash)}/${path}.json`;
+  return `${root}/${namespace}/${key.slice(0, slash)}/${path}.json`;
 }
 
 export class DatapackData extends DatapackTags {

@@ -38,7 +38,8 @@ export function buildEdit(
   const held: Held = { who: Selector.allPlayers().tag(HOLDER).limit(1), slot: heldSlot };
   // The shown copy is marked so a taken one can be cleared without touching the real item.
   const shown = Item(item.baseId()).subPredicate("custom_data", { gui_shown: id });
-  const mark = g.itemModifier("shown", new ItemModifier().apply(LootFunction.setCustomData({ gui_shown: id })));
+  // Named per gui, since item modifiers aren't grouped and each marks its own id.
+  const mark = g.itemModifier(`${g.path}/shown`, new ItemModifier().apply(LootFunction.setCustomData({ gui_shown: id })));
   const eject = s.ejector(cartHost);
   const near = () => Selector.allPlayers().distance(Range.atMost(8));
 

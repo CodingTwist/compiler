@@ -41,7 +41,9 @@ compiles to a **module** (the `DatapackModule` that emits commands).
 - [src/mob/](src/mob/) - `defineMob(...).toModule(name)`: wraps spool's `mob` plugin as a module
   (see below).
 - [src/boss/](src/boss/) - `defineBoss`: boss fights (see below).
-- [src/item/](src/item/) - `defineItem` behavioural items (`builder.ts`, `module.ts`), and
+- [src/item/](src/item/) - `defineItem` behavioural items (`builder.ts`, `module.ts`; `mods.ts`
+  wires `.mods(spec, bench?)` and `.onTap(body)` through spool's `mods` / `hand_swap`, mods named
+  `<slug>_<id>`, defined before the behaviours so bodies can call `builder.fitted(id)`), and
   `registry.ts`: dev-only `debug/give/<name>` functions for plain `ItemValue`s.
 - [src/state-machine.ts](src/state-machine.ts) / [src/logger.ts](src/logger.ts) - the
   `StateMachine` helper and the per-player `Logger`.

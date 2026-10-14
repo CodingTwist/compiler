@@ -15,8 +15,8 @@
  * client jar. The background and icons are font glyphs in the title, so they need the resource pack.
  *
  * `bench.carry(item, { slot?, sneak?, edit? })` opens the same GUI anywhere: right-click while holding `item`;
- * `edit` makes it change that item in place. It needs a
- * resource pack with a transparent minecart texture, or players see the cart.
+ * `edit` makes it change that item in place. Its cart is hidden by `spool/plugins/hidden_carts`,
+ * which needs the resource pack.
  *
  * Opening a barrel is caught with the `open_barrel` stat and a look raycast. While the barrel
  * shows `open=true`, a marker inside it runs the slot checks every tick; closed, it costs one
@@ -34,8 +34,6 @@ import { menuTitle } from "./title";
 import type { Gui, GuiSpec } from "./types";
 
 export type { GuiHost } from "./host";
-/** The team every carried cart is on, so a pack can leave those carts out of its own minecart handling. */
-export { CART_TAG } from "./carry-shared";
 export type { Gui, GuiSpec, GuiSlot, SocketSlot, ButtonSlot, OutputSlot, CarryOptions, CarryEdit, Held } from "./types";
 
 function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K>): Gui<K> {

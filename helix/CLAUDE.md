@@ -260,7 +260,9 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   **namespace-aware** (`dp.biome("minecraft:plains", …)` overrides vanilla) - see
   `splitDefName` in `ir/datapack/data.ts`.
 - **Vanilla textures** (`codegen/write/vanilla/`): `dp.vanillaTexture(name, { item } | { texture }, { opacity })`
-  copies a texture out of the client jar into `assets/<ns>/textures/<name>.png` when the resource
+  copies a texture out of the client jar into `assets/<ns>/textures/<name>.png` (a namespaced
+  `name` like `minecraft:entity/minecart/minecart` replaces that texture; `resourceFile` takes one
+  too, for fixed ids like atlases) when the resource
   pack is written (`MC_CLIENT_JAR`, else `~/.cache/helix/client/<ver>/client.jar`, downloaded once).
   `{ item }` follows the item definition's `gui` case down the model parents to `layer0`; an item
   with no flat icon (block models) fails the write. Reads entries with the system `unzip`.

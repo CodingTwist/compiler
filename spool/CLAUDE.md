@@ -49,7 +49,7 @@ is the helix prototype, and each plugin only ever writes its own slot on it.
   `plugins/<name>/` folder whose `index.ts` is the plugin entry (the `KitPlugin` + its
   `declare module` augmentation). Current: `holding`, `clip`, `entity_set`, `native`,
   `player_motion`, `gui` and more. Plugins that are per-use values rather than methods (`locator`,
-  `rig`, `mob`, `difficulty`, `sequence`, `item_event`) skip the `KitPlugin` and export plain functions. A plugin's
+  `rig`, `mob`, `difficulty`, `sequence`, `item_event`, `hidden_carts`, `hand_swap`, `mods`) skip the `KitPlugin` and export plain functions. A plugin's
   whole implementation - engine code, concern files, its own `*.test.ts` - lives inside its folder and nowhere else, so the folder is the unit you
   read, move, or delete. There are **no flat files** under `plugins/` - a loose file
   would not resolve through the `./plugins/*` → `*/index.js` subpath mapping.
@@ -182,8 +182,10 @@ item that places the GUI, usable as a recipe result) and `place(ctx)`.
   never` team, air display block) centred on the eyes of each player holding `item`, matched by a
   `gui.owner` id score. An entity whose box holds the eye is hit at distance 0, so every
   right-click opens it. A cart nobody held this tick ejects its sockets and is killed with its
-  `Items` removed (so it drops nothing). Hiding it needs a resource pack with a transparent
-  `entity/minecart/minecart.png`, which blanks every minecart's body.
+  `Items` removed (so it drops nothing). It's hidden by `hidden_carts` (tag `HIDDEN`), which
+  `carry` calls: every cart body's texture is blanked (baked from the client jar), normal carts
+  get a jigsaw display state drawing body + usual block, and the chest minecart's name is blanked.
+  Needs the resource pack.
 - `item` is matched as given (mark it yourself if other copies shouldn't open it). `slot: "offhand"`
   holds it in the off hand, so the main hand keeps its use; the lab workbench carries an unloaded
   crossbow (`chargedProjectiles()` with no items) there, swapped in with F.
@@ -198,6 +200,22 @@ item that places the GUI, usable as a recipe result) and `place(ctx)`.
   the carry item's id) and ejected. `edit.slots` adds sockets/buttons only the carried menu has,
   in slots the barrel fills or uses for output and buttons. `item modify` on a player fires
   `inventory_changed` at once, so an event that modifies the held item must guard re-entry.
+
+### Item mods and F gestures: `mods`, `hand_swap`
+
+- `defineMods(dp, { base, sockets, mods, conflicts?, prefix? })`: each mod is an iron-nugget item
+  (`custom_data.workbench_mod`) installing a one-level enchantment `<prefix>_<id>` (default `mod`;
+  data resources aren't grouped, so two items need different prefixes). `effects` is optional:
+  a marker mod is checked with `mods.fitted(m)`. `base` is matched as given. `mods.overlays(fn)`
+  gives one enchantment-conditioned item-model layer per mod.
+- `modBench(dp, mods, { title, filler, base, out, strip, carry? })` (needs `gui`): sockets, a
+  preview that installs, a strip button, and conflict pairs (preview clears the output; the
+  carried save bounces the one just put in). `carry.load` runs after the mods are filled in,
+  `carry.save` before they're written back; that's where the crossbow's magazine plugs in.
+- `handSwap(dp, name, { item, beforeFlip?, onTap, onChange? })`: one `itemEvent` on
+  `inventory_changed`. A fresh off-hand arrival flips back through the cursor (only with the cursor
+  empty and not sneaking) and runs `onTap`; one that stays gets `<name>.in_off` (pass to
+  `carry({ tag })`). twine's `defineItem(...).mods(...).onTap(...)` wires both.
 
 ## Commands
 

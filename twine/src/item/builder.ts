@@ -1,4 +1,5 @@
 import type { Datapack, FunctionRef, Item, Selector } from "helix";
+import type { BenchOptions, ModParts, ModsSpec } from "spool/plugins/mods";
 import type { ConfiguredModule } from "../core/module.interface";
 import {
   ItemModule,
@@ -28,6 +29,9 @@ export class ItemBuilder {
   private attackFn?: ItemBehaviour;
   private useFn?: ItemBehaviour;
   private rightClickFn?: ItemBehaviour;
+  private tapFn?: ItemBehaviour;
+  private modsOpts?: { spec: Omit<ModsSpec, "base">; bench?: BenchOptions };
+  private built?: ItemModule;
 
   constructor(private readonly item: Item) {}
 
@@ -80,6 +84,28 @@ export class ItemBuilder {
     return this;
   }
 
+  /** Runs `body` as the player when they tap F; the item flips straight back to the main hand. Sneak + F leaves it in the off hand. */
+  onTap(body: ItemBehaviour): this {
+    this.tapFn = body;
+    return this;
+  }
+
+  /**
+   * Gives the item mods, and with `bench`, a workbench that fits them (`give_bench`, `give_mods`
+   * with `give()`). The bench's `carry` opens for a Sneak + F'd item when `onTap` is set.
+   */
+  mods(spec: Omit<ModsSpec, "base">, bench?: BenchOptions): this {
+    this.modsOpts = { spec, bench };
+    return this;
+  }
+
+  /** Matches this item with mod `id` installed. Only inside behaviour bodies, which run after the mods exist. */
+  fitted(id: string): Item {
+    const mods = this.built?.mods;
+    if (!mods) throw new Error(`fitted("${id}") needs .mods(...) and is only usable inside a behaviour body`);
+    return mods.fitted(mods.get(id) as ModParts);
+  }
+
   /** An `@a` selector matching players holding this item, for your own tick loops. */
   holderSelector(dp: Datapack): Selector {
     return itemHolderSelector(dp, this.item, { exact: this.exactMatchFlag });
@@ -124,8 +150,10 @@ export class ItemBuilder {
       attack: this.attackFn,
       use: this.useFn,
       rightClick: this.rightClickFn,
+      mods: this.modsOpts,
+      tap: this.tapFn,
     };
-    return new ItemModule(this.item, itemSlug(this.item), opts);
+    return (this.built = new ItemModule(this.item, itemSlug(this.item), opts));
   }
 }
 

@@ -1,5 +1,5 @@
 // Builds the resource pack's generated files.
-import { Datapack, serializeItemDef } from "../ir/datapack";
+import { Datapack, registryFilePath, serializeItemDef } from "../ir/datapack";
 
 // 24w44a (1.21.4) added `assets/<ns>/items/` item definitions. Older packs use
 // `models/item/` overrides.
@@ -60,10 +60,7 @@ export function buildResourcePack(dp: Datapack): Map<string, string> {
 
   // Raw resource files (sounds.json, fonts, atlases, …) verbatim.
   for (const [relPath, json] of dp.resourceFileDefs) {
-    files.set(
-      `assets/${dp.name}/${relPath}.json`,
-      JSON.stringify(json, null, 2),
-    );
+    files.set(registryFilePath(dp, relPath, "assets"), JSON.stringify(json, null, 2));
   }
 
   return files;

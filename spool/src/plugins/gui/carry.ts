@@ -16,7 +16,8 @@ import {
 } from "helix";
 import { Component } from "helix";
 import type { Datapack, FunctionContext, TellrawPart } from "helix";
-import { CART_TAG, ownerObjective, sneakingPredicate } from "./carry-shared";
+import { hideCarts, HIDDEN } from "../hidden_carts";
+import { ownerObjective, sneakingPredicate } from "./carry-shared";
 import { buildEdit, HOLDER } from "./carry-edit";
 import { ejectVia } from "./eject";
 import { cartHost } from "./host";
@@ -46,12 +47,12 @@ export interface CarryParts {
  * Makes `item` open a GUI anywhere: while a player holds it, a hidden chest minecart sits
  * around their eyes, so every right-click lands on it.
  *
- * The cart only hides with a resource pack that makes the minecart texture transparent; its
- * own display block is cave air. The title is its team's prefix, since a named cart shows a
- * nametag to anyone looking at it; the pack should blank `entity.minecraft.chest_minecart`, which
- * the menu title shows after the prefix.
+ * The cart is hidden by `hidden_carts` (which blanks every minecart's body and its own display
+ * block is cave air), so it needs the resource pack. The title is its team's prefix, since a named
+ * cart shows a nametag to anyone looking at it.
  */
 export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, opts: CarryOptions = {}): Item {
+  hideCarts(g);
   const owner = ownerObjective(g);
   const mine = owner.score(Selector.self());
   const me = owner.score(ScoreTarget("#me"));
@@ -120,7 +121,7 @@ export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, 
   const spawn = g.createFunction("spawn").build((ctx) => {
     ctx.summon(
       ChestMinecart({
-        tags: [cartTag, CART_TAG, HELD, NEW],
+        tags: [cartTag, HIDDEN, HELD, NEW],
         team,
         noGravity: true,
         invulnerable: true,

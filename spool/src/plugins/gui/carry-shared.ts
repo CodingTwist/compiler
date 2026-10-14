@@ -1,8 +1,6 @@
 import { Objective, Predicate } from "helix";
 import type { Datapack, PredicateRef } from "helix";
 
-/** On every carried GUI's cart. */
-export const CART_TAG = "gui.cart";
 const owners = new WeakMap<Datapack, Objective>();
 const sneakings = new WeakMap<Datapack, PredicateRef>();
 

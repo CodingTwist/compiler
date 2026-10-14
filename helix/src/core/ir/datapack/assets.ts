@@ -4,7 +4,7 @@ import { Model, ModelRef } from "../../values/model";
 import { ItemModel } from "../../values/item-model";
 import { BlockState } from "../../values/block-state";
 import { normalizeId } from "../../../versions/registry";
-import { DatapackData } from "./data";
+import { DatapackData, splitDefName } from "./data";
 
 /** A registered item definition (`assets/<ns>/items/<name>.json`). */
 export interface ItemDefinition {
@@ -177,7 +177,8 @@ export class DatapackAssets extends DatapackData {
 
   /**
    * Escape hatch for resource pack files without a builder: writes `json` to
-   * `assets/<ns>/<folder>/<name>.json`.
+   * `assets/<ns>/<folder>/<name>.json`. A namespaced `name` (`minecraft:blocks`) writes into
+   * that namespace instead, for files whose id is fixed, like atlases.
    */
   resourceFile(folder: string, name: string, json: unknown): void {
     this.resourceFiles.set(`${folder}/${name}`, json);
@@ -203,6 +204,7 @@ export class DatapackAssets extends DatapackData {
   /**
    * Copies a vanilla texture into the pack as `assets/<ns>/textures/<name>.png` and returns
    * its id, e.g. `dp.vanillaTexture("gui/arrow", { item: "minecraft:arrow" }, { opacity: 0.4 })`.
+   * A namespaced `name` (`minecraft:entity/minecart/minecart`) replaces that texture.
    *
    * Read from the client jar at `MC_CLIENT_JAR`, or one downloaded once into the cache, when the
    * resource pack is written. An item with no flat icon (most blocks) fails the write.
@@ -213,7 +215,8 @@ export class DatapackAssets extends DatapackData {
     if (existing && JSON.stringify(existing) !== JSON.stringify(def))
       throw new Error(`Vanilla texture "${name}" already registered with a different source`);
     this.vanillaTextures.set(name, def);
-    return `${this.name}:${name}`;
+    const { namespace, path } = splitDefName(this, name);
+    return `${namespace}:${path}`;
   }
 
   /**
