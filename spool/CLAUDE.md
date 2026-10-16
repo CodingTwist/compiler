@@ -217,12 +217,17 @@ item that places the GUI, usable as a recipe result) and `place(ctx)`.
 
 ### Item mods and F gestures: `mods`, `hand_swap`
 
+- `defineMod(dp, def, { supportedItems, name? })` registers one mod for any items it fits;
+  `modSet({ base, slots: [{ part, at }], conflicts? })` is one item's set of them, registering
+  nothing. `defineMods` below is both, for mods only one item takes.
 - `defineMods(dp, { base, sockets, mods, conflicts?, prefix? })`: each mod is an iron-nugget item
   (`custom_data.workbench_mod`) installing a one-level enchantment `<prefix>_<id>` (default `mod`;
   data resources aren't grouped, so two items need different prefixes). `effects` is optional:
   a marker mod is checked with `mods.fitted(m)`; `mods.stack(...ids)` is the base with those
   mods installed, to give or sell. `base` is matched as given. `mods.overlays(fn)`
   gives one enchantment-conditioned item-model layer per mod.
+- `guiPlacer(dp, name, { title, look? })` is the placer `dp.gui(name, spec)` will hand out, for
+  giving a bench before it's built.
 - `modBench(dp, mods, { title, filler, base, out, strip, carry? })` (needs `gui`): sockets, a
   preview that installs, a strip button, and conflict pairs (preview clears the output; the
   carried save bounces the one just put in). `carry.load` runs after the mods are filled in,
@@ -230,7 +235,7 @@ item that places the GUI, usable as a recipe result) and `place(ctx)`.
 - `handSwap(dp, name, { item, beforeFlip?, onTap, onChange? })`: one `itemEvent` on
   `inventory_changed`. A fresh off-hand arrival flips back through the cursor (only with the cursor
   empty and not sneaking) and runs `onTap`, which gets what `beforeFlip` returned; one that stays gets `<name>.in_off` (pass to
-  `carry({ tag })`). twine's `@CustomItem({ mods, bench })` with an `onTap` method wires both.
+  `carry({ tag })`). twine's `@Bench` and `@OnTap(Item)` wire both.
 
 ## Commands
 

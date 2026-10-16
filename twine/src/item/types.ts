@@ -1,60 +1,71 @@
-import type { Datapack, FunctionContext, FunctionRef, Item, Selector } from "helix";
-import type { BenchOptions, Mods, ModsSpec } from "spool/plugins/mods";
-import type { DatapackModule, ModuleMetadata } from "../core/module.interface";
+import type { BuildEnv } from "../core/module.interface";
+import type { EnchantmentEffects, FunctionRef, Item, ItemClassRef, ItemLike, ItemModel, Model, ModelRef, RecipeDef, Selector } from "helix";
+import type { BenchCarry, ModParts, Mods } from "spool/plugins/mods";
 
-/** What {@link CustomItem} is declared with: a module's metadata plus the item. */
-export interface CustomItemMeta extends ModuleMetadata {
-  /** The item. A function when it needs the pack, e.g. for a `dp.model` handle. */
-  item: Item | ((dp: Datapack) => Item);
-  /** Matches the item by all its components, not just its base id: for two items on one base, like a custom lantern. */
+/** What every item declaration has. */
+interface ItemDeclaration {
+  /** Stable id: its module name, function folder, and give function `<name>/give`. */
+  name: string;
+  /** Build environments it's in, e.g. `["dev"]`. Omit for all. */
+  env?: BuildEnv[];
+}
+
+/** What {@link CustomItem} declares. */
+export interface CustomItemMeta extends ItemDeclaration {
+  item: Item;
+  /** Its model, registered as `<name>` (a `Model`, or an item definition) and attached to the item. */
+  model?: Model | ItemModel | ModelRef;
+  /** A recipe that makes it, given the item. Registered as `<name>`. */
+  recipe?: (self: Item) => RecipeDef;
+  /** The upgrades it takes, by the bench slot each sits in. */
+  upgrades?: Record<number, ItemClassRef>;
+  /** Pairs of upgrades that can't be on it together. */
+  conflicts?: readonly (readonly [ItemClassRef, ItemClassRef])[];
+  /** Matches it by all its components, not just its base id: for two items on one base. */
   exact?: boolean;
-  /** Its mods. Enchantments are named `<prefix>_<id>`, the prefix defaulting to `name`. */
-  mods?: Omit<ModsSpec, "base">;
-  /** A workbench that fits the mods. Use {@link ItemHooks.bench} when it needs parts made in the pack. */
-  bench?: BenchOptions;
 }
 
-/**
- * What a {@link CustomItem} class may implement: a module's lifecycle, plus item behaviours.
- *
- * Each behaviour gets the item's parts, e.g. to check `item.fitted("fire")`.
- */
-export interface ItemHooks extends DatapackModule {
-  /** Runs as the player when they use the item (`minecraft:using_item`): food, bow, shield... For others use {@link onRightClick}. */
-  onUse?(ctx: FunctionContext, item: ItemParts): void;
-  /** Runs as the player when they damage an entity holding the item. */
-  onAttack?(ctx: FunctionContext, item: ItemParts): void;
-  /** Runs every tick as and at each player holding the item. */
-  onHeldTick?(ctx: FunctionContext, item: ItemParts): void;
-  /** Runs as and at the holder on right-click, via the `used:<item>` statistic. Costs a tick command and an objective. */
-  onRightClick?(ctx: FunctionContext, item: ItemParts): void;
-  /** Runs as the player when they tap F; the item flips straight back. Sneak + F leaves it in the off hand. */
-  onTap?(ctx: FunctionContext, item: ItemParts): void;
-  /** The bench's options, for a bench built from parts made here. Runs before `register`. */
-  bench?(dp: Datapack, mods: Mods): BenchOptions;
+/** What {@link Upgrade} declares: an item that installs an enchantment on the items that take it. */
+export interface UpgradeMeta extends ItemDeclaration {
+  /** What the upgrade item looks like (a vanilla item model). */
+  look: string;
+  label: string;
+  lore: string;
+  /** Leave out for an upgrade the pack checks for itself with `fitted`. */
+  effects?: EnchantmentEffects;
+  /** Its socket's faded icon in the bench; `false` for none. */
+  ghost?: string | false;
 }
 
-/** A class decorated with {@link CustomItem}. */
-export interface ItemClass {
-  new (): ItemHooks;
+/** What {@link Bench} declares: a workbench that fits `for`'s upgrades. */
+export interface BenchMeta extends ItemDeclaration {
+  for: ItemClassRef;
+  title: string;
+  background?: string;
+  /** The model the placer and the placed bench show. */
+  look?: ModelRef;
+  /** The locked item in unused slots. */
+  filler: ItemLike;
+  /** Slots for the item being upgraded, the result, and the button that takes upgrades off. */
+  base: number;
+  out: number;
+  strip: number;
+  /** Opens the bench from the held item. A module's `@BenchCarry` adds slots and hooks. */
+  carry?: Pick<BenchCarry, "item" | "slot" | "background" | "tag">;
+  /** A recipe that makes the placer, given it. Registered as `<name>`. */
+  recipe?: (self: Item) => RecipeDef;
 }
 
-/** An item's registered pieces, from {@link itemOf}: for gives, shops and checks. */
+/** An item's registered pieces, from {@link itemOf}. */
 export interface ItemParts {
   /** The item. A fresh copy each read, since items change in place. */
   readonly item: Item;
-  /** The item with these mods installed. Throws on an unknown or clashing mod. */
-  stack(...modIds: string[]): Item;
-  /** The item that installs mod `id`. */
-  mod(id: string): Item;
-  /** Matches the item with mod `id` installed. */
-  fitted(id: string): Item;
-  /** The bench's placer, if it has one. */
-  readonly bench?: Item;
   /** The public `<name>/give` function. */
   readonly give: FunctionRef;
   /** Players holding the item. A fresh selector each call. */
   holders(): Selector;
-  /** Its mods, if it has any. */
-  readonly mods?: Mods;
+  /** The upgrades it takes; a bench's are its item's. Throws for an item that takes none. */
+  readonly mods: Mods;
+  /** For an upgrade: what it installs. Throws for anything else. */
+  readonly mod: ModParts;
 }

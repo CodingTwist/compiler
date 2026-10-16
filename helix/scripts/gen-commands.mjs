@@ -343,8 +343,8 @@ const PARSERS = {
   "minecraft:block_state": V("Block"),
   "minecraft:block_predicate": V("Block"),
 
-  "minecraft:item_stack": V("Item"),
-  "minecraft:item_predicate": V("Item"),
+  "minecraft:item_stack": V("ItemLike"),
+  "minecraft:item_predicate": V("ItemLike"),
 
   "minecraft:entity": F("Selector"),
   "minecraft:game_profile": F("Selector"),
@@ -613,11 +613,11 @@ function planSegments(cmd, segments, forceOptional, imports) {
     if (oneEntity) imports.frontend.add("single");
     // An item predicate keeps its sub-predicates, which a plain item drops as a stack.
     const isPredicate = seg.parser === "minecraft:item_predicate";
-    if (isPredicate) imports.values.add("ItemPredicateArg");
+    if (isPredicate) imports.values.add("ItemPredicateArg").add("asItem");
     const part = oneEntity
       ? `argPart(single(${id}, ${JSON.stringify(cmd)}))`
       : isPredicate
-        ? `argPart(new ItemPredicateArg(${id}))`
+        ? `argPart(new ItemPredicateArg(asItem(${id})))`
         : `argPart(${id})`;
     if (optional) optionalArgs.push({ id, part });
     else requiredParts.push(part);

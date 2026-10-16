@@ -1,5 +1,6 @@
 import { CommandNodeBase, CommandPart } from "../ir/node";
 import type { ArgInput } from "../values/value";
+import { asItem, type ItemClassRef } from "../values/item/like";
 
 export const litPart = (value: string): CommandPart => ({
   kind: "literal",
@@ -25,11 +26,11 @@ export function single<T extends { build(): { picksOne(): boolean } }>(
 
 /**
  * Builds an argument part. The value is kept typed and rendered for the target version at
- * codegen.
+ * codegen. A class standing for an item becomes that item here.
  */
-export const argPart = (value: ArgInput): CommandPart => ({
+export const argPart = (value: ArgInput | ItemClassRef): CommandPart => ({
   kind: "arg",
-  value,
+  value: typeof value === "function" ? asItem(value) : value,
 });
 
 /**

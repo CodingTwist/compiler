@@ -191,6 +191,12 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   clauses can't be negated). One chain folds like before; an `or` goes through the `_chain`
   function, one `return run` line per chain, so the body runs once. `and` puts a chain that moves
   position last so it can't shift the other guards.
+- **Item stand-ins** (`values/item/like.ts`): every public parameter that takes an item takes
+  `ItemLike` (an `Item`, or a class a framework registered with `provideItem(cls, resolve)`, as
+  twine's `@CustomItem` does) and calls `asItem` once at the boundary. Generated commands resolve
+  it in `argPart` (and the generator wraps item predicates in `asItem`). A new item parameter must
+  do the same. Typed as any class, since a decorator can't mark one; `asItem` throws for a class
+  nothing provided.
 - **Item slots and NBT views** (`frontend/nodes/item-slot.ts`, `frontend/nodes/data-view/`):
   `itemSlot(entity | pos, slot)` and `ItemData(...).in(who, slot)` give detectors (`has`/`lacks`/`is`) and
   ambient verbs (`modify`/`enchant`/`set`, `replace(item | otherSlot)`); `ExecuteBuilder.when(detector)` puts one in a `store` chain; an unregistered `ItemModifier` renders inline in the
@@ -457,7 +463,9 @@ rebuild the handler map per version.
 
 ## Generator landmines (`scripts/gen-commands.mjs`)
 
-- It **rewrites every `src/core/commands/*.ts` and `index.ts`** on each run.
+- It **rewrites every `src/core/commands/*.ts` and `index.ts`** on each run, unformatted, while
+  the committed files are Prettier-formatted. Keep only the files your change touches (run
+  `npx prettier --write` on them) and `git checkout` the rest, or the diff is thousands of lines.
 - **`HAND_REFINED`** (currently `setblock`, `data`, `stopsound`, `summon`) = hand-written command files it must keep,
   not overwrite. If you hand-write a command file, add it here or the next run destroys it.
 - **`EFFECTS`** = what each generated command can do to entities, written into its

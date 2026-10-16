@@ -199,6 +199,33 @@ describe("enchantments", () => {
       },
     });
   });
+
+  it("emits impact effects: explode, run_function, and who an attack effect lands on", () => {
+    const dp = new Datapack("testpack", v26_3);
+    const spent = dp.createFunction("spent").build((ctx) => ctx.say("hi"));
+    const boom = { explode: { radius: 2, blockInteraction: "tnt" } } as const;
+    dp.enchantment("boom", {
+      description: "Boom",
+      supportedItems: "minecraft:crossbow",
+      slots: ["mainhand"],
+      effects: {
+        hitBlock: [{ effect: boom }, { effect: { run: spent } }],
+        postAttack: [{ enchanted: "attacker", affected: "victim", effect: boom }],
+      },
+    });
+    const explode = {
+      type: "minecraft:explode",
+      radius: 2,
+      block_interaction: "tnt",
+      small_particle: { type: "minecraft:explosion" },
+      large_particle: { type: "minecraft:explosion_emitter" },
+      sound: "minecraft:entity.generic.explode",
+    };
+    expect(emitted(dp, "data/testpack/enchantment/boom.json").effects).toEqual({
+      "minecraft:hit_block": [{ effect: explode }, { effect: { type: "minecraft:run_function", function: spent.render() } }],
+      "minecraft:post_attack": [{ enchanted: "attacker", affected: "victim", effect: explode }],
+    });
+  });
 });
 
 describe("recipes", () => {

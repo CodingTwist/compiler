@@ -1,6 +1,5 @@
 // The display-group setters: members, hitbox, light, timing, name and position.
 import { BlockValue } from "../block";
-import type { ItemValue } from "../item";
 import type { ItemDisplayFields } from "../entities.generated";
 import { Pos } from "../pos";
 import { addVec3 } from "../transform-math";
@@ -11,6 +10,7 @@ import type {
   Transform,
   Vec3,
 } from "./types";
+import { asItem, type ItemLike } from "../item/like";
 
 /** The setters and geometry of {@link DisplayValue}; each setter returns the group for chaining. */
 export class DisplayBuilder {
@@ -33,8 +33,8 @@ export class DisplayBuilder {
   }
 
   /** Replace the root member with an item. */
-  setItem(item: ItemValue, context?: ItemDisplayFields["itemDisplay"]): this {
-    this.content = { kind: "item", item, context };
+  setItem(item: ItemLike, context?: ItemDisplayFields["itemDisplay"]): this {
+    this.content = { kind: "item", item: asItem(item), context };
     return this;
   }
 
@@ -46,11 +46,11 @@ export class DisplayBuilder {
 
   /** Adds an item display child. One custom-model item replaces many block members. */
   addItem(
-    item: ItemValue,
+    item: ItemLike,
     transform: Transform = {},
     context?: ItemDisplayFields["itemDisplay"],
   ): this {
-    this.children.push({ content: { kind: "item", item, context }, transform });
+    this.children.push({ content: { kind: "item", item: asItem(item), context }, transform });
     return this;
   }
 

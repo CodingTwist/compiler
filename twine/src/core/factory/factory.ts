@@ -6,6 +6,8 @@ import { difficulty } from "spool/plugins/difficulty";
 import type { BuildEnv, ModuleClass, ModuleRef } from "../module.interface";
 import { buildEnv, setBuildEnv } from "../env";
 import { setModulePaths } from "../module-fn";
+import { wireItemHandlers } from "../../item/handlers";
+import { startItemBuild } from "../../item/state";
 import { ActiveFlags, ModuleSwitches } from "../flags";
 import { EventLatches } from "../events";
 import { buildGraph, needsTickMemo, resolveDimensions } from "../graph";
@@ -56,6 +58,7 @@ export class DatapackFactory {
     const graph = buildGraph(root, env, opts.only);
     if (!graph.nodes.size) return dp; // `only` selected no modules
     setModulePaths(dp, graph.paths);
+    startItemBuild(dp, graph);
 
     // ponytail: every twine pack gets this, used or not; gate on use if that ever matters.
     difficulty(dp);
@@ -81,6 +84,7 @@ export class DatapackFactory {
       const { instance, meta } = graph.nodes.get(ref)!;
       const group = dp.root.group(graph.paths.get(ref)!);
       instance.register?.(group, scopeFor(group, meta.name, dims.get(ref), offsOf(ref)));
+      wireItemHandlers(group, instance);
     });
 
     // load: seed every area's flag, then run all (ungated) load bodies.

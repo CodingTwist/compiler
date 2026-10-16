@@ -3,7 +3,8 @@ import { Datapack, Item, v26_3 } from "helix";
 import { installKit } from "../../kit";
 import { gui } from "../gui";
 import { raycast } from "../raycast";
-import { defineMods, modBench } from ".";
+import { guiPlacer } from "../gui";
+import { defineMod, defineMods, modBench, modSet } from ".";
 
 installKit([raycast, gui]);
 
@@ -40,7 +41,33 @@ describe("defineMods", () => {
   });
 });
 
+describe("defineMod / modSet", () => {
+  it("shares one mod's enchantment between two items, each with its own slot", () => {
+    const dp = new Datapack("test", v26_3);
+    const scope = defineMod(dp, spec.mods[0], { supportedItems: "#test:scoped" });
+    const bow = modSet({ base: Item("minecraft:bow"), slots: [{ part: scope, at: 4 }] });
+    const crossbow = modSet({ base: Item("minecraft:crossbow"), slots: [{ part: scope, at: 2 }] });
+    expect(scope.enchantment.render()).toBe("test:scope");
+    expect(bow.slotOf(scope)).toBe(4);
+    expect(crossbow.slotOf(scope)).toBe(2);
+    dp.public("give").build((ctx) => ctx.playerGive(ctx.self, bow.stack("scope")));
+    dp.report();
+    expect([...dp.files.values()].join("\n")).toMatch(/give @s minecraft:bow\[.*"test:scope":1/);
+  });
+});
+
 describe("modBench", () => {
+  it("hands out the same placer guiPlacer predicts", () => {
+    const dp = new Datapack("test", v26_3);
+    const opts = { title: "Bench", filler: Item("minecraft:stone"), base: 11, out: 15, strip: 24 };
+    const predicted = guiPlacer(dp, "bench", opts);
+    const placer = modBench(dp, defineMods(dp, spec), opts).placer;
+    dp.public("a").build((ctx) => ctx.playerGive(ctx.self, predicted));
+    dp.public("b").build((ctx) => ctx.playerGive(ctx.self, placer));
+    dp.report();
+    expect(dp.files.get("a")).toBe(dp.files.get("b"));
+  });
+
   it("clears the output and bounces the newer mod of a clashing pair", () => {
     const dp = new Datapack("test", v26_3);
     const mods = defineMods(dp, spec);

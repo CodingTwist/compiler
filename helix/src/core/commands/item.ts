@@ -3,7 +3,7 @@ import { CommandPart, TreeCommandNode } from "../ir/node";
 import { Effect } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
-import { Item, ItemSlot, LootModifier, Pos } from "../values";
+import { ItemLike, ItemSlot, LootModifier, Pos } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
 /** The `item` subcommands; get one from `ctx.item()`. */
@@ -58,7 +58,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
   fillBlockWith(
     target: Pos,
     slots: ItemSlot,
-    item: Item,
+    item: ItemLike,
     count?: number,
   ): this {
     this.$set(
@@ -124,7 +124,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
   fillEntityWith(
     target: Selector,
     slots: ItemSlot,
-    item: Item,
+    item: ItemLike,
     count?: number,
   ): this {
     this.$set(
@@ -220,7 +220,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
   overrideBlockWith(
     target: Pos,
     slots: ItemSlot,
-    item: Item,
+    item: ItemLike,
     count?: number,
   ): this {
     this.$set(
@@ -286,7 +286,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
   overrideEntityWith(
     target: Selector,
     slots: ItemSlot,
-    item: Item,
+    item: ItemLike,
     count?: number,
   ): this {
     this.$set(
@@ -352,7 +352,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
   replaceBlockWith(
     target: Pos,
     slots: ItemSlot,
-    item: Item,
+    item: ItemLike,
     count?: number,
   ): this {
     this.$set(
@@ -418,7 +418,7 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
   replaceEntityWith(
     target: Selector,
     slots: ItemSlot,
-    item: Item,
+    item: ItemLike,
     count?: number,
   ): this {
     this.$set(

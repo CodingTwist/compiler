@@ -1,0 +1,148 @@
+// Registers each item once per build, in its own folder: upgrades, then the items that take them,
+// then their benches. Items register before modules, so any module can use them.
+import { Item, ItemModel, Model, Selector, asItem, holdingPredicate } from "helix";
+import type { Datapack, ItemClassRef } from "helix";
+import { installKit } from "spool";
+import { gui, guiPlacer } from "spool/plugins/gui";
+import { defineMod, modBench, modSet, type BenchCarry } from "spool/plugins/mods";
+import { raycast } from "spool/plugins/raycast";
+import { modulePath } from "../core/module-fn";
+import type { ModuleRef } from "../core/module.interface";
+import { currentBuild, declOf, getItemHandlers, itemName } from "./state";
+import type { BenchMeta, CustomItemMeta, ItemParts, UpgradeMeta } from "./types";
+
+/** `cls`'s parts, registering it first if it hasn't been. Throws if it isn't in the build. */
+export function ensureItem(cls: ItemClassRef): ItemParts {
+  const build = currentBuild();
+  const done = build.parts.get(cls);
+  if (done) return done;
+  const decl = declOf(cls);
+  if (!decl) throw new Error(`${cls.name} isn't an item: decorate it with @CustomItem, @Upgrade or @Bench`);
+  if (!build.graph.nodes.has(asRef(cls))) throw new Error(`${decl.meta.name} isn't in this build: add it to some module's imports`);
+  const dp = groupOf(cls);
+  const parts =
+    decl.kind === "upgrade"
+      ? registerUpgrade(dp, cls, decl.meta)
+      : decl.kind === "bench"
+        ? registerBench(dp, cls, decl.meta)
+        : registerItem(dp, decl.meta);
+  build.parts.set(cls, parts);
+  return parts;
+}
+
+// An item class is a module too; its type just can't say so.
+const asRef = (cls: ItemClassRef) => cls as unknown as ModuleRef;
+
+/** `cls`'s folder, wherever it's registered from. */
+const groupOf = (cls: ItemClassRef): Datapack => {
+  const { dp } = currentBuild();
+  return dp.group(modulePath(dp, asRef(cls)));
+};
+
+const fail = (message: string): never => {
+  throw new Error(message);
+};
+const giveFn = (dp: Datapack, item: Item) => dp.public("give").build((ctx) => ctx.playerGive(ctx.self, item));
+const holders = (dp: Datapack, item: Item, exact?: boolean) => () => Selector.allPlayers().predicate(holdingPredicate(dp, item, { exact }));
+
+function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
+  const model =
+    meta.model instanceof Model
+      ? dp.model(meta.name, meta.model)
+      : meta.model instanceof ItemModel
+        ? dp.itemDefinition(meta.name, meta.model)
+        : meta.model;
+  const item = model ? meta.item.copy().model(model) : meta.item;
+  const upgrades = Object.entries(meta.upgrades ?? {});
+  const mods =
+    upgrades.length > 0
+      ? modSet({
+          base: item,
+          slots: upgrades.map(([at, up]) => ({ part: ensureItem(up).mod, at: Number(at) })),
+          conflicts: meta.conflicts?.map(([a, b]) => [itemName(a), itemName(b)] as const),
+        })
+      : undefined;
+  if (meta.recipe) dp.recipe(meta.name, meta.recipe(item));
+  if (mods) dp.public("give_upgrades").build((ctx) => mods.all.forEach((m) => ctx.playerGive(ctx.self, m.item)));
+  return {
+    get item() {
+      return item.copy();
+    },
+    give: giveFn(dp, item),
+    holders: holders(dp, item, meta.exact),
+    get mods() {
+      return mods ?? fail(`${meta.name} takes no upgrades`);
+    },
+    get mod() {
+      return fail(`${meta.name} isn't an @Upgrade`);
+    },
+  };
+}
+
+function registerUpgrade(dp: Datapack, cls: ItemClassRef, meta: UpgradeMeta): ItemParts {
+  // Every item in the build that takes it, so one enchantment serves them all.
+  const bases = new Set<string>();
+  for (const ref of currentBuild().graph.nodes.keys()) {
+    const decl = declOf(ref);
+    if (decl?.kind === "item" && Object.values(decl.meta.upgrades ?? {}).includes(cls)) bases.add(decl.meta.item.baseId());
+  }
+  const supportedItems =
+    bases.size === 1
+      ? [...bases][0]
+      : dp.itemTag(
+          `${meta.name}_takers`,
+          [...bases].map((b) => Item(b)),
+        );
+  const mod = defineMod(
+    dp,
+    { id: meta.name, look: meta.look, name: meta.label, lore: meta.lore, effects: meta.effects, ghost: meta.ghost },
+    { supportedItems },
+  );
+  return {
+    get item() {
+      return mod.item.copy();
+    },
+    give: giveFn(dp, mod.item),
+    holders: holders(dp, mod.item),
+    get mods() {
+      return fail(`${meta.name} is an upgrade; it takes no upgrades`);
+    },
+    mod,
+  };
+}
+
+function registerBench(dp: Datapack, cls: ItemClassRef, meta: BenchMeta): ItemParts {
+  const placer = guiPlacer(dp, "bench", meta);
+  if (meta.recipe) dp.recipe(meta.name, meta.recipe(placer));
+  // A module adding to the carried menu builds it in its own register, once its parts exist.
+  const carried = [...currentBuild().graph.nodes.values()].some((n) =>
+    getItemHandlers(n.instance).some((h) => h.kind === "benchCarry" && h.item === cls),
+  );
+  if (!carried) buildBench(cls, {});
+  return {
+    get item() {
+      return placer.copy();
+    },
+    give: giveFn(dp, placer),
+    holders: holders(dp, placer),
+    get mods() {
+      return ensureItem(meta.for).mods;
+    },
+    get mod() {
+      return fail(`${meta.name} isn't an @Upgrade`);
+    },
+  };
+}
+
+/** Builds bench `cls`'s menu in its folder, with `extra` added to its carried menu. */
+export function buildBench(cls: ItemClassRef, extra: Partial<BenchCarry>): void {
+  const decl = declOf(cls);
+  if (decl?.kind !== "bench") throw new Error(`${cls.name} isn't a @Bench`);
+  const meta = decl.meta;
+  const mods = ensureItem(meta.for).mods;
+  installKit([raycast, gui]);
+  // The tag `@OnTap` gives a player whose item stayed in the off hand.
+  const carry = (meta.carry || Object.keys(extra).length) && { tag: `${itemName(meta.for)}.in_off`, ...meta.carry, ...extra };
+  const { title, background, look, base, out, strip } = meta;
+  modBench(groupOf(cls), mods, { title, background, look, filler: asItem(meta.filler), base, out, strip, carry: carry || undefined });
+}

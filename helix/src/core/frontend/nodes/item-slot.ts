@@ -4,10 +4,10 @@ import type { Detector } from "../detect";
 import type { Selector } from "./selector";
 import type { ItemSlot } from "../../values/enums";
 import { PosValue, type Pos } from "../../values/pos";
-import type { ItemValue } from "../../values/item";
 import type { Enchantment } from "../../values/resource.generated";
 import { InlineItemModifier, ItemModifier, ItemModifierRef } from "../../values/item-modifier";
 import { LootFunction } from "../../values/loot-function";
+import { asItem, type ItemLike } from "../../values/item/like";
 
 /** The explicit `ctx` if given, else the ambient one. */
 export function emitInto(ctx: FunctionContext | undefined, what: string): FunctionContext {
@@ -30,13 +30,13 @@ export class ItemSlotRef {
   ) {}
 
   /** Holds when the slot has `item`. */
-  has(item: ItemValue): Detector {
+  has(item: ItemLike): Detector {
     const on = this.on;
     return (b) => void (on instanceof PosValue ? b.ifItemsBlock(on, this.slot, item) : b.ifItems(on, this.slot, item));
   }
 
   /** Holds when the slot doesn't have `item`. */
-  lacks(item: ItemValue): Detector {
+  lacks(item: ItemLike): Detector {
     const on = this.on;
     return (b) => void (on instanceof PosValue ? b.unlessItemsBlock(on, this.slot, item) : b.unlessItems(on, this.slot, item));
   }
@@ -58,7 +58,7 @@ export class ItemSlotRef {
   }
 
   /** Puts `source` in the slot: an item, or a copy of what another slot holds. */
-  replace(source: ItemValue | ItemSlotRef, ctx?: FunctionContext): this {
+  replace(source: ItemLike | ItemSlotRef, ctx?: FunctionContext): this {
     const item = emitInto(ctx, "itemSlot").item();
     const [to, at] = [this.on, this.slot];
     if (source instanceof ItemSlotRef) {
@@ -66,8 +66,8 @@ export class ItemSlotRef {
       if (to instanceof PosValue)
         from instanceof PosValue ? item.replaceBlockFromBlock(to, at, from, fromAt) : item.replaceBlockFromEntity(to, at, from, fromAt);
       else from instanceof PosValue ? item.replaceEntityFromBlock(to, at, from, fromAt) : item.replaceEntityFromEntity(to, at, from, fromAt);
-    } else if (to instanceof PosValue) item.replaceBlockWith(to, at, source);
-    else item.replaceEntityWith(to, at, source);
+    } else if (to instanceof PosValue) item.replaceBlockWith(to, at, asItem(source));
+    else item.replaceEntityWith(to, at, asItem(source));
     return this;
   }
 

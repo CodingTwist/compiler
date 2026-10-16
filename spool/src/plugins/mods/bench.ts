@@ -9,21 +9,20 @@ import type { BenchOptions, ModParts, Mods } from "./types";
  * they can be swapped. With `carry`, holding the base item opens it as an editor for that item.
  * Needs spool's `gui` installed. Returns the gui, for its `placer`.
  */
-export function modBench<S extends string>(dp: Datapack, mods: Mods<S>, opts: BenchOptions): Gui<string> {
-  const { sockets, base } = mods.spec;
-  const socketOf = (m: ModParts<S>) => Slot.container(sockets[m.def.socket]);
-  const pairs = (mods.spec.conflicts ?? []).map(([a, b]) => [mods.get(a), mods.get(b)] as const);
+export function modBench(dp: Datapack, mods: Mods, opts: BenchOptions): Gui<string> {
+  const base = mods.base;
+  const socketOf = (m: ModParts) => Slot.container(mods.slotOf(m));
+  const pairs = mods.conflicts;
   const AIR = () => Item("minecraft:air");
   // Each pair's two mods both sitting in their sockets.
-  const bothIn = (host: GuiHost, a: ModParts<S>, b: ModParts<S>): Condition =>
+  const bothIn = (host: GuiHost, a: ModParts, b: ModParts): Condition =>
     and(host.slot(socketOf(a)).has(a.item), host.slot(socketOf(b)).has(b.item));
-  const clash = (a: ModParts<S>, b: ModParts<S>) => Component(`The ${a.def.name} and ${b.def.name} don't fit together`);
+  const clash = (a: ModParts, b: ModParts) => Component(`The ${a.def.name} and ${b.def.name} don't fit together`);
 
   const slots: Record<string, GuiSlot> = {};
-  for (const socket of Object.keys(sockets) as S[]) {
-    const m = mods.all.find((p) => p.def.socket === socket)!;
-    const slot: SocketSlot = { at: sockets[socket], accepts: m.item, single: true, ...(m.def.ghost !== undefined && { ghost: m.def.ghost }) };
-    slots[socket] = slot;
+  for (const m of mods.all) {
+    const slot: SocketSlot = { at: mods.slotOf(m), accepts: m.item, single: true, ...(m.def.ghost !== undefined && { ghost: m.def.ghost }) };
+    slots[m.def.id] = slot;
   }
   slots.base = { at: opts.base, accepts: base.copy() };
   slots.out = { at: opts.out, output: true };
@@ -52,7 +51,7 @@ export function modBench<S extends string>(dp: Datapack, mods: Mods<S>, opts: Be
       const [base, out] = [host.slot(s.base), host.slot(s.out)];
       // A mod whose socket is already full drops on the bench instead.
       for (const m of mods.all) {
-        const socket = host.slot(s[m.def.socket]);
+        const socket = host.slot(s[m.def.id]);
         ctx.if(base.has(mods.fitted(m)), (b) => {
           b.if(socket.has(Item("*")), (c) => void c.summon(ItemEntity({ item: m.item.stackNbt(), pickupDelay: 0 }), Pos.rel(0, 0.6, 0)));
           b.if(socket.lacks(Item("*")), () => socket.replace(m.item));
@@ -60,7 +59,7 @@ export function modBench<S extends string>(dp: Datapack, mods: Mods<S>, opts: Be
         });
       }
       out.replace(base);
-      for (const m of mods.all) ctx.if(host.slot(s[m.def.socket]).has(m.item), () => out.modify(m.install));
+      for (const m of mods.all) ctx.if(host.slot(s[m.def.id]).has(m.item), () => out.modify(m.install));
       for (const [a, b] of pairs)
         ctx.if(bothIn(host, a, b), (c) => {
           out.replace(AIR());
@@ -88,7 +87,7 @@ export function modBench<S extends string>(dp: Datapack, mods: Mods<S>, opts: Be
           const item = itemSlot(held.who, held.slot);
           // Of a clashing pair, the one just put in goes back.
           for (const [a, b] of pairs) {
-            const bounce = (m: ModParts<S>) => (c: FunctionContext) => {
+            const bounce = (m: ModParts) => (c: FunctionContext) => {
               c.playerGive(held.who, m.item);
               host.slot(socketOf(m)).replace(AIR());
               c.title().actionbar(held.who, clash(a, b));

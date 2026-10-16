@@ -14,6 +14,7 @@ import {
   type ScoreBound,
   type SlotRange,
 } from "./types";
+import { asItem, type ItemLike } from "../item/like";
 
 /** One predicate condition; the IR turns it into condition JSON per version. */
 export type PredicateSpec =
@@ -79,20 +80,20 @@ export class Predicate {
 
   /** Matches an entity holding `item` in `slot` (default main hand). Replaces `nbt={SelectedItem:…}`. */
   static holding(
-    item: ItemValue,
+    item: ItemLike,
     slot: keyof EquipmentSpec = "mainhand",
     who: EntityTarget = "this",
   ): Predicate {
-    return Predicate.entity({ equipment: { [slot]: item } }, who);
+    return Predicate.entity({ equipment: { [slot]: asItem(item) } }, who);
   }
 
   /** Matches an entity carrying `item` anywhere in the slot range (default whole inventory). */
   static carrying(
-    item: ItemValue,
+    item: ItemLike,
     range: SlotRange = SLOTS.INVENTORY,
     who: EntityTarget = "this",
   ): Predicate {
-    return Predicate.entity({ slots: { [range]: item } }, who);
+    return Predicate.entity({ slots: { [range]: asItem(item) } }, who);
   }
 
   // ---- world ---------------------------------------------------------------
@@ -152,8 +153,8 @@ export class Predicate {
   // ---- loot context --------------------------------------------------------
 
   /** `match_tool`: the tool matches `item`. For loot and mining; use `Selector.holding(item)` for held items. */
-  static matchTool(item: ItemValue): Predicate {
-    return new Predicate({ kind: "match_tool", item });
+  static matchTool(item: ItemLike): Predicate {
+    return new Predicate({ kind: "match_tool", item: asItem(item) });
   }
 
   /** `killed_by_player` - a player dealt the killing blow, or didn't with `inverse`. */

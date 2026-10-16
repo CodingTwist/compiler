@@ -41,23 +41,38 @@ routes the whole pack's per-tick work through one traceable, gateable list.
 
 ## Custom items
 
-An item is a class decorated with `@CustomItem`, like a module. Its methods are
-its behaviours (`onUse`, `onAttack`, `onHeldTick`, `onRightClick`, `onTap`), and
-it can take mods fitted at a bench. Put it in `imports` like any module.
+An item is a class: a declaration with no body. Pass the class anywhere helix
+takes an item, and put it in a module's `imports`.
 
 ```ts
-@CustomItem({ name: "frost_wand", item: Item.STICK.named("Frost Wand") })
-export class FrostWand implements ItemHooks {
-  onUse(ctx: FunctionContext) {
+@Upgrade({ name: "scope", look: "minecraft:spyglass", label: "Scope", lore: "Zoom", effects: {...} })
+export class Scope {}
+
+@CustomItem({ name: "crossbow", item: Item.CROSSBOW, upgrades: { 2: Scope } })
+export class CrossbowItem {}
+
+@Bench({ name: "gunsmith", for: CrossbowItem, title: "Gunsmith", filler, base: 11, out: 15, strip: 24 })
+export class Gunsmith {}
+
+ctx.playerGive(sel, withUpgrades(CrossbowItem, Scope));
+ctx.playerGive(sel, Gunsmith);
+```
+
+An upgrade can go on several items, and is an item itself. What an item does lives
+in modules, as handlers that the module's area and switch gate:
+
+```ts
+@Module({ name: "courtyard", area: true, imports: [FrostWand] })
+export class CourtyardArea {
+  @OnUse(FrostWand)
+  glow(ctx: FunctionContext) {
     ctx.effect().give(ctx.self, MobEffect.GLOWING, 5);
   }
 }
 ```
 
-Any module reads an item's parts with `itemOf(dp, FrostWand)`: the item, the item
-with mods on (`stack("scope")`), a mod (`mod(id)`), the bench placer, and the
-public `<name>/give`. Items register before other modules, so this works from any
-`register`, which is what gives and shops need.
+Every item gets a public `<name>/give`. Items register before other modules, so any
+module can use them.
 
 ## State machines
 
@@ -68,4 +83,4 @@ scoreboard flags.
 ## Full API reference
 
 See the generated [twine API reference](/api/twine/) for `Module`, `DatapackFactory`,
-`CustomItem`, `itemOf`, `StateMachine`, and the rest of the public surface.
+`CustomItem`, `Upgrade`, `Bench`, `itemOf`, `StateMachine`, and the rest of the public surface.

@@ -41,20 +41,38 @@ compiles to a **module** (the `DatapackModule` that emits commands).
 - [src/mob/](src/mob/) - `defineMob(...).toModule(name)`: wraps spool's `mob` plugin as a module
   (see below).
 - [src/boss/](src/boss/) - `defineBoss`: boss fights (see below).
-- [src/item/](src/item/) - items as classes. `@CustomItem({ name, item, mods?, bench?, exact? })`
-  (`decorator.ts`) is `@Module` plus a factory hook (`setModuleFactory`) that builds the instance
-  through `wireItem` (`module.ts`): it patches the class's own `register`/`onTick` (so `@On` and
-  `this` still work) to register mods, the tap and bench (`mods.ts`, spool's `mods` / `hand_swap`),
-  the public `<name>/give`, then the class's `register`, then the `on*` behaviours, each passed the
-  item's `ItemParts`. `itemOf(dp, Class)` (`parts.ts`) returns those parts (`item`, `stack(...ids)`,
-  `mod`, `fitted`, `bench`, `give`, `holders()`) for gives and shops. Factory-built modules register
-  before plain ones (`tick-owners.ts`), so `itemOf` works from any module's `register`; it throws if
-  the item isn't in the build. `registry.ts`: dev-only `debug/give/<name>` functions for plain
-  `ItemValue`s.
+- [src/item/](src/item/) - items as classes; see "Items" below. `registry.ts`: dev-only
+  `debug/give/<name>` functions for plain `ItemValue`s.
 - [src/state-machine.ts](src/state-machine.ts) / [src/logger.ts](src/logger.ts) - the
   `StateMachine` helper and the per-player `Logger`.
 - [src/index.ts](src/index.ts) - the public barrel. Tests import from source paths, so moving a
   file means updating `tests/` too.
+
+### Items (`src/item/`)
+
+An item is a declaration: a class decorated with `@CustomItem({ name, item, model?, recipe?,
+upgrades?, conflicts?, exact? })`, `@Upgrade({ name, look, label, lore, effects? })` or
+`@Bench({ name, for, title, filler, base, out, strip, carry?, recipe? })`, with no body. The class
+is the item: helix takes it wherever it takes an item (`provideItem`), so `ctx.playerGive(sel,
+FireArrow)`, `hand.has(Wand)` and recipes need no dp. `withUpgrades(X, ...ups)` and `fitted(X, up)`
+are items too; `itemOf(X)` gives the parts (`item`, `give`, `holders()`, `mods`, `mod`).
+
+- Each class is a module (`decorators.ts`, via `setModuleFactory`), so it goes in `imports` and
+  `env` prunes it. A host imports its upgrades and a bench its host (and a class `filler`), so
+  importing one brings the rest.
+- Items register before plain modules (`tick-owners.ts`), each once per build in its own folder
+  (`register.ts`, `ensureItem`, which also registers what an item needs first). An upgrade's one
+  enchantment `<name>` supports every host in the build (an item tag when several). Every item gets
+  a public `<name>/give`; a host with upgrades gets `give_upgrades`.
+- Behaviour lives in modules as decorated methods (`handlers.ts`): `@OnUse`, `@OnAttack`,
+  `@OnRightClick`, `@WhileHeld`, `@OnTap(Item)`. The factory wires them right after the module's
+  `register`, in its claim window, so the module's area and switch gate them. `@OnRightClick` and
+  `@OnTap` allow one handler per item (one stat objective, one hand swap).
+- `@BenchCarry(Bench)` returns slots and hooks for the bench's carried menu; that bench is then
+  built in the declaring module's window, after its `register`, instead of in its own. The carry tag
+  defaults to `<host>.in_off`, the one `@OnTap` sets.
+- The build (`state.ts`) is ambient: set by `mount`, kept afterwards so items resolve while the pack
+  is written. Using an item outside a build, or one not in it, throws.
 
 ### Boss fights (`src/boss/`)
 

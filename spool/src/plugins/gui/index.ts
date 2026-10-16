@@ -43,6 +43,17 @@ const NEXT_VIEW = VIEW.score(ScoreTarget("#next"));
 export type { GuiHost } from "./host";
 export type { Gui, GuiSpec, GuiSlot, SocketSlot, ButtonSlot, OutputSlot, CarryOptions, CarryEdit, Held } from "./types";
 
+/**
+ * The item that places gui `name` built in `dp`: what `dp.gui(name, spec).placer` is. For handing
+ * a gui out before it's built.
+ */
+export function guiPlacer(dp: Datapack, name: string, spec: Pick<GuiSpec<string>, "title" | "look">): Item {
+  const id = dp.group(name).path.replace(/\//g, ".");
+  const placer = Item("minecraft:barrel").itemName(spec.title).customData({ gui: id });
+  if (spec.look) placer.model(spec.look);
+  return placer;
+}
+
 function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K>): Gui<K> {
   const s = guiState(dp);
   const layout = resolveLayout(name, spec);
@@ -88,8 +99,7 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
   const title = menuTitle(dp, layout, spec.title, spec);
   // The plain title, since the menu title's glyphs would draw the background in the tooltip; `anchor` names the block.
   // Empty, so a barrel the pack never finds is just a barrel; `anchor` fills it. The placed block keeps the custom data.
-  const placer = Item("minecraft:barrel").itemName(spec.title).customData({ gui: id });
-  if (spec.look) placer.model(spec.look);
+  const placer = guiPlacer(dp, name, spec);
 
   // ponytail: lit by the block above, since inside the barrel it renders black; dark if that block is solid.
   const skinTag = `${tag}.skin`;

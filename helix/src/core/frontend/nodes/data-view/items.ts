@@ -1,8 +1,8 @@
 import { Byte, type NbtNum } from "../../../values/nbt";
-import type { ItemValue } from "../../../values/item";
 import { SlottedStack } from "../../../values/block-entity-nbt/fields";
 import { emitInto } from "../item-slot";
 import { NbtView, source } from "./view";
+import { asItem, type ItemLike } from "../../../values/item/like";
 
 /** One stack in an item list, as a container's `Items` holds it: the stack plus its `Slot`. */
 export interface StoredStack {
@@ -41,10 +41,10 @@ export class StackView extends NbtView {
   }
 
   /** Adds `n` of `item` to the stack, starting a new one in this slot if there's none. */
-  put(item: ItemValue, n = 1): this {
+  put(item: ItemLike, n = 1): this {
     emitInto(undefined, "StackView")
       .if(this.exists(), () => this.count.add(n))
-      .else(() => this.list.append(new SlottedStack({ slot: this.at, item: item.copy().count(n) })));
+      .else(() => this.list.append(new SlottedStack({ slot: this.at, item: asItem(item).copy().count(n) })));
     return this;
   }
 }

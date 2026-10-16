@@ -4,6 +4,7 @@ import { Id } from "../id";
 import type { Recipe } from "../resource.generated";
 import { ItemValue } from "../item";
 import { EntityPredicateSpec, LocationSpec } from "../predicate";
+import { asItem, type ItemLike } from "../item/like";
 
 /** JSON object Minecraft reads as one advancement criterion (`{ trigger, conditions? }`). */
 export type CriterionJson = {
@@ -47,8 +48,8 @@ export class Trigger {
   private constructor(readonly spec: TriggerSpec) {}
 
   /** `minecraft:using_item`: fires while the player uses `item`. */
-  static usingItem(item: ItemValue): Trigger {
-    return new Trigger({ kind: "using_item", item });
+  static usingItem(item: ItemLike): Trigger {
+    return new Trigger({ kind: "using_item", item: asItem(item) });
   }
 
   /**
@@ -56,10 +57,10 @@ export class Trigger {
    * `item`.
    */
   static playerHurtEntity(
-    item: ItemValue,
+    item: ItemLike,
     slot: "mainhand" | "offhand" = "mainhand",
   ): Trigger {
-    return new Trigger({ kind: "player_hurt_entity_holding", item, slot });
+    return new Trigger({ kind: "player_hurt_entity_holding", item: asItem(item), slot });
   }
 
   /**
@@ -92,16 +93,16 @@ export class Trigger {
   }
 
   /** `minecraft:consume_item` - fires when the player eats/drinks `item`. */
-  static consumeItem(item: ItemValue): Trigger {
-    return new Trigger({ kind: "consume_item", item });
+  static consumeItem(item: ItemLike): Trigger {
+    return new Trigger({ kind: "consume_item", item: asItem(item) });
   }
 
   /**
    * `minecraft:shot_crossbow`: fires when the player shoots a crossbow matching `item`.
    * Runs after the projectiles spawn, so the reward can find them.
    */
-  static shotCrossbow(item: ItemValue): Trigger {
-    return new Trigger({ kind: "shot_crossbow", item });
+  static shotCrossbow(item: ItemLike): Trigger {
+    return new Trigger({ kind: "shot_crossbow", item: asItem(item) });
   }
 
   /**
@@ -116,17 +117,17 @@ export class Trigger {
   static placedBlock(
     block: string | Id | BlockValue,
     at?: LocationSpec,
-    item?: ItemValue,
+    item?: ItemLike,
   ): Trigger {
-    return new Trigger({ kind: "placed_block", block, at, item });
+    return new Trigger({ kind: "placed_block", block, at, item: item && asItem(item) });
   }
 
   /**
    * `minecraft:inventory_changed`: fires on any inventory change, or only while the
    * inventory holds every one of `items`.
    */
-  static inventoryChanged(...items: ItemValue[]): Trigger {
-    return new Trigger({ kind: "inventory_changed", items });
+  static inventoryChanged(...items: ItemLike[]): Trigger {
+    return new Trigger({ kind: "inventory_changed", items: items.map(asItem) });
   }
 
   /**
@@ -141,8 +142,8 @@ export class Trigger {
    * `minecraft:item_used_on_block`: fires when the player uses an item on a block at `at`,
    * optionally only with `item`.
    */
-  static itemUsedOnBlock(at: LocationSpec, item?: ItemValue): Trigger {
-    return new Trigger({ kind: "item_used_on_block", at, item });
+  static itemUsedOnBlock(at: LocationSpec, item?: ItemLike): Trigger {
+    return new Trigger({ kind: "item_used_on_block", at, item: item && asItem(item) });
   }
 
   /** `minecraft:default_block_use`: fires when the player uses (right-clicks) a block at `at`. */
@@ -154,8 +155,8 @@ export class Trigger {
    * `minecraft:item_durability_changed`: fires when `item` loses durability, or only when it
    * is left with `durability` (0 means it just broke).
    */
-  static itemDurabilityChanged(item: ItemValue, durability?: number): Trigger {
-    return new Trigger({ kind: "item_durability_changed", item, durability });
+  static itemDurabilityChanged(item: ItemLike, durability?: number): Trigger {
+    return new Trigger({ kind: "item_durability_changed", item: asItem(item), durability });
   }
 
   /** `minecraft:recipe_unlocked`: fires when the player learns `recipe`. */

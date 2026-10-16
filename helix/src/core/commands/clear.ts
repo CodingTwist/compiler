@@ -3,7 +3,7 @@ import { CommandPart, TreeCommandNode } from "../ir/node";
 import { Effect } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
-import { Item, ItemPredicateArg } from "../values";
+import { ItemLike, ItemPredicateArg, asItem } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
 /** The `clear` subcommands; get one from `ctx.clear()`. */
@@ -16,14 +16,14 @@ declare module "../frontend/context" {
      *
      * `clear [targets] [item] [maxCount]`
      */
-    clear(targets?: Selector, item?: Item, maxCount?: number): ClearBuilder;
+    clear(targets?: Selector, item?: ItemLike, maxCount?: number): ClearBuilder;
   }
 }
 
 FunctionContext.prototype.clear = function (
   this: FunctionContext,
   targets?: Selector,
-  item?: Item,
+  item?: ItemLike,
   maxCount?: number,
 ) {
   const node = new TreeCommandNode("clear", {
@@ -33,7 +33,8 @@ FunctionContext.prototype.clear = function (
   this.emit(node);
   const parts: CommandPart[] = [litPart("clear")];
   if (targets !== undefined) parts.push(argPart(targets));
-  if (item !== undefined) parts.push(argPart(new ItemPredicateArg(item)));
+  if (item !== undefined)
+    parts.push(argPart(new ItemPredicateArg(asItem(item))));
   if (maxCount !== undefined) parts.push(argPart(maxCount));
   node.parts = parts;
   return new ClearBuilder(node);

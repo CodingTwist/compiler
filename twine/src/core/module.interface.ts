@@ -1,7 +1,6 @@
 import type { Datapack, FunctionRef, Dimension } from "helix";
 import type { FunctionContext } from "helix";
 import type { AreaTrigger } from "./area";
-import type { ItemClass } from "../item/types";
 
 export type { AreaTrigger, EntrancesTrigger, Vec3, Zone } from "./area";
 
@@ -110,6 +109,11 @@ export interface ConfiguredModule {
   readonly __configured: true;
   readonly metadata: ModuleMetadata;
   readonly instance: DatapackModule;
+}
+
+/** A class decorated with `@CustomItem`, `@Upgrade` or `@Bench`; it has no lifecycle of its own. */
+export interface ItemClass {
+  new (): object;
 }
 
 /** Anything allowed in `imports`: a decorated class, an item class, or a {@link ConfiguredModule}. */

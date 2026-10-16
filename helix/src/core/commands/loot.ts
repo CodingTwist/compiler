@@ -3,7 +3,7 @@ import { CommandPart, TreeCommandNode } from "../ir/node";
 import { Effect } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart, single } from "./base";
-import { Item, ItemSlot, LootTable, Pos } from "../values";
+import { ItemLike, ItemSlot, LootTable, Pos } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
 /** The `loot` subcommands; get one from `ctx.loot()`. */
@@ -13,7 +13,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     players: Selector,
     loot_table: LootTable,
     pos: Pos,
-    tool?: Item,
+    tool?: ItemLike,
   ): this {
     this.$set(
       litPart("loot"),
@@ -80,7 +80,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
   }
 
   /** `loot give <players> mine <pos> [tool]` */
-  giveMine(players: Selector, pos: Pos, tool?: Item): this {
+  giveMine(players: Selector, pos: Pos, tool?: ItemLike): this {
     this.$set(
       litPart("loot"),
       litPart("give"),
@@ -123,7 +123,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     targetPos: Pos,
     loot_table: LootTable,
     pos: Pos,
-    tool?: Item,
+    tool?: ItemLike,
   ): this {
     this.$set(
       litPart("loot"),
@@ -190,7 +190,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
   }
 
   /** `loot insert <targetPos> mine <pos> [tool]` */
-  insertMine(targetPos: Pos, pos: Pos, tool?: Item): this {
+  insertMine(targetPos: Pos, pos: Pos, tool?: ItemLike): this {
     this.$set(
       litPart("loot"),
       litPart("insert"),
@@ -235,7 +235,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     count: number,
     loot_table: LootTable,
     pos?: Pos,
-    tool?: Item,
+    tool?: ItemLike,
   ): this {
     this.$set(
       litPart("loot"),
@@ -344,7 +344,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     slot: ItemSlot,
     count: number,
     pos?: Pos,
-    tool?: Item,
+    tool?: ItemLike,
   ): this {
     this.$set(
       litPart("loot"),
@@ -409,7 +409,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     count: number,
     loot_table: LootTable,
     pos?: Pos,
-    tool?: Item,
+    tool?: ItemLike,
   ): this {
     this.$set(
       litPart("loot"),
@@ -518,7 +518,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     slot: ItemSlot,
     count: number,
     pos?: Pos,
-    tool?: Item,
+    tool?: ItemLike,
   ): this {
     this.$set(
       litPart("loot"),
@@ -581,7 +581,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     targetPos: Pos,
     loot_table: LootTable,
     pos: Pos,
-    tool?: Item,
+    tool?: ItemLike,
   ): this {
     this.$set(
       litPart("loot"),
@@ -648,7 +648,7 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
   }
 
   /** `loot spawn <targetPos> mine <pos> [tool]` */
-  spawnMine(targetPos: Pos, pos: Pos, tool?: Item): this {
+  spawnMine(targetPos: Pos, pos: Pos, tool?: ItemLike): this {
     this.$set(
       litPart("loot"),
       litPart("spawn"),

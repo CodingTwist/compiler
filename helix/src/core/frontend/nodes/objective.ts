@@ -5,7 +5,7 @@ import type { Component } from "../../values/component";
 import { currentContext } from "../context/ambient";
 import { Selector } from "./selector";
 import { ScoreTarget } from "../../values/score_target";
-import type { ItemValue } from "../../values/item";
+import { asItem, type ItemLike } from "../../values/item/like";
 
 /**
  * An objective's criterion: `dummy`, `trigger`, or any vanilla `minecraft.*` criterion.
@@ -35,9 +35,9 @@ export type VanillaCriterion =
  * The `minecraft.used:<item>` criterion for `item`, for right-click detection.
  * Reset it each tick; `>= 1` next tick means a use.
  */
-export function usedStatCriteria(item: ItemValue): ObjectiveKind {
+export function usedStatCriteria(item: ItemLike): ObjectiveKind {
   // Statistic criteria use a dot, not a colon: `minecraft.carrot_on_a_stick`.
-  return `minecraft.used:${item.baseId().replace(":", ".")}` as ObjectiveKind;
+  return `minecraft.used:${asItem(item).baseId().replace(":", ".")}` as ObjectiveKind;
 }
 
 /** A scoreboard objective. Get one from `dp.objective(name)`; `.score(target)` reads a slot. */

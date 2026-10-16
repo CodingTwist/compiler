@@ -1,10 +1,16 @@
 import { CommandValue } from "./value";
 import { ItemValue } from "./item";
+import { asItem, type ItemClassRef } from "./item/like";
 import { IdValue } from "./id";
 import { normalizeId } from "../../versions/registry";
 
 /** Anything usable as a recipe ingredient: an item/tag id string, an {@link ItemValue}, or an {@link IdValue}. */
 export type Ingredient = string | ItemValue | IdValue;
+
+/** An {@link Ingredient}, or a class that stands for an item. */
+export type IngredientLike = Ingredient | ItemClassRef;
+
+const toIngredient = (ing: IngredientLike): Ingredient => (typeof ing === "function" ? asItem(ing) : ing);
 
 /** One recipe JSON field; ingredient fields are rendered per version by the IR. */
 export type RecipePart =
@@ -15,13 +21,13 @@ export type RecipePart =
   | { kind: "result"; ing: Ingredient; count: number };
 
 const json = (value: unknown): RecipePart => ({ kind: "json", value });
-const ingredient = (ing: Ingredient): RecipePart => ({
+const ingredient = (ing: IngredientLike): RecipePart => ({
   kind: "ingredient",
-  ing,
+  ing: toIngredient(ing),
 });
-const result = (ing: Ingredient, count: number): RecipePart => ({
+const result = (ing: IngredientLike, count: number): RecipePart => ({
   kind: "result",
-  ing,
+  ing: toIngredient(ing),
   count,
 });
 
@@ -38,8 +44,8 @@ export class RecipeDef {
   /** `minecraft:crafting_shaped` - a grid `pattern` keyed by single-char ingredients. */
   static shaped(
     pattern: string[],
-    key: Record<string, Ingredient>,
-    res: Ingredient,
+    key: Record<string, IngredientLike>,
+    res: IngredientLike,
     count = 1,
     category?: "building" | "redstone" | "equipment" | "misc",
   ): RecipeDef {
@@ -47,20 +53,20 @@ export class RecipeDef {
       type: json("minecraft:crafting_shaped"),
       ...(category ? { category: json(category) } : {}),
       pattern: json(pattern),
-      key: { kind: "key", key },
+      key: { kind: "key", key: Object.fromEntries(Object.entries(key).map(([k, v]) => [k, toIngredient(v)])) },
       result: result(res, count),
     });
   }
 
   /** `minecraft:crafting_shapeless` - an unordered list of ingredients. */
   static shapeless(
-    ingredients: Ingredient[],
-    res: Ingredient,
+    ingredients: IngredientLike[],
+    res: IngredientLike,
     count = 1,
   ): RecipeDef {
     return new RecipeDef({
       type: json("minecraft:crafting_shapeless"),
-      ingredients: { kind: "ingredients", list: ingredients },
+      ingredients: { kind: "ingredients", list: ingredients.map(toIngredient) },
       result: result(res, count),
     });
   }
@@ -70,8 +76,8 @@ export class RecipeDef {
    * `experience`/`cookingtime` default to 0.1 / 200.
    */
   static cooking(
-    ing: Ingredient,
-    res: Ingredient,
+    ing: IngredientLike,
+    res: IngredientLike,
     opts: {
       type?: "smelting" | "blasting" | "smoking" | "campfire_cooking";
       experience?: number;
@@ -88,7 +94,7 @@ export class RecipeDef {
   }
 
   /** `minecraft:stonecutting` - one ingredient to `count` of a result. */
-  static stonecutting(ing: Ingredient, res: Ingredient, count = 1): RecipeDef {
+  static stonecutting(ing: IngredientLike, res: IngredientLike, count = 1): RecipeDef {
     return new RecipeDef({
       type: json("minecraft:stonecutting"),
       ingredient: ingredient(ing),
@@ -98,10 +104,10 @@ export class RecipeDef {
 
   /** `minecraft:smithing_transform` - template + base + addition → result (1.20+ smithing). */
   static smithingTransform(
-    template: Ingredient,
-    base: Ingredient,
-    addition: Ingredient,
-    res: Ingredient,
+    template: IngredientLike,
+    base: IngredientLike,
+    addition: IngredientLike,
+    res: IngredientLike,
   ): RecipeDef {
     return new RecipeDef({
       type: json("minecraft:smithing_transform"),

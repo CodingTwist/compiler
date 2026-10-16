@@ -5,13 +5,13 @@ import { runInContext } from "../../frontend/context/ambient";
 import { Score } from "../../frontend/nodes/score";
 import { Selector } from "../../frontend/nodes/selector";
 import { ItemSlot, Swizzle } from "../../values";
-import { ItemValue } from "../../values/item";
 // Type-only: erased at runtime, so it can't form the import cycle a value import would.
 import type { FunctionRef } from "../../function_ref";
 import { notePlumbing } from "../../debug/sources";
 import { ExecuteBuilder } from "./builder";
 import { ReturnRunNode } from "./handler";
 import { ExecuteNode, type Cond } from "./types";
+import type { ItemLike } from "../../values/item/like";
 
 /** One {@link FunctionContext.dispatchScore} case: the range, and what runs in it. */
 export interface DispatchCase {
@@ -46,7 +46,7 @@ declare module "../../frontend/context" {
     whenItems(
       target: Selector,
       slot: ItemSlot,
-      item: ItemValue,
+      item: ItemLike,
       build: (ctx: FunctionContext) => void,
       mode?: Cond,
     ): void;
@@ -96,7 +96,7 @@ FunctionContext.prototype.whenItems = function (
   this: FunctionContext,
   target: Selector,
   slot: ItemSlot,
-  item: ItemValue,
+  item: ItemLike,
   build: (ctx: FunctionContext) => void,
   mode: Cond = "if",
 ): void {

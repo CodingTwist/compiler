@@ -2,6 +2,7 @@ import { CommandValue } from "./value";
 import { ItemValue } from "./item";
 import { normalizeId } from "../../versions/registry";
 import { LootFunction, NumberProvider } from "./loot-function";
+import { asItem, type ItemLike } from "./item/like";
 
 /** Per-entry options shared by item/tag/loot-table entries. */
 export interface EntryOpts {
@@ -33,8 +34,8 @@ export class LootPool {
    * Add a `minecraft:item` entry. Adds `set_count` / `set_components` from the item
    * automatically, before any `opts.functions`.
    */
-  item(item: ItemValue, opts?: EntryOpts): this {
-    this.entriesList.push({ kind: "item", item, opts: opts ?? {} });
+  item(item: ItemLike, opts?: EntryOpts): this {
+    this.entriesList.push({ kind: "item", item: asItem(item), opts: opts ?? {} });
     return this;
   }
 

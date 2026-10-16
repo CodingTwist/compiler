@@ -1,6 +1,6 @@
 import type { Datapack } from "../ir/datapack";
-import type { ItemValue } from "./item";
 import { Predicate, PredicateRef, type EquipmentSpec } from "./predicate";
+import { asItem, type ItemLike } from "./item/like";
 
 /** Options for {@link holdingPredicate}. */
 export interface HoldingOptions {
@@ -35,10 +35,11 @@ function shortHash(s: string): string {
 
 /** The `zzz/holding/<slug>` predicate name for `item`, shared by spool and twine. */
 export function holdingPredicateName(
-  item: ItemValue,
+  like: ItemLike,
   opts: HoldingOptions,
   _dp: Datapack,
 ): string {
+  const item = asItem(like);
   // The slot is in the name, so a mainhand and an offhand check of one item don't share a file.
   const base = slugify(item.baseId()) + (opts.slot && opts.slot !== "mainhand" ? `_${opts.slot}` : "");
   return opts.exact
@@ -52,9 +53,10 @@ export function holdingPredicateName(
  */
 export function holdingPredicate(
   dp: Datapack,
-  item: ItemValue,
+  like: ItemLike,
   opts: HoldingOptions = {},
 ): PredicateRef | string {
+  const item = asItem(like);
   const name = holdingPredicateName(item, opts, dp);
   return dp.predicateDefs.has(name)
     ? `${dp.name}:${name}`

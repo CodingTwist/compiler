@@ -6,6 +6,7 @@ import { NbtNum, NbtPath, plainSnbt, type NbtInput, type PlainNbt } from "./nbt"
 import type { ItemSlot } from "./enums";
 import type { Selector } from "../frontend/nodes/selector";
 import { HeldData } from "../frontend/nodes/data-view/held";
+import { asItem, type ItemLike } from "./item/like";
 
 /** A partial match on `T`: any of its fields, and a list matches when it holds these elements. */
 export type DataMatch<T> = T extends readonly (infer U)[]
@@ -75,4 +76,4 @@ export class ItemDataSchema<T extends object> {
 }
 
 /** A typed `custom_data` schema on `item`. See {@link ItemDataSchema}. */
-export const ItemData = <T extends object>(item: ItemValue): ItemDataSchema<T> => new ItemDataSchema<T>(item);
+export const ItemData = <T extends object>(item: ItemLike): ItemDataSchema<T> => new ItemDataSchema<T>(asItem(item));

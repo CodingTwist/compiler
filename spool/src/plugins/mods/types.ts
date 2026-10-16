@@ -1,10 +1,9 @@
 import type { Enchantment, EnchantmentEffects, FunctionContext, Item, ItemModel, ItemModifierRef, ModelRef } from "helix";
 import type { ButtonSlot, GuiHost, Held, SocketSlot } from "../gui";
 
-/** One mod: the item that goes in its socket and the enchantment it installs. */
-export interface ModDef<S extends string = string> {
+/** One mod: the item that installs it and the enchantment it installs, whatever item it goes on. */
+export interface ModDef {
   readonly id: string;
-  readonly socket: S;
   /** What the mod item looks like (a vanilla item model). */
   readonly look: string;
   readonly name: string;
@@ -15,40 +14,58 @@ export interface ModDef<S extends string = string> {
   readonly ghost?: string | false;
 }
 
-/** What {@link defineMods} is built from. */
+/** A mod in one of {@link ModsSpec}'s sockets. */
+export interface SocketedModDef<S extends string = string> extends ModDef {
+  readonly socket: S;
+}
+
+/** What {@link defineMods} is built from: one item and the mods only it takes. */
 export interface ModsSpec<S extends string = string> {
   /** The item the mods go on, matched as given: mark it (e.g. `customData`) if plain copies shouldn't take mods. */
   readonly base: Item;
   /** Each socket's slot in the bench. */
   readonly sockets: Record<S, number>;
-  readonly mods: readonly ModDef<S>[];
+  readonly mods: readonly SocketedModDef<S>[];
   /** Starts each mod's enchantment and modifier names (default `mod`), so two items' mods can't share one. */
   readonly prefix?: string;
   /** Pairs of mod ids that can't be on one item together. */
   readonly conflicts?: readonly (readonly [string, string])[];
 }
 
-/** A mod's registered pieces. */
-export interface ModParts<S extends string = string> {
-  readonly def: ModDef<S>;
+/** A mod's registered pieces, from {@link defineMod}. */
+export interface ModParts {
+  readonly def: ModDef;
   readonly item: Item;
   readonly enchantment: Enchantment;
   readonly install: ItemModifierRef;
   readonly remove: ItemModifierRef;
 }
 
-/** The handle {@link defineMods} returns. */
-export interface Mods<S extends string = string> {
-  readonly spec: ModsSpec<S>;
-  readonly all: readonly ModParts<S>[];
+/** What {@link modSet} is built from: the mods one item takes, and the bench slot each sits in. */
+export interface ModSetSpec {
+  /** The item the mods go on, matched as given. */
+  readonly base: Item;
+  readonly slots: readonly { readonly part: ModParts; readonly at: number }[];
+  /** Pairs of mod ids that can't be on this item together. */
+  readonly conflicts?: readonly (readonly [string, string])[];
+}
+
+/** One item's mods, from {@link modSet} or {@link defineMods}. */
+export interface Mods {
+  readonly base: Item;
+  readonly all: readonly ModParts[];
+  /** Pairs that can't be on the item together. */
+  readonly conflicts: readonly (readonly [ModParts, ModParts])[];
   /** The mod with this id. Throws if there isn't one. */
-  get(id: string): ModParts<S>;
+  get(id: string): ModParts;
+  /** The bench slot `m` sits in. */
+  slotOf(m: ModParts): number;
   /** Matches the base item with `m` installed. A fresh item each call. */
-  fitted(m: ModParts<S>): Item;
+  fitted(m: ModParts): Item;
   /** The base item with these mods installed, as the bench leaves it: for gives and shops. Throws on a clashing pair. */
   stack(...ids: string[]): Item;
   /** One item-model layer per mod, drawn only while it's installed. */
-  overlays(model: (m: ModParts<S>) => ItemModel): ItemModel[];
+  overlays(model: (m: ModParts) => ItemModel): ItemModel[];
 }
 
 /** Options for {@link modBench}. */

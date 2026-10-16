@@ -13,6 +13,7 @@ import type { Detector } from "../../frontend/detect";
 import { notePlumbing } from "../../debug/sources";
 import { ExecuteShifts } from "./shifts";
 import type { BossbarField, PredicateLike, StoreNumType } from "./types";
+import { asItem, type ItemLike } from "../../values/item/like";
 
 const USE_SLOT = "use itemSlot(on, slot).has(item) or .lacks(item) as the condition";
 
@@ -74,14 +75,14 @@ export class ExecuteBuilder extends ExecuteShifts {
    * The item predicate is built from the same {@link ItemValue} you give, so components
    * match exactly.
    */
-  ifItems(sel: Selector, slot: ItemSlot, item: ItemValue): this {
+  ifItems(sel: Selector, slot: ItemSlot, item: ItemLike): this {
     notePlumbing(this.ctx.fn, "ifItems", USE_SLOT);
-    return this.push({ k: "items", mode: "if", sel, slot, item });
+    return this.push({ k: "items", mode: "if", sel, slot, item: asItem(item) });
   }
   /** Passes when that slot does not hold `item`. */
-  unlessItems(sel: Selector, slot: ItemSlot, item: ItemValue): this {
+  unlessItems(sel: Selector, slot: ItemSlot, item: ItemLike): this {
     notePlumbing(this.ctx.fn, "unlessItems", USE_SLOT);
-    return this.push({ k: "items", mode: "unless", sel, slot, item });
+    return this.push({ k: "items", mode: "unless", sel, slot, item: asItem(item) });
   }
   /** `if block <pos> <block>` - true when the block at `pos` matches (id, state, or `#tag`). */
   ifBlock(pos: Pos, block: Block): this {
@@ -92,14 +93,14 @@ export class ExecuteBuilder extends ExecuteShifts {
     return this.push({ k: "block", mode: "unless", pos, block });
   }
   /** `if items block <pos> <slot> <item>`: tests a container's slots. */
-  ifItemsBlock(pos: Pos, slot: ItemSlot, item: ItemValue): this {
+  ifItemsBlock(pos: Pos, slot: ItemSlot, item: ItemLike): this {
     notePlumbing(this.ctx.fn, "ifItemsBlock", USE_SLOT);
-    return this.push({ k: "itemsBlock", mode: "if", pos, slot, item });
+    return this.push({ k: "itemsBlock", mode: "if", pos, slot, item: asItem(item) });
   }
   /** Passes when no container slot matching `slot` holds `item`. */
-  unlessItemsBlock(pos: Pos, slot: ItemSlot, item: ItemValue): this {
+  unlessItemsBlock(pos: Pos, slot: ItemSlot, item: ItemLike): this {
     notePlumbing(this.ctx.fn, "unlessItemsBlock", USE_SLOT);
-    return this.push({ k: "itemsBlock", mode: "unless", pos, slot, item });
+    return this.push({ k: "itemsBlock", mode: "unless", pos, slot, item: asItem(item) });
   }
   /**
    * `if data entity <sel> <path>`: passes when `path` matches anything on the entity. Unlike

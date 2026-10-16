@@ -5,6 +5,7 @@ import type { NbtInput, NbtPath } from "./nbt";
 import type { Id } from "./id";
 import type { Enchantment } from "./resource.generated";
 import type { TellrawPart } from "../frontend/nodes/tellraw_part";
+import { asItem, type ItemLike } from "./item/like";
 
 /** A line of lore: plain text, one span, or spans run together. */
 export type LoreLine = string | TellrawPart | TellrawPart[];
@@ -46,8 +47,8 @@ export class LootFunction {
   }
 
   /** `minecraft:set_components`: applies `item`'s components, the same ones `give` would. */
-  static setComponents(item: ItemValue): LootFunction {
-    return new LootFunction({ kind: "set_components", item });
+  static setComponents(item: ItemLike): LootFunction {
+    return new LootFunction({ kind: "set_components", item: asItem(item) });
   }
 
   /**
@@ -112,7 +113,8 @@ export class LootFunction {
    * `minecraft:set_item`: changes the stack's item type, keeping its count and components.
    * Takes a bare item: the function sets only the type, so components on `item` would be lost.
    */
-  static setItem(item: ItemValue): LootFunction {
+  static setItem(like: ItemLike): LootFunction {
+    const item = asItem(like);
     if (hasStructuredData(item.s) || item.s.subPredicates.length)
       throw new Error(`LootFunction.setItem sets only the item type; drop the components from ${item.baseId()} and add them with setComponents`);
     return LootFunction.json({ function: "minecraft:set_item", item: item.baseId() });

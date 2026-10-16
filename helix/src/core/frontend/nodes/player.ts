@@ -1,7 +1,7 @@
 import { FunctionNode } from "../../ir/node";
 import { PlayerGiveNode } from "../../commands/give";
 import { Selector } from "./selector";
-import { Item } from "../../values/item";
+import { asItem, type ItemLike } from "../../values/item/like";
 
 export class Player extends Selector {
   constructor(
@@ -15,7 +15,7 @@ export class Player extends Selector {
     return `@a[name=${this.name}]`;
   }
 
-  giveItem(item: Item, count = 1) {
-    this.fn.push(new PlayerGiveNode(this.build(), { id: item, count }));
+  giveItem(item: ItemLike, count = 1) {
+    this.fn.push(new PlayerGiveNode(this.build(), { id: asItem(item), count }));
   }
 }

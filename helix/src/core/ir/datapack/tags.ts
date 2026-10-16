@@ -5,6 +5,7 @@ import { Block, type BlockValue } from "../../values/block";
 import { Item, type ItemValue } from "../../values/item";
 import { FunctionTagRef } from "../../values/function-tag";
 import { DatapackFunctions } from "./functions";
+import { asItem, type ItemLike } from "../../values/item/like";
 
 /** A registry tag's registered body: its members and whether it replaces inherited ones. */
 export interface RegistryTag {
@@ -104,11 +105,11 @@ export class DatapackTags extends DatapackFunctions {
    */
   itemTag(
     name: string,
-    items: readonly ItemValue[],
+    items: readonly ItemLike[],
     opts: { replace?: boolean } = {},
   ): ItemValue {
     this.tag("item", name, {
-      values: items.map((i) => i.baseId()),
+      values: items.map((i) => asItem(i).baseId()),
       replace: opts.replace,
     });
     return Item(`#${this.name}:${name}`);

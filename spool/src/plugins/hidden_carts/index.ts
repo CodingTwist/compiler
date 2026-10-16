@@ -20,6 +20,8 @@ const done = new WeakSet<Datapack>();
 
 /** Registers the hidden cart textures and the redraw of normal carts. Safe to call more than once. */
 export function hideCarts(dp: Datapack): void {
+  // Every call, so each module that hides carts counts as a user of the redraw tick.
+  const home = dp.root.plugin("hidden_carts");
   if (done.has(dp.root)) return;
   done.add(dp.root);
   const minecart = { texture: "minecraft:entity/minecart/minecart" };
@@ -31,5 +33,5 @@ export function hideCarts(dp: Datapack): void {
     sources: [{ type: "minecraft:single", resource: "minecraft:entity/chest/normal" }],
   });
   dp.root.resourceFile("lang", "en_us", { "entity.minecraft.chest_minecart": "" });
-  redrawCarts(dp.root.plugin("hidden_carts"), HIDDEN);
+  redrawCarts(home, HIDDEN);
 }

@@ -38,8 +38,10 @@ const states = new WeakMap<Datapack, GuiState>();
 
 /** The pack's {@link GuiState}, built the first time a GUI is defined. */
 export function guiState(dp: Datapack): GuiState {
+  // Every call, so each module that defines a GUI counts as a user of the shared tick.
+  const home = dp.root.plugin("gui");
   let s = states.get(dp.root);
-  if (!s) states.set(dp.root, (s = createGuiState(dp.root.plugin("gui"))));
+  if (!s) states.set(dp.root, (s = createGuiState(home)));
   return s;
 }
 

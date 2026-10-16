@@ -6,6 +6,7 @@ import { Selector } from "../frontend/nodes/selector";
 import { Player } from "../frontend/nodes/player";
 import { FunctionContext } from "../frontend/context";
 import { Item, ItemValue } from "../values/item";
+import { asItem, type ItemLike } from "../values/item/like";
 import { renderData } from "../ir/lower/item/forms";
 import { Enchantment } from "../values/resource.generated";
 import { commandLine, Effect } from "../ir/line-info";
@@ -24,8 +25,9 @@ export interface ItemSpec {
 }
 
 /** Coerce any accepted give input into the rich {@link ItemValue} single-source object. */
-export function toItem(input: ItemSpec | Item | string): ItemValue {
+export function toItem(input: ItemSpec | ItemLike | string): ItemValue {
   if (input instanceof ItemValue) return input;
+  if (typeof input === "function") return asItem(input);
   if (typeof input === "string") return Item(input);
   const item =
     input.id instanceof ItemValue ? input.id : Item(String(input.id));
@@ -80,7 +82,7 @@ declare module "../frontend/context" {
     /** Gives `count` (default 1) of `item` to the players `selector` matches. */
     playerGive(
       selector: Selector,
-      item: ItemSpec | Item | string,
+      item: ItemSpec | ItemLike | string,
       count?: number,
     ): void;
     /** A named player as a selector helper: `ctx.player("Steve").giveItem(...)`. */
@@ -91,7 +93,7 @@ declare module "../frontend/context" {
 FunctionContext.prototype.playerGive = function (
   this: FunctionContext,
   selector: Selector,
-  item: ItemSpec | Item | string,
+  item: ItemSpec | ItemLike | string,
   count?: number,
 ) {
   // Convert to an Item. An explicit `count` wins; otherwise the item keeps its own count.

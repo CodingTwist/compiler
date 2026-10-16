@@ -4,7 +4,6 @@ import type { FunctionContext } from "../../frontend/context";
 import { Selector } from "../../frontend/nodes/selector";
 import { BlockValue } from "../block";
 import type { IdentifiedEntityNbt } from "../entity-nbt";
-import type { ItemValue } from "../item";
 import type { ItemDisplayFields } from "../entities.generated";
 import { Pos, PosValue } from "../pos";
 import { Relation } from "../enums";
@@ -13,6 +12,7 @@ import { EntityType } from "../resource.generated";
 import { DisplayBuilder } from "./builder";
 import { entityFor, groupNbt } from "./nbt";
 import type { EntityCondition, Transform, Vec3 } from "./types";
+import { asItem, type ItemLike } from "../item/like";
 
 /**
  * A display group: a root plus child members as `Passengers`, each a block or item display,
@@ -166,10 +166,10 @@ export const Display = Object.assign(
     id: DisplayValue.id,
     /** A group whose root is an **item** display (a custom-modelled item rig). */
     item: (
-      item: ItemValue,
+      item: ItemLike,
       rootTransform?: Transform,
       context?: ItemDisplayFields["itemDisplay"],
     ): DisplayValue =>
-      new DisplayValue({ kind: "item", item, context }, rootTransform),
+      new DisplayValue({ kind: "item", item: asItem(item), context }, rootTransform),
   },
 );

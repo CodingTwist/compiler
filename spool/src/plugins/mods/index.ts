@@ -12,9 +12,12 @@
  *   mods.fitted(mods.get("scope"))   // matches a crossbow with the Scope on
  *   mods.stack("scope")              // a crossbow with the Scope on, to give or sell
  *
+ * A mod one item shares with others: `defineMod(dp, def, { supportedItems })` once, then each
+ * item's `modSet({ base, slots: [{ part, at }], conflicts })`, which `modBench` takes the same way.
+ *
  * A mod with no `effects` is a marker the pack checks with `fitted`. One mod item per socket.
  * Enchantments and modifiers are named `<prefix>_<id>` (default prefix `mod`), so give each item its own prefix.
  */
-export { defineMods } from "./define";
+export { defineMod, defineMods, modSet } from "./define";
 export { modBench } from "./bench";
-export type { BenchCarry, BenchOptions, ModDef, ModParts, Mods, ModsSpec } from "./types";
+export type { BenchCarry, BenchOptions, ModDef, ModParts, Mods, ModSetSpec, ModsSpec, SocketedModDef } from "./types";
