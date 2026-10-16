@@ -81,18 +81,13 @@ function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
 
 function registerUpgrade(dp: Datapack, cls: ItemClassRef, meta: UpgradeMeta): ItemParts {
   // Every item in the build that takes it, so one enchantment serves them all.
-  const bases = new Set<string>();
+  const bases = new Map<string, Item>();
   for (const ref of currentBuild().graph.nodes.keys()) {
     const decl = declOf(ref);
-    if (decl?.kind === "item" && Object.values(decl.meta.upgrades ?? {}).includes(cls)) bases.add(decl.meta.item.baseId());
+    if (decl?.kind === "item" && Object.values(decl.meta.upgrades ?? {}).includes(cls)) bases.set(decl.meta.item.baseId(), decl.meta.item);
   }
-  const supportedItems =
-    bases.size === 1
-      ? Item([...bases][0])
-      : dp.itemTag(
-          `${meta.name}_takers`,
-          [...bases].map((b) => Item(b)),
-        );
+  const takers = [...bases.values()];
+  const supportedItems = takers.length === 1 ? takers[0] : dp.itemTag(`${meta.name}_takers`, takers);
   const mod = defineMod(
     dp,
     { id: meta.name, look: meta.look, name: meta.label, lore: meta.lore, effects: meta.effects, ghost: meta.ghost },
