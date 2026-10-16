@@ -2,11 +2,11 @@ import { Pos, Block, BLOCK_TAGS, Detect, and, not } from "helix";
 import type { Datapack, FunctionRef, Score } from "helix";
 import type { RaycastOptions } from "./index";
 
-/** Air is the "keep going" block: the march steps forward while the cell ahead is air. */
+/** The default "keep going" block: the march steps forward while the cell ahead is air. */
 const AIR = Block.tag(BLOCK_TAGS.AIR);
 
 /**
- * Builds the raycast into `fn`: a loop that steps forward while the cell is air, steps
+ * Builds the raycast into `fn`: a loop that steps forward while the cell is `through`, steps
  * remain and `stopAt` isn't here, then runs `onReach` (returning its result) or `onHit`.
  */
 export function buildMarcher(
@@ -24,7 +24,7 @@ export function buildMarcher(
   reach?.build((ctx) => opts.onReach?.(ctx));
 
   const open = and(
-    Detect.block(Pos.here(), AIR),
+    Detect.block(Pos.here(), opts.through ?? AIR),
     steps.atLeast(1),
     ...(opts.stopAt ? [not(Detect.entity(opts.stopAt))] : []),
   );

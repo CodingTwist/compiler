@@ -43,6 +43,11 @@ describe("dp.raycast (kit)", () => {
     ]);
   });
 
+  it("passes through the `through` blocks instead of air", () => {
+    const { dp } = build({ through: Block.tag("minecraft:replaceable") });
+    expect(dp.files.get(LOOP)).toContain("execute if block ~ ~ ~ #minecraft:replaceable if score");
+  });
+
   it("runs onHit unconditionally when no hitOn filter is set", () => {
     const { dp } = build();
     expect(dp.files.get(LOOP)).toContain(

@@ -21,17 +21,24 @@
  * Opening a barrel is caught with the `open_barrel` stat and a look raycast. While the barrel
  * shows `open=true`, a marker inside it runs the slot checks every tick; closed, it costs one
  * score check per tick for the whole pack.
+ *
+ * The placer is an empty barrel. Placing one checks every cell in reach and fills it; opening it
+ * fills it too, if that missed. Each placed barrel gets an item display showing `look`. When the
+ * barrel is gone, the display turns the dropped barrel back into the placer and clears the spilled
+ * filler.
  */
-import { Barrel, Block, Datapack, Item, Marker, Pos, Selector, Slot, EntityType, Range, Trigger } from "helix";
+import { Barrel, Block, Datapack, EntityAnchor, Float, Item, ItemDisplay, Marker, Nbt, Pos, Selector, Slot, EntityType, Range, ScoreTarget, Trigger } from "helix";
 import type { ItemSlot } from "helix";
 import type { KitPlugin } from "../../plugin";
 import { buildCarry } from "./carry";
 import { guiState } from "./context";
-import { barrelHost, cartHost } from "./host";
+import { barrelHost, cartHost, VIEW } from "./host";
 import { editLayout, placerContents, resolveLayout } from "./layout";
 import { buildReconcile } from "./reconcile";
 import { menuTitle } from "./title";
 import type { Gui, GuiSpec } from "./types";
+
+const NEXT_VIEW = VIEW.score(ScoreTarget("#next"));
 
 export type { GuiHost } from "./host";
 export type { Gui, GuiSpec, GuiSlot, SocketSlot, ButtonSlot, OutputSlot, CarryOptions, CarryEdit, Held } from "./types";
@@ -53,6 +60,77 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
   ) as Record<K, ItemSlot>;
 
   const markers = () => Selector.allEntities().type(EntityType("minecraft:marker")).tag(tag);
+
+  const reconcile = buildReconcile(g, s, layout, spec, slots, barrelHost);
+  const close = g.createFunction("close").build((ctx) => {
+    reconcile.close(ctx);
+    ctx.kill(Selector.self());
+  });
+  g.allowNbtRead(close, "runs once as the barrel closes");
+  const tick = g.createFunction("tick").build((ctx) => {
+    // Closed or broken: the marker's job is done.
+    ctx
+      .execute()
+      .unlessBlock(Pos.here(), Block("minecraft:barrel").state({ open: "true" }))
+      .run((b) => b.returnRun((r) => r.call(close)));
+    reconcile.run(ctx);
+  });
+  g.allowNbtRead(tick, "reads the output slot only while a player has the GUI open");
+  s.tick.build((ctx) => ctx.execute().as(markers()).at(Selector.self()).run((b) => b.call(tick)));
+
+  // Filler that gets past `broken` (into a hopper, say) is cleared when a player picks it up.
+  const locked = [spec.filler, ...layout.buttons.map((b) => b.button)];
+  g.event("stray", Trigger.inventoryChanged(...locked), (ctx) => {
+    for (const item of locked) ctx.clear(Selector.self(), item);
+  });
+
+  const contents = placerContents(layout, spec.filler);
+  const title = menuTitle(dp, layout, spec.title, spec);
+  // The plain title, since the menu title's glyphs would draw the background in the tooltip; `anchor` names the block.
+  // Empty, so a barrel the pack never finds is just a barrel; `anchor` fills it. The placed block keeps the custom data.
+  const placer = Item("minecraft:barrel").itemName(spec.title).customData({ gui: id });
+  if (spec.look) placer.model(spec.look);
+
+  // ponytail: lit by the block above, since inside the barrel it renders black; dark if that block is solid.
+  const skinTag = `${tag}.skin`;
+  const skins = () => Selector.allEntities().type(EntityType.ITEM_DISPLAY).tag(skinTag);
+  const skin = ItemDisplay({
+    ...(spec.look && { item: Item("minecraft:barrel").model(spec.look).stackNbt() }),
+    itemDisplay: "none",
+    tags: [skinTag],
+    transformation: Nbt({
+      left_rotation: [0, 0, 0, 1].map(Float),
+      right_rotation: [0, 0, 0, 1].map(Float),
+      translation: [0, -1, 0].map(Float),
+      scale: [1.002, 1.002, 1.002].map(Float),
+    }),
+  });
+  const toItems = (c: Record<number, Item>) => Object.entries(c).map(([slot, item]) => ({ slot: Number(slot), item }));
+  const items = toItems(contents);
+  const unfilled = Block("minecraft:barrel").data(Barrel({ components: Nbt({ "minecraft:custom_data": { gui: id } }) }));
+  const anchor = g.createFunction("anchor").build((ctx) => {
+    // Only when empty, so a player's own items are never wiped.
+    ctx
+      .execute()
+      .ifBlock(Pos.here(), unfilled)
+      .unlessItemsBlock(Pos.here(), "container.*", Item("*"))
+      .run((b) => b.data().merge().block(Pos.here(), Barrel({ customName: title, items })));
+    const ours = () => ctx.execute().ifItemsBlock(Pos.here(), Slot.container(layout.idSlot), spec.filler);
+    ours().run((b) => b.data().merge().block(Pos.here(), Barrel({ customName: title })));
+    ours()
+      .align("xyz")
+      .positioned(Pos.rel(0.5, 1.5, 0.5))
+      .unlessEntity(skins().distance(Range.atMost(0.1)))
+      .run((b) => b.summon(skin, Pos.here()));
+  });
+  s.placed.build((ctx) => ctx.call(anchor));
+  // Only for this GUI's placer, so placing anything else costs nothing.
+  g.event("place", Trigger.placedBlock(Block("minecraft:barrel"), undefined, Item("minecraft:barrel").customData({ gui: id })), (ctx) =>
+    ctx.execute().anchored(EntityAnchor.EYES).positioned(Pos.local(0, 0, 0)).run((b) => b.call(s.scan)),
+  );
+  // Opening one too, so barrels placed before the display existed get one.
+  // Before the marker check, so a bench opened before it was filled gets its marker now.
+  s.hit.build((ctx) => ctx.call(anchor));
   s.hit.build((ctx) =>
     ctx
       .execute()
@@ -62,30 +140,40 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
       .unlessEntity(markers().distance(Range.atMost(0.1)))
       .run((b) => b.summon(Marker({ tags: [tag] }), Pos.here())),
   );
+  // Links the opener to this barrel's marker, so the GUI can reach whoever has it open.
+  s.hit.build((ctx) => {
+    const marker = () => markers().distance(Range.atMost(0.1)).limit(1);
+    const centre = () => ctx.execute().align("xyz").positioned(Pos.rel(0.5, 0.5, 0.5));
+    centre()
+      .as(marker())
+      .unlessScoreMatches(VIEW.score(Selector.self()), Range.atLeast(1))
+      .run(() => {
+        NEXT_VIEW.add(1);
+        VIEW.score(Selector.self()).assign(NEXT_VIEW);
+      });
+    centre().run(() => VIEW.score(Selector.self()).assign(VIEW.score(marker())));
+  });
 
-  const reconcile = buildReconcile(g, s, layout, spec, slots, barrelHost);
-  const tick = g.createFunction("tick").build((ctx) => {
-    // Closed or broken: the marker's job is done.
+  // Runs as each item near a broken barrel: its own drop keeps only its name, so it becomes the placer.
+  const spilled = g.createFunction("spilled").build((ctx) => {
+    ctx.execute().ifItems(Selector.self(), Slot.CONTENTS, Item("minecraft:barrel").named(title)).run((b) =>
+      b.item().replaceEntityWith(Selector.self(), Slot.CONTENTS, placer),
+    );
+    for (const item of locked) ctx.execute().ifItems(Selector.self(), Slot.CONTENTS, item).run((b) => b.kill(Selector.self()));
+  });
+  const broken = g.createFunction("broken").build((ctx) => {
+    const near = Selector.allEntities().type(EntityType.ITEM).distance(Range.atMost(1.5));
+    ctx.execute().positioned(Pos.rel(0, -1, 0)).as(near).run((b) => b.call(spilled));
+    ctx.kill(Selector.self());
+  });
+  s.tick.build((ctx) =>
     ctx
       .execute()
-      .unlessBlock(Pos.here(), Block("minecraft:barrel").state({ open: "true" }))
-      .run((b) => b.returnRun((r) => r.kill(Selector.self())));
-    reconcile(ctx);
-  });
-  g.allowNbtRead(tick, "reads the output slot only while a player has the GUI open");
-  s.tick.build((ctx) => ctx.execute().as(markers()).at(Selector.self()).run((b) => b.call(tick)));
-
-  // ponytail: a broken barrel drops its filler; it's cleared when a player picks it up.
-  const locked = [spec.filler, ...layout.buttons.map((b) => b.button)];
-  g.event("stray", Trigger.inventoryChanged(...locked), (ctx) => {
-    for (const item of locked) ctx.clear(Selector.self(), item);
-  });
-
-  const contents = placerContents(layout, spec.filler);
-  const title = menuTitle(dp, layout, spec.title, spec);
-  const placer = Item("minecraft:barrel").named(title).container(contents);
-  const toItems = (c: Record<number, Item>) => Object.entries(c).map(([slot, item]) => ({ slot: Number(slot), item }));
-  const items = toItems(contents);
+      .as(skins())
+      .at(Selector.self())
+      .unlessBlock(Pos.rel(0, -1, 0), Block("minecraft:barrel"))
+      .run((b) => b.call(broken)),
+  );
   const block = Block("minecraft:barrel").data(Barrel({ customName: title, items }));
   return {
     placer,
@@ -104,7 +192,7 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
         background: opts?.background ?? spec.background,
         ghostOpacity: spec.ghostOpacity,
       });
-      return buildCarry(cart, s, { id, title: cartTitle, items: cartItems, layout: cartLayout, reconcile, showAt }, item, opts);
+      return buildCarry(cart, s, { id, title: cartTitle, items: cartItems, layout: cartLayout, reconcile: reconcile.run, showAt }, item, opts);
     },
   };
 }

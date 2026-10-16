@@ -6,6 +6,7 @@ import { RUNTIME_TARGETS, type RuntimeTarget } from "../core/ir/target";
 import type { ProfileDump } from "../core/report/profile";
 import { latestProfile, PROFILE_DIR } from "../core/report/profile-file";
 import { loadPack, worldDir, type LoadResult } from "./load";
+import { changedKinds, worldLoadFiles } from "./world-load";
 import * as profiles from "../versions/profiles";
 import type { VersionProfile } from "../versions/profile";
 
@@ -156,9 +157,17 @@ export async function runCli(argv: string[]): Promise<number> {
 
 async function build({ config, packs }: LoadResult): Promise<number> {
   for (const { target, dp, out } of packs) {
-    await dp.writeDatapack(out.datapack, {
-      zip: out.datapack.endsWith(".zip"),
-    });
+    const zip = out.datapack.endsWith(".zip");
+    const before = zip ? undefined : worldLoadFiles(out.datapack);
+    await dp.writeDatapack(out.datapack, { zip });
+    const changed = before
+      ? changedKinds(before, worldLoadFiles(out.datapack))
+      : [];
+    if (changed.length) {
+      console.warn(
+        `[${config.name}:${target}] ${changed.join(", ")} changed - /reload can't load these, rejoin the world`,
+      );
+    }
     if (out.resourcePack) await dp.writeResourcePack(out.resourcePack);
     const rp = out.resourcePack
       ? `  (+ resource pack -> ${out.resourcePack})`

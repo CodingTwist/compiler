@@ -41,4 +41,40 @@ describe("modBench", () => {
     expect(all).toContain("The Scope and Split Barrel don't fit together");
     expect(all).toContain("minecraft:entity.villager.no");
   });
+
+  it("tells only the bench's viewers about a clash", () => {
+    const dp = new Datapack("test", v26_3);
+    modBench(dp, defineMods(dp, spec), { title: "Bench", filler: Item("minecraft:stone"), base: 11, out: 15, strip: 24, carry: {} });
+    dp.report();
+    const all = [...dp.files.values()].join("\n");
+    expect(all).toMatch(/as @a if score @s gui\.view = #viewer gui\.view run title @s actionbar .*don't fit/);
+    expect(all).not.toContain("@p");
+  });
+
+  it("compares each carried editor against its own cart's marker", () => {
+    const dp = new Datapack("test", v26_3);
+    modBench(dp, defineMods(dp, spec), { title: "Bench", filler: Item("minecraft:stone"), base: 11, out: 15, strip: 24, carry: {} });
+    dp.report();
+    const check = [...dp.files].find(([name]) => name.endsWith("/check"))![1];
+    expect(check).toContain("store success score #dirty gui.work on passengers run data modify entity @s data.items set from storage gui:snap");
+  });
+
+  it("reads a carried editor's NBT only after a cheap sign of change", () => {
+    const dp = new Datapack("test", v26_3);
+    modBench(dp, defineMods(dp, spec), { title: "Bench", filler: Item("minecraft:stone"), base: 11, out: 15, strip: 24, carry: {} });
+    dp.report();
+    const sync = [...dp.files].find(([name]) => name.endsWith("/sync"))![1];
+    expect(sync).not.toContain("from entity");
+    expect(sync).toContain("store result score #now gui.seen if items entity @s container.* *");
+    expect(sync).toMatch(/if items entity @a\[tag=gui\.holder,limit=1\] player\.cursor \* run scoreboard players set #dirty gui\.work 1/);
+  });
+
+  it("gives stripped mods back to the player who clicked strip", () => {
+    const dp = new Datapack("test", v26_3);
+    modBench(dp, defineMods(dp, spec), { title: "Bench", filler: Item("minecraft:stone"), base: 11, out: 15, strip: 24 });
+    dp.report();
+    const all = [...dp.files.values()].join("\n");
+    expect(all).toContain("give @a[tag=gui.clicker,limit=1]");
+    expect(all).not.toContain("give @p");
+  });
 });

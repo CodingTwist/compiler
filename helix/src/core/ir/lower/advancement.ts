@@ -109,10 +109,21 @@ export function criterionJson(
           : {}),
       };
     case "placed_block": {
-      const conditions: Record<string, unknown> = { block: blockStr(s.block, v) };
-      if (s.at)
-        conditions.location = conditionField(Predicate.location(s.at), v);
-      return { trigger: "minecraft:placed_block", conditions };
+      // The trigger has no `block` field since 1.20; the game ignores one and fires for every block.
+      const block = s.block instanceof BlockValue ? s.block.baseId() : blockStr(s.block, v);
+      const p = [
+        Predicate.blockState(block),
+        ...(s.at ? [Predicate.location(s.at)] : []),
+        ...(s.item ? [Predicate.matchTool(s.item)] : []),
+      ];
+      return {
+        trigger: "minecraft:placed_block",
+        conditions: {
+          location: singleCondition(v)
+            ? predicateJson(p.length > 1 ? Predicate.all(...p) : p[0]!, v)
+            : p.map((x) => predicateJson(x, v)),
+        },
+      };
     }
     case "inventory_changed":
       return s.items.length

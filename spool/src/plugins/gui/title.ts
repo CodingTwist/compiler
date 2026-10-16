@@ -1,4 +1,4 @@
-import { text } from "helix";
+import { Color, text } from "helix";
 import type { Datapack, TellrawPart } from "helix";
 import type { Layout } from "./layout";
 import type { SocketSlot } from "./types";
@@ -101,5 +101,6 @@ export function menuTitle(
       ...f.bitmaps.values(),
     ],
   });
-  return [text(""), text(art).font(f.id), text(ghosts).font(f.id), part];
+  // White, or the title's default gray tints the art dark.
+  return [text(""), text(art).font(f.id).color(Color.WHITE), text(ghosts).font(f.id).color(Color.WHITE), part];
 }

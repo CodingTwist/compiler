@@ -1,4 +1,4 @@
-import type { Enchantment, EnchantmentEffects, FunctionContext, Item, ItemModel, ItemModifierRef } from "helix";
+import type { Enchantment, EnchantmentEffects, FunctionContext, Item, ItemModel, ItemModifierRef, ModelRef } from "helix";
 import type { ButtonSlot, GuiHost, Held, SocketSlot } from "../gui";
 
 /** One mod: the item that goes in its socket and the enchantment it installs. */
@@ -55,6 +55,8 @@ export interface BenchOptions {
   readonly name?: string;
   readonly title: string;
   readonly background?: string;
+  /** The item model the bench item and the placed bench show. */
+  readonly look?: ModelRef;
   /** The locked item in unused slots; pass a fresh item. */
   readonly filler: Item;
   /** Slots for the item being modded, the modded result, and the button that takes mods off. */

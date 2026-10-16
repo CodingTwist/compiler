@@ -18,9 +18,9 @@ import { Component } from "helix";
 import type { Datapack, FunctionContext, TellrawPart } from "helix";
 import { hideCarts, HIDDEN } from "../hidden_carts";
 import { ownerObjective, sneakingPredicate } from "./carry-shared";
-import { buildEdit, HOLDER } from "./carry-edit";
+import { buildEdit } from "./carry-edit";
 import { ejectVia } from "./eject";
-import { cartHost } from "./host";
+import { cartHost, HOLDER } from "./host";
 import type { GuiState } from "./context";
 import type { Layout } from "./layout";
 import type { CarryOptions } from "./types";
@@ -66,7 +66,7 @@ export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, 
   if (opts.tag) holders.tag(opts.tag);
   const edit =
     opts.edit && p.showAt !== undefined
-      ? buildEdit(g, s, p.id, p.layout, p.showAt, item, opts.slot === "offhand" ? Slot.OFFHAND : Slot.MAINHAND, opts.edit)
+      ? buildEdit(g, s, p.id, p.layout, p.showAt, item, opts.slot === "offhand" ? Slot.OFFHAND : Slot.MAINHAND, opts.edit, p.reconcile)
       : undefined;
 
   // The marker keeps the player's look, so a sneak cart can tell its menu is still open.
@@ -80,16 +80,16 @@ export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, 
     keepLook(ctx);
     ctx.tag().add(Selector.self(), HELD);
     found.set(1);
-    p.reconcile(ctx);
     if (edit) ctx.call(edit.sync);
+    else p.reconcile(ctx);
   });
   g.allowNbtRead(carried, "runs only while a player holds the GUI item");
 
   // Run as the cart while its menu may be open: leave it where the player opened it.
   const kept = g.createFunction("kept").build((ctx) => {
     ctx.tag().add(Selector.self(), HELD);
-    p.reconcile(ctx);
     if (edit) ctx.call(edit.sync);
+    else p.reconcile(ctx);
   });
   g.allowNbtRead(kept, "runs only while a player holds the GUI item");
 

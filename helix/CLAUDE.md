@@ -65,7 +65,9 @@ suffix for non-vanilla; an `out.datapack` ending in `.zip` is zipped; `debug` on
 lints, warnings, staleAllows }] }` as the only stdout line - pack `console.log`s go to stderr - for
 the `vscode/` extension), `profile [dump.json]`
 (newest `<world>/helix-profile/profile-*.json` via `latestProfile`; world defaults to two above
-`out.datapack`), `validate`. Builds print only the output path - reporting is opt-in.
+`out.datapack`), `validate`. Builds print only the output path - reporting is opt-in. The one
+exception: a build that changes files `/reload` can't load (enchantments, damage types, worldgen…;
+`cli/world-load.ts` lists the reloadable kinds, so add one there if it reloads) warns to rejoin the world.
 
 - The bin **re-execs itself under tsx's CLI** (`HELIX_CLI_CHILD`). Don't swap that for
   `tsx/esm/api` `register()`/`tsImport` in-process: on Node 20 in a CJS package, `register()` hits

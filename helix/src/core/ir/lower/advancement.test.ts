@@ -84,7 +84,7 @@ describe("Trigger location/entity/block helpers", () => {
       }),
       v1_21_4,
     );
-    expect(json.conditions?.block).toBe("minecraft:stone_button");
+    expect(JSON.stringify(json.conditions?.location)).toContain('"block":"minecraft:stone_button"');
     expect(JSON.stringify(json.conditions?.location)).toContain(
       '"dimension":"minecraft:the_end"',
     );
@@ -121,24 +121,21 @@ describe("Trigger location/entity/block helpers", () => {
     });
   });
 
-  it("placedBlock renders block plus an optional location_check list", () => {
+  it("placedBlock puts the block, location and item in the location conditions", () => {
+    const item = Item("minecraft:barrel").customData({ gui: "bench" });
     expect(
       criterionJson(
-        Trigger.placedBlock("minecraft:stone_button", {
-          dimension: "minecraft:the_end",
-        }),
+        Trigger.placedBlock("minecraft:stone_button", { dimension: "minecraft:the_end" }, item),
         v1_21_4,
       ),
     ).toEqual({
       trigger: "minecraft:placed_block",
       conditions: {
-        block: "minecraft:stone_button",
         location: [
-          predicateJson(
-            Predicate.location({ dimension: "minecraft:the_end" }),
-            v1_21_4,
-          ),
-        ],
+          Predicate.blockState("minecraft:stone_button"),
+          Predicate.location({ dimension: "minecraft:the_end" }),
+          Predicate.matchTool(item),
+        ].map((p) => predicateJson(p, v1_21_4)),
       },
     });
   });

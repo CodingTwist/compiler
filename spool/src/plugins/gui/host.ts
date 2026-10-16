@@ -1,4 +1,4 @@
-import { Id, NbtPath, Pos, Relation, Selector } from "helix";
+import { Id, NbtPath, Objective, Pos, Relation, ScoreTarget, Selector } from "helix";
 import type { FunctionContext, Item, ItemModifierRef, ItemSlot, Score } from "helix";
 
 export type Chain = ReturnType<FunctionContext["execute"]>;
@@ -27,11 +27,24 @@ export interface GuiHost {
    * `changed` whether that changed anything.
    */
   remember(ctx: FunctionContext, path: NbtPath, changed?: Score): void;
+  /**
+   * Runs `body` as each player using this GUI.
+   *
+   * For a barrel that is every player who opened it, including one who closed it while someone
+   * else still has it open.
+   */
+  viewers(ctx: FunctionContext, body: (ctx: FunctionContext) => void): void;
 }
+
+/** Tags the player whose cart is running, so the cart can reach their item. */
+export const HOLDER = "gui.holder";
+/** The id of the barrel a player last opened, matched against its marker's. */
+export const VIEW = new Objective("gui.view");
 
 const here = Pos.here();
 const self = () => Selector.self();
 const OUT = NbtPath("data.out");
+const viewer = () => VIEW.score(ScoreTarget("#viewer"));
 
 /** A barrel at the current position; the GUI's marker sits inside it as `@s`. */
 export const barrelHost: GuiHost = {
@@ -46,6 +59,10 @@ export const barrelHost: GuiHost = {
     const write = (b: FunctionContext) => b.entity(self()).set(OUT, b.block(here).at(path));
     if (changed) ctx.execute().storeSuccessScore(changed).run(write);
     else write(ctx);
+  },
+  viewers: (ctx, body) => {
+    viewer().assign(VIEW.score(self()));
+    ctx.execute().as(Selector.allPlayers()).ifScore(VIEW.score(self()), "=", viewer()).run(body);
   },
 };
 
@@ -71,4 +88,5 @@ export const cartHost: GuiHost = {
     if (changed) chain.storeSuccessScore(changed);
     chain.on(Relation.PASSENGERS).run((b) => b.entity(self()).set(OUT, b.storage(SCRATCH).at(STAGED)));
   },
+  viewers: (ctx, body) => ctx.execute().as(Selector.allPlayers().tag(HOLDER).limit(1)).run(body),
 };

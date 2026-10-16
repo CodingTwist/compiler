@@ -42,7 +42,7 @@ export function resolveLayout<K extends string>(name: string, spec: GuiSpec<K>):
   return { fillers, sockets, buttons, output, idSlot: fillers[0] };
 }
 
-/** The placer's contents: filler in every filler slot, each button in its slot. */
+/** A placed barrel's contents: filler in every filler slot, each button in its slot. */
 export function placerContents(layout: Layout, filler: Item): Record<number, Item> {
   const out: Record<number, Item> = {};
   for (const n of layout.fillers) out[n] = filler;

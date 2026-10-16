@@ -1,4 +1,4 @@
-import type { FunctionContext, Item, ItemSlot, Selector, TellrawPart } from "helix";
+import type { FunctionContext, Item, ItemSlot, ModelRef, Selector, TellrawPart } from "helix";
 import type { GuiHost } from "./host";
 
 /** A slot the player puts items into; anything `accepts` doesn't match is pushed back out. */
@@ -11,17 +11,20 @@ export interface SocketSlot {
    * client jar when the resource pack is written.
    */
   readonly ghost?: string | false;
+  /** Holds one item: the rest of a stack put in goes back out. */
+  readonly single?: boolean;
 }
 
 /**
  * A slot holding a locked item that acts as a button.
  *
- * `onClick` runs at the GUI, with `host` to reach its slots; the clicker is `@p`.
+ * `onClick` runs at the GUI, with `host` to reach its slots. `clicker` is the player who took the
+ * button; it matches nobody if the button was dropped out of the menu.
  */
 export interface ButtonSlot {
   readonly at: number;
   readonly button: Item;
-  onClick(ctx: FunctionContext, host: GuiHost): void;
+  onClick(ctx: FunctionContext, host: GuiHost, clicker: Selector): void;
 }
 
 /** The slot the result appears in; taking it uses one item from each socket. */
@@ -41,6 +44,8 @@ export interface GuiSpec<K extends string> {
    * not be fully transparent, since a font glyph is only as wide as its last opaque column.
    */
   readonly background?: string;
+  /** The item model the placer and the placed barrel show, like a `dp.itemDefinition` ref. */
+  readonly look?: ModelRef;
   /** The ghost icons' opacity, 0-1 (default 0.4). */
   readonly ghostOpacity?: number;
   /** The locked item in unused slots. Gets this GUI's `custom_data`, so pass a fresh item. */
@@ -95,7 +100,7 @@ export interface Held {
 /**
  * Turns a carried GUI into an editor for the item that opens it. The menu drops the output and
  * buttons for its own `slots`: `show` holds a locked copy of the item, and the sockets stand for
- * what's on it. A button's clicker is `@p`.
+ * what's on it.
  */
 export interface CarryEdit<K extends string> {
   /** The socket that shows the held item. */

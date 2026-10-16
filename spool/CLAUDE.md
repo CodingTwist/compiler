@@ -166,18 +166,31 @@ item that places the GUI, usable as a recipe result) and `place(ctx)`.
 - **Eject** is the shared `eject_<host> {slot:N}` macro: summon an item with a placeholder
   stack, then `item replace … from block|entity`. `execute summon minecraft:item` doesn't work: an item
   entity with no item discards itself as it loads.
+- **Clicker:** a button's `onClick` gets `clicker`, the player tagged `gui.clicker` for holding the
+  taken button (cursor, inventory or off hand) before `press_<i>` clears it. Never `@p`: that's
+  whoever stands nearest. A button thrown out with Q leaves no clicker.
 - **Shift-click** fills the first empty slot, which can be the wrong socket: `misplaced_<i>` moves
   the item to an empty socket that accepts it, and only pushes it out if none does.
+- **Single sockets** (`single: true`, which `modBench` uses for mod sockets) keep one item and
+  push the rest of a stack out. The trim runs after every misplaced move, since a moved stack can
+  land in a socket already checked.
 - **Art:** `title.ts` builds the menu title as font glyphs in a shared `<ns>:spool_gui` font:
   the optional `background` (176x72), then a `ghost` icon behind each socket, then the title.
   Ghosts are faded copies baked by helix `dp.vanillaTexture` from the client jar (default: the
   gui icon of `accepts`'s model or id; `ghost: "minecraft:item/x"` names a texture, `false`
   drops it). Ghosts must follow the background or it paints over them. Needs the resource pack.
+- **Placed barrels** get an `item_display` tagged `gui.<id>.skin` (from a `placed_block` trigger +
+  look ray, or on first open for older barrels) showing the optional `look` model; `look` also
+  sets the placer's `item_model`. The display sits in the block above, translated down a block,
+  because inside the opaque barrel it would render black. When its barrel is gone, `broken` turns
+  the vanilla drop (a plain barrel that keeps only `custom_name`) back into the placer and kills
+  the spilled filler (checked in `proof`, `gui-break.test.ts`).
 - `clear` does take a filler off the player's cursor (checked in `proof`, `GuiTests.java`).
 - **Hosts:** every slot op goes through a `GuiHost` (`host.ts`): `barrelHost` (block `~ ~ ~`, the
   marker is `@s`) or `cartHost` (a chest minecart is `@s`, its marker rides it and gets the
   output copy through storage). `preview`/`onTake`/`onClick` get the host, so author code runs
-  in both.
+  in both. `host.viewers(ctx, body)` runs `body` as the GUI's players: for a barrel, everyone whose
+  `gui.view` matches its marker's (set on open, reset on any other open); for a cart, its holder.
 - **Carry:** `gui.carry(item)` keeps a chest minecart (no gravity, invulnerable, `collisionRule
   never` team, air display block) centred on the eyes of each player holding `item`, matched by a
   `gui.owner` id score. An entity whose box holds the eye is hit at distance 0, so every
@@ -194,7 +207,8 @@ item that places the GUI, usable as a recipe result) and `place(ctx)`.
 - **Edit carry:** `carry(item, { edit: { show, load, save } })` (`carry-edit.ts`) edits the held
   item instead of crafting: output and buttons become filler, `show` holds a copy of the item
   marked `custom_data.gui_shown` (a taken copy is `clear`ed, then redrawn), `load` fills the
-  sockets from it on spawn and `save` writes them back each tick. The holder is tagged
+  sockets from it on spawn and `save` writes them back when the cart's items changed (compared with
+  `data.items` on the cart's own marker, so carts never compare against each other). The holder is tagged
   `gui.holder` while their cart runs. When the cart goes, socket contents are dropped silently
   (they live on the item), except anything F-swapped in, which gets `save`d onto (only if it's
   the carry item's id) and ejected. `edit.slots` adds sockets/buttons only the carried menu has,

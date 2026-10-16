@@ -4,15 +4,21 @@
 //   $ proof test gui
 package proof;
 
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -29,6 +35,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -233,6 +240,52 @@ public final class GuiTests {
         magazineSteps(h, p)));
   }
 
+  /** Two players each editing their own off-hand crossbow, side by side. */
+  @Test(maxTicks = 60)
+  static void twoOffhandEditorsKeepTheirOwnSnapshot(GameTestHelper h) {
+    ServerPlayer a = standing(h, "alex", 2.5);
+    ServerPlayer b = standing(h, "blake", 6.5);
+    ItemStack[] shown = new ItemStack[2];
+    steps(
+        h,
+        () -> {
+          for (ServerPlayer p : List.of(a, b)) {
+            p.setPose(Pose.CROUCHING);
+            p.setItemSlot(EquipmentSlot.OFFHAND, multishot(h));
+          }
+        },
+        () -> {
+          shown[0] = ((Container) cartOf(h, a)).getItem(BASE);
+          shown[1] = ((Container) cartOf(h, b)).getItem(BASE);
+          h.assertTrue(shown[0].isEnchanted() && shown[1].isEnchanted(), "a cart didn't show its crossbow");
+        },
+        () -> {
+          // A cart that resyncs redraws the shown crossbow, which makes a new stack.
+          h.assertTrue(((Container) cartOf(h, a)).getItem(BASE) == shown[0], "an idle cart resynced");
+          h.assertTrue(((Container) cartOf(h, b)).getItem(BASE) == shown[1], "an idle cart resynced");
+          a.interactOn(cartOf(h, a), InteractionHand.MAIN_HAND, Vec3.ZERO);
+          click(a, MOD);
+        },
+        () -> {
+          h.assertFalse(a.getOffhandItem().isEnchanted(), "taking the mod out left it on the crossbow");
+          h.assertTrue(b.getOffhandItem().isEnchanted(), "the other player's crossbow lost its mod");
+        });
+  }
+
+  /** Only the player who opened the bench is linked to it, not one standing nearer. */
+  @Test(maxTicks = 40)
+  static void benchReachesOnlyItsViewers(GameTestHelper h) {
+    ServerPlayer a = open(h, "alex");
+    ServerPlayer b = namedPlayer(h, "blake");
+    b.snapTo(h.absoluteVec(new Vec3(4.5, 2, 6.5)), 0, 0);
+    steps(
+        h,
+        () -> {
+          h.assertTrue(a.entityTags().contains("gui.viewing"), "the opener wasn't reached");
+          h.assertFalse(b.entityTags().contains("gui.viewing"), "a bystander was reached");
+        });
+  }
+
   /**
    * Steps that store fire arrows in the main-hand crossbow's magazine, pick and fire them, and give
    * the loaded one back in the off hand. Mock players share one name, so this can't be its own test.
@@ -380,11 +433,44 @@ public final class GuiTests {
 
   /** Stands a mock player on a floor, selecting hotbar slot 0. */
   private static ServerPlayer standing(GameTestHelper h) {
-    for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
-    ServerPlayer p = h.makeMockServerPlayerInLevel();
-    p.snapTo(h.absoluteVec(new Vec3(4.5, 2, 4.5)), 0, 0);
+    return standing(h, "test-mock-player", 4.5);
+  }
+
+  /** Stands a named mock player on a floor at `x`, selecting hotbar slot 0. */
+  private static ServerPlayer standing(GameTestHelper h, String name, double x) {
+    for (int bx = 0; bx < 9; bx++) for (int z = 0; z < 9; z++) h.setBlock(new BlockPos(bx, 1, z), Blocks.STONE);
+    ServerPlayer p = namedPlayer(h, name);
+    p.snapTo(h.absoluteVec(new Vec3(x, 2, 4.5)), 0, 0);
     p.getInventory().setSelectedSlot(0);
     return p;
+  }
+
+  /**
+   * A creative mock player with its own name, so it has its own scores.
+   *
+   * What `makeMockServerPlayerInLevel` does, which names every player "test-mock-player".
+   */
+  private static ServerPlayer namedPlayer(GameTestHelper h, String name) {
+    CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
+    var server = h.getLevel().getServer();
+    ServerPlayer p =
+        new ServerPlayer(server, h.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
+          @Override
+          public GameType gameMode() {
+            return GameType.CREATIVE;
+          }
+        };
+    Connection connection = new Connection(PacketFlow.SERVERBOUND);
+    new EmbeddedChannel(connection);
+    server.getPlayerList().placeNewPlayer(connection, p, cookie);
+    return p;
+  }
+
+  /** The cart around `p`'s eyes. */
+  private static Entity cartOf(GameTestHelper h, ServerPlayer p) {
+    for (Entity e : inArea(h))
+      if (e.getType() == EntityTypes.CHEST_MINECART && e.getBoundingBox().contains(p.getEyePosition())) return e;
+    throw h.assertionException("no cart around " + p.getGameProfile().name());
   }
 
   private static Entity cart(GameTestHelper h) {
@@ -395,9 +481,13 @@ public final class GuiTests {
 
   /** Places the GUI barrel, stands a mock player facing it and opens it. */
   private static ServerPlayer open(GameTestHelper h) {
+    return open(h, "test-mock-player");
+  }
+
+  private static ServerPlayer open(GameTestHelper h, String name) {
     for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
     run(h, "proof:gui/place", BARREL);
-    ServerPlayer p = h.makeMockServerPlayerInLevel();
+    ServerPlayer p = namedPlayer(h, name);
     // Yaw 0 faces south (+z), straight at the barrel.
     p.snapTo(h.absoluteVec(new Vec3(4.5, 2, 3.5)), 0, 0);
     h.useBlock(BARREL, p);

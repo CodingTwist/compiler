@@ -2,12 +2,14 @@
 //
 // Tests call these functions by name and read the result off the running game.
 import {
+  Barrel,
   Block,
   ContextInt as i,
   Enchantment,
   Item,
   ItemModifier,
   LootFunction,
+  Nbt,
   Pos,
   Datapack,
   Display,
@@ -101,15 +103,22 @@ const bench = dp.gui("bench", {
   preview: (ctx, s, host) => {
     host.copy(ctx, s.out, s.base);
     host.ifItems(ctx.execute(), s.mod, modItem).run((b) => host.modify(b, s.out, multishot));
+    // Marks whoever has it open, which the test reads back.
+    host.viewers(ctx, (v) => v.tag().add(Selector.self(), "gui.viewing"));
   },
 });
 dp.public("gui/place").build((ctx) => bench.place(ctx));
+// What the empty placer leaves: a barrel whose only data is the item's custom data.
+dp.public("gui/place_empty").build(
+  (ctx) => void ctx.setblock(Pos.here(), Block("minecraft:barrel").data(Barrel({ components: Nbt({ "minecraft:custom_data": { gui: "bench" } }) }))),
+);
+dp.public("gui/break").build((ctx) => void ctx.setblock(Pos.here(), Block.AIR).destroy());
 const unmultishot = dp.itemModifier("gui_unmultishot", new ItemModifier().apply(LootFunction.setEnchantments([[Enchantment.MULTISHOT, 0]])));
 // The lab crossbow's magazine: arrow sockets at 6-8 and a pick button at 16.
 const mag = magazine(dp, multishotCrossbow);
 // The lab crossbow's Scope: a loaded scoped crossbow becomes a spyglass while sneaking.
 const mods = registerMods(dp);
-dp.createFunction("scope_tick", "tick").build(scope(dp, mods.find((m) => m.mod.id === "scope")!, mag, crossbowLooks(dp, mods)));
+dp.createFunction("scope_tick", "tick").build(scope(dp, mods.get("scope"), mag, crossbowLooks(dp, mods)));
 dp.public("gui/give_fire").build((ctx) => ctx.playerGive(Selector.nearest(), AMMO[1].item, 4));
 // An unloaded crossbow in the off hand opens the bench on itself: multishot shows as the mod.
 bench.carry(Item("minecraft:crossbow").chargedProjectiles(), {

@@ -26,6 +26,8 @@ export interface RaycastOptions {
    * The ray still stops at the first non-air block; a non-match is a miss.
    */
   readonly hitOn?: Block;
+  /** Blocks the ray passes through. Default: air. */
+  readonly through?: Block;
   /**
    * Entities that end the ray early and run {@link onReach} instead of {@link onHit}.
    *

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { Datapack, v26_3, Item, Pos } from "helix";
-import type { GuiSpec } from ".";
+import { buildDatapack, Datapack, v26_3, Item, ItemModel, Pos, Selector } from "helix";
+import type { FunctionContext } from "helix";
+import type { GuiHost, GuiSpec } from ".";
 import { installKit } from "../../kit";
 import { raycast } from "../raycast";
 import { gui } from ".";
@@ -40,18 +41,14 @@ describe("dp.gui", () => {
     ).toThrow("only one output");
   });
 
-  it("gives a named barrel placer holding marked, unstackable filler and buttons", () => {
+  it("gives an empty barrel placer marked as this GUI's", () => {
     const dp = new Datapack("test", v26_3);
     const bench = dp.gui("bench", spec());
     dp.public("place").build((ctx) => ctx.item().replaceBlockWith(Pos.here(), "container.0", bench.placer));
     dp.report();
     const placer = dp.files.get("place")!.replace("item replace block ~ ~ ~ container.0 with ", "");
-    expect(placer).toMatch(/^minecraft:barrel\[custom_name=.*container=\[/);
-    expect(placer).toContain('{slot:0,item:{id:"minecraft:gray_stained_glass_pane"');
-    expect(placer).toContain('{slot:24,item:{id:"minecraft:barrier"');
-    expect(placer).not.toContain("slot:10,");
-    expect(placer.match(/custom_data/g)).toHaveLength(25);
-    expect(placer.match(/"minecraft:max_stack_size":1/g)).toHaveLength(25);
+    expect(placer).toMatch(/^minecraft:barrel\[item_name=.*custom_data=\{gui:"bench"\}\]$/);
+    expect(placer).not.toContain("container=");
   });
 
   it("draws the background, then a ghost of each socket's item at its slot, then the title", () => {
@@ -81,7 +78,7 @@ describe("dp.gui", () => {
     // Walk the title's glyphs: each ghost must start where its slot's item draws.
     const advances = providers.find((p) => p.type === "space")!.advances!;
     const width = (c: string) => advances[c] ?? (c === glyph("test:gui/bench.png").chars![0] ? 177 : 17);
-    const name = JSON.parse(placerName(dp));
+    const name = JSON.parse(menuName(dp).replace(/([{,])(\w+):/g, '$1"$2":'));
     const [art, ghosts] = name.extra.slice(1).map((p: { text: string }) => [...p.text]);
     let x = 8;
     for (const c of art) x += width(c);
@@ -114,15 +111,54 @@ describe("dp.gui", () => {
     expect(dp.files.get("zzzplugin/gui/init")).toContain("gui.opened minecraft.custom:minecraft.open_barrel");
     const tick = dp.files.get("zzzplugin/gui/tick")!.split("\n");
     expect(tick.filter((l) => l.includes("gui.opened"))).toHaveLength(1);
-    expect(tick.filter((l) => l.includes("tag=gui.bench"))).toHaveLength(1);
-    expect(tick.filter((l) => l.includes("tag=gui.forge"))).toHaveLength(1);
-    expect(dp.files.get("zzzplugin/gui/hit")!.split("\n")).toHaveLength(2);
+    expect(tick.filter((l) => l.includes("tag=gui.bench,"))).toHaveLength(1);
+    expect(tick.filter((l) => l.includes("tag=gui.forge,"))).toHaveLength(1);
+    const hit = dp.files.get("zzzplugin/gui/hit")!.split("\n");
+    expect(hit).toHaveLength(8);
+    // Each opener is linked to the barrel's marker, which gets an id the first time.
+    expect(hit.filter((l) => l.includes("run scoreboard players operation @s gui.view = @e[distance=..0.1,tag=gui.bench,limit=1"))).toHaveLength(1);
+    expect(dp.files.get("zzzplugin/gui/open")).toContain("scoreboard players reset @s gui.view");
+  });
+
+  it("checks every cell in reach when its placer is placed", () => {
+    const { dp } = build("bench");
+    expect(dp.files.get("zzzprivate/bench/place")).toContain("anchored eyes positioned ^ ^ ^ run function test:zzzplugin/gui/scan");
+    const trigger = [...buildDatapack(dp)].find(([k]) => k.endsWith("advancement/zzzprivate/bench/place.json"))![1];
+    const tool = JSON.parse(trigger).criteria.trigger.conditions.location.terms[1].predicate;
+    expect(tool).toEqual({ items: "minecraft:barrel", components: { "minecraft:custom_data": { gui: "bench" } } });
+    const scan = dp.files.get("zzzplugin/gui/scan")!.split("\n");
+    expect(scan).toHaveLength(967);
+    expect(scan[0]).toBe("execute positioned ~-5 ~-3 ~-2 if block ~ ~ ~ minecraft:barrel run function test:zzzprivate/bench/anchor");
+  });
+
+  it("shows its look on a display over each placed barrel, and gives the placer back when broken", () => {
+    const dp = new Datapack("test", v26_3);
+    const look = dp.itemDefinition("bench", ItemModel.empty());
+    const bench = dp.gui("bench", spec({ look }));
+    dp.public("give").build((ctx) => ctx.playerGive(Selector.self(), bench.placer));
+    dp.report();
+    expect(dp.files.get("give")).toContain('item_model="test:bench"');
+    const anchor = dp.files.get("zzzprivate/bench/anchor")!;
+    // Fills a marked, empty barrel, then names it and gives it a display.
+    expect(anchor.split("\n")[0]).toMatch(
+      /^execute if block ~ ~ ~ minecraft:barrel\{components:\{"minecraft:custom_data":\{gui:"bench"\}\}\} unless items block ~ ~ ~ container\.\* \* run data merge block ~ ~ ~ \{CustomName:.*Items:\[/,
+    );
+    expect(anchor.split("\n")[1]).toMatch(/^execute if items block ~ ~ ~ container\.\d+ .* run data merge block ~ ~ ~ \{CustomName:/);
+    expect(anchor).toContain("summon minecraft:item_display ~ ~ ~");
+    expect(anchor).toContain('Tags:["gui.bench.skin"]');
+    expect(anchor).toContain('item_model":"test:bench"');
+    expect(dp.files.get("zzzplugin/gui/tick")).toContain(
+      "execute as @e[tag=gui.bench.skin,type=minecraft:item_display] at @s unless block ~ ~-1 ~ minecraft:barrel run function test:zzzprivate/bench/broken",
+    );
+    const spilled = dp.files.get("zzzprivate/bench/spilled")!.split("\n");
+    expect(spilled[0]).toMatch(/^execute if items entity @s contents minecraft:barrel\[custom_name=.*\] run item replace entity @s contents with minecraft:barrel\[.*custom_data=\{gui:"bench"\}\]$/);
+    expect(spilled.filter((l) => l.endsWith("run kill @s"))).toHaveLength(2);
   });
 
   it("runs slot checks only while the barrel is open, checking the take before the preview", () => {
     const { dp } = build("bench");
     const tick = dp.files.get("zzzprivate/bench/tick")!.split("\n");
-    expect(tick[0]).toBe("execute unless block ~ ~ ~ minecraft:barrel[open=true] run return run kill @s");
+    expect(tick[0]).toBe("execute unless block ~ ~ ~ minecraft:barrel[open=true] run return run function test:zzzprivate/bench/close");
     expect(tick.find((l) => l.includes("#count"))).toContain("container.* minecraft:gray_stained_glass_pane");
     const take = tick.findIndex((l) => l.endsWith("run function test:zzzprivate/bench/take"));
     const preview = tick.indexOf("item replace block ~ ~ ~ container.16 from block ~ ~ ~ container.10");
@@ -133,6 +169,21 @@ describe("dp.gui", () => {
   it("takes one from each socket when the result is taken", () => {
     const { dp } = build("bench");
     expect(dp.files.get("zzzprivate/bench/take")).toContain("item modify block ~ ~ ~ container.10 test:consume_one");
+  });
+
+  it("tags whoever took a button as the clicker before clearing it", () => {
+    const dp = new Datapack("test", v26_3);
+    const strip = { at: 24, button: Item("minecraft:barrier"), onClick: (ctx: FunctionContext, _h: GuiHost, who: Selector) => void ctx.kill(who) };
+    dp.gui("bench", spec({ slots: { ...spec().slots, strip } }));
+    dp.report();
+    const check = dp.files.get("zzzprivate/bench/clicker_0")!.split("\n");
+    expect(check.map((l) => l.match(/entity @s (\S+) .* run tag @s add gui.clicker$/)![1])).toEqual(["player.cursor", "container.*", "weapon.offhand"]);
+    const press = dp.files.get("zzzprivate/bench/press_0")!.split("\n");
+    const mark = press.findIndex((l) => l.endsWith("run function test:zzzprivate/bench/clicker_0"));
+    expect(mark).toBeGreaterThan(-1);
+    expect(mark).toBeLessThan(press.findIndex((l) => l.startsWith("clear ")));
+    expect(press).toContain("kill @a[tag=gui.clicker,limit=1]");
+    expect(press.at(-1)).toBe("tag @a[tag=gui.clicker] remove gui.clicker");
   });
 
   it("carries a hidden chest minecart at the eyes of a player holding the item", () => {
@@ -180,13 +231,13 @@ describe("dp.gui", () => {
 });
 
 /** The JSON of the placer's `custom_name`, from a `place` function. */
-function placerName(dp: Datapack): string {
-  const line = dp.files.get("place")!;
-  const start = line.indexOf("custom_name=") + "custom_name=".length;
+function menuName(dp: Datapack): string {
+  const line = dp.files.get("zzzprivate/bench/anchor")!;
+  const start = line.indexOf("CustomName:") + "CustomName:".length;
   let depth = 0;
   for (let i = start; i < line.length; i++) {
     if (line[i] === "{") depth++;
     else if (line[i] === "}" && --depth === 0) return line.slice(start, i + 1);
   }
-  throw new Error("no custom_name");
+  throw new Error("no CustomName");
 }

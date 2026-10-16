@@ -26,7 +26,7 @@ export type TriggerSpec =
   | { kind: "consume_item"; item: ItemValue }
   | { kind: "shot_crossbow"; item: ItemValue }
   | { kind: "player_killed_entity"; entity?: EntityPredicateSpec }
-  | { kind: "placed_block"; block: string | Id | BlockValue; at?: LocationSpec }
+  | { kind: "placed_block"; block: string | Id | BlockValue; at?: LocationSpec; item?: ItemValue }
   | { kind: "inventory_changed"; items: ItemValue[] }
   | { kind: "player_interacted_with_entity"; entity: EntityPredicateSpec }
   | { kind: "item_used_on_block"; at: LocationSpec; item?: ItemValue }
@@ -112,12 +112,13 @@ export class Trigger {
     return new Trigger({ kind: "player_killed_entity", entity: spec });
   }
 
-  /** `minecraft:placed_block`: fires when the player places `block`, optionally at `at`. */
+  /** `minecraft:placed_block`: fires when the player places `block`, optionally at `at` and only from `item`. */
   static placedBlock(
     block: string | Id | BlockValue,
     at?: LocationSpec,
+    item?: ItemValue,
   ): Trigger {
-    return new Trigger({ kind: "placed_block", block, at });
+    return new Trigger({ kind: "placed_block", block, at, item });
   }
 
   /**
