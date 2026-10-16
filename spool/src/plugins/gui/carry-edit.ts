@@ -48,6 +48,7 @@ export function buildEdit(
   // F over a slot swaps the held item into the menu: it takes the menu's state, then goes back out.
   const rescues = [showAt, ...layout.sockets.map((sock) => sock.at)].map((at) =>
     g.createFunction(`rescue_${at}`).build((ctx) => {
+      ctx.allow("nbt-read", "runs only when an item is F-swapped into the menu");
       ctx.if(slot(at).has(Item(item.baseId())), (c) => edit.save(c, cartHost, { who: Selector.self(), slot: Slot.container(at) }));
       ejectVia(ctx, eject, at);
       slot(at).replace(Item("minecraft:air"));
