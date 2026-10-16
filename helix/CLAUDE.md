@@ -200,6 +200,8 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   build, but a function called from an edit body at runtime can still clobber it. `StorageData<T>(id)`
   is the same view over storage. `StoredStack[]` fields and `ctx.entity(e).items()` are
   `ItemListView`s (`slot(at).take/put`, `append`). `ctx.cases([[cond, body], …])` is `if` + `elif`s.
+  `held.switch(key, values, body)` / `schema.switchModel(key, values, model)` branch on one key; the
+  first value is the fallback, since neither an item check nor a model condition sees a missing key.
 - **Single-command inlining** (`codegen/inline.ts`, end of `buildDatapack`): a _private_
   (`zzzprivate/`, `zzz/` or `zzzplugin/`, and not in `publicNames`) function with one command is spliced into its `function` / `execute … run function`
   / `return run function` call sites, and dropped if nothing else names it (tags, JSON,

@@ -8,6 +8,7 @@ import type {
 } from "./module.interface";
 
 const MODULE_META = Symbol("datapack:module");
+const MODULE_FACTORY = Symbol("datapack:module-factory");
 
 /**
  * Marks a class as a datapack module, like NestJS's `@Module`.
@@ -57,4 +58,20 @@ export function defineModule(
 /** True when `ref` is a {@link ConfiguredModule} rather than a module class. */
 export function isConfiguredModule(ref: ModuleRef): ref is ConfiguredModule {
   return (ref as ConfiguredModule).__configured === true;
+}
+
+/**
+ * Builds `target`'s instance with `create` instead of `new target()`, for decorators built on
+ * {@link Module} such as `@CustomItem`.
+ *
+ * Such modules register before plain ones, so any module can read what they register.
+ * @internal
+ */
+export function setModuleFactory(target: ModuleClass, create: () => DatapackModule): void {
+  Reflect.defineMetadata(MODULE_FACTORY, create, target);
+}
+
+/** The factory set by {@link setModuleFactory}, if any. @internal */
+export function getModuleFactory(ref: ModuleRef): (() => DatapackModule) | undefined {
+  return isConfiguredModule(ref) ? undefined : (Reflect.getMetadata(MODULE_FACTORY, ref) as (() => DatapackModule) | undefined);
 }

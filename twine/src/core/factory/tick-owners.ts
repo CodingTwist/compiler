@@ -3,6 +3,7 @@ import { Range, ScoreTarget } from "helix";
 import { advancementDefs } from "helix/internal";
 import type { Datapack, FunctionRef } from "helix";
 import type { ModuleRef } from "../module.interface";
+import { getModuleFactory } from "../module.decorator";
 import type { Graph } from "../graph";
 import type { Emit } from "../tick-wiring/types";
 
@@ -53,7 +54,9 @@ export function registerAndClaimTicks(
     users.set(name, list);
   };
   try {
-    for (const ref of graph.order) {
+    // Factory-built modules (items) first, so any module's register can read their parts.
+    const order = [...graph.order.filter(getModuleFactory), ...graph.order.filter((ref) => !getModuleFactory(ref))];
+    for (const ref of order) {
       const before = tagged();
       const advsBefore = advs();
       current = ref;

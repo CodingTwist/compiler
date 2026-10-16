@@ -10,6 +10,7 @@
  *   });
  *   const bench = modBench(dp, mods, { title: "Gunsmith", filler, base: 11, out: 15, strip: 24, carry: {} });
  *   mods.fitted(mods.get("scope"))   // matches a crossbow with the Scope on
+ *   mods.stack("scope")              // a crossbow with the Scope on, to give or sell
  *
  * A mod with no `effects` is a marker the pack checks with `fitted`. One mod item per socket.
  * Enchantments and modifiers are named `<prefix>_<id>` (default prefix `mod`), so give each item its own prefix.

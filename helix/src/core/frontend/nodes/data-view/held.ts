@@ -6,6 +6,7 @@ import { Path, type EquipmentSlot } from "../../../values/paths";
 import { Slot, type ItemSlot } from "../../../values/enums";
 import type { DataComponentType } from "../../../values/resource.generated";
 import type { Detector } from "../../detect";
+import type { FunctionContext } from "../../context";
 import { emitInto, ItemSlotRef } from "../item-slot";
 import type { Selector } from "../selector";
 import { dataView, type DataView } from "./types";
@@ -24,6 +25,7 @@ const EQUIPMENT: readonly string[] = [Slot.MAINHAND, Slot.OFFHAND, Slot.HEAD, Sl
  *
  *   const bow = Crossbow.in(Selector.self(), Slot.MAINHAND);
  *   ctx.if(bow.is({ pick: 1 }), () => ...);
+ *   bow.switch("pick", [0, 1, 2], (k) => ...);
  *   bow.edit((data) => data.mag.slot(7).take(1));
  */
 export class HeldData<T extends object> extends ItemSlotRef {
@@ -38,6 +40,22 @@ export class HeldData<T extends object> extends ItemSlotRef {
   /** Holds when the item is the schema's item and its data holds `match`. */
   is(match: DataMatch<T>): Detector {
     return this.has(this.schema.is(match));
+  }
+
+  /**
+   * Runs `body` for the value of `key` the item holds, out of `values`.
+   * The first value also runs for an item without `key`, since an item check can't see a missing key.
+   */
+  switch<K extends keyof T & string>(
+    key: K,
+    values: readonly NonNullable<T[K]>[],
+    body: (value: NonNullable<T[K]>, ctx: FunctionContext) => void,
+  ): void {
+    const ctx = emitInto(undefined, "HeldData.switch");
+    const [first, ...rest] = values;
+    if (first === undefined) throw new Error("HeldData.switch: needs at least one value");
+    if (!rest.length) return body(first, ctx);
+    ctx.cases(rest.map((v) => [this.is({ [key]: v } as DataMatch<T>), (c: FunctionContext) => body(v, c)] as const)).else((c) => body(first, c));
   }
 
   /** Merges `data` into the item's `custom_data`. */

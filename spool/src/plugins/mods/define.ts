@@ -31,12 +31,18 @@ export function defineMods<S extends string>(dp: Datapack, spec: ModsSpec<S>): M
     return m;
   };
   for (const pair of spec.conflicts ?? []) pair.forEach(get);
+  const clash = (ids: readonly string[]) => spec.conflicts?.find(([a, b]) => ids.includes(a) && ids.includes(b));
 
   return {
     spec,
     all,
     get,
     fitted: (m) => spec.base.copy().hasEnchantment(m.enchantment),
+    stack: (...ids) => {
+      const pair = clash(ids);
+      if (pair) throw new Error(`Mods "${pair[0]}" and "${pair[1]}" don't fit together`);
+      return ids.reduce((item, id) => item.enchant(get(id).enchantment, 1), spec.base.copy());
+    },
     overlays: (model) =>
       all.map((m) =>
         ItemModel.condition(CONDITION_PROPERTIES.COMPONENT, model(m), ItemModel.empty(), {

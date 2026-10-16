@@ -12,13 +12,13 @@ import type { Datapack, FunctionContext } from "helix";
 import { sneakingPredicate } from "../gui/carry-shared";
 import { itemEvent } from "../item_event";
 
-export interface HandSwapOptions {
+export interface HandSwapOptions<B = void> {
   /** The item, as matched in the off hand. */
   readonly item: Item;
-  /** Runs before the flip, while the item is still in the off hand. */
-  beforeFlip?(ctx: FunctionContext): void;
-  /** Runs after the flip, with the item back in the main hand. */
-  onTap(ctx: FunctionContext): void;
+  /** Runs before the flip, while the item is still in the off hand. Its result goes to `onTap`. */
+  beforeFlip?(ctx: FunctionContext): B;
+  /** Runs after the flip, with the item back in the main hand. `before` is what `beforeFlip` returned. */
+  onTap(ctx: FunctionContext, before: B): void;
   /** Runs on every inventory change of the item, after the flip and the tag are handled. */
   onChange?(ctx: FunctionContext): void;
 }
@@ -28,18 +28,18 @@ export interface HandSwap {
   readonly tag: string;
 }
 
-export function handSwap(dp: Datapack, name: string, opts: HandSwapOptions): HandSwap {
+export function handSwap<B = void>(dp: Datapack, name: string, opts: HandSwapOptions<B>): HandSwap {
   const tag = `${name}.in_off`;
   const self = () => Selector.self();
   const [main, off, cursor] = [Slot.MAINHAND, Slot.OFFHAND, Slot.CURSOR].map((s) => itemSlot(self(), s));
 
   const flip = dp.createFunction("flip").build((ctx) => {
-    opts.beforeFlip?.(ctx);
+    const before = opts.beforeFlip?.(ctx) as B;
     cursor.replace(main);
     main.replace(off);
     off.replace(cursor);
     cursor.replace(Item("minecraft:air"));
-    opts.onTap(ctx);
+    opts.onTap(ctx, before);
   });
 
   itemEvent(dp, `${name}_swap`, Trigger.inventoryChanged(opts.item), (ctx) => {

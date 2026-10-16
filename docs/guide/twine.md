@@ -41,8 +41,23 @@ routes the whole pack's per-tick work through one traceable, gateable list.
 
 ## Custom items
 
-`defineItem` builds a behavioural item - give/held/attack/use hooks - as an
-`ItemBuilder`, on top of helix's typed `Item` values.
+An item is a class decorated with `@CustomItem`, like a module. Its methods are
+its behaviours (`onUse`, `onAttack`, `onHeldTick`, `onRightClick`, `onTap`), and
+it can take mods fitted at a bench. Put it in `imports` like any module.
+
+```ts
+@CustomItem({ name: "frost_wand", item: Item.STICK.named("Frost Wand") })
+export class FrostWand implements ItemHooks {
+  onUse(ctx: FunctionContext) {
+    ctx.effect().give(ctx.self, MobEffect.GLOWING, 5);
+  }
+}
+```
+
+Any module reads an item's parts with `itemOf(dp, FrostWand)`: the item, the item
+with mods on (`stack("scope")`), a mod (`mod(id)`), the bench placer, and the
+public `<name>/give`. Items register before other modules, so this works from any
+`register`, which is what gives and shops need.
 
 ## State machines
 
@@ -53,4 +68,4 @@ scoreboard flags.
 ## Full API reference
 
 See the generated [twine API reference](/api/twine/) for `Module`, `DatapackFactory`,
-`defineItem`, `StateMachine`, and the rest of the public surface.
+`CustomItem`, `itemOf`, `StateMachine`, and the rest of the public surface.

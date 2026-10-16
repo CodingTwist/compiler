@@ -41,10 +41,16 @@ compiles to a **module** (the `DatapackModule` that emits commands).
 - [src/mob/](src/mob/) - `defineMob(...).toModule(name)`: wraps spool's `mob` plugin as a module
   (see below).
 - [src/boss/](src/boss/) - `defineBoss`: boss fights (see below).
-- [src/item/](src/item/) - `defineItem` behavioural items (`builder.ts`, `module.ts`; `mods.ts`
-  wires `.mods(spec, bench?)` and `.onTap(body)` through spool's `mods` / `hand_swap`, mods named
-  `<slug>_<id>`, defined before the behaviours so bodies can call `builder.fitted(id)`), and
-  `registry.ts`: dev-only `debug/give/<name>` functions for plain `ItemValue`s.
+- [src/item/](src/item/) - items as classes. `@CustomItem({ name, item, mods?, bench?, exact? })`
+  (`decorator.ts`) is `@Module` plus a factory hook (`setModuleFactory`) that builds the instance
+  through `wireItem` (`module.ts`): it patches the class's own `register`/`onTick` (so `@On` and
+  `this` still work) to register mods, the tap and bench (`mods.ts`, spool's `mods` / `hand_swap`),
+  the public `<name>/give`, then the class's `register`, then the `on*` behaviours, each passed the
+  item's `ItemParts`. `itemOf(dp, Class)` (`parts.ts`) returns those parts (`item`, `stack(...ids)`,
+  `mod`, `fitted`, `bench`, `give`, `holders()`) for gives and shops. Factory-built modules register
+  before plain ones (`tick-owners.ts`), so `itemOf` works from any module's `register`; it throws if
+  the item isn't in the build. `registry.ts`: dev-only `debug/give/<name>` functions for plain
+  `ItemValue`s.
 - [src/state-machine.ts](src/state-machine.ts) / [src/logger.ts](src/logger.ts) - the
   `StateMachine` helper and the per-player `Logger`.
 - [src/index.ts](src/index.ts) - the public barrel. Tests import from source paths, so moving a
@@ -161,7 +167,7 @@ order the constructor assigns, which is not visible where the groups are built.
 ### One `minecraft:tick` entry (the framework owns the tick tag)
 
 helix auto-tags _every_ function created with the `tick` tag straight into vanilla
-`minecraft:tick` (spool plugins, `defineItem` item ticks, the scoreboard clock). That's the
+`minecraft:tick` (spool plugins, item ticks, the scoreboard clock). That's the
 right un-opinionated default for a plain-helix pack, but the framework collapses it to a
 single owned entry: `consolidateTick(dp)` (run automatically at the end of
 `DatapackFactory.create`) untags every _other_ member and `function`-calls it from the root

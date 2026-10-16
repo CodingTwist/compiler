@@ -45,6 +45,8 @@ export interface Mods<S extends string = string> {
   get(id: string): ModParts<S>;
   /** Matches the base item with `m` installed. A fresh item each call. */
   fitted(m: ModParts<S>): Item;
+  /** The base item with these mods installed, as the bench leaves it: for gives and shops. Throws on a clashing pair. */
+  stack(...ids: string[]): Item;
   /** One item-model layer per mod, drawn only while it's installed. */
   overlays(model: (m: ModParts<S>) => ItemModel): ItemModel[];
 }

@@ -42,6 +42,13 @@ describe("ItemData", () => {
     });
   });
 
+  it("switchModel checks each value but the first, which is the fallback", () => {
+    const json = Bow.switchModel("pick", [0, 1, 2], (k) => ItemModel.model(`ns:${k}`)).toJson() as Record<string, any>;
+    expect(json.value).toBe("{pick:1}");
+    expect(json.on_false.value).toBe("{pick:2}");
+    expect(json.on_false.on_false.model).toBe("ns:0");
+  });
+
   it("leaves its base item alone", () => {
     Bow.is({ pick: 1 });
     expect(renderValue(new ItemPredicateArg(Bow.item), v26_3)).toBe("minecraft:crossbow");

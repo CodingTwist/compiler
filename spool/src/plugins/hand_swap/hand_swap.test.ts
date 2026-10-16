@@ -7,8 +7,11 @@ describe("handSwap", () => {
     const dp = new Datapack("test", v26_3);
     const swap = handSwap(dp.group("wand"), "wand", {
       item: Item("minecraft:stick"),
-      beforeFlip: (ctx) => ctx.say("before"),
-      onTap: (ctx) => ctx.say("tap"),
+      beforeFlip: (ctx) => {
+        ctx.say("before");
+        return "tap";
+      },
+      onTap: (ctx, before) => ctx.say(before),
       onChange: (ctx) => ctx.say("change"),
     });
     dp.report();

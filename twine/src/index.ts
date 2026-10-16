@@ -12,7 +12,8 @@ export {
   setDifficulty,
 } from "spool/plugins/difficulty";
 export type { Difficulty } from "spool/plugins/difficulty";
-export { defineItem, ItemBuilder } from "./item/builder";
+export { CustomItem } from "./item/decorator";
+export { itemOf } from "./item/parts";
 export { defineBoss, BossBuilder } from "./boss/builder";
 export { defineMob, MobBuilder, writeMobPreview } from "./mob";
 export type {
@@ -31,7 +32,7 @@ export type {
   PhaseOpts,
 } from "./boss/builder";
 export { registerItem, registerItemGiveCommands } from "./item/registry";
-export type { ItemBehaviour } from "./item/builder";
+export type { CustomItemMeta, ItemClass, ItemHooks, ItemParts } from "./item/types";
 export { StateMachine } from "./state-machine";
 export type { StateBody, StateConfig } from "./state-machine";
 export type {

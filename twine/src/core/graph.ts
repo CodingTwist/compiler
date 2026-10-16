@@ -1,5 +1,5 @@
 import type { Dimension } from "helix";
-import { getModuleMetadata, isConfiguredModule } from "./module.decorator";
+import { getModuleFactory, getModuleMetadata, isConfiguredModule } from "./module.decorator";
 import { getEventHandlers } from "./events";
 import type {
   DatapackModule,
@@ -32,7 +32,7 @@ function resolve(ref: ModuleRef): {
 } {
   return isConfiguredModule(ref)
     ? { instance: ref.instance, meta: ref.metadata }
-    : { instance: new ref(), meta: getModuleMetadata(ref) };
+    : { instance: getModuleFactory(ref)?.() ?? new ref(), meta: getModuleMetadata(ref) };
 }
 
 /**

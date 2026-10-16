@@ -24,6 +24,7 @@ export type DataMatch<T> = T extends readonly (infer U)[]
  *   Bow.set({ pick: 1 })                              // loot function for an item modifier
  *   Bow.on(Path.Player.held(Slot.MAINHAND), "pick")   // path on a holder
  *   Bow.model({ pick: 1 }, picked)                    // item-model condition
+ *   Bow.switchModel("pick", [0, 1, 2], (k) => ...)    // a model per value
  *   Bow.in(Selector.self(), Slot.MAINHAND)            // the held item, to check and edit
  */
 export class ItemDataSchema<T extends object> {
@@ -60,6 +61,16 @@ export class ItemDataSchema<T extends object> {
       predicate: "minecraft:custom_data",
       value: plainSnbt(match as PlainNbt),
     });
+  }
+
+  /**
+   * Draws `model(value)` for the value of `key` the stack holds, out of `values`.
+   * The first value also draws for a stack without `key`, since a model condition can't see a missing key.
+   */
+  switchModel<K extends keyof T & string>(key: K, values: readonly NonNullable<T[K]>[], model: (value: NonNullable<T[K]>) => ItemModel): ItemModel {
+    const [first, ...rest] = values;
+    if (first === undefined) throw new Error("ItemData.switchModel: needs at least one value");
+    return rest.reduceRight((fallback, v) => this.model({ [key]: v } as DataMatch<T>, model(v), fallback), model(first));
   }
 }
 

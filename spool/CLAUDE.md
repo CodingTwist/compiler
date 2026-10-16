@@ -220,7 +220,8 @@ item that places the GUI, usable as a recipe result) and `place(ctx)`.
 - `defineMods(dp, { base, sockets, mods, conflicts?, prefix? })`: each mod is an iron-nugget item
   (`custom_data.workbench_mod`) installing a one-level enchantment `<prefix>_<id>` (default `mod`;
   data resources aren't grouped, so two items need different prefixes). `effects` is optional:
-  a marker mod is checked with `mods.fitted(m)`. `base` is matched as given. `mods.overlays(fn)`
+  a marker mod is checked with `mods.fitted(m)`; `mods.stack(...ids)` is the base with those
+  mods installed, to give or sell. `base` is matched as given. `mods.overlays(fn)`
   gives one enchantment-conditioned item-model layer per mod.
 - `modBench(dp, mods, { title, filler, base, out, strip, carry? })` (needs `gui`): sockets, a
   preview that installs, a strip button, and conflict pairs (preview clears the output; the
@@ -228,8 +229,8 @@ item that places the GUI, usable as a recipe result) and `place(ctx)`.
   `carry.save` before they're written back; that's where the crossbow's magazine plugs in.
 - `handSwap(dp, name, { item, beforeFlip?, onTap, onChange? })`: one `itemEvent` on
   `inventory_changed`. A fresh off-hand arrival flips back through the cursor (only with the cursor
-  empty and not sneaking) and runs `onTap`; one that stays gets `<name>.in_off` (pass to
-  `carry({ tag })`). twine's `defineItem(...).mods(...).onTap(...)` wires both.
+  empty and not sneaking) and runs `onTap`, which gets what `beforeFlip` returned; one that stays gets `<name>.in_off` (pass to
+  `carry({ tag })`). twine's `@CustomItem({ mods, bench })` with an `onTap` method wires both.
 
 ## Commands
 

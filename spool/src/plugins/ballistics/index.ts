@@ -10,6 +10,8 @@ import type { LaunchSolution } from "./launch";
 export { defineRuntimeShot } from "./runtime";
 export type { RuntimeShotOptions } from "./options";
 export { emitStaticShot } from "./static";
+export { shoot } from "./shoot";
+export type { ShootOptions } from "./shoot";
 export type { BallisticOptions } from "./static";
 export { DEFAULT_SHELL } from "./shell";
 export type { ShellOptions, ShellSpec, ShellFactory } from "./shell";
@@ -34,6 +36,8 @@ export type { LaunchOptions, LaunchSolution } from "./launch";
  *   both points are known.
  * - Runtime, `dp.ballisticRuntime(name)`: solved in game from live positions. Use when the
  * target moves.
+ * - Aimed by look, `shoot(ctx, { shell, speed })`: fires from `@s`'s eyes along where it looks.
+ *   A plain function; needs no install.
  *
  * The maths is in `physics.ts` and `solve.ts`. `solveLaunch` is pure and needs no install.
  *

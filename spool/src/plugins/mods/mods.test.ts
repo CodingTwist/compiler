@@ -25,6 +25,15 @@ describe("defineMods", () => {
     expect(mods.get("split").install.render()).toBe("test:bow_split_install");
   });
 
+  it("stacks the base item with mods installed, and refuses a clashing pair", () => {
+    const dp = new Datapack("test", v26_3);
+    const mods = defineMods(dp, { ...spec, conflicts: [] });
+    dp.public("give").build((ctx) => ctx.playerGive(ctx.self, mods.stack("scope", "split")));
+    dp.report();
+    expect([...dp.files.values()].join("\n")).toMatch(/give @s minecraft:crossbow\[.*"test:mod_scope":1.*"test:mod_split":1/);
+    expect(() => defineMods(new Datapack("t", v26_3), spec).stack("scope", "split")).toThrow("don't fit together");
+  });
+
   it("rejects a conflict naming a mod that doesn't exist", () => {
     const dp = new Datapack("test", v26_3);
     expect(() => defineMods(dp, { ...spec, conflicts: [["scope", "nope"]] })).toThrow('No mod "nope"');

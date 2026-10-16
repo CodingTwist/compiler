@@ -86,3 +86,14 @@ describe("item slots", () => {
     expect(bag().mag.slot(3).path.render()).toBe(`mag[{Slot:${Byte(3).render()}}]`);
   });
 });
+
+describe("HeldData.switch", () => {
+  it("checks every value but the first, which runs for no match", () => {
+    const files = pack((ctx) => Bow.in(Selector.self(), Slot.MAINHAND).switch("pick", [0, 1, 2], (k, c) => c.say(`k${k}`)));
+    const all = [...files.values()].join("\n");
+    expect(all).toContain("custom_data~{pick:1}");
+    expect(all).toContain("custom_data~{pick:2}");
+    expect(all).not.toContain("custom_data~{pick:0}");
+    for (const k of [0, 1, 2]) expect(all).toContain(`say k${k}`);
+  });
+});
