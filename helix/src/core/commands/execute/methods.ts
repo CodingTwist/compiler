@@ -8,6 +8,7 @@ import { ItemSlot, Swizzle } from "../../values";
 import { ItemValue } from "../../values/item";
 // Type-only: erased at runtime, so it can't form the import cycle a value import would.
 import type { FunctionRef } from "../../function_ref";
+import { notePlumbing } from "../../debug/sources";
 import { ExecuteBuilder } from "./builder";
 import { ReturnRunNode } from "./handler";
 import { ExecuteNode, type Cond } from "./types";
@@ -99,6 +100,7 @@ FunctionContext.prototype.whenItems = function (
   build: (ctx: FunctionContext) => void,
   mode: Cond = "if",
 ): void {
+  notePlumbing(this.fn, "whenItems", "use ctx.if(itemSlot(target, slot).has(item), build)");
   const chain = this.execute();
   (mode === "if" ? chain.ifItems : chain.unlessItems).call(
     chain,

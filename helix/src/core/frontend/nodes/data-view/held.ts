@@ -29,7 +29,7 @@ const EQUIPMENT: readonly string[] = [Slot.MAINHAND, Slot.OFFHAND, Slot.HEAD, Sl
 export class HeldData<T extends object> extends ItemSlotRef {
   constructor(
     readonly schema: ItemDataSchema<T>,
-    who: Selector,
+    readonly who: Selector,
     slot: ItemSlot,
   ) {
     super(who, slot);

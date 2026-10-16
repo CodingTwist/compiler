@@ -172,7 +172,7 @@ export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, 
     if (edit) edit.rescue(ctx);
     else
       for (const sock of p.layout.sockets)
-        ejectVia(eject, cartHost.ifItems(ctx.execute(), Slot.container(sock.at), Item("*")), sock.at);
+        ejectVia(ctx, eject, sock.at, cartHost.slot(Slot.container(sock.at)).has(Item("*")));
     ctx.entity(Selector.self()).remove(NbtPath("Items"));
     ctx.execute().on(Relation.PASSENGERS).run((b) => b.kill(Selector.self()));
     ctx.kill(Selector.self());

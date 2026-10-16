@@ -8,6 +8,9 @@ import { Nbt, Byte } from "../values/nbt";
 import { buildDatapack } from "../codegen/codegen";
 import { formatCostReport } from "../report/cost";
 import { v1_21_4 } from "../../versions/profiles";
+import { itemSlot } from "../frontend/nodes/item-slot";
+import { Item } from "../values/item";
+import { Slot } from "../values/enums";
 import type { DebugOptions } from "./sources";
 
 /** The line this is called from, in the same (source-mapped) numbering capture uses. */
@@ -88,5 +91,20 @@ describe("debug source tracking", () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("warns on a low-level call from author code, but not on the verb built from it", () => {
+    const dp = new Datapack("dbg", v1_21_4, undefined, { debug: { sources: true } });
+    const hand = itemSlot(Selector.self(), Slot.MAINHAND);
+    let raw = 0;
+    dp.createFunction("f").build((ctx) => {
+      ctx.if(hand.has(Item("minecraft:stick")), (c) => c.say("verb"));
+      raw = here() + 1;
+      ctx.execute().ifItems(Selector.self(), Slot.MAINHAND, Item("minecraft:stick")).run((c) => c.say("raw"));
+    });
+    const found = dp.report().lints.filter((l) => l.rule === "plumbing");
+    expect(found).toHaveLength(1);
+    expect(found[0].source).toMatch(new RegExp(`sources\\.test\\.ts:${raw}:`));
+    expect(found[0].hint).toContain("itemSlot");
   });
 });

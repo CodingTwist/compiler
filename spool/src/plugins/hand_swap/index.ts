@@ -7,7 +7,7 @@
  * The flip parks the main-hand item on the cursor, so it only runs while the cursor is empty.
  * Every body runs as the player. Needs no install.
  */
-import { Item, Selector, Slot, Trigger } from "helix";
+import { and, Detect, Item, itemSlot, Selector, Slot, Trigger } from "helix";
 import type { Datapack, FunctionContext } from "helix";
 import { sneakingPredicate } from "../gui/carry-shared";
 import { itemEvent } from "../item_event";
@@ -31,26 +31,28 @@ export interface HandSwap {
 export function handSwap(dp: Datapack, name: string, opts: HandSwapOptions): HandSwap {
   const tag = `${name}.in_off`;
   const self = () => Selector.self();
-  const inOff = (ctx: FunctionContext) => ctx.execute().ifItems(self(), Slot.OFFHAND, opts.item);
+  const [main, off, cursor] = [Slot.MAINHAND, Slot.OFFHAND, Slot.CURSOR].map((s) => itemSlot(self(), s));
 
   const flip = dp.createFunction("flip").build((ctx) => {
     opts.beforeFlip?.(ctx);
-    ctx.item().replaceEntityFromEntity(self(), Slot.CURSOR, self(), Slot.MAINHAND);
-    ctx.item().replaceEntityFromEntity(self(), Slot.MAINHAND, self(), Slot.OFFHAND);
-    ctx.item().replaceEntityFromEntity(self(), Slot.OFFHAND, self(), Slot.CURSOR);
-    ctx.item().replaceEntityWith(self(), Slot.CURSOR, Item("minecraft:air"));
+    cursor.replace(main);
+    main.replace(off);
+    off.replace(cursor);
+    cursor.replace(Item("minecraft:air"));
     opts.onTap(ctx);
   });
 
   itemEvent(dp, `${name}_swap`, Trigger.inventoryChanged(opts.item), (ctx) => {
     // Only a fresh arrival flips back: the tag marks one that stayed.
-    inOff(ctx)
-      .unlessEntity(self().tag(tag))
-      .unlessEntity(self().predicate(sneakingPredicate(dp)))
-      .unlessItems(self(), Slot.CURSOR, Item("*"))
-      .run((b) => b.call(flip));
-    inOff(ctx).run((b) => b.tag().add(self(), tag));
-    ctx.execute().unlessItems(self(), Slot.OFFHAND, opts.item).run((b) => b.tag().remove(self(), tag));
+    const fresh = and(
+      off.has(opts.item),
+      Detect.noEntity(self().tag(tag)),
+      Detect.noEntity(self().predicate(sneakingPredicate(dp))),
+      cursor.lacks(Item("*")),
+    );
+    ctx.if(fresh, (c) => c.call(flip));
+    ctx.if(off.has(opts.item), (c) => c.tag().add(self(), tag));
+    ctx.if(off.lacks(opts.item), (c) => c.tag().remove(self(), tag));
     opts.onChange?.(ctx);
   });
   return { tag };

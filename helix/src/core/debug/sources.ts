@@ -62,6 +62,7 @@ export function sourceOf(
   return locs.get(fn)?.get(node);
 }
 
+const TEST = /\.test\.[cm]?[jt]s$/;
 const FRAME = /\(?(?:file:\/\/)?([^\s()]+):(\d+):(\d+)\)?$/;
 
 // Cache of source-mapped locations per call site. Formatting stacks is expensive, so each
@@ -95,12 +96,43 @@ export function captureSource(fn: FunctionNode, node: ASTNode): void {
   if (loc) byNode.set(node, loc);
 }
 
+/** A low-level helix call made straight from author code, for the report's `plumbing` lint. */
+export interface PlumbingCall {
+  call: string;
+  hint: string;
+  source: SourceLoc;
+}
+
+// Keyed by the authored function, since an `if` body it lands in may be inlined away.
+const plumbing = new WeakMap<FunctionNode, PlumbingCall[]>();
+
+/**
+ * Records that the caller of a low-level helix method is author code, with a `hint` naming the
+ * verb to use instead. Calls from helix and the libraries on it are skipped: they're the verbs.
+ */
+export function notePlumbing(fn: FunctionNode, call: string, hint: string): void {
+  if (!enabled) return;
+  // Error, notePlumbing, the helix method, its caller.
+  const m = FRAME.exec((new Error().stack ?? "").split("\n")[3]?.trim() ?? "");
+  if (!m || !isAuthor(m[1])) return;
+  const file = m[1].replace(/^file:\/\//, "").replace(/\\/g, "/");
+  if (!TEST.test(file) && ignored.some((r) => file.startsWith(r.root))) return;
+  const calls = plumbing.get(fn.root) ?? [];
+  calls.push({ call, hint, source: `${relative(file)}:${m[2]}:${m[3]}` });
+  plumbing.set(fn.root, calls);
+}
+
+/** The {@link notePlumbing} calls recorded under `fn`. */
+export function plumbingIn(fn: FunctionNode): readonly PlumbingCall[] {
+  return plumbing.get(fn) ?? [];
+}
+
 /** Whether a frame in file `name` counts as the author (vs. a library/runtime frame to skip). */
 function isAuthor(name: string | null | undefined): boolean {
   if (!name || name.startsWith("node:") || name.includes("/node_modules/"))
     return false;
   const file = name.replace(/^file:\/\//, "").replace(/\\/g, "/");
-  if (/\.test\.[cm]?[jt]s$/.test(file)) return true; // a test file is always the author
+  if (TEST.test(file)) return true; // a test file is always the author
   const lib = ignored.find((r) => file.startsWith(r.root));
   return !lib || lib.framework; // the author, or a framework's own line
 }

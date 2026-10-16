@@ -93,7 +93,8 @@ export type LintRule =
   | "constant-condition"
   | "group-execute"
   | "duplicate-function"
-  | "chain-limit";
+  | "chain-limit"
+  | "plumbing";
 
 export interface Lint {
   rule: LintRule;

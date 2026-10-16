@@ -17,7 +17,7 @@ const spec = (over: Partial<GuiSpec<Keys>> = {}): GuiSpec<Keys> => ({
     out: { at: 16, output: true },
     strip: { at: 24, button: Item("minecraft:barrier"), onClick: (ctx) => ctx.say("strip") },
   },
-  preview: (ctx, s, host) => host.copy(ctx, s.out, s.base),
+  preview: (_ctx, s, host) => void host.slot(s.out).replace(host.slot(s.base)),
   ...over,
 });
 

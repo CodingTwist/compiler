@@ -1,3 +1,4 @@
+import type { SourceLoc } from "../../../debug/sources";
 import type { LintRule } from "../types";
 import type { Sel } from "../selectors";
 
@@ -7,6 +8,8 @@ export type AddLint = (
   line: string,
   i: number,
   hint: string,
+  /** Where the author wrote it, when that isn't the line's own source. */
+  source?: SourceLoc,
 ) => void;
 
 /** One rendered command line, as every rule sees it. */

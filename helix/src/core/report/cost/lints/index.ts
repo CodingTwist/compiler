@@ -18,6 +18,7 @@ import {
 } from "./exact";
 import { duplicateFunctions } from "./duplicate";
 import { chainLimit } from "./chain";
+import { plumbing } from "./plumbing";
 import { collectScans, nbtWrite, pollTrigger, repeatedSelector } from "./tick";
 import type { AddLint, FnState, LineCheck } from "./types";
 
@@ -36,8 +37,8 @@ export function lint(
   const allowedLints: Lint[] = [];
   const addFor = (fn: string): AddLint => {
     const p = period.get(fn);
-    return (rule, line, i, hint) => {
-      const source = dp.sourceMap.get(fn)?.[i];
+    return (rule, line, i, hint, at) => {
+      const source = at ?? dp.sourceMap.get(fn)?.[i];
       const allowed = allowedFor(rule, fn);
       const l: Lint = {
         rule,
@@ -91,6 +92,7 @@ export function lint(
   }
   duplicateFunctions(dp, addFor);
   chainLimit(dp, addFor);
+  plumbing(dp, addFor);
   return { lints: collapse(lints), allowedLints: collapse(allowedLints) };
 }
 
@@ -98,7 +100,8 @@ export function lint(
 function collapse(lints: Lint[]): Lint[] {
   const out = new Map<string, Lint>();
   for (const l of lints) {
-    const key = `${l.rule}|${l.fn}|${l.hint}`;
+    // Each plumbing call is its own author line to fix.
+    const key = `${l.rule}|${l.fn}|${l.hint}|${l.rule === "plumbing" ? l.source : ""}`;
     const seen = out.get(key);
     if (seen) seen.count = (seen.count ?? 1) + 1;
     else out.set(key, { ...l });

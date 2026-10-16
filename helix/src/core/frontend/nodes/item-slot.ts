@@ -3,6 +3,7 @@ import { currentContext } from "../context/ambient";
 import type { Detector } from "../detect";
 import type { Selector } from "./selector";
 import type { ItemSlot } from "../../values/enums";
+import { PosValue, type Pos } from "../../values/pos";
 import type { ItemValue } from "../../values/item";
 import type { Enchantment } from "../../values/resource.generated";
 import { InlineItemModifier, ItemModifier, ItemModifierRef } from "../../values/item-modifier";
@@ -16,32 +17,36 @@ export function emitInto(ctx: FunctionContext | undefined, what: string): Functi
 }
 
 /**
- * One item slot on an entity, like an {@link AttributeRef} for items. Checks are detectors for
- * `ctx.if`; changes emit into the ambient context.
+ * One item slot on an entity or a container block, like an {@link AttributeRef} for items.
+ * Checks are detectors for `ctx.if`; changes emit into the ambient context.
  *
  *   const hand = itemSlot(Selector.self(), Slot.MAINHAND);
  *   ctx.if(hand.has(Item("minecraft:crossbow")), () => hand.enchant(fireBolts));
  */
 export class ItemSlotRef {
   constructor(
-    readonly who: Selector,
+    readonly on: Selector | Pos,
     readonly slot: ItemSlot,
   ) {}
 
   /** Holds when the slot has `item`. */
   has(item: ItemValue): Detector {
-    return (b) => void b.ifItems(this.who, this.slot, item);
+    const on = this.on;
+    return (b) => void (on instanceof PosValue ? b.ifItemsBlock(on, this.slot, item) : b.ifItems(on, this.slot, item));
   }
 
   /** Holds when the slot doesn't have `item`. */
   lacks(item: ItemValue): Detector {
-    return (b) => void b.unlessItems(this.who, this.slot, item);
+    const on = this.on;
+    return (b) => void (on instanceof PosValue ? b.unlessItemsBlock(on, this.slot, item) : b.unlessItems(on, this.slot, item));
   }
 
   /** Runs `modifier` on the item. An unregistered {@link ItemModifier} is written into the command. */
   modify(modifier: ItemModifierRef | ItemModifier, ctx?: FunctionContext): this {
     const m = modifier instanceof ItemModifier ? new InlineItemModifier(modifier) : modifier;
-    emitInto(ctx, "itemSlot").item().modifyEntity(this.who, this.slot, m);
+    const item = emitInto(ctx, "itemSlot").item();
+    if (this.on instanceof PosValue) item.modifyBlock(this.on, this.slot, m);
+    else item.modifyEntity(this.on, this.slot, m);
     return this;
   }
 
@@ -52,9 +57,17 @@ export class ItemSlotRef {
     return this.modify(m);
   }
 
-  /** Puts `item` in the slot. */
-  replace(item: ItemValue, ctx?: FunctionContext): this {
-    emitInto(ctx, "itemSlot").item().replaceEntityWith(this.who, this.slot, item);
+  /** Puts `source` in the slot: an item, or a copy of what another slot holds. */
+  replace(source: ItemValue | ItemSlotRef, ctx?: FunctionContext): this {
+    const item = emitInto(ctx, "itemSlot").item();
+    const [to, at] = [this.on, this.slot];
+    if (source instanceof ItemSlotRef) {
+      const [from, fromAt] = [source.on, source.slot];
+      if (to instanceof PosValue)
+        from instanceof PosValue ? item.replaceBlockFromBlock(to, at, from, fromAt) : item.replaceBlockFromEntity(to, at, from, fromAt);
+      else from instanceof PosValue ? item.replaceEntityFromBlock(to, at, from, fromAt) : item.replaceEntityFromEntity(to, at, from, fromAt);
+    } else if (to instanceof PosValue) item.replaceBlockWith(to, at, source);
+    else item.replaceEntityWith(to, at, source);
     return this;
   }
 
@@ -64,5 +77,5 @@ export class ItemSlotRef {
   }
 }
 
-/** One item slot on `who`. See {@link ItemSlotRef}. */
-export const itemSlot = (who: Selector, slot: ItemSlot): ItemSlotRef => new ItemSlotRef(who, slot);
+/** One item slot on an entity or the block at a position. See {@link ItemSlotRef}. */
+export const itemSlot = (on: Selector | Pos, slot: ItemSlot): ItemSlotRef => new ItemSlotRef(on, slot);

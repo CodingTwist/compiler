@@ -1,4 +1,4 @@
-import { Id, Item, ItemModifier, LootFunction, NbtPath, Objective, Range, Relation, ScoreTarget, Selector, Slot, Trigger } from "helix";
+import { and, Id, Item, itemSlot, LootFunction, NbtPath, Objective, Range, Relation, ScoreTarget, Selector, Slot, Trigger } from "helix";
 import type { Datapack, FunctionContext, FunctionRef, ItemSlot } from "helix";
 import { ejectVia } from "./eject";
 import type { GuiState } from "./context";
@@ -32,38 +32,31 @@ export function buildEdit(
   edit: CarryEdit<string>,
   reconcile: (ctx: FunctionContext) => void,
 ): EditParts {
-  const show = Slot.container(showAt);
+  const slot = (at: number) => cartHost.slot(Slot.container(at));
+  const show = slot(showAt);
   const held: Held = { who: Selector.allPlayers().tag(HOLDER).limit(1), slot: heldSlot };
   // The shown copy is marked so a taken one can be cleared without touching the real item.
   const shown = Item(item.baseId()).subPredicate("custom_data", { gui_shown: id });
-  // Named per gui, since item modifiers aren't grouped and each marks its own id.
-  const mark = g.itemModifier(`${g.path}/shown`, new ItemModifier().apply(LootFunction.setCustomData({ gui_shown: id })));
   const eject = s.ejector(cartHost);
   const near = () => Selector.allPlayers().distance(Range.atMost(8));
 
-  const redraw = (ctx: FunctionContext) => {
-    ctx.item().replaceEntityFromEntity(Selector.self(), show, held.who, held.slot);
-    cartHost.modify(ctx, show, mark);
+  const redraw = () => {
+    show.replace(itemSlot(held.who, held.slot));
+    show.apply(LootFunction.setCustomData({ gui_shown: id }));
   };
 
   // F over a slot swaps the held item into the menu: it takes the menu's state, then goes back out.
   const rescues = [showAt, ...layout.sockets.map((sock) => sock.at)].map((at) =>
     g.createFunction(`rescue_${at}`).build((ctx) => {
-      cartHost
-        .ifItems(ctx.execute(), Slot.container(at), Item(item.baseId()))
-        .run((b) => edit.save(b, cartHost, { who: Selector.self(), slot: Slot.container(at) }));
-      ejectVia(eject, ctx.execute(), at);
-      cartHost.set(ctx, Slot.container(at), Item("minecraft:air"));
+      ctx.if(slot(at).has(Item(item.baseId())), (c) => edit.save(c, cartHost, { who: Selector.self(), slot: Slot.container(at) }));
+      ejectVia(ctx, eject, at);
+      slot(at).replace(Item("minecraft:air"));
     }),
   );
   const rescue = (ctx: FunctionContext) => {
-    cartHost
-      .unlessItems(cartHost.ifItems(ctx.execute(), show, ANY()), show, shown)
-      .run((b) => b.call(rescues[0]));
+    ctx.if(and(show.has(ANY()), show.lacks(shown)), (c) => c.call(rescues[0]));
     layout.sockets.forEach((sock, i) =>
-      cartHost
-        .unlessItems(cartHost.ifItems(ctx.execute(), Slot.container(sock.at), ANY()), Slot.container(sock.at), sock.accepts)
-        .run((b) => b.call(rescues[i + 1])),
+      ctx.if(and(slot(sock.at).has(ANY()), slot(sock.at).lacks(sock.accepts)), (c) => c.call(rescues[i + 1])),
     );
   };
 
@@ -81,7 +74,7 @@ export function buildEdit(
   const dirty = s.work.score(ScoreTarget("#dirty"));
   const load = g.createFunction("load").build((ctx) => {
     edit.load(ctx, cartHost, held);
-    redraw(ctx);
+    redraw();
     snapshot(ctx);
   });
   g.allowNbtRead(load, "runs once as the cart spawns");
@@ -90,7 +83,7 @@ export function buildEdit(
     rescue(ctx);
     ctx.clear(near(), shown);
     edit.save(ctx, cartHost, held);
-    redraw(ctx);
+    redraw();
     snapshot(ctx);
   });
   const check = g.createFunction("check").build((ctx) => {

@@ -1,6 +1,6 @@
-import { EntityType, Item, ItemEntity, Pos, Selector, Slot } from "helix";
-import type { Datapack, MacroFn } from "helix";
-import type { Chain, GuiHost } from "./host";
+import { EntityType, Item, ItemEntity, Pos, Selector, Slot, itemSlot } from "helix";
+import type { Condition, Datapack, FunctionContext, MacroFn } from "helix";
+import type { GuiHost } from "./host";
 
 export type Ejector = MacroFn<{ slot: number }>;
 
@@ -22,7 +22,7 @@ export function buildEjector(g: Datapack, host: GuiHost): Ejector {
       ItemEntity({ item: Item("minecraft:stone").stackNbt(), tags: [EJECTED], pickupDelay: 0 }),
       Pos.rel(0, LIFT, 0),
     );
-    host.copyInto(ctx, ejected(), Slot.CONTENTS, Slot.container(a.slot));
+    itemSlot(ejected(), Slot.CONTENTS).replace(host.slot(Slot.container(a.slot)), ctx);
     ctx.tag().remove(ejected(), EJECTED);
   });
   g.allow("repeated-selector", fn, "runs only when a slot needs fixing, and the tag picks one fresh item");
@@ -30,7 +30,8 @@ export function buildEjector(g: Datapack, host: GuiHost): Ejector {
   return fn;
 }
 
-/** Ends `chain` by dropping a copy of slot `n` above the host, in one command. */
-export function ejectVia(eject: Ejector, chain: Chain, n: number): void {
-  chain.runOrInline((b) => b.invoke(eject, { slot: n }));
+/** Drops a copy of slot `n` above the host, if `when` holds. */
+export function ejectVia(ctx: FunctionContext, eject: Ejector, n: number, when?: Condition): void {
+  if (when) ctx.if(when, (c) => void c.invoke(eject, { slot: n }));
+  else ctx.invoke(eject, { slot: n });
 }

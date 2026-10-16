@@ -192,8 +192,8 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   function, one `return run` line per chain, so the body runs once. `and` puts a chain that moves
   position last so it can't shift the other guards.
 - **Item slots and NBT views** (`frontend/nodes/item-slot.ts`, `frontend/nodes/data-view/`):
-  `itemSlot(who, slot)` and `ItemData(...).in(who, slot)` give detectors (`has`/`lacks`/`is`) and
-  ambient verbs (`modify`/`enchant`/`set`); an unregistered `ItemModifier` renders inline in the
+  `itemSlot(entity | pos, slot)` and `ItemData(...).in(who, slot)` give detectors (`has`/`lacks`/`is`) and
+  ambient verbs (`modify`/`enchant`/`set`, `replace(item | otherSlot)`); `ExecuteBuilder.when(detector)` puts one in a `store` chain; an unregistered `ItemModifier` renders inline in the
   command (1.20.5+). `edit`/`view` copy the item's `custom_data` to storage `helix:item_data data`,
   run the body on typed `DataView`s, and `edit` copies back the touched keys with an inline
   `copy_custom_data` (`write` skips the read, for any slot). One scratch: nested edits throw at

@@ -7,6 +7,8 @@ import {
   ContextInt as i,
   Enchantment,
   Item,
+  itemSlot,
+  and,
   ItemModifier,
   LootFunction,
   Nbt,
@@ -101,8 +103,8 @@ const bench = dp.gui("bench", {
     ping: { at: 24, button: Item("minecraft:barrier"), onClick: (ctx) => void ctx.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK) },
   },
   preview: (ctx, s, host) => {
-    host.copy(ctx, s.out, s.base);
-    host.ifItems(ctx.execute(), s.mod, modItem).run((b) => host.modify(b, s.out, multishot));
+    host.slot(s.out).replace(host.slot(s.base));
+    ctx.if(host.slot(s.mod).has(modItem), () => host.slot(s.out).modify(multishot));
     // Marks whoever has it open, which the test reads back.
     host.viewers(ctx, (v) => v.tag().add(Selector.self(), "gui.viewing"));
   },
@@ -127,15 +129,15 @@ bench.carry(Item("minecraft:crossbow").chargedProjectiles(), {
     show: "base",
     slots: mag.slots,
     load: (ctx, host, held) => {
-      ctx.execute().ifItems(held.who, held.slot, multishotCrossbow).run((b) => host.set(b, bench.slots.mod, modItem));
+      ctx.if(itemSlot(held.who, held.slot).has(multishotCrossbow), () => host.slot(bench.slots.mod).replace(modItem));
       mag.load(ctx, host, held);
     },
     save: (ctx, host, held) => {
       mag.save(ctx, host, held);
-      host.ifItems(ctx.execute().unlessItems(held.who, held.slot, multishotCrossbow), bench.slots.mod, modItem)
-        .run((b) => b.item().modifyEntity(held.who, held.slot, multishot));
-      host.unlessItems(ctx.execute().ifItems(held.who, held.slot, multishotCrossbow), bench.slots.mod, modItem)
-        .run((b) => b.item().modifyEntity(held.who, held.slot, unmultishot));
+      const item = itemSlot(held.who, held.slot);
+      const mod = host.slot(bench.slots.mod);
+      ctx.if(and(item.lacks(multishotCrossbow), mod.has(modItem)), () => item.modify(multishot));
+      ctx.if(and(item.has(multishotCrossbow), mod.lacks(modItem)), () => item.modify(unmultishot));
     },
   },
 });

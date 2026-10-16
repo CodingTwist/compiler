@@ -1,5 +1,5 @@
-import { Component, Item, ItemEntity, Pos, Selector, Slot, SoundEvent, SoundSource } from "helix";
-import type { Datapack, ExecuteBuilder, FunctionContext } from "helix";
+import { and, Component, Detect, Item, ItemEntity, itemSlot, Pos, Selector, Slot, SoundEvent, SoundSource } from "helix";
+import type { Condition, Datapack, FunctionContext } from "helix";
 import type { Gui, GuiHost, GuiSlot, SocketSlot } from "../gui";
 import type { BenchOptions, ModParts, Mods } from "./types";
 
@@ -13,9 +13,10 @@ export function modBench<S extends string>(dp: Datapack, mods: Mods<S>, opts: Be
   const { sockets, base } = mods.spec;
   const socketOf = (m: ModParts<S>) => Slot.container(sockets[m.def.socket]);
   const pairs = (mods.spec.conflicts ?? []).map(([a, b]) => [mods.get(a), mods.get(b)] as const);
+  const AIR = () => Item("minecraft:air");
   // Each pair's two mods both sitting in their sockets.
-  const bothIn = (ctx: FunctionContext, host: GuiHost, a: ModParts<S>, b: ModParts<S>): ExecuteBuilder =>
-    host.ifItems(host.ifItems(ctx.execute(), socketOf(a), a.item), socketOf(b), b.item);
+  const bothIn = (host: GuiHost, a: ModParts<S>, b: ModParts<S>): Condition =>
+    and(host.slot(socketOf(a)).has(a.item), host.slot(socketOf(b)).has(b.item));
   const clash = (a: ModParts<S>, b: ModParts<S>) => Component(`The ${a.def.name} and ${b.def.name} don't fit together`);
 
   const slots: Record<string, GuiSlot> = {};
@@ -32,9 +33,10 @@ export function modBench<S extends string>(dp: Datapack, mods: Mods<S>, opts: Be
     onClick: (ctx: FunctionContext, host: GuiHost, clicker: Selector) => {
       // Nobody clicked if the button was dropped out, and the mods would go nowhere.
       for (const m of mods.all) {
-        host.ifItems(ctx.execute().ifEntity(clicker), socketOf(m), m.item).run((b) => {
+        const socket = host.slot(socketOf(m));
+        ctx.if(and(Detect.entity(clicker), socket.has(m.item)), (b) => {
           b.playerGive(clicker, m.item);
-          host.set(b, socketOf(m), Item("minecraft:air"));
+          socket.replace(AIR());
         });
       }
     },
@@ -47,18 +49,21 @@ export function modBench<S extends string>(dp: Datapack, mods: Mods<S>, opts: Be
     filler: opts.filler,
     slots,
     preview: (ctx, s, host) => {
+      const [base, out] = [host.slot(s.base), host.slot(s.out)];
       // A mod whose socket is already full drops on the bench instead.
-      for (const m of mods.all)
-        host.ifItems(ctx.execute(), s.base, mods.fitted(m)).run((b) => {
-          host.ifItems(b.execute(), s[m.def.socket], Item("*")).run((c) => void c.summon(ItemEntity({ item: m.item.stackNbt(), pickupDelay: 0 }), Pos.rel(0, 0.6, 0)));
-          host.unlessItems(b.execute(), s[m.def.socket], Item("*")).run((c) => host.set(c, s[m.def.socket], m.item));
-          host.modify(b, s.base, m.remove);
+      for (const m of mods.all) {
+        const socket = host.slot(s[m.def.socket]);
+        ctx.if(base.has(mods.fitted(m)), (b) => {
+          b.if(socket.has(Item("*")), (c) => void c.summon(ItemEntity({ item: m.item.stackNbt(), pickupDelay: 0 }), Pos.rel(0, 0.6, 0)));
+          b.if(socket.lacks(Item("*")), () => socket.replace(m.item));
+          base.modify(m.remove);
         });
-      host.copy(ctx, s.out, s.base);
-      for (const m of mods.all) host.ifItems(ctx.execute(), s[m.def.socket], m.item).run((b) => host.modify(b, s.out, m.install));
+      }
+      out.replace(base);
+      for (const m of mods.all) ctx.if(host.slot(s[m.def.socket]).has(m.item), () => out.modify(m.install));
       for (const [a, b] of pairs)
-        bothIn(ctx, host, a, b).run((c) => {
-          host.set(c, s.out, Item("minecraft:air"));
+        ctx.if(bothIn(host, a, b), (c) => {
+          out.replace(AIR());
           host.viewers(c, (v) => v.title().actionbar(Selector.self(), clash(a, b)));
         });
     },
@@ -74,28 +79,29 @@ export function modBench<S extends string>(dp: Datapack, mods: Mods<S>, opts: Be
         show: "base",
         slots: carry.slots,
         load: (ctx, host, held) => {
-          for (const m of mods.all) ctx.execute().ifItems(held.who, held.slot, mods.fitted(m)).run((b) => host.set(b, socketOf(m), m.item));
+          const item = itemSlot(held.who, held.slot);
+          for (const m of mods.all) ctx.if(item.has(mods.fitted(m)), () => host.slot(socketOf(m)).replace(m.item));
           carry.load?.(ctx, host, held);
         },
         save: (ctx, host, held) => {
           carry.save?.(ctx, host, held);
+          const item = itemSlot(held.who, held.slot);
           // Of a clashing pair, the one just put in goes back.
           for (const [a, b] of pairs) {
             const bounce = (m: ModParts<S>) => (c: FunctionContext) => {
               c.playerGive(held.who, m.item);
-              host.set(c, socketOf(m), Item("minecraft:air"));
+              host.slot(socketOf(m)).replace(AIR());
               c.title().actionbar(held.who, clash(a, b));
               c.playsound(SoundEvent.ENTITY_VILLAGER_NO, { source: SoundSource.PLAYER, to: held.who });
             };
-            bothIn(ctx, host, a, b).ifItems(held.who, held.slot, mods.fitted(a)).run(bounce(b));
-            bothIn(ctx, host, a, b).run(bounce(a));
+            ctx.if(and(bothIn(host, a, b), item.has(mods.fitted(a))), bounce(b));
+            ctx.if(bothIn(host, a, b), bounce(a));
           }
           // Install what's in a socket and not on the item; remove what's on it and not in its socket.
           for (const m of mods.all) {
-            const has = () => ctx.execute().ifItems(held.who, held.slot, mods.fitted(m));
-            const hasNot = () => ctx.execute().unlessItems(held.who, held.slot, mods.fitted(m));
-            host.ifItems(hasNot(), socketOf(m), m.item).run((b) => b.item().modifyEntity(held.who, held.slot, m.install));
-            host.unlessItems(has(), socketOf(m), m.item).run((b) => b.item().modifyEntity(held.who, held.slot, m.remove));
+            const socket = host.slot(socketOf(m));
+            ctx.if(and(item.lacks(mods.fitted(m)), socket.has(m.item)), () => item.modify(m.install));
+            ctx.if(and(item.has(mods.fitted(m)), socket.lacks(m.item)), () => item.modify(m.remove));
           }
         },
       },

@@ -37,6 +37,15 @@ the **built `dist/`**, symlinked into `node_modules`, not the source. So:
   them per version - never string-interpolate command fragments. If the typed API can't yet
   express a concept, **add it to the API first**, then compose. The only sanctioned raw
   JSON is data resources via `dp.registryFile(...)`.
+- **Pack code reads as game logic; helix does the commands.** Say what happens
+  (`slot.has(item)`, `slot.replace(otherSlot)`, `bow.edit((d) => d.mag.slot(n).take(1))`,
+  `ctx.if(...).elif(...).else(...)`, `and`/`or`/`not`) and let helix choose the commands. These
+  mean a verb is missing, so add it to helix first: raw `execute` chains for a condition,
+  `returnRun` standing in for if/else, score round trips to change NBT, storage copies by hand,
+  and a registered item modifier used once (pass the `ItemModifier` inline). Raw chains stay
+  only where they are the point: a ported datapack, or `store` maths into NBT. `helix report`
+  warns on these as `plumbing` when author code calls them directly; silence a deliberate
+  one with `ctx.allow("plumbing", why)`.
 - **Advancement triggers before tick polling.** For anything a _player_ does (use/consume
   an item, hurt/kill an entity, place a block, enter an area, inventory change...), reach
   for an advancement trigger (helix `Trigger.*` + `dp.advancement`) before a tick/`@On`

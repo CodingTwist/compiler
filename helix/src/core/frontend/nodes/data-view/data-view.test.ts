@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Byte, Datapack, Id, Item, ItemData, Selector, Slot, StorageData, itemSlot, type StoredStack } from "../../../../index";
+import { Byte, Datapack, Id, Item, ItemData, Pos, Selector, Slot, StorageData, itemSlot, type StoredStack } from "../../../../index";
 import { v26_3 } from "../../../../versions/profiles";
 import { buildDatapack } from "../../../codegen/codegen";
 import { Sim } from "../../../sim";
@@ -73,6 +73,13 @@ describe("item slots", () => {
     expect(out).toBe(
       'execute unless items entity @s weapon.mainhand minecraft:bow run item modify entity @s weapon.mainhand {type:"minecraft:set_enchantments",enchantments:{"t:x":2}}',
     );
+  });
+
+  it("reaches a block's slot and copies between slots", () => {
+    const box = itemSlot(Pos.here(), Slot.container(0));
+    const hand = itemSlot(Selector.self(), Slot.MAINHAND);
+    const out = text(pack((ctx) => void ctx.if(box.has(Item("*")), () => void hand.replace(box))));
+    expect(out).toBe("execute if items block ~ ~ ~ container.0 * run item replace entity @s weapon.mainhand from block ~ ~ ~ container.0");
   });
 
   it("stores a byte Slot", () => {

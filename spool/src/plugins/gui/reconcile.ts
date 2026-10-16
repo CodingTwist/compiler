@@ -1,12 +1,11 @@
-import { Byte, Item, NbtPath, Range, ScoreTarget, Selector, Slot } from "helix";
-import type { Datapack, FunctionContext, FunctionRef, ItemSlot } from "helix";
+import { and, Byte, Item, NbtPath, not, Range, ScoreTarget, Selector, Slot } from "helix";
+import type { Condition, Datapack, FunctionContext, FunctionRef, ItemSlot } from "helix";
 import type { GuiState } from "./context";
 import { ejectVia } from "./eject";
 import type { GuiHost } from "./host";
 import type { Layout } from "./layout";
 import type { GuiSpec } from "./types";
 
-const at = (n: number) => Slot.container(n);
 const ANY = () => Item("*");
 const AIR = () => Item("minecraft:air");
 const STACKED = () => Item("*").subPredicate("count", { min: 2 });
@@ -45,6 +44,7 @@ export function buildReconcile<K extends string>(
   slots: Record<K, ItemSlot>,
   host: GuiHost,
 ): Reconcile {
+  const at = (n: number) => host.slot(Slot.container(n));
   const eject = s.ejector(host);
   const count = s.work.score(ScoreTarget("#count"));
   const changed = s.work.score(ScoreTarget("#changed"));
@@ -53,16 +53,16 @@ export function buildReconcile<K extends string>(
   // Pushes out whatever replaced a filler, puts the filler back and takes copies off players.
   const repair = dp.createFunction("repair").build((ctx) => {
     for (const n of layout.fillers) {
-      ejectVia(eject, host.unlessItems(ctx.execute(), at(n), spec.filler), n);
-      host.set(ctx, at(n), spec.filler);
+      ejectVia(ctx, eject, n, at(n).lacks(spec.filler));
+      at(n).replace(spec.filler);
     }
     ctx.clear(near(), spec.filler);
   });
 
   const presses = layout.buttons.map((btn, i) =>
     dp.createFunction(`press_${i}`).build((ctx) => {
-      ejectVia(eject, ctx.execute(), btn.at);
-      host.set(ctx, at(btn.at), btn.button);
+      ejectVia(ctx, eject, btn.at);
+      at(btn.at).replace(btn.button);
       ctx.execute().as(near()).run((b) => b.call(markClicker(dp, btn.button, i)));
       ctx.clear(near(), btn.button);
       btn.onClick(ctx, host, clicker());
@@ -74,17 +74,22 @@ export function buildReconcile<K extends string>(
   // to an empty socket that takes it, else push it out.
   const misplaced = layout.sockets.map((sock, i) =>
     dp.createFunction(`misplaced_${i}`).build((ctx) => {
-      for (const other of layout.sockets) {
-        if (other === sock) continue;
-        host
-          .unlessItems(host.ifItems(ctx.execute(), at(sock.at), other.accepts), at(other.at), ANY())
-          .run((b) => b.returnRun((r) => {
-            host.copy(r, at(other.at), at(sock.at));
-            host.set(r, at(sock.at), AIR());
-          }));
-      }
-      ejectVia(eject, ctx.execute(), sock.at);
-      host.set(ctx, at(sock.at), AIR());
+      const here = at(sock.at);
+      const moves = layout.sockets
+        .filter((other) => other !== sock)
+        .map((other): [Condition, () => void] => [
+          and(here.has(other.accepts), at(other.at).lacks(ANY())),
+          () => {
+            at(other.at).replace(here);
+            here.replace(AIR());
+          },
+        ]);
+      const pushOut = (c: FunctionContext) => {
+        ejectVia(c, eject, sock.at);
+        here.replace(AIR());
+      };
+      if (moves.length) ctx.cases(moves).else(pushOut);
+      else pushOut(ctx);
     }),
   );
 
@@ -92,19 +97,20 @@ export function buildReconcile<K extends string>(
   const excess = layout.sockets.map((sock, i) =>
     sock.single
       ? dp.createFunction(`excess_${i}`).build((ctx) => {
-          host.modify(ctx, at(sock.at), s.consumeOne);
-          ejectVia(eject, ctx.execute(), sock.at);
-          host.modify(ctx, at(sock.at), s.keepOne);
+          at(sock.at).modify(s.consumeOne);
+          ejectVia(ctx, eject, sock.at);
+          at(sock.at).modify(s.keepOne);
         })
       : undefined,
   );
 
   const out = layout.output;
+  const result = out && at(out.at);
   const take = out && dp.createFunction("take").build((ctx) => {
-    for (const sock of layout.sockets) host.modify(ctx, at(sock.at), s.consumeOne);
+    for (const sock of layout.sockets) at(sock.at).modify(s.consumeOne);
     // A swap leaves the player's item here, and a half-take leaves the rest of the stack.
-    ejectVia(eject, host.ifItems(ctx.execute(), at(out.at), ANY()), out.at);
-    host.set(ctx, at(out.at), AIR());
+    ejectVia(ctx, eject, out.at, result!.has(ANY()));
+    result!.replace(AIR());
     spec.onTake?.(ctx, host);
     ready.set(0);
   });
@@ -112,42 +118,39 @@ export function buildReconcile<K extends string>(
   // The marker keeps a copy of the result it wrote; a copy that changes nothing means untouched.
   const slotNbt = out && NbtPath("Items").where({ Slot: Byte(out.at) });
   const checkTake = (ctx: FunctionContext) => {
-    if (!out || !take || !slotNbt) return;
+    if (!result || !take || !slotNbt) return;
     host.remember(ctx, slotNbt, changed);
-    host.unlessItems(ctx.execute(), at(out.at), ANY()).run(() => void changed.set(1));
-    ctx.execute().ifScoreMatches(ready, Range.exactly(1)).ifScoreMatches(changed, Range.exactly(1)).run((b) => b.call(take));
+    ctx.if(result.lacks(ANY()), () => changed.set(1));
+    ctx.if(and(ready.equal(1), changed.equal(1)), (c) => c.call(take));
   };
 
   const close = (ctx: FunctionContext) => {
-    if (!out) return;
+    if (!result) return;
     checkTake(ctx);
-    host.ifItems(ctx.execute().ifScoreMatches(ready, Range.exactly(1)), at(out.at), ANY()).run((b) => host.set(b, at(out.at), AIR()));
+    ctx.if(and(ready.equal(1), result.has(ANY())), () => result.replace(AIR()));
   };
 
   const run = (ctx: FunctionContext) => {
     // Fillers can't stack, so a short count means one was moved.
-    host.ifItems(ctx.execute().storeResultScore(count), "container.*", spec.filler).done();
-    ctx.execute().unlessScoreMatches(count, Range.exactly(layout.fillers.length)).run((b) => b.call(repair));
-    layout.buttons.forEach((btn, i) =>
-      host.unlessItems(ctx.execute(), at(btn.at), btn.button).run((b) => b.call(presses[i])),
-    );
+    ctx.execute().storeResultScore(count).when(host.slot("container.*").has(spec.filler)).done();
+    ctx.if(not(count.equal(layout.fillers.length)), (c) => c.call(repair));
+    layout.buttons.forEach((btn, i) => ctx.if(at(btn.at).lacks(btn.button), (c) => c.call(presses[i])));
     for (const [i, sock] of layout.sockets.entries()) {
-      host.unlessItems(host.ifItems(ctx.execute(), at(sock.at), ANY()), at(sock.at), sock.accepts).run((b) => b.call(misplaced[i]));
+      ctx.if(and(at(sock.at).has(ANY()), at(sock.at).lacks(sock.accepts)), (c) => c.call(misplaced[i]));
     }
     // After every move, since a misplaced stack can land in a socket already checked.
     for (const [i, sock] of layout.sockets.entries()) {
       const trim = excess[i];
-      if (trim) host.ifItems(ctx.execute(), at(sock.at), STACKED()).run((b) => b.call(trim));
+      if (trim) ctx.if(at(sock.at).has(STACKED()), (c) => c.call(trim));
     }
-    if (!out || !take || !slotNbt) return;
+    if (!out || !result || !take || !slotNbt) return;
 
     checkTake(ctx);
-    const foreign = () => host.ifItems(ctx.execute().unlessScoreMatches(ready, Range.exactly(1)), at(out.at), ANY());
-    ejectVia(eject, foreign(), out.at);
+    ejectVia(ctx, eject, out.at, and(not(ready.equal(1)), result.has(ANY())));
 
-    host.set(ctx, at(out.at), AIR());
+    result.replace(AIR());
     spec.preview?.(ctx, slots, host);
-    host.ifItems(ctx.execute().storeSuccessScore(ready), at(out.at), ANY()).done();
+    ctx.execute().storeSuccessScore(ready).when(result.has(ANY())).done();
     host.remember(ctx, slotNbt);
   };
   return { run, close };

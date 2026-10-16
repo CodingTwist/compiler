@@ -9,8 +9,12 @@ import { ItemValue } from "../../values/item";
 import { PredicateRef } from "../../values/predicate";
 // Type-only: erased at runtime, so it can't form the import cycle a value import would.
 import type { FunctionRef } from "../../function_ref";
+import type { Detector } from "../../frontend/detect";
+import { notePlumbing } from "../../debug/sources";
 import { ExecuteShifts } from "./shifts";
 import type { BossbarField, PredicateLike, StoreNumType } from "./types";
+
+const USE_SLOT = "use itemSlot(on, slot).has(item) or .lacks(item) as the condition";
 
 function predicateId(ref: PredicateLike): string {
   return ref instanceof PredicateRef
@@ -60,16 +64,23 @@ export class ExecuteBuilder extends ExecuteShifts {
   unlessFunction(fn: FunctionRef): this {
     return this.push({ k: "callFunction", mode: "unless", fn });
   }
+  /** Adds `detector`'s clauses, so a condition can sit in a `store` chain. */
+  when(detector: Detector): this {
+    detector(this);
+    return this;
+  }
   /**
    * `if items entity <sel> <slot> <item>`: tests one specific inventory slot.
    * The item predicate is built from the same {@link ItemValue} you give, so components
    * match exactly.
    */
   ifItems(sel: Selector, slot: ItemSlot, item: ItemValue): this {
+    notePlumbing(this.ctx.fn, "ifItems", USE_SLOT);
     return this.push({ k: "items", mode: "if", sel, slot, item });
   }
   /** Passes when that slot does not hold `item`. */
   unlessItems(sel: Selector, slot: ItemSlot, item: ItemValue): this {
+    notePlumbing(this.ctx.fn, "unlessItems", USE_SLOT);
     return this.push({ k: "items", mode: "unless", sel, slot, item });
   }
   /** `if block <pos> <block>` - true when the block at `pos` matches (id, state, or `#tag`). */
@@ -82,10 +93,12 @@ export class ExecuteBuilder extends ExecuteShifts {
   }
   /** `if items block <pos> <slot> <item>`: tests a container's slots. */
   ifItemsBlock(pos: Pos, slot: ItemSlot, item: ItemValue): this {
+    notePlumbing(this.ctx.fn, "ifItemsBlock", USE_SLOT);
     return this.push({ k: "itemsBlock", mode: "if", pos, slot, item });
   }
   /** Passes when no container slot matching `slot` holds `item`. */
   unlessItemsBlock(pos: Pos, slot: ItemSlot, item: ItemValue): this {
+    notePlumbing(this.ctx.fn, "unlessItemsBlock", USE_SLOT);
     return this.push({ k: "itemsBlock", mode: "unless", pos, slot, item });
   }
   /**
@@ -228,6 +241,7 @@ export class ExecuteBuilder extends ExecuteShifts {
 
   /** Ends the chain with `run return run <body>`: when the conditions hold, the function ends here. */
   returnRun(build: (ctx: FunctionContext) => void): void {
+    notePlumbing(this.ctx.fn, "returnRun", "for if/else use ctx.if(...).elif(...).else(...) or ctx.cases; an early exit can ctx.allow(\"plumbing\", why)");
     this.run((c) => c.returnRun(build));
   }
 
