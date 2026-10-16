@@ -1,0 +1,127 @@
+import type { FunctionContext } from "../../context";
+import type { NbtHolder } from "../../data";
+import type { Detector } from "../../detect";
+import type { DataSourceSpec, NbtTargetSpec } from "../../../commands/data_op";
+import { Range } from "../../../ir/node";
+import { NbtPath, NbtValue, Nbt, type NbtInput } from "../../../values/nbt";
+import type { Id } from "../../../values/id";
+import { NbtRef } from "../nbt_ref";
+import { Score } from "../score";
+import type { Selector } from "../selector";
+import { emitInto } from "../item-slot";
+
+/** What a view can be set to: a value, another view, or a score (stored as an int). */
+export type ViewSource = NbtInput | NbtView | Score;
+
+/**
+ * One value in NBT (a storage, entity or block, at a path). Verbs emit into the ambient
+ * context; checks are detectors for `ctx.if`.
+ */
+export class NbtView {
+  constructor(
+    readonly target: NbtTargetSpec,
+    readonly path: NbtPath,
+  ) {}
+
+  /** The holder the view lives in, in `ctx`. */
+  protected holder(ctx?: FunctionContext): NbtHolder {
+    const c = emitInto(ctx, "NbtView");
+    const { kind, locator } = this.target;
+    if (kind === "storage") return c.storage(locator as Id);
+    if (kind === "entity") return c.entity(locator as Selector);
+    throw new Error(`NbtView: ${kind} NBT isn't supported`);
+  }
+
+  /** The field `key` of this compound. */
+  child(key: string): NbtView {
+    return new NbtView(this.target, this.path.child(key));
+  }
+
+  /** Element `i` of this list; negative counts from the end. */
+  index(i: number): NbtView {
+    return new NbtView(this.target, this.path.index(i));
+  }
+
+  /** The elements of this list that match `filter`. */
+  where(filter: Parameters<NbtPath["where"]>[0]): NbtView {
+    return new NbtView(this.target, this.path.where(filter));
+  }
+
+  /** This value, as a copy source or a text part. */
+  ref(): NbtRef {
+    return new NbtRef(this.target, this.path);
+  }
+
+  /** Holds when the path matches anything. */
+  exists(): Detector {
+    return (b) => void this.dataCheck(b, "if");
+  }
+
+  /** Holds when the path matches nothing. */
+  missing(): Detector {
+    return (b) => void this.dataCheck(b, "unless");
+  }
+
+  private dataCheck(b: Parameters<Detector>[0], mode: "if" | "unless"): void {
+    const { kind, locator } = this.target;
+    if (kind === "storage") void (mode === "if" ? b.ifStorageData(locator as Id, this.path) : b.unlessStorageData(locator as Id, this.path));
+    else if (kind === "entity") void (mode === "if" ? b.ifEntityData(locator as Selector, this.path) : b.unlessEntityData(locator as Selector, this.path));
+    else throw new Error(`NbtView: ${kind} NBT isn't supported`);
+  }
+
+  /** Sets the value. A score is stored as an int. */
+  set(value: ViewSource): this {
+    if (value instanceof Score) {
+      this.storeInto(emitInto(undefined, "NbtView").execute()).run(() => void value.get());
+      return this;
+    }
+    this.holder().set(this.path, source(value));
+    return this;
+  }
+
+  /** Removes the value. */
+  remove(): this {
+    this.holder().remove(this.path);
+    return this;
+  }
+
+  /** The value as a number, in a new local score; 0 if it's missing. */
+  get(): Score {
+    const c = emitInto(undefined, "NbtView");
+    const n = c.let();
+    c.execute().storeResultScore(n).run((b) => this.holder(b).get(this.path));
+    return n;
+  }
+
+  /** Adds `n` to a number. */
+  add(n: number): this {
+    const t = this.get();
+    t.add(n);
+    return this.set(t);
+  }
+
+  /** Turns a number into its text, e.g. for a lore line that shouldn't show the number colour. */
+  toText(): this {
+    this.holder().set(this.path, this.ref().slice());
+    return this;
+  }
+
+  /** `execute store result` into this value, as an int. */
+  protected storeInto(chain: ReturnType<FunctionContext["execute"]>) {
+    const { kind, locator } = this.target;
+    if (kind === "storage") return chain.storeResultStorage(locator as Id, this.path, "int", 1);
+    if (kind === "entity") return chain.storeResultEntity(locator as Selector, this.path, "int", 1);
+    throw new Error(`NbtView: ${kind} NBT isn't supported`);
+  }
+
+  /** Runs `body` when the number is at most `n`. */
+  protected whenAtMost(score: Score, n: number, body: () => void): void {
+    emitInto(undefined, "NbtView").execute().ifScoreMatches(score, Range.atMost(n)).run(() => body());
+  }
+}
+
+/** A copy source for `data modify`. */
+export function source(value: NbtInput | NbtView): Nbt | NbtRef | DataSourceSpec {
+  if (value instanceof NbtView) return value.ref();
+  return value instanceof NbtValue ? value : Nbt(value);
+}

@@ -191,6 +191,15 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   clauses can't be negated). One chain folds like before; an `or` goes through the `_chain`
   function, one `return run` line per chain, so the body runs once. `and` puts a chain that moves
   position last so it can't shift the other guards.
+- **Item slots and NBT views** (`frontend/nodes/item-slot.ts`, `frontend/nodes/data-view/`):
+  `itemSlot(who, slot)` and `ItemData(...).in(who, slot)` give detectors (`has`/`lacks`/`is`) and
+  ambient verbs (`modify`/`enchant`/`set`); an unregistered `ItemModifier` renders inline in the
+  command (1.20.5+). `edit`/`view` copy the item's `custom_data` to storage `helix:item_data data`,
+  run the body on typed `DataView`s, and `edit` copies back the touched keys with an inline
+  `copy_custom_data` (`write` skips the read, for any slot). One scratch: nested edits throw at
+  build, but a function called from an edit body at runtime can still clobber it. `StorageData<T>(id)`
+  is the same view over storage. `StoredStack[]` fields and `ctx.entity(e).items()` are
+  `ItemListView`s (`slot(at).take/put`, `append`). `ctx.cases([[cond, body], …])` is `if` + `elif`s.
 - **Single-command inlining** (`codegen/inline.ts`, end of `buildDatapack`): a _private_
   (`zzzprivate/`, `zzz/` or `zzzplugin/`, and not in `publicNames`) function with one command is spliced into its `function` / `execute … run function`
   / `return run function` call sites, and dropped if nothing else names it (tags, JSON,

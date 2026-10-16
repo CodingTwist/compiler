@@ -27,3 +27,13 @@ export class ItemModifierRef extends ResourceId<"minecraft:loot_modifier"> {
     super(id, "minecraft:loot_modifier");
   }
 }
+
+/**
+ * An unregistered {@link ItemModifier} passed straight to `item modify`, written into the command.
+ * @internal
+ */
+export class InlineItemModifier extends ResourceId<"minecraft:loot_modifier"> {
+  constructor(readonly modifier: ItemModifier) {
+    super("", "minecraft:loot_modifier");
+  }
+}

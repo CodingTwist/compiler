@@ -8,7 +8,7 @@ import { NbtPath } from "./nbt";
 import { Slot } from "./enums";
 
 /** Equipment slots a player's NBT stores by name. */
-type EquipmentSlot = (typeof Slot)["MAINHAND" | "OFFHAND" | "HEAD" | "CHEST" | "LEGS" | "FEET"];
+export type EquipmentSlot = (typeof Slot)["MAINHAND" | "OFFHAND" | "HEAD" | "CHEST" | "LEGS" | "FEET"];
 
 /**
  * A player's item in `slot` (1.21.5+): `SelectedItem` for the main hand, `equipment.<slot>` otherwise.
@@ -71,6 +71,15 @@ const Player = {
   SpawnZ: "SpawnZ",
 } as const;
 
+/** NBT paths on arrows, tridents and other projectiles. */
+const Projectile = {
+  Owner: "Owner",
+  /** The stack it was fired as, and the one picked up. */
+  item: "item",
+  /** The weapon that fired it; damage enchantments read it. */
+  weapon: "weapon",
+} as const;
+
 /** NBT paths on block entities (containers, signs, spawners, ...). */
 const Block = {
   Items: "Items",
@@ -88,5 +97,6 @@ const Block = {
 export const Path = {
   Entity: paths(Entity),
   Player: { ...paths(Player), held },
+  Projectile: paths(Projectile),
   Block: paths(Block),
 } as const;

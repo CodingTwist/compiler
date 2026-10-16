@@ -8,6 +8,8 @@ export * from "./target";
 export * from "./player";
 export * from "./score";
 export * from "./attribute";
+export { ItemSlotRef, itemSlot } from "./item-slot";
+export * from "./data-view";
 export * from "./score_vec3";
 export * from "./fixed";
 export * from "./expr";

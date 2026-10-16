@@ -23,6 +23,8 @@ import { renderSelector } from "./selector";
 import { ScoreTargetValue } from "../../values/score_target";
 import { ComponentValue } from "../../values/component";
 import { componentString } from "./text-json";
+import { InlineItemModifier } from "../../values/item-modifier";
+import { inlineItemModifier } from "./loot";
 
 /** `x` as one command token for `v`. */
 export function renderValue(
@@ -34,6 +36,7 @@ export function renderValue(
   if (x instanceof ScoreTargetValue)
     return typeof x.target === "string" ? x.target : renderValue(x.target, v);
   if (x instanceof ComponentValue) return componentString(x, ctx);
+  if (x instanceof InlineItemModifier) return inlineItemModifier(x.modifier, v);
   if (x instanceof ItemValue) return itemStack(x, v);
   if (x instanceof ItemStackNbt) return toStackNbt(x.item.s, v);
   if (x instanceof ItemPredicateArg) return itemPredicateArg(x.item, v);

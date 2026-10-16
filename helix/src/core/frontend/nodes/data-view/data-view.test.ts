@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import { Byte, Datapack, Id, Item, ItemData, Selector, Slot, StorageData, itemSlot, type StoredStack } from "../../../../index";
+import { v26_3 } from "../../../../versions/profiles";
+import { buildDatapack } from "../../../codegen/codegen";
+import { Sim } from "../../../sim";
+
+type Bag = { mag?: StoredStack[]; pick?: number };
+const Bow = ItemData<Bag>(Item("minecraft:crossbow"));
+const bag = () => StorageData<Bag>(Id("t:bag"));
+
+/** The built pack with one public function `f`. */
+function pack(body: Parameters<ReturnType<Datapack["createFunction"]>["build"]>[0]) {
+  const dp = new Datapack("t", v26_3, undefined, { optimize: { inline: false } });
+  dp.public("f").build(body);
+  return buildDatapack(dp);
+}
+const text = (files: Map<string, string>) => files.get("data/t/function/f.mcfunction")!.trim();
+
+describe("item lists", () => {
+  it("take counts down and drops an empty stack", () => {
+    const sim = new Sim(pack(() => void bag().mag.slot(7).take(1)));
+    sim.run("data modify storage t:bag mag set value [{Slot:7b,id:\"minecraft:arrow\",count:2},{Slot:8b,id:\"minecraft:arrow\",count:1}]");
+    sim.run("function t:f");
+    expect(sim.storage("t:bag").mag).toEqual([{ Slot: 7, id: "minecraft:arrow", count: 1 }, { Slot: 8, id: "minecraft:arrow", count: 1 }]);
+    sim.run("function t:f");
+    expect(sim.storage("t:bag").mag).toEqual([{ Slot: 8, id: "minecraft:arrow", count: 1 }]);
+    expect(sim.errors).toEqual([]);
+  });
+
+  it("put starts a stack in an empty slot, then adds to it", () => {
+    const sim = new Sim(pack(() => void bag().mag.slot(6).put(Item("minecraft:arrow"), 3)));
+    sim.run("function t:f");
+    expect(sim.storage("t:bag").mag).toEqual([{ Slot: 6, id: "minecraft:arrow", count: 3 }]);
+    sim.run("function t:f");
+    expect(sim.storage("t:bag").mag).toEqual([{ Slot: 6, id: "minecraft:arrow", count: 6 }]);
+  });
+
+  it("appends every stack of another list", () => {
+    const out = text(pack((ctx) => void ctx.entity(Selector.self()).items().append(bag().mag)));
+    expect(out).toBe("data modify entity @s Items append from storage t:bag mag[]");
+  });
+});
+
+describe("held item data", () => {
+  it("edit reads custom_data, then copies back only the touched keys", () => {
+    const out = text(pack(() => Bow.in(Selector.self(), Slot.OFFHAND).edit((d) => void d.mag.slot(6).remove())));
+    expect(out.split("\n")).toEqual([
+      "data remove storage helix:item_data data",
+      'data modify storage helix:item_data data set from entity @s equipment.offhand.components."minecraft:custom_data"',
+      "data remove storage helix:item_data data.mag[{Slot:6b}]",
+      'item modify entity @s weapon.offhand {type:"minecraft:copy_custom_data",source:{type:"minecraft:storage",source:"helix:item_data"},ops:[{source:"data.mag",target:"mag",op:"replace"}]}',
+    ]);
+  });
+
+  it("edits can't nest", () => {
+    const hand = Bow.in(Selector.self(), Slot.MAINHAND);
+    expect(() => pack(() => hand.edit(() => hand.edit(() => {})))).toThrow("can't nest");
+  });
+
+  it("is checks the item's data; set merges into it inline", () => {
+    const hand = Bow.in(Selector.self(), Slot.MAINHAND);
+    const out = text(pack((ctx) => void ctx.if(hand.is({ pick: 1 }), () => void hand.set({ pick: 2 }))));
+    expect(out).toBe(
+      'execute if items entity @s weapon.mainhand minecraft:crossbow[custom_data~{pick:1}] run item modify entity @s weapon.mainhand {type:"minecraft:set_custom_data",tag:"{pick:2}"}',
+    );
+  });
+});
+
+describe("item slots", () => {
+  it("lacks and enchant render as unless items and an inline modifier", () => {
+    const hand = itemSlot(Selector.self(), Slot.MAINHAND);
+    const out = text(pack((ctx) => void ctx.if(hand.lacks(Item("minecraft:bow")), () => void hand.enchant(Id("t:x") as never, 2))));
+    expect(out).toBe(
+      'execute unless items entity @s weapon.mainhand minecraft:bow run item modify entity @s weapon.mainhand {type:"minecraft:set_enchantments",enchantments:{"t:x":2}}',
+    );
+  });
+
+  it("stores a byte Slot", () => {
+    expect(bag().mag.slot(3).path.render()).toBe(`mag[{Slot:${Byte(3).render()}}]`);
+  });
+});

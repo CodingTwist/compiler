@@ -12,6 +12,7 @@ import { itemComponents } from "./item/forms";
 import { toSnbt } from "./nbt/snbt";
 import { CONDITION_TYPE_DATA_VERSION } from "./predicate/versions";
 import { textJson } from "./text-json";
+import { atLeast } from "./since";
 
 /** The function JSON for `f` on `v`. */
 export function lootFunctionJson(
@@ -101,4 +102,11 @@ export function itemModifierJson(m: ItemModifier, v: VersionProfile): unknown {
   if (out.length === 1) return out[0];
   // 26.3 loads item modifiers as a registry, which needs each file to be an object.
   return v.dataVersion >= CONDITION_TYPE_DATA_VERSION ? lootFunctionJson(LootFunction.of("sequence", { functions: out }), v) : out;
+}
+
+/** `m` as an inline `item modify` argument. Commands take inline modifiers from 1.20.5. */
+export function inlineItemModifier(m: ItemModifier, v: VersionProfile): string {
+  if (!atLeast(v, "1.20.5"))
+    throw new Error(`${v.id} has no inline item modifiers; register this one with dp.itemModifier`);
+  return toSnbt(itemModifierJson(m, v) as Parameters<typeof toSnbt>[0], v);
 }

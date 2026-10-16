@@ -3,6 +3,9 @@ import type { ItemValue } from "./item";
 import { LootFunction } from "./loot-function";
 import { CONDITION_PROPERTIES, ItemModel } from "./item-model";
 import { NbtNum, NbtPath, plainSnbt, type NbtInput, type PlainNbt } from "./nbt";
+import type { ItemSlot } from "./enums";
+import type { Selector } from "../frontend/nodes/selector";
+import { HeldData } from "../frontend/nodes/data-view/held";
 
 /** A partial match on `T`: any of its fields, and a list matches when it holds these elements. */
 export type DataMatch<T> = T extends readonly (infer U)[]
@@ -21,6 +24,7 @@ export type DataMatch<T> = T extends readonly (infer U)[]
  *   Bow.set({ pick: 1 })                              // loot function for an item modifier
  *   Bow.on(Path.Player.held(Slot.MAINHAND), "pick")   // path on a holder
  *   Bow.model({ pick: 1 }, picked)                    // item-model condition
+ *   Bow.in(Selector.self(), Slot.MAINHAND)            // the held item, to check and edit
  */
 export class ItemDataSchema<T extends object> {
   constructor(readonly item: ItemValue) {}
@@ -43,6 +47,11 @@ export class ItemDataSchema<T extends object> {
   /** `key` in the `custom_data` of the item at `item`, e.g. `Path.Player.held(Slot.OFFHAND)`. */
   on(item: NbtPath, key: keyof T & string): NbtPath {
     return item.child("components").child("minecraft:custom_data").child(key);
+  }
+
+  /** The item in `who`'s `slot`, to check and edit. See {@link HeldData}. */
+  in(who: Selector, slot: ItemSlot): HeldData<T> {
+    return new HeldData(this, who, slot);
   }
 
   /** Draws `onTrue` when the stack's `custom_data` holds `match`, `onFalse` otherwise. */

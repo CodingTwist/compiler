@@ -1,7 +1,7 @@
 // The `data` command: reading and writing storage and entity NBT.
 import { CommandError } from "./compute";
 import { one } from "./commands";
-import { getPath, mergeInto, parseSnbt, setPath, type Compound, type Tag } from "./nbt";
+import { getPath, mergeInto, parseSnbt, removePath, setPath, type Compound, type Tag } from "./nbt";
 import type { Sim } from "./sim";
 import type { SimSource } from "./types";
 
@@ -27,6 +27,7 @@ export function data(sim: Sim, t: string[], src: SimSource): number {
     if (typeof v !== "number") return 1;
     return Math.floor(v * (t[5] === undefined ? 1 : +t[5]));
   }
+  if (verb === "remove") return removePath(root, t[4]) || fail(`no data at ${t[4]}`);
   if (verb !== "modify") throw new Error(`unsupported: ${t.join(" ")}`);
 
   const [path, mode] = [t[4], t[5]];

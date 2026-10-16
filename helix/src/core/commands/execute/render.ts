@@ -61,6 +61,7 @@ export function shared(c: Clause, text: string): SharedClause | undefined {
     case "itemsBlock":
     case "dimension":
     case "entityData":
+    case "storageData":
     case "predicate":
     case "callFunction":
     case "storeScore":
@@ -98,6 +99,7 @@ export function staysPlaced(c: Clause): boolean {
     case "items":
     case "dimension":
     case "entityData":
+    case "storageData":
       return true;
     // `at`/`positioned as` move every position to the same entity; predicates may read
     // blocks anywhere; the rest run code or write.
@@ -178,6 +180,8 @@ export function clause(
       return `${c.mode} dimension ${c.dim.render()}`;
     case "entityData":
       return `${c.mode} data entity ${renderArg(c.sel, v)} ${c.path.render()}`;
+    case "storageData":
+      return `${c.mode} data storage ${c.id.render()} ${c.path.render()}`;
     case "predicate":
       return `${c.mode} predicate ${c.id}`;
     case "callFunction":

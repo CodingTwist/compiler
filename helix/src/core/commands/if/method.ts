@@ -22,6 +22,11 @@ declare module "../../frontend/context" {
      * Takes a score check, a {@link Detector}, or `and`/`or`/`not` of them.
      */
     if(condition: Condition, thenFn: (ctx: FunctionContext) => void): IfBuilder;
+    /**
+     * Runs the body of the first case whose condition holds; chain `.else(...)` for when none
+     * does. `ctx.if` with an `elif` per case after the first.
+     */
+    cases(cases: readonly (readonly [Condition, (ctx: FunctionContext) => void])[]): IfBuilder;
   }
 }
 
@@ -77,4 +82,13 @@ FunctionContext.prototype.if = function (
   };
 
   return builder;
+};
+
+FunctionContext.prototype.cases = function (
+  this: FunctionContext,
+  cases: readonly (readonly [Condition, (ctx: FunctionContext) => void])[],
+): IfBuilder {
+  const [first, ...rest] = cases;
+  if (!first) throw new Error("cases: needs at least one case");
+  return rest.reduce((b, [cond, fn]) => b.elif(cond, fn), this.if(first[0], first[1]));
 };

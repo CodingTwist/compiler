@@ -1,0 +1,17 @@
+import { describe, expect, it } from "vitest";
+import { Datapack, Item, v26_3 } from "helix";
+import { useRelease } from ".";
+
+describe("useRelease", () => {
+  it("runs onRelease for players tagged using but not using now, then moves now to using", () => {
+    const dp = new Datapack("test", v26_3);
+    const r = useRelease(dp, "scope", { item: Item("minecraft:spyglass"), onRelease: (ctx) => ctx.say("let go") });
+    dp.public("tick").build((ctx) => r.tick(ctx));
+    dp.report();
+    const all = [...dp.files.values()].join("\n");
+    expect(r.using).toBe("scope.using");
+    expect(all).toContain("execute as @a[tag=scope.using,tag=!scope.using_now] run");
+    expect(all).toContain("say let go");
+    expect(all).toContain("tag @s add scope.using_now");
+  });
+});

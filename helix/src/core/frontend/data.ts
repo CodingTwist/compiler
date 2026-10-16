@@ -14,6 +14,7 @@ import { Id, Nbt, NbtPath, Pos } from "../values";
 import { Selector } from "./nodes/selector";
 import { NbtRef } from "./nodes/nbt_ref";
 import { FunctionContext } from "./context";
+import { ItemListView } from "./nodes/data-view/items";
 
 export { NbtRef };
 
@@ -43,6 +44,11 @@ export class NbtHolder {
   /** A reference into this holder, for use as a copy source. */
   at(path?: NbtPath): NbtRef {
     return new NbtRef(this.target, opt(path));
+  }
+
+  /** The item list at `path` (default `Items`), e.g. a container's contents. */
+  items(path: NbtPath = NbtPath("Items")): ItemListView {
+    return new ItemListView(this.target, path);
   }
 
   /** `data get` - read a value (optionally scaled). */

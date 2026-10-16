@@ -155,3 +155,28 @@ it("throws on unsupported condition type", () => {
     "Unsupported condition",
   );
 });
+
+describe("ctx.cases", () => {
+  it("is an if with an elif per later case", () => {
+    const dp = new Datapack("testpack", v1_21_4);
+    const flag = dp.objective("flag").score("@s");
+    dp.public("f").build((ctx) => {
+      ctx
+        .cases([1, 2, 3].map((n) => [flag.equal(n), (c) => void c.say(`${n}`)] as const))
+        .else((c) => c.say("none"));
+    });
+    buildDatapack(dp);
+    const call = dp.files.get("f")!;
+    expect(dp.files.get(call.slice(call.indexOf(":") + 1))!.split("\n")).toEqual([
+      "execute if score @s flag matches 1 run return run say 1",
+      "execute if score @s flag matches 2 run return run say 2",
+      "execute if score @s flag matches 3 run return run say 3",
+      "say none",
+    ]);
+  });
+
+  it("needs a case", () => {
+    const dp = new Datapack("testpack", v1_21_4);
+    expect(() => dp.public("f").build((ctx) => void ctx.cases([]))).toThrow("at least one");
+  });
+});

@@ -99,6 +99,14 @@ export class ExecuteBuilder extends ExecuteShifts {
   unlessEntityData(sel: Selector, path: NbtPath): this {
     return this.push({ k: "entityData", mode: "unless", sel, path });
   }
+  /** `if data storage <id> <path>`: passes when `path` matches anything in the storage. */
+  ifStorageData(id: Id, path: NbtPath): this {
+    return this.push({ k: "storageData", mode: "if", id, path });
+  }
+  /** Passes when `path` matches nothing in the storage. */
+  unlessStorageData(id: Id, path: NbtPath): this {
+    return this.push({ k: "storageData", mode: "unless", id, path });
+  }
   /** `if dimension <dim>` - the execution position is in `dim`. */
   ifDimension(dim: Id): this {
     return this.push({ k: "dimension", mode: "if", dim });
