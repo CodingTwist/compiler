@@ -1,5 +1,4 @@
 // Lowers `AdvancementDef`/`Trigger` input to advancement JSON for a version.
-import { renderValue } from "./render";
 import type { VersionProfile } from "../../../versions/profile";
 import {
   AdvancementDef,
@@ -7,7 +6,6 @@ import {
   Trigger,
 } from "../../values/advancement";
 import type { ItemValue } from "../../values/item";
-import { BlockValue } from "../../values/block";
 import { Id } from "../../values/id";
 import { EntityPredicateSpec, Predicate } from "../../values/predicate";
 import { PREDICATE_FIELDS_DATA_VERSION } from "./advancement-versions";
@@ -15,10 +13,6 @@ import { componentsJson, itemPredicate } from "./item/forms";
 import { textJson } from "./item/text";
 import { predicateJson } from "./predicate";
 import { renderEntitySpec } from "./predicate/entity";
-
-function blockStr(x: string | Id | BlockValue, v: VersionProfile): string {
-  return typeof x === "string" ? Id(x).render() : renderValue(x, v);
-}
 
 /** Whether `version` has the 26.3 single-condition advancement fields. */
 const singleCondition = (version: VersionProfile) =>
@@ -80,8 +74,8 @@ export function criterionJson(
       };
     case "enter_block": {
       // The id without states; states go in their own field as strings.
-      const block = s.block instanceof BlockValue ? s.block.baseId() : blockStr(s.block, v);
-      const states = s.block instanceof BlockValue ? Object.entries(s.block.states) : [];
+      const block = s.block.baseId();
+      const states = Object.entries(s.block.states);
       return {
         trigger: "minecraft:enter_block",
         // Renamed to `blocks` in 26.3.
@@ -110,9 +104,8 @@ export function criterionJson(
       };
     case "placed_block": {
       // The trigger has no `block` field since 1.20; the game ignores one and fires for every block.
-      const block = s.block instanceof BlockValue ? s.block.baseId() : blockStr(s.block, v);
       const p = [
-        Predicate.blockState(block),
+        Predicate.blockState(s.block),
         ...(s.at ? [Predicate.location(s.at)] : []),
         ...(s.item ? [Predicate.matchTool(s.item)] : []),
       ];

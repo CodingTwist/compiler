@@ -278,6 +278,15 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   `ir/lower/biome/` decides the half. Biomes are also the one registry whose registered name is
   **namespace-aware** (`dp.biome("minecraft:plains", …)` overrides vanilla) - see
   `splitDefName` in `ir/datapack/data.ts`.
+- **Enchantments and worldgen values** (`values/enchantment/`, `values/worldgen/`) cover vanilla's
+  whole format. Every effect, level-based value, provider and block predicate is a helper
+  (`EntityEffect.summonEntity`, `BlockStateProvider.weighted`, …) that returns a `JsonValue`:
+  vanilla's `type`, camelCase fields and a `since`/`until` gate. One lowerer
+  (`ir/lower/data-json.ts`) writes them all, so a new type is one helper line and no lowering.
+  vanilla-mcdoc is wrong in places, so check type ids against the version data's registries
+  (`registries["block_predicate_type"]` etc.). Examples: it misspells
+  `smash_damage_per_fallen_block`, misses four block predicates, and keeps the pre-26.3 provider
+  names. Use the 26.3 server jar for fields.
 - **Vanilla textures** (`codegen/write/vanilla/`): `dp.vanillaTexture(name, { item } | { texture }, { opacity })`
   copies a texture out of the client jar into `assets/<ns>/textures/<name>.png` (a namespaced
   `name` like `minecraft:entity/minecart/minecart` replaces that texture; `resourceFile` takes one

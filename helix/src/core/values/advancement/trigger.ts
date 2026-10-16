@@ -1,6 +1,5 @@
 // `Trigger`: one advancement trigger with typed conditions, shared with predicate files.
 import { BlockValue } from "../block";
-import { Id } from "../id";
 import type { Recipe } from "../resource.generated";
 import { ItemValue } from "../item";
 import { EntityPredicateSpec, LocationSpec } from "../predicate";
@@ -23,11 +22,11 @@ export type TriggerSpec =
   | { kind: "player_hurt_entity_matching"; entity: EntityPredicateSpec }
   | { kind: "location"; at: LocationSpec }
   | { kind: "player_matches"; player: EntityPredicateSpec }
-  | { kind: "enter_block"; block: string | BlockValue }
+  | { kind: "enter_block"; block: BlockValue }
   | { kind: "consume_item"; item: ItemValue }
   | { kind: "shot_crossbow"; item: ItemValue }
   | { kind: "player_killed_entity"; entity?: EntityPredicateSpec }
-  | { kind: "placed_block"; block: string | Id | BlockValue; at?: LocationSpec; item?: ItemValue }
+  | { kind: "placed_block"; block: BlockValue; at?: LocationSpec; item?: ItemValue }
   | { kind: "inventory_changed"; items: ItemValue[] }
   | { kind: "player_interacted_with_entity"; entity: EntityPredicateSpec }
   | { kind: "item_used_on_block"; at: LocationSpec; item?: ItemValue }
@@ -88,7 +87,7 @@ export class Trigger {
   }
 
   /** `minecraft:enter_block` - fires when the player steps into `block` (and its states). */
-  static enterBlock(block: string | BlockValue): Trigger {
+  static enterBlock(block: BlockValue): Trigger {
     return new Trigger({ kind: "enter_block", block });
   }
 
@@ -115,7 +114,7 @@ export class Trigger {
 
   /** `minecraft:placed_block`: fires when the player places `block`, optionally at `at` and only from `item`. */
   static placedBlock(
-    block: string | Id | BlockValue,
+    block: BlockValue,
     at?: LocationSpec,
     item?: ItemLike,
   ): Trigger {

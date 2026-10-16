@@ -70,7 +70,7 @@ describe("Trigger location/entity/block helpers", () => {
 
   it("enterBlock renders the block id", () => {
     expect(
-      criterionJson(Trigger.enterBlock("minecraft:end_gateway"), v1_21_4),
+      criterionJson(Trigger.enterBlock(Block.END_GATEWAY), v1_21_4),
     ).toEqual({
       trigger: "minecraft:enter_block",
       conditions: { block: "minecraft:end_gateway" },
@@ -125,7 +125,7 @@ describe("Trigger location/entity/block helpers", () => {
     const item = Item("minecraft:barrel").customData({ gui: "bench" });
     expect(
       criterionJson(
-        Trigger.placedBlock("minecraft:stone_button", { dimension: "minecraft:the_end" }, item),
+        Trigger.placedBlock(Block.STONE_BUTTON, { dimension: "minecraft:the_end" }, item),
         v1_21_4,
       ),
     ).toEqual({

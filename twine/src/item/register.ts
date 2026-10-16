@@ -88,7 +88,7 @@ function registerUpgrade(dp: Datapack, cls: ItemClassRef, meta: UpgradeMeta): It
   }
   const supportedItems =
     bases.size === 1
-      ? [...bases][0]
+      ? Item([...bases][0])
       : dp.itemTag(
           `${meta.name}_takers`,
           [...bases].map((b) => Item(b)),

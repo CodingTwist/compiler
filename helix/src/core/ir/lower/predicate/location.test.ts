@@ -38,7 +38,7 @@ describe("renderLocation", () => {
       can_see_sky: true,
     });
     expect(
-      renderLocation({ block: "#logs", fluid: { fluids: "#water" } }, v1_20_1),
+      renderLocation({ block: Block.tag("logs"), fluid: { fluids: "#water" } }, v1_20_1),
     ).toEqual({
       block: { tag: "minecraft:logs" },
       fluid: { tag: "minecraft:water" },

@@ -10,7 +10,7 @@ const VALUES = path.join("src", "core", "values");
 
 /** registry (no namespace) -> { concept, file }, read off the files that declare each concept. */
 const CONCEPTS = new Map();
-for (const file of ["resource.generated.ts", "sound.ts"]) {
+for (const file of ["resource.generated.ts", "sound.ts", "game-event.ts", "fluid.ts"]) {
   const src = fs.readFileSync(path.join(VALUES, file), "utf-8");
   for (const [, concept, registry] of src.matchAll(
     /export type (\w+) = ResourceId<"minecraft:([^"]+)">/g,

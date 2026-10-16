@@ -82,9 +82,15 @@ export class ItemPredicateArg extends LoweredValue {
 
 export type Item = ItemValue;
 
-/** An item from any id, or a generated member like `Item.DIAMOND`. */
-export const Item = withMembers(
-  (id: string): ItemValue => new ItemValue(id),
-  ITEM_IDS,
-  (id) => new ItemValue(id),
+/** An item from any id, or a generated member like `Item.DIAMOND`. Use `Item.tag(...)` for tags. */
+export const Item = Object.assign(
+  withMembers(
+    (id: string): ItemValue => new ItemValue(id),
+    ITEM_IDS,
+    (id) => new ItemValue(id),
+  ),
+  {
+    /** An item tag, e.g. `Item.tag(ITEM_TAGS.PLANKS)`. */
+    tag: (id: string): ItemValue => new ItemValue(id.startsWith("#") ? id : `#${id}`),
+  },
 );

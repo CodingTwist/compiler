@@ -23,7 +23,7 @@ export type PredicateSpec =
   | { kind: "score_value"; name: string; objective: string; range: ScoreBound }
   | {
       kind: "block_state";
-      block: string | BlockValue;
+      block: BlockValue;
       properties?: Record<string, string>;
     }
   | { kind: "location"; spec: LocationSpec; offset?: [number, number, number] }
@@ -109,7 +109,7 @@ export class Predicate {
 
   /** `block_state_property` - the block being checked plus optional blockstate values. */
   static blockState(
-    block: string | BlockValue,
+    block: BlockValue,
     properties?: Record<string, string>,
   ): Predicate {
     return new Predicate({ kind: "block_state", block, properties });

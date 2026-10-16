@@ -1,7 +1,5 @@
 // Lowers `RecipeDef` input to recipe JSON for a version.
 import type { VersionProfile } from "../../../versions/profile";
-import { normalizeId } from "../../../versions/registry";
-import { IdValue } from "../../values/id";
 import { ItemValue } from "../../values/item";
 import type { Ingredient, RecipeDef, RecipePart } from "../../values/recipe";
 import { componentsJson } from "./item/forms";
@@ -11,11 +9,7 @@ const RECIPE_FLAT_DATA_VERSION = 3837;
 
 /** An ingredient's id string (`minecraft:stick`, `#minecraft:planks`). */
 export function ingredientId(ing: Ingredient): string {
-  if (ing instanceof ItemValue) return ing.baseId();
-  if (ing instanceof IdValue) return ing.render();
-  return ing.startsWith("#")
-    ? "#" + normalizeId(ing.slice(1))
-    : normalizeId(ing);
+  return ing instanceof ItemValue ? ing.baseId() : ing.render();
 }
 
 /** One ingredient: a flat id string (1.20.5+) or a `{item|tag: id}` object (pre). */

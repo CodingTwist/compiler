@@ -4,8 +4,8 @@ import { asItem, type ItemClassRef } from "./item/like";
 import { IdValue } from "./id";
 import { normalizeId } from "../../versions/registry";
 
-/** Anything usable as a recipe ingredient: an item/tag id string, an {@link ItemValue}, or an {@link IdValue}. */
-export type Ingredient = string | ItemValue | IdValue;
+/** Anything usable as a recipe ingredient: an {@link ItemValue} (`Item.STICK`, `Item.tag(...)`) or an {@link IdValue}. */
+export type Ingredient = ItemValue | IdValue;
 
 /** An {@link Ingredient}, or a class that stands for an item. */
 export type IngredientLike = Ingredient | ItemClassRef;

@@ -17,7 +17,7 @@ export interface LocationSpec {
   /** Structure id, tag or list. Tags and lists need 1.20.5+. */
   structure?: IdList<Structure>;
   /** The block at the location: id or tag, plus state and block-entity data. */
-  block?: string | BlockValue;
+  block?: BlockValue;
   /** The fluid at the location. */
   fluid?: FluidSpec;
   /** Light level, `max(sky, block)`. */

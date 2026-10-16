@@ -8,7 +8,7 @@ provideItem(Ruby, () => Item("minecraft:emerald").named("Ruby"));
 describe("ItemLike", () => {
   it("lets a provided class stand in for its item in commands, checks and recipes", () => {
     const dp = new Datapack("t", v26_3);
-    dp.recipe("ruby", RecipeDef.shapeless(["minecraft:diamond"], Ruby, 2));
+    dp.recipe("ruby", RecipeDef.shapeless([Item.DIAMOND], Ruby, 2));
     dp.public("f").build((ctx) => {
       ctx.playerGive(Selector.self(), Ruby, 3);
       ctx.if(itemSlot(Selector.self(), Slot.MAINHAND).has(Ruby), (c) => c.clear(Selector.self(), Ruby));

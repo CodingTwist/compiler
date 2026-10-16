@@ -35,6 +35,17 @@ export const SwingAnimation = {
 export type SwingAnimation =
   (typeof SwingAnimation)[keyof typeof SwingAnimation];
 
+/** A block face or facing. Use `Direction.UP`. */
+export const Direction = {
+  DOWN: "down",
+  UP: "up",
+  NORTH: "north",
+  EAST: "east",
+  SOUTH: "south",
+  WEST: "west",
+} as const;
+export type Direction = (typeof Direction)[keyof typeof Direction];
+
 /** The volume slider a sound plays under. Use `SoundSource.HOSTILE`. */
 export const SoundSource = {
   MASTER: "master",

@@ -7,7 +7,7 @@ import { v26_2 } from "../../../versions/profiles";
 describe("recipeJson", () => {
   it("keeps a typed result's components and the category", () => {
     const pick = Item.WOODEN_PICKAXE.maxStackSize(1);
-    const json = recipeJson(RecipeDef.shaped(["XXX"], { X: "oak_planks" }, pick, 1, "equipment"), v26_2);
+    const json = recipeJson(RecipeDef.shaped(["XXX"], { X: Item.OAK_PLANKS }, pick, 1, "equipment"), v26_2);
     expect(json).toEqual({
       type: "minecraft:crafting_shaped",
       category: "equipment",

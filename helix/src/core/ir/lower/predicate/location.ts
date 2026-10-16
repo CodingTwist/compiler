@@ -1,6 +1,5 @@
 import { blockPredicate } from "../block";
 import type { VersionProfile } from "../../../../versions/profile";
-import { Block } from "../../../values/block";
 import type {
   FluidSpec,
   IdList,
@@ -59,9 +58,7 @@ export function renderLocation(
   }
   if (spec.dimension !== undefined) out.dimension = idStr(spec.dimension);
   if (spec.block !== undefined) {
-    const block =
-      typeof spec.block === "string" ? Block(spec.block) : spec.block;
-    out.block = blockPredicate(block, version);
+    out.block = blockPredicate(spec.block, version);
   }
   if (spec.fluid) out.fluid = renderFluid(spec.fluid, version);
   if (spec.light !== undefined) out.light = { light: bound(spec.light) };

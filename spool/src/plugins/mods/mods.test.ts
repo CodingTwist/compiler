@@ -44,7 +44,7 @@ describe("defineMods", () => {
 describe("defineMod / modSet", () => {
   it("shares one mod's enchantment between two items, each with its own slot", () => {
     const dp = new Datapack("test", v26_3);
-    const scope = defineMod(dp, spec.mods[0], { supportedItems: "#test:scoped" });
+    const scope = defineMod(dp, spec.mods[0], { supportedItems: Item.tag("test:scoped") });
     const bow = modSet({ base: Item("minecraft:bow"), slots: [{ part: scope, at: 4 }] });
     const crossbow = modSet({ base: Item("minecraft:crossbow"), slots: [{ part: scope, at: 2 }] });
     expect(scope.enchantment.render()).toBe("test:scope");

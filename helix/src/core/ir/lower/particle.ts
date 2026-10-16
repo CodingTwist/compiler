@@ -3,7 +3,8 @@ import type { VersionProfile } from "../../../versions/profile";
 import { Double, Float } from "../../values/nbt";
 import { toSnbt } from "./nbt/snbt";
 import { atLeast } from "./since";
-import type { ParticleOptionsValue } from "../../values/particle";
+import { ParticleOptionsValue } from "../../values/particle";
+import type { Particle } from "../../values/resource.generated";
 
 /** A packed-RGB int (`0xff0000`) as the `[r,g,b]` float triple every version takes. */
 // 4 decimal places; a channel only has 256 steps.
@@ -58,4 +59,16 @@ export function particleString(
         )
       : ` ${rgb(o.from).map(plain).join(" ")} ${plain(o.scale)} ${rgb(o.to).map(plain).join(" ")}`)
   );
+}
+
+/** A particle as JSON, `{type, ...options}`, as enchantment effects take it. */
+export function particleJson(p: Particle, v: VersionProfile): Record<string, unknown> {
+  if (!(p instanceof ParticleOptionsValue)) return { type: p.render() };
+  const o = p.options;
+  const type = p.baseId();
+  if (o.kind === "dust") return { type, color: rgb(o.color), scale: o.scale };
+  if (o.kind === "dust_color_transition") return { type, from_color: rgb(o.from), to_color: rgb(o.to), scale: o.scale };
+  if (!atLeast(v, "1.21.4")) throw new Error(`the trail particle needs 1.21.4+, not ${v.id}`);
+  if (!Array.isArray(o.target)) throw new Error("a trail particle in JSON needs a fixed target, not a macro value");
+  return { type, color: rgb(o.color), target: o.target, duration: o.duration };
 }

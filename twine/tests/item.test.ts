@@ -41,7 +41,7 @@ describe("CustomItem", () => {
     @CustomItem({
       name: "fire_arrow",
       item: Item("minecraft:tipped_arrow").named("Fire Arrow"),
-      recipe: (self) => RecipeDef.shapeless(["minecraft:arrow", "minecraft:blaze_powder"], self, 8),
+      recipe: (self) => RecipeDef.shapeless([Item.ARROW, Item.BLAZE_POWDER], self, 8),
     })
     class FireArrow {}
     @Module({ name: "root", imports: [FireArrow] })

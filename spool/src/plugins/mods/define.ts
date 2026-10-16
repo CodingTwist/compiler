@@ -61,11 +61,10 @@ export function modSet(spec: ModSetSpec): Mods {
 
 /** Registers mods only `spec.base` takes, each named `<prefix>_<id>`, and returns them as its set. */
 export function defineMods<S extends string>(dp: Datapack, spec: ModsSpec<S>): Mods {
-  const base = spec.base.baseId();
   return modSet({
     base: spec.base,
     slots: spec.mods.map((def) => ({
-      part: defineMod(dp, def, { name: `${spec.prefix ?? "mod"}_${def.id}`, supportedItems: base }),
+      part: defineMod(dp, def, { name: `${spec.prefix ?? "mod"}_${def.id}`, supportedItems: spec.base }),
       at: spec.sockets[def.socket],
     })),
     conflicts: spec.conflicts,

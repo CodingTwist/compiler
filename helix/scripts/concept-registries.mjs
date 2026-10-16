@@ -32,6 +32,8 @@ export const CONCEPT_REGISTRIES = [
   "minecraft:potion",
   "minecraft:painting_variant",
   "minecraft:data_component_type",
+  "minecraft:game_event",
+  "minecraft:fluid",
 ];
 
 // Tag registries that get a typed `<X>_TAGS` const namespace, so authors write

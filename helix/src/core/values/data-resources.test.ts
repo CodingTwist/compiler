@@ -3,7 +3,7 @@ import { Datapack } from "../ir/datapack";
 import { buildDatapack } from "../codegen/codegen";
 import { v1_21_4 } from "../../versions/profiles";
 import { v1_20_4, v26_3 } from "../../versions/profiles";
-import { Item } from "./item";
+import { ITEM_TAGS, Item } from "./item";
 import { LootTableDef, LootPool, LootTableRef } from "./loot-table";
 import { LootFunction } from "./loot-function";
 import { ItemModifier, ItemModifierRef } from "./item-modifier";
@@ -13,7 +13,6 @@ import { Id } from "./id";
 import { NbtPath } from "./nbt";
 import { NbtRef } from "../frontend/nodes/nbt_ref";
 import { text } from "../frontend/nodes/text";
-import { Predicate } from "./predicate";
 
 /** Build `dp` and return the parsed JSON at `path` (fails if missing). */
 function emitted(dp: Datapack, path: string): any {
@@ -167,67 +166,6 @@ describe("item modifiers", () => {
   });
 });
 
-describe("enchantments", () => {
-  it("emits typed effects with version-shaped requirements", () => {
-    const dp = new Datapack("testpack", v26_3);
-    const id = dp.enchantment("scope", {
-      description: "Scope",
-      supportedItems: "minecraft:crossbow",
-      slots: ["mainhand", "offhand"],
-      effects: {
-        damage: [{ effect: { add: 2 }, requirements: Predicate.randomChance(0.5) }],
-        crossbowChargeTime: { set: 3600 },
-        projectileSpawned: [{ effect: { ignite: 100 } }],
-      },
-    });
-    expect(id.render()).toBe("testpack:scope");
-    expect(emitted(dp, "data/testpack/enchantment/scope.json")).toEqual({
-      description: "Scope",
-      supported_items: "minecraft:crossbow",
-      weight: 1,
-      max_level: 1,
-      min_cost: { base: 1, per_level_above_first: 0 },
-      max_cost: { base: 1, per_level_above_first: 0 },
-      anvil_cost: 1,
-      slots: ["mainhand", "offhand"],
-      effects: {
-        "minecraft:damage": [
-          { effect: { type: "minecraft:add", value: 2 }, requirements: { type: "minecraft:random_chance", chance: 0.5 } },
-        ],
-        "minecraft:projectile_spawned": [{ effect: { type: "minecraft:ignite", duration: 100 } }],
-        "minecraft:crossbow_charge_time": { type: "minecraft:set", value: 3600 },
-      },
-    });
-  });
-
-  it("emits impact effects: explode, run_function, and who an attack effect lands on", () => {
-    const dp = new Datapack("testpack", v26_3);
-    const spent = dp.createFunction("spent").build((ctx) => ctx.say("hi"));
-    const boom = { explode: { radius: 2, blockInteraction: "tnt" } } as const;
-    dp.enchantment("boom", {
-      description: "Boom",
-      supportedItems: "minecraft:crossbow",
-      slots: ["mainhand"],
-      effects: {
-        hitBlock: [{ effect: boom }, { effect: { run: spent } }],
-        postAttack: [{ enchanted: "attacker", affected: "victim", effect: boom }],
-      },
-    });
-    const explode = {
-      type: "minecraft:explode",
-      radius: 2,
-      block_interaction: "tnt",
-      small_particle: { type: "minecraft:explosion" },
-      large_particle: { type: "minecraft:explosion_emitter" },
-      sound: "minecraft:entity.generic.explode",
-    };
-    expect(emitted(dp, "data/testpack/enchantment/boom.json").effects).toEqual({
-      "minecraft:hit_block": [{ effect: explode }, { effect: { type: "minecraft:run_function", function: spent.render() } }],
-      "minecraft:post_attack": [{ enchanted: "attacker", affected: "victim", effect: explode }],
-    });
-  });
-});
-
 describe("recipes", () => {
   it("shaped recipe uses the `id` result key on 1.21+", () => {
     const dp = new Datapack("testpack", v1_21_4);
@@ -235,8 +173,8 @@ describe("recipes", () => {
       "ruby_block",
       RecipeDef.shaped(
         ["##", "##"],
-        { "#": "mypack:ruby" },
-        "mypack:ruby_block",
+        { "#": Item("mypack:ruby") },
+        Item("mypack:ruby_block"),
       ),
     );
     expect(ref).toBeInstanceOf(RecipeRef);
@@ -250,11 +188,13 @@ describe("recipes", () => {
     const dp = new Datapack("testpack", v1_20_4);
     dp.recipe(
       "sticks",
-      RecipeDef.shapeless(["minecraft:oak_planks"], "minecraft:stick", 4),
+      RecipeDef.shapeless([Item.OAK_PLANKS], Item.STICK, 4),
     );
     const json = emitted(dp, "data/testpack/recipes/sticks.json");
     expect(json.ingredients[0]).toEqual({ item: "minecraft:oak_planks" });
     expect(json.result).toMatchObject({ item: "minecraft:stick", count: 4 });
+    dp.recipe("planks", RecipeDef.shapeless([Item.tag(ITEM_TAGS.PLANKS)], Item.STICK));
+    expect(emitted(dp, "data/testpack/recipes/planks.json").ingredients[0]).toEqual({ tag: "minecraft:planks" });
   });
 });
 

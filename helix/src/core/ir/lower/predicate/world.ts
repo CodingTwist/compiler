@@ -38,11 +38,11 @@ export const scoreValue = (
 };
 
 export const blockState = (
-  block: string | BlockValue,
+  block: BlockValue,
   properties: Record<string, string> | undefined,
   v: VersionProfile,
 ): PredicateJson => {
-  const id = typeof block === "string" ? idStr(block) : renderValue(block, v);
+  const id = renderValue(block, v);
   const hasProps = properties && Object.keys(properties).length;
   if (v.dataVersion >= CONDITION_TYPE_DATA_VERSION) {
     return {
