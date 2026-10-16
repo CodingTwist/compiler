@@ -214,6 +214,17 @@ item that places the GUI, usable as a recipe result) and `place(ctx)`.
   the carry item's id) and ejected. `edit.slots` adds sockets/buttons only the carried menu has,
   in slots the barrel fills or uses for output and buttons. `item modify` on a player fires
   `inventory_changed` at once, so an event that modifies the held item must guard re-entry.
+- **Edit barrel:** `dp.gui(name, { edit: { show, load, save, unload, onLeave? } })` (`barrel-edit.ts`)
+  edits the item in the `show` socket in place, at a placed barrel; no output slot then. Each open
+  tick, after the slot checks, the marker compares `show` with its `data.out` copy: a new item
+  clears the sockets and runs `load`, an item that left runs `onLeave`, and `save` runs every tick
+  the item is there (then the copy is taken again, so the save isn't read as a swap). Closing saves
+  and gives the item back: dropped on the barrel, then moved to the nearest player whose
+  `gui.view` matches. If the barrel is gone instead, `unload` empties the dropped copy, since its
+  sockets spill beside it. Checked in `proof` (`gui-edit.test.ts`).
+- **Locked sockets:** a socket's `open` condition (checked as the marker) and the GUI's `locked`
+  item: while `open` fails the socket holds `locked` and pushes anything else out. `locked` is
+  treated like filler (cleared off players, killed when spilled) and must differ from `filler`.
 
 ### Item mods and F gestures: `mods`, `hand_swap`
 

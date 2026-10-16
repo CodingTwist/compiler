@@ -121,6 +121,14 @@ export class ExecuteBuilder extends ExecuteShifts {
   unlessStorageData(id: Id, path: NbtPath): this {
     return this.push({ k: "storageData", mode: "unless", id, path });
   }
+  /** `if data block <pos> <path>`: passes when `path` matches anything in the block entity. */
+  ifBlockData(pos: Pos, path: NbtPath): this {
+    return this.push({ k: "blockData", mode: "if", pos, path });
+  }
+  /** Passes when `path` matches nothing in the block entity. */
+  unlessBlockData(pos: Pos, path: NbtPath): this {
+    return this.push({ k: "blockData", mode: "unless", pos, path });
+  }
   /** `if dimension <dim>` - the execution position is in `dim`. */
   ifDimension(dim: Id): this {
     return this.push({ k: "dimension", mode: "if", dim });
@@ -196,6 +204,14 @@ export class ExecuteBuilder extends ExecuteShifts {
       type,
       scale,
     });
+  }
+  /** `store result block <pos> <path> <type> <scale>`: writes into a block entity's NBT. */
+  storeResultBlock(pos: Pos, path: NbtPath, type: StoreNumType, scale: number): this {
+    return this.push({ k: "storeBlock", mode: "result", pos, path, type, scale });
+  }
+  /** Like {@link storeResultBlock}, but stores 1 or 0 for success. */
+  storeSuccessBlock(pos: Pos, path: NbtPath, type: StoreNumType, scale: number): this {
+    return this.push({ k: "storeBlock", mode: "success", pos, path, type, scale });
   }
   /** Stores 1 or 0 for success in storage `id` at `path`. */
   storeSuccessStorage(

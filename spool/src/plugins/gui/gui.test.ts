@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildDatapack, Datapack, v26_3, Item, ItemModel, Pos, Selector } from "helix";
+import { buildDatapack, Datapack, v26_3, Item, ItemModel, Objective, Pos, Range, Selector } from "helix";
 import type { FunctionContext } from "helix";
 import type { GuiHost, GuiSpec } from ".";
 import { installKit } from "../../kit";
@@ -225,6 +225,50 @@ describe("dp.gui", () => {
 
   it("builds with no report warnings or lints", () => {
     const { report } = build("bench");
+    expect(report.warnings).toEqual([]);
+    expect(report.lints).toEqual([]);
+  });
+});
+
+describe("dp.gui edit barrel", () => {
+  const slots = new Objective("t.slots");
+  const editSpec = (): GuiSpec<"item" | "a" | "b"> => ({
+    title: "Editor",
+    filler: Item("minecraft:gray_stained_glass_pane").hideTooltip(),
+    locked: Item("minecraft:barrier").hideTooltip(),
+    slots: {
+      item: { at: 10, accepts: Item("minecraft:stick"), single: true },
+      a: { at: 3, accepts: Item("minecraft:iron_nugget"), single: true },
+      b: { at: 4, accepts: Item("minecraft:iron_nugget"), single: true, open: slots.score(Selector.self()).matches(Range.atLeast(2)) },
+    },
+    edit: {
+      show: "item",
+      load: (ctx) => ctx.say("load"),
+      save: (ctx) => ctx.say("save"),
+      unload: (ctx) => ctx.say("unload"),
+      onLeave: (ctx) => ctx.say("leave"),
+    },
+  });
+
+  it("rejects an output slot, and an open check with no locked item", () => {
+    const dp = new Datapack("test", v26_3);
+    expect(() => dp.gui("a", { ...editSpec(), slots: { ...editSpec().slots, out: { at: 16, output: true } } })).toThrow("no output slot");
+    expect(() => dp.gui("b", { ...editSpec(), locked: undefined })).toThrow("needs a `locked` item");
+  });
+
+  it("loads an arriving item, saves it every tick and locks a closed socket", () => {
+    const dp = new Datapack("test", v26_3, undefined, { optimize: { inline: false } });
+    dp.gui("ed", editSpec());
+    const report = dp.report();
+    const tick = dp.files.get("zzzprivate/ed/tick")!;
+    expect(tick).toContain("execute unless score @s t.slots matches 2.. unless items block ~ ~ ~ container.4 minecraft:barrier");
+    expect(tick).toMatch(/store success score #changed gui\.work run data modify entity @s data\.out set from block ~ ~ ~ Items\[\{Slot:10b\}\]/);
+    expect(tick).toContain("run function test:zzzprivate/ed/arrive");
+    expect(tick).toContain("run function test:zzzprivate/ed/save");
+    expect(dp.files.get("zzzprivate/ed/arrive")!.split("\n")).toContain("say load");
+    expect(dp.files.get("zzzprivate/ed/save")).toContain("say save");
+    expect(dp.files.get("zzzprivate/ed/give_back")).toContain("function test:zzzprivate/ed/save");
+    expect(dp.files.get("zzzprivate/ed/spilled_edit")).toContain("say unload");
     expect(report.warnings).toEqual([]);
     expect(report.lints).toEqual([]);
   });

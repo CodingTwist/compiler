@@ -61,11 +61,9 @@ export class ItemListView extends NbtView {
     return new StackView(this, at);
   }
 
-  /** Adds a stack, or every stack of another list, at the end. */
-  append(stacks: StackView | ItemListView | SlottedStack): this {
-    const from = stacks instanceof ItemListView ? new NbtView(stacks.target, stacks.path.all()) : stacks;
-    this.holder().append(this.path, source(from));
-    return this;
+  /** Adds a stack (any view of one, like `list.index(0)`), or every stack of another list, at the end. */
+  override append(stacks: NbtView | SlottedStack): this {
+    return super.append(stacks instanceof ItemListView ? stacks.all() : stacks);
   }
 
   /** Empties the list. */

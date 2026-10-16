@@ -8,6 +8,8 @@ import { textSnbt } from "./text";
 export function legacyNbt(s: ItemState, version: VersionProfile): string {
   if (s.hiddenTooltips.length > 0)
     throw new Error(`Item.hideTooltip() needs 1.21.5+, not ${version.id}`);
+  if (s.consumable !== undefined)
+    throw new Error(`Item.consumable() needs 1.21.2+, not ${version.id}`);
   if (s.itemName !== undefined)
     throw new Error(`Item.itemName() needs data components (1.20.5+), not ${version.id}`);
   if (s.writtenBook !== undefined) {

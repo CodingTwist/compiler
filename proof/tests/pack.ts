@@ -23,6 +23,15 @@ import {
   math,
   quat,
   v26_3,
+  Byte,
+  Id,
+  ItemData,
+  ItemUseAnimation,
+  NbtPath,
+  Objective,
+  Slot,
+  SoundEvent,
+  type StoredStack,
 } from "helix";
 import { installKit } from "spool";
 import { gui } from "spool/plugins/gui";
@@ -146,6 +155,52 @@ dp.public("gui/give_mod").build((ctx) => ctx.playerGive(Selector.self(), modItem
 dp.public("gui/mark_multishot").build((ctx) =>
   ctx.execute().ifItemsBlock(here, "container.11", multishotCrossbow).run((b) => void b.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK)),
 );
+
+/**
+ * A spool edit barrel: a stick at 10 is edited in place, its nuggets sit in 3 and 4. Socket 3
+ * opens when the stick's `slots` is at least 1, socket 4 at 2. The stick is consumable, as a
+ * right-click wand is.
+ */
+const EditStick = ItemData<{ slots?: number; cores?: StoredStack[] }>(Item("minecraft:stick"));
+const editSlots = new Objective("proof.edit_slots");
+dp.createFunction("edit_init", "load").build(() => editSlots.init());
+const editStick = (cores: number[]) =>
+  Item("minecraft:stick")
+    .maxStackSize(1)
+    .consumable({ consumeSeconds: 1e6, animation: ItemUseAnimation.NONE, sound: SoundEvent.INTENTIONALLY_EMPTY, hasConsumeParticles: false })
+    .customData({ slots: 1, cores: cores.map((n) => ({ Slot: Byte(n), id: "minecraft:iron_nugget", count: 1 })) });
+const opens = (n: number) => editSlots.score(Selector.self()).matches(Range.atLeast(n));
+const editor = dp.gui("editor", {
+  title: "Editor",
+  filler: Item("minecraft:light_gray_stained_glass_pane").hideTooltip(),
+  locked: Item("minecraft:barrier"),
+  slots: {
+    stick: { at: 10, accepts: Item("minecraft:stick"), single: true },
+    a: { at: 3, accepts: Item("minecraft:iron_nugget"), single: true, open: opens(1) },
+    b: { at: 4, accepts: Item("minecraft:iron_nugget"), single: true, open: opens(2) },
+  },
+  edit: {
+    show: "stick",
+    load: (ctx) =>
+      EditStick.in(here, Slot.container(10)).view((d) => {
+        editSlots.score(Selector.self()).assign(d.slots.get());
+        ctx.block(here).items().append(d.cores);
+      }),
+    save: (ctx) => EditStick.in(here, Slot.container(10)).edit((d) => void d.cores.clear().append(ctx.block(here).items().where({ id: "minecraft:iron_nugget" }))),
+    unload: (_ctx, held) => EditStick.in(held.who, held.slot).write((d) => void d.cores.clear()),
+    onLeave: () => void editSlots.score(Selector.self()).set(0),
+  },
+});
+// Placed, then opened: the open state only comes from a player, so the block is set again with it.
+dp.public("gui/edit_place").build((ctx) => {
+  editor.place(ctx);
+  const keep = ctx.storage(Id("proof:edit"));
+  keep.set(NbtPath("items"), ctx.block(here).at(NbtPath("Items")));
+  ctx.setblock(here, Block("minecraft:barrel").state({ open: "true" }));
+  ctx.block(here).set(NbtPath("Items"), keep.at(NbtPath("items")));
+  ctx.call(dp.functionRef("zzzplugin/gui/hit")!);
+});
+dp.public("gui/edit_put").build(() => void itemSlot(here, Slot.container(10)).replace(editStick([3])));
 
 /** A twine module that counts its own ticks, so tests can switch it off and on in game. */
 export const counter = defineModule(

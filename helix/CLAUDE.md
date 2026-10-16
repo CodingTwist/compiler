@@ -198,14 +198,14 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   do the same. Typed as any class, since a decorator can't mark one; `asItem` throws for a class
   nothing provided.
 - **Item slots and NBT views** (`frontend/nodes/item-slot.ts`, `frontend/nodes/data-view/`):
-  `itemSlot(entity | pos, slot)` and `ItemData(...).in(who, slot)` give detectors (`has`/`lacks`/`is`) and
+  `itemSlot(entity | pos, slot)` and `ItemData(...).in(who | pos, slot)` (a block's `container.<n>` reads `Items[{Slot:nb}]`) give detectors (`has`/`lacks`/`is`) and
   ambient verbs (`modify`/`enchant`/`set`, `replace(item | otherSlot)`); `ExecuteBuilder.when(detector)` puts one in a `store` chain; an unregistered `ItemModifier` renders inline in the
   command (1.20.5+). `edit`/`view` copy the item's `custom_data` to storage `helix:item_data data`,
   run the body on typed `DataView`s, and `edit` copies back the touched keys with an inline
   `copy_custom_data` (`write` skips the read, for any slot). One scratch: nested edits throw at
   build, but a function called from an edit body at runtime can still clobber it. `StorageData<T>(id)`
-  is the same view over storage. `StoredStack[]` fields and `ctx.entity(e).items()` are
-  `ItemListView`s (`slot(at).take/put`, `append`). `ctx.cases([[cond, body], …])` is `if` + `elif`s.
+  is the same view over storage. `held.show(to, type?)` tellraws the item's `custom_data` (or another component) for debugging. `StoredStack[]` fields and `ctx.entity(e).items()` are
+  `ItemListView`s (`slot(at).take/put`, `append`); any view takes `index`/`all`/`where`/`append`, on storage, entity or block NBT. `ctx.cases([[cond, body], …])` is `if` + `elif`s.
   `held.switch(key, values, body)` / `schema.switchModel(key, values, model)` branch on one key; the
   first value is the fallback, since neither an item check nor a model condition sees a missing key.
 - **Single-command inlining** (`codegen/inline.ts`, end of `buildDatapack`): a _private_

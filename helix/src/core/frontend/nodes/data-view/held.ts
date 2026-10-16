@@ -1,10 +1,11 @@
 import type { DataMatch, ItemDataSchema } from "../../../values/item-data";
 import { Id } from "../../../values/id";
 import { LootFunction } from "../../../values/loot-function";
-import { NbtPath } from "../../../values/nbt";
+import { Byte, NbtPath } from "../../../values/nbt";
+import { PosValue, type Pos } from "../../../values/pos";
 import { Path, type EquipmentSlot } from "../../../values/paths";
 import { Slot, type ItemSlot } from "../../../values/enums";
-import type { DataComponentType } from "../../../values/resource.generated";
+import { DataComponentType } from "../../../values/resource.generated";
 import type { Detector } from "../../detect";
 import type { FunctionContext } from "../../context";
 import { emitInto, ItemSlotRef } from "../item-slot";
@@ -20,8 +21,9 @@ let editing = false;
 const EQUIPMENT: readonly string[] = [Slot.MAINHAND, Slot.OFFHAND, Slot.HEAD, Slot.CHEST, Slot.LEGS, Slot.FEET];
 
 /**
- * An item in an entity's slot, with its `custom_data` typed by `T`. From `ItemData(...).in(who, slot)`.
- * Reading the data (`view`, `edit`, `component`) needs a player's equipment slot; `write` works on any slot.
+ * An item in an entity's or container block's slot, with its `custom_data` typed by `T`. From `ItemData(...).in(who, slot)`.
+ * Reading the data (`view`, `edit`, `component`) needs a player's equipment slot or a block's
+ * `container.<n>`; `write` works on any slot.
  *
  *   const bow = Crossbow.in(Selector.self(), Slot.MAINHAND);
  *   ctx.if(bow.is({ pick: 1 }), () => ...);
@@ -31,7 +33,7 @@ const EQUIPMENT: readonly string[] = [Slot.MAINHAND, Slot.OFFHAND, Slot.HEAD, Sl
 export class HeldData<T extends object> extends ItemSlotRef {
   constructor(
     readonly schema: ItemDataSchema<T>,
-    readonly who: Selector,
+    readonly who: Selector | Pos,
     slot: ItemSlot,
   ) {
     super(who, slot);
@@ -65,7 +67,13 @@ export class HeldData<T extends object> extends ItemSlotRef {
 
   /** The item's `type` component, read from the player's NBT. */
   component(type: DataComponentType): NbtView {
-    return new NbtView({ kind: "entity", locator: this.who }, this.itemPath().child("components").child(type.render()));
+    const target = this.who instanceof PosValue ? { kind: "block" as const, locator: this.who } : { kind: "entity" as const, locator: this.who };
+    return new NbtView(target, this.itemPath().child("components").child(type.render()));
+  }
+
+  /** Prints the item's `type` component, `custom_data` by default, in `to`'s chat, for debugging. */
+  show(to: Selector, type: DataComponentType = DataComponentType.CUSTOM_DATA): void {
+    emitInto(undefined, "HeldData.show").tellraw(to, this.component(type).ref());
   }
 
   /** Reads the item's data for `body`, without writing it back. */
@@ -105,6 +113,11 @@ export class HeldData<T extends object> extends ItemSlotRef {
   }
 
   private itemPath(): NbtPath {
+    if (this.who instanceof PosValue) {
+      const n = /^container\.(\d+)$/.exec(this.slot)?.[1];
+      if (n === undefined) throw new Error(`HeldData: can't read the item in a block's ${this.slot}; only container.<n> has a known path`);
+      return NbtPath("Items").where({ Slot: Byte(Number(n)) });
+    }
     if (!EQUIPMENT.includes(this.slot)) throw new Error(`HeldData: can't read the item in ${this.slot}; only a player's equipment slots have a known path`);
     return Path.Player.held(this.slot as EquipmentSlot);
   }
@@ -113,6 +126,8 @@ export class HeldData<T extends object> extends ItemSlotRef {
   private read(): void {
     const scratch = emitInto(undefined, "HeldData").storage(SCRATCH);
     scratch.remove(ROOT);
-    scratch.set(ROOT, emitInto(undefined, "HeldData").entity(this.who).at(this.itemPath().child("components").child("minecraft:custom_data")));
+    const ctx = emitInto(undefined, "HeldData");
+    const holder = this.who instanceof PosValue ? ctx.block(this.who) : ctx.entity(this.who);
+    scratch.set(ROOT, holder.at(this.itemPath().child("components").child("minecraft:custom_data")));
   }
 }

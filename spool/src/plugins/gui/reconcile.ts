@@ -70,6 +70,17 @@ export function buildReconcile<K extends string>(
     }),
   );
 
+  // A socket that isn't open holds the locked item; anything put there goes back out.
+  const locked = spec.locked;
+  const locks = layout.sockets.map((sock, i) => {
+    if (!sock.open) return undefined;
+    if (!locked) throw new Error(`gui: the socket at ${sock.at} has \`open\`, so the gui needs a \`locked\` item`);
+    return dp.createFunction(`lock_${i}`).build((ctx) => {
+      ejectVia(ctx, eject, sock.at, at(sock.at).has(ANY()));
+      at(sock.at).replace(locked);
+    });
+  });
+
   // Shift-click fills the first empty slot, so an item can land in the wrong socket: move it
   // to an empty socket that takes it, else push it out.
   const misplaced = layout.sockets.map((sock, i) =>
@@ -136,7 +147,14 @@ export function buildReconcile<K extends string>(
     ctx.if(not(count.equal(layout.fillers.length)), (c) => c.call(repair));
     layout.buttons.forEach((btn, i) => ctx.if(at(btn.at).lacks(btn.button), (c) => c.call(presses[i])));
     for (const [i, sock] of layout.sockets.entries()) {
-      ctx.if(and(at(sock.at).has(ANY()), at(sock.at).lacks(sock.accepts)), (c) => c.call(misplaced[i]));
+      const lock = locks[i];
+      if (!lock || !sock.open || !locked) continue;
+      ctx.if(and(not(sock.open), at(sock.at).lacks(locked)), (c) => c.call(lock));
+      ctx.if(and(sock.open, at(sock.at).has(locked)), () => at(sock.at).replace(AIR()));
+    }
+    for (const [i, sock] of layout.sockets.entries()) {
+      const stray = and(at(sock.at).has(ANY()), at(sock.at).lacks(sock.accepts), ...(locked ? [at(sock.at).lacks(locked)] : []));
+      ctx.if(stray, (c) => c.call(misplaced[i]));
     }
     // After every move, since a misplaced stack can land in a socket already checked.
     for (const [i, sock] of layout.sockets.entries()) {

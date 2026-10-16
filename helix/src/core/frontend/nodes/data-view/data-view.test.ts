@@ -35,6 +35,20 @@ describe("item lists", () => {
     expect(sim.storage("t:bag").mag).toEqual([{ Slot: 6, id: "minecraft:arrow", count: 6 }]);
   });
 
+  it("reads and writes a block's items, and checks and stores into them", () => {
+    const out = text(pack((ctx) => {
+      const items = ctx.block(Pos.here()).items();
+      items.append(bag().mag);
+      items.append(bag().mag.index(0));
+      ctx.if(items.slot(3).exists(), () => void items.slot(3).count.set(ctx.let()));
+    }));
+    expect(out.split("\n")).toEqual([
+      "data modify block ~ ~ ~ Items append from storage t:bag mag[]",
+      "data modify block ~ ~ ~ Items append from storage t:bag mag[0]",
+      "execute if data block ~ ~ ~ Items[{Slot:3b}] store result block ~ ~ ~ Items[{Slot:3b}].count int 1 run scoreboard players get #f.0 helix.var",
+    ]);
+  });
+
   it("appends every stack of another list", () => {
     const out = text(pack((ctx) => void ctx.entity(Selector.self()).items().append(bag().mag)));
     expect(out).toBe("data modify entity @s Items append from storage t:bag mag[]");
@@ -52,6 +66,17 @@ describe("held item data", () => {
     ]);
   });
 
+  it("reads and writes an item in a container block's slot", () => {
+    const out = text(pack(() => Bow.in(Pos.here(), Slot.container(10)).edit((d) => void d.pick.set(2))));
+    expect(out.split("\n")).toEqual([
+      "data remove storage helix:item_data data",
+      'data modify storage helix:item_data data set from block ~ ~ ~ Items[{Slot:10b}].components."minecraft:custom_data"',
+      "data modify storage helix:item_data data.pick set value 2",
+      'item modify block ~ ~ ~ container.10 {type:"minecraft:copy_custom_data",source:{type:"minecraft:storage",source:"helix:item_data"},ops:[{source:"data.pick",target:"pick",op:"replace"}]}',
+    ]);
+    expect(() => pack(() => Bow.in(Pos.here(), Slot.MAINHAND).edit(() => {}))).toThrow("only container.<n>");
+  });
+
   it("edits can't nest", () => {
     const hand = Bow.in(Selector.self(), Slot.MAINHAND);
     expect(() => pack(() => hand.edit(() => hand.edit(() => {})))).toThrow("can't nest");
@@ -63,6 +88,11 @@ describe("held item data", () => {
     expect(out).toBe(
       'execute if items entity @s weapon.mainhand minecraft:crossbow[custom_data~{pick:1}] run item modify entity @s weapon.mainhand {type:"minecraft:set_custom_data",tag:"{pick:2}"}',
     );
+  });
+
+  it("show prints the item's custom_data in chat", () => {
+    const out = text(pack(() => Bow.in(Selector.self(), Slot.MAINHAND).show(Selector.self())));
+    expect(out).toBe('tellraw @s {"nbt":"SelectedItem.components.\\"minecraft:custom_data\\"","entity":"@s"}');
   });
 });
 

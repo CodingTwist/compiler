@@ -11,6 +11,7 @@ import type { DAMAGE_TYPE_TAGS } from "../../../versions/data/ids";
 import type { ItemState } from "./state";
 import type { TextComponent } from "./state";
 import type { ItemValue } from "./value";
+import type { Consumable } from "./consumable";
 
 /** A block id or `#tag`, normalized to its namespaced form (`#minecraft:stone_bricks`). */
 function normalizeBlockRef(ref: string): string {
@@ -138,6 +139,16 @@ export class ItemBuilder extends LoweredValue {
   /** `minecraft:container`: what a placed chest, barrel or shulker box holds, by slot. */
   container(slots: Record<number, ItemValue>): this {
     this.s.container = Object.entries(slots).map(([k, v]) => [Number(k), v]);
+    return this;
+  }
+
+  /**
+   * `minecraft:consumable` (1.21.2+): makes the item usable, which fires `Trigger.usingItem`
+   * every tick it's held in use. A huge `consumeSeconds` with `ItemUseAnimation.NONE` gives a
+   * right-click item that's never eaten.
+   */
+  consumable(spec: Consumable): this {
+    this.s.consumable = spec;
     return this;
   }
 

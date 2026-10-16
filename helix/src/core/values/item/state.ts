@@ -4,6 +4,7 @@ import { TellrawPart } from "../../frontend/nodes/tellraw_part";
 import { ModelRef } from "../model";
 import type { CommandValue, LoweredValue } from "../value";
 import type { ItemValue } from "./value";
+import type { Consumable } from "./consumable";
 
 /** The settings behind an `ItemValue`. */
 export interface ItemState {
@@ -29,6 +30,7 @@ export interface ItemState {
     pages: (TellrawPart | string | TellrawPart[])[];
     generation?: 0 | 1 | 2 | 3;
   };
+  consumable?: Consumable;
   /** Raw components: `value` is raw SNBT, a value, or items as a stack-NBT list. */
   extraComponents: {
     name: string;
@@ -53,6 +55,7 @@ export function hasStructuredData(s: ItemState): boolean {
     s.hideWholeTooltip !== undefined ||
     s.container !== undefined ||
     s.writtenBook !== undefined ||
+    s.consumable !== undefined ||
     s.extraComponents.length > 0
   );
 }

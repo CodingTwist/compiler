@@ -14,4 +14,13 @@ describe("useRelease", () => {
     expect(all).toContain("say let go");
     expect(all).toContain("tag @s add scope.using_now");
   });
+
+  it("runs onPress only on a use tick before the player is tagged using", () => {
+    const dp = new Datapack("test", v26_3);
+    const r = useRelease(dp, "wand", { item: Item("minecraft:stick"), onPress: (ctx) => ctx.say("press") });
+    dp.public("tick").build((ctx) => r.tick(ctx));
+    dp.report();
+    const all = [...dp.files.values()].join("\n");
+    expect(all).toContain("execute unless entity @s[tag=wand.using] unless entity @s[tag=wand.using_now] run say press");
+  });
 });

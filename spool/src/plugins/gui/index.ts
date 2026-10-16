@@ -30,6 +30,7 @@
 import { Barrel, Block, Datapack, EntityAnchor, Float, Item, ItemDisplay, Marker, Nbt, Pos, Selector, Slot, EntityType, Range, ScoreTarget, Trigger } from "helix";
 import type { ItemSlot } from "helix";
 import type { KitPlugin } from "../../plugin";
+import { buildBarrelEdit } from "./barrel-edit";
 import { buildCarry } from "./carry";
 import { guiState } from "./context";
 import { barrelHost, cartHost, VIEW } from "./host";
@@ -41,7 +42,7 @@ import type { Gui, GuiSpec } from "./types";
 const NEXT_VIEW = VIEW.score(ScoreTarget("#next"));
 
 export type { GuiHost } from "./host";
-export type { Gui, GuiSpec, GuiSlot, SocketSlot, ButtonSlot, OutputSlot, CarryOptions, CarryEdit, Held } from "./types";
+export type { Gui, GuiSpec, GuiSlot, SocketSlot, ButtonSlot, OutputSlot, CarryOptions, CarryEdit, BarrelEdit, Held } from "./types";
 
 /**
  * The item that places gui `name` built in `dp`: what `dp.gui(name, spec).placer` is. For handing
@@ -65,6 +66,7 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
   // one can't be merged onto another without the filler count noticing.
   spec.filler.customData({ gui: id }).maxStackSize(1);
   for (const b of layout.buttons) b.button.customData({ gui: id }).maxStackSize(1);
+  spec.locked?.customData({ gui: id, locked: true }).maxStackSize(1);
 
   const slots = Object.fromEntries(
     Object.entries<{ at: number }>(spec.slots).map(([k, v]) => [k, Slot.container(v.at)]),
@@ -73,8 +75,11 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
   const markers = () => Selector.allEntities().type(EntityType("minecraft:marker")).tag(tag);
 
   const reconcile = buildReconcile(g, s, layout, spec, slots, barrelHost);
+  if (spec.edit && layout.output) throw new Error(`gui "${name}": an edit barrel has no output slot`);
+  const edit = spec.edit && buildBarrelEdit(g, s, layout, spec.edit, (spec.slots[spec.edit.show] as { at: number }).at);
   const close = g.createFunction("close").build((ctx) => {
     reconcile.close(ctx);
+    edit?.close(ctx);
     ctx.kill(Selector.self());
   });
   g.allowNbtRead(close, "runs once as the barrel closes");
@@ -85,12 +90,13 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
       .unlessBlock(Pos.here(), Block("minecraft:barrel").state({ open: "true" }))
       .run((b) => b.returnRun((r) => r.call(close)));
     reconcile.run(ctx);
+    edit?.run(ctx);
   });
   g.allowNbtRead(tick, "reads the output slot only while a player has the GUI open");
   s.tick.build((ctx) => ctx.execute().as(markers()).at(Selector.self()).run((b) => b.call(tick)));
 
   // Filler that gets past `broken` (into a hopper, say) is cleared when a player picks it up.
-  const locked = [spec.filler, ...layout.buttons.map((b) => b.button)];
+  const locked = [spec.filler, ...layout.buttons.map((b) => b.button), ...(spec.locked ? [spec.locked] : [])];
   g.event("stray", Trigger.inventoryChanged(...locked), (ctx) => {
     for (const item of locked) ctx.clear(Selector.self(), item);
   });

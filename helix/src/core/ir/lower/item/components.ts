@@ -4,6 +4,8 @@ import { VersionProfile } from "../../../../versions/profile";
 import { ModelRef } from "../../../values/model";
 import type { NbtInput } from "../../../values/nbt";
 import { toSnbt } from "../nbt/snbt";
+import { Float } from "../../../values/nbt";
+import { consumableValue } from "./consumable";
 import { atLeast } from "../since";
 import type { ArgInput } from "../../../values/value";
 import { renderValue } from "../render";
@@ -177,6 +179,13 @@ export function modernComponents(
     const value: Record<string, NbtInput> = { title, author, resolved: true, pages: pagesNbt };
     if (generation) value.generation = generation;
     out.push({ stack: `written_book_content=${toSnbt(value, version)}` });
+  }
+  if (s.consumable !== undefined) {
+    out.push({
+      stack: `consumable=${toSnbt(consumableValue(s.consumable, version, Float), version)}`,
+      key: "minecraft:consumable",
+      json: consumableValue(s.consumable, version, (n) => n),
+    });
   }
   for (const c of s.extraComponents) {
     if (Array.isArray(c.value)) {

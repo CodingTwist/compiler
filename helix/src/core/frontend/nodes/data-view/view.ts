@@ -8,6 +8,7 @@ import type { Id } from "../../../values/id";
 import { NbtRef } from "../nbt_ref";
 import { Score } from "../score";
 import type { Selector } from "../selector";
+import type { Pos } from "../../../values/pos";
 import { emitInto } from "../item-slot";
 
 /** What a view can be set to: a value, another view, or a score (stored as an int). */
@@ -29,7 +30,7 @@ export class NbtView {
     const { kind, locator } = this.target;
     if (kind === "storage") return c.storage(locator as Id);
     if (kind === "entity") return c.entity(locator as Selector);
-    throw new Error(`NbtView: ${kind} NBT isn't supported`);
+    return c.block(locator as Pos);
   }
 
   /** The field `key` of this compound. */
@@ -40,6 +41,17 @@ export class NbtView {
   /** Element `i` of this list; negative counts from the end. */
   index(i: number): NbtView {
     return new NbtView(this.target, this.path.index(i));
+  }
+
+  /** Every element of this list. */
+  all(): NbtView {
+    return new NbtView(this.target, this.path.all());
+  }
+
+  /** Adds `value` to the end of this list; a view matching several values adds them all. */
+  append(value: NbtInput | NbtView): this {
+    this.holder().append(this.path, source(value));
+    return this;
   }
 
   /** The elements of this list that match `filter`. */
@@ -66,7 +78,7 @@ export class NbtView {
     const { kind, locator } = this.target;
     if (kind === "storage") void (mode === "if" ? b.ifStorageData(locator as Id, this.path) : b.unlessStorageData(locator as Id, this.path));
     else if (kind === "entity") void (mode === "if" ? b.ifEntityData(locator as Selector, this.path) : b.unlessEntityData(locator as Selector, this.path));
-    else throw new Error(`NbtView: ${kind} NBT isn't supported`);
+    else void (mode === "if" ? b.ifBlockData(locator as Pos, this.path) : b.unlessBlockData(locator as Pos, this.path));
   }
 
   /** Sets the value. A score is stored as an int. */
@@ -111,7 +123,7 @@ export class NbtView {
     const { kind, locator } = this.target;
     if (kind === "storage") return chain.storeResultStorage(locator as Id, this.path, "int", 1);
     if (kind === "entity") return chain.storeResultEntity(locator as Selector, this.path, "int", 1);
-    throw new Error(`NbtView: ${kind} NBT isn't supported`);
+    return chain.storeResultBlock(locator as Pos, this.path, "int", 1);
   }
 
   /** Runs `body` when the number is at most `n`. */

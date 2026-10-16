@@ -62,11 +62,13 @@ export function shared(c: Clause, text: string): SharedClause | undefined {
     case "dimension":
     case "entityData":
     case "storageData":
+    case "blockData":
     case "predicate":
     case "callFunction":
     case "storeScore":
     case "storeEntity":
     case "storeStorage":
+    case "storeBlock":
     case "storeBossbar":
     case "summon":
       return undefined;
@@ -82,6 +84,7 @@ export function staysPlaced(c: Clause): boolean {
     case "positioned":
     case "block":
     case "itemsBlock":
+    case "blockData":
       return isRelativePos(c.pos);
     case "as":
     case "on":
@@ -110,6 +113,7 @@ export function staysPlaced(c: Clause): boolean {
     case "storeScore":
     case "storeEntity":
     case "storeStorage":
+    case "storeBlock":
     case "storeBossbar":
     case "summon":
       return false;
@@ -182,6 +186,8 @@ export function clause(
       return `${c.mode} data entity ${renderArg(c.sel, v)} ${c.path.render()}`;
     case "storageData":
       return `${c.mode} data storage ${c.id.render()} ${c.path.render()}`;
+    case "blockData":
+      return `${c.mode} data block ${renderArg(c.pos, v)} ${c.path.render()}`;
     case "predicate":
       return `${c.mode} predicate ${c.id}`;
     case "callFunction":
@@ -192,6 +198,8 @@ export function clause(
       return `store ${c.mode} entity ${renderArg(c.sel, v)} ${c.path.render()} ${c.type} ${c.scale}`;
     case "storeStorage":
       return `store ${c.mode} storage ${c.id.render()} ${c.path.render()} ${c.type} ${c.scale}`;
+    case "storeBlock":
+      return `store ${c.mode} block ${renderArg(c.pos, v)} ${c.path.render()} ${c.type} ${c.scale}`;
     case "storeBossbar":
       return `store ${c.mode} bossbar ${c.id.render()} ${c.field}`;
   }

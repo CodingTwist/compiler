@@ -5,6 +5,7 @@ import { CONDITION_PROPERTIES, ItemModel } from "./item-model";
 import { NbtNum, NbtPath, plainSnbt, type NbtInput, type PlainNbt } from "./nbt";
 import type { ItemSlot } from "./enums";
 import type { Selector } from "../frontend/nodes/selector";
+import type { Pos } from "./pos";
 import { HeldData } from "../frontend/nodes/data-view/held";
 import { asItem, type ItemLike } from "./item/like";
 
@@ -51,8 +52,8 @@ export class ItemDataSchema<T extends object> {
     return item.child("components").child("minecraft:custom_data").child(key);
   }
 
-  /** The item in `who`'s `slot`, to check and edit. See {@link HeldData}. */
-  in(who: Selector, slot: ItemSlot): HeldData<T> {
+  /** The item in `who`'s `slot`, or a container block's, to check and edit. See {@link HeldData}. */
+  in(who: Selector | Pos, slot: ItemSlot): HeldData<T> {
     return new HeldData(this, who, slot);
   }
 

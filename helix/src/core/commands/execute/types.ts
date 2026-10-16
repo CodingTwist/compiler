@@ -72,6 +72,7 @@ export type Clause =
   | { k: "dimension"; mode: Cond; dim: Id }
   | { k: "entityData"; mode: Cond; sel: Selector; path: NbtPath }
   | { k: "storageData"; mode: Cond; id: Id; path: NbtPath }
+  | { k: "blockData"; mode: Cond; pos: Pos; path: NbtPath }
   | { k: "predicate"; mode: Cond; id: string }
   | { k: "callFunction"; mode: Cond; fn: FunctionRef }
   | { k: "storeScore"; mode: StoreMode; score: Score }
@@ -87,6 +88,14 @@ export type Clause =
       k: "storeStorage";
       mode: StoreMode;
       id: Id;
+      path: NbtPath;
+      type: StoreNumType;
+      scale: number;
+    }
+  | {
+      k: "storeBlock";
+      mode: StoreMode;
+      pos: Pos;
       path: NbtPath;
       type: StoreNumType;
       scale: number;

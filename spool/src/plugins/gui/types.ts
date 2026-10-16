@@ -1,4 +1,4 @@
-import type { FunctionContext, Item, ItemSlot, ModelRef, Selector, TellrawPart } from "helix";
+import type { Condition, FunctionContext, Item, ItemSlot, ModelRef, Selector, TellrawPart } from "helix";
 import type { GuiHost } from "./host";
 
 /** A slot the player puts items into; anything `accepts` doesn't match is pushed back out. */
@@ -13,6 +13,11 @@ export interface SocketSlot {
   readonly ghost?: string | false;
   /** Holds one item: the rest of a stack put in goes back out. */
   readonly single?: boolean;
+  /**
+   * While this fails, the socket holds the GUI's `locked` item and pushes anything else out.
+   * Checked every tick as the GUI's marker, at the barrel, so a score on `@s` is cheap.
+   */
+  readonly open?: Condition;
 }
 
 /**
@@ -50,6 +55,10 @@ export interface GuiSpec<K extends string> {
   readonly ghostOpacity?: number;
   /** The locked item in unused slots. Gets this GUI's `custom_data`, so pass a fresh item. */
   readonly filler: Item;
+  /** What a socket whose `open` fails holds. Like `filler`, a fresh item; it must differ from `filler`. */
+  readonly locked?: Item;
+  /** Makes the barrel an editor for the item put in one socket; see {@link BarrelEdit}. No output slot then. */
+  readonly edit?: BarrelEdit<K>;
   readonly slots: Record<K, GuiSlot>;
   /**
    * Writes the output slot from the sockets, run each tick while open. Leave it empty for no
@@ -58,6 +67,27 @@ export interface GuiSpec<K extends string> {
   preview?(ctx: FunctionContext, slots: Record<K, ItemSlot>, host: GuiHost): void;
   /** Runs after the result is taken and the sockets are used up. */
   onTake?(ctx: FunctionContext, host: GuiHost): void;
+}
+
+/**
+ * A barrel that edits the item in its `show` socket in place: the other sockets stand for what
+ * the item holds. Closing the barrel gives the item back to a player who had it open.
+ * Every body runs as the GUI's marker at the barrel; read and write slots through `host`.
+ */
+export interface BarrelEdit<K extends string> {
+  /** The socket the edited item goes in. */
+  readonly show: K;
+  /** Fills the sockets from the item, as it arrives. The sockets are empty. */
+  load(ctx: FunctionContext, host: GuiHost): void;
+  /** Writes the sockets onto the item; runs every tick it's there, and once as the barrel closes. */
+  save(ctx: FunctionContext, host: GuiHost): void;
+  /**
+   * Empties what `item` stores. Runs on a dropped copy as the barrel breaks, since its sockets
+   * spill beside it and would otherwise be doubled. `item` is the item entity's `contents`.
+   */
+  unload(ctx: FunctionContext, item: Held): void;
+  /** Runs after the item leaves (taken, swapped or given back), once the sockets are cleared. */
+  onLeave?(ctx: FunctionContext, host: GuiHost): void;
 }
 
 /** The handle `dp.gui(...)` returns. */

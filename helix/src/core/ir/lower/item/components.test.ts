@@ -1,8 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { Item, ItemPredicateArg } from "../../../values/item";
+import { ConsumeEffect, Item, ItemPredicateArg, ItemUseAnimation } from "../../../values/item";
+import { MobEffect } from "../../../values/resource.generated";
+import { SoundEvent } from "../../../values/sound";
 import { renderValue } from "../render";
 import { componentsJson, itemPredicate, itemPredicateArg, itemStack } from "./forms";
-import { v1_21_4, v26_2 } from "../../../../versions/profiles";
+import { v1_20_4, v1_21_4, v26_2 } from "../../../../versions/profiles";
 
 describe("typed item components", () => {
   it("renders max_stack_size, damage_resistant and tooltip_display", () => {
@@ -18,6 +20,24 @@ describe("typed item components", () => {
     expect(() =>
       itemStack(Item.WRITTEN_BOOK.hideTooltip("lore"), v1_21_4),
     ).toThrow("1.21.5+");
+  });
+
+  it("renders consumable with floats in the stack and plain numbers in predicates", () => {
+    const wand = Item.STICK.consumable({
+      consumeSeconds: 1e6,
+      animation: ItemUseAnimation.NONE,
+      hasConsumeParticles: false,
+      onConsumeEffects: [ConsumeEffect.applyEffects([{ id: MobEffect.SPEED, duration: 20 }], 0.5), ConsumeEffect.playSound({ id: SoundEvent.ENTITY_PLAYER_BURP, range: 8 })],
+    });
+    expect(itemStack(wand, v26_2)).toBe(
+      'minecraft:stick[consumable={consume_seconds:1000000.0f,animation:"none",has_consume_particles:false,on_consume_effects:[{type:"minecraft:apply_effects",effects:[{id:"minecraft:speed",duration:20}],probability:0.5f},{type:"minecraft:play_sound",sound:{sound_id:"minecraft:entity.player.burp",range:8.0f}}]}]',
+    );
+    expect(componentsJson(wand.s, v26_2)["minecraft:consumable"]).toMatchObject({ consume_seconds: 1e6, animation: "none" });
+  });
+
+  it("writes the trident animation as spear before 1.21.11, and throws before 1.21.2", () => {
+    expect(itemStack(Item.STICK.consumable({ animation: ItemUseAnimation.TRIDENT }), v1_21_4)).toBe('minecraft:stick[consumable={animation:"spear"}]');
+    expect(() => itemStack(Item.STICK.consumable({}), v1_20_4)).toThrow("1.21.2+");
   });
 
   it("renders item_name", () => {
