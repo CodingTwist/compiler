@@ -119,10 +119,10 @@ export class ItemBuilder extends LoweredValue {
    * partial match.
    */
   customData(value: NbtInput): this {
-    return this.component("custom_data", Nbt(value), {
-      key: "minecraft:custom_data",
-      json: value,
-    });
+    const nbt = Nbt(value);
+    // JSON as its SNBT text, which keeps number types: a JSON `2` reads as `2b` and never
+    // matches the item's `2`.
+    return this.component("custom_data", nbt, { key: "minecraft:custom_data", json: nbt });
   }
 
   /** `minecraft:potion_contents` with a custom colour and effects, as on a tipped arrow or potion. */

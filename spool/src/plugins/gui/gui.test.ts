@@ -125,7 +125,7 @@ describe("dp.gui", () => {
     expect(dp.files.get("zzzprivate/bench/place")).toContain("anchored eyes positioned ^ ^ ^ run function test:zzzplugin/gui/scan");
     const trigger = [...buildDatapack(dp)].find(([k]) => k.endsWith("advancement/zzzprivate/bench/place.json"))![1];
     const tool = JSON.parse(trigger).criteria.trigger.conditions.location.terms[1].predicate;
-    expect(tool).toEqual({ items: "minecraft:barrel", components: { "minecraft:custom_data": { gui: "bench" } } });
+    expect(tool).toEqual({ items: "minecraft:barrel", components: { "minecraft:custom_data": '{gui:"bench"}' } });
     const scan = dp.files.get("zzzplugin/gui/scan")!.split("\n");
     expect(scan).toHaveLength(967);
     expect(scan[0]).toBe("execute positioned ~-5 ~-3 ~-2 if block ~ ~ ~ minecraft:barrel run function test:zzzprivate/bench/anchor");

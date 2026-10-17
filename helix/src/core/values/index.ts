@@ -8,6 +8,7 @@ export * from "./item";
 export * from "./firework";
 export * from "./particle";
 export * from "./model";
+export * from "./model-element";
 export * from "./item-model";
 export * from "./block-state";
 export * from "./id";

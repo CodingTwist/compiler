@@ -3,7 +3,7 @@ import { renderValue } from "../ir/lower/render";
 import { Datapack } from "../ir/datapack";
 import { buildResourcePack } from "../codegen/resource-pack";
 import { buildPackMcmeta } from "../codegen/mcmeta";
-import { v26_2 } from "../../versions/profiles";
+import { v26_2, v26_3 } from "../../versions/profiles";
 import { v1_21_4 } from "../../versions/profiles";
 import { v1_20_4 } from "../../versions/profiles";
 import { Item } from "./item";
@@ -199,5 +199,43 @@ describe("Item.model version-aware lowering", () => {
     expect(() =>
       renderValue(Item.CARROT_ON_A_STICK.model(ref), v1_20_4),
     ).toThrow(/predates the item_model component/);
+  });
+});
+
+describe("Model elements", () => {
+  const face = { texture: "#all" };
+  const tilted = new Model().texture("all", "block/stone").element({
+    from: [0, 0, 0],
+    to: [16, 1, 16],
+    faces: { up: face, down: face },
+    rotation: { origin: [8, 0, 8], y: 22.5 },
+    lightEmission: 4,
+  });
+
+  it("renders elements, multi-axis rotation on 26.x", () => {
+    expect(tilted.toJson(v26_2).elements).toEqual([
+      { from: [0, 0, 0], to: [16, 1, 16], faces: { up: face, down: face }, rotation: { origin: [8, 0, 8], y: 22.5 }, light_emission: 4 },
+    ]);
+  });
+
+  it("uses the single-axis rotation form before 1.21.11", () => {
+    expect((tilted.toJson(v1_21_4).elements as any)[0].rotation).toEqual({ origin: [8, 0, 8], axis: "y", angle: 22.5 });
+    const twoAxes = new Model().element({ from: [0, 0, 0], to: [1, 1, 1], faces: {}, rotation: { origin: [0, 0, 0], x: 10, y: 10 } });
+    expect(() => twoAxes.toJson(v1_21_4)).toThrow(/exactly one axis/);
+  });
+
+  it("gates shade and shadeDirection on 26.3", () => {
+    const shaded = new Model().element({ from: [0, 0, 0], to: [1, 1, 1], faces: {}, shade: false });
+    expect((shaded.toJson(v26_2).elements as any)[0].shade).toBe(false);
+    expect(() => shaded.toJson(v26_3)).toThrow(/shade is before 26.3 only/);
+    const facing = new Model().element({ from: [0, 0, 0], to: [1, 1, 1], faces: {}, shadeDirection: "up" });
+    expect((facing.toJson(v26_3).elements as any)[0].shade_direction_override).toBe("up");
+    expect(() => facing.toJson(v26_2)).toThrow(/26.3\+/);
+  });
+
+  it("emits elements through the resource pack", () => {
+    const dp = new Datapack("testpack", v26_2);
+    dp.model("slab", tilted);
+    expect(emitted(dp, "assets/testpack/models/item/slab.json").elements).toHaveLength(1);
   });
 });

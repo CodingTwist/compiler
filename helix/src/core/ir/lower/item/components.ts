@@ -198,7 +198,8 @@ export function modernComponents(
       continue;
     }
     const value = typeof c.value === "string" ? c.value : renderValue(c.value, version);
-    out.push({ stack: `${c.name}=${value}`, key: c.key, json: c.json });
+    // A json that is the stack value itself goes as the same SNBT text.
+    out.push({ stack: `${c.name}=${value}`, key: c.key, json: c.json === c.value ? value : c.json });
   }
   return out;
 }

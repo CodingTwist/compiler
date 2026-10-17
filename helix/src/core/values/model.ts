@@ -1,4 +1,6 @@
+import type { VersionProfile } from "../../versions/profile";
 import { normalizeId } from "../../versions/registry";
+import { type ModelElement, renderElement } from "./model-element";
 import { CommandValue } from "./value";
 
 /** Where an item model is being drawn, for {@link Model.display}. Use `DisplayContext.HEAD`. */
@@ -34,6 +36,9 @@ export class Model {
   private parentId?: string;
   private textureMap: Record<string, string> = {};
   private displayMap: Partial<Record<DisplayContext, DisplayTransform>> = {};
+  private elementList: ModelElement[] = [];
+  private ambientOcclusionOn?: boolean;
+  private guiLightMode?: "front" | "side";
   private rawJson?: Record<string, unknown>;
 
   /** A flat sprite item model (`parent: item/generated`, `textures.layer0 = texture`). */
@@ -76,25 +81,46 @@ export class Model {
     return this;
   }
 
+  /** Adds a cuboid; a model with elements draws them instead of its parent's. */
+  element(e: ModelElement): this {
+    this.elementList.push(e);
+    return this;
+  }
+
+  /** Turns ambient occlusion on or off (default on). */
+  ambientOcclusion(on: boolean): this {
+    this.ambientOcclusionOn = on;
+    return this;
+  }
+
+  /** Lights the model in the GUI from the front (flat items) or the side (blocks). */
+  guiLight(mode: "front" | "side"): this {
+    this.guiLightMode = mode;
+    return this;
+  }
+
   /** Verbatim model JSON escape hatch; wins over the typed fields. */
   raw(json: Record<string, unknown>): this {
     this.rawJson = json;
     return this;
   }
 
-  /** The model-file JSON (`assets/<ns>/models/item/<name>.json`). */
-  toJson(): Record<string, unknown> {
+  /** The model-file JSON (`assets/<ns>/models/item/<name>.json`) for `version`; the latest format when omitted. */
+  toJson(version?: VersionProfile): Record<string, unknown> {
     if (this.rawJson) return this.rawJson;
     return {
       ...(this.parentId !== undefined
         ? { parent: normalizeId(this.parentId) }
         : {}),
+      ...(this.ambientOcclusionOn !== undefined ? { ambientocclusion: this.ambientOcclusionOn } : {}),
+      ...(this.guiLightMode !== undefined ? { gui_light: this.guiLightMode } : {}),
       ...(Object.keys(this.textureMap).length
         ? { textures: this.textureMap }
         : {}),
       ...(Object.keys(this.displayMap).length
         ? { display: this.displayMap }
         : {}),
+      ...(this.elementList.length ? { elements: this.elementList.map((e) => renderElement(e, version)) } : {}),
     };
   }
 }

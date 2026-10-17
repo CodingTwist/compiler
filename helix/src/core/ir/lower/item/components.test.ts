@@ -54,9 +54,11 @@ describe("typed item components", () => {
     );
     expect(componentsJson(Item.BARREL.container({ 3: Item.STONE.customData({ a: "b" }) }).s, v26_2)).toEqual({
       "minecraft:container": [
-        { slot: 3, item: { id: "minecraft:stone", count: 1, components: { "minecraft:custom_data": { a: "b" } } } },
+        { slot: 3, item: { id: "minecraft:stone", count: 1, components: { "minecraft:custom_data": '{a:"b"}' } } },
       ],
     });
+    // As SNBT, so a number keeps its type: JSON's `2` would read as `2b` and not match.
+    expect(componentsJson(Item.STONE.customData({ lv: 2 }).s, v26_2)).toEqual({ "minecraft:custom_data": "{lv:2}" });
   });
 
   it("matches charged_projectiles in predicates, so an empty list means unloaded", () => {
