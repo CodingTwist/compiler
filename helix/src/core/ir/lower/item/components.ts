@@ -6,6 +6,9 @@ import type { NbtInput } from "../../../values/nbt";
 import { toSnbt } from "../nbt/snbt";
 import { Float } from "../../../values/nbt";
 import { consumableValue } from "./consumable";
+import { COMPONENTS } from "../../../values/schema/vanilla.generated";
+import { checkGate } from "../data-json";
+import { shapeJson } from "../schema";
 import { atLeast } from "../since";
 import type { ArgInput } from "../../../values/value";
 import { renderValue } from "../render";
@@ -201,11 +204,20 @@ export function modernComponents(
     // A json that is the stack value itself goes as the same SNBT text.
     out.push({ stack: `${c.name}=${value}`, key: c.key, json: c.json === c.value ? value : c.json });
   }
-  return out;
+  for (const c of s.vanilla) {
+    const id = c.id as keyof typeof COMPONENTS;
+    const what = `component minecraft:${id}`;
+    checkGate(COMPONENTS[id], what, version);
+    const json = shapeJson(COMPONENTS[id].s, c.value, version, what);
+    // Component SNBT reads like its JSON: the codecs take any number type.
+    out.push({ stack: `${id}=${toSnbt(json as NbtInput, version)}`, key: `minecraft:${id}`, json });
+  }
+  // A stack holds each component once; one set twice (a shortcut, then `.set`) keeps the last.
+  return out.filter((c, i) => !c.key || !out.slice(i + 1).some((d) => d.key === c.key));
 }
 
 /** An item stack as JSON (`{ id, count, components? }`), as stack-list components store it. */
-function stackJson(s: ItemState, version: VersionProfile): Record<string, unknown> {
+export function stackJson(s: ItemState, version: VersionProfile): Record<string, unknown> {
   const components = componentsJson(s, version);
   return {
     id: baseId(s),

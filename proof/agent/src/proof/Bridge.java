@@ -9,10 +9,14 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -128,6 +132,9 @@ final class Bridge {
       case "block" -> Snapshots.block(helper, BlockPos.containing(pos(req)));
       case "score" -> score(server, req.strArg("holder"), req.strArg("objective"));
       case "reset" -> reset(helper);
+      case "advancement" ->
+          new JsonPrimitive(server.getAdvancements().get(Identifier.parse(req.strArg("name"))) != null);
+      case "loaded" -> new JsonPrimitive(loaded(server, req.strArg("registry"), req.strArg("name")));
       default -> throw new IllegalArgumentException("unknown op " + req.op());
     };
   }
@@ -213,10 +220,30 @@ final class Bridge {
     return info == null ? JsonNull.INSTANCE : new JsonPrimitive(info.value());
   }
 
+  /** Whether `name` loaded: a reloadable registry entry (`predicate`, `item_modifier`, `loot_table`) or a `function`. */
+  private static boolean loaded(MinecraftServer server, String registry, String name) {
+    HolderLookup.Provider p = server.reloadableRegistries().lookup();
+    Identifier id = Identifier.parse(name);
+    return switch (registry) {
+      case "predicate" -> has(p.lookupOrThrow(Registries.PREDICATE), id);
+      case "item_modifier" -> has(p.lookupOrThrow(Registries.ITEM_MODIFIER), id);
+      case "loot_table" -> has(p.lookupOrThrow(Registries.LOOT_TABLE), id);
+      case "function" -> server.getFunctions().get(id).isPresent();
+      default -> throw new IllegalArgumentException("not a reloadable registry: " + registry);
+    };
+  }
+
+  private static boolean has(HolderLookup.RegistryLookup<?> r, Identifier id) {
+    return r.listElementIds().anyMatch(k -> k.identifier().equals(id));
+  }
+
   private static JsonElement reset(GameTestHelper helper) {
     int killed = 0;
-    for (Entity e : helper.getLevel().getAllEntities()) {
-      if (e instanceof Player || e.isRemoved()) continue;
+    // A copy: discarding a mount removes its riders from the live list mid-loop.
+    List<Entity> all = new ArrayList<>();
+    helper.getLevel().getAllEntities().forEach(all::add);
+    for (Entity e : all) {
+      if (e == null || e instanceof Player || e.isRemoved()) continue;
       e.discard();
       killed++;
     }

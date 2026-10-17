@@ -1,7 +1,8 @@
 // Lowers loot tables, loot functions and item modifiers to JSON for a version.
 import type { VersionProfile } from "../../../versions/profile";
 import type { ItemModifier } from "../../values/item-modifier";
-import { LootFunction, type LoreLine } from "../../values/loot-function";
+import { LootFunction } from "../../values/loot-function";
+import { LOOT_FUNCTIONS } from "../../values/schema/vanilla.generated";
 import type {
   LootEntry,
   LootPool,
@@ -10,8 +11,8 @@ import type {
 import { normalizeId } from "../../../versions/registry";
 import { itemComponents } from "./item/forms";
 import { toSnbt } from "./nbt/snbt";
+import { schemaJson } from "./schema";
 import { CONDITION_TYPE_DATA_VERSION } from "./predicate/versions";
-import { textJson } from "./text-json";
 import { atLeast } from "./since";
 
 /** The function JSON for `f` on `v`. */
@@ -26,21 +27,22 @@ export function lootFunctionJson(
 
 function functionJson(f: LootFunction, v: VersionProfile): Record<string, unknown> {
   const s = f.spec;
+  const vanilla = (id: keyof typeof LOOT_FUNCTIONS, args: object) => ({
+    function: `minecraft:${id}`,
+    ...schemaJson(LOOT_FUNCTIONS[id], args, v, `loot function minecraft:${id}`),
+  });
   switch (s.kind) {
-    case "json":
+    case "vanilla":
+      return vanilla(s.id, s.args);
+    case "raw":
       return s.json;
-    case "set_components":
-      return {
-        function: "minecraft:set_components",
-        components: itemComponents(s.item, v),
-      };
-    case "set_custom_data":
-      return { function: "minecraft:set_custom_data", tag: toSnbt(s.tag, v) };
-    case "set_lore": {
-      const ctx = { version: v };
-      const line = (l: LoreLine) =>
-        typeof l === "string" ? { text: l } : Array.isArray(l) ? { text: "", extra: l.map((p) => textJson(p, ctx)) } : textJson(l, ctx);
-      return { function: "minecraft:set_lore", lore: s.lines.map(line), mode: "replace_all", entity: s.entity };
+    case "set_lore":
+      // `mode` arrived in 1.20.5; before, replacing was the default.
+      return vanilla("set_lore", { lore: s.lines, entity: s.entity, ...(atLeast(v, "1.20.5") && { mode: "replace_all" }) });
+    case "enchant_with_levels": {
+      // Treasure became an enchantment tag in 1.21.
+      const treasure = s.treasure ? (atLeast(v, "1.21") ? { options: "#minecraft:on_random_loot" } : { treasure: true }) : {};
+      return vanilla("enchant_with_levels", { levels: s.levels, ...treasure });
     }
   }
 }
@@ -48,7 +50,8 @@ function functionJson(f: LootFunction, v: VersionProfile): Record<string, unknow
 const functionsField = (fns: LootFunction[] | undefined, v: VersionProfile) =>
   fns?.length ? { functions: fns.map((f) => lootFunctionJson(f, v)) } : {};
 
-function entryJson(e: LootEntry, v: VersionProfile): Record<string, unknown> {
+/** The JSON for one loot-pool entry on `v`. */
+export function entryJson(e: LootEntry, v: VersionProfile): Record<string, unknown> {
   switch (e.kind) {
     case "item": {
       const fns: LootFunction[] = [];
@@ -101,7 +104,7 @@ export function itemModifierJson(m: ItemModifier, v: VersionProfile): unknown {
   const out = m.functions.map((f) => lootFunctionJson(f, v));
   if (out.length === 1) return out[0];
   // 26.3 loads item modifiers as a registry, which needs each file to be an object.
-  return v.dataVersion >= CONDITION_TYPE_DATA_VERSION ? lootFunctionJson(LootFunction.of("sequence", { functions: out }), v) : out;
+  return v.dataVersion >= CONDITION_TYPE_DATA_VERSION ? lootFunctionJson(LootFunction.raw("sequence", { functions: out }), v) : out;
 }
 
 /** `m` as an inline `item modify` argument. Commands take inline modifiers from 1.20.5. */

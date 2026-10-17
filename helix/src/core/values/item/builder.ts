@@ -1,4 +1,6 @@
 // The item setters: name, model, enchantments, lore, components.
+import { COMPONENTS, type ComponentValues } from "../schema/vanilla.generated";
+import { resolveItems } from "../schema/resolve";
 import { normalizeId } from "../../../versions/registry";
 import { TellrawPart } from "../../frontend/nodes/tellraw_part";
 import { FireworkValue } from "../firework";
@@ -43,6 +45,7 @@ export class ItemBuilder extends LoweredValue {
       hiddenTooltips: [],
       extraComponents: [],
       subPredicates: [],
+      vanilla: [],
     };
   }
 
@@ -218,6 +221,19 @@ export class ItemBuilder extends LoweredValue {
   }
 
   /**
+   * Sets any vanilla component, typed from vanilla-mcdoc: `Item.STICK.set("max_damage", 5)`.
+   * Keys are camelCase; changed forms are written per version, and a component the target
+   * lacks throws. Setting one again replaces it.
+   */
+  set<K extends keyof ComponentValues>(id: K | `minecraft:${K}`, value: ComponentValues[K]): this {
+    const bare = id.replace(/^minecraft:/, "");
+    if (!(bare in COMPONENTS)) throw new Error(`no vanilla component ${id}; use .component for others`);
+    this.s.vanilla = this.s.vanilla.filter((c) => c.id !== bare);
+    this.s.vanilla.push({ id: bare, value: resolveItems(value) });
+    return this;
+  }
+
+  /**
    * A raw component for things without a builder, e.g.
    * `.component(DataComponentType.UNBREAKABLE, "{}")`. `key`/`json` let it match in
    * predicates too.
@@ -228,6 +244,8 @@ export class ItemBuilder extends LoweredValue {
     predicate?: { key: DataComponentType | string; json: unknown },
   ): this {
     const id = (c: DataComponentType | string) => (typeof c === "string" ? c : c.render());
+    // A stack holds each component once, so setting one again replaces it.
+    this.s.extraComponents = this.s.extraComponents.filter((c) => c.name !== id(name));
     this.s.extraComponents.push({
       name: id(name),
       value: stackValue,

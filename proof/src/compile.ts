@@ -14,10 +14,14 @@ export function compile(classpath: string, sources: string[], out: string): void
   const files = sources.flatMap(javaFiles);
   if (!files.length) throw new Error(`no .java files under ${sources.join(", ")}`);
 
+  // The stamp holds the file list too, so deleting a source recompiles.
   const stamp = path.join(out, ".compiled");
+  const list = files.sort().join("\n");
   const newest = Math.max(...files.map((f) => fs.statSync(f).mtimeMs));
-  if (fs.existsSync(stamp) && fs.statSync(stamp).mtimeMs >= newest) return;
+  if (fs.existsSync(stamp) && fs.statSync(stamp).mtimeMs >= newest && fs.readFileSync(stamp, "utf8") === list) return;
 
+  // Cleared first: a class left from a deleted source would still be found and run.
+  fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
   try {
     execFileSync("javac", ["--release", RELEASE, "-nowarn", "-cp", classpath, "-d", out, ...files], {
@@ -27,7 +31,7 @@ export function compile(classpath: string, sources: string[], out: string): void
     // javac already printed the errors; repeating its command line would bury them.
     throw new Error(`javac failed for ${sources.join(", ")}`);
   }
-  fs.writeFileSync(stamp, "");
+  fs.writeFileSync(stamp, list);
 }
 
 function javaFiles(dir: string): string[] {

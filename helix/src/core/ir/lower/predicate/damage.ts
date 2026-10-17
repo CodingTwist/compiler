@@ -1,10 +1,11 @@
 import type { VersionProfile } from "../../../../versions/profile";
 import type {
   DamageSourceSpec,
+  DamageSpec,
   PredicateJson,
 } from "../../../values/predicate/types";
 import { CONDITION_TYPE_DATA_VERSION } from "./versions";
-import { idStr, since } from "./common";
+import { bound, idStr, since } from "./common";
 import { renderEntitySpec } from "./entity";
 
 /** A `damage_source` predicate body. */
@@ -33,5 +34,16 @@ export function renderDamageSource(
     since(version, "1.21", "isDirect");
     out.is_direct = spec.isDirect;
   }
+  return out;
+}
+
+/** A damage trigger's `damage` body. */
+export function renderDamage(spec: DamageSpec, version: VersionProfile): PredicateJson {
+  const out: PredicateJson = {};
+  if (spec.dealt !== undefined) out.dealt = bound(spec.dealt);
+  if (spec.taken !== undefined) out.taken = bound(spec.taken);
+  if (spec.blocked !== undefined) out.blocked = spec.blocked;
+  if (spec.sourceEntity) out.source_entity = renderEntitySpec(spec.sourceEntity, version);
+  if (spec.type) out.type = renderDamageSource(spec.type, version);
   return out;
 }

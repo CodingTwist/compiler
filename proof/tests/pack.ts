@@ -13,6 +13,8 @@ import {
   LootFunction,
   Nbt,
   Pos,
+  Predicate,
+  ValueEffect,
   Datapack,
   Display,
   EntityType,
@@ -35,20 +37,27 @@ import {
 } from "helix";
 import { installKit } from "spool";
 import { gui } from "spool/plugins/gui";
+import { defineMods } from "spool/plugins/mods";
 import { defineMob } from "spool/plugins/mob";
 import { raycast } from "spool/plugins/raycast";
-import { DatapackFactory, defineModule } from "twine";
+import { DatapackFactory, defineModule, type ModuleRef } from "twine";
 import { AMMO } from "../../../compiler_projects/lab/src/modules/crossbow/ammo";
 import { magazine } from "../../../compiler_projects/lab/src/modules/crossbow/magazine";
 import { crossbowLooks } from "../../../compiler_projects/lab/src/modules/crossbow/looks";
-import { registerMods } from "../../../compiler_projects/lab/src/modules/crossbow/mods";
 import { scope } from "../../../compiler_projects/lab/src/modules/crossbow/scope";
+import { FAST } from "../../../compiler_projects/lab/src/modules/crossbow/state";
+import { everyComponent, everyLootSchema } from "./schemas";
+import { everyTrigger } from "./triggers";
 
 installKit([raycast, gui]);
 
 export const dp = new Datapack("proof", v26_3);
 
 export const objective = "proof.sb";
+
+export const triggerAdvancements = everyTrigger(dp);
+export const lootSchemas = everyLootSchema(dp);
+export const components = everyComponent(dp);
 const obj = dp.objective(objective);
 const s = (name: string) => obj.score(ScoreTarget(name));
 
@@ -125,31 +134,49 @@ dp.public("gui/place_empty").build(
 );
 dp.public("gui/break").build((ctx) => void ctx.setblock(Pos.here(), Block.AIR).destroy());
 const unmultishot = dp.itemModifier("gui_unmultishot", new ItemModifier().apply(LootFunction.setEnchantments([[Enchantment.MULTISHOT, 0]])));
-// The lab crossbow's magazine: arrow sockets at 6-8 and a pick button at 16.
-const mag = magazine(dp, multishotCrossbow);
-// The lab crossbow's Scope: a loaded scoped crossbow becomes a spyglass while sneaking.
-const mods = registerMods(dp);
-dp.createFunction("scope_tick", "tick").build(scope(dp, mods.get("scope"), mag, crossbowLooks(dp, mods)));
-dp.public("gui/give_fire").build((ctx) => ctx.playerGive(Selector.nearest(), AMMO[1].item, 4));
-// An unloaded crossbow in the off hand opens the bench on itself: multishot shows as the mod.
-bench.carry(Item("minecraft:crossbow").chargedProjectiles(), {
-  slot: "offhand",
-  edit: {
-    show: "base",
-    slots: mag.slots,
-    load: (ctx, host, held) => {
-      ctx.if(itemSlot(held.who, held.slot).has(multishotCrossbow), () => host.slot(bench.slots.mod).replace(modItem));
-      mag.load(ctx, host, held);
+/** The lab crossbow's parts on the bench. Built while twine mounts, since its arrows are twine items. */
+function crossbow(): void {
+  // The lab crossbow's magazine: arrow sockets at 6-8 and a pick button at 16. Nothing here saves arrows.
+  const mag = magazine(dp, { multishot: multishotCrossbow, saver: Item("minecraft:crossbow").customData({ proof_never: true }) });
+  // The lab crossbow's Scope: a loaded scoped crossbow becomes a spyglass while sneaking. Enchantment `proof:mod_scope`.
+  const mods = defineMods(dp, {
+    base: Item("minecraft:crossbow"),
+    sockets: { sight: 2 },
+    mods: [
+      {
+        id: "scope",
+        socket: "sight",
+        look: "minecraft:spyglass",
+        name: "Scope",
+        lore: "Sneak, hold right-click to scope, let go to fire",
+        effects: {
+          damage: [{ effect: ValueEffect.add(2), requirements: Predicate.entity({ type: "#minecraft:arrows", entityTags: { allOf: [FAST] } }, "direct_attacker") }],
+        },
+      },
+    ],
+  });
+  dp.createFunction("scope_tick", "tick").build(scope(dp, mods.get("scope"), mag, crossbowLooks(dp, mods)));
+  dp.public("gui/give_fire").build((ctx) => ctx.playerGive(Selector.nearest(), AMMO[1].item, 4));
+  // An unloaded crossbow in the off hand opens the bench on itself: multishot shows as the mod.
+  bench.carry(Item("minecraft:crossbow").chargedProjectiles(), {
+    slot: "offhand",
+    edit: {
+      show: "base",
+      slots: mag.slots,
+      load: (ctx, host, held) => {
+        ctx.if(itemSlot(held.who, held.slot).has(multishotCrossbow), () => host.slot(bench.slots.mod).replace(modItem));
+        mag.load(ctx, host, held);
+      },
+      save: (ctx, host, held) => {
+        mag.save(ctx, host, held);
+        const item = itemSlot(held.who, held.slot);
+        const mod = host.slot(bench.slots.mod);
+        ctx.if(and(item.lacks(multishotCrossbow), mod.has(modItem)), () => item.modify(multishot));
+        ctx.if(and(item.has(multishotCrossbow), mod.lacks(modItem)), () => item.modify(unmultishot));
+      },
     },
-    save: (ctx, host, held) => {
-      mag.save(ctx, host, held);
-      const item = itemSlot(held.who, held.slot);
-      const mod = host.slot(bench.slots.mod);
-      ctx.if(and(item.lacks(multishotCrossbow), mod.has(modItem)), () => item.modify(multishot));
-      ctx.if(and(item.has(multishotCrossbow), mod.lacks(modItem)), () => item.modify(unmultishot));
-    },
-  },
-});
+  });
+}
 dp.public("gui/give_mod").build((ctx) => ctx.playerGive(Selector.self(), modItem));
 // A sub-predicate in `execute if items`: marks the block below when slot 11 holds a multishot crossbow.
 dp.public("gui/mark_multishot").build((ctx) =>
@@ -207,4 +234,6 @@ export const counter = defineModule(
   { name: "counter" },
   { onTick: () => s("#ticked").add(1) },
 );
-DatapackFactory.mount(dp, defineModule({ name: "app", imports: [counter] }, {}));
+// Every arrow but the first (vanilla's) is a twine item, so a module; the parts register on the root pack.
+const crossbowModule = defineModule({ name: "crossbow", imports: AMMO.slice(1).map((a) => a.constructor as ModuleRef) }, { register: () => crossbow() });
+DatapackFactory.mount(dp, defineModule({ name: "app", imports: [counter, crossbowModule] }, {}));

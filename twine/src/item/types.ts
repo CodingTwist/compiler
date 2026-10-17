@@ -23,7 +23,20 @@ export interface CustomItemMeta extends ItemDeclaration {
   conflicts?: readonly (readonly [ItemClassRef, ItemClassRef])[];
   /** Matches it by all its components, not just its base id: for two items on one base. */
   exact?: boolean;
+  /**
+   * Versions of it by key, each made from the finished item: `{ 2: (i) => i.customData({ lv: 2 }) }`.
+   * Each gets `<name>/<key>/give`; reach one with `itemOf(X).variant(key)`.
+   */
+  variants?: Record<string | number, (self: Item) => Item>;
+  /**
+   * Crafting recipes between variants, by the variant made: `{ 2: { from: 1, with: [Item.IRON_INGOT] } }`
+   * crafts variant 2 from variant 1 and an iron ingot. A craft from anything else is undone.
+   */
+  variantRecipes?: Record<string | number, { from: string | number; with: ItemLike[] }>;
 }
+
+/** One variant's pieces, from {@link ItemParts.variant}. */
+export type VariantParts = Pick<ItemParts, "item" | "give" | "holders">;
 
 /** What {@link Upgrade} declares: an item that installs an enchantment on the items that take it. */
 export interface UpgradeMeta extends ItemDeclaration {
@@ -68,4 +81,6 @@ export interface ItemParts {
   readonly mods: Mods;
   /** For an upgrade: what it installs. Throws for anything else. */
   readonly mod: ModParts;
+  /** The variant under `key`. Throws for a key it doesn't have. */
+  variant(key: string | number): VariantParts;
 }

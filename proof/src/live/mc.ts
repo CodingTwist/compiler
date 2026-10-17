@@ -56,6 +56,10 @@ export interface Mc {
   score(holder: string, objective: string): Promise<number | null>;
   /** Removes every non-player entity, for a clean slate between tests. */
   reset(): Promise<number>;
+  /** Whether the server loaded advancement `name`; a file it couldn't parse is skipped. */
+  advancement(name: string): Promise<boolean>;
+  /** Whether `name` loaded as a reloadable registry entry or a function; one the server couldn't parse is missing. */
+  loaded(registry: "predicate" | "item_modifier" | "loot_table" | "function", name: string): Promise<boolean>;
   /** Ends the session and lets the server shut down. */
   stop(): Promise<void>;
 }
@@ -76,6 +80,8 @@ export function mc(client: Client): Mc {
     block: (pos) => send("block", { pos }) as Promise<BlockView>,
     score: (holder, objective) => send("score", { holder, objective }) as Promise<number | null>,
     reset: () => send("reset") as Promise<number>,
+    advancement: (name) => send("advancement", { name }) as Promise<boolean>,
+    loaded: (registry, name) => send("loaded", { registry, name }) as Promise<boolean>,
     stop: async () => void (await send("stop")),
   };
 }

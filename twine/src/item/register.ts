@@ -8,8 +8,9 @@ import { defineMod, modBench, modSet, type BenchCarry } from "spool/plugins/mods
 import { raycast } from "spool/plugins/raycast";
 import { modulePath } from "../core/module-fn";
 import type { ModuleRef } from "../core/module.interface";
+import { registerVariantRecipes } from "./variant-recipes";
 import { currentBuild, declOf, getItemHandlers, itemName } from "./state";
-import type { BenchMeta, CustomItemMeta, ItemParts, UpgradeMeta } from "./types";
+import type { BenchMeta, CustomItemMeta, ItemParts, UpgradeMeta, VariantParts } from "./types";
 
 /** `cls`'s parts, registering it first if it hasn't been. Throws if it isn't in the build. */
 export function ensureItem(cls: ItemClassRef): ItemParts {
@@ -63,6 +64,15 @@ function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
         })
       : undefined;
   if (meta.recipe) dp.recipe(meta.name, meta.recipe(item));
+  // Matched exactly, since variants share a base id.
+  const variants = new Map<string, VariantParts>(
+    Object.entries(meta.variants ?? {}).map(([key, make]) => {
+      const v = make(item.copy());
+      return [key, { get item() { return v.copy(); }, give: giveFn(dp.group(key), v), holders: holders(dp, v, true) }];
+    }),
+  );
+  const variant = (key: string | number) => variants.get(String(key)) ?? fail(`${meta.name} has no variant ${key}`);
+  registerVariantRecipes(dp, meta, item, variant);
   if (mods) dp.public("give_upgrades").build((ctx) => mods.all.forEach((m) => ctx.playerGive(ctx.self, m.item)));
   return {
     get item() {
@@ -76,6 +86,7 @@ function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
     get mod() {
       return fail(`${meta.name} isn't an @Upgrade`);
     },
+    variant,
   };
 }
 
@@ -103,6 +114,7 @@ function registerUpgrade(dp: Datapack, cls: ItemClassRef, meta: UpgradeMeta): It
       return fail(`${meta.name} is an upgrade; it takes no upgrades`);
     },
     mod,
+    variant: () => fail(`${meta.name} is an upgrade; it has no variants`),
   };
 }
 
@@ -126,6 +138,7 @@ function registerBench(dp: Datapack, cls: ItemClassRef, meta: BenchMeta): ItemPa
     get mod() {
       return fail(`${meta.name} isn't an @Upgrade`);
     },
+    variant: () => fail(`${meta.name} is a bench; it has no variants`),
   };
 }
 

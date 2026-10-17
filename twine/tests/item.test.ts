@@ -53,6 +53,27 @@ describe("CustomItem", () => {
     expect(all).not.toContain("advancement");
   });
 
+  it("has variants with their own gives, and recipes that check the input", () => {
+    @CustomItem({
+      name: "trap",
+      item: Item("iron_nugget"),
+      variants: { 1: (i) => i.customData({ lv: 1 }), 2: (i) => i.customData({ lv: 2 }) },
+      variantRecipes: { 2: { from: 1, with: [Item.IRON_INGOT] } },
+    })
+    class Trap {}
+    @Module({ name: "root", imports: [Trap] })
+    class Root {}
+
+    const { files, file } = compile(Root);
+    expect(file("trap/2/give.mcfunction")).toContain("give @s minecraft:iron_nugget[custom_data={lv:2}]");
+    expect(file("recipe/trap_2.json")).toContain("minecraft:iron_ingot");
+    const ok = [...files].find(([p]) => p.endsWith("advancement/zzzprivate/trap/2/crafted_ok.json"))?.[1];
+    expect(ok).toContain('"recipes": "test:trap_2"');
+    expect(ok).toContain("lv:1");
+    expect(file("trap/2/check/exec_0/while_0/pass_0.mcfunction")).toContain("clear @s minecraft:iron_nugget[custom_data={lv:2}] 1");
+    expect(() => itemOf(Trap).variant(3)).toThrow("no variant 3");
+  });
+
   it("is passed as an item from a module registered first, with upgrades installed", () => {
     @Module({ name: "shop" })
     class Shop {

@@ -1,6 +1,8 @@
 // Lowers `Predicate` input to predicate condition JSON for a version.
 import type { VersionProfile } from "../../../../versions/profile";
 import type { Predicate, PredicateJson } from "../../../values/predicate";
+import { LOOT_CONDITIONS } from "../../../values/schema/vanilla.generated";
+import { schemaJson } from "../schema";
 import { conditionKey } from "./common";
 import * as loot from "./loot";
 import * as world from "./world";
@@ -9,6 +11,11 @@ import * as world from "./world";
 export function predicateJson(p: Predicate, v: VersionProfile): PredicateJson {
   const s = p.spec;
   switch (s.kind) {
+    case "vanilla":
+      return {
+        ...conditionKey(v, s.id),
+        ...schemaJson(LOOT_CONDITIONS[s.id], s.args, v, `condition minecraft:${s.id}`),
+      } as PredicateJson;
     case "entity":
       return loot.entity(s.spec, s.who, v);
     case "scores":

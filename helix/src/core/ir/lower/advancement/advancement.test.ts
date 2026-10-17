@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { itemPredicate } from "./item/forms";
-import { predicateJson } from "./predicate";
-import { AdvancementDef, Trigger } from "../../values/advancement";
-import { Item } from "../../values/item";
-import { Block } from "../../values/block";
-import { Advancement, Dimension, FunctionId } from "../../values/resource.generated";
-import { Predicate } from "../../values/predicate";
-import { v1_21_4, v26_3 } from "../../../versions/profiles";
-import { advancementJson, criterionJson } from "./advancement";
+import { itemPredicate } from "../item/forms";
+import { predicateJson } from "../predicate";
+import { AdvancementDef, Trigger } from "../../../values/advancement";
+import { Item } from "../../../values/item";
+import { Block } from "../../../values/block";
+import { Advancement, Dimension, FunctionId } from "../../../values/resource.generated";
+import { Predicate } from "../../../values/predicate";
+import { v1_21_4, v26_3 } from "../../../../versions/profiles";
+import { advancementJson, criterionJson } from ".";
 
 describe("Trigger", () => {
   it("renders using_item with the item's predicate form", () => {
@@ -95,6 +95,25 @@ describe("Trigger location/entity/block helpers", () => {
     expect(criterionJson(Trigger.consumeItem(fruit), v1_21_4)).toEqual({
       trigger: "minecraft:consume_item",
       conditions: { item: itemPredicate(fruit, v1_21_4) },
+    });
+  });
+
+  it("recipeCrafted names the recipe by version and matches ingredients", () => {
+    const trap = Item("iron_nugget").customData({ lv: 1 });
+    expect(criterionJson(Trigger.recipeCrafted("p:up", trap), v1_21_4)).toEqual({
+      trigger: "minecraft:recipe_crafted",
+      conditions: { recipe_id: "p:up", ingredients: [itemPredicate(trap, v1_21_4)] },
+    });
+    expect(criterionJson(Trigger.recipeCrafted("p:up"), v26_3)).toEqual({
+      trigger: "minecraft:recipe_crafted",
+      conditions: { recipes: "p:up" },
+    });
+  });
+
+  it("recipeUnlocked uses `recipes` since 26.3", () => {
+    expect(criterionJson(Trigger.recipeUnlocked("p:up"), v26_3)).toEqual({
+      trigger: "minecraft:recipe_unlocked",
+      conditions: { recipes: "p:up" },
     });
   });
 

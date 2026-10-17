@@ -21,8 +21,13 @@ never re-encode it.
 | `.count(n)`               | stack size                                         |
 | `.model(ref)`             | the `item_model` component (from `dp.model(...)`)  |
 | `.modelData(n)`           | raw `custom_model_data` escape hatch               |
-| `.component(name, value)` | a raw component the typed builders don't model yet |
+| `.set(id, value)`         | any vanilla component, typed from the game schema  |
+| `.component(name, value)` | a raw component for non-vanilla ones               |
 | `.data(raw)`              | verbatim `[components]` / `{nbt}` escape hatch     |
+
+`.set` covers every vanilla component, so one with no shortcut is still checked:
+`Item.STICK.set("max_damage", 5).set("rarity", "epic")`. Its form is written per version
+(text is a JSON string before 1.21.5), and one the target lacks throws.
 
 ```ts compile
 import { Datapack, v26_2, Selector, Item, Enchantment } from "helix";

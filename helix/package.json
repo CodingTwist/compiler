@@ -39,7 +39,9 @@
     "pretest": "node scripts/versions.mjs sync",
     "docs": "typedoc",
     "gen:entity-nbt": "node scripts/gen-entity-nbt.mjs",
-    "gen:block-entity-nbt": "node scripts/gen-block-entity-nbt.mjs"
+    "gen:block-entity-nbt": "node scripts/gen-block-entity-nbt.mjs",
+    "gen:triggers": "node scripts/gen-triggers.mjs",
+    "gen:schemas": "node scripts/gen-schemas.mjs"
   },
   "keywords": [],
   "author": "Sam Hardy",

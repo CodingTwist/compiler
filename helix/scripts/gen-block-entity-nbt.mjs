@@ -25,21 +25,10 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { fetchDataVersions, updateGateTable, ensureMcdoc, walk, matchBracket, parseBody, bare, gatesOf, mergeGates, idList, camel, pickModernArm } from "./mcdoc.mjs";
 import { conceptFor, conceptImports } from "./nbt-concepts.mjs";
 
-const CACHE = path.join("scripts", ".cache", "vanilla-mcdoc");
-const TARBALL =
-  "https://codeload.github.com/SpyglassMC/vanilla-mcdoc/tar.gz/refs/heads/main";
-const VERSIONS_URL =
-  "https://raw.githubusercontent.com/misode/mcmeta/summary/versions/data.min.json";
 const OUT = path.join("src", "core", "values", "block-entities.generated.ts");
-const DV_OUT = path.join(
-  "src",
-  "core",
-  "values",
-  "entity-versions.generated.ts",
-);
 
 // Fields that are position/type bookkeeping the game fills in from the block placement
 // itself - setting them through `.data()` would misplace or mis-id the block entity, so
@@ -57,186 +46,6 @@ const OVERRIDES = {
   back_text: { enc: "asSignText", ts: "SignTextInput" },
   sherds: { enc: "asPotDecorations", ts: "PotDecorationsInput" },
 };
-
-// --- fetch (identical to gen-entity-nbt.mjs) ----------------------------------------
-
-async function ensureMcdoc() {
-  if (fs.existsSync(CACHE)) return CACHE;
-  fs.mkdirSync(path.dirname(CACHE), { recursive: true });
-  const res = await fetch(TARBALL);
-  if (!res.ok) throw new Error(`GET ${TARBALL} -> ${res.status}`);
-  const tgz = path.join(path.dirname(CACHE), "vanilla-mcdoc.tar.gz");
-  fs.writeFileSync(tgz, Buffer.from(await res.arrayBuffer()));
-  fs.mkdirSync(CACHE, { recursive: true });
-  const r = spawnSync(
-    "tar",
-    ["-xzf", tgz, "-C", CACHE, "--strip-components=1"],
-    { stdio: "inherit" },
-  );
-  if (r.status !== 0) throw new Error("tar failed");
-  fs.rmSync(tgz);
-  return CACHE;
-}
-
-const walk = (dir) =>
-  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    const p = path.join(dir, e.name);
-    return e.isDirectory() ? walk(p) : p.endsWith(".mcdoc") ? [p] : [];
-  });
-
-// --- parse (struct body machinery shared verbatim with gen-entity-nbt.mjs) ---------
-
-function matchBracket(text, i) {
-  const open = text[i];
-  const close = { "{": "}", "[": "]", "(": ")" }[open];
-  let depth = 0;
-  for (let j = i; j < text.length; j++) {
-    const c = text[j];
-    if (c === '"') {
-      while (++j < text.length && text[j] !== '"') if (text[j] === "\\") j++;
-      continue;
-    }
-    if (c === open) depth++;
-    else if (c === close && --depth === 0) return j;
-  }
-  throw new Error("unbalanced bracket");
-}
-
-function parseBody(body) {
-  const entries = [];
-  let i = 0;
-  let docs = [];
-  let attrs = [];
-  const flush = () => {
-    docs = [];
-    attrs = [];
-  };
-  while (i < body.length) {
-    const c = body[i];
-    if (/\s/.test(c) || c === ",") {
-      i++;
-      continue;
-    }
-    if (body.startsWith("///", i)) {
-      const end = body.indexOf("\n", i);
-      docs.push(body.slice(i + 3, end < 0 ? undefined : end).trim());
-      i = end < 0 ? body.length : end + 1;
-      continue;
-    }
-    if (body.startsWith("//", i)) {
-      const end = body.indexOf("\n", i);
-      i = end < 0 ? body.length : end + 1;
-      continue;
-    }
-    if (body.startsWith("#[", i)) {
-      const end = matchBracket(body, i + 1);
-      attrs.push(body.slice(i + 2, end));
-      i = end + 1;
-      continue;
-    }
-    let j = i;
-    let depth = 0;
-    for (; j < body.length; j++) {
-      const ch = body[j];
-      if (ch === '"') {
-        while (++j < body.length && body[j] !== '"') if (body[j] === "\\") j++;
-        continue;
-      }
-      if ("{[(".includes(ch)) depth++;
-      else if ("}])".includes(ch)) depth--;
-      else if (ch === "," && depth === 0) break;
-    }
-    const text = body.slice(i, j).trim();
-    i = j + 1;
-    if (!text) continue;
-    const gates = gatesOf(attrs);
-    if (text.startsWith("...")) {
-      const target = text.slice(3).trim();
-      if (target.startsWith("struct")) {
-        const open = target.indexOf("{");
-        for (const f of parseBody(
-          target.slice(open + 1, matchBracket(target, open)),
-        ))
-          entries.push({ ...f, ...mergeGates(gates, f) });
-      } else entries.push({ kind: "spread", name: bare(target), ...gates });
-    } else {
-      const colon = text.indexOf(":");
-      const key = text.slice(0, colon).replace("?", "").trim();
-      entries.push({
-        kind: "field",
-        key,
-        type: text.slice(colon + 1).trim(),
-        docs,
-        ...gates,
-      });
-    }
-    flush();
-  }
-  return entries;
-}
-
-const bare = (ref) => ref.split("::").pop().trim();
-const gatesOf = (attrs) => {
-  const g = {};
-  for (const a of attrs) {
-    const m = /^(since|until)="([^"]+)"$/.exec(a.trim());
-    if (m) g[m[1]] = m[2];
-  }
-  return g;
-};
-const mergeGates = (outer, inner) => ({
-  since: inner.since ?? outer.since,
-  until: inner.until ?? outer.until,
-});
-
-const idList = (s) =>
-  (s ?? "")
-    .split(",")
-    .map((x) => x.trim())
-    .filter((x) => x && !x.startsWith("%"));
-
-/**
- * Read a parenthesized gated alternation (`( #[until=X] A | #[since=Y] B | )`) starting at
- * `text[open]` (the "("), and return `{ body, end }` for the modern arm - preferring a
- * `since`-gated arm (the newest shape), else the first ungated arm. Older arms exist for
- * versions below helix's oldest supported target and are intentionally dropped.
- */
-function pickModernArm(text, open) {
-  const close = matchBracket(text, open);
-  const inner = text.slice(open + 1, close);
-  const arms = [];
-  let i = 0;
-  while (i < inner.length) {
-    if (/\s/.test(inner[i]) || inner[i] === "|") {
-      i++;
-      continue;
-    }
-    const attrs = [];
-    while (inner.startsWith("#[", i)) {
-      const end = matchBracket(inner, i + 1);
-      attrs.push(inner.slice(i + 2, end));
-      i = end + 1;
-      while (/\s/.test(inner[i])) i++;
-    }
-    if (i >= inner.length) break;
-    let j = i;
-    let depth = 0;
-    for (; j < inner.length; j++) {
-      const ch = inner[j];
-      if ("{[(".includes(ch)) depth++;
-      else if ("}])".includes(ch)) depth--;
-      else if (ch === "|" && depth === 0) break;
-    }
-    const body = inner.slice(i, j).trim();
-    i = j + 1;
-    if (body) arms.push({ gates: gatesOf(attrs), body });
-  }
-  const chosen =
-    arms.find((a) => a.gates.since) ??
-    arms.find((a) => !a.gates.since && !a.gates.until) ??
-    arms[0];
-  return { body: chosen?.body ?? "", end: close };
-}
 
 /** Every `struct X {}` in the tree, wherever it appears (including inside a dispatch). */
 function parseStructs(text) {
@@ -373,11 +182,6 @@ function encoderFor(type, key) {
   return { enc: undefined, ts: "NbtInput" };
 }
 
-const camel = (key) =>
-  key
-    .replace(/^[A-Z]+(?![a-z])/, (s) => s.toLowerCase())
-    .replace(/^[A-Z]/, (s) => s.toLowerCase())
-    .replace(/_(\w)/g, (_, c) => c.toUpperCase());
 
 const pascal = (id) =>
   id
@@ -617,34 +421,11 @@ ${conceptImports()}`;
     `${header}\n${chunks.join("\n\n")}\n\n${factories.join("\n\n")}\n\n${map}\n`,
   );
 
-  // Merge into the shared gate table entity-nbt already generates, rather than a second file.
-  const existing = fs.existsSync(DV_OUT)
-    ? Object.fromEntries(
-        [...fs.readFileSync(DV_OUT, "utf-8").matchAll(/"([^"]+)":\s*(\d+),/g)].map(
-          ([, v, dv]) => [v, Number(dv)],
-        ),
-      )
-    : {};
-  const dv = [...new Set([...gateVersions, ...Object.keys(existing)])].sort();
-  const UNRELEASED = 99999999;
-  fs.writeFileSync(
-    DV_OUT,
-    `// GENERATED by scripts/gen-entity-nbt.mjs and scripts/gen-block-entity-nbt.mjs from misode/mcmeta.\n` +
-      `/** The dataVersion each version gated by an entity or block-entity schema starts at. */\n` +
-      `export const DV = {\n` +
-      dv
-        .map(
-          (v) =>
-            `  ${JSON.stringify(v)}: ${existing[v] ?? dataVersions[v] ?? UNRELEASED},`,
-        )
-        .join("\n") +
-      `\n} as const;\n`,
-  );
+  updateGateTable(gateVersions, dataVersions);
 
   console.log(
     `  wrote ${OUT} (${order.length} schemas, ${factoryNameByType.size} block entity types, ${blockIdToType.size} block ids)`,
   );
-  console.log(`  updated ${DV_OUT} (${dv.length} gate versions)`);
 }
 
 const root = await ensureMcdoc();
@@ -656,11 +437,10 @@ const typeDispatches = texts.flatMap(parseBlockEntityDispatch);
 const blockToType = texts.flatMap(parseBlockToTypeDispatch);
 const blockToStruct = texts.flatMap(parseBlockToStructDispatch);
 
-const versions = await (await fetch(VERSIONS_URL)).json();
 main(
   structDefs,
   typeDispatches,
   blockToType,
   blockToStruct,
-  Object.fromEntries(versions.map((v) => [v.id, v.data_version])),
+  await fetchDataVersions(),
 );

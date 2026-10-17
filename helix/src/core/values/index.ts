@@ -37,6 +37,8 @@ export * from "./context-provider";
 export * from "./holding";
 export * from "./advancement";
 export * from "./loot-function";
+export type { ComponentValues, LootConditionArgs, LootFunctionArgs } from "./schema/vanilla.generated";
+export type { TextLike } from "./schema/shape";
 export * from "./loot-table";
 export * from "./item-modifier";
 export * from "./item-data";

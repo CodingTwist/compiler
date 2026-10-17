@@ -43,6 +43,7 @@ export class ItemValue extends ItemBuilder {
       canPlaceOn: [...s.canPlaceOn],
       hiddenTooltips: [...s.hiddenTooltips],
       extraComponents: [...s.extraComponents],
+      vanilla: [...s.vanilla],
       subPredicates: [...s.subPredicates],
       container: s.container && [...s.container],
     });

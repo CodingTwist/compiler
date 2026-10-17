@@ -1,6 +1,8 @@
 import { renderValue } from "../render";
 import type { VersionProfile } from "../../../../versions/profile";
 import type {
+  DistanceSpec,
+  EffectSpec,
   EntityFlags,
   EntityPredicateSpec,
   PredicateJson,
@@ -30,6 +32,18 @@ function items(
     if (item) out[k] = itemPredicate(item, version);
   }
   return Object.keys(out).length ? out : undefined;
+}
+
+/** A distance check, e.g. `{ absolute: { max: 5 } }`. */
+export function renderDistance(spec: DistanceSpec): PredicateJson {
+  return fields(spec, ["x", "y", "z", "absolute", "horizontal"]);
+}
+
+/** Active effects, keyed by effect id. */
+export function renderEffects(effects: readonly EffectSpec[]): PredicateJson {
+  return Object.fromEntries(
+    effects.map(({ effect, ...e }) => [idStr(effect), fields(e, ["amplifier", "duration", "ambient", "visible"])]),
+  );
 }
 
 export function renderEntitySpec(
@@ -72,23 +86,8 @@ export function renderEntitySpec(
       version,
     );
   }
-  if (spec.distance) {
-    out.distance = fields(spec.distance, [
-      "x",
-      "y",
-      "z",
-      "absolute",
-      "horizontal",
-    ]);
-  }
-  if (spec.effects) {
-    out.effects = Object.fromEntries(
-      spec.effects.map(({ effect, ...e }) => [
-        idStr(effect),
-        fields(e, ["amplifier", "duration", "ambient", "visible"]),
-      ]),
-    );
-  }
+  if (spec.distance) out.distance = renderDistance(spec.distance);
+  if (spec.effects) out.effects = renderEffects(spec.effects);
   if (gate("1.21", "movement", spec.movement)) {
     out.movement = fields(spec.movement!, [
       "x",

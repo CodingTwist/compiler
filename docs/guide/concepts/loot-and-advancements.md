@@ -84,7 +84,28 @@ target are one value, not three strings you keep in sync.
 
 ## Going further
 
-`Trigger.of(id, conditions)` is the escape hatch for any trigger the typed helpers don't
-model. For the check-side counterparts - matching an item, an entity's state, a location -
+Every vanilla trigger is typed through `Trigger.of(id, conditions)`, generated from the game's
+schema, so a trigger with no shortcut still checks its condition names and values:
+
+```ts
+Trigger.of("bred_animals", { child: { type: EntityType.MULE } });
+Trigger.of("fishing_rod_hooked", { rod: Item.FISHING_ROD, entity: { type: EntityType.COD } });
+```
+
+Fields renamed between versions (`recipe_id` → `recipes` in 26.3) are written per target
+version. `Trigger.raw(id, conditions)` takes a non-vanilla trigger with already-built JSON.
+
+Loot functions and conditions work the same way: `LootFunction.of(id, args)` and
+`Predicate.of(id, args)` take any vanilla one, typed from the same schema, and the shortcuts
+(`LootFunction.setCount`, `Predicate.weather`, …) are built on them. A function's `condition`
+is written as a `conditions` list before 26.3.
+
+```ts
+LootFunction.of("set_name", { name: text("Boss Loot"), target: "item_name" });
+LootFunction.of("apply_bonus", { enchantment: Enchantment.FORTUNE, formula: "ore_drops" });
+Predicate.of("weather_check", { raining: true });
+```
+
+`LootFunction.raw(id, fields)` takes a non-vanilla function with already-built JSON. For the check-side counterparts - matching an item, an entity's state, a location -
 see [`Predicate`](/guide/concepts/data-resources); for the item definitions both sides share,
 [Items & NBT](/guide/concepts/items-and-nbt).

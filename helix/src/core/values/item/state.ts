@@ -39,6 +39,8 @@ export interface ItemState {
     json?: unknown;
   }[];
   subPredicates: { type: string; json: unknown }[];
+  /** Components set with `.set(id, value)`, typed from vanilla-mcdoc. */
+  vanilla: { id: string; value: unknown }[];
 }
 
 /** Whether any structured data/components have been defined. */
@@ -56,7 +58,8 @@ export function hasStructuredData(s: ItemState): boolean {
     s.container !== undefined ||
     s.writtenBook !== undefined ||
     s.consumable !== undefined ||
-    s.extraComponents.length > 0
+    s.extraComponents.length > 0 ||
+    s.vanilla.length > 0
   );
 }
 

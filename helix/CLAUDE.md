@@ -38,7 +38,9 @@ see new types/behaviour - a stale dist silently hides breaking type changes.
 
 ## Commands
 
-- `npm run build` - `node scripts/versions.mjs sync && rm -rf dist && tsc && node scripts/copy-data.mjs`
+- `npm run build` - `node scripts/versions.mjs sync && tsc && node scripts/copy-data.mjs`. It never
+  clears `dist/`: after a file becomes a folder (or is renamed), delete the old `.js`/`.d.ts` by
+  hand or it shadows the new folder for consumers.
 - `npm test` / `npx vitest run` - vitest (`pretest` runs `versions.mjs sync` first)
 - `npm run gen:commands` - regenerate `src/core/commands/*` + `values/resource.generated.ts` from
   version data (see landmines below)
@@ -53,6 +55,25 @@ see new types/behaviour - a stale dist silently hides breaking type changes.
   read off `resource.generated.ts` and `sound.ts` (`scripts/nbt-concepts.mjs`, shared with
   `gen:block-entity-nbt`), so a registry with no concept stays a string. Keys mcdoc doesn't mark
   (`LootTable`, `DeathLootTable`) are listed in `UNMARKED` there.
+- `npm run gen:triggers` - regenerate `values/advancement/triggers.generated.ts` (every vanilla
+  advancement trigger: a typed `TriggerConditions` map behind `Trigger.of(id, conditions)` and the
+  `TRIGGERS` field table) from vanilla-mcdoc. Each mcdoc field type maps to one lowering kind in
+  the script's `kindOf` (lowered in `ir/lower/advancement/conditions.ts`); an unmapped type throws.
+  Keys renamed at a version become one field with `was`. Things gone before the oldest supported
+  version are dropped. All three generators share `scripts/mcdoc.mjs` (parser, fetch, and the
+  `DV` gate table, which they merge into). Spyglass doesn't check trigger conditions, so
+  `proof/tests/live/triggers.test.ts` loads every trigger on the real server instead.
+- `npm run gen:schemas` - regenerate `values/schema/vanilla.generated.ts`: every loot function
+  (`LootFunction.of`), loot condition (`Predicate.of`) and item component (`Item.set`), typed. Unlike
+  the regex generators it reads mcdoc through Spyglass's resolved symbol table
+  (`scripts/mcdoc-symbols.mjs`, cached in `~/.cache/helix-mcdoc`), and `scripts/mcdoc-ts.mjs`
+  compiles any mcdoc type to a TS type plus a runtime `Shape`; `ir/lower/schema/` walks the shape
+  per version (union arms gated by version, dispatch on a key, renamed keys via `was`). Where mcdoc
+  reaches a type helix already models (item predicate, text, condition, loot function), `DOMAINS` in
+  the script hands it off to that lowerer. An unknown mcdoc construct throws. Item classes in the
+  arguments are resolved when they're given (`values/schema/resolve.ts`), since twine only resolves
+  them while mounting. `proof/tests/live/schemas.test.ts` loads every one on 26.3: there a bad item
+  modifier or predicate stops the server starting, and a bad `give` drops its function.
 
 ## The `helix` CLI (`bin/helix.mjs`, `src/cli/`)
 

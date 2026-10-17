@@ -28,24 +28,24 @@ export const STAT_TRIGGERS: [RegExp, string][] = [
   ],
   [
     /^(minecraft\.)?custom:(minecraft\.)?damage_taken$/,
-    'entity_hurt_player (Trigger.of("minecraft:entity_hurt_player"))',
+    "entity_hurt_player (Trigger.entityHurtPlayer)",
   ],
   [
     /^(minecraft\.)?crafted:/,
-    'recipe_crafted (Trigger.of("minecraft:recipe_crafted"))',
+    "recipe_crafted (Trigger.recipeCrafted)",
   ],
   [/^(minecraft\.)?picked_up:/, "inventory_changed (Trigger.inventoryChanged)"],
   [
     /^(minecraft\.)?custom:(minecraft\.)?enchant_item$/,
-    'enchanted_item (Trigger.of("minecraft:enchanted_item"))',
+    'enchanted_item (Trigger.of("enchanted_item"))',
   ],
   [
     /^(minecraft\.)?custom:(minecraft\.)?traded_with_villager$/,
-    'villager_trade (Trigger.of("minecraft:villager_trade"))',
+    'villager_trade (Trigger.of("villager_trade"))',
   ],
   [
     /^(minecraft\.)?custom:(minecraft\.)?fish_caught$/,
-    'fishing_rod_hooked (Trigger.of("minecraft:fishing_rod_hooked"))',
+    'fishing_rod_hooked (Trigger.of("fishing_rod_hooked"))',
   ],
   // `used:` has no one trigger, and the stick items have none at all.
   [

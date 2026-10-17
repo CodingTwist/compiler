@@ -894,7 +894,7 @@ ${HAND_REFINED_HANDLERS.map((c) => `    new ${pascal(c)}Handler(),`).join("\n")}
 // Registries with enumerable contents also expose typed members (e.g.
 // \`Enchantment.SHARPNESS\`); custom / tagged ids still use the call form.
 import { ResourceId } from "./resource";
-import { withMembers } from "./members";
+import { withMembers, withTag } from "./members";
 ${idsImports.length ? `import { ${idsImports.sort().join(", ")} } from "../../versions/data/ids";\n` : ""}
 ${resourceNames
   .map((name) => {
@@ -903,9 +903,9 @@ ${resourceNames
     const make = `(id: string): ${name} => new ResourceId(id, ${reg})`;
     if (concept.has(RESOURCE_TYPES.get(name))) {
       const ids = idsConstName(RESOURCE_TYPES.get(name));
-      return `${type}\nexport const ${name} = withMembers(\n  ${make},\n  ${ids},\n  (id) => new ResourceId(id, ${reg}),\n);`;
+      return `${type}\nexport const ${name} = withTag(\n  withMembers(\n    ${make},\n    ${ids},\n    (id) => new ResourceId(id, ${reg}),\n  ),\n);`;
     }
-    return `${type}\nexport const ${name} = ${make};`;
+    return `${type}\nexport const ${name} = withTag(${make});`;
   })
   .join("\n\n")}
 `;

@@ -7,6 +7,10 @@ export * from "./core/ir/lower";
 export { analyzeCost, formatCostReport, NBT_READ_MIN_PERIOD } from "./core/report/cost";
 export { analyzeProfile, formatProfileReport, toFoldedStacks } from "./core/report/profile";
 export { normalizeId, validateRegistryId } from "./versions/registry";
+export { TRIGGERS } from "./core/values/advancement/triggers.generated";
+export type { TriggerField, TriggerFieldKind, TriggerSchema } from "./core/values/advancement/schema";
+export { COMPONENTS, LOOT_CONDITIONS, LOOT_FUNCTIONS, SHAPES } from "./core/values/schema/vanilla.generated";
+export type { Field, Gate, Schema, Shape } from "./core/values/schema/shape";
 
 import type { Datapack } from "./core/ir/datapack";
 import type { AdvancementDef } from "./core/values/advancement";

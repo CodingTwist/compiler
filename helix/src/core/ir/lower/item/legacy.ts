@@ -12,6 +12,8 @@ export function legacyNbt(s: ItemState, version: VersionProfile): string {
     throw new Error(`Item.consumable() needs 1.21.2+, not ${version.id}`);
   if (s.itemName !== undefined)
     throw new Error(`Item.itemName() needs data components (1.20.5+), not ${version.id}`);
+  if (s.vanilla.length > 0)
+    throw new Error(`Item.set() needs data components (1.20.5+), not ${version.id}`);
   if (s.writtenBook !== undefined) {
     throw new Error(
       `Item.writtenBook() needs data components (1.20.5+); target version ${version.id} predates them.`,

@@ -16,6 +16,12 @@ describe("typed item components", () => {
     );
   });
 
+  it("replaces a component set twice", () => {
+    expect(itemStack(Item.STONE.customData({ lv: 1 }).customData({ lv: 2 }), v26_2)).toBe(
+      "minecraft:stone[custom_data={lv:2}]",
+    );
+  });
+
   it("throws for hideTooltip before 1.21.5", () => {
     expect(() =>
       itemStack(Item.WRITTEN_BOOK.hideTooltip("lore"), v1_21_4),

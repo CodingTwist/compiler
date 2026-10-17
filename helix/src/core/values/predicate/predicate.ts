@@ -15,9 +15,12 @@ import {
   type SlotRange,
 } from "./types";
 import { asItem, type ItemLike } from "../item/like";
+import { resolveItems } from "../schema/resolve";
+import { LOOT_CONDITIONS, type LootConditionArgs } from "../schema/vanilla.generated";
 
 /** One predicate condition; the IR turns it into condition JSON per version. */
 export type PredicateSpec =
+  | { kind: "vanilla"; id: keyof LootConditionArgs; args: object }
   | { kind: "entity"; spec: EntityPredicateSpec; who: EntityTarget }
   | { kind: "scores"; scores: Record<string, ScoreBound>; who: EntityTarget }
   | { kind: "score_value"; name: string; objective: string; range: ScoreBound }
@@ -59,6 +62,21 @@ export type PredicateSpec =
  */
 export class Predicate {
   private constructor(readonly spec: PredicateSpec) {}
+
+  /**
+   * Any vanilla condition, with its arguments typed from vanilla-mcdoc. Keys are camelCase;
+   * renamed keys and changed forms are written per version, and one the target lacks throws.
+   *
+   *   Predicate.of("time_check", { clock: "minecraft:overworld", value: { min: 0, max: 12000 }, period: 24000 })
+   */
+  static of<K extends keyof LootConditionArgs>(
+    id: K | `minecraft:${K}`,
+    ...args: object extends LootConditionArgs[K] ? [LootConditionArgs[K]?] : [LootConditionArgs[K]]
+  ): Predicate {
+    const bare = id.replace(/^minecraft:/, "") as K;
+    if (!(bare in LOOT_CONDITIONS)) throw new Error(`no vanilla condition ${id}`);
+    return new Predicate({ kind: "vanilla", id: bare, args: resolveItems(args[0] ?? {}) });
+  }
 
   // ---- entities ------------------------------------------------------------
 

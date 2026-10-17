@@ -30,7 +30,9 @@ expect(g.health).toBeGreaterThan(0);
 expect(g.passengers).toHaveLength(1);
 ```
 
-`mc` gives `tick/cmd/fn/entities/entity/block/score/reset/stop`. Positions are relative to the
+`mc` gives `tick/cmd/fn/entities/entity/block/score/advancement/loaded/reset/stop`
+(`advancement(name)` and `loaded(registry, name)` say whether the server loaded it; an item
+modifier, predicate or loot table it can't parse stops 26.3 starting instead). Positions are relative to the
 test area. A request that goes unanswered for 60s reports instead of hanging.
 
 ### Gametest
