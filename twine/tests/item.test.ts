@@ -144,6 +144,39 @@ describe("item handlers", () => {
     expect(file("zzzprivate/courtyard/frost_wand_attack.mcfunction")).toContain("zap");
   });
 
+  it("runs every @WhileHeld from one holding check, routed by item behind each module's gates", () => {
+    @Module({ name: "chill", imports: [FrostWand] })
+    class Chill {
+      @WhileHeld(FrostWand)
+      chill(ctx: FunctionContext) {
+        ctx.say("cold");
+      }
+    }
+    @Module({ name: "zone", area: true, imports: [Bow] })
+    class Zone {
+      @WhileHeld(Bow)
+      aim(ctx: FunctionContext) {
+        ctx.say("aim");
+      }
+      @WhileHeld(() => Item("minecraft:spyglass").named("Scoped"))
+      look(ctx: FunctionContext) {
+        ctx.say("look");
+      }
+    }
+    @Module({ name: "root", imports: [Chill, Zone] })
+    class Root {}
+
+    const { all, file, tick } = compile(Root);
+    expect(all.match(/execute as @a\b/g)).toHaveLength(1);
+    expect(tick).toContain("as @a if items entity @s weapon.mainhand #test:twine/held at @s");
+    expect(JSON.parse(file("tags/item/twine/held.json")!).values).toEqual(["minecraft:stick", "minecraft:crossbow", "minecraft:spyglass"]);
+    const route = file("zzzprivate/twine/held/route.mcfunction")!;
+    expect(route).toContain("if predicate test:zzz/holding/stick unless score #chill");
+    expect(route).toMatch(/if predicate test:zzz\/holding\/crossbow if score #zone \S+ matches 1/);
+    expect(route).toMatch(/if predicate test:zzz\/holding\/spyglass_\w+ if score #zone/);
+    expect(route).toContain("say look");
+  });
+
   it("sweeps holders in the module's tick, and right-clicks via the used:<item> statistic", () => {
     @CustomItem({ name: "web_shooter", item: Item("carrot_on_a_stick").named("Web Shooter") })
     class WebShooter {}
@@ -163,7 +196,7 @@ describe("item handlers", () => {
     class Root {}
 
     const { file, tick, all } = compile(Root);
-    expect(tick).toContain("as @a[predicate=test:zzz/holding/stick]");
+    expect(tick).toContain("as @a if items entity @s weapon.mainhand #test:twine/held");
     expect(file("zzzprivate/grapple/web_shooter_rc_load.mcfunction")).toBe(
       "scoreboard objectives add rc_web_shooter minecraft.used:minecraft.carrot_on_a_stick",
     );

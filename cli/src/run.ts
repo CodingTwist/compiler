@@ -1,14 +1,16 @@
 // `helix <command>`: build, dev, report, profile or validate the pack in the working
 // directory.
 import fs from "fs";
+import path from "path";
 import { parseArgs } from "util";
-import { RUNTIME_TARGETS, type RuntimeTarget } from "../core/ir/target";
-import type { ProfileDump } from "../core/report/profile";
-import { latestProfile, PROFILE_DIR } from "../core/report/profile-file";
-import { loadPack, worldDir, type LoadResult } from "./load";
-import { changedKinds, worldLoadFiles } from "./world-load";
-import * as profiles from "../versions/profiles";
-import type { VersionProfile } from "../versions/profile";
+import type { ProfileDump, RuntimeTarget, VersionProfile } from "helix";
+import { RUNTIME_TARGETS, versionProfiles } from "helix/internal";
+import { formatCostReport } from "./report/cost.js";
+import { formatProfileReport } from "./report/profile.js";
+import { dumpTime, latestProfile, PROFILE_DIR } from "./report/profile-file.js";
+import { loadPack, worldDir, type LoadResult } from "./load.js";
+import { changedKinds, worldLoadFiles } from "./world-load.js";
+import { listWorlds, parseLog } from "./minecraft.js";
 
 /** Looks up a known {@link VersionProfile} by its human id, e.g. "1.21.4". */
 function versionById(id: string): VersionProfile {
@@ -24,8 +26,11 @@ function versionById(id: string): VersionProfile {
 }
 
 function knownVersions(): VersionProfile[] {
-  return Object.values(profiles);
+  return Object.values(versionProfiles);
 }
+
+// Colour only on a terminal; the codes are noise in files and pipes.
+const color = !!process.stdout.isTTY && !process.env.NO_COLOR;
 
 const USAGE = `usage: helix <command> [options]
 
@@ -33,11 +38,17 @@ const USAGE = `usage: helix <command> [options]
   dev                     build, then rebuild when files change
   report [--strict]       per-tick cost report; --strict exits 1 on warnings/lints
                           --json prints findings with their TS source lines (for editors)
-  profile [dump.json]     measured profile from the newest /helixprof dump (or the given one)
+  profile [dump.json]     measured profile from the newest /helixprof dump (or the given one);
+                          interactive in a terminal, follows new dumps; --plain prints it
   validate                check emitted JSON against the vanilla schema
+  worlds                  list the minecraft.dir instance's worlds (* = the one built into)
+  log [--all]             datapack load errors from the game's latest.log, with TS lines;
+                          only the last /reload unless --all
   data [--force]          download the Minecraft version data (not shipped; needs network)
   versions                list known Minecraft versions (for --version)
 
+  --out <path>            write the datapack here instead (CI); .zip zips
+  --world <name>          build into this world of minecraft.dir instead of the config's
   --target <t>            build only this runtime target
   --only <name>           passed to the pack as build.only (twine: build only these modules); repeatable
   --prod                  prod mode (debug off, twine prunes dev modules)
@@ -63,6 +74,10 @@ export async function runCli(argv: string[]): Promise<number> {
       "no-group": { type: "boolean" },
       comments: { type: "boolean" },
       "no-comments": { type: "boolean" },
+      out: { type: "string" },
+      world: { type: "string" },
+      all: { type: "boolean" },
+      plain: { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
   });
@@ -93,8 +108,9 @@ export async function runCli(argv: string[]): Promise<number> {
       ? { sources: false, comments: false }
       : undefined;
   const only = values.only;
+  const where = { out: values.out, world: values.world };
   const load = () =>
-    loadPack({ mode, target, version, optimize, debug, only });
+    loadPack({ mode, target, version, optimize, debug, only, ...where });
   // Source tracking is forced on so every finding carries its TS line.
   const reportJson = async (strict?: boolean) => {
     // Pack code that logs must not corrupt the JSON on stdout.
@@ -110,6 +126,7 @@ export async function runCli(argv: string[]): Promise<number> {
         optimize,
         only,
         debug: { sources: true },
+        ...where,
       });
       result = {
         root,
@@ -138,7 +155,8 @@ export async function runCli(argv: string[]): Promise<number> {
       if (values.json) return reportJson(values.strict);
       let warned = false;
       for (const { dp } of (await load()).packs) {
-        const r = dp.printReport();
+        const r = dp.report();
+        console.log(formatCostReport(r, { color }));
         warned =
           r.warnings.length + r.lints.length + r.staleAllows.length > 0 ||
           warned;
@@ -146,9 +164,13 @@ export async function runCli(argv: string[]): Promise<number> {
       return values.strict && warned ? 1 : 0;
     }
     case "profile":
-      return profile(await load(), arg);
+      return profile(await load(), arg, values.plain);
     case "validate":
       return validate(await load());
+    case "worlds":
+      return worlds(await load());
+    case "log":
+      return log(await load(), values.all);
     default:
       console.error(`helix: unknown command "${command}"\n\n${USAGE}`);
       return 1;
@@ -177,27 +199,36 @@ async function build({ config, packs }: LoadResult): Promise<number> {
   return 0;
 }
 
-function profile(loaded: LoadResult, dumpFile?: string): number {
+async function profile(
+  loaded: LoadResult,
+  dumpFile?: string,
+  plain?: boolean,
+): Promise<number> {
+  const world = worldDir(loaded);
   const found = dumpFile
     ? {
         file: dumpFile,
         dump: JSON.parse(fs.readFileSync(dumpFile, "utf8")) as ProfileDump,
       }
-    : latestProfile(worldDir(loaded));
+    : latestProfile(world);
   if (!found) {
     console.error(
-      `helix: no profile dump in ${worldDir(loaded)}/${PROFILE_DIR} - run /helixprof start, then /helixprof stop`,
+      `helix: no profile dump in ${world}/${PROFILE_DIR} - run /helixprof run in game`,
     );
     return 1;
   }
-  console.log(found.file);
-  for (const { dp } of loaded.packs) dp.printProfileReport(found.dump);
+  if (!plain && process.stdout.isTTY && process.stdin.isTTY) {
+    const { profileTui } = await import("./profile-tui/index.js");
+    // ponytail: first target only; the report is per pack, and targets share functions.
+    return profileTui({ dp: loaded.packs[0].dp, root: loaded.root, worldDir: world, file: dumpFile });
+  }
+  console.log(`${found.file}  ${dumpTime(found.file)}`);
+  for (const { dp } of loaded.packs) console.log(formatProfileReport(dp.profileReport(found.dump), { color }));
   return 0;
 }
 
 async function validate({ packs }: LoadResult): Promise<number> {
-  const { validateDatapack, formatMcdocDiagnostics } =
-    await import("../validate/index.js");
+  const { validateDatapack, formatMcdocDiagnostics } = await import("helix");
   let errors = false;
   for (const { dp } of packs) {
     const problems = await validateDatapack(dp);
@@ -205,4 +236,67 @@ async function validate({ packs }: LoadResult): Promise<number> {
     errors = problems.some((p) => p.severity === "error") || errors;
   }
   return errors ? 1 : 0;
+}
+
+function worlds({ config, minecraft }: LoadResult): number {
+  if (!minecraft) {
+    console.error("helix: worlds needs minecraft.dir in helix.config.ts");
+    return 1;
+  }
+  for (const w of listWorlds(minecraft.dir)) {
+    const mark = path.join(minecraft.dir, "saves", w.name) === minecraft.world ? "*" : " ";
+    const installed = w.datapacks.includes(config.name) ? `${config.name} installed, ` : "";
+    console.log(`${mark} ${w.name}  (${installed}played ${ago(w.playedMs)})`);
+  }
+  return 0;
+}
+
+function ago(ms: number): string {
+  const mins = Math.round((Date.now() - ms) / 60000);
+  if (mins < 60) return `${mins}m ago`;
+  if (mins < 48 * 60) return `${Math.round(mins / 60)}h ago`;
+  return `${Math.round(mins / 1440)}d ago`;
+}
+
+/** Prints the game's datapack load errors, each with its command and TS line; exits 1 on any. */
+function log({ config, minecraft, packs }: LoadResult, all?: boolean): number {
+  if (!minecraft) {
+    console.error("helix: log needs minecraft.dir in helix.config.ts");
+    return 1;
+  }
+  const file = path.join(minecraft.dir, "logs", "latest.log");
+  if (!fs.existsSync(file)) {
+    console.error(`helix: no ${file} - start the game first`);
+    return 1;
+  }
+  const color = !!process.stdout.isTTY && !process.env.NO_COLOR;
+  const paint = (code: string) => (s: string) => (color ? `\x1b[${code}m${s}\x1b[0m` : s);
+  const [red, cyan, dim, green] = ["31", "36", "2", "32"].map(paint);
+  const errors = parseLog(fs.readFileSync(file, "utf8"), { all });
+  if (!errors.length) {
+    console.log(green(`no datapack errors${all ? "" : " in the last load"}`));
+    return 0;
+  }
+  // Read the installed pack, not a rebuild: line numbers are from what the game loaded.
+  const pack = packs[0].out.datapack;
+  let sources: Record<string, Record<string, string>> = {};
+  try {
+    sources = JSON.parse(fs.readFileSync(path.join(pack, "helix-sources.json"), "utf8"));
+  } catch {
+    // Built without debug sources: errors show without a TS line.
+  }
+  for (const e of errors) {
+    const at = e.fn ? `${e.fn}${e.line ? `:${e.line}` : ""}` : "datapack";
+    console.log(`${dim(`[${e.time}]`)} ${cyan(at)}  ${red(e.message)}`);
+    if (!e.fn || !e.line) continue;
+    const [ns, fnPath] = e.fn.split(":");
+    const mcf = path.join(pack, "data", ns, "function", `${fnPath}.mcfunction`);
+    const command = fs.existsSync(mcf)
+      ? fs.readFileSync(mcf, "utf8").split(/\r?\n/)[e.line - 1]
+      : undefined;
+    if (command) console.log(dim(`    ${command.trim()}`));
+    const source = ns === config.name ? sources[fnPath]?.[e.line] : undefined;
+    if (source) console.log(dim(`    ↳ ${source}`));
+  }
+  return 1;
 }

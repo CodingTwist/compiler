@@ -1,6 +1,7 @@
 // Matches the helix-profiler mod's timings to this pack's functions, lines and TS sources.
 import type { Datapack } from "../../ir/datapack";
 import { analyzeCost, type FunctionCost } from "../cost";
+import { activityOf } from "./activity";
 import type {
   ProfileDump,
   ProfileDumpSpan,
@@ -29,6 +30,7 @@ export function analyzeProfile(dp: Datapack, raw: ProfileDump): ProfileReport {
       ns: raw.worstTick.ns,
       ...analyzeSpan(dp, raw.worstTick, cost.perFunction),
     },
+    activity: activityOf(raw, (span) => analyzeSpan(dp, span, cost.perFunction)),
   };
 }
 

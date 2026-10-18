@@ -45,6 +45,7 @@ export class ItemBuilder extends LoweredValue {
       hiddenTooltips: [],
       extraComponents: [],
       subPredicates: [],
+      present: [],
       vanilla: [],
     };
   }
@@ -267,6 +268,15 @@ export class ItemBuilder extends LoweredValue {
    */
   subPredicate(type: string, json: unknown): this {
     this.s.subPredicates.push({ type: normalizeId(type), json });
+    return this;
+  }
+
+  /**
+   * Predicate-only: the item has the `type` component at all, whatever its value (`id[type]`).
+   * Command item predicates only; JSON predicates can't say it. Throws before 1.20.5.
+   */
+  hasComponent(type: DataComponentType): this {
+    this.s.present.push(type.render());
     return this;
   }
 

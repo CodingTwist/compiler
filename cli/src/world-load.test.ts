@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { changedKinds, worldLoadFiles } from "./world-load";
+import { changedKinds, worldLoadFiles } from "./world-load.js";
 
 describe("worldLoadFiles", () => {
   it("reports changed world-load kinds and ignores reloadable ones", () => {

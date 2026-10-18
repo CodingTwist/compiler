@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { Datapack } from "../../ir/datapack";
 import { Selector } from "../../frontend/nodes/selector";
 import { Nbt, Byte } from "../../values/nbt";
-import { formatCostReport } from ".";
 import { v1_21_4 } from "../../../versions/profiles";
 
 describe("nbt read warnings", () => {
@@ -22,9 +21,6 @@ describe("nbt read warnings", () => {
     const r = dp.report();
     expect(r.warnings).toHaveLength(1);
     expect(r.warnings[0]).toMatchObject({ fn: "tick", period: 1 });
-    expect(formatCostReport(r)).toContain(
-      "WARN nbt read every 1 tick(s) in tick",
-    );
   });
 
   it("reads the cadence off clock gates, nested ones by lcm", () => {
@@ -59,7 +55,6 @@ describe("nbt read warnings", () => {
     dp.allowNbtRead(hot, "landing check");
     const r = dp.report();
     expect(r.warnings).toEqual([]);
-    expect(formatCostReport(r)).toContain("hot (landing check)");
     expect(r.nbtReads.find((n) => n.fn === "child")!.allowed).toBe(
       "landing check",
     );
@@ -78,7 +73,7 @@ describe("nbt read warnings", () => {
     const r = dp.report();
     expect(r.warnings).toEqual([]);
     expect(r.staleAllows).toEqual([]);
-    expect(formatCostReport(r)).toContain("hot (landing check)");
+    expect(r.nbtReads.find((n) => n.fn === "hot")!.allowed).toBe("landing check");
   });
 
   it("still warns on a callee reached another way without the allow", () => {

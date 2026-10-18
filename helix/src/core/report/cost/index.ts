@@ -2,5 +2,4 @@
 // warnings and the wiki optimisation lints, read off the rendered pack.
 export * from "./types";
 export { analyzeCost } from "./analyze";
-export { formatCostReport } from "./format";
 export { NBT_READ_MIN_PERIOD } from "./nbt-reads";

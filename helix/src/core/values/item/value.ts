@@ -45,6 +45,7 @@ export class ItemValue extends ItemBuilder {
       extraComponents: [...s.extraComponents],
       vanilla: [...s.vanilla],
       subPredicates: [...s.subPredicates],
+      present: [...s.present],
       container: s.container && [...s.container],
     });
     return c;

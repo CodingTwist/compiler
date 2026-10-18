@@ -31,7 +31,7 @@ export { buildDatapack } from "./core/codegen/codegen";
 export { textJson } from "./core/ir/lower";
 // Where generated helper functions live.
 export { type FunctionLayout } from "./core/private-fn";
-// Per-tick cost analysis (`dp.report()` / `dp.printReport()`).
+// Per-tick cost analysis (`dp.report()`).
 export type {
   CostReport,
   TickRootCost,
@@ -51,6 +51,8 @@ export type {
   ProfileSpanReport,
   ProfiledFunction,
   ProfiledCommand,
+  ProfilePlayerState,
+  ProfileStretch,
 } from "./core/report/profile";
 // Debug source tracking: maps emitted commands to TS lines.
 export {

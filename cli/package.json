@@ -1,0 +1,35 @@
+{
+  "name": "helix-cli",
+  "version": "1.0.0",
+  "description": "The helix command: build, dev, report, profile and validate a pack from helix.config.ts",
+  "type": "module",
+  "author": "Sam Hardy",
+  "license": "MIT",
+  "bin": {
+    "helix": "bin/helix.mjs"
+  },
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "helix": "file:../helix",
+    "ink": "^6.8.0",
+    "react": "^19.3.1",
+    "tsx": "^4.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.9",
+    "@types/react": "^19.3.0",
+    "ink-testing-library": "^4.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

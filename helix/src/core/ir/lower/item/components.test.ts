@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ConsumeEffect, Item, ItemPredicateArg, ItemUseAnimation } from "../../../values/item";
-import { MobEffect } from "../../../values/resource.generated";
+import { DataComponentType, MobEffect } from "../../../values/resource.generated";
 import { SoundEvent } from "../../../values/sound";
 import { renderValue } from "../render";
 import { componentsJson, itemPredicate, itemPredicateArg, itemStack } from "./forms";
@@ -85,6 +85,12 @@ describe("typed item components", () => {
     expect(itemPredicateArg(named, v26_2)).toMatch(
       /^minecraft:crossbow\[item_name=.*,enchantments~\[\{enchantments:"a:b"\}\]\]$/,
     );
+  });
+
+  it("tests that a component is present in a command predicate only", () => {
+    const loaded = Item("*").hasComponent(DataComponentType.CHARGED_PROJECTILES);
+    expect(itemPredicateArg(loaded, v26_2)).toBe("*[charged_projectiles]");
+    expect(() => itemPredicate(loaded, v26_2)).toThrow(/present/);
   });
 
   it("keeps sub-predicates where a command takes an item predicate (`clear`)", () => {

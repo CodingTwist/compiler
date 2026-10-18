@@ -20,13 +20,14 @@ export interface ShootOptions {
  *   shoot(ctx, { shell: (s) => Arrow({ ...s, crit: true }), speed: 3.15 });
  *
  * Works out the motion from the look angles, since positions overflow a score far from 0 0 0.
- * Motion is kept in thousandths of a block.
+ * Motion is kept in thousandths of a block. Needs 1.21.2+ for `rotate`.
  */
 export function shoot(ctx: FunctionContext, { shell, speed, onShot }: ShootOptions): void {
   const tag = "ballistics.new_shot";
   // A function because selectors change in place.
   const shot = () => Selector.allEntities().tag(tag).limit(1);
   const self = Selector.self();
+  ctx.allow("repeated-selector", "finds the one new shot by tag, once per shot");
 
   // Vanilla shoots from 0.1 below the eyes.
   ctx
@@ -35,9 +36,14 @@ export function shoot(ctx: FunctionContext, { shell, speed, onShot }: ShootOptio
     .positioned(Pos.local(0, 0, 0))
     .run((b) => b.summon(shell({ motion: [0, 0, 0], tags: [tag] }), Pos.rel(0, -0.1, 0)));
 
+  // The look is copied onto the projectile and read back from there: reading a player's NBT saves the whole player.
+  ctx
+    .execute()
+    .rotatedAs(self)
+    .run((b) => void b.rotate(shot(), Pos.rel(0, 0)));
   const [yaw, pitch] = [0, 1].map((axis) => {
     const angle = ctx.let().scaled(1000);
-    angle.readEntity(self, Path.Entity.Rotation.index(axis), ctx);
+    angle.readEntity(shot(), Path.Entity.Rotation.index(axis), ctx);
     return angle;
   });
   const motion = ScoreVec3.from(() => ctx.let()).scaled(1000);

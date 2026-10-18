@@ -201,7 +201,7 @@ describe("module-owned ticks", () => {
     expect(root).toContain("unless score #phys off matches 1 run function test:zzzprivate/phys/tick");
   });
 
-  it("runs a plugin's tick from its only user", () => {
+  it("runs a plugin's tick from the root tick while its only user is on", () => {
     @Module({ name: "user" })
     class User {
       register(dp: Datapack) {
@@ -220,7 +220,7 @@ describe("module-owned ticks", () => {
     expect(tick).not.toMatch(/^(function test:zzzplugin\/fake\/tick|say plugin)$/m);
   });
 
-  it("runs a shared plugin's tick once, from whichever user ticks first", () => {
+  it("runs a shared plugin's tick once while any user is on", () => {
     @Module({ name: "a" })
     class A {
       register(dp: Datapack) {
@@ -248,6 +248,25 @@ describe("module-owned ticks", () => {
     expect(root).toContain(`if score #za active matches 1 unless score #a off matches 1 ${once}`);
     expect(root).toContain(`if score #zb active matches 1 unless score #b off matches 1 ${once}`);
     expect(all).toContain("scoreboard players set #fake twine.ran 1");
+  });
+
+  it("runs a plugin's tick under each parent of a shared user", () => {
+    @Module({ name: "user" })
+    class User {
+      register(dp: Datapack) {
+        usePlugin(dp);
+      }
+    }
+    @Module({ name: "za", area: true, imports: [User] })
+    class Za {}
+    @Module({ name: "zb", area: true, imports: [User] })
+    class Zb {}
+    @Module({ name: "root", imports: [Za, Zb] })
+    class Root {}
+
+    const { root } = compileRoot(Root);
+    expect(root).toContain("if score #za active matches 1 unless score #user off matches 1");
+    expect(root).toContain("if score #zb active matches 1 unless score #user off matches 1");
   });
 
   it("leaves helix's clock in the root tick", () => {

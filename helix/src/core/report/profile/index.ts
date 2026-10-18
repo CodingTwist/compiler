@@ -4,4 +4,4 @@
 // `debug.sources`) TS lines. Browser-safe: takes parsed JSON.
 export * from "./types";
 export { analyzeProfile } from "./analyze";
-export { formatProfileReport, toFoldedStacks } from "./format";
+

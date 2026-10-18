@@ -1,4 +1,4 @@
-import { Block, BlockState, EntityType, Minecart, Selector } from "helix";
+import { Block, BLOCK_TAGS, BlockState, EntityType, Minecart, Range, Selector, Trigger } from "helix";
 import type { Datapack, FunctionRef, ModelRef } from "helix";
 import { cartModel } from "./model";
 
@@ -26,8 +26,11 @@ const VANILLA_JIGSAW = [
 ];
 
 /**
- * Registers the cart models and the jigsaw blockstate that shows them, and a tick function that
- * gives each new cart its jigsaw state. Carts tagged `hidden` are left alone.
+ * Registers the cart models and the jigsaw blockstate that shows them, and gives each new cart its
+ * jigsaw state. Carts tagged `hidden` are left alone.
+ *
+ * A cart a player places is drawn at once. Others (dispensers, mineshafts, `/summon`) wait for a
+ * once-a-second scan, since a scan of every entity costs about 70 µs.
  */
 export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
   const state = new BlockState();
@@ -44,7 +47,7 @@ export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
     state.part({ when: { orientation: at }, apply: { model: "minecraft:block/jigsaw", ...turn } });
   dp.blockState("jigsaw", state);
 
-  // One scan for every cart type each tick; the type is only checked on a new cart.
+  // One scan for every cart type; the type is only checked on a new cart.
   const carts = dp.entityTypeTag("carts", CARTS.map((c) => EntityType(c.type)));
   const draw = dp.createFunction("draw").build((ctx) => {
     for (const c of CARTS)
@@ -54,6 +57,12 @@ export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
         .run((b) => b.entity(Selector.self()).mergeAll(Minecart({ displayState: Block("minecraft:jigsaw").state({ orientation: c.at }) })));
     ctx.tag().add(Selector.self(), DRAWN);
   });
-  const fresh = Selector.allEntities().type(carts).notTag(DRAWN).notTag(hidden);
-  return dp.createFunction("tick", "tick").build((ctx) => ctx.execute().as(fresh).run((b) => b.call(draw)));
+  const fresh = () => Selector.allEntities().type(carts).notTag(DRAWN).notTag(hidden);
+  dp.event("placed", Trigger.itemUsedOnBlock({ block: Block.tag(BLOCK_TAGS.RAILS) }), (ctx) =>
+    ctx.execute().at(Selector.self()).as(fresh().distance(Range.atMost(8))).run((b) => b.call(draw)),
+  );
+  // ponytail: up to a second invisible for unplaced carts; a faster period if that shows.
+  return dp.createFunction("tick", "tick").build((ctx) =>
+    ctx.if(dp.timing.phaseGate(dp, 20), (c) => c.execute().as(fresh()).run((b) => b.call(draw))),
+  );
 }

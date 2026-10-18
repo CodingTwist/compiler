@@ -1,5 +1,4 @@
 // Claims the tick functions each module's `register` adds, so they tick under that module.
-import { Range, ScoreTarget } from "helix";
 import { advancementDefs } from "helix/internal";
 import type { Datapack, FunctionRef } from "helix";
 import type { ModuleRef } from "../module.interface";
@@ -7,12 +6,19 @@ import { getModuleFactory } from "../module.decorator";
 import type { Graph } from "../graph";
 import type { Emit } from "../tick-wiring/types";
 
-/** What {@link registerAndClaimTicks} found: each module's claimed ticks, and root-tick resets. */
+/** A plugin's tick functions and the modules that used the plugin. */
+export interface PluginTick {
+  name: string;
+  ticks: FunctionRef[];
+  users: ModuleRef[];
+}
+
+/** What {@link registerAndClaimTicks} found: each module's claimed ticks, and the plugins' ticks. */
 export interface ClaimedTicks {
   /** Run first in each module's `<path>/tick`, every tick. */
   owned: Map<ModuleRef, Emit[]>;
-  /** Run at the top of the root tick, before any module. */
-  resets: Emit[];
+  /** Run from the root tick while any user is on, so they don't show up as a user's own work. */
+  plugins: PluginTick[];
   /** A module's own function named `tick`, which becomes its `<path>/tick` rather than clash with it. */
   adopted: Map<ModuleRef, FunctionRef>;
   /** Advancements with a reward function each module added, so its switch can gate them. */
@@ -22,9 +28,8 @@ export interface ClaimedTicks {
 /**
  * Runs each module's `register` and takes the tick-tagged functions it adds out of the root tick.
  *
- * A tick the module creates runs from that module's tick, wherever it is named. A plugin's tick
- * runs from each module that used the plugin, at most once per tick. That way area gates and
- * disable switches stop them too. helix's own ticks (the clock) and ticks added after `register`
+ * A tick the module creates runs from that module's tick, wherever it is named. A plugin's tick is
+ * returned with the modules that used it, so it can run while any of them is on. helix's own ticks (the clock) and ticks added after `register`
  * stay in the root tick. Shared per-tick work belongs in a plugin home (`dp.plugin(name)`).
  */
 export function registerAndClaimTicks(
@@ -86,29 +91,13 @@ export function registerAndClaimTicks(
     dp.onPluginUse = undefined;
   }
 
-  const resets: Emit[] = [];
-  for (const [plugin, list] of users) {
-    const home = prefix(dp.root.plugin(plugin));
+  const plugins: PluginTick[] = [];
+  for (const [name, list] of users) {
+    const home = prefix(dp.root.plugin(name));
     const ticks = added.filter((fn) => fn.startsWith(home));
     if (!ticks.length || !list.length) continue;
     for (const fn of ticks) dp.untag(fn, "tick");
-    const refs = ticks.map((fn) => dp.functionRef(fn)!);
-    if (list.length === 1) {
-      for (const r of refs) claim(list[0], (c) => c.call(r));
-      continue;
-    }
-    // Several users: each calls it, a latch reset by the root tick lets only the first through.
-    const ran = dp.objective("twine.ran").score(ScoreTarget(`#${plugin}`));
-    const once: FunctionRef = dp.root.group("twine").createFunction(`plugin/${plugin}`);
-    once.build((c) => {
-      ran.set(1);
-      for (const r of refs) c.call(r);
-    });
-    resets.push(() => ran.set(0));
-    for (const user of list)
-      claim(user, (c) =>
-        c.execute().unlessScoreMatches(ran, Range.exactly(1)).run((b) => b.call(once)),
-      );
+    plugins.push({ name, ticks: ticks.map((fn) => dp.functionRef(fn)!), users: list });
   }
-  return { owned, resets, adopted, rewards };
+  return { owned, plugins, adopted, rewards };
 }

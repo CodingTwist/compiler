@@ -1,7 +1,8 @@
 // Item events as decorated module methods. A handler is wired in its module's register, so the
 // module's area and switch gate it.
 import { Objective, Range, Selector, Trigger, holdingPredicate, usedStatCriteria } from "helix";
-import type { Datapack, FunctionContext, ItemClassRef } from "helix";
+import type { Datapack, FunctionContext, ItemClassRef, ItemLike } from "helix";
+import type { ModuleRef } from "../core/module.interface";
 import { handSwap } from "spool/plugins/hand_swap";
 import type { BenchCarry as CarryOptions } from "spool/plugins/mods";
 import { buildBench, ensureItem } from "./register";
@@ -19,8 +20,14 @@ export const OnUse = handler("use");
 export const OnAttack = handler("attack");
 /** Runs the method as and at the holder on right-click, via the `used:<item>` statistic. One per item. */
 export const OnRightClick = handler("rightClick");
-/** Runs the method every tick as and at each player holding `item`. */
-export const WhileHeld = handler("held");
+/**
+ * Runs the method every tick as and at each player holding `item` in the main hand, from twine's one
+ * holding check. Pass a function for an item made at build time; it's matched by all its components.
+ */
+export const WhileHeld =
+  (item: ItemClassRef | (() => ItemLike)): MethodDecorator =>
+  (proto, key) =>
+    addItemHandler(proto, { kind: "held", item, key });
 /** Runs the method as the player when they tap F with `item`; it flips straight back. One per item. */
 export const OnTap = handler("tap");
 /**
@@ -30,25 +37,34 @@ export const OnTap = handler("tap");
 export const BenchCarry = handler("benchCarry");
 
 /** Wires `instance`'s item handlers into its module's group `dp`. Run after its `register`. @internal */
-export function wireItemHandlers(dp: Datapack, instance: object): void {
+export function wireItemHandlers(dp: Datapack, instance: object, ref: ModuleRef): void {
   for (const h of getItemHandlers(instance)) {
     const method = (instance as Record<string | symbol, (...args: unknown[]) => unknown>)[h.key].bind(instance);
-    if (h.kind === "benchCarry") {
-      buildBench(h.item, method() as Partial<CarryOptions>);
+    const body = (ctx: FunctionContext) => void method(ctx);
+    // A build-time item has no declaration, so it's named by its method.
+    if (h.kind === "held" && !declOf(h.item)) {
+      const fn = dp.createFunction(`${String(h.key)}_held`).build(body);
+      currentBuild().held.push({ ref, item: (h.item as () => ItemLike)(), exact: true, fn });
       continue;
     }
-    const parts = ensureItem(h.item);
-    const name = itemName(h.item);
+    const cls = h.item as ItemClassRef;
+    if (h.kind === "benchCarry") {
+      buildBench(cls, method() as Partial<CarryOptions>);
+      continue;
+    }
+    const parts = ensureItem(cls);
+    const name = itemName(cls);
     const item = parts.item;
-    const body = (ctx: FunctionContext) => void method(ctx);
     if (h.kind === "use") dp.event(`${name}_use`, Trigger.usingItem(item), body);
     if (h.kind === "attack") dp.event(`${name}_attack`, Trigger.playerHurtEntity(item), body);
-    // Run as each holder, at them.
-    if (h.kind === "held")
-      dp.createFunction(`${name}_held`, "tick").build((ctx) => parts.holders().run((as) => as.atEntity(as.self, body, "xyz"))(ctx));
+    if (h.kind === "held") {
+      const decl = declOf(cls);
+      const exact = decl?.kind === "item" ? decl.meta.exact : undefined;
+      currentBuild().held.push({ ref, item, exact, fn: dp.createFunction(`${name}_held`).build(body) });
+    }
     if (h.kind === "rightClick") {
       once(h, name);
-      const decl = declOf(h.item);
+      const decl = declOf(cls);
       const exact = decl?.kind === "item" ? decl.meta.exact : undefined;
       rightClick(dp, name, holdingPredicate(dp, item, { exact }), usedStatCriteria(item), body);
     }

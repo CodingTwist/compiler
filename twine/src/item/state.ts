@@ -1,7 +1,8 @@
 // What the item decorators record, and the build the items register into.
 import "reflect-metadata";
-import type { Datapack, ItemClassRef } from "helix";
+import type { Datapack, ItemClassRef, ItemLike } from "helix";
 import type { Graph } from "../core/graph";
+import type { HeldHandler } from "./held";
 import type { BenchMeta, CustomItemMeta, ItemParts, UpgradeMeta } from "./types";
 
 /** An item class's declaration, by decorator. */
@@ -13,7 +14,8 @@ export type ItemDecl =
 /** A module method that handles an item event. */
 export interface ItemHandler {
   kind: "use" | "attack" | "rightClick" | "held" | "tap" | "benchCarry";
-  item: ItemClassRef;
+  /** A function for `held` only: an item made at build time, matched by all its components. */
+  item: ItemClassRef | (() => ItemLike);
   key: string | symbol;
 }
 
@@ -52,6 +54,8 @@ interface Build {
   parts: Map<ItemClassRef, ItemParts>;
   /** Item events already wired, since some can only have one handler. */
   wired: Set<string>;
+  /** Every `@WhileHeld` body, for the one holding check. */
+  held: HeldHandler[];
 }
 
 let build: Build | undefined;
@@ -62,7 +66,7 @@ let build: Build | undefined;
  * @internal
  */
 export function startItemBuild(dp: Datapack, graph: Graph): void {
-  build = { dp: dp.root, graph, parts: new Map(), wired: new Set() };
+  build = { dp: dp.root, graph, parts: new Map(), wired: new Set(), held: [] };
 }
 
 /** The build being mounted. Throws outside one. */

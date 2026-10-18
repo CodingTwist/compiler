@@ -197,7 +197,7 @@ names (`function/` vs `functions/`) and pack format.
 `dp.writeDatapack(path)` but returns a `Map<path, contents>` instead of writing to disk.
 Two features build on it - both read the _rendered_ output, not the AST:
 
-- **Cost reports** - `dp.report()` / `dp.printReport()` walk the call graph rooted at the
+- **Cost reports** - `dp.report()` (printed by `helix report`) walk the call graph rooted at the
   `tick` tag for worst-case commands/tick and unbounded `@e` scans.
 - **JSON validation** - [`validateDatapack(dp)`](/api/helix/functions/validateDatapack)
   checks every emitted JSON resource against the vanilla schema for the pack's target

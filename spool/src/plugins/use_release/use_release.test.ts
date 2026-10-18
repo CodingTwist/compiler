@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Datapack, Item, v26_3 } from "helix";
+import { Datapack, Item, Selector, v26_3 } from "helix";
 import { useRelease } from ".";
 
 describe("useRelease", () => {
@@ -22,5 +22,15 @@ describe("useRelease", () => {
     dp.report();
     const all = [...dp.files.values()].join("\n");
     expect(all).toContain("execute unless entity @s[tag=wand.using] unless entity @s[tag=wand.using_now] run say press");
+  });
+
+  it("checks only who `who` picks, e.g. the player running it", () => {
+    const dp = new Datapack("test", v26_3);
+    const r = useRelease(dp, "scope", { item: Item("minecraft:spyglass") });
+    dp.public("held").build((ctx) => r.tick(ctx, Selector.self));
+    dp.report();
+    const all = [...dp.files.values()].join("\n");
+    expect(all).toContain("tag @s[tag=scope.using,tag=!scope.using_now] remove scope.using");
+    expect(all).not.toContain("@a");
   });
 });

@@ -22,8 +22,8 @@ export interface UseReleaseOptions {
 export interface UseRelease {
   /** On players who were using the item last tick. */
   readonly using: string;
-  /** Checks for releases; call once per tick. */
-  tick(ctx: FunctionContext): void;
+  /** Checks who `who` picks (default every player) for releases; call once per tick. */
+  tick(ctx: FunctionContext, who?: () => Selector): void;
 }
 
 export function useRelease(dp: Datapack, name: string, opts: UseReleaseOptions): UseRelease {
@@ -47,11 +47,12 @@ export function useRelease(dp: Datapack, name: string, opts: UseReleaseOptions):
 
   return {
     using,
-    tick: (ctx) => {
-      const released = Selector.allPlayers().tag(using).notTag(now);
+    // A factory, since a Selector changes in place.
+    tick: (ctx, who = Selector.allPlayers) => {
+      const released = who().tag(using).notTag(now);
       if (release) ctx.execute().as(released).run((b) => b.call(release));
       else ctx.tag().remove(released, using);
-      ctx.execute().as(Selector.allPlayers().tag(now)).run((b) => {
+      ctx.execute().as(who().tag(now)).run((b) => {
         b.tag().add(Selector.self(), using);
         b.tag().remove(Selector.self(), now);
       });

@@ -3,12 +3,10 @@
 import fs from "fs";
 import path from "path";
 import { pathToFileURL } from "url";
-import { Datapack } from "../core/ir/datapack";
-import type { RuntimeTarget } from "../core/ir/target";
-import type { BuildMode, HelixConfig, PackEntry } from "./config";
-import type { DebugOptions } from "../core/debug/sources";
-import type { OptimizeOptions } from "../core/ir/datapack";
-import type { VersionProfile } from "../versions/profile";
+import { Datapack } from "helix";
+import type { BuildMode, DebugOptions, HelixConfig, OptimizeOptions, PackEntry, RuntimeTarget, VersionProfile } from "helix";
+import { hasAssets } from "helix/internal";
+import { minecraftTarget, resolveOut, type MinecraftTarget } from "./minecraft.js";
 
 export const CONFIG_FILE = "helix.config.ts";
 
@@ -23,6 +21,8 @@ export interface LoadResult {
   config: HelixConfig;
   root: string;
   packs: LoadedPack[];
+  /** The instance and world from `minecraft.dir`, if set. */
+  minecraft?: MinecraftTarget;
 }
 
 /** A module's default export, unwrapping any CJS interop `default` layers. */
@@ -45,6 +45,10 @@ export async function loadPack(opts: {
   optimize?: OptimizeOptions;
   /** Passed to the entry as `build.only`, e.g. from `--only`. */
   only?: string[];
+  /** Overrides every output folder, e.g. from `--out` in CI. */
+  out?: string;
+  /** Overrides `minecraft.world`, e.g. from `--world`. */
+  world?: string;
 }): Promise<LoadResult> {
   const root = path.resolve(opts.root ?? process.cwd());
   const configFile = path.join(root, CONFIG_FILE);
@@ -74,6 +78,8 @@ export async function loadPack(opts: {
       `helix: no version - set it in ${CONFIG_FILE} or definePack({ version }, ...)`,
     );
 
+  const minecraft = minecraftTarget(config, root, opts.world);
+  const out = resolveOut(config, root, minecraft, opts.out);
   const targets = opts.target ? [opts.target] : (config.targets ?? ["vanilla"]);
   const packs: LoadedPack[] = [];
   for (const target of targets) {
@@ -88,20 +94,25 @@ export async function loadPack(opts: {
       target,
       dp,
       out: {
-        datapack: path.resolve(root, config.out.datapack) + suffix,
+        datapack: out.datapack + suffix,
         // The resource pack is client assets, identical across targets.
         resourcePack:
-          config.out.resourcePack &&
-          path.resolve(root, config.out.resourcePack),
+          out.resourcePackIfAssets && !hasAssets(dp)
+            ? undefined
+            : out.resourcePack,
       },
     });
   }
-  return { config, root, packs };
+  return { config, root, packs, minecraft };
 }
 
-/** Where `helix profile` looks for dumps: `config.world`, else two above the datapack. */
-export function worldDir({ config, root }: LoadResult): string {
+/**
+ * Where `helix profile` looks for dumps: the minecraft world, else `config.world`, else
+ * two above the datapack.
+ */
+export function worldDir({ config, root, minecraft, packs }: LoadResult): string {
+  if (minecraft) return minecraft.world;
   return config.world
     ? path.resolve(root, config.world)
-    : path.resolve(root, config.out.datapack, "../..");
+    : path.resolve(packs[0].out.datapack, "../..");
 }

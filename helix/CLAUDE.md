@@ -75,26 +75,11 @@ see new types/behaviour - a stale dist silently hides breaking type changes.
   them while mounting. `proof/tests/live/schemas.test.ts` loads every one on 26.3: there a bad item
   modifier or predicate stops the server starting, and a bad `give` drops its function.
 
-## The `helix` CLI (`bin/helix.mjs`, `src/cli/`)
+## The pack contract (`src/config.ts`)
 
-Packs don't create or write a Datapack themselves. A pack has a `helix.config.ts`
-(`defineConfig({ name, version, entry, targets?, out: { datapack, resourcePack? }, world?, debug? })`)
-and an entry whose default export is `definePack((dp, build) => …)`. `loadPack` (`cli/load.ts`) loads
-`.env` beside the config, imports both, and creates one `Datapack` per target (`-<target>` output
-suffix for non-vanilla; an `out.datapack` ending in `.zip` is zipped; `debug` only in dev). Commands (`cli/run.ts`, flags via `util.parseArgs`):
-`build [--prod]`, `dev` (build under `tsx watch`), `report [--strict] [--json]` (`--json` forces `debug.sources`, prints `{ root, packs: [{ target,
-lints, warnings, staleAllows }] }` as the only stdout line - pack `console.log`s go to stderr - for
-the `vscode/` extension), `profile [dump.json]`
-(newest `<world>/helix-profile/profile-*.json` via `latestProfile`; world defaults to two above
-`out.datapack`), `validate`. Builds print only the output path - reporting is opt-in. The one
-exception: a build that changes files `/reload` can't load (enchantments, damage types, worldgen…;
-`cli/world-load.ts` lists the reloadable kinds, so add one there if it reloads) warns to rejoin the world.
-
-- The bin **re-execs itself under tsx's CLI** (`HELIX_CLI_CHILD`). Don't swap that for
-  `tsx/esm/api` `register()`/`tsImport` in-process: on Node 20 in a CJS package, `register()` hits
-  `ERR_REQUIRE_CYCLE_MODULE` and a second namespaced `tsImport` breaks. `tsx` is a runtime dependency.
-- `loadPack` itself is a plain `import()`, so it only works under a TS-capable loader (the bin, vitest).
-- Node-only: exported from `index.ts`, never `browser.ts`.
+`defineConfig`, `definePack` and the config types stay here because every `helix.config.ts`
+imports them from `"helix"`. The `helix` command that reads them is its own package,
+[`../cli`](../cli/CLAUDE.md), and reaches helix through `helix` and `helix/internal` only.
 
 ## Architecture
 

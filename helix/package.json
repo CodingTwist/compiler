@@ -22,7 +22,6 @@
   "files": [
     "dist",
     "!dist/versions/data",
-    "bin",
     "scripts/versions.mjs",
     "scripts/concept-registries.mjs",
     "scripts/copy-data.mjs",
@@ -69,10 +68,6 @@
     "@spyglassmc/mcdoc": "^0.3.54"
   },
   "dependencies": {
-    "jsep": "^1.4.0",
-    "tsx": "^4.22.4"
-  },
-  "bin": {
-    "helix": "bin/helix.mjs"
+    "jsep": "^1.4.0"
   }
 }

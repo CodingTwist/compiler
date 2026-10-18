@@ -11,6 +11,10 @@ describe("hideCarts", () => {
     expect(dp.vanillaTextureDefs.has("block/minecart")).toBe(true);
     expect(dp.resourceFileDefs.get("lang/en_us")).toEqual({ "entity.minecraft.chest_minecart": "" });
     dp.report();
-    expect(dp.files.get("zzzplugin/hidden_carts/tick")).toContain(`tag=!${HIDDEN}`);
+    const tick = dp.files.get("zzzplugin/hidden_carts/tick")!;
+    expect(tick).toContain(`tag=!${HIDDEN}`);
+    // The every-entity scan runs once a second; a placed cart is drawn by the event at once.
+    expect(tick).toMatch(/^execute if score t20 clock matches 0 as @e/m);
+    expect(dp.files.get("zzzplugin/hidden_carts/placed")).toContain("distance=..8");
   });
 });

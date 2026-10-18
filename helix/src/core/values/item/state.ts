@@ -39,6 +39,8 @@ export interface ItemState {
     json?: unknown;
   }[];
   subPredicates: { type: string; json: unknown }[];
+  /** Components an item predicate requires present, whatever their value. */
+  present: string[];
   /** Components set with `.set(id, value)`, typed from vanilla-mcdoc. */
   vanilla: { id: string; value: unknown }[];
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Datapack } from "../../../ir/datapack";
-import { analyzeCost, formatCostReport, type LintRule } from "..";
+import { analyzeCost, type LintRule } from "..";
 import { v1_21_4 } from "../../../../versions/profiles";
 
 describe("wiki lints", () => {
@@ -277,7 +277,6 @@ describe("wiki lints", () => {
       ["always", false],
       ["leave", true],
     ]);
-    expect(formatCostReport(r)).toContain("(up to every 1 tick(s))");
     // A clock gate isn't a condition - it already set the period.
     expect(
       lintsOf({
@@ -299,7 +298,7 @@ describe("wiki lints", () => {
       tick: "execute store result score #a x run data get entity @s Rotation[0]\nexecute store result score #a x run data get entity @s Rotation[0]",
     });
     expect(r.warnings).toHaveLength(1);
-    expect(formatCostReport(r)).toContain("(×2)");
+    expect(r.warnings[0].count).toBe(2);
   });
 
   it("collapses identical findings in one function into a count", () => {
@@ -309,7 +308,6 @@ describe("wiki lints", () => {
     const missing = r.lints.filter((l) => l.rule === "missing-type");
     expect(missing).toHaveLength(1);
     expect(missing[0].count).toBe(3);
-    expect(formatCostReport(r)).toContain("(+2 similar)");
   });
 
   it("poll-trigger: stat objectives polled per player", () => {
@@ -382,9 +380,6 @@ describe("wiki lints", () => {
       "renamed",
     ]);
     expect(r.staleAllows).toEqual([{ rule: "nbt-read", fn: "mob/state/gone" }]);
-    expect(formatCostReport(r)).toContain(
-      'dp.allow("nbt-read", "mob/state/gone") names no function',
-    );
   });
 
   it("dp.allow silences a rule in a function and what it calls, and says so", () => {
@@ -396,9 +391,7 @@ describe("wiki lints", () => {
     const r = lintsOf(files, ["missing-type", "hot", "tags span types"]);
     expect(r.lints).toEqual([]);
     expect(r.allowedLints.map((l) => l.fn)).toEqual(["child", "hot"]);
-    expect(formatCostReport(r)).toContain(
-      "allowed missing-type: child (tags span types), hot (tags span types)",
-    );
+    expect(r.allowedLints.map((l) => l.allowed)).toEqual(["tags span types", "tags span types"]);
     expect(lintsOf(files, ["nbt-write", "hot", "x"]).lints).toHaveLength(2);
   });
 });

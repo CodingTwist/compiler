@@ -7,7 +7,8 @@ import type { BuildEnv, ModuleClass, ModuleRef } from "../module.interface";
 import { buildEnv, setBuildEnv } from "../env";
 import { setModulePaths } from "../module-fn";
 import { wireItemHandlers } from "../../item/handlers";
-import { startItemBuild } from "../../item/state";
+import { buildHeld } from "../../item/held";
+import { currentBuild, startItemBuild } from "../../item/state";
 import { ActiveFlags, ModuleSwitches } from "../flags";
 import { EventLatches } from "../events";
 import { buildGraph, needsTickMemo, resolveDimensions } from "../graph";
@@ -18,7 +19,8 @@ import { assignRooms } from "../rooms";
 import type { FactoryOptions } from "./options";
 import { makePhaseAllocator } from "./phase";
 import { scopeFor } from "./scope";
-import { buildSwitches, findForwarders, gateRewards } from "./switches";
+import { buildSwitches, findForwarders, gateChains, gateChecks, gateRewards } from "./switches";
+import { emitPluginTicks } from "./plugin-ticks";
 import { registerAndClaimTicks } from "./tick-owners";
 
 // Debug source tracking: lines twine emits itself point at twine, not the user's code.
@@ -80,11 +82,11 @@ export class DatapackFactory {
     };
 
     // register: arbitrary one-off setup, children-first. Tick functions it adds tick under the module.
-    const { owned, resets, adopted, rewards } = registerAndClaimTicks(dp, graph, (ref) => {
+    const { owned, plugins, adopted, rewards } = registerAndClaimTicks(dp, graph, (ref) => {
       const { instance, meta } = graph.nodes.get(ref)!;
       const group = dp.root.group(graph.paths.get(ref)!);
       instance.register?.(group, scopeFor(group, meta.name, dims.get(ref), offsOf(ref)));
-      wireItemHandlers(group, instance);
+      wireItemHandlers(group, instance, ref);
     });
 
     // load: seed every area's flag, then run all (ungated) load bodies.
@@ -123,17 +125,23 @@ export class DatapackFactory {
     const rootIsArea = graph.nodes.get(graph.root)!.meta.area;
     // A module that ticks, answers an advancement or has a disable hook can be switched off in
     // game; a plain root can't, as it is the pack.
+    const held = currentBuild().held;
+    const holds = (ref: ModuleRef) => held.some((h) => h.ref === ref);
+    const usesPlugin = (ref: ModuleRef) => plugins.some((p) => p.users.includes(ref));
     const switched = graph.order.filter((ref) => {
       const { instance } = graph.nodes.get(ref)!;
-      const has = needsTick(ref) || rewards.has(ref) || instance.onDisable || instance.onEnable;
+      const has = needsTick(ref) || rewards.has(ref) || holds(ref) || usesPlugin(ref) || instance.onDisable || instance.onEnable;
       return has && (rootIsArea || ref !== graph.root);
     });
     const forwards = findForwarders(graph, switched, (ref) =>
-      Boolean(owned.get(ref)?.length) || adopted.has(ref) || rewards.has(ref),
+      Boolean(owned.get(ref)?.length) || adopted.has(ref) || rewards.has(ref) || holds(ref) || usesPlugin(ref),
     );
     buildSwitches(dp, graph, switched, switches, flags, deactivateOf, forwards);
     const gated = new Set(switched.filter((ref) => !forwards.has(ref)));
     gateRewards(dp, graph, rewards, gated, switches, flags);
+    // Every area gates, as in the tick.
+    const tickGates = gateChecks(graph, gated, switches, flags, () => true);
+    buildHeld(dp, held, tickGates);
     const w: Wiring = {
       graph,
       flags,
@@ -154,9 +162,10 @@ export class DatapackFactory {
     };
     // A root that is an area gets the same gating as a child area, so it doesn't need a wrapper
     // module.
+    const tickChains = gateChains(graph, gated, switches, flags, () => true);
+    if (plugins.length) dp.tick((ctx) => emitPluginTicks(dp, plugins, tickChains, ctx));
     if (w.needsTick(graph.root)) {
       dp.tick((ctx) => {
-        for (const reset of resets) reset(ctx);
         if (rootIsArea) emitArea(w, graph.root, ctx);
         else wireTick(w, graph.root, ctx);
       });

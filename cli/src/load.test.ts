@@ -2,11 +2,9 @@ import { describe, it, expect, afterAll, vi } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { loadPack, worldDir } from "./load";
-import { buildDatapack } from "../core/codegen/codegen";
-import { v1_21_4 } from "../versions/profiles";
-import { Selector } from "../core/frontend/nodes/selector";
-import { runCli } from "./run";
+import { buildDatapack, Selector, v1_21_4 } from "helix";
+import { loadPack, worldDir } from "./load.js";
+import { runCli } from "./run.js";
 
 // The fixture can't import helix source under vitest, so its version comes from a global.
 (globalThis as Record<string, unknown>).__fixtureVersion = v1_21_4;

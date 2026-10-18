@@ -68,6 +68,12 @@ are items too; `itemOf(X)` gives the parts (`item`, `give`, `holders()`, `mods`,
   `@OnRightClick`, `@WhileHeld`, `@OnTap(Item)`. The factory wires them right after the module's
   `register`, in its claim window, so the module's area and switch gate them. `@OnRightClick` and
   `@OnTap` allow one handler per item (one stat objective, one hand swap).
+- `@WhileHeld` handlers all run from one check for the whole pack (`item/held.ts`): one
+  `@a` scan checks the main hand against the item tag `#twine/held` (every handled item's base id)
+  and calls `twine/held/route`, which runs each handler behind its item and its module's switch and area flags
+  (`gateChecks` in `switches.ts`, every area counting, as in the tick). A player holding none of them
+  costs one `if items`. `@WhileHeld(() => item)` takes an item made at build time (an item in another
+  form, like the crossbow's spyglass), matched by all its components.
 - `@BenchCarry(Bench)` returns slots and hooks for the bench's carried menu; that bench is then
   built in the declaring module's window, after its `register`, instead of in its own. The carry tag
   defaults to `<host>.in_off`, the one `@OnTap` sets.
@@ -201,9 +207,11 @@ it creates out of the root tick, wherever it is named, so area gates and switche
 
 - A tick the module creates runs first in its `<name>/tick`, every tick (not throttled). A
   function the module names `tick` in its own group becomes its `<name>/tick`.
-- A plugin's tick (`zzzplugin/<P>/`) runs from each module whose `register` called `dp.plugin(P)`
-  (helix's `onPluginUse` hook). With several users it sits behind a `#<P> twine.ran` latch that
-  the root tick resets, so it runs once if any user is ticking. A plugin that memoizes must still
+- A plugin's tick (`zzzplugin/<P>/`) runs as `twine/plugin/<P>` straight from the root tick, behind
+  the switches and areas of each module whose `register` called `dp.plugin(P)` (helix's
+  `onPluginUse` hook, `plugin-ticks.ts`). It is never inside a user's `<name>/tick`, so reports and
+  profiles show it as the plugin's, not the module's. With several users a `#<P> twine.ran` latch
+  lets it run once if any user is on. A plugin that memoizes must still
   call `this.root.plugin(name)` on every use, or later users go unseen (see rigidbody/grapple).
 - helix's own `helix/` group (the clock) and ticks added after `register` stay in the root tick.
   Shared per-tick work belongs in a plugin home, never in one module's group.

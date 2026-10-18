@@ -110,7 +110,7 @@ export class LootFunction {
    */
   static setItem(like: ItemLike): LootFunction {
     const item = asItem(like);
-    if (hasStructuredData(item.s) || item.s.subPredicates.length)
+    if (hasStructuredData(item.s) || item.s.subPredicates.length || item.s.present.length)
       throw new Error(`LootFunction.setItem sets only the item type; drop the components from ${item.baseId()} and add them with setComponents`);
     return LootFunction.of("set_item", { item: item.baseId() });
   }

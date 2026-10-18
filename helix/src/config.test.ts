@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { definePack } from "./config";
-import { v1_20_4, v26_3 } from "../versions/profiles";
+import { v1_20_4, v26_3 } from "./versions/profiles";
 
 describe("definePack", () => {
   it("leaves a shared body alone, so each version keeps its own", () => {

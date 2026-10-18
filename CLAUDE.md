@@ -16,6 +16,9 @@ un-opinionated, the opinions live in the upper layers.
 | [`spool`](spool/CLAUDE.md) | conveniences  | Opt-in `KitPlugin`s composed from helix's public API. Nothing on by default.               |
 | [`twine`](twine/CLAUDE.md) | framework     | The opinionated layer: NestJS-style module / area / lifecycle composition of a whole pack. |
 
+The `helix` command lives beside them in [`cli`](cli/CLAUDE.md) (`helix-cli`), so it can take
+dependencies the compiler shouldn't. Packs add it as a dev dependency.
+
 The governing stance: **helix is un-opinionated, twine is opinionated, spool is the opt-in
 middle.** If something feels like a _shortcut_ or a _best practice_ rather than a
 primitive, it does not belong in helix - push it up to spool or twine. See

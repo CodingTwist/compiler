@@ -6,7 +6,6 @@ import { Datapack } from "../ir/datapack";
 import { Selector } from "../frontend/nodes/selector";
 import { Nbt, Byte } from "../values/nbt";
 import { buildDatapack } from "../codegen/codegen";
-import { formatCostReport } from "../report/cost";
 import { v1_21_4 } from "../../versions/profiles";
 import { itemSlot } from "../frontend/nodes/item-slot";
 import { Item } from "../values/item";
@@ -72,7 +71,6 @@ describe("debug source tracking", () => {
     expect(report.warnings[0].source).toMatch(
       new RegExp(`sources\\.test\\.ts:${lines.read}:`),
     );
-    expect(formatCostReport(report)).toContain(`↳ `);
   });
 
   it("writes helix-sources.json with 1-based file lines, and removes it when off", async () => {

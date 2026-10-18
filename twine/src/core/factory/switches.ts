@@ -2,7 +2,7 @@
 import { Advancement, Range } from "helix";
 import { advancementDefs } from "helix/internal";
 import type { Datapack, FunctionRef, Score } from "helix";
-import type { ModuleRef } from "../module.interface";
+import type { ModuleMetadata, ModuleRef } from "../module.interface";
 import type { ActiveFlags, ModuleSwitches } from "../flags";
 import type { Graph } from "../graph";
 import { getEventHandlers } from "../events";
@@ -110,20 +110,10 @@ export function gateRewards(
   flags: ActiveFlags,
 ): void {
   const privateRoot = dp.root.functionName("x").slice(0, -1);
-  const parent = new Map<ModuleRef, ModuleRef>();
-  // ponytail: a shared import gates on its first parent's chain only.
-  for (const [ref, node] of graph.nodes)
-    for (const child of node.children) if (!parent.has(child)) parent.set(child, ref);
+  // A manual area may be turned on by its own reward, so only triggered areas gate.
+  const checksOf = gateChecks(graph, switched, switches, flags, (meta) => Boolean(meta.trigger));
   for (const [ref, keys] of rewards) {
-    // Each check blocks the reward when its score is 1 (`off`) or isn't 1 (`active`).
-    const checks: { score: Score; blockedAt1: boolean }[] = [];
-    for (let at: ModuleRef | undefined = ref; at; at = parent.get(at)) {
-      const { name, area, trigger } = graph.nodes.get(at)!.meta;
-      // A manual area may be turned on by its own reward, so only triggered areas gate. A
-      // disabled area is never active, so its active check covers its switch too.
-      if (area && trigger) checks.push({ score: flags.score(name), blockedAt1: false });
-      else if (switched.has(at)) checks.push({ score: switches.score(name), blockedAt1: true });
-    }
+    const checks = checksOf(ref);
     if (!checks.length) continue;
     const one = Range.exactly(1);
     for (const key of keys) {
@@ -151,4 +141,53 @@ export function gateRewards(
       def.reward(`${dp.name}:${gate.getName()}`);
     }
   }
+}
+
+/** One score that blocks a gated body: when it is 1 (a switch is off), or isn't 1 (an area is inactive). */
+export interface GateCheck {
+  score: Score;
+  blockedAt1: boolean;
+}
+
+/**
+ * Returns the checks that keep a module's out-of-tick body behind its switches and areas, up its
+ * first parent's chain. `areaGates` picks which areas count.
+ */
+export function gateChecks(
+  graph: Graph,
+  switched: Set<ModuleRef>,
+  switches: ModuleSwitches,
+  flags: ActiveFlags,
+  areaGates: (meta: ModuleMetadata) => boolean,
+): (ref: ModuleRef) => GateCheck[] {
+  // ponytail: a shared import gates on its first parent's chain only.
+  const chains = gateChains(graph, switched, switches, flags, areaGates);
+  return (ref) => chains(ref)[0];
+}
+
+/**
+ * Returns one list of checks per path from the root to a module, as the tick reaches it by each
+ * parent. The first list follows first parents.
+ */
+export function gateChains(
+  graph: Graph,
+  switched: Set<ModuleRef>,
+  switches: ModuleSwitches,
+  flags: ActiveFlags,
+  areaGates: (meta: ModuleMetadata) => boolean,
+): (ref: ModuleRef) => GateCheck[][] {
+  const parents = new Map<ModuleRef, ModuleRef[]>();
+  for (const [ref, node] of graph.nodes)
+    for (const child of node.children) parents.set(child, [...(parents.get(child) ?? []), ref]);
+  const chains = (ref: ModuleRef): GateCheck[][] => {
+    const { meta } = graph.nodes.get(ref)!;
+    // A disabled area is never active, so its active check covers its switch too.
+    const own: GateCheck[] =
+      meta.area && areaGates(meta) ? [{ score: flags.score(meta.name), blockedAt1: false }]
+      : switched.has(ref) ? [{ score: switches.score(meta.name), blockedAt1: true }]
+      : [];
+    const up = parents.get(ref);
+    return up ? up.flatMap(chains).map((rest) => [...own, ...rest]) : [own];
+  };
+  return chains;
 }

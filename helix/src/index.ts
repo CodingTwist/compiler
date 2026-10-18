@@ -15,9 +15,6 @@ export {
 // Template names a build will ship, for validating references. Node-only.
 export { shippedStructureNames } from "./core/codegen/write";
 
-// The newest helix-profiler dump for a world. Node-only.
-export { latestProfile, PROFILE_DIR } from "./core/report/profile-file";
-
 // The `helix` CLI's pack contract: `helix.config.ts` + a pack entry function.
 export {
   defineConfig,
@@ -27,8 +24,7 @@ export {
   type PackOptions,
   type BuildInfo,
   type BuildMode,
-} from "./cli/config";
-export { loadPack, type LoadResult, type LoadedPack } from "./cli/load";
+} from "./config";
 
 // Optional validation of emitted JSON against vanilla schemas (Spyglass, loaded lazily).
 // Node-only.

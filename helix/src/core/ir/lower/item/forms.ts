@@ -24,7 +24,7 @@ export function itemStack(item: ItemValue, version: VersionProfile): string {
  */
 export function itemPredicateArg(item: ItemValue, version: VersionProfile): string {
   const s = item.s;
-  if (!s.subPredicates.length) return itemStack(item, version);
+  if (!s.subPredicates.length && !s.present.length) return itemStack(item, version);
   if (version.dataVersion < COMPONENTS_DATA_VERSION) {
     throw new Error(
       `Item sub-predicates need data components (1.20.5+); target version ${version.id} predates them.`,
@@ -32,6 +32,7 @@ export function itemPredicateArg(item: ItemValue, version: VersionProfile): stri
   }
   const data = renderData(s, version);
   const parts = data ? [data.slice(1, -1)] : [];
+  for (const type of s.present) parts.push(type.replace(/^minecraft:/, ""));
   for (const p of s.subPredicates) {
     parts.push(`${p.type.replace(/^minecraft:/, "")}~${toSnbt(p.json as NbtInput, version)}`);
   }
@@ -67,6 +68,8 @@ export function toPredicate(
   s: ItemState,
   version: VersionProfile,
 ): Record<string, unknown> {
+  if (s.present.length)
+    throw new Error(`An item predicate in JSON can't test that a component is present (${s.present.join(", ")}); use it in a command`);
   const out: Record<string, unknown> = { items: baseId(s) };
   if (s.count !== undefined) {
     out.count = { min: s.count, max: s.count };

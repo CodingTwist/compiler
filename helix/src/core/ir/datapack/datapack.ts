@@ -3,12 +3,10 @@ import { buildDatapack } from "../../codegen/codegen";
 import {
   analyzeCost,
   CostReport,
-  formatCostReport,
   type LintRule,
 } from "../../report/cost";
 import {
   analyzeProfile,
-  formatProfileReport,
   type ProfileReport,
   type ProfileDump,
 } from "../../report/profile";
@@ -58,7 +56,7 @@ export class Datapack extends DatapackEntry {
 
   /**
    * Static per-tick cost report: worst-case commands per tick and unbounded `@e` scans.
-   * Runs codegen first; call when authoring is done. See {@link formatCostReport}.
+   * Runs codegen first; call when authoring is done. `helix report` prints it.
    */
   report(): CostReport {
     this.prepareForCodegen();
@@ -68,20 +66,12 @@ export class Datapack extends DatapackEntry {
 
   /**
    * Matches a measured profile from the helix-profiler mod to this pack's functions and
-   * lines.
-   * See {@link formatProfileReport}.
+   * lines. `helix profile` shows it.
    */
   profileReport(raw: ProfileDump): ProfileReport {
     this.prepareForCodegen();
     buildDatapack(this);
     return analyzeProfile(this, raw);
-  }
-
-  /** Convenience: run {@link profileReport} and print the formatted summary. */
-  printProfileReport(raw: ProfileDump): ProfileReport {
-    const report = this.profileReport(raw);
-    console.log(formatProfileReport(report));
-    return report;
   }
 
   private explicitAllows = new Map<LintRule, Map<string, string>>();
@@ -116,14 +106,6 @@ export class Datapack extends DatapackEntry {
   /** {@link allow} for `"nbt-read"`: NBT reads faster than the t5 clock. */
   allowNbtRead(fn: FunctionRef | string, reason: string): void {
     this.allow("nbt-read", fn, reason);
-  }
-
-  /** Convenience: run {@link report} and print the formatted summary. */
-  printReport(): CostReport {
-    const report = this.report();
-    const color = !!globalThis.process?.stdout?.isTTY && !process.env.NO_COLOR;
-    console.log(formatCostReport(report, { color }));
-    return report;
   }
 
   /** A function that runs every `seconds` seconds. `phase` (in ticks) staggers it, as in `everyTicks`. */

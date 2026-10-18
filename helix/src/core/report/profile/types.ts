@@ -30,6 +30,40 @@ export interface ProfileDump extends ProfileDumpSpan {
   wallNs: number;
   /** The tick whose function work took longest. */
   worstTick: ProfileDumpSpan & { index: number; ns: number };
+  /** Function time of every tick, in ns. Missing from older dumps. */
+  tickNs?: number[];
+  /** Each player's state whenever it changed, from the session's first tick. */
+  players?: ProfilePlayerState[];
+  /** Labels set with `/helixprof mark`. */
+  marks?: { tick: number; label: string }[];
+  /** The capture split at every player change and mark, each with its own timings. */
+  segments?: (ProfileDumpSpan & { from: number; to: number; ns: number })[];
+}
+
+/** What a player was doing from `tick` on. */
+export interface ProfilePlayerState {
+  tick: number;
+  name: string;
+  /** Main hand item id, `""` when empty. */
+  held: string;
+  /** The held item's display name. */
+  itemName: string;
+  using: boolean;
+  sneaking: boolean;
+  sprinting: boolean;
+}
+
+/** A run of ticks with nothing changing, and what ran in them. */
+export interface ProfileStretch extends ProfileSpanReport {
+  from: number;
+  /** Exclusive. */
+  to: number;
+  avgNs: number;
+  /** The stretch's slowest tick and its time. */
+  peakTick: number;
+  peakNs: number;
+  /** What changed at `from`: a player's new state or a mark. */
+  changes: (ProfilePlayerState | { tick: number; label: string })[];
 }
 
 export interface ProfiledFunction {
@@ -70,4 +104,6 @@ export interface ProfileReport extends ProfileSpanReport {
   /** Static worst-case commands/tick from `analyzeCost`, for comparison. */
   worstCaseCommandsPerTick: number;
   worstTick: ProfileSpanReport & { index: number; ns: number };
+  /** The capture split at every player change and mark; empty for dumps without them. */
+  activity: ProfileStretch[];
 }
