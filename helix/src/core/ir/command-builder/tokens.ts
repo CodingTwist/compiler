@@ -22,6 +22,20 @@ export function setArgRenderer(fn: ArgRenderer): void {
   renderer = fn;
 }
 
+type ContextChecker = (
+  input: unknown,
+  context: string,
+  version: VersionProfile,
+) => void;
+
+// Set by ir/lower/render, for the same import-cycle reason as `renderer`.
+let contextChecker: ContextChecker | undefined;
+
+/** Installs the loot-context check for arguments the tree gives a `context`. */
+export function setContextChecker(fn: ContextChecker): void {
+  contextChecker = fn;
+}
+
 /** Renders an argument for the target version. Handlers call this at codegen. */
 export function renderArg(
   value: ArgInput,
@@ -39,13 +53,15 @@ export function renderArg(
  */
 export type Token =
   | { kind: "literal"; text: string }
-  | { kind: "arg"; value: string }
+  | { kind: "arg"; value: string; input?: unknown }
   | { kind: "raw"; text: string };
 
 export const lit = (text: string): Token => ({ kind: "literal", text });
-export const arg = (value: ArgValue): Token => ({
+/** An argument token; `input` is the typed value it was rendered from, for the loot-context check. */
+export const arg = (value: ArgValue, input?: unknown): Token => ({
   kind: "arg",
   value: String(value),
+  input,
 });
 export const raw = (text: string): Token => ({ kind: "raw", text });
 
@@ -101,6 +117,9 @@ export function buildTokens(version: VersionProfile, tokens: Token[]): string {
         );
       }
       node = argEntry[1];
+      const context = node.properties?.context;
+      if (typeof context === "string" && tok.input !== undefined)
+        contextChecker?.(tok.input, context, version);
       parts.push(tok.value);
     }
   });

@@ -5,6 +5,7 @@ import { checkGate } from "../data-json";
 import { idStr } from "../predicate/common";
 import { atLeast } from "../since";
 import { accepts, active, isPlain, resolve } from "./accepts";
+import { dropsSound } from "../sound";
 import { domainJson } from "./domain";
 
 export { textLikeJson } from "./domain";
@@ -19,6 +20,7 @@ const show = (x: unknown) => (typeof x === "object" && x !== null && !Array.isAr
 
 /** `x` as JSON for shape `s` on `v`; `at` is its path, for errors. */
 export function shapeJson(s: Shape, x: unknown, v: VersionProfile, at: string): unknown {
+  if (dropsSound(x, v)) throw new Error(`${at} can't be left out on ${v.id}`);
   const domain = domainJson(s, x, v);
   if (domain) return domain.json;
   switch (s.k) {
@@ -67,6 +69,7 @@ function fieldsJson(fields: readonly Field[], rest: Rest | undefined, x: Record<
       continue;
     }
     checkGate(f, `${at}.${f.n}`, v);
+    if (f.o && dropsSound(value, v)) continue;
     const key = f.was && !atLeast(v, f.was.until) ? f.was.key : f.k;
     out[key] = shapeJson(f.s, value, v, `${at}.${f.n}`);
   }

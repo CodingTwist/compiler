@@ -463,6 +463,18 @@ rebuild the handler map per version.
 - `scripts/versions.mjs sync` fetches Mojang-derived data from misode/mcmeta into
   `src/versions/data/*.json` - **gitignored, NOT committed/shipped.** `sync` runs before every build
   and test, and skips versions already present (so a normal build needs no network).
+- 26.4 changed the command tree's shape (`argument: {type, …}` instead of `parser`/`properties`,
+  `brigadier:*` renamed `minecraft:*`, entity/score_holder options renamed). `fetchVersion` runs
+  `scripts/normalize-commands.mjs` so every tree is stored in the old shape; a new
+  `argument.type` or option rename goes there. 26.4+ arguments also carry `properties.context`.
+- **Loot-context check** (`ir/lower/loot-context/`): from 26.4 the game won't load a function
+  whose inline item modifier or `/compute` provider reads a loot-context param its command
+  doesn't give (`apply_bonus` needs `tool`, `enchantment_level` its own param, …). `buildTokens`
+  calls the check when the matched argument has `properties.context` and the token carries its
+  typed `input` (pass `arg(text, value)`). Conditions never fail: one needing a missing param is
+  constant false and the element behind it is skipped, which the check mirrors. `contexts.ts`
+  (from the jar's `--reports` `loot_context_requirements.json`, not in mcmeta) and `params.ts`
+  (each type's `getRequiredParams` in the jar) must be refreshed on each Minecraft update.
 - **`helix data [--force]`** is the consumer-facing wrapper: `versions.mjs sync` + `copy-data.mjs`,
   run from the helix package root. The bin handles it _before_ importing `dist` (importing helix
   eagerly loads every profile, which throws while data is missing). The npm `files` list excludes

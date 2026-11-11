@@ -1,4 +1,4 @@
-import { Item, Enchantment, Range, math } from "helix";
+import { Item, Enchantment, Range, SoundEvent, math } from "helix";
 import type { PlayerMotionInternals } from "./context";
 
 /**
@@ -27,10 +27,10 @@ export function defineLaunch(I: PlayerMotionInternals): void {
   // --- launch/main -------------------------------------------------
   fLaunchMain.build((ctx) => {
     // Apply the dummy saddle carrying the apply_impulse enchantment.
-    const saddle = Item.SADDLE.component(
-      "equippable",
-      '{slot: "saddle", equip_sound: "intentionally_empty"}',
-    ).enchant(Enchantment(`${ns}:internal/apply_impulse`), 1);
+    const saddle = Item.SADDLE.set("equippable", { slot: "saddle", equipSound: SoundEvent.SILENT }).enchant(
+      Enchantment(`${ns}:internal/apply_impulse`),
+      1,
+    );
     ctx.item().replaceEntityWith(self(), "saddle", saddle);
 
     ctx.call(fStoreX);

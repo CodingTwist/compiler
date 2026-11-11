@@ -2,7 +2,7 @@
 import type { VersionProfile } from "../../../versions/profile";
 import type { CodegenContext } from "../commandhandler";
 import { ItemPredicateArg, ItemStackNbt, ItemValue } from "../../values/item";
-import { setArgRenderer } from "../command-builder/tokens";
+import { setArgRenderer, setContextChecker } from "../command-builder/tokens";
 import {
   ArgInput,
   isCommandValue,
@@ -17,14 +17,15 @@ import { itemPredicateArg, itemStack, toStackNbt } from "./item/forms";
 import { ParticleOptionsValue } from "../../values/particle";
 import { particleString } from "./particle";
 import { ProviderBase } from "../../values/context-provider/types";
-import { providerText } from "./provider";
+import { providerJson, providerText } from "./provider";
 import { SelectorSource } from "../../commands/selector";
 import { renderSelector } from "./selector";
 import { ScoreTargetValue } from "../../values/score_target";
 import { ComponentValue } from "../../values/component";
 import { componentString } from "./text-json";
 import { InlineItemModifier } from "../../values/item-modifier";
-import { inlineItemModifier } from "./loot";
+import { inlineItemModifier, itemModifierJson } from "./loot";
+import { checkLootContext } from "./loot-context";
 
 /** `x` as one command token for `v`. */
 export function renderValue(
@@ -51,6 +52,17 @@ export function renderValue(
 }
 
 setArgRenderer(renderValue);
+
+// Inline providers and item modifiers are the loot values helix renders into commands.
+setContextChecker((input, context, v) => {
+  const json =
+    input instanceof ProviderBase
+      ? providerJson(input, v)
+      : input instanceof InlineItemModifier
+        ? itemModifierJson(input.modifier, v)
+        : undefined;
+  if (json !== undefined) checkLootContext(json, context, v);
+});
 
 /** An item stack with its `Slot` key spliced in ahead of the stack's own keys. */
 function slottedStack({ entry }: SlottedStack, v: VersionProfile): string {

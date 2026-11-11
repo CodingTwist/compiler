@@ -4,7 +4,7 @@ import { DataComponentType, MobEffect } from "../../../values/resource.generated
 import { SoundEvent } from "../../../values/sound";
 import { renderValue } from "../render";
 import { componentsJson, itemPredicate, itemPredicateArg, itemStack } from "./forms";
-import { v1_20_4, v1_21_4, v26_2 } from "../../../../versions/profiles";
+import { v1_20_4, v1_21_4, v26_2, v26_4_snapshot_8 } from "../../../../versions/profiles";
 
 describe("typed item components", () => {
   it("renders max_stack_size, damage_resistant and tooltip_display", () => {
@@ -44,6 +44,13 @@ describe("typed item components", () => {
   it("writes the trident animation as spear before 1.21.11, and throws before 1.21.2", () => {
     expect(itemStack(Item.STICK.consumable({ animation: ItemUseAnimation.TRIDENT }), v1_21_4)).toBe('minecraft:stick[consumable={animation:"spear"}]');
     expect(() => itemStack(Item.STICK.consumable({}), v1_20_4)).toThrow("1.21.2+");
+  });
+
+  it("writes a silent consume sound as the empty sound, and leaves it out from 26.4", () => {
+    const wand = Item.STICK.consumable({ sound: SoundEvent.INTENTIONALLY_EMPTY });
+    expect(itemStack(wand, v26_2)).toBe('minecraft:stick[consumable={sound:"minecraft:intentionally_empty"}]');
+    expect(itemStack(wand, v26_4_snapshot_8)).toBe("minecraft:stick[consumable={}]");
+    expect(() => itemStack(Item.STICK.consumable({ onConsumeEffects: [ConsumeEffect.playSound(SoundEvent.SILENT)] }), v26_4_snapshot_8)).toThrow(/needs a sound/);
   });
 
   it("renders item_name", () => {

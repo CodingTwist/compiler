@@ -102,7 +102,7 @@ export class TreeCommandHandler extends CommandHandler<TreeCommandNode> {
     const tokens: Token[] = node.parts.map((p) =>
       p.kind === "literal"
         ? lit(p.value)
-        : arg(renderArg(p.value, ctx.version, ctx)),
+        : arg(renderArg(p.value, ctx.version, ctx), p.value),
     );
     const {
       effect,

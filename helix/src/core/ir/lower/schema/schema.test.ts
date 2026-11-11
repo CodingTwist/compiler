@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { v1_20_4, v1_21_4, v26_3 } from "../../../../versions/profiles";
+import { v1_20_4, v1_21_4, v26_3, v26_4_snapshot_8 } from "../../../../versions/profiles";
 import { text } from "../../../frontend/nodes/text";
 import { Item } from "../../../values/item";
 import { LootFunction } from "../../../values/loot-function";
 import { Predicate } from "../../../values/predicate/predicate";
+import { SoundEvent } from "../../../values/sound";
 import { itemPredicate, itemStack } from "../item/forms";
 import { lootFunctionJson } from "../loot";
 import { predicateJson } from "../predicate";
@@ -94,6 +95,13 @@ describe("Item.set", () => {
   it("keeps the last of a component set twice", () => {
     const i = Item("minecraft:stick").maxStackSize(1).set("max_stack_size", 16);
     expect(stack(i, v26_3)).toBe("minecraft:stick[max_stack_size=16]");
+  });
+
+  it("writes a silent sound as the empty sound, and leaves it out once that's gone", () => {
+    const i = Item("minecraft:saddle").set("equippable", { slot: "saddle", equipSound: SoundEvent.SILENT });
+    expect(stack(i, v26_3)).toBe(`minecraft:saddle[equippable={slot:"saddle",equip_sound:"minecraft:intentionally_empty"}]`);
+    expect(stack(i, v26_4_snapshot_8)).toBe(`minecraft:saddle[equippable={slot:"saddle"}]`);
+    expect(() => stack(Item("minecraft:stick").set("break_sound", SoundEvent.SILENT), v26_4_snapshot_8)).toThrow(/can't be left out/);
   });
 
   it("throws where the version lacks the component, or components at all", () => {

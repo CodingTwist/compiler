@@ -3,6 +3,7 @@ import type { VersionProfile } from "../../../../versions/profile";
 import type { NbtInput } from "../../../values/nbt";
 import type { Consumable, ConsumeEffect, EffectInstance, ConsumeSound } from "../../../values/item/consumable";
 import { atLeast } from "../since";
+import { dropsSound } from "../sound";
 
 const sound = (s: ConsumeSound, num: (n: number) => NbtInput): NbtInput =>
   "render" in s ? s.render() : ({ sound_id: s.id.render(), range: s.range === undefined ? undefined : num(s.range) } as NbtInput);
@@ -18,7 +19,7 @@ function effect(e: EffectInstance): Record<string, NbtInput | undefined> {
   };
 }
 
-function consumeEffect(e: ConsumeEffect, num: (n: number) => NbtInput): NbtInput {
+function consumeEffect(e: ConsumeEffect, version: VersionProfile, num: (n: number) => NbtInput): NbtInput {
   const type = `minecraft:${e.type}`;
   switch (e.type) {
     case "apply_effects":
@@ -28,6 +29,7 @@ function consumeEffect(e: ConsumeEffect, num: (n: number) => NbtInput): NbtInput
     case "teleport_randomly":
       return { type, diameter: e.diameter === undefined ? undefined : num(e.diameter) } as NbtInput;
     case "play_sound":
+      if (dropsSound(e.sound, version)) throw new Error(`play_sound needs a sound on ${version.id}`);
       return { type, sound: sound(e.sound, num) };
     default:
       return { type };
@@ -45,9 +47,9 @@ export function consumableValue(c: Consumable, version: VersionProfile, num: (n:
   const out: Record<string, NbtInput | undefined> = {
     consume_seconds: c.consumeSeconds === undefined ? undefined : num(c.consumeSeconds),
     animation,
-    sound: c.sound && sound(c.sound, num),
+    sound: c.sound && !dropsSound(c.sound, version) ? sound(c.sound, num) : undefined,
     has_consume_particles: c.hasConsumeParticles,
-    on_consume_effects: c.onConsumeEffects?.map((e) => consumeEffect(e, num)),
+    on_consume_effects: c.onConsumeEffects?.map((e) => consumeEffect(e, version, num)),
   };
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined)) as NbtInput;
 }

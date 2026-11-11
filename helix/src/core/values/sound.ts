@@ -13,8 +13,19 @@ import { SOUND_EVENT_IDS } from "../../versions/data/ids";
  * this file then.
  */
 export type SoundEvent = ResourceId<"minecraft:sound_event">;
-export const SoundEvent = withMembers(
-  (id: string): SoundEvent => new ResourceId(id, "minecraft:sound_event"),
-  SOUND_EVENT_IDS,
-  (id) => new ResourceId(id, "minecraft:sound_event"),
+export const SoundEvent = Object.assign(
+  withMembers(
+    (id: string): SoundEvent => new ResourceId(id, "minecraft:sound_event"),
+    SOUND_EVENT_IDS,
+    (id) => new ResourceId(id, "minecraft:sound_event"),
+  ),
+  {
+    /**
+     * No sound, for any sound field: `equipSound: SoundEvent.SILENT`.
+     *
+     * Same as `INTENTIONALLY_EMPTY`: written as that sound where the game has it, and as a
+     * left-out field from 26.4, where a missing sound plays nothing.
+     */
+    SILENT: new ResourceId("minecraft:intentionally_empty", "minecraft:sound_event") as SoundEvent,
+  },
 );

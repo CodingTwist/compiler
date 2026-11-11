@@ -3,6 +3,8 @@ export interface BrigadierNode {
   type: "root" | "literal" | "argument";
   children?: Record<string, BrigadierNode>;
   parser?: string;
+  /** Parser options; 26.4+ adds `context`, the loot context an inline value is checked against. */
+  properties?: Record<string, unknown>;
   executable?: boolean;
   redirect?: string[];
 }

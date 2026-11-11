@@ -10,6 +10,7 @@ export {
   v26_1_2,
   v26_2,
   v26_3,
+  v26_4_snapshot_8,
 } from "./versions/profiles";
 
 // Template names a build will ship, for validating references. Node-only.
