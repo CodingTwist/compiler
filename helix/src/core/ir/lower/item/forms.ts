@@ -57,12 +57,11 @@ export function renderData(s: ItemState, version: VersionProfile): string {
     const nbt = legacyNbt(s, version);
     return nbt ? `{${nbt}}` : "";
   }
-  return s.data ?? "";
+  return "";
 }
 
 /**
  * This item as `item_predicate` JSON, from the same definitions as `render`.
- * Items defined only by raw `.data(...)` match by id alone.
  */
 export function toPredicate(
   s: ItemState,
@@ -100,8 +99,7 @@ export function toPredicate(
 /**
  * The item's components as a `{ "minecraft:custom_name": ... }` map, for loot
  * `set_components` and similar.
- * Same definitions as `render`. Empty before components or for raw `.data(...)`
- * items.
+ * Same definitions as `render`. Empty before components.
  */
 export function componentsJson(
   s: ItemState,
@@ -121,9 +119,8 @@ export function componentsJson(
  * This item as an item-stack NBT compound, as stored in item frames, containers and
  * dropped items.
  *
- * Same definitions as `render` and `toPredicate`. `count`/`components` on
- * 1.20.5+,
- * `Count`/`tag` before. Throws for raw `.data(...)` items, which can't be converted.
+ * Same definitions as `render` and `toPredicate`. `count`/`components` on 1.20.5+,
+ * `Count`/`tag` before.
  */
 export function toStackNbt(s: ItemState, version: VersionProfile): string {
   const modern = version.dataVersion >= COMPONENTS_DATA_VERSION;
@@ -145,11 +142,6 @@ export function toStackNbt(s: ItemState, version: VersionProfile): string {
       const nbt = legacyNbt(s, version);
       if (nbt) parts.push(`tag:{${nbt}}`);
     }
-  } else if (s.data !== undefined) {
-    throw new Error(
-      `Item "${baseId(s)}" was defined with a raw .data(...) string, which has no ` +
-        `item-stack NBT form. Build it from typed components (.named/.lore/.component) instead.`,
-    );
   }
 
   return `{${parts.join(",")}}`;

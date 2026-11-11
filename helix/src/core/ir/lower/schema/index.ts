@@ -7,6 +7,7 @@ import { atLeast } from "../since";
 import { accepts, active, isPlain, resolve } from "./accepts";
 import { dropsSound } from "../sound";
 import { domainJson } from "./domain";
+import { NbtArray } from "../../../values/nbt/numbers";
 
 export { textLikeJson } from "./domain";
 
@@ -36,6 +37,8 @@ export function shapeJson(s: Shape, x: unknown, v: VersionProfile, at: string): 
       return typeof x === "string" ? x : (x as { render(): string }).render();
     case "list":
       return (x as unknown[]).map((e, i) => shapeJson(s.of, e, v, `${at}[${i}]`));
+    case "arr":
+      return new NbtArray(s.t, x as number[]);
     case "ref":
       return shapeJson(resolve(s), x, v, at);
     case "struct":

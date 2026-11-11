@@ -9,7 +9,6 @@ import type { Consumable } from "./consumable";
 /** The settings behind an `ItemValue`. */
 export interface ItemState {
   id: string;
-  data?: string;
   count?: number;
   customName?: TextComponent;
   itemName?: TextComponent;

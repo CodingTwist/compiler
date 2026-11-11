@@ -17,6 +17,7 @@ export interface RegistrySet {
   sounds: ReadonlySet<string>;
   entityTypes: ReadonlySet<string>;
   enchantments: ReadonlySet<string>;
+  fluids: ReadonlySet<string>;
 }
 
 /** The Brigadier command tree (commands.json root). */

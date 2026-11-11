@@ -21,7 +21,7 @@ export function gatesOf(t) {
 }
 
 const NUMERIC = new Set(["byte", "short", "int", "long", "float", "double"]);
-const ARRAYS = new Set(["byte_array", "int_array", "long_array"]);
+const ARRAYS = { byte_array: "B", int_array: "I", long_array: "L" };
 const paren = (ts) => (/[|&]/.test(ts) ? `(${ts})` : ts);
 const uniq = (xs) => [...new Set(xs)];
 
@@ -113,7 +113,7 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
         return { ts: "unknown", shape: { k: "any" } };
       default:
         if (NUMERIC.has(t.kind)) return { ts: "number", shape: { k: "num" } };
-        if (ARRAYS.has(t.kind)) return { ts: "readonly number[]", shape: { k: "list", of: { k: "num" } } };
+        if (t.kind in ARRAYS) return { ts: "readonly number[]", shape: { k: "arr", t: ARRAYS[t.kind] } };
         throw new Error(`mcdoc-ts: no mapping for kind ${t.kind}`);
     }
   }

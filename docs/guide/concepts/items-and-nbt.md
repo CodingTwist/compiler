@@ -22,8 +22,6 @@ never re-encode it.
 | `.model(ref)`             | the `item_model` component (from `dp.model(...)`)  |
 | `.modelData(n)`           | raw `custom_model_data` escape hatch               |
 | `.set(id, value)`         | any vanilla component, typed from the game schema  |
-| `.component(name, value)` | a raw component for non-vanilla ones               |
-| `.data(raw)`              | verbatim `[components]` / `{nbt}` escape hatch     |
 
 `.set` covers every vanilla component, so one with no shortcut is still checked:
 `Item.STICK.set("max_damage", 5).set("rarity", "epic")`. Its form is written per version

@@ -18,8 +18,6 @@ import { normalizeId } from "../../../versions/registry";
  *   ctx.playerGive(Selector.nearest(), excalibur);          // give …[components] 1
  *   ctx.if(predicateCheck(dp.predicate("excalibur",         // if predicate … run …
  *     Predicate.matchTool(excalibur))), …);
- *
- * `.data(raw)` is an escape hatch for hand-written component strings.
  */
 export class ItemValue extends ItemBuilder {
   /** The normalized item id with no data/components (`minecraft:diamond`, `#minecraft:planks`). */

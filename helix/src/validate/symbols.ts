@@ -17,11 +17,13 @@ export function offsetToLineCol(
   return { line, column: offset - last + 1 };
 }
 
-// Only JSON is validated, so collect the functions and objectives the pack defines to avoid
-// false errors.
+// Spyglass doesn't index the pack's own files, so collect what the pack defines (functions,
+// objectives, registry entries like enchantments) to avoid false "Cannot find" errors.
 export function declaredSymbols(files: Map<string, string>): Set<string> {
   const declared = new Set<string>();
   for (const [rel, content] of files) {
+    const res = /^data\/([^/]+)\/([^/]+)\/(.+)\.json$/.exec(rel);
+    if (res) declared.add(`${res[2]} ${res[1]}:${res[3]}`);
     const fn = /^data\/([^/]+)\/functions?\/(.+)\.mcfunction$/.exec(rel);
     if (!fn) continue;
     declared.add(`function ${fn[1]}:${fn[2]}`);
@@ -37,7 +39,7 @@ export function isDeclaredByPack(
   message: string,
   declared: Set<string>,
 ): boolean {
-  const m = /Cannot find (function|objective) “(.+?)”/.exec(message);
+  const m = /Cannot find (\S+) “(.+?)”/.exec(message);
   return !!m && declared.has(`${m[1]} ${m[2]}`);
 }
 

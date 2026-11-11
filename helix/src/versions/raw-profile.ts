@@ -21,6 +21,7 @@ const REGISTRY_MAP: Record<keyof RegistrySet, string> = {
   sounds: "sound_event",
   entityTypes: "entity_type",
   enchantments: "enchantment",
+  fluids: "fluid",
 };
 
 /** The raw mcmeta-derived data persisted alongside each version, as JSON. */
@@ -69,6 +70,7 @@ function registrySet(raw: RawProfile): RegistrySet {
     sounds: build(REGISTRY_MAP.sounds),
     entityTypes: build(REGISTRY_MAP.entityTypes),
     enchantments: build(REGISTRY_MAP.enchantments),
+    fluids: build(REGISTRY_MAP.fluids),
   };
 }
 

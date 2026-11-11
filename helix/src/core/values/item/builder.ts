@@ -50,12 +50,6 @@ export class ItemBuilder extends LoweredValue {
     };
   }
 
-  /** Verbatim data escape hatch (`[components]` on 1.20.5+, `{nbt}` before). */
-  data(data: string): this {
-    this.s.data = data;
-    return this;
-  }
-
   /** Stack size carried with the item (used by `give`; a count range for predicates). */
   count(n: number): this {
     this.s.count = n;
@@ -126,7 +120,7 @@ export class ItemBuilder extends LoweredValue {
     const nbt = Nbt(value);
     // JSON as its SNBT text, which keeps number types: a JSON `2` reads as `2b` and never
     // matches the item's `2`.
-    return this.component("custom_data", nbt, { key: "minecraft:custom_data", json: nbt });
+    return this.raw("custom_data", nbt, { key: "minecraft:custom_data", json: nbt });
   }
 
   /** `minecraft:potion_contents` with a custom colour and effects, as on a tipped arrow or potion. */
@@ -137,7 +131,7 @@ export class ItemBuilder extends LoweredValue {
         custom_effects: spec.effects.map((e) => ({ ...e, id: e.id.render() })),
       }),
     };
-    return this.component("potion_contents", Nbt(json), { key: "minecraft:potion_contents", json });
+    return this.raw("potion_contents", Nbt(json), { key: "minecraft:potion_contents", json });
   }
 
   /** `minecraft:container`: what a placed chest, barrel or shulker box holds, by slot. */
@@ -158,7 +152,7 @@ export class ItemBuilder extends LoweredValue {
 
   /** `minecraft:max_stack_size`: how many fit in one slot (1-99). */
   maxStackSize(n: number): this {
-    return this.component("max_stack_size", String(n), {
+    return this.raw("max_stack_size", String(n), {
       key: "minecraft:max_stack_size",
       json: n,
     });
@@ -172,7 +166,7 @@ export class ItemBuilder extends LoweredValue {
     types: (typeof DAMAGE_TYPE_TAGS)[keyof typeof DAMAGE_TYPE_TAGS] | (string & {}),
   ): this {
     const tag = normalizeBlockRef(types.startsWith("#") ? types : `#${types}`);
-    return this.component("damage_resistant", Nbt({ types: tag }), {
+    return this.raw("damage_resistant", Nbt({ types: tag }), {
       key: "minecraft:damage_resistant",
       json: { types: tag },
     });
@@ -218,7 +212,7 @@ export class ItemBuilder extends LoweredValue {
 
   /** The `minecraft:fireworks` component - see {@link Firework}. */
   firework(value: FireworkValue): this {
-    return this.component("fireworks", value);
+    return this.raw("fireworks", value);
   }
 
   /**
@@ -228,31 +222,26 @@ export class ItemBuilder extends LoweredValue {
    */
   set<K extends keyof ComponentValues>(id: K | `minecraft:${K}`, value: ComponentValues[K]): this {
     const bare = id.replace(/^minecraft:/, "");
-    if (!(bare in COMPONENTS)) throw new Error(`no vanilla component ${id}; use .component for others`);
+    if (!(bare in COMPONENTS)) throw new Error(`no vanilla component ${id}`);
     this.s.vanilla = this.s.vanilla.filter((c) => c.id !== bare);
     this.s.vanilla.push({ id: bare, value: resolveItems(value) });
     return this;
   }
 
   /**
-   * A raw component for things without a builder, e.g.
-   * `.component(DataComponentType.UNBREAKABLE, "{}")`. `key`/`json` let it match in
-   * predicates too.
+   * Stores a component the shortcuts above have already rendered.
+   *
+   * Private so authors use `.set`, which renders per version; `key`/`json` make it match in
+   * predicates.
    */
-  component(
-    name: DataComponentType | string,
+  private raw(
+    name: string,
     stackValue: string | CommandValue | LoweredValue,
-    predicate?: { key: DataComponentType | string; json: unknown },
+    predicate?: { key: string; json: unknown },
   ): this {
-    const id = (c: DataComponentType | string) => (typeof c === "string" ? c : c.render());
     // A stack holds each component once, so setting one again replaces it.
-    this.s.extraComponents = this.s.extraComponents.filter((c) => c.name !== id(name));
-    this.s.extraComponents.push({
-      name: id(name),
-      value: stackValue,
-      key: predicate && id(predicate.key),
-      json: predicate?.json,
-    });
+    this.s.extraComponents = this.s.extraComponents.filter((c) => c.name !== name);
+    this.s.extraComponents.push({ name, value: stackValue, key: predicate?.key, json: predicate?.json });
     return this;
   }
 

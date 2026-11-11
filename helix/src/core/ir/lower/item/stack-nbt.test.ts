@@ -38,12 +38,6 @@ describe("ItemValue.toStackNbt", () => {
         'components:{"minecraft:custom_name":{"text":"???"}}}}',
     );
   });
-
-  it("refuses an item defined only by a raw data string", () => {
-    expect(() =>
-      itemStackNbt(Item.STONE.data("[custom_name={}]"), v26_1_2),
-    ).toThrow(/raw \.data/);
-  });
 });
 
 describe("embedded CommandValues in SNBT", () => {

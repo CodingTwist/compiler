@@ -58,6 +58,14 @@ export async function validateDatapack(
     "utf-8",
   );
 
+  // Spyglass hardcodes one fluid table for every version; keep only this version's fluids,
+  // or it throws on fluids the version removed (26.4 dropped flowing_water/flowing_lava).
+  const fluidsPath = `${root}-fluids.json`;
+  const fluids = Object.entries(je.dependency.Fluids).filter(([id]) =>
+    dp.version.registries.fluids.has(`minecraft:${id}`),
+  );
+  fs.writeFileSync(fluidsPath, JSON.stringify(Object.fromEntries(fluids)), "utf-8");
+
   const rootUri = pathToFileURL(root).toString() + "/";
   const cacheUri = pathToFileURL(cacheDir).toString() + "/";
   const quietLogger = { log() {}, warn() {}, error() {}, info() {} };
@@ -69,7 +77,10 @@ export async function validateDatapack(
     externals: NodeJsExternals,
     initializers: [mcdoc.initialize, je.initialize],
     defaultConfig: core.ConfigService.merge(core.VanillaConfig, {
-      env: { gameVersion },
+      env: {
+        gameVersion,
+        mcmetaSummaryOverrides: { fluids: { path: fluidsPath, replace: true } },
+      },
     }),
   });
 
@@ -101,6 +112,7 @@ export async function validateDatapack(
   } finally {
     await project.close?.();
     fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(fluidsPath, { force: true });
   }
 
   return diagnostics;

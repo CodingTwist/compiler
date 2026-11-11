@@ -1,6 +1,6 @@
 // The `Nbt` value: a JS value the IR serializes to SNBT for each version.
 import { CommandValue, isCommandValue, LoweredValue } from "../value";
-import { NbtIntArray, NbtNum } from "./numbers";
+import { NbtArray, NbtNum } from "./numbers";
 
 /**
  * Values the SNBT serializer accepts: primitives, arrays, objects, typed numbers, or any
@@ -11,7 +11,7 @@ export type NbtInput =
   | number
   | boolean
   | NbtNum
-  | NbtIntArray
+  | NbtArray
   | CommandValue
   | LoweredValue
   | NbtInput[]
@@ -36,7 +36,7 @@ export class NbtValue extends LoweredValue {
       v === null ||
       Array.isArray(v) ||
       v instanceof NbtNum ||
-      v instanceof NbtIntArray ||
+      v instanceof NbtArray ||
       v instanceof LoweredValue ||
       isCommandValue(v)
     ) {

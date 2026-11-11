@@ -43,6 +43,8 @@ export function accepts(s: Shape, x: unknown, v: VersionProfile): boolean {
     case "list":
     case "conditionList":
       return Array.isArray(x);
+    case "arr":
+      return Array.isArray(x) && x.every((e) => typeof e === "number");
     case "ref":
       return accepts(resolve(s), x, v);
     case "struct":

@@ -30,13 +30,20 @@ export const Short = (n: number): NbtNum => new NbtNum(n, "s");
 /** `1l` - a long. */
 export const Long = (n: number): NbtNum => new NbtNum(n, "l");
 
-/** `[I;1,2,3]`: an int array, used for UUIDs and block positions. */
-export class NbtIntArray {
-  constructor(private readonly values: readonly number[]) {}
+/** A typed NBT array: `[B;…]` bytes, `[I;…]` ints (UUIDs, block positions), `[L;…]` longs. */
+export class NbtArray {
+  constructor(
+    readonly type: "B" | "I" | "L",
+    private readonly values: readonly number[],
+  ) {}
   render(): string {
-    return `[I;${this.values.join(",")}]`;
+    return `[${this.type};${this.values.join(",")}]`;
+  }
+  /** JSON has no typed arrays, so JSON files get a plain list. */
+  toJSON(): readonly number[] {
+    return this.values;
   }
 }
 
-export const IntArray = (values: readonly number[]): NbtIntArray =>
-  new NbtIntArray(values);
+/** `[I;1,2,3]`: an int array, used for UUIDs and block positions. */
+export const IntArray = (values: readonly number[]): NbtArray => new NbtArray("I", values);

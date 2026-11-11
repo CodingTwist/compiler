@@ -38,6 +38,8 @@ export type Shape =
   | { readonly k: "id"; readonly r?: string }
   | { readonly k: "lit"; readonly v: readonly string[] }
   | { readonly k: "list"; readonly of: Shape }
+  /** A typed NBT array; a plain list in JSON. */
+  | { readonly k: "arr"; readonly t: "B" | "I" | "L" }
   | { readonly k: "ref"; readonly n: string }
   | { readonly k: "struct"; readonly f: readonly Field[]; readonly rest?: Rest }
   | {

@@ -16,6 +16,12 @@ describe("typed item components", () => {
     );
   });
 
+  it("writes a set() UUID as an int array in the stack and a plain list in JSON", () => {
+    const head = Item.PLAYER_HEAD.set("profile", { id: [1, 2, 3, 4] });
+    expect(itemStack(head, v26_2)).toBe("minecraft:player_head[profile={id:[I;1,2,3,4]}]");
+    expect(JSON.stringify(componentsJson(head.s, v26_2))).toBe('{"minecraft:profile":{"id":[1,2,3,4]}}');
+  });
+
   it("replaces a component set twice", () => {
     expect(itemStack(Item.STONE.customData({ lv: 1 }).customData({ lv: 2 }), v26_2)).toBe(
       "minecraft:stone[custom_data={lv:2}]",

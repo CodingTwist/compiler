@@ -1,7 +1,7 @@
 // Serializes JS values to SNBT for a version, rendering any embedded value.
 import type { VersionProfile } from "../../../../versions/profile";
 import { isCommandValue, LoweredValue } from "../../../values/value";
-import { NbtIntArray, NbtNum, NbtValue, type NbtInput } from "../../../values/nbt";
+import { NbtArray, NbtNum, NbtValue, type NbtInput } from "../../../values/nbt";
 import { renderValue } from "../render";
 import { lowerNbt } from "./values";
 
@@ -49,7 +49,7 @@ export function toSnbt(value: NbtInput, version: VersionProfile): string {
     const out = toSnbt(nbt, version);
     return value instanceof NbtValue ? embed(out) : out;
   }
-  if (value instanceof NbtIntArray) return value.render();
+  if (value instanceof NbtArray) return value.render();
   if (value instanceof LoweredValue || isCommandValue(value))
     return embed(renderValue(value, version));
   if (typeof value === "string") return quote(value);
