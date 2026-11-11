@@ -79,8 +79,9 @@ generator landmines, the version-data pipeline).
 Shows `dp.report()` findings as editor warnings on the TS line that emitted them. Separate
 sibling like `docs/`. On save of a `.ts` file (or "Helix: Run Report") it runs
 `helix report --json` in the nearest folder with a `helix.config.ts` and maps each finding's
-`source` to a diagnostic; findings with no source and stale allows go on the config's first
-line. A failed build logs to the "Helix" output channel and keeps the old diagnostics. New lints
+`source` to a diagnostic; build errors (unsupported features, ids the version lacks) show as
+errors on their line. Findings with no source, sources inside a library (`@twine/…`) and stale
+allows go on the config's first line. A failed build logs to the "Helix" output channel and keeps the old diagnostics. New lints
 need no extension changes. Install:
 
 ```sh

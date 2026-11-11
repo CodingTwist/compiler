@@ -4,6 +4,8 @@
 //   ctx.while(Detect.block(Pos.here(), AIR), () => steps.remove(1), {
 //     advance: (e) => e.positioned(Pos.local(0, 0, 0.5)),
 //   }).else((c) => c.say("hit"));
+import { unsupported } from "../../versions/registry";
+import { COMMAND_SINCE } from "../../versions/data/ids";
 import { ASTNode, FunctionNode } from "../ir/node";
 import { CodegenContext, CommandHandler } from "../ir/commandhandler";
 import { commitLines, functionCall } from "../ir/generate";
@@ -46,9 +48,7 @@ export class LoopHandler extends CommandHandler<LoopNode> {
   generate(node: LoopNode, ctx: CodegenContext): void {
     // Without `return run` the exit branch can't be skipped once a deeper pass has run.
     if (!supportsCommand(ctx.version, ["return", "run"])) {
-      throw new Error(
-        `ctx.while needs \`return run\`, which ${ctx.version.id} lacks`,
-      );
+      unsupported("ctx.while (it needs `return run`)", COMMAND_SINCE["return run"], ctx.version);
     }
     const { name } = node.loop;
     // A body can be rendered more than once (folding tries it), but the function is written once.

@@ -64,5 +64,7 @@ export interface VersionProfile {
    */
   singularFolders: boolean;
   registries: RegistrySet;
+  /** Every mcmeta registry by key (`loot_function_type`, `tag/block`, …), ids namespaced. */
+  allRegistries: ReadonlyMap<string, ReadonlySet<string>>;
   commands: CommandTree;
 }

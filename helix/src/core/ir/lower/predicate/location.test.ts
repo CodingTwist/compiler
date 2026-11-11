@@ -16,7 +16,7 @@ describe("renderLocation", () => {
       structure: "minecraft:village_plains",
     });
     expect(() => renderLocation({ biome: "#is_ocean" }, v1_20_1)).toThrow(
-      "biome tag needs 1.20.5+",
+      "biome tag isn't supported until Minecraft 1.20.5",
     );
   });
 
@@ -44,7 +44,7 @@ describe("renderLocation", () => {
       fluid: { tag: "minecraft:water" },
     });
     expect(() => renderLocation({ canSeeSky: true }, v1_20_1)).toThrow(
-      "canSeeSky needs 1.21+",
+      "canSeeSky isn't supported until Minecraft 1.21",
     );
   });
 });

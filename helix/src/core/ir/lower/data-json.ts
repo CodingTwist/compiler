@@ -1,4 +1,5 @@
 // Lowers the values data-resource helpers build (`JsonValue`s, blocks, particles, ids) to JSON.
+import { unsupported } from "../../../versions/registry";
 import type { VersionProfile } from "../../../versions/profile";
 import { BlockValue } from "../../values/block";
 import { JsonValue, type Gate } from "../../values/json-value";
@@ -14,7 +15,7 @@ const snake = (key: string) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}
 
 /** Throws if `what` doesn't exist on `v`. */
 export function checkGate(gate: Gate, what: string, v: VersionProfile): void {
-  if (gate.since && !atLeast(v, gate.since)) throw new Error(`${what} needs ${gate.since}+, not ${v.id}`);
+  if (gate.since && !atLeast(v, gate.since)) unsupported(what, gate.since, v);
   if (gate.until && atLeast(v, gate.until)) throw new Error(`${what} is gone from ${gate.until}, so ${v.id} doesn't have it`);
 }
 

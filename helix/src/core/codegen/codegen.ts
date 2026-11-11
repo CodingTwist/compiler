@@ -1,4 +1,7 @@
 // Builds the datapack's files: functions, tags and data JSON.
+import { checkRegistryId } from "../../versions/registry";
+import { attempt, collectErrors, hasErrors } from "../ir/build-errors";
+import { defSource } from "../debug/sources";
 import { Datapack, registryFilePath, splitDefName } from "../ir/datapack";
 import { ASTNode } from "../ir/node";
 import { CommandHandler, Dispatcher } from "../ir/commandhandler";
@@ -20,8 +23,15 @@ import { biomeJson } from "../ir/lower/biome/def-json";
 export { generateFunction, generateSingleNode };
 
 export function buildDatapack(dp: Datapack): Map<string, string> {
+  return collectErrors(dp, () => build(dp));
+}
+
+function build(dp: Datapack): Map<string, string> {
   const files = new Map<string, string>();
   const dispatcher = new Dispatcher(createHandlerMap());
+  // A def that fails to render is recorded against the line that registered it.
+  const emit = (def: object, path: string, json: () => unknown) =>
+    attempt(dp, defSource(def), () => files.set(path, JSON.stringify(json(), null, 2)));
 
   // Emit any deferred authoring (e.g. animated displays) before codegen.
   dp.runFinalizers();
@@ -44,51 +54,33 @@ export function buildDatapack(dp: Datapack): Map<string, string> {
 
   // Emit registered predicate JSON files (version-aware folder + values).
   for (const [name, predicate] of dp.predicateDefs) {
-    files.set(
-      defPath(dp, dp.version.paths.predicate, name),
-      JSON.stringify(predicateJson(predicate, dp.version), null, 2),
-    );
+    emit(predicate, defPath(dp, dp.version.paths.predicate, name), () => predicateJson(predicate, dp.version));
   }
 
   // Emit registered advancement JSON files (version-aware folder + values).
   for (const [name, advancement] of dp.advancementDefs) {
-    files.set(
-      defPath(dp, dp.version.paths.advancement, name),
-      JSON.stringify(advancementJson(advancement, dp.version), null, 2),
-    );
+    emit(advancement, defPath(dp, dp.version.paths.advancement, name), () => advancementJson(advancement, dp.version));
   }
 
   // Emit registered loot tables, item modifiers and recipes (version-aware folders).
   for (const [name, table] of dp.lootTableDefs) {
-    files.set(
-      defPath(dp, dp.version.paths.lootTable, name),
-      JSON.stringify(lootTableJson(table, dp.version), null, 2),
-    );
+    emit(table, defPath(dp, dp.version.paths.lootTable, name), () => lootTableJson(table, dp.version));
   }
   for (const [name, modifier] of dp.itemModifierDefs) {
-    files.set(
-      defPath(dp, dp.version.paths.itemModifier, name),
-      JSON.stringify(itemModifierJson(modifier, dp.version), null, 2),
-    );
+    emit(modifier, defPath(dp, dp.version.paths.itemModifier, name), () => itemModifierJson(modifier, dp.version));
   }
   for (const [name, recipe] of dp.recipeDefs) {
-    files.set(
-      defPath(dp, dp.version.paths.recipe, name),
-      JSON.stringify(recipeJson(recipe, dp.version), null, 2),
-    );
+    emit(recipe, defPath(dp, dp.version.paths.recipe, name), () => recipeJson(recipe, dp.version));
   }
 
   for (const [name, def] of dp.enchantmentDefs) {
-    files.set(defPath(dp, "enchantment", name), JSON.stringify(enchantmentJson(def, dp.version), null, 2));
+    emit(def, defPath(dp, "enchantment", name), () => enchantmentJson(def, dp.version));
   }
 
   // Emit biomes. A namespaced name overrides another pack's biome (usually vanilla's).
   for (const [name, biome] of dp.biomeDefs) {
     const { namespace, path } = splitDefName(dp, name);
-    files.set(
-      `data/${namespace}/${dp.version.paths.worldgen}/biome/${path}.json`,
-      JSON.stringify(biomeJson(biome, dp.version), null, 2),
-    );
+    emit(biome, `data/${namespace}/${dp.version.paths.worldgen}/biome/${path}.json`, () => biomeJson(biome, dp.version));
   }
 
   // Emit registry tags. The folder is plural before 1.21 (`tags/blocks`), singular after.
@@ -98,16 +90,22 @@ export function buildDatapack(dp: Datapack): Map<string, string> {
       ? tag.registry
       : `${tag.registry}s`;
     const name = key.slice(tag.registry.length + 1);
-    files.set(
-      defPath(dp, `tags/${folder}`, name),
-      JSON.stringify({ replace: tag.replace, values: tag.values }, null, 2),
-    );
+    emit(tag, defPath(dp, `tags/${folder}`, name), () => {
+      for (const v of tag.values) {
+        const isTag = v.startsWith("#");
+        checkRegistryId(dp.version, isTag ? `tag/${tag.registry}` : tag.registry, isTag ? v.slice(1) : v, `"${v}" in tag ${key}`);
+      }
+      return { replace: tag.replace, values: tag.values };
+    });
   }
 
   // Emit raw registry files (dimensions, worldgen, damage types, …) verbatim.
   for (const [key, json] of dp.registryFileDefs) {
     files.set(registryFilePath(dp, key), JSON.stringify(json, null, 2));
   }
+
+  // Every error is in by now; stop before the passes read half-built output.
+  if (hasErrors(dp)) return new Map();
 
   // JSON may name functions, so inline once it's all rendered. Function files go first.
   if (dp.optimize.inline !== false)

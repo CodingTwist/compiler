@@ -1,4 +1,5 @@
 // Lowers the `consumable` component for a version, as SNBT values (`num` wraps floats) or JSON.
+import { unsupported } from "../../../../versions/registry";
 import type { VersionProfile } from "../../../../versions/profile";
 import type { NbtInput } from "../../../values/nbt";
 import type { Consumable, ConsumeEffect, EffectInstance, ConsumeSound } from "../../../values/item/consumable";
@@ -38,12 +39,12 @@ function consumeEffect(e: ConsumeEffect, version: VersionProfile, num: (n: numbe
 
 /** The component's value. Throws before 1.21.2, and for an animation the version lacks. */
 export function consumableValue(c: Consumable, version: VersionProfile, num: (n: number) => NbtInput): NbtInput {
-  if (!atLeast(version, "1.21.2")) throw new Error(`Item.consumable() needs 1.21.2+, not ${version.id}`);
+  if (!atLeast(version, "1.21.2")) unsupported("Item.consumable()", "1.21.2", version);
   const newSpear = atLeast(version, "1.21.11");
   let animation: string | undefined = c.animation;
   if (animation === "trident" && !newSpear) animation = "spear";
-  else if (animation === "spear" && !newSpear) throw new Error(`ItemUseAnimation.SPEAR needs 1.21.11+, not ${version.id}`);
-  if (animation === "bundle" && !atLeast(version, "1.21.4")) throw new Error(`ItemUseAnimation.BUNDLE needs 1.21.4+, not ${version.id}`);
+  else if (animation === "spear" && !newSpear) unsupported("ItemUseAnimation.SPEAR", "1.21.11", version);
+  if (animation === "bundle" && !atLeast(version, "1.21.4")) unsupported("ItemUseAnimation.BUNDLE", "1.21.4", version);
   const out: Record<string, NbtInput | undefined> = {
     consume_seconds: c.consumeSeconds === undefined ? undefined : num(c.consumeSeconds),
     animation,

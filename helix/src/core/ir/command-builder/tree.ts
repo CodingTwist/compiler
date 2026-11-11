@@ -1,7 +1,7 @@
 // Walks a version's command tree: literal paths, argument children and the argument spine.
 import { BrigadierNode } from "../../commandtree/tree";
 import { VersionProfile } from "../../../versions/profile";
-import { literalChildren } from "../command-validator";
+import { unknownLiteral } from "../command-validator";
 
 export function argChildEntry(
   node: BrigadierNode,
@@ -53,14 +53,7 @@ export function resolveLiteralPath(
   let node = root;
   path.forEach((literal, i) => {
     const child = node.children?.[literal];
-    if (!child || child.type !== "literal") {
-      const where = i === 0 ? "command" : "sub-command";
-      const expected = literalChildren(node).sort();
-      throw new Error(
-        `Unknown ${where} "${literal}" for Minecraft ${version.id}` +
-          (expected.length ? ` (expected one of: ${expected.join(", ")})` : ""),
-      );
-    }
+    if (!child || child.type !== "literal") unknownLiteral(path.slice(0, i + 1), node, version);
     node = child;
   });
   return node;

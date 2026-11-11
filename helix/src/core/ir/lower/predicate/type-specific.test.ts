@@ -48,7 +48,7 @@ describe("typeSpecific", () => {
       type_specific: { type: "player", gamemode: "creative" },
     });
     expect(() => renderEntitySpec(player, v1_20_1)).toThrow(
-      "input needs 1.21.2+",
+      "input isn't supported until Minecraft 1.21.2",
     );
   });
 
@@ -56,7 +56,7 @@ describe("typeSpecific", () => {
     const food = {
       typeSpecific: { type: "player" as const, food: { level: { max: 6 } } },
     };
-    expect(() => renderEntitySpec(food, v1_21_4)).toThrow("food needs 26.1+");
+    expect(() => renderEntitySpec(food, v1_21_4)).toThrow("food isn't supported until Minecraft 26.1");
     expect(renderEntitySpec(food, v26_1_2)).toMatchObject({
       type_specific: { food: { level: { max: 6 } } },
     });

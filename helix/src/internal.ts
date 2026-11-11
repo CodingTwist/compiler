@@ -24,3 +24,5 @@ export const advancementDefs = (dp: Datapack): ReadonlyMap<string, AdvancementDe
 /** Whether the pack has anything to put in a resource pack. */
 export const hasAssets = (dp: Datapack): boolean =>
   buildResourcePack(dp).size > 0 || dp.assetSources.length > 0 || dp.vanillaTextureDefs.size > 0;
+export { HelixBuildError, type BuildProblem } from "./core/ir/build-errors";
+export { authorFrame } from "./core/debug/sources";

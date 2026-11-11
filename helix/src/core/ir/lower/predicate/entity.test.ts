@@ -13,7 +13,7 @@ describe("renderEntitySpec", () => {
       },
     });
     expect(() => renderEntitySpec(spec, v1_20_1)).toThrow(
-      "movement needs 1.21+",
+      "movement isn't supported until Minecraft 1.21",
     );
   });
 
@@ -51,12 +51,12 @@ describe("renderEntitySpec", () => {
     });
     expect(() =>
       renderEntitySpec({ entityTags: { allOf: ["a"] } }, v1_21_4),
-    ).toThrow("26.2+");
+    ).toThrow("until Minecraft 26.2");
     expect(renderEntitySpec({ type: ["zombie", "husk"] }, v26_2)).toEqual({
       entity_type: ["minecraft:zombie", "minecraft:husk"],
     });
     expect(() => renderEntitySpec({ type: ["zombie"] }, v1_20_1)).toThrow(
-      "type list needs 1.20.5+",
+      "type list isn't supported until Minecraft 1.20.5",
     );
   });
 });

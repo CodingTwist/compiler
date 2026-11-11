@@ -28,7 +28,7 @@ describe("buildCommand (named args, order from the tree)", () => {
   it("throws when the command does not exist in the version", () => {
     expect(() =>
       buildCommand(v1_20_1, ["random", "value"], { range: "1..6" }),
-    ).toThrow(/Unknown command "random" for Minecraft 1\.20\.1/);
+    ).toThrow(/The command "random" isn't supported until Minecraft 1\.20\.4/);
   });
 
   it("throws for an argument name that matches no slot", () => {

@@ -56,7 +56,7 @@ describe("same source, different version", () => {
   it("rejects a command the target version does not have", () => {
     // `random` was added in 1.20.3.
     expect(() => buildAgainst(v1_20_1, [new RandomValueNode(1, 6)])).toThrow(
-      /Unknown command "random" for Minecraft 1\.20\.1/,
+      /The command "random" isn't supported until Minecraft 1\.20\.4 \(this pack targets 1\.20\.1\)/,
     );
     expect(() =>
       buildAgainst(v1_21_4, [new RandomValueNode(1, 6)]),

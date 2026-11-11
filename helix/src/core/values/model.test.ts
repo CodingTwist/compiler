@@ -198,7 +198,7 @@ describe("Item.model version-aware lowering", () => {
     const ref = new ModelRef("testpack:web");
     expect(() =>
       renderValue(Item.CARROT_ON_A_STICK.model(ref), v1_20_4),
-    ).toThrow(/predates the item_model component/);
+    ).toThrow(/item_model component\) isn't supported until Minecraft 1\.21\.4/);
   });
 });
 

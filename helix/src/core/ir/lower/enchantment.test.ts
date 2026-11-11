@@ -224,7 +224,7 @@ describe("enchantment files", () => {
   it("throws for a component the version lacks", () => {
     const dp = new Datapack("testpack", v1_21_4);
     dp.enchantment("x", { description: "X", supportedItems: Item.TRIDENT, slots: ["mainhand"], effects: { postPiercingAttack: [] } });
-    expect(() => buildDatapack(dp)).toThrow(/postPiercingAttack needs 1\.21\.11/);
+    expect(() => buildDatapack(dp)).toThrow(/postPiercingAttack isn't supported until Minecraft 1\.21\.11/);
   });
 
   it("uses a particle id as a {type} object", () => {

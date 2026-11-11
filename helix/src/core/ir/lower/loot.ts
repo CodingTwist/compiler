@@ -8,7 +8,7 @@ import type {
   LootPool,
   LootTableDef,
 } from "../../values/loot-table";
-import { normalizeId } from "../../../versions/registry";
+import { checkRegistryId, normalizeId, unsupported } from "../../../versions/registry";
 import { itemComponents } from "./item/forms";
 import { toSnbt } from "./nbt/snbt";
 import { schemaJson } from "./schema";
@@ -27,10 +27,12 @@ export function lootFunctionJson(
 
 function functionJson(f: LootFunction, v: VersionProfile): Record<string, unknown> {
   const s = f.spec;
-  const vanilla = (id: keyof typeof LOOT_FUNCTIONS, args: object) => ({
-    function: `minecraft:${id}`,
-    ...schemaJson(LOOT_FUNCTIONS[id], args, v, `loot function minecraft:${id}`),
-  });
+  const vanilla = (id: keyof typeof LOOT_FUNCTIONS, args: object) => {
+    // The schema's own gate first: it knows the exact version, the registry only supported ones.
+    const json = schemaJson(LOOT_FUNCTIONS[id], args, v, `loot function minecraft:${id}`);
+    checkRegistryId(v, "loot_function_type", `minecraft:${id}`, `Loot function minecraft:${id}`);
+    return { function: `minecraft:${id}`, ...json };
+  };
   switch (s.kind) {
     case "vanilla":
       return vanilla(s.id, s.args);
@@ -110,6 +112,6 @@ export function itemModifierJson(m: ItemModifier, v: VersionProfile): unknown {
 /** `m` as an inline `item modify` argument. Commands take inline modifiers from 1.20.5. */
 export function inlineItemModifier(m: ItemModifier, v: VersionProfile): string {
   if (!atLeast(v, "1.20.5"))
-    throw new Error(`${v.id} has no inline item modifiers; register this one with dp.itemModifier`);
+    unsupported("An inline item modifier", "1.20.5", v, "register this one with dp.itemModifier");
   return toSnbt(itemModifierJson(m, v) as Parameters<typeof toSnbt>[0], v);
 }

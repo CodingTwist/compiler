@@ -1,5 +1,5 @@
 // Lowers an item's settings to data components (1.20.5+), each in stack and predicate form.
-import { normalizeId } from "../../../../versions/registry";
+import { normalizeId, unsupported } from "../../../../versions/registry";
 import { VersionProfile } from "../../../../versions/profile";
 import { ModelRef } from "../../../values/model";
 import type { NbtInput } from "../../../values/nbt";
@@ -52,10 +52,11 @@ export function legacyModelData(
 ): number {
   const n = handle instanceof ModelRef ? handle.legacyModelData : undefined;
   if (n === undefined) {
-    throw new Error(
-      `Item.model(): version ${version.id} predates the item_model component; ` +
-        `provide a legacy custom_model_data number (dp.model(name, def, legacyModelData)) ` +
-        `or use .modelData(n) directly.`,
+    unsupported(
+      "Item.model() (the item_model component)",
+      "1.21.4",
+      version,
+      "provide a legacy custom_model_data number (dp.model(name, def, legacyModelData)) or use .modelData(n) directly",
     );
   }
   return n;
@@ -149,7 +150,7 @@ export function modernComponents(
   }
   if (s.hiddenTooltips.length > 0 || s.hideWholeTooltip) {
     if (!atLeast(version, "1.21.5"))
-      throw new Error(`Item.hideTooltip() needs 1.21.5+, not ${version.id}`);
+      unsupported("Item.hideTooltip()", "1.21.5", version);
     const json: Record<string, NbtInput> = s.hideWholeTooltip
       ? { hide_tooltip: true }
       : { hidden_components: s.hiddenTooltips };

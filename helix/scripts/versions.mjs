@@ -170,6 +170,52 @@ function writeIds() {
     );
   }
 
+  // The first supported version holding each id the oldest one lacks, for "isn't supported
+  // until X" errors. Only registries helix writes ids from (concepts, tags, `*_type`), since
+  // assets, recipes and the like would make this huge.
+  const checked = new Set(CONCEPT_REGISTRIES.map((r) => r.replace(/^minecraft:/, "")));
+  const byAge = [...present].sort((a, b) => a.dataVersion - b.dataVersion);
+  const since = {};
+  for (const key of new Set(byAge.flatMap((p) => Object.keys(p.registries)))) {
+    if (!(checked.has(key) || key.startsWith("tag/") || key.endsWith("_type"))) continue;
+    const oldest = new Set(byAge[0].registries[key] ?? []);
+    for (const p of byAge.slice(1)) {
+      for (const id of p.registries[key] ?? []) {
+        if (oldest.has(id) || since[key]?.[id]) continue;
+        (since[key] ??= {})[id] = p.id;
+      }
+    }
+  }
+  // The same for command literal paths (`execute if items`, arguments skipped), up to 4 deep.
+  const literalPaths = (tree) => {
+    const out = new Set();
+    const walk = (node, path) => {
+      for (const [name, child] of Object.entries(node.children ?? {})) {
+        const next = child.type === "literal" ? [...path, name] : path;
+        if (next.length > 4) continue;
+        if (child.type === "literal") out.add(next.join(" "));
+        walk(child, next);
+      }
+    };
+    walk(tree, []);
+    return out;
+  };
+  const oldestCommands = literalPaths(byAge[0].commands);
+  const commandSince = {};
+  for (const p of byAge.slice(1)) {
+    for (const key of literalPaths(p.commands)) {
+      if (!oldestCommands.has(key) && !commandSince[key]) commandSince[key] = p.id;
+    }
+  }
+  blocks.push(
+    `/** First supported version with each command literal path the oldest one lacks. */\n` +
+      `export const COMMAND_SINCE: Record<string, string> = ${JSON.stringify(commandSince)};`,
+  );
+  blocks.push(
+    `/** First supported version with each id the oldest supported version lacks, by mcmeta registry. */\n` +
+      `export const ID_SINCE: Record<string, Record<string, string>> = ${JSON.stringify(since)};`,
+  );
+
   const out = path.join(DATA_DIR, "ids.ts");
   fs.mkdirSync(DATA_DIR, { recursive: true });
   fs.writeFileSync(

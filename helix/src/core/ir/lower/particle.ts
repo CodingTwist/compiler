@@ -1,4 +1,5 @@
 // Lowers a particle with options to its command form for a version.
+import { unsupported } from "../../../versions/registry";
 import type { VersionProfile } from "../../../versions/profile";
 import { Double, Float } from "../../values/nbt";
 import { toSnbt } from "./nbt/snbt";
@@ -37,7 +38,7 @@ export function particleString(
   }
   if (o.kind === "trail") {
     if (!atLeast(v, "1.21.4"))
-      throw new Error(`the trail particle needs 1.21.4+, not ${v.id}`);
+      unsupported("The trail particle", "1.21.4", v);
     // A macro arg goes in raw: it is substituted as the entity's own `[x,y,z]` list.
     const target =
       "render" in o.target
@@ -68,7 +69,7 @@ export function particleJson(p: Particle, v: VersionProfile): Record<string, unk
   const type = p.baseId();
   if (o.kind === "dust") return { type, color: rgb(o.color), scale: o.scale };
   if (o.kind === "dust_color_transition") return { type, from_color: rgb(o.from), to_color: rgb(o.to), scale: o.scale };
-  if (!atLeast(v, "1.21.4")) throw new Error(`the trail particle needs 1.21.4+, not ${v.id}`);
+  if (!atLeast(v, "1.21.4")) unsupported("The trail particle", "1.21.4", v);
   if (!Array.isArray(o.target)) throw new Error("a trail particle in JSON needs a fixed target, not a macro value");
   return { type, color: rgb(o.color), target: o.target, duration: o.duration };
 }

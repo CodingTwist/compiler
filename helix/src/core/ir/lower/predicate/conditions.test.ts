@@ -43,7 +43,7 @@ describe("loot and world conditions", () => {
         is_direct: false,
       },
     });
-    expect(() => predicateJson(p, v1_20_1)).toThrow("isDirect needs 1.21+");
+    expect(() => predicateJson(p, v1_20_1)).toThrow("isDirect isn't supported until Minecraft 1.21");
     expect((predicateJson(p, v26_3) as any).predicate.tags[0].id).toBe(
       "#minecraft:is_fire",
     );
@@ -74,7 +74,7 @@ describe("loot and world conditions", () => {
         Predicate.randomChanceWithBonus(Enchantment.FORTUNE, 0.1, 0.05),
         v1_20_1,
       ),
-    ).toThrow("only support looting");
+    ).toThrow("only scale by looting");
   });
 
   it("requires a clock on time_check from 26.1", () => {
@@ -107,7 +107,7 @@ describe("loot and world conditions", () => {
     });
     expect(() =>
       predicateJson(Predicate.enchantmentActive(true), v1_20_1),
-    ).toThrow("1.21+");
+    ).toThrow("until Minecraft 1.21");
     expect(() =>
       predicateJson(
         Predicate.environmentAttribute(
@@ -116,6 +116,6 @@ describe("loot and world conditions", () => {
         ),
         v1_21_4,
       ),
-    ).toThrow("26.1+");
+    ).toThrow("until Minecraft 26.1");
   });
 });

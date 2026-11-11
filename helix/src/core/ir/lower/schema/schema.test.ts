@@ -46,7 +46,9 @@ describe("LootFunction.of", () => {
   });
 
   it("throws on a function or field the version doesn't have", () => {
-    expect(() => lootFunctionJson(LootFunction.of("discard"), v1_21_4)).toThrow(/needs 1\.21\.11\+/);
+    expect(() => lootFunctionJson(LootFunction.of("discard"), v1_21_4)).toThrow(/until Minecraft 1\.21\.11/);
+    // `mode` didn't exist before 1.20.5; leaving the dispatch key out means the plain fields.
+    expect(lootFunctionJson(LootFunction.setLore(["a"]), v1_20_4)).toEqual({ function: "minecraft:set_lore", entity: "this", lore: [{ text: "a" }] });
     expect(() => lootFunctionJson(LootFunction.of("filtered", { itemFilter: Item("minecraft:stick"), onPass: LootFunction.furnaceSmelt() }), v1_20_4)).toThrow(
       /filtered/,
     );
@@ -105,7 +107,7 @@ describe("Item.set", () => {
   });
 
   it("throws where the version lacks the component, or components at all", () => {
-    expect(() => stack(Item("minecraft:stick").set("attack_range", {}), v1_21_4)).toThrow(/needs 1\.21\.11\+/);
+    expect(() => stack(Item("minecraft:stick").set("attack_range", {}), v1_21_4)).toThrow(/until Minecraft 1\.21\.11/);
     expect(() => stack(Item("minecraft:stick").set("max_damage", 5), v1_20_4)).toThrow(/1\.20\.5/);
   });
 });

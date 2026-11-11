@@ -46,6 +46,8 @@ export function shapeJson(s: Shape, x: unknown, v: VersionProfile, at: string): 
     case "dispatch": {
       const o = x as Record<string, unknown>;
       const id = o[s.key];
+      // An optional key left out (set_lore's `mode` before 1.20.5) means the plain fields.
+      if (id === undefined && s.f.some((f) => f.n === s.key && f.o)) return fieldsJson(s.f, s.rest, o, v, at);
       const name = typeof id === "string" ? id.replace(/^minecraft:/, "") : "%none";
       const c = s.c[name];
       if (!c) throw new Error(`${at}: ${s.key} ${id === undefined ? "is required" : `${show(id)} isn't one of ${Object.keys(s.c).join(", ")}`}`);

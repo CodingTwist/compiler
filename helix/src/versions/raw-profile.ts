@@ -113,6 +113,12 @@ export function profileFromRaw(raw: RawProfile): VersionProfile {
         },
     singularFolders,
     registries: registrySet(raw),
+    allRegistries: new Map(
+      Object.entries(raw.registries).map(([key, ids]) => [
+        key,
+        new Set(ids.map((id) => `minecraft:${id}`)),
+      ]),
+    ),
     commands: raw.commands,
   };
 }

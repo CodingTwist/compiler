@@ -6,6 +6,7 @@ import { Item, type ItemValue } from "../../values/item";
 import { FunctionTagRef } from "../../values/function-tag";
 import { DatapackFunctions } from "./functions";
 import { asItem, type ItemLike } from "../../values/item/like";
+import { noteDefSource } from "../../debug/sources";
 
 /** A registry tag's registered body: its members and whether it replaces inherited ones. */
 export interface RegistryTag {
@@ -39,11 +40,9 @@ export class DatapackTags extends DatapackFunctions {
       if (spec.replace) existing.replace = true;
       return;
     }
-    this.registryTags.set(key, {
-      registry,
-      values: [...spec.values],
-      replace: spec.replace ?? false,
-    });
+    const tag = { registry, values: [...spec.values], replace: spec.replace ?? false };
+    this.registryTags.set(key, tag);
+    noteDefSource(tag);
   }
 
   /**

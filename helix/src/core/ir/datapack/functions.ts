@@ -1,4 +1,6 @@
 // `Datapack` layer: objectives, functions and the load/tick function tags.
+import { unsupported } from "../../../versions/registry";
+import { COMMAND_SINCE } from "../../../versions/data/ids";
 import { Objective, ObjectiveKind } from "../../frontend";
 import { FunctionNode } from "../node";
 import { CallableFn, FunctionRef, MacroFn } from "../../function_ref";
@@ -94,9 +96,7 @@ export class DatapackFunctions extends DatapackCore {
       const result = body(ctx, ...params);
       if (!result) return;
       if (!supportsCommand(this.version, ["return", "run"])) {
-        throw new Error(
-          `dp.fn("${id}") returns a score, which needs \`return run\` (${this.version.id} lacks it)`,
-        );
+        unsupported(`dp.fn("${id}") returning a score (it needs \`return run\`)`, COMMAND_SINCE["return run"], this.version);
       }
       returns = true;
       ctx.returnRun(() => void result.get());

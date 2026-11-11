@@ -4,7 +4,7 @@ import fs from "fs";
 import path from "path";
 import { parseArgs } from "util";
 import type { ProfileDump, RuntimeTarget, VersionProfile } from "helix";
-import { RUNTIME_TARGETS, versionProfiles } from "helix/internal";
+import { authorFrame, HelixBuildError, RUNTIME_TARGETS, versionProfiles, type BuildProblem } from "helix/internal";
 import { formatCostReport } from "./report/cost.js";
 import { formatProfileReport } from "./report/profile.js";
 import { dumpTime, latestProfile, PROFILE_DIR } from "./report/profile-file.js";
@@ -117,6 +117,15 @@ export async function runCli(argv: string[]): Promise<number> {
     const out = console.log;
     console.log = console.error;
     let warned = false;
+    let failed = false;
+    // A broken build still prints JSON, so the editor can show each error on its line.
+    const errorsOf = (err: unknown): BuildProblem[] => {
+      failed = true;
+      if (err instanceof HelixBuildError) return [...err.errors];
+      const e = err instanceof Error ? err : new Error(String(err));
+      return [{ message: e.message, source: authorFrame(e.stack ?? "") }];
+    };
+    const empty = { lints: [], warnings: [], staleAllows: [] };
     let result;
     try {
       const { root, packs } = await loadPack({
@@ -131,17 +140,24 @@ export async function runCli(argv: string[]): Promise<number> {
       result = {
         root,
         packs: packs.map(({ target, dp }) => {
-          const { lints, warnings, staleAllows } = dp.report();
-          warned =
-            warnings.length + lints.length + staleAllows.length > 0 || warned;
-          return { target, lints, warnings, staleAllows };
+          try {
+            const { lints, warnings, staleAllows } = dp.report();
+            warned =
+              warnings.length + lints.length + staleAllows.length > 0 || warned;
+            return { target, errors: [], lints, warnings, staleAllows };
+          } catch (err) {
+            return { target, errors: errorsOf(err), ...empty };
+          }
         }),
       };
+    } catch (err) {
+      // The pack's own code threw while loading.
+      result = { root: process.cwd(), packs: [{ target: target ?? "vanilla", errors: errorsOf(err), ...empty }] };
     } finally {
       console.log = out;
     }
     console.log(JSON.stringify(result));
-    return strict && warned ? 1 : 0;
+    return failed || (strict && warned) ? 1 : 0;
   };
 
   switch (command) {

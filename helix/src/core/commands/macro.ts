@@ -1,4 +1,5 @@
 // Calling `dp.macro` functions: `ctx.invoke(fn, { name: value })`.
+import { unsupported } from "../../versions/registry";
 import { renderValue } from "../ir/lower/render";
 import { atLeast } from "../ir/lower/since";
 import { ASTNode } from "../ir/node";
@@ -33,7 +34,7 @@ export class MacroCallCommand extends CommandHandler<MacroCallNode> {
   generate(node: MacroCallNode, ctx: CodegenContext): void {
     const v = ctx.version;
     if (!atLeast(v, "1.20.2"))
-      throw new Error(`macro function ${node.name} needs 1.20.2+, not ${v.id}`);
+      unsupported(`Macro function ${node.name}`, "1.20.2", v);
     const src = node.source;
     ctx.emit(
       buildTokens(v, [

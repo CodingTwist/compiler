@@ -31,7 +31,7 @@ describe("typed item components", () => {
   it("throws for hideTooltip before 1.21.5", () => {
     expect(() =>
       itemStack(Item.WRITTEN_BOOK.hideTooltip("lore"), v1_21_4),
-    ).toThrow("1.21.5+");
+    ).toThrow("until Minecraft 1.21.5");
   });
 
   it("renders consumable with floats in the stack and plain numbers in predicates", () => {
@@ -49,7 +49,7 @@ describe("typed item components", () => {
 
   it("writes the trident animation as spear before 1.21.11, and throws before 1.21.2", () => {
     expect(itemStack(Item.STICK.consumable({ animation: ItemUseAnimation.TRIDENT }), v1_21_4)).toBe('minecraft:stick[consumable={animation:"spear"}]');
-    expect(() => itemStack(Item.STICK.consumable({}), v1_20_4)).toThrow("1.21.2+");
+    expect(() => itemStack(Item.STICK.consumable({}), v1_20_4)).toThrow("until Minecraft 1.21.2");
   });
 
   it("writes a silent consume sound as the empty sound, and leaves it out from 26.4", () => {

@@ -3,7 +3,7 @@ import { BrigadierNode } from "../../commandtree/tree";
 import { VersionProfile } from "../../../versions/profile";
 import type { ArgInput } from "../../values/value";
 import type { CodegenContext } from "../commandhandler";
-import { hasCommandTree, literalChildren } from "../command-validator";
+import { hasCommandTree, unknownLiteral } from "../command-validator";
 import { pickArgChild } from "./tree";
 
 export type ArgValue = string | number;
@@ -78,6 +78,7 @@ export function buildTokens(version: VersionProfile, tokens: Token[]): string {
 
   let node = root;
   let validating = true;
+  const literals: string[] = [];
 
   tokens.forEach((tok, i) => {
     if (tok.kind === "raw") {
@@ -91,17 +92,9 @@ export function buildTokens(version: VersionProfile, tokens: Token[]): string {
     }
     if (tok.kind === "literal") {
       const child = node.children?.[tok.text];
-      if (!child || child.type !== "literal") {
-        const where = i === 0 ? "command" : "sub-command";
-        const expected = literalChildren(node).sort();
-        throw new Error(
-          `Unknown ${where} "${tok.text}" for Minecraft ${version.id}` +
-            (expected.length
-              ? ` (expected one of: ${expected.join(", ")})`
-              : ""),
-        );
-      }
+      if (!child || child.type !== "literal") unknownLiteral([...literals, tok.text], node, version);
       node = child;
+      literals.push(tok.text);
       parts.push(tok.text);
     } else {
       // Does any later token still need a slot? (raw tails end validation.)

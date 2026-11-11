@@ -19,8 +19,8 @@ and an entry whose default export is `definePack((dp, build) => …)`. `loadPack
 `.env` beside the config, imports both, and creates one `Datapack` per target (`-<target>` output
 suffix for non-vanilla; an `out.datapack` ending in `.zip` is zipped; `debug` only in dev). Commands (`src/run.ts`, flags via `util.parseArgs`):
 `build [--prod]`, `dev` (build under `tsx watch`), `report [--strict] [--json]` (`--json` forces `debug.sources`, prints `{ root, packs: [{ target,
-lints, warnings, staleAllows }] }` as the only stdout line - pack `console.log`s go to stderr - for
-the `vscode/` extension), `profile [dump.json]`
+errors, lints, warnings, staleAllows }] }` as the only stdout line - pack `console.log`s go to stderr - for
+the `vscode/` extension; a failed build still prints, with each `errors` entry's `source` line, and exits 1), `profile [dump.json]`
 (newest `<world>/helix-profile/profile-*.json` via `latestProfile` in `report/profile-file.ts`; world defaults to two above
 `out.datapack`), `validate`. Builds print only the output path - reporting is opt-in. The one
 exception: a build that changes files `/reload` can't load (enchantments, damage types, worldgen…;

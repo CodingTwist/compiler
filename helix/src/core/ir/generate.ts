@@ -5,6 +5,7 @@ import { ASTNode, FunctionNode } from "./node";
 import { CodegenContext, Dispatcher, withMacroParams } from "./commandhandler";
 import { validateCommand } from "./command-validator";
 import { sourceOf } from "../debug/sources";
+import { attempt } from "./build-errors";
 import {
   callLine,
   COMMENT_LINE,
@@ -16,13 +17,14 @@ import {
 
 /** Dispatch every node of `fn`, each one's lines tagged with where it was authored. */
 function dispatchAll(
+  dp: Datapack,
   fn: FunctionNode,
   ctx: CodegenContext,
   dispatcher: Dispatcher,
 ): void {
   for (const node of fn.nodes) {
     ctx.current = sourceOf(fn, node);
-    dispatcher.dispatch(node, ctx);
+    attempt(dp, ctx.current, () => dispatcher.dispatch(node, ctx));
   }
   ctx.current = undefined;
 }
@@ -34,7 +36,7 @@ function dispatchAll(
 function commit(fn: FunctionNode, dp: Datapack, ctx: CodegenContext): void {
   // Validate every line for the target version, except native plugin calls.
   ctx.lines.forEach((line, i) => {
-    if (!ctx.externalLines.has(i)) validateCommand(line, dp.version);
+    if (!ctx.externalLines.has(i)) attempt(dp, ctx.sources[i], () => validateCommand(line, dp.version));
   });
   const { sources, comments } = dp.debug;
   let text = ctx.lines;
@@ -73,7 +75,7 @@ export function generateFunction(
   }
 
   const ctx = new CodegenContext(dp, dispatcher);
-  withMacroParams(fn, () => dispatchAll(fn, ctx, dispatcher));
+  withMacroParams(fn, () => dispatchAll(dp, fn, ctx, dispatcher));
   commit(fn, dp, ctx);
   return functionCall(dp, fn.name);
 }
@@ -148,7 +150,7 @@ export function generateRunTargetLine(
   } = {},
 ): { cmd: string; info: LineInfo } {
   const ctx = new CodegenContext(dp, dispatcher);
-  withMacroParams(fn, () => dispatchAll(fn, ctx, dispatcher), true);
+  withMacroParams(fn, () => dispatchAll(dp, fn, ctx, dispatcher), true);
 
   const inlinable =
     ctx.lines.length === 1 &&

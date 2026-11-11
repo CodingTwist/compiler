@@ -265,6 +265,14 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   Only where the chain goes on to `run` - a bare `store result … if entity @e[…]` is the
   entity-count idiom and is left alone. Guard bodies (`whenPlayerNear`/`whenEntity`) run under
   `runInContext`, so ambient score verbs land inside the guard, not in the parent function.
+- **Build errors** (`ir/build-errors.ts`): inside `buildDatapack`, each node, validated line and
+  data def that throws is recorded with its source (`ctx.current`, `ctx.sources[i]`, or where the
+  def was registered) and the build goes on; at the end one `HelixBuildError` holds them all.
+  Elsewhere (a bare `generateFunction`) errors throw as before. Version gates throw through
+  `unsupported(what, since, version)` (`versions/registry.ts`): "X isn't supported until Minecraft
+  Y". Ids helix writes into JSON (tag values, loot function and condition types) are checked with
+  `checkRegistryId` against `profile.allRegistries`; `ID_SINCE`/`COMMAND_SINCE` in the generated
+  `ids.ts` name the first *supported* version with an id or command path.
 - **`src/core/codegen/codegen.ts`** - the **pure** build half: `buildDatapack` (plus
   `resource-pack.ts`'s `buildResourcePack` and `mcmeta.ts`'s `buildPackMcmeta`, all → in-memory
   `Map<path, contents>`), `createHandlerMap()` (just

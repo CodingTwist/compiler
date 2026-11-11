@@ -23,6 +23,8 @@ interface Finding {
 interface ReportJson {
   packs: {
     target: string;
+    /** Build errors (unsupported features, bad ids); the build produced nothing. */
+    errors?: { message: string; source?: string }[];
     lints: Finding[];
     warnings: Finding[];
     staleAllows: { rule: string; fn: string }[];
@@ -136,32 +138,43 @@ function publish(root: string, report: ReportJson): void {
     col: number,
     message: string,
     code: string,
+    severity = vscode.DiagnosticSeverity.Warning,
   ) => {
     const d = new vscode.Diagnostic(
       new vscode.Range(line, col, line, 10_000),
       message,
-      vscode.DiagnosticSeverity.Warning,
+      severity,
     );
     d.source = "helix";
     d.code = code;
     byFile.set(file, [...(byFile.get(file) ?? []), d]);
   };
-  const place = (f: Finding, message: string, code: string) => {
+  const place = (
+    f: { source?: string },
+    message: string,
+    code: string,
+    severity?: vscode.DiagnosticSeverity,
+  ) => {
     const loc = f.source && /^(.*):(\d+):(\d+)$/.exec(f.source);
-    if (loc)
+    // `@twine/…` is inside a library, not a file in the pack.
+    if (loc && !loc[1].startsWith("@"))
       push(
         path.resolve(root, loc[1]),
         Number(loc[2]) - 1,
         Number(loc[3]) - 1,
         message,
         code,
+        severity,
       );
-    else push(configFile, 0, 0, message, code);
+    else
+      push(configFile, 0, 0, f.source ? `${message}\n(from ${f.source})` : message, code, severity);
   };
 
   const multi = report.packs.length > 1;
   for (const pack of report.packs) {
     const target = multi ? `${pack.target}: ` : "";
+    for (const e of pack.errors ?? [])
+      place(e, `${target}${e.message}`, "build-error", vscode.DiagnosticSeverity.Error);
     for (const l of pack.lints)
       place(l, `${target}${l.hint}${details(l)}`, l.rule ?? "lint");
     for (const w of pack.warnings) {

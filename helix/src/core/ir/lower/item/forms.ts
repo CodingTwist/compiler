@@ -1,5 +1,6 @@
 // Lowers an item for each use: give-stack data, item predicate, components map, stack NBT.
-import { normalizeId } from "../../../../versions/registry";
+import { atLeast } from "../since";
+import { normalizeId, unsupported } from "../../../../versions/registry";
 import { VersionProfile } from "../../../../versions/profile";
 import { modernComponents } from "./components";
 import { legacyNbt } from "./legacy";
@@ -26,9 +27,7 @@ export function itemPredicateArg(item: ItemValue, version: VersionProfile): stri
   const s = item.s;
   if (!s.subPredicates.length && !s.present.length) return itemStack(item, version);
   if (version.dataVersion < COMPONENTS_DATA_VERSION) {
-    throw new Error(
-      `Item sub-predicates need data components (1.20.5+); target version ${version.id} predates them.`,
-    );
+unsupported("An item sub-predicate", "1.20.5", version);
   }
   const data = renderData(s, version);
   const parts = data ? [data.slice(1, -1)] : [];
@@ -69,7 +68,11 @@ export function toPredicate(
 ): Record<string, unknown> {
   if (s.present.length)
     throw new Error(`An item predicate in JSON can't test that a component is present (${s.present.join(", ")}); use it in a command`);
-  const out: Record<string, unknown> = { items: baseId(s) };
+  const id = baseId(s);
+  // Before 1.20.5 `items` is a list and a tag goes in `tag`, without the `#`.
+  const out: Record<string, unknown> = atLeast(version, "1.20.5")
+    ? { items: id }
+    : id.startsWith("#") ? { tag: id.slice(1) } : { items: [id] };
   if (s.count !== undefined) {
     out.count = { min: s.count, max: s.count };
   }
@@ -85,9 +88,7 @@ export function toPredicate(
   }
   if (s.subPredicates.length) {
     if (version.dataVersion < COMPONENTS_DATA_VERSION) {
-      throw new Error(
-        `Item sub-predicates need data components (1.20.5+); target version ${version.id} predates them.`,
-      );
+unsupported("An item sub-predicate", "1.20.5", version);
     }
     const predicates: Record<string, unknown> = {};
     for (const p of s.subPredicates) predicates[p.type] = p.json;

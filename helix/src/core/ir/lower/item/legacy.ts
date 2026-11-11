@@ -1,4 +1,5 @@
 // Lowers an item's settings to pre-1.20.5 NBT.
+import { unsupported } from "../../../../versions/registry";
 import { VersionProfile } from "../../../../versions/profile";
 import { legacyModelData, renderEnchId } from "./components";
 import type { ItemState } from "../../../values/item/state";
@@ -7,17 +8,15 @@ import { textSnbt } from "./text";
 /** Pre-1.20.5 NBT fragments (between the `{}`). */
 export function legacyNbt(s: ItemState, version: VersionProfile): string {
   if (s.hiddenTooltips.length > 0)
-    throw new Error(`Item.hideTooltip() needs 1.21.5+, not ${version.id}`);
+    unsupported("Item.hideTooltip()", "1.21.5", version);
   if (s.consumable !== undefined)
-    throw new Error(`Item.consumable() needs 1.21.2+, not ${version.id}`);
+    unsupported("Item.consumable()", "1.21.2", version);
   if (s.itemName !== undefined)
-    throw new Error(`Item.itemName() needs data components (1.20.5+), not ${version.id}`);
+    unsupported("Item.itemName()", "1.20.5", version);
   if (s.vanilla.length > 0)
-    throw new Error(`Item.set() needs data components (1.20.5+), not ${version.id}`);
+    unsupported("Item.set()", "1.20.5", version);
   if (s.writtenBook !== undefined) {
-    throw new Error(
-      `Item.writtenBook() needs data components (1.20.5+); target version ${version.id} predates them.`,
-    );
+unsupported("Item.writtenBook()", "1.20.5", version);
   }
   const nbt: string[] = [];
   const display: string[] = [];

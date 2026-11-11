@@ -12,6 +12,7 @@ import { DEFAULT_TARGET, RuntimeTarget } from "../target";
 import type { LineInfo } from "../line-info";
 import {
   enableSourceTracking,
+  noteDefSource,
   type DebugOptions,
   type SourceLoc,
 } from "../../debug/sources";
@@ -261,5 +262,6 @@ export class DatapackCore {
       );
     }
     map.set(name, def);
+    if (typeof def === "object" && def) noteDefSource(def);
   }
 }

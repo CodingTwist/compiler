@@ -122,7 +122,7 @@ describe("function macros", () => {
           ctx.invoke(place(dp), { pos: Pos(1, 2, 3), block: Block.STONE }),
         v1_20_1,
       ),
-    ).toThrow("needs 1.20.2+");
+    ).toThrow("until Minecraft 1.20.2");
   });
 });
 

@@ -1,3 +1,4 @@
+import { checkRegistryId, unsupported } from "../../../../versions/registry";
 import type { VersionProfile } from "../../../../versions/profile";
 import { DV } from "../../../values/entity-versions.generated";
 import { Id } from "../../../values/id";
@@ -18,9 +19,7 @@ export function since(
   what: string,
 ): void {
   if (version.dataVersion < DV[from]) {
-    throw new Error(
-      `Predicate ${what} needs ${from}+, but the pack targets ${version.id}`,
-    );
+unsupported(`Predicate ${what}`, from, version);
   }
 }
 
@@ -33,6 +32,7 @@ export function conditionKey(
   version: VersionProfile,
   id: string,
 ): PredicateJson {
+  checkRegistryId(version, "loot_condition_type", `minecraft:${id}`, `Predicate condition minecraft:${id}`);
   return version.dataVersion >= CONDITION_TYPE_DATA_VERSION
     ? { type: `minecraft:${id}` }
     : { condition: `minecraft:${id}` };

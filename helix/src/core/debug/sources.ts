@@ -96,6 +96,29 @@ export function captureSource(fn: FunctionNode, node: ASTNode): void {
   if (loc) byNode.set(node, loc);
 }
 
+// Where each registered definition (predicate, tag, …) was declared, for build errors.
+const defLocs = new WeakMap<object, SourceLoc>();
+
+/** Records the author line registering `def`, when tracking is on. The first site wins. */
+export function noteDefSource(def: object): void {
+  if (!enabled || defLocs.has(def)) return;
+  const limit = Error.stackTraceLimit;
+  Error.stackTraceLimit = 50;
+  const loc = fromStack(new Error().stack ?? "");
+  Error.stackTraceLimit = limit;
+  if (loc) defLocs.set(def, loc);
+}
+
+/** Where `def` was registered, if {@link noteDefSource} saw it. */
+export function defSource(def: object): SourceLoc | undefined {
+  return defLocs.get(def);
+}
+
+/** The first author frame in a thrown error's stack, for errors raised while pack code runs. */
+export function authorFrame(stack: string): SourceLoc | undefined {
+  return fromStack(stack) ?? undefined;
+}
+
 /** A low-level helix call made straight from author code, for the report's `plumbing` lint. */
 export interface PlumbingCall {
   call: string;

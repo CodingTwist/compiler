@@ -24,7 +24,7 @@ describe("validateCommand", () => {
   it("throws for a command that does not exist in the version", () => {
     // `random` was added in 1.20.3; 1.20.1 does not have it.
     expect(() => validateCommand("random value 1..6", v1_20_1)).toThrow(
-      /Unknown command "random" for Minecraft 1\.20\.1/,
+      /The command "random" isn't supported until Minecraft 1\.20\.4/,
     );
     expect(() => validateCommand("random value 1..6", v1_21_4)).not.toThrow();
   });

@@ -13,7 +13,7 @@ describe("capability gating", () => {
 
   it("rejects ctx.random() on a version without the command (1.20.1)", () => {
     expect(build(v1_20_1)).toThrow(
-      /Unknown command "random" for Minecraft 1\.20\.1/,
+      /The command "random" isn't supported until Minecraft 1\.20\.4/,
     );
   });
 

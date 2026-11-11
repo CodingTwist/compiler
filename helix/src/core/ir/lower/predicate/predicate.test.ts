@@ -61,7 +61,7 @@ describe("Predicate builder", () => {
       is_on_ground: true,
     });
     expect(() => predicateJson(grounded, v1_20_1)).toThrow(
-      "is_on_ground needs 1.21+",
+      "is_on_ground isn't supported until Minecraft 1.21",
     );
   });
 
@@ -141,7 +141,7 @@ describe("Item as single source of truth (give <-> predicate)", () => {
       `minecraft:diamond_sword{display:{Name:'{"text":"Excalibur"}'},Enchantments:[{id:"minecraft:sharpness",lvl:5}]}`,
     );
     expect(itemPredicate(item, v1_20_1)).toEqual({
-      items: "minecraft:diamond_sword",
+      items: ["minecraft:diamond_sword"],
       nbt: `{display:{Name:'{"text":"Excalibur"}'},Enchantments:[{id:"minecraft:sharpness",lvl:5}]}`,
     });
   });

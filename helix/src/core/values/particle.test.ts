@@ -19,7 +19,7 @@ describe("Trail", () => {
 
   it("throws before 1.21.4", () => {
     expect(() => particleString(Trail(0, [0, 0, 0], 5), v1_20_4)).toThrow(
-      "1.21.4+",
+      "until Minecraft 1.21.4",
     );
   });
 });
