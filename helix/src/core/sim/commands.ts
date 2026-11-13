@@ -127,6 +127,9 @@ export function runCommand(sim: Sim, line: string, src: SimSource): number {
     case "bossbar":
     case "advancement":
       return 1;
+    // The Sim has no chunks: every position is loaded.
+    case "forceload":
+      return 1;
     default:
       throw new Error(`unsupported command: ${line}`);
   }
