@@ -28,6 +28,13 @@ describe("ItemValue.toStackNbt", () => {
     );
   });
 
+  it("keeps only the id and custom_data of a matchByData item when matching", () => {
+    const dart = Item.SNOWBALL.named("Dart").lore("Thrown").customData({ id: "dart" }).matchByData();
+    expect(renderValue(dart.stackNbt({ match: true }), v26_1_2)).toBe(
+      '{id:"minecraft:snowball",components:{"minecraft:custom_data":{id:"dart"}}}',
+    );
+  });
+
   it("embeds in a surrounding Nbt compound", () => {
     const frame = Nbt({
       Invulnerable: true,

@@ -3,7 +3,7 @@
   "id": "helix-profiler",
   "version": "${version}",
   "name": "helix profiler",
-  "description": "Times datapack functions per command; /helixprof start|stop writes JSON for helix's profile report.",
+  "description": "Times datapack functions per command; /helixprof start|stop writes JSON for helix's profile report. /helixlag <ms> fakes ping for testing.",
   "environment": "*",
   "entrypoints": {
     "main": ["dev.helix.profiler.HelixProfiler"]

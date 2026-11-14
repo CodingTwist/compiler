@@ -157,13 +157,12 @@ export function componentsJson(
  * Same definitions as `render` and `toPredicate`. `count`/`components` on 1.20.5+,
  * `Count`/`tag` before.
  */
-export function toStackNbt(s: ItemState, version: VersionProfile): string {
+export function toStackNbt(s: ItemState, version: VersionProfile, match = false): string {
   const modern = version.dataVersion >= COMPONENTS_DATA_VERSION;
+  if (match && s.matchByData) s = matchState(s);
   const count = s.count ?? 1;
-  const parts = [
-    `id:"${baseId(s)}"`,
-    modern ? `count:${count}` : `Count:${count}b`,
-  ];
+  const parts = [`id:"${baseId(s)}"`];
+  if (!match || s.count !== undefined) parts.push(modern ? `count:${count}` : `Count:${count}b`);
 
   if (hasStructuredData(s)) {
     if (modern) {
@@ -181,6 +180,23 @@ export function toStackNbt(s: ItemState, version: VersionProfile): string {
   }
 
   return `{${parts.join(",")}}`;
+}
+
+/** `s` with only its id, an explicit count and `custom_data`: what a `matchByData` stack is tested by. */
+function matchState(s: ItemState): ItemState {
+  return {
+    id: s.id,
+    count: s.count,
+    enchantments: [],
+    lore: [],
+    canPlaceOn: [],
+    hiddenTooltips: [],
+    extraComponents: s.extraComponents.filter((c) => c.name === "custom_data"),
+    subPredicates: [],
+    present: [],
+    vanilla: [],
+    removed: [],
+  };
 }
 
 /** `item` as an item-stack NBT compound. */

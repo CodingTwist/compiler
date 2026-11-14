@@ -44,6 +44,8 @@ export type {
 
 // Type for `locator(dp)` results; it needs no install.
 export type { Locator } from "./plugins/locator";
+// Types for `hud(dp)`; it needs no install.
+export type { Hud, HudNumber, Meter, MeterOptions } from "./plugins/hud";
 
 // Types for `dp.probe()` results. Doesn't install the plugin.
 export type { Suite, ProbeCase, ProbeOptions } from "./plugins/probe";

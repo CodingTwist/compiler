@@ -60,9 +60,15 @@ export class ItemValue extends ItemBuilder {
     return this.s.count;
   }
 
-  /** This item as an item-stack NBT compound, for use inside `Nbt({ Item: … })`. */
-  stackNbt(): ItemStackNbt {
-    return new ItemStackNbt(this);
+  /**
+   * This item as an item-stack NBT compound, for use inside `Nbt({ Item: … })`.
+   *
+   * `match: true` gives what an entity's stored stack is tested against with `nbt=`: no count,
+   * and for a {@link matchByData} item only its id and `custom_data`, since NBT tests match
+   * compounds partially but lists exactly.
+   */
+  stackNbt(opts: { match?: boolean } = {}): ItemStackNbt {
+    return new ItemStackNbt(this, opts.match ?? false);
   }
 }
 
@@ -71,7 +77,11 @@ export class ItemValue extends ItemBuilder {
  * items. `count`/`components` on 1.20.5+, `Count`/`tag` before.
  */
 export class ItemStackNbt extends LoweredValue {
-  constructor(readonly item: ItemValue) {
+  constructor(
+    readonly item: ItemValue,
+    /** Render only what an `nbt=` test should check; see {@link ItemValue.stackNbt}. */
+    readonly match = false,
+  ) {
     super();
   }
 }

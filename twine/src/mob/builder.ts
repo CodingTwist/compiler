@@ -32,7 +32,13 @@ export class MobBuilder<S extends string = never> extends SpoolMobBuilder<S> {
           dp,
           (n, body, o) => scope.fn(n, body, o),
           // A mob summoned while its module is off would otherwise walk around with a stalled rig.
-          (ctx, fresh) => ctx.call(scope.whenOff("freeze_new", (c) => mob.freeze(c, fresh))),
+          (ctx, fresh) =>
+            ctx.call(
+              scope.whenOff("freeze_new", (c) => {
+                c.allow("nbt-read", "once per summon, on the new mob only");
+                mob.freeze(c, fresh);
+              }),
+            ),
         ),
       onTick: (ctx: FunctionContext) => mob.tick(ctx),
       onDisable: (ctx: FunctionContext) => mob.freeze(ctx),

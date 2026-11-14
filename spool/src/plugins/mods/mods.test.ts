@@ -83,7 +83,8 @@ describe("modBench", () => {
     modBench(dp, defineMods(dp, spec), { title: "Bench", filler: Item("minecraft:stone"), base: 11, out: 15, strip: 24, carry: {} });
     dp.report();
     const all = [...dp.files.values()].join("\n");
-    expect(all).toMatch(/as @a if score @s gui\.view = #viewer gui\.view run title @s actionbar .*don't fit/);
+    expect(all).toMatch(/as @a if score @s gui\.view = #viewer gui\.view run /);
+    expect(all).toMatch(/title @s actionbar .*don't fit/);
     expect(all).not.toContain("@p");
   });
 

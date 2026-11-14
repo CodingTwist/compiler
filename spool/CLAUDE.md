@@ -48,7 +48,7 @@ is the helix prototype, and each plugin only ever writes its own slot on it.
 - [src/plugins/](src/plugins/) - **one directory per plugin**, each a self-contained
   `plugins/<name>/` folder whose `index.ts` is the plugin entry (the `KitPlugin` + its
   `declare module` augmentation). Current: `holding`, `clip`, `entity_set`, `native`,
-  `player_motion`, `gui` and more. Plugins that are per-use values rather than methods (`locator`,
+  `player_motion`, `gui` and more. Plugins that are per-use values rather than methods (`locator`, `hud`,
   `rig`, `mob`, `difficulty`, `sequence`, `item_event`, `hidden_carts`, `hand_swap`, `mods`) skip the `KitPlugin` and export plain functions. A plugin's
   whole implementation - engine code, concern files, its own `*.test.ts` - lives inside its folder and nowhere else, so the folder is the unit you
   read, move, or delete. There are **no flat files** under `plugins/` - a loose file

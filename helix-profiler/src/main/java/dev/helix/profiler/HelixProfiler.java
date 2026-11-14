@@ -61,6 +61,15 @@ public final class HelixProfiler implements ModInitializer {
                 .executes(ctx -> start(ctx, 5 * 20))
                 .then(argument("seconds", IntegerArgumentType.integer(1, 600))
                     .executes(ctx -> start(ctx, IntegerArgumentType.getInteger(ctx, "seconds") * 20))))));
+    CommandRegistrationCallback.EVENT.register((dispatcher, registries, selection) -> dispatcher.register(
+        literal("helixlag")
+            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+            .then(argument("ms", IntegerArgumentType.integer(0, 2000)).executes(ctx -> {
+              int ms = IntegerArgumentType.getInteger(ctx, "ms");
+              Lag.set(ctx.getSource().getPlayerOrException(), ms);
+              ctx.getSource().sendSuccess(() -> Component.literal(ms == 0 ? "fake ping off" : "fake ping " + ms + "ms"), false);
+              return 1;
+            }))));
   }
 
   private static int start(CommandContext<CommandSourceStack> ctx, int ticks) {

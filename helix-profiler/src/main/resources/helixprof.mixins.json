@@ -5,7 +5,9 @@
   "mixins": [
     "CommandQueueEntryMixin",
     "ExecutionContextMixin",
-    "ServerFunctionManagerMixin"
+    "ServerFunctionManagerMixin",
+    "ConnectionAccessor",
+    "ListenerAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

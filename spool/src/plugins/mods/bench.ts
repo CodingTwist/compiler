@@ -1,5 +1,6 @@
 import { and, Component, Detect, Item, ItemEntity, itemSlot, Pos, Selector, Slot, SoundEvent, SoundSource } from "helix";
 import type { Condition, Datapack, FunctionContext } from "helix";
+import { hud } from "../hud";
 import type { Gui, GuiHost, GuiSlot, SocketSlot } from "../gui";
 import type { BenchOptions, ModParts, Mods } from "./types";
 
@@ -63,7 +64,7 @@ export function modBench(dp: Datapack, mods: Mods, opts: BenchOptions): Gui<stri
       for (const [a, b] of pairs)
         ctx.if(bothIn(host, a, b), (c) => {
           out.replace(AIR());
-          host.viewers(c, (v) => v.title().actionbar(Selector.self(), clash(a, b)));
+          host.viewers(c, (v) => hud(dp).flash(v, Selector.self(), clash(a, b)));
         });
     },
   });
@@ -90,7 +91,7 @@ export function modBench(dp: Datapack, mods: Mods, opts: BenchOptions): Gui<stri
             const bounce = (m: ModParts) => (c: FunctionContext) => {
               c.playerGive(held.who, m.item);
               host.slot(socketOf(m)).replace(AIR());
-              c.title().actionbar(held.who, clash(a, b));
+              hud(dp).flash(c, held.who, clash(a, b));
               c.playsound(SoundEvent.ENTITY_VILLAGER_NO, { source: SoundSource.PLAYER, to: held.who });
             };
             ctx.if(and(bothIn(host, a, b), item.has(mods.fitted(a))), bounce(b));

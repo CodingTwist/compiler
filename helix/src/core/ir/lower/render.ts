@@ -39,7 +39,7 @@ export function renderValue(
   if (x instanceof ComponentValue) return componentString(x, ctx);
   if (x instanceof InlineItemModifier) return inlineItemModifier(x.modifier, v);
   if (x instanceof ItemValue) return itemStack(x, v);
-  if (x instanceof ItemStackNbt) return toStackNbt(x.item.s, v);
+  if (x instanceof ItemStackNbt) return toStackNbt(x.item.s, v, x.match);
   if (x instanceof ItemPredicateArg) return itemPredicateArg(x.item, v);
   if (x instanceof BlockValue) return blockString(x, v);
   if (x instanceof SlottedStack) return slottedStack(x, v);
