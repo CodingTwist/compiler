@@ -6,6 +6,12 @@ import type { ConfiguredModule } from "../core/module.interface";
 /** Extra module metadata `toModule` passes straight through. */
 export interface MobModuleOpts extends MobOptions {
   dimension?: Dimension;
+  /** Its page in the admin mob menu (`/function <ns>:mobs`). Defaults to "Other". */
+  group?: string;
+  /** More menu pages it shows on, one per tag. */
+  tags?: string[];
+  /** `false` keeps it out of the menu. */
+  menu?: false;
 }
 
 /** A mob module plus handles to its generated functions. Read them after registration. */
@@ -20,6 +26,8 @@ export interface MobModuleRef extends ConfiguredModule {
   readonly gestures: Record<string, FunctionRef>;
   /** Each state's enter function, by name - call it *as* the mob. */
   readonly states: Record<string, FunctionRef>;
+  /** Where it shows in the admin mob menu. */
+  readonly menu: Pick<MobModuleOpts, "group" | "tags" | "menu">;
   /** The model and gesture timelines as plain data - what `writeMobPreview` renders. */
   preview(): MobPreview;
 }

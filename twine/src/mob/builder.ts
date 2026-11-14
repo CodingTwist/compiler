@@ -24,7 +24,8 @@ export class MobBuilder<S extends string = never> extends SpoolMobBuilder<S> {
 
   /** Compile to a drop-in module (name = module / tag id) that registers and schedules the mob. */
   toModule(name: string, opts: MobModuleOpts = {}): MobModuleRef {
-    const mob = this.build(name, opts);
+    const { group, tags, menu, ...mobOpts } = opts;
+    const mob = this.build(name, mobOpts);
     const module: DatapackModule = {
       register: (dp, scope) =>
         mob.register(
@@ -55,6 +56,7 @@ export class MobBuilder<S extends string = never> extends SpoolMobBuilder<S> {
       gestures: forward("gestures"),
       states: forward("states"),
       preview: { value: () => mob.preview() },
+      menu: { value: { group, tags, menu } },
     }) as MobModuleRef;
   }
 }

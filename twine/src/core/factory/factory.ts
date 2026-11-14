@@ -9,6 +9,7 @@ import { setModulePaths } from "../module-fn";
 import { wireItemHandlers } from "../../item/handlers";
 import { buildHeld } from "../../item/held";
 import { buildItemMenu } from "../../item/menu";
+import { buildMobMenu } from "../../mob/menu";
 import { currentBuild, startItemBuild } from "../../item/state";
 import { ActiveFlags, ModuleSwitches } from "../flags";
 import { EventLatches } from "../events";
@@ -144,6 +145,7 @@ export class DatapackFactory {
     const tickGates = gateChecks(graph, gated, switches, flags, () => true);
     buildHeld(dp, held, tickGates);
     buildItemMenu(dp, currentBuild().parts);
+    buildMobMenu(dp, graph);
     const w: Wiring = {
       graph,
       flags,
