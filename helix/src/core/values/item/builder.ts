@@ -103,6 +103,34 @@ export class ItemBuilder extends LoweredValue {
     return this;
   }
 
+  /** Replace all lore lines, e.g. on a copy that shouldn't keep the original's. */
+  replaceLore(...lines: TextComponent[]): this {
+    this.s.lore.splice(0, Infinity, ...lines);
+    return this;
+  }
+
+  /** Remove components, e.g. ones a `set_components` shouldn't overwrite on a player's stack. */
+  without(...components: DataComponentType[]): this {
+    const s = this.s;
+    for (const c of components) {
+      const id = c.render().replace(/^minecraft:/, "");
+      if (id === "custom_name") s.customName = undefined;
+      else if (id === "item_name") s.itemName = undefined;
+      else if (id === "custom_model_data") s.customModelData = undefined;
+      else if (id === "item_model") s.itemModel = undefined;
+      else if (id === "enchantments") s.enchantments = [];
+      else if (id === "lore") s.lore = [];
+      else if (id === "can_place_on") s.canPlaceOn = [];
+      else if (id === "tooltip_display") (s.hiddenTooltips = []), (s.hideWholeTooltip = undefined);
+      else if (id === "container") s.container = undefined;
+      else if (id === "written_book_content") s.writtenBook = undefined;
+      else if (id === "consumable") s.consumable = undefined;
+      s.extraComponents = s.extraComponents.filter((e) => e.name !== id);
+      s.vanilla = s.vanilla.filter((e) => e.id !== id);
+    }
+    return this;
+  }
+
   /**
    * Blocks this item can be placed on in adventure mode, e.g. `Block.STONE` or
    * `Block.tag(BLOCK_TAGS.STONE_BRICKS)`.

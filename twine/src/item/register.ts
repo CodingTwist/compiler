@@ -67,6 +67,16 @@ function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
   const item = baseOf(meta);
   if (!meta.vanilla) item.customData({ smithed: { id: `${currentBuild().dp.name}:${meta.name}` } }).matchByData();
   if (model) item.model(model);
+  // Each matches on its whole custom_data, so variants with different data stay apart.
+  const variants = new Map<string, VariantParts>(
+    Object.entries(meta.variants ?? {}).map(([key, make]) => {
+      const v = make(item.copy());
+      if (meta.rarity) withRarity(v, meta.rarity);
+      return [key, { get item() { return v.copy(); }, give: giveFn(dp.group(key), v), holders: holders(dp, v, true) }];
+    }),
+  );
+  const variant = (key: string | number) => variants.get(String(key)) ?? fail(`${meta.name} has no variant ${key}`);
+  // Added after the variants copy it, so the rarity line stays last even if a variant replaces the lore.
   if (meta.rarity) withRarity(item, meta.rarity);
   const upgrades = Object.entries(meta.upgrades ?? {});
   const mods =
@@ -78,14 +88,6 @@ function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
         })
       : undefined;
   if (meta.recipe) dp.recipe(meta.name, meta.recipe(item));
-  // Each matches on its whole custom_data, so variants with different data stay apart.
-  const variants = new Map<string, VariantParts>(
-    Object.entries(meta.variants ?? {}).map(([key, make]) => {
-      const v = make(item.copy());
-      return [key, { get item() { return v.copy(); }, give: giveFn(dp.group(key), v), holders: holders(dp, v, true) }];
-    }),
-  );
-  const variant = (key: string | number) => variants.get(String(key)) ?? fail(`${meta.name} has no variant ${key}`);
   registerVariantRecipes(dp, meta, item, variant);
   if (mods) dp.public("give_upgrades").build((ctx) => mods.all.forEach((m) => ctx.playerGive(ctx.self, m.item)));
   return {

@@ -1,0 +1,78 @@
+// Brings players' copies of the pack's items up to date after the pack changes: their look,
+// name, lore and model are rewritten from the current definitions on their next tick.
+import { DataComponentType, Item, ItemModifier, LootFunction, Range, ScoreTarget, Selector, Slot, itemSlot } from "helix";
+import type { Datapack, ItemSlot } from "helix";
+import { atLeast, renderValue } from "helix/internal";
+import { declOf } from "./state";
+import type { ItemParts } from "./types";
+
+/** Every slot a player carries, ender chest included. */
+const SLOTS: ItemSlot[] = [
+  ...Array.from({ length: 36 }, (_, i) => Slot.container(i)),
+  ...Array.from({ length: 27 }, (_, i): ItemSlot => `enderchest.${i}`),
+  Slot.HEAD,
+  Slot.CHEST,
+  Slot.LEGS,
+  Slot.FEET,
+  Slot.OFFHAND,
+];
+
+/** A short stable hash of `text`, as a score value. */
+export const hashOf = (text: string): number => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return h | 0;
+};
+
+/**
+ * Rewrites each item's static parts onto a stack of it, keeping its count and runtime state.
+ *
+ * Matched on custom_data alone, so a stack still updates when its base item changed. Leaves
+ * custom_data (beyond the item's own keys) and enchantments, which hold installed upgrades.
+ */
+const refreshOf = (dp: Datapack, item: Item): LootFunction => {
+  const data = item.s.extraComponents.filter((c) => c.name === "custom_data");
+  const filter = Item("*").matchByData();
+  filter.s.extraComponents.push(...data);
+  const fix = [
+    LootFunction.setItem(Item(item.baseId())),
+    LootFunction.setComponents(item.copy().without(DataComponentType.CUSTOM_DATA, DataComponentType.ENCHANTMENTS)),
+    ...data.map((c) => LootFunction.of("set_custom_data", { tag: c.value as never })),
+  ];
+  // `modifier` became `on_pass` in 1.21.11.
+  const run = atLeast(dp.version, "1.21.11") ? { onPass: fix } : { modifier: fix };
+  return LootFunction.of("filtered", { itemFilter: filter, ...run } as never);
+};
+
+/**
+ * Runs the refresh as each player whose items predate this build, once per build.
+ *
+ * ponytail: stacks in chests or on the ground stay old until a player carries one through the
+ * next pack change; add an inventory_changed check if that matters. A component an item no
+ * longer has stays on old stacks.
+ */
+export function buildItemRefresh(dp: Datapack, parts: ReadonlyMap<unknown, ItemParts>): void {
+  const items: Item[] = [];
+  for (const [cls, p] of parts) {
+    const decl = declOf(cls)!;
+    if (decl.kind !== "item" || decl.meta.vanilla) continue;
+    // Base before variants, so a variant's own parts win where the base's filter matches it too.
+    items.push(p.item, ...Object.keys(decl.meta.variants ?? {}).map((k) => p.variant(k).item));
+  }
+  if (!items.length) return;
+  const build = hashOf(items.map((i) => renderValue(i, dp.version)).join("\n"));
+  const modifier = dp.itemModifier("twine/refresh_items", items.reduce((m, i) => m.apply(refreshOf(dp, i)), new ItemModifier()));
+  const seen = dp.objective("twine.items").score(ScoreTarget(Selector.self()));
+  const twine = dp.root.group("twine");
+  const refresh = twine.createFunction("items/refresh").build((ctx) => {
+    for (const slot of SLOTS) itemSlot(ctx.self, slot).modify(modifier);
+    seen.set(build);
+  });
+  twine.createFunction("items/check", "tick").build((ctx) =>
+    ctx
+      .execute()
+      .as(Selector.allPlayers())
+      .unlessScoreMatches(seen, Range.exactly(build))
+      .run((b) => b.call(refresh)),
+  );
+}

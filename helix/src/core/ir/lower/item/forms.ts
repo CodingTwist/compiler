@@ -99,8 +99,9 @@ export function toPredicate(
   if (s.present.length)
     throw new Error(`An item predicate in JSON can't test that a component is present (${s.present.join(", ")}); use it in a command`);
   const id = baseId(s);
-  // Before 1.20.5 `items` is a list and a tag goes in `tag`, without the `#`.
-  const out: Record<string, unknown> = atLeast(version, "1.20.5")
+  // Before 1.20.5 `items` is a list and a tag goes in `tag`, without the `#`. Any item (`*`)
+  // has no `items` at all.
+  const out: Record<string, unknown> = id === "*" ? {} : atLeast(version, "1.20.5")
     ? { items: id }
     : id.startsWith("#") ? { tag: id.slice(1) } : { items: [id] };
   if (s.count !== undefined) {
