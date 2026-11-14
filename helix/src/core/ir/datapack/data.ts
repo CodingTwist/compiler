@@ -5,7 +5,8 @@ import { FunctionRef } from "../../function_ref";
 import { Predicate, PredicateRef } from "../../values/predicate";
 import { AdvancementDef, Trigger } from "../../values/advancement";
 import { Selector } from "../../frontend/nodes/selector";
-import { Advancement, Biome, Enchantment } from "../../values/resource.generated";
+import { Advancement, Biome, Dialog, Enchantment } from "../../values/resource.generated";
+import type { DialogDef } from "../../values/dialog";
 import type { EnchantmentDef } from "../../values/enchantment";
 import { BiomeDef } from "../../values/biome";
 import { LootTableDef, LootTableRef } from "../../values/loot-table";
@@ -48,6 +49,7 @@ export class DatapackData extends DatapackTags {
   private itemModifiers = new Map<string, ItemModifier>();
   private recipes = new Map<string, RecipeDef>();
   private enchantments = new Map<string, EnchantmentDef>();
+  private dialogs = new Map<string, DialogDef>();
   // Keyed by the name as authored, which may include a namespace.
   private biomes = new Map<string, BiomeDef>();
 
@@ -171,6 +173,20 @@ export class DatapackData extends DatapackTags {
    */
   get enchantmentDefs(): ReadonlyMap<string, EnchantmentDef> {
     return this.enchantments;
+  }
+
+  /** Registers a {@link DialogDef} and returns its id for `ctx.dialog().show` or `click.dialog`. 1.21.6+. */
+  dialog(name: string, def: DialogDef): Dialog {
+    this.registerDef(this.dialogs, "Dialog", name, def);
+    return Dialog(this.defId(name));
+  }
+
+  /**
+   * Registered dialogs (name → definition), for codegen.
+   * @internal
+   */
+  get dialogDefs(): ReadonlyMap<string, DialogDef> {
+    return this.dialogs;
   }
 
   /**

@@ -154,7 +154,9 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
   function dispatcherType(t, env) {
     const idx = t.parallelIndices?.[0];
     if (idx?.kind === "static") {
-      const member = dispatchers[t.registry]?.[idx.value];
+      const d = dispatchers[t.registry];
+      // An empty `%fallback` falls back to `%unknown`.
+      const member = d?.[idx.value] ?? (idx.value === "%fallback" ? d?.["%unknown"] : undefined);
       if (!member) throw new Error(`mcdoc-ts: no ${t.registry}[${idx.value}]`);
       return compile(member, env);
     }

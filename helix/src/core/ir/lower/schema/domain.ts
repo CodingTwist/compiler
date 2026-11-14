@@ -18,7 +18,8 @@ import { predicateJson } from "../predicate";
 import { renderDamageSource } from "../predicate/damage";
 import { renderEntitySpec } from "../predicate/entity";
 import { renderLocation } from "../predicate/location";
-import { textJson } from "../text-json";
+import { dialogActionJson, textJson } from "../text-json";
+import type { ClickEvent } from "../../../frontend/nodes/click";
 import { atLeast } from "../since";
 
 /** Text as a component: a string, one span, or spans run together. */
@@ -36,6 +37,8 @@ export function domainJson(s: Shape, x: unknown, v: VersionProfile): { json: unk
       return { json: textLikeJson(x as TextLike, v) };
     case "textString":
       return { json: JSON.stringify(textLikeJson(x as TextLike, v)) };
+    case "click":
+      return { json: dialogActionJson(x as ClickEvent) };
     case "stack":
       return { json: stackJson(asItem(x as ItemLike).s, v) };
     case "itemPredicate":

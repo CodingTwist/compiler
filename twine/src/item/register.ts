@@ -51,7 +51,7 @@ const holders = (dp: Datapack, item: Item, exact?: boolean) => () => Selector.al
 const baseOf = (meta: CustomItemMeta): Item => (meta.item ? meta.item.copy() : inertItem(meta.look.baseId()).itemName(meta.label));
 
 /** The colour vanilla draws each rarity's name in. */
-const RARITY_COLOR: Record<Rarity, Color> = { common: Color.WHITE, uncommon: Color.YELLOW, rare: Color.AQUA, epic: Color.LIGHT_PURPLE };
+export const RARITY_COLOR: Record<Rarity, Color> = { common: Color.WHITE, uncommon: Color.YELLOW, rare: Color.AQUA, epic: Color.LIGHT_PURPLE };
 
 /** Sets `item`'s rarity and adds a lore line naming it. */
 const withRarity = (item: Item, rarity: Rarity): Item =>

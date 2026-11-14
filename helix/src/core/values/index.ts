@@ -44,6 +44,7 @@ export * from "./item-modifier";
 export * from "./item-data";
 export * from "./json-value";
 export * from "./enchantment";
+export * from "./dialog";
 export * from "./worldgen";
 export * from "./game-event";
 export * from "./fluid";

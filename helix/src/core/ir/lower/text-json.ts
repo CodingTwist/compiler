@@ -13,6 +13,7 @@ import { Keybind } from "../../frontend/nodes/keybind";
 import { atLeast } from "./since";
 import type { ComponentValue } from "../../values/component";
 import { generateSingleNode } from "../generate";
+import { FunctionNode } from "../node";
 import { renderValue } from "./render";
 
 /**
@@ -73,7 +74,7 @@ export function textJson(part: TellrawPart, ctx?: TextContext): any {
     const click = clickJson(part.clickEvent, ctx);
     if (part.clickEvent.action === "show_dialog" && (ctx === undefined || !atLeast(ctx.version, "1.21.6")))
       throw new Error("click.dialog needs 1.21.6 or later");
-    if (legacy) json.clickEvent = { action: click.action, value: click[CLICK_FIELD[part.clickEvent.action]] };
+    if (legacy) json.clickEvent = { action: click.action, value: String(click[CLICK_FIELD[part.clickEvent.action]]) };
     else json.click_event = click;
   }
   if (part.hoverEvent) {
@@ -108,6 +109,7 @@ const CLICK_FIELD: Record<ClickEvent["action"], string> = {
   open_url: "url",
   copy_to_clipboard: "value",
   show_dialog: "dialog",
+  change_page: "page",
 };
 
 function clickJson(event: ClickEvent, ctx?: TextContext): any {
@@ -122,7 +124,25 @@ function clickJson(event: ClickEvent, ctx?: TextContext): any {
             c.dispatcher,
           );
         })();
-  return { action: event.action, [CLICK_FIELD[event.action]]: payload };
+  return { action: event.action, [CLICK_FIELD[event.action]]: clickPayload(event, payload) };
+}
+
+/** A page number is an int since 1.21.5; every other payload is a string. */
+const clickPayload = (event: ClickEvent, payload: string): string | number =>
+  event.action === "change_page" ? Number(payload) : payload;
+
+/**
+ * A click event as a dialog action, `{ type, <payload> }`.
+ *
+ * Data files are written without codegen, so a command click must be a `click.function`.
+ */
+export function dialogActionJson(event: ClickEvent): unknown {
+  const v = event.value;
+  let payload: string;
+  if (typeof v === "string") payload = v;
+  else if (v instanceof FunctionNode && v.namespace) payload = `function ${v.namespace}:${v.name}`;
+  else throw new Error("a dialog button can only run a function; use click.function");
+  return { type: event.action, [CLICK_FIELD[event.action]]: clickPayload(event, payload) };
 }
 
 function hoverJson(event: HoverEvent, ctx?: TextContext): any {

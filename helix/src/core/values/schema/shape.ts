@@ -55,6 +55,7 @@ export type Shape =
       readonly k:
         | "text"
         | "textString"
+        | "click"
         | "stack"
         | "itemPredicate"
         | "entity"

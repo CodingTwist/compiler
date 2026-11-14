@@ -58,8 +58,8 @@ export interface Mc {
   reset(): Promise<number>;
   /** Whether the server loaded advancement `name`; a file it couldn't parse is skipped. */
   advancement(name: string): Promise<boolean>;
-  /** Whether `name` loaded as a reloadable registry entry or a function; one the server couldn't parse is missing. */
-  loaded(registry: "predicate" | "item_modifier" | "loot_table" | "function", name: string): Promise<boolean>;
+  /** Whether `name` loaded as a registry entry or a function; one the server couldn't parse is missing. */
+  loaded(registry: "predicate" | "item_modifier" | "loot_table" | "dialog" | "function", name: string): Promise<boolean>;
   /** Ends the session and lets the server shut down. */
   stop(): Promise<void>;
 }

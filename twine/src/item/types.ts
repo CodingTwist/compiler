@@ -10,6 +10,12 @@ interface ItemDeclaration {
   env?: BuildEnv[];
   /** Its rarity: vanilla's `rarity` component, plus a lore line naming it in that colour. */
   rarity?: Rarity;
+  /** Its page in the admin item menu (`/function <ns>:items`). Defaults to "Other". */
+  group?: string;
+  /** More menu pages it shows on, one per tag. */
+  tags?: string[];
+  /** `false` keeps it out of the menu, e.g. for a filler item. */
+  menu?: false;
 }
 
 /** What every {@link CustomItem} declares, whatever its item. */

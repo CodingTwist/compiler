@@ -3,7 +3,7 @@ import { ITEM_IDS } from "../../../versions/data/ids";
 import { withMembers } from "../members";
 import { LoweredValue } from "../value";
 import { ItemBuilder } from "./builder";
-import { baseId } from "./state";
+import { baseId, type TextComponent } from "./state";
 import { normalizeId } from "../../../versions/registry";
 
 /**
@@ -47,6 +47,11 @@ export class ItemValue extends ItemBuilder {
       container: s.container && [...s.container],
     });
     return c;
+  }
+
+  /** The name it shows: its custom name, else its item name, if either is set. */
+  displayName(): TextComponent | undefined {
+    return this.s.customName ?? this.s.itemName;
   }
 
   /** The count set via {@link count}, if any. */

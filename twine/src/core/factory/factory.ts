@@ -8,6 +8,7 @@ import { buildEnv, setBuildEnv } from "../env";
 import { setModulePaths } from "../module-fn";
 import { wireItemHandlers } from "../../item/handlers";
 import { buildHeld } from "../../item/held";
+import { buildItemMenu } from "../../item/menu";
 import { currentBuild, startItemBuild } from "../../item/state";
 import { ActiveFlags, ModuleSwitches } from "../flags";
 import { EventLatches } from "../events";
@@ -142,9 +143,7 @@ export class DatapackFactory {
     // Every area gates, as in the tick.
     const tickGates = gateChecks(graph, gated, switches, flags, () => true);
     buildHeld(dp, held, tickGates);
-    // One command to try every item while building a pack.
-    const items = [...currentBuild().parts.values()];
-    if (items.length > 0) dp.public("give_all").build((ctx) => items.forEach((p) => ctx.call(p.give)));
+    buildItemMenu(dp, currentBuild().parts);
     const w: Wiring = {
       graph,
       flags,

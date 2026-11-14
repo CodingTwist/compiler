@@ -220,7 +220,7 @@ final class Bridge {
     return info == null ? JsonNull.INSTANCE : new JsonPrimitive(info.value());
   }
 
-  /** Whether `name` loaded: a reloadable registry entry (`predicate`, `item_modifier`, `loot_table`) or a `function`. */
+  /** Whether `name` loaded: a reloadable registry entry (`predicate`, `item_modifier`, `loot_table`), a `dialog` or a `function`. */
   private static boolean loaded(MinecraftServer server, String registry, String name) {
     HolderLookup.Provider p = server.reloadableRegistries().lookup();
     Identifier id = Identifier.parse(name);
@@ -229,6 +229,7 @@ final class Bridge {
       case "item_modifier" -> has(p.lookupOrThrow(Registries.ITEM_MODIFIER), id);
       case "loot_table" -> has(p.lookupOrThrow(Registries.LOOT_TABLE), id);
       case "function" -> server.getFunctions().get(id).isPresent();
+      case "dialog" -> has(server.registryAccess().lookupOrThrow(Registries.DIALOG), id);
       default -> throw new IllegalArgumentException("not a reloadable registry: " + registry);
     };
   }

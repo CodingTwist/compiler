@@ -8,7 +8,8 @@ export type ClickAction =
   | "suggest_command"
   | "open_url"
   | "copy_to_clipboard"
-  | "show_dialog";
+  | "show_dialog"
+  | "change_page";
 
 export class ClickEvent {
   constructor(
@@ -28,4 +29,6 @@ export const click = {
   copy: (text: string): ClickEvent => new ClickEvent("copy_to_clipboard", text),
   /** Opens `dialog` for the player who clicks; 1.21.6+. */
   dialog: (dialog: Dialog): ClickEvent => new ClickEvent("show_dialog", dialog.render()),
+  /** Turns a written book to `page`, counting from 1. */
+  page: (page: number): ClickEvent => new ClickEvent("change_page", String(page)),
 };

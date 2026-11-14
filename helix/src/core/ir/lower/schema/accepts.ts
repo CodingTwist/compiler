@@ -1,6 +1,7 @@
 // Whether a value fits a shape: how a union picks its arm.
 import type { VersionProfile } from "../../../../versions/profile";
 import { TellrawPart } from "../../../frontend/nodes/tellraw_part";
+import { ClickEvent } from "../../../frontend/nodes/click";
 import { BlockValue } from "../../../values/block";
 import { ItemValue } from "../../../values/item";
 import { LootFunction } from "../../../values/loot-function";
@@ -61,6 +62,8 @@ export function accepts(s: Shape, x: unknown, v: VersionProfile): boolean {
     case "text":
     case "textString":
       return typeof x === "string" || x instanceof TellrawPart || Array.isArray(x);
+    case "click":
+      return x instanceof ClickEvent;
     case "itemPredicate":
     case "components":
     case "stack":
