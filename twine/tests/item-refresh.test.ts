@@ -36,7 +36,7 @@ describe("item refresh", () => {
   });
 
   it("runs once per build for each player, over every carried slot", () => {
-    expect(all).toMatch(/execute as @a unless score @s twine\.items matches -?\d+ run function test:\S*items\/refresh/);
+    expect(all).toMatch(/as @a unless score @s twine\.items matches -?\d+ run function test:\S*items\/refresh/);
     expect(all).toContain("item modify entity @s enderchest.26 test:twine/refresh_items");
     expect(all).toContain("item modify entity @s weapon.offhand test:twine/refresh_items");
   });

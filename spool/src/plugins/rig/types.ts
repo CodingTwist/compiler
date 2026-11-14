@@ -26,6 +26,12 @@ export interface Rig {
   readonly roots: Selector;
   /** Summons the model here and mounts it on `vehicle`, then runs `mounted` as the vehicle. */
   summonOn(ctx: FunctionContext, vehicle: () => Selector, mounted?: FunctionRef): void;
+  /**
+   * Swaps the executing vehicle's model for a fresh one here, then runs `mounted` as the vehicle.
+   *
+   * Riders that aren't part of the model, like limb bones, move to the new root.
+   */
+  replace(ctx: FunctionContext, mounted?: FunctionRef): void;
   /** Turns the executing vehicle's rig to its yaw. Pitch is never copied, since it tilts the model. */
   face(ctx: FunctionContext): void;
   /** Turns a hit on the executing vehicle's rig hitbox into damage on the vehicle. The model needs a hitbox. */

@@ -1,8 +1,9 @@
 // Brings players' copies of the pack's items up to date after the pack changes: their look,
-// name, lore and model are rewritten from the current definitions on their next tick.
-import { DataComponentType, Item, ItemModifier, LootFunction, Range, ScoreTarget, Selector, Slot, itemSlot } from "helix";
+// name, lore and model are rewritten from the current definitions within a second.
+import { DataComponentType, Item, ItemModifier, LootFunction, Range, ScoreTarget, Selector, Slot, TICKS_PER_SECOND, itemSlot } from "helix";
 import type { Datapack, ItemSlot } from "helix";
 import { atLeast, renderValue } from "helix/internal";
+import { hashOf } from "spool";
 import { declOf } from "./state";
 import type { ItemParts } from "./types";
 
@@ -16,13 +17,6 @@ const SLOTS: ItemSlot[] = [
   Slot.FEET,
   Slot.OFFHAND,
 ];
-
-/** A short stable hash of `text`, as a score value. */
-export const hashOf = (text: string): number => {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
-  return h | 0;
-};
 
 /**
  * Rewrites each item's static parts onto a stack of it, keeping its count and runtime state.
@@ -68,11 +62,10 @@ export function buildItemRefresh(dp: Datapack, parts: ReadonlyMap<unknown, ItemP
     for (const slot of SLOTS) itemSlot(ctx.self, slot).modify(modifier);
     seen.set(build);
   });
+  // Once a second is soon enough after a reload or join.
   twine.createFunction("items/check", "tick").build((ctx) =>
-    ctx
-      .execute()
-      .as(Selector.allPlayers())
-      .unlessScoreMatches(seen, Range.exactly(build))
-      .run((b) => b.call(refresh)),
+    ctx.if(dp.timing.phaseGate(dp, TICKS_PER_SECOND), (c) =>
+      c.execute().as(Selector.allPlayers()).unlessScoreMatches(seen, Range.exactly(build)).run((b) => b.call(refresh)),
+    ),
   );
 }

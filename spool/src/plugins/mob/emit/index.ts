@@ -1,6 +1,8 @@
 // The mob a builder compiles to. Wiring only: each job lives in its own file.
 import { Mob as MobNbt, Range, ScoreTarget } from "helix";
 import { rig } from "../../rig";
+import { renderValue } from "helix/internal";
+import { hashOf } from "../../../hash";
 import type { Datapack, FunctionContext, FunctionRef, Selector } from "helix";
 import { mobPreview, type MobPreview } from "../preview/rig";
 import { registerGesture } from "./gestures";
@@ -96,6 +98,8 @@ export class Mob<S extends string = string> {
     m.handle = stateHandle(m);
 
     m.awakeObj = dp.objective(`${m.name}.awake`);
+    m.verObj = dp.objective("mob.ver");
+    m.version = hashOf([m.def.nbt.entity, m.def.nbt, model.toNbt()].map((x) => renderValue(x as never, dp.version)).join("\n"));
     registerSummon(m);
     for (const g of gestures) registerGesture(m, dp, g);
     if (m.def.tick) {

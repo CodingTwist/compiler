@@ -26,6 +26,10 @@ export class MobParts<S extends string> {
   readonly cooldowns = new Map<string, Objective>();
   /** `#awake`: how many mobs the last wake found. */
   awakeObj!: Objective;
+  /** `mob.ver`: the {@link version} a mob was made at. */
+  verObj!: Objective;
+  /** A hash of the mob's definition, so a mob made by an older build can be brought up to date. */
+  version!: number;
   /** `<mob>.state`: the 1-based index of the state a mob is in, 0 for none. */
   stateObj!: Objective;
   /** `<mob>.state_t`: polls left in a timed state. */

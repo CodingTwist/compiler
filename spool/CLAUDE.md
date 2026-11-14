@@ -141,6 +141,11 @@ per level behind a dispatch on the score (its own function, since the dispatch `
 when `wake` sees `#level` differ from `#applied`, on every live mob. Gesture switches are the
 author's own `when` clause on `DIFFICULTY`.
 
+**Old mobs update themselves.** Each mob is stamped at summon with `mob.ver` = a hash of its NBT and
+model. `wake_one` runs `<name>/refresh` on a mob with a different stamp: `rig.replace` swaps in the
+current model, moving riders that aren't part of it (limb bones) to the new root, then
+`on_difficulty` runs again. The mob's own NBT isn't merged again, since that would also reset its health.
+
 A `Mob` exposes **handles** (`.summon`, `.spawn`, `.wake`, `.gestures.x`, `.states.x`,
 `.onTickFn`), so a consumer never looks a function name up. The plugin
 `dp.allowNbtRead`s `face_one` and cooldown-capped gesture bodies so the report doesn't warn.

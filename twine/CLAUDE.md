@@ -77,6 +77,12 @@ are items too; `itemOf(X)` gives the parts (`item`, `give`, `holders()`, `mods`,
 - `@BenchCarry(Bench)` returns slots and hooks for the bench's carried menu; that bench is then
   built in the declaring module's window, after its `register`, instead of in its own. The carry tag
   defaults to `<host>.in_off`, the one `@OnTap` sets.
+- Old stacks update themselves (`refresh.ts`): a once-a-second check runs `twine/items/refresh` as
+  each player whose `twine.items` score isn't this build's hash of every item. It applies one
+  item modifier to every carried slot: per item and variant, matched on custom_data alone, it sets the
+  item type and components and merges the item's own custom_data. Runtime custom_data,
+  enchantments (installed upgrades) and count stay. Stacks in chests stay old until carried
+  through a later change.
 - The build (`state.ts`) is ambient: set by `mount`, kept afterwards so items resolve while the pack
   is written. Using an item outside a build, or one not in it, throws.
 

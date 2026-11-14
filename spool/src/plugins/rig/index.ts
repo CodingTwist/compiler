@@ -60,6 +60,13 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
   const orphan = `${name}.orphan`;
   const byRotate = atLeast(dp.version, "1.21.2");
 
+  // Passengers first, since killing a vehicle only dismounts its riders.
+  const killFn = () =>
+    sharedFn(dp, "kill", (c) => {
+      c.execute().on(Relation.PASSENGERS).run((b) => b.kill(b.self));
+      c.kill(c.self);
+    });
+
   const faceOne = () =>
     once("face_one", () => {
       const ref = fn("face_one", (c) => {
@@ -107,6 +114,32 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         .on(Relation.PASSENGERS)
         .run((b) => b.tag().remove(b.self, fresh));
     },
+    replace(ctx, mounted) {
+      const [host, old, cur] = [`${name}.host`, `${name}.old`, `${name}.cur`];
+      const near = Range.atMost(4);
+      const oldRoot = () => roots().tag(old).distance(near).limit(1);
+      const rootOf = (c: FunctionContext) => c.execute().on(Relation.PASSENGERS).ifEntity(c.self.tag(`${group}_0`));
+      ctx.tag().add(ctx.self, host);
+      // Off first, since a mob seats one passenger.
+      rootOf(ctx).run((b) => {
+        b.tag().add(b.self, old);
+        b.ride().dismount(b.self);
+      });
+      this.summonOn(ctx, () => Selector.allEntities().tag(host).distance(Range.atMost(1)).limit(1), mounted);
+      rootOf(ctx).run((b) => b.tag().add(b.self, cur));
+      ctx
+        .execute()
+        .as(oldRoot())
+        .on(Relation.PASSENGERS)
+        .unlessEntity(ctx.self.tag(group))
+        .run((b) => {
+          b.ride().dismount(b.self);
+          b.ride().mount(b.self, roots().tag(cur).limit(1));
+        });
+      ctx.execute().as(oldRoot()).run((b) => b.call(killFn()));
+      rootOf(ctx).run((b) => b.tag().remove(b.self, cur));
+      ctx.tag().remove(ctx.self, host);
+    },
     face(ctx) {
       const one = faceOne();
       const chain = ctx.execute();
@@ -142,12 +175,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
     claim: (ctx) =>
       ctx.execute().on(Relation.PASSENGERS).run((b) => b.tag().remove(b.self, orphan)),
     sweep(ctx) {
-      // Passengers first, since killing a vehicle only dismounts its riders.
-      const kill = sharedFn(dp, "kill", (c) => {
-        c.execute().on(Relation.PASSENGERS).run((b) => b.kill(b.self));
-        c.kill(c.self);
-      });
-      ctx.execute().as(roots().tag(orphan)).run((b) => b.call(kill));
+      ctx.execute().as(roots().tag(orphan)).run((b) => b.call(killFn()));
     },
     pose(ctx, self, members, pose, duration) {
       for (const i of members) {

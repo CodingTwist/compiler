@@ -24,10 +24,20 @@ export function wakeBody<S extends string>(
   // Mark-and-sweep orphaned rigs: live mobs clear their rig's mark, and anything still marked is removed.
   // ponytail: runs once a second, so a dead mob's rig can linger up to a second.
   m.rig.markOrphans(ctx);
+  // A mob made by an older build gets the current model and difficulty attributes.
+  // ponytail: its own NBT (equipment, base attributes) isn't redone, since a merge would also reset health.
+  const refresh = m.internal("refresh", (c) => {
+    m.rig.replace(c, onDifficultyFn(m));
+    m.verObj.score(c.self).set(m.version);
+  });
   // One scan to reset every mob (and claim its rig), then one per player for the ones near it.
   const one = m.internal("wake_one", (c) => {
     c.tag().remove(self, m.awakeTag);
     c.tag().remove(self, m.finishingTag);
+    c.execute()
+      .unlessScoreMatches(m.verObj.score(self), Range.exactly(m.version))
+      .at(self)
+      .run((b) => b.call(refresh));
     m.rig.claim(c);
     // ponytail: one line per clock - fine at a handful; a shared "busy" score if a mob grows many.
     for (const obj of clocks) {

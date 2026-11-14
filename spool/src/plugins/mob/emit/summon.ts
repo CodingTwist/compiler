@@ -18,6 +18,7 @@ export function registerSummon<S extends string>(
       // Just summoned here, so `..1` keeps the scans to nearby chunks.
       const here = Range.atMost(1);
       m.rig.summonOn(ctx, () => m.mobs.tag(fresh).distance(here).limit(1), onDifficultyFn(m));
+      m.verObj.score(m.mobs.tag(fresh).distance(here)).set(m.version);
       m.onSummon?.(ctx, () => m.mobs.tag(fresh).distance(here));
       ctx.tag().remove(m.mobs.tag(fresh).distance(here), fresh);
       },
