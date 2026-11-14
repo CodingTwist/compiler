@@ -42,6 +42,7 @@ export class ItemValue extends ItemBuilder {
       hiddenTooltips: [...s.hiddenTooltips],
       extraComponents: [...s.extraComponents],
       vanilla: [...s.vanilla],
+      removed: [...s.removed],
       subPredicates: [...s.subPredicates],
       present: [...s.present],
       container: s.container && [...s.container],

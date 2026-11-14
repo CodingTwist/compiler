@@ -24,6 +24,11 @@ interface CustomItemCommon extends ItemDeclaration {
   model?: Model | ItemModel | ModelRef;
   /** A recipe that makes it, given the item. Registered as `<name>`. */
   recipe?: (self: Item) => RecipeDef;
+  /**
+   * A shapeless recipe from exactly these items, custom ones included: a craft from other items
+   * on the same base is undone. Registered as `<name>`.
+   */
+  craft?: { from: ItemLike[]; count?: number };
   /** The upgrades it takes, by the bench slot each sits in. */
   upgrades?: Record<number, ItemClassRef>;
   /** Pairs of upgrades that can't be on it together. */

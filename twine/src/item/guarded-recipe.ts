@@ -1,0 +1,45 @@
+// A shapeless recipe that undoes crafts made from the wrong items (vanilla recipes only match the
+// item id, so any custom item on the same base would do).
+import { Item, RecipeDef, Selector, Time, Trigger, asItem } from "helix";
+import type { Datapack, ItemLike, RecipeRef } from "helix";
+
+/**
+ * Registers `name`, a shapeless recipe making `count` of `output` from `inputs`, and the events
+ * in `dp` that undo a craft whose grid didn't hold every one of `inputs`. One per group, since the
+ * events' names are fixed.
+ *
+ *   guardedRecipe(dp, "refined_scrap", [Scrap, Scrap, Scrap, Scrap], itemOf(RefinedScrap).item)
+ */
+export function guardedRecipe(dp: Datapack, name: string, inputs: ItemLike[], output: ItemLike, count = 1): RecipeRef {
+  const items = inputs.map(asItem);
+  const bases = items.map((i) => Item(i.baseId()));
+  const out = asItem(output);
+  const recipe = dp.recipe(name, RecipeDef.shapeless(bases, out, count));
+  // Every craft counts as pending and only the right input counts as ok; the gap is undone a
+  // tick later, since the two rewards run in no set order.
+  const pending = dp.objective(`${name}.pending`);
+  const ok = dp.objective(`${name}.ok`);
+  const left = pending.score(Selector.self());
+  // ponytail: refunds bare base items, so a wrong custom input comes back plain; crafters skip the check.
+  const check = dp.createFunction("check").build((ctx) =>
+    ctx
+      .execute()
+      .as(Selector.allPlayers())
+      .run((p) => {
+        left.minus(ok.score(p.self));
+        p.while(left.greaterThan(0), (b) => {
+          b.clear(b.self, out, count);
+          for (const back of bases) b.playerGive(b.self, back);
+          left.remove(1);
+        });
+        left.reset();
+        ok.score(p.self).reset();
+      }),
+  );
+  dp.event("crafted", Trigger.recipeCrafted(recipe), (ctx) => {
+    pending.score(ctx.self).add(1);
+    ctx.schedule().functionAppend(check, Time(1));
+  });
+  dp.event("crafted_ok", Trigger.recipeCrafted(recipe, ...items), (ctx) => ok.score(ctx.self).add(1));
+  return recipe;
+}

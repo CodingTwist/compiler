@@ -1,7 +1,7 @@
 // Lowers loot tables, loot functions and item modifiers to JSON for a version.
 import type { VersionProfile } from "../../../versions/profile";
 import type { ItemModifier } from "../../values/item-modifier";
-import { LootFunction } from "../../values/loot-function";
+import { LootFunction, type NumberProvider } from "../../values/loot-function";
 import { LOOT_FUNCTIONS } from "../../values/schema/vanilla.generated";
 import type {
   LootEntry,
@@ -49,8 +49,17 @@ function functionJson(f: LootFunction, v: VersionProfile): Record<string, unknow
   }
 }
 
-const functionsField = (fns: LootFunction[] | undefined, v: VersionProfile) =>
-  fns?.length ? { functions: fns.map((f) => lootFunctionJson(f, v)) } : {};
+/** A table's, pool's or entry's functions: a `functions` list, or from 26.3 one `modifier`. */
+function functionsField(fns: LootFunction[] | undefined, v: VersionProfile): Record<string, unknown> {
+  if (!fns?.length) return {};
+  const out = fns.map((f) => lootFunctionJson(f, v));
+  if (!atLeast(v, "26.3")) return { functions: out };
+  return { modifier: out.length === 1 ? out[0] : lootFunctionJson(LootFunction.raw("sequence", { functions: out }), v) };
+}
+
+/** A pool's roll count; a range needs its `type` from 26.3. */
+const rollsJson = (n: NumberProvider, v: VersionProfile) =>
+  typeof n === "number" || !atLeast(v, "26.3") ? n : { type: "minecraft:uniform", ...n };
 
 /** The JSON for one loot-pool entry on `v`. */
 export function entryJson(e: LootEntry, v: VersionProfile): Record<string, unknown> {
@@ -83,7 +92,7 @@ export function entryJson(e: LootEntry, v: VersionProfile): Record<string, unkno
 
 function poolJson(p: LootPool, v: VersionProfile): Record<string, unknown> {
   return {
-    rolls: p.rollsValue,
+    rolls: rollsJson(p.rollsValue, v),
     entries: p.entriesList.map((e) => entryJson(e, v)),
     ...functionsField(p.functionsList, v),
   };

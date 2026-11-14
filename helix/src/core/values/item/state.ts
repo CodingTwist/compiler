@@ -44,6 +44,8 @@ export interface ItemState {
   matchByData?: boolean;
   /** Components set with `.set(id, value)`, typed from vanilla-mcdoc. */
   vanilla: { id: string; value: unknown }[];
+  /** Component ids (`minecraft:x`) the stack drops, written `!minecraft:x`. */
+  removed: string[];
 }
 
 /** Whether any structured data/components have been defined. */
@@ -62,7 +64,8 @@ export function hasStructuredData(s: ItemState): boolean {
     s.writtenBook !== undefined ||
     s.consumable !== undefined ||
     s.extraComponents.length > 0 ||
-    s.vanilla.length > 0
+    s.vanilla.length > 0 ||
+    s.removed.length > 0
   );
 }
 

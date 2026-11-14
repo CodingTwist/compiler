@@ -15,6 +15,7 @@ export type { Difficulty } from "spool/plugins/difficulty";
 export { Bench, CustomItem, Upgrade } from "./item/decorators";
 export { BenchCarry, OnAttack, OnRightClick, OnTap, OnUse, WhileHeld } from "./item/handlers";
 export { fitted, itemOf, withUpgrades } from "./item/pack";
+export { guardedRecipe } from "./item/guarded-recipe";
 export { defineBoss, BossBuilder } from "./boss/builder";
 export { defineMob, MobBuilder, writeMobPreview } from "./mob";
 export type {

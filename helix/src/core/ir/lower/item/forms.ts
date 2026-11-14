@@ -68,6 +68,7 @@ function predicateState(s: ItemState): ItemState {
     subPredicates: [...s.subPredicates.filter((p) => p.type !== CUSTOM), ...custom.map((json) => ({ type: CUSTOM, json }))],
     present: s.present,
     vanilla: [],
+    removed: [],
   };
 }
 
@@ -96,6 +97,8 @@ export function toPredicate(
   version: VersionProfile,
 ): Record<string, unknown> {
   const s = predicateState(state);
+  if (state.removed.length)
+    throw new Error(`An item predicate can't test that a component is missing (${state.removed.join(", ")})`);
   if (s.present.length)
     throw new Error(`An item predicate in JSON can't test that a component is present (${s.present.join(", ")}); use it in a command`);
   const id = baseId(s);
@@ -166,6 +169,7 @@ export function toStackNbt(s: ItemState, version: VersionProfile): string {
     if (modern) {
       // The compound uses the component's full id, which `key` holds.
       const entries = modernComponents(s, version).map((c) => {
+        if (c.key?.startsWith("!")) return `"${c.key}":{}`;
         const eq = c.stack.indexOf("=");
         return `"${c.key ?? normalizeId(c.stack.slice(0, eq))}":${c.stack.slice(eq + 1)}`;
       });

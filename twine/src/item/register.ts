@@ -9,6 +9,7 @@ import { defineMod, modBench, modSet, type BenchCarry } from "spool/plugins/mods
 import { raycast } from "spool/plugins/raycast";
 import { modulePath } from "../core/module-fn";
 import type { ModuleRef } from "../core/module.interface";
+import { guardedRecipe } from "./guarded-recipe";
 import { registerVariantRecipes } from "./variant-recipes";
 import { currentBuild, declOf, getItemHandlers, itemName } from "./state";
 import type { BenchMeta, CustomItemMeta, ItemParts, Rarity, UpgradeMeta, VariantParts } from "./types";
@@ -88,7 +89,8 @@ function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
         })
       : undefined;
   if (meta.recipe) dp.recipe(meta.name, meta.recipe(item));
-  registerVariantRecipes(dp, meta, item, variant);
+  registerVariantRecipes(dp, meta, variant);
+  if (meta.craft) guardedRecipe(dp, meta.name, meta.craft.from, item, meta.craft.count);
   if (mods) dp.public("give_upgrades").build((ctx) => mods.all.forEach((m) => ctx.playerGive(ctx.self, m.item)));
   return {
     get item() {

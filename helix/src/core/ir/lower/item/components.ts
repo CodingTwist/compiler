@@ -213,6 +213,7 @@ export function modernComponents(
     // Component SNBT reads like its JSON: the codecs take any number type.
     out.push({ stack: `${id}=${toSnbt(json as NbtInput, version)}`, key: `minecraft:${id}`, json });
   }
+  for (const id of s.removed) out.push({ stack: `!${id}`, key: `!${id}`, json: {} });
   // A stack holds each component once; one set twice (a shortcut, then `.set`) keeps the last.
   return out.filter((c, i) => !c.key || !out.slice(i + 1).some((d) => d.key === c.key));
 }

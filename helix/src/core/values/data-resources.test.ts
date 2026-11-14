@@ -8,11 +8,12 @@ import { LootTableDef, LootPool, LootTableRef } from "./loot-table";
 import { LootFunction } from "./loot-function";
 import { ItemModifier, ItemModifierRef } from "./item-modifier";
 import { RecipeDef, RecipeRef } from "./recipe";
-import { Enchantment } from "./resource.generated";
+import { DataComponentType, Enchantment } from "./resource.generated";
 import { Id } from "./id";
 import { NbtPath } from "./nbt";
 import { NbtRef } from "../frontend/nodes/nbt_ref";
 import { text } from "../frontend/nodes/text";
+import { renderValue } from "../ir/lower/render";
 
 /** Build `dp` and return the parsed JSON at `path` (fails if missing). */
 function emitted(dp: Datapack, path: string): any {
@@ -44,6 +45,22 @@ describe("loot tables", () => {
       function: "minecraft:set_count",
       count: 3,
     });
+  });
+
+  it("writes functions as one modifier and typed roll ranges from 26.3", () => {
+    const dp = new Datapack("testpack", v26_3);
+    dp.lootTable(
+      "x",
+      new LootTableDef("chest").pool(
+        new LootPool().rolls({ min: 1, max: 3 }).item(Item.DIAMOND.count(3)).item(Item.STICK.count(2).named("Rod")),
+      ),
+    );
+    const pool = emitted(dp, "data/testpack/loot_table/x.json").pools[0];
+    expect(pool.rolls).toEqual({ type: "minecraft:uniform", min: 1, max: 3 });
+    expect(pool.entries[0].functions).toBeUndefined();
+    expect(pool.entries[0].modifier).toMatchObject({ type: "minecraft:set_count", count: 3 });
+    expect(pool.entries[1].modifier.type).toBe("minecraft:sequence");
+    expect(pool.entries[1].modifier.functions).toHaveLength(2);
   });
 
   it("uses the plural folder on pre-1.21", () => {
@@ -129,6 +146,17 @@ describe("item modifiers", () => {
         { type: "minecraft:set_custom_data", tag: "{a:1}" },
       ],
     });
+  });
+
+  it("writes a removed component as !id in set_components", () => {
+    const dp = new Datapack("testpack", v26_3);
+    const fresh = Item.STONE.set("enchantment_glint_override", true).remove(DataComponentType("enchantment_glint_override"));
+    dp.itemModifier("unglint", new ItemModifier().apply(LootFunction.setComponents(fresh)));
+    expect(emitted(dp, "data/testpack/item_modifier/unglint.json")).toEqual({
+      type: "minecraft:set_components",
+      components: { "!minecraft:enchantment_glint_override": {} },
+    });
+    expect(renderValue(Item.STONE.remove(DataComponentType("lore")), v26_3)).toBe("minecraft:stone[!minecraft:lore]");
   });
 
   it("emits set_enchantments and set_custom_data", () => {

@@ -53,6 +53,7 @@ export class ItemBuilder extends LoweredValue {
       subPredicates: [],
       present: [],
       vanilla: [],
+      removed: [],
     };
   }
 
@@ -128,6 +129,16 @@ export class ItemBuilder extends LoweredValue {
       s.extraComponents = s.extraComponents.filter((e) => e.name !== id);
       s.vanilla = s.vanilla.filter((e) => e.id !== id);
     }
+    return this;
+  }
+
+  /**
+   * Drops components from the stack it lands on, as `!minecraft:x`, e.g. a glint override
+   * set earlier. Only for stacks it writes (give, `set_components`), not predicates.
+   */
+  remove(...components: DataComponentType[]): this {
+    this.without(...components);
+    this.s.removed.push(...components.map((c) => normalizeId(c.render())));
     return this;
   }
 
