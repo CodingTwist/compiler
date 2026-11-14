@@ -1,5 +1,5 @@
 import type { BuildEnv } from "../core/module.interface";
-import type { EnchantmentEffects, FunctionRef, Item, ItemClassRef, ItemLike, ItemModel, Model, ModelRef, RecipeDef, Selector } from "helix";
+import type { TextComponent, EnchantmentEffects, FunctionRef, Item, ItemClassRef, ItemLike, ItemModel, Model, ModelRef, RecipeDef, Selector } from "helix";
 import type { BenchCarry, ModParts, Mods } from "spool/plugins/mods";
 
 /** What every item declaration has. */
@@ -8,11 +8,12 @@ interface ItemDeclaration {
   name: string;
   /** Build environments it's in, e.g. `["dev"]`. Omit for all. */
   env?: BuildEnv[];
+  /** Its rarity: vanilla's `rarity` component, plus a lore line naming it in that colour. */
+  rarity?: Rarity;
 }
 
-/** What {@link CustomItem} declares. */
-export interface CustomItemMeta extends ItemDeclaration {
-  item: Item;
+/** What every {@link CustomItem} declares, whatever its item. */
+interface CustomItemCommon extends ItemDeclaration {
   /** Its model, registered as `<name>` (a `Model`, or an item definition) and attached to the item. */
   model?: Model | ItemModel | ModelRef;
   /** A recipe that makes it, given the item. Registered as `<name>`. */
@@ -21,8 +22,6 @@ export interface CustomItemMeta extends ItemDeclaration {
   upgrades?: Record<number, ItemClassRef>;
   /** Pairs of upgrades that can't be on it together. */
   conflicts?: readonly (readonly [ItemClassRef, ItemClassRef])[];
-  /** Matches it by all its components, not just its base id: for two items on one base. */
-  exact?: boolean;
   /**
    * Versions of it by key, each made from the finished item: `{ 2: (i) => i.customData({ lv: 2 }) }`.
    * Each gets `<name>/<key>/give`; reach one with `itemOf(X).variant(key)`.
@@ -34,6 +33,34 @@ export interface CustomItemMeta extends ItemDeclaration {
    */
   variantRecipes?: Record<string | number, { from: string | number; with: ItemLike[] }>;
 }
+
+/** Vanilla's item rarities, lowest first. */
+export type Rarity = "common" | "uncommon" | "rare" | "epic";
+
+/**
+ * What {@link CustomItem} declares: an `item`, or a `look` and `label` for an item vanilla does
+ * nothing with.
+ *
+ * It gets the id `custom_data: { smithed: { id: "<ns>:<name>" } }` and is matched by it, unless
+ * `vanilla` is set.
+ */
+export type CustomItemMeta = CustomItemCommon &
+  (
+    | {
+        item: Item;
+        /** Any vanilla `item` counts as this one: no id is added, so it matches by its components. */
+        vanilla?: true;
+        look?: never;
+        label?: never;
+      }
+    | {
+        /** The vanilla item it's drawn as, e.g. `Item.ANCIENT_DEBRIS`. */
+        look: Item;
+        label: TextComponent;
+        item?: never;
+        vanilla?: never;
+      }
+  );
 
 /** One variant's pieces, from {@link ItemParts.variant}. */
 export type VariantParts = Pick<ItemParts, "item" | "give" | "holders">;

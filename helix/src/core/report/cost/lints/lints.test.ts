@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Datapack } from "../../../ir/datapack";
 import { analyzeCost, type LintRule } from "..";
-import { v1_21_4 } from "../../../../versions/profiles";
+import { v1_21_4, v26_3 } from "../../../../versions/profiles";
 
 describe("wiki lints", () => {
   /** Analyse hand-written rendered functions; `tick` is the tick root. */
@@ -393,5 +393,29 @@ describe("wiki lints", () => {
     expect(r.allowedLints.map((l) => l.fn)).toEqual(["child", "hot"]);
     expect(r.allowedLints.map((l) => l.allowed)).toEqual(["tags span types", "tags span types"]);
     expect(lintsOf(files, ["nbt-write", "hot", "x"]).lints).toHaveLength(2);
+  });
+});
+
+describe("leaky-item", () => {
+  const leaky = (line: string) => {
+    const dp = new Datapack("p", v26_3);
+    dp.files = new Map([["f", line]]);
+    return analyzeCost(dp).lints.filter((l) => l.rule === "leaky-item");
+  };
+
+  it("flags pack data on a base vanilla uses", () => {
+    const [l] = leaky("give @s minecraft:iron_nugget[custom_data={trap:1}]");
+    expect(l.hint).toContain("vanilla recipes");
+    expect(leaky("execute as @a run give @s minecraft:ancient_debris[custom_data={a:1}]")[0].hint).toContain("places");
+  });
+
+  it("warns once per base", () => {
+    expect(leaky("give @s minecraft:iron_nugget[custom_data={a:1}]\ngive @s minecraft:iron_nugget[custom_data={b:1}]")).toHaveLength(1);
+  });
+
+  it("leaves plain stacks and inert bases alone", () => {
+    expect(leaky("give @s minecraft:iron_nugget 3")).toEqual([]);
+    expect(leaky("give @s minecraft:recovery_compass[custom_data={a:1}]")).toEqual([]);
+    expect(leaky("item replace block ~ ~ ~ container.0 with minecraft:barrier[custom_data={gui:1}]")).toEqual([]);
   });
 });

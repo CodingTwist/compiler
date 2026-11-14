@@ -34,6 +34,7 @@ import {
   Slot,
   SoundEvent,
   type StoredStack,
+  type FunctionContext,
 } from "helix";
 import { installKit } from "spool";
 import { gui } from "spool/plugins/gui";
@@ -237,3 +238,25 @@ export const counter = defineModule(
 // Every arrow but the first (vanilla's) is a twine item, so a module; the parts register on the root pack.
 const crossbowModule = defineModule({ name: "crossbow", imports: AMMO.slice(1).map((a) => a.constructor as ModuleRef) }, { register: () => crossbow() });
 DatapackFactory.mount(dp, defineModule({ name: "app", imports: [counter, crossbowModule] }, {}));
+
+/** A custom item matched by its id, on a base vanilla can't smelt. */
+export const scrap = Item("minecraft:recovery_compass")
+  .model("minecraft:ancient_debris")
+  .itemName("Scrap")
+  .customData({ smithed: { id: "proof:scrap" } })
+  .matchByData();
+const furnaceWith = (input: Item) => (ctx: FunctionContext) => {
+  ctx.setblock(here, Block("minecraft:air"));
+  ctx.setblock(here, Block("minecraft:furnace"));
+  itemSlot(here, Slot.container(0)).replace(input);
+  itemSlot(here, Slot.container(1)).replace(Item("minecraft:coal"));
+};
+// Renamed, to check the match ignores everything but the id.
+dp.public("scrap/smelt").build(furnaceWith(scrap.copy().named("Junk")));
+dp.public("scrap/smelt_debris").build(furnaceWith(Item("minecraft:ancient_debris")));
+dp.public("scrap/check").build((ctx) => {
+  s("#scrap").set(0);
+  s("#smelted").set(0);
+  ctx.if(itemSlot(here, Slot.container(0)).has(scrap), () => void s("#scrap").set(1));
+  ctx.if(itemSlot(here, Slot.container(2)).has(Item("minecraft:netherite_scrap")), () => void s("#smelted").set(1));
+});

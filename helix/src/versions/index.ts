@@ -1,6 +1,7 @@
 export type {
   PackFormatSpec,
   RegistrySet,
+  ItemUse,
   CommandTree,
   VersionProfile,
 } from "./profile";

@@ -12,7 +12,7 @@ import {
 import type { ItemValue } from "../../../values/item";
 import { COMPONENTS_DATA_VERSION } from "./versions";
 import { toSnbt } from "../nbt/snbt";
-import type { NbtInput } from "../../../values/nbt";
+import { Nbt, NbtValue, type NbtInput } from "../../../values/nbt";
 
 /** The full item-stack string (`id` + data) for `item`. */
 export function itemStack(item: ItemValue, version: VersionProfile): string {
@@ -24,7 +24,7 @@ export function itemStack(item: ItemValue, version: VersionProfile): string {
  * each sub-predicate as `type~snbt`.
  */
 export function itemPredicateArg(item: ItemValue, version: VersionProfile): string {
-  const s = item.s;
+  const s = predicateState(item.s);
   if (!s.subPredicates.length && !s.present.length) return itemStack(item, version);
   if (version.dataVersion < COMPONENTS_DATA_VERSION) {
 unsupported("An item sub-predicate", "1.20.5", version);
@@ -41,6 +41,35 @@ unsupported("An item sub-predicate", "1.20.5", version);
 /** `item` as `item_predicate` JSON. */
 export const itemPredicate = (item: ItemValue, version: VersionProfile) =>
   toPredicate(item.s, version);
+
+/**
+ * `s` as predicates should see it: for a `matchByData` item, only its id, count, `present`
+ * and sub-predicates, with its `custom_data` as one partial match.
+ */
+function predicateState(s: ItemState): ItemState {
+  if (!s.matchByData) return s;
+  const CUSTOM = "minecraft:custom_data";
+  const own = s.extraComponents.find((c) => c.name === "custom_data")?.value;
+  const asked = s.subPredicates.filter((p) => p.type === CUSTOM).map((p) => p.json);
+  const parts = own instanceof NbtValue ? [own.keys() ? own.value : own, ...asked] : asked;
+  const compound = (x: unknown): x is Record<string, NbtInput> =>
+    typeof x === "object" && x !== null && !Array.isArray(x) && !(x instanceof NbtValue) && Object.getPrototypeOf(x) === Object.prototype;
+  // Plain compounds fold into one test; anything else (raw SNBT) stays a test of its own.
+  const merged = Object.assign({}, ...parts.filter(compound)) as Record<string, NbtInput>;
+  const custom = [...(Object.keys(merged).length ? [Nbt(merged)] : []), ...parts.filter((x) => !compound(x))];
+  return {
+    id: s.id,
+    count: s.count,
+    enchantments: [],
+    lore: [],
+    canPlaceOn: [],
+    hiddenTooltips: [],
+    extraComponents: [],
+    subPredicates: [...s.subPredicates.filter((p) => p.type !== CUSTOM), ...custom.map((json) => ({ type: CUSTOM, json }))],
+    present: s.present,
+    vanilla: [],
+  };
+}
 
 /** `item`'s components as a `{ "minecraft:custom_name": ... }` map. */
 export const itemComponents = (item: ItemValue, version: VersionProfile) =>
@@ -63,9 +92,10 @@ export function renderData(s: ItemState, version: VersionProfile): string {
  * This item as `item_predicate` JSON, from the same definitions as `render`.
  */
 export function toPredicate(
-  s: ItemState,
+  state: ItemState,
   version: VersionProfile,
 ): Record<string, unknown> {
+  const s = predicateState(state);
   if (s.present.length)
     throw new Error(`An item predicate in JSON can't test that a component is present (${s.present.join(", ")}); use it in a command`);
   const id = baseId(s);
@@ -91,7 +121,7 @@ export function toPredicate(
 unsupported("An item sub-predicate", "1.20.5", version);
     }
     const predicates: Record<string, unknown> = {};
-    for (const p of s.subPredicates) predicates[p.type] = p.json;
+    for (const p of s.subPredicates) predicates[p.type] = p.json instanceof NbtValue ? toSnbt(p.json, version) : p.json;
     out.predicates = predicates;
   }
   return out;

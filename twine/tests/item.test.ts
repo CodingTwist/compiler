@@ -65,13 +65,48 @@ describe("CustomItem", () => {
     class Root {}
 
     const { files, file } = compile(Root);
-    expect(file("trap/2/give.mcfunction")).toContain("give @s minecraft:iron_nugget[custom_data={lv:2}]");
+    expect(file("trap/2/give.mcfunction")).toContain('give @s minecraft:iron_nugget[custom_data={smithed:{id:"test:trap"},lv:2}]');
     expect(file("recipe/trap_2.json")).toContain("minecraft:iron_ingot");
     const ok = [...files].find(([p]) => p.endsWith("advancement/zzzprivate/trap/2/crafted_ok.json"))?.[1];
     expect(ok).toContain('"recipes": "test:trap_2"');
     expect(ok).toContain("lv:1");
-    expect(file("trap/2/check/exec_0/while_0/pass_0.mcfunction")).toContain("clear @s minecraft:iron_nugget[custom_data={lv:2}] 1");
+    expect(file("trap/2/check/exec_0/while_0/pass_0.mcfunction")).toContain('clear @s minecraft:iron_nugget[custom_data~{smithed:{id:"test:trap"},lv:2}] 1');
     expect(() => itemOf(Trap).variant(3)).toThrow("no variant 3");
+  });
+
+  it("stamps an id and matches by it; a look item is inert, a vanilla one is left alone", () => {
+    @CustomItem({ name: "scrap", look: Item.ANCIENT_DEBRIS, label: "Scrap" })
+    class Scrap {}
+    @CustomItem({ name: "any_bow", item: Item("minecraft:crossbow"), vanilla: true })
+    class AnyBow {}
+    @Module({ name: "check" })
+    class Check {
+      register(dp: import("helix").Datapack) {
+        dp.public("f").build((ctx) => {
+          ctx.clear(ctx.self, Scrap);
+          ctx.clear(ctx.self, AnyBow);
+        });
+      }
+    }
+    @Module({ name: "root", imports: [Scrap, AnyBow, Check] })
+    class Root {}
+
+    const { file } = compile(Root);
+    expect(file("scrap/give.mcfunction")).toBe(
+      'give @s minecraft:recovery_compass[item_name={"text":"Scrap"},item_model="minecraft:ancient_debris",custom_data={smithed:{id:"test:scrap"}}] 1',
+    );
+    expect(file("check/f.mcfunction")).toBe('clear @s minecraft:recovery_compass[custom_data~{smithed:{id:"test:scrap"}}]\nclear @s minecraft:crossbow');
+  });
+
+  it("labels an item with its rarity", () => {
+    @CustomItem({ name: "relic", look: Item.ANCIENT_DEBRIS, label: "Relic", rarity: "epic" })
+    class Relic {}
+    @Module({ name: "root", imports: [Relic] })
+    class Root {}
+
+    const give = compile(Root).file("relic/give.mcfunction");
+    expect(give).toContain('rarity="epic"');
+    expect(give).toContain('lore=[{"text":"Epic","color":"light_purple","italic":false}]');
   });
 
   it("is passed as an item from a module registered first, with upgrades installed", () => {
@@ -91,7 +126,7 @@ describe("CustomItem", () => {
 
     const sell = compile(Root).file("shop/sell.mcfunction")!;
     expect(sell).toMatch(/give @s minecraft:crossbow\[.*"test:scope":1.*"test:stock":1/);
-    expect(sell).toMatch(/give @s minecraft:iron_nugget\[.*Scope.*\] 2/);
+    expect(sell).toMatch(/give @s minecraft:recovery_compass\[.*Scope.*\] 2/);
     expect(sell).toContain("Frost Wand");
   });
 
@@ -171,8 +206,8 @@ describe("item handlers", () => {
     expect(tick).toContain("as @a if items entity @s weapon.mainhand #test:twine/held at @s");
     expect(JSON.parse(file("tags/item/twine/held.json")!).values).toEqual(["minecraft:stick", "minecraft:crossbow", "minecraft:spyglass"]);
     const route = file("zzzprivate/twine/held/route.mcfunction")!;
-    expect(route).toContain("if predicate test:zzz/holding/stick unless score #chill");
-    expect(route).toMatch(/if predicate test:zzz\/holding\/crossbow if score #zone \S+ matches 1/);
+    expect(route).toMatch(/if predicate test:zzz\/holding\/stick_\w+ unless score #chill/);
+    expect(route).toMatch(/if predicate test:zzz\/holding\/crossbow_\w+ if score #zone \S+ matches 1/);
     expect(route).toMatch(/if predicate test:zzz\/holding\/spyglass_\w+ if score #zone/);
     expect(route).toContain("say look");
   });

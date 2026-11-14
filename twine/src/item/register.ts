@@ -1,8 +1,9 @@
 // Registers each item once per build, in its own folder: upgrades, then the items that take them,
 // then their benches. Items register before modules, so any module can use them.
-import { Item, ItemModel, Model, Selector, asItem, holdingPredicate } from "helix";
+import { Color, Item, ItemModel, Model, Selector, asItem, holdingPredicate } from "helix";
+import { text } from "helix";
 import type { Datapack, ItemClassRef } from "helix";
-import { installKit } from "spool";
+import { inertItem, installKit } from "spool";
 import { gui, guiPlacer } from "spool/plugins/gui";
 import { defineMod, modBench, modSet, type BenchCarry } from "spool/plugins/mods";
 import { raycast } from "spool/plugins/raycast";
@@ -10,7 +11,7 @@ import { modulePath } from "../core/module-fn";
 import type { ModuleRef } from "../core/module.interface";
 import { registerVariantRecipes } from "./variant-recipes";
 import { currentBuild, declOf, getItemHandlers, itemName } from "./state";
-import type { BenchMeta, CustomItemMeta, ItemParts, UpgradeMeta, VariantParts } from "./types";
+import type { BenchMeta, CustomItemMeta, ItemParts, Rarity, UpgradeMeta, VariantParts } from "./types";
 
 /** `cls`'s parts, registering it first if it hasn't been. Throws if it isn't in the build. */
 export function ensureItem(cls: ItemClassRef): ItemParts {
@@ -46,6 +47,16 @@ const fail = (message: string): never => {
 const giveFn = (dp: Datapack, item: Item) => dp.public("give").build((ctx) => ctx.playerGive(ctx.self, item));
 const holders = (dp: Datapack, item: Item, exact?: boolean) => () => Selector.allPlayers().predicate(holdingPredicate(dp, item, { exact }));
 
+/** A fresh copy of the item `meta` declares, before its id and model. */
+const baseOf = (meta: CustomItemMeta): Item => (meta.item ? meta.item.copy() : inertItem(meta.look.baseId()).itemName(meta.label));
+
+/** The colour vanilla draws each rarity's name in. */
+const RARITY_COLOR: Record<Rarity, Color> = { common: Color.WHITE, uncommon: Color.YELLOW, rare: Color.AQUA, epic: Color.LIGHT_PURPLE };
+
+/** Sets `item`'s rarity and adds a lore line naming it. */
+const withRarity = (item: Item, rarity: Rarity): Item =>
+  item.set("rarity", rarity).lore(text(rarity[0].toUpperCase() + rarity.slice(1)).color(RARITY_COLOR[rarity]).italic(false));
+
 function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
   const model =
     meta.model instanceof Model
@@ -53,7 +64,10 @@ function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
       : meta.model instanceof ItemModel
         ? dp.itemDefinition(meta.name, meta.model)
         : meta.model;
-  const item = model ? meta.item.copy().model(model) : meta.item;
+  const item = baseOf(meta);
+  if (!meta.vanilla) item.customData({ smithed: { id: `${currentBuild().dp.name}:${meta.name}` } }).matchByData();
+  if (model) item.model(model);
+  if (meta.rarity) withRarity(item, meta.rarity);
   const upgrades = Object.entries(meta.upgrades ?? {});
   const mods =
     upgrades.length > 0
@@ -64,7 +78,7 @@ function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
         })
       : undefined;
   if (meta.recipe) dp.recipe(meta.name, meta.recipe(item));
-  // Matched exactly, since variants share a base id.
+  // Each matches on its whole custom_data, so variants with different data stay apart.
   const variants = new Map<string, VariantParts>(
     Object.entries(meta.variants ?? {}).map(([key, make]) => {
       const v = make(item.copy());
@@ -79,7 +93,7 @@ function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
       return item.copy();
     },
     give: giveFn(dp, item),
-    holders: holders(dp, item, meta.exact),
+    holders: holders(dp, item),
     get mods() {
       return mods ?? fail(`${meta.name} takes no upgrades`);
     },
@@ -95,7 +109,10 @@ function registerUpgrade(dp: Datapack, cls: ItemClassRef, meta: UpgradeMeta): It
   const bases = new Map<string, Item>();
   for (const ref of currentBuild().graph.nodes.keys()) {
     const decl = declOf(ref);
-    if (decl?.kind === "item" && Object.values(decl.meta.upgrades ?? {}).includes(cls)) bases.set(decl.meta.item.baseId(), decl.meta.item);
+    if (decl?.kind === "item" && Object.values(decl.meta.upgrades ?? {}).includes(cls)) {
+      const base = baseOf(decl.meta);
+      bases.set(base.baseId(), base);
+    }
   }
   const takers = [...bases.values()];
   const supportedItems = takers.length === 1 ? takers[0] : dp.itemTag(`${meta.name}_takers`, takers);
@@ -104,6 +121,7 @@ function registerUpgrade(dp: Datapack, cls: ItemClassRef, meta: UpgradeMeta): It
     { id: meta.name, look: meta.look, name: meta.label, lore: meta.lore, effects: meta.effects, ghost: meta.ghost },
     { supportedItems },
   );
+  if (meta.rarity) withRarity(mod.item, meta.rarity);
   return {
     get item() {
       return mod.item.copy();
@@ -120,17 +138,20 @@ function registerUpgrade(dp: Datapack, cls: ItemClassRef, meta: UpgradeMeta): It
 
 function registerBench(dp: Datapack, cls: ItemClassRef, meta: BenchMeta): ItemParts {
   const placer = guiPlacer(dp, "bench", meta);
+  if (meta.rarity) withRarity(placer, meta.rarity);
   if (meta.recipe) dp.recipe(meta.name, meta.recipe(placer));
   // A module adding to the carried menu builds it in its own register, once its parts exist.
   const carried = [...currentBuild().graph.nodes.values()].some((n) =>
     getItemHandlers(n.instance).some((h) => h.kind === "benchCarry" && h.item === cls),
   );
   if (!carried) buildBench(cls, {});
+  const give = giveFn(dp, placer);
+  dp.allow("leaky-item", give, "a bench placer is meant to be placed");
   return {
     get item() {
       return placer.copy();
     },
-    give: giveFn(dp, placer),
+    give,
     holders: holders(dp, placer),
     get mods() {
       return ensureItem(meta.for).mods;

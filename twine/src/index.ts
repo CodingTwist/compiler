@@ -33,7 +33,7 @@ export type {
   PhaseOpts,
 } from "./boss/builder";
 export { registerItem, registerItemGiveCommands } from "./item/registry";
-export type { BenchMeta, CustomItemMeta, ItemParts, UpgradeMeta, VariantParts } from "./item/types";
+export type { BenchMeta, CustomItemMeta, ItemParts, Rarity, UpgradeMeta, VariantParts } from "./item/types";
 export type { ItemClass } from "./core/module.interface";
 export { StateMachine } from "./state-machine";
 export type { StateBody, StateConfig } from "./state-machine";

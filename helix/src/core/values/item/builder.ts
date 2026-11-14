@@ -6,7 +6,7 @@ import { TellrawPart } from "../../frontend/nodes/tellraw_part";
 import { FireworkValue } from "../firework";
 import { ModelRef } from "../model";
 import { CommandValue, LoweredValue } from "../value";
-import { Nbt, type NbtInput } from "../nbt";
+import { Nbt, NbtValue, type NbtInput } from "../nbt";
 import type { DataComponentType, Enchantment, MobEffect } from "../resource.generated";
 import type { BlockValue } from "../block";
 import type { DAMAGE_TYPE_TAGS } from "../../../versions/data/ids";
@@ -20,6 +20,12 @@ function normalizeBlockRef(ref: string): string {
   return ref.startsWith("#")
     ? "#" + normalizeId(ref.slice(1))
     : normalizeId(ref);
+}
+
+/** `next` merged over `old` when both are compounds, else `next`. */
+function mergeCompounds(old: unknown, next: NbtValue): NbtValue {
+  if (!(old instanceof NbtValue) || !old.keys() || !next.keys()) return next;
+  return Nbt({ ...(old.value as Record<string, NbtInput>), ...(next.value as Record<string, NbtInput>) });
 }
 
 /** A potion's colour and effects, for {@link ItemBuilder.potionContents}. */
@@ -111,16 +117,26 @@ export class ItemBuilder extends LoweredValue {
   }
 
   /**
-   * `minecraft:custom_data`: pack-owned data on the stack.
+   * `minecraft:custom_data`: pack-owned data on the stack. Merges into what's there.
    *
    * Matches exactly in item predicates; use `.subPredicate("custom_data", ...)` for a
-   * partial match.
+   * partial match, or {@link matchByData}.
    */
   customData(value: NbtInput): this {
-    const nbt = Nbt(value);
+    const old = this.s.extraComponents.find((c) => c.name === "custom_data")?.value;
+    const nbt = mergeCompounds(old, Nbt(value));
     // JSON as its SNBT text, which keeps number types: a JSON `2` reads as `2b` and never
     // matches the item's `2`.
     return this.raw("custom_data", nbt, { key: "minecraft:custom_data", json: nbt });
+  }
+
+  /**
+   * Item predicates for this item test only its id and `custom_data`, so a renamed or edited
+   * stack still matches.
+   */
+  matchByData(): this {
+    this.s.matchByData = true;
+    return this;
   }
 
   /** `minecraft:potion_contents` with a custom colour and effects, as on a tipped arrow or potion. */

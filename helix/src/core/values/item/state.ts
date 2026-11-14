@@ -40,6 +40,8 @@ export interface ItemState {
   subPredicates: { type: string; json: unknown }[];
   /** Components an item predicate requires present, whatever their value. */
   present: string[];
+  /** Predicates test only the id and `custom_data`. */
+  matchByData?: boolean;
   /** Components set with `.set(id, value)`, typed from vanilla-mcdoc. */
   vanilla: { id: string; value: unknown }[];
 }

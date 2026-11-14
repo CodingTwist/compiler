@@ -1,5 +1,6 @@
 import { CONDITION_PROPERTIES, Item, ItemModel, ItemModifier, LootFunction } from "helix";
 import type { Datapack, EnchantmentDef } from "helix";
+import { inertItem } from "../../inert";
 import type { ModDef, ModParts, Mods, ModSetSpec, ModsSpec } from "./types";
 
 /**
@@ -15,7 +16,7 @@ export function defineMod(dp: Datapack, def: ModDef, opts: { name?: string; supp
     effects: def.effects ?? {},
   });
   // The custom_data key is what existing mod items in a world are matched by; keep it.
-  const item = Item("minecraft:iron_nugget").itemName(def.name).lore(def.lore).model(def.look).customData({ workbench_mod: def.id });
+  const item = inertItem(def.look).itemName(def.name).lore(def.lore).customData({ workbench_mod: def.id });
   const set = (level: number) => new ItemModifier().apply(LootFunction.setEnchantments([[enchantment, level]]));
   return {
     def,

@@ -94,7 +94,8 @@ export type LintRule =
   | "group-execute"
   | "duplicate-function"
   | "chain-limit"
-  | "plumbing";
+  | "plumbing"
+  | "leaky-item";
 
 export interface Lint {
   rule: LintRule;

@@ -46,9 +46,13 @@ async function fetchVersion(id) {
   const meta = versions.find((v) => v.id === id);
   if (!meta) throw new Error(`Version "${id}" not found in mcmeta versions`);
 
-  const [registries, commands] = await Promise.all([
-    fetchJson(`${RAW}/${id}-summary/registries/data.min.json`),
-    fetchJson(`${RAW}/${id}-summary/commands/data.min.json`),
+  const summary = (file) => `${RAW}/${id}-summary/${file}/data.min.json`;
+  const [registries, commands, components, recipes, itemTags] = await Promise.all([
+    fetchJson(summary("registries")),
+    fetchJson(summary("commands")),
+    fetchJson(summary("item_components")).catch(() => ({})), // none before 1.20.5
+    fetchJson(summary("data/recipe")),
+    fetchJson(summary("data/tag/item")),
   ]);
 
   const data = {
@@ -63,6 +67,7 @@ async function fetchVersion(id) {
     resourcePackVersionMinor: meta.resource_pack_version_minor ?? 0,
     registries,
     commands: normalizeTree(commands),
+    itemUses: itemUses(registries, components, recipes, itemTags),
   };
 
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -70,9 +75,48 @@ async function fetchVersion(id) {
   return dataFile(id);
 }
 
+const bare = (id) => id.replace(/^minecraft:/, "");
+
+/**
+ * What vanilla does with each item: `place` (it's also a block id), `eat` (consumable by
+ * default) and `craft` (an ingredient of any recipe, tags expanded). Lists of bare ids.
+ */
+function itemUses(registries, components, recipes, itemTags) {
+  // ponytail: items placing a block of another name (seeds, redstone, string) aren't in `place`.
+  const blocks = new Set(registries.block);
+  const place = registries.item.filter((i) => blocks.has(i) && i !== "air");
+  const eat = Object.entries(components)
+    .filter(([, c]) => "minecraft:consumable" in c)
+    .map(([i]) => bare(i));
+  const tagItems = (name, seen = new Set()) => {
+    if (seen.has(name)) return [];
+    seen.add(name);
+    return (itemTags[name]?.values ?? []).flatMap((v) => {
+      const ref = typeof v === "string" ? v : v.id;
+      return ref.startsWith("#") ? tagItems(bare(ref.slice(1)), seen) : [bare(ref)];
+    });
+  };
+  const craft = new Set();
+  // Ingredients are ids, `#tags`, `{item}`/`{tag}` objects (before 1.21.2) or lists of them.
+  const ingredient = (x) => {
+    if (typeof x === "string") for (const i of x.startsWith("#") ? tagItems(bare(x.slice(1))) : [bare(x)]) craft.add(i);
+    else if (Array.isArray(x)) x.forEach(ingredient);
+    else if (x && typeof x === "object") {
+      if (x.item) ingredient(x.item);
+      if (x.tag) ingredient(`#${x.tag}`);
+    }
+  };
+  for (const r of Object.values(recipes)) {
+    for (const field of ["ingredient", "ingredients", "template", "base", "addition"]) ingredient(r[field]);
+    Object.values(r.key ?? {}).forEach(ingredient);
+  }
+  return { place, eat, craft: [...craft].sort() };
+}
+
 async function sync(force) {
   for (const id of readManifest()) {
-    if (!force && fs.existsSync(dataFile(id))) {
+    const present = fs.existsSync(dataFile(id)) && "itemUses" in JSON.parse(fs.readFileSync(dataFile(id), "utf-8"));
+    if (!force && present) {
       console.error(`skip ${id} (data present)`);
       continue;
     }

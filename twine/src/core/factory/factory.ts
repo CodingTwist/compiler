@@ -142,6 +142,9 @@ export class DatapackFactory {
     // Every area gates, as in the tick.
     const tickGates = gateChecks(graph, gated, switches, flags, () => true);
     buildHeld(dp, held, tickGates);
+    // One command to try every item while building a pack.
+    const items = [...currentBuild().parts.values()];
+    if (items.length > 0) dp.public("give_all").build((ctx) => items.forEach((p) => ctx.call(p.give)));
     const w: Wiring = {
       graph,
       flags,

@@ -57,16 +57,10 @@ export function wireItemHandlers(dp: Datapack, instance: object, ref: ModuleRef)
     const item = parts.item;
     if (h.kind === "use") dp.event(`${name}_use`, Trigger.usingItem(item), body);
     if (h.kind === "attack") dp.event(`${name}_attack`, Trigger.playerHurtEntity(item), body);
-    if (h.kind === "held") {
-      const decl = declOf(cls);
-      const exact = decl?.kind === "item" ? decl.meta.exact : undefined;
-      currentBuild().held.push({ ref, item, exact, fn: dp.createFunction(`${name}_held`).build(body) });
-    }
+    if (h.kind === "held") currentBuild().held.push({ ref, item, fn: dp.createFunction(`${name}_held`).build(body) });
     if (h.kind === "rightClick") {
       once(h, name);
-      const decl = declOf(cls);
-      const exact = decl?.kind === "item" ? decl.meta.exact : undefined;
-      rightClick(dp, name, holdingPredicate(dp, item, { exact }), usedStatCriteria(item), body);
+      rightClick(dp, name, holdingPredicate(dp, item), usedStatCriteria(item), body);
     }
     if (h.kind === "tap") {
       once(h, name);

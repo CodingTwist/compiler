@@ -39,6 +39,9 @@ use ids like `26.2`.)
 - **paths** - singular `function` / `tags/function` for data version ≥ 3953
   (1.21), plural otherwise.
 - **pack** - scalar `pack_format` below pack format 80, min/max range at/above.
+- **itemUses** - what vanilla does with each item (`place`, `eat`, `craft`), derived at fetch
+  from mcmeta's item components, recipes and item tags. The `leaky-item` report lint reads it.
+  `sync` re-fetches data saved before this field existed.
 
 > The build (`... && tsc && node scripts/copy-data.mjs`) copies the fetched
 > `src/versions/data/*.json` into `dist`, since `tsc` does not copy non-`.ts`

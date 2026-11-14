@@ -1,5 +1,6 @@
 import {
   CommandTree,
+  ItemUse,
   PackFormatSpec,
   RegistrySet,
   VersionProfile,
@@ -36,6 +37,16 @@ export interface RawProfile {
   /** mcmeta registry key -> ids WITHOUT the `minecraft:` namespace. */
   registries: Record<string, string[]>;
   commands: CommandTree;
+  /** Bare item ids by what vanilla does with them; missing in data fetched before it existed. */
+  itemUses?: Record<ItemUse, string[]>;
+}
+
+function itemUses(raw: RawProfile): Map<string, ItemUse[]> {
+  const out = new Map<string, ItemUse[]>();
+  for (const [use, ids] of Object.entries(raw.itemUses ?? {}) as [ItemUse, string[]][]) {
+    for (const id of ids) out.set(`minecraft:${id}`, [...(out.get(`minecraft:${id}`) ?? []), use]);
+  }
+  return out;
 }
 
 /** A `pack_format` (major/minor) as the scalar/range shape the mcmeta version dictates. */
@@ -119,6 +130,7 @@ export function profileFromRaw(raw: RawProfile): VersionProfile {
         new Set(ids.map((id) => `minecraft:${id}`)),
       ]),
     ),
+    itemUses: itemUses(raw),
     commands: raw.commands,
   };
 }

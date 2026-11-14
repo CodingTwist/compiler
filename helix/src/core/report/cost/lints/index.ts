@@ -19,6 +19,7 @@ import {
 import { duplicateFunctions } from "./duplicate";
 import { chainLimit } from "./chain";
 import { plumbing } from "./plumbing";
+import { leakyItem } from "./leaky-item";
 import { collectScans, nbtWrite, pollTrigger, repeatedSelector } from "./tick";
 import type { AddLint, FnState, LineCheck } from "./types";
 
@@ -35,6 +36,7 @@ export function lint(
 
   const lints: Lint[] = [];
   const allowedLints: Lint[] = [];
+  const leakyBases = new Set<string>();
   const addFor = (fn: string): AddLint => {
     const p = period.get(fn);
     return (rule, line, i, hint, at) => {
@@ -81,6 +83,7 @@ export function lint(
       redundantAs(c);
       macroScoreSet(c);
       missingType(c, state);
+      leakyItem(c, dp.version, leakyBases);
       if (p === undefined) continue;
       nbtWrite(c);
       collectScans(c, state);

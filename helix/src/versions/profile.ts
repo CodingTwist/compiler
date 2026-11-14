@@ -20,6 +20,9 @@ export interface RegistrySet {
   fluids: ReadonlySet<string>;
 }
 
+/** Something vanilla does with an item: places it, eats it, or uses it in a recipe. */
+export type ItemUse = "place" | "eat" | "craft";
+
 /** The Brigadier command tree (commands.json root). */
 export type CommandTree = BrigadierNode;
 
@@ -66,5 +69,7 @@ export interface VersionProfile {
   registries: RegistrySet;
   /** Every mcmeta registry by key (`loot_function_type`, `tag/block`, …), ids namespaced. */
   allRegistries: ReadonlyMap<string, ReadonlySet<string>>;
+  /** What vanilla does with each item that has a use, by namespaced id. */
+  itemUses: ReadonlyMap<string, readonly ItemUse[]>;
   commands: CommandTree;
 }

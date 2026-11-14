@@ -13,6 +13,7 @@
 
 export type { KitPlugin } from "./plugin";
 export { installKit } from "./kit";
+export { INERT_BASE, inertItem } from "./inert";
 
 // Type for `dp.entitySet()` results. Doesn't install the plugin.
 export { EntitySet } from "./plugins/entity_set";
