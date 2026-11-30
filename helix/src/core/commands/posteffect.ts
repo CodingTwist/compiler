@@ -3,13 +3,13 @@ import { CommandPart, TreeCommandNode } from "../ir/node";
 import { Effect } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart, single } from "./base";
-import { Id } from "../values";
+import { PostEffect } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 
 /** The `posteffect` subcommands; get one from `ctx.posteffect()`. */
 export class PosteffectBuilder extends CommandBuilder<TreeCommandNode> {
   /** `posteffect add <targets> <posteffect>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
-  add(targets: Selector, posteffect: Id): this {
+  add(targets: Selector, posteffect: PostEffect): this {
     this.$set(
       litPart("posteffect"),
       litPart("add"),
@@ -36,7 +36,7 @@ export class PosteffectBuilder extends CommandBuilder<TreeCommandNode> {
   }
 
   /** `posteffect remove <targets> <posteffect>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
-  remove(targets: Selector, posteffect: Id): this {
+  remove(targets: Selector, posteffect: PostEffect): this {
     this.$set(
       litPart("posteffect"),
       litPart("remove"),

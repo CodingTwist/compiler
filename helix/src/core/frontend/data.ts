@@ -3,6 +3,7 @@
 //   const state = ctx.storage("example:state");
 //   state.set("players", ctx.entity(Selector.self()).at("SelectedItem"));
 //   state.get("players");
+import { Storage } from "../values/storage";
 import {
   DataOpNode,
   DataSourceSpec,
@@ -10,7 +11,7 @@ import {
   NbtTargetSpec,
 } from "../commands/data_op";
 import type { ArgInput } from "../values/value";
-import { Id, Nbt, NbtPath, Pos } from "../values";
+import { Nbt, NbtPath, Pos } from "../values";
 import { Selector } from "./nodes/selector";
 import { NbtRef } from "./nodes/nbt_ref";
 import { FunctionContext } from "./context";
@@ -127,8 +128,8 @@ export class NbtHolder {
 
 declare module "./context" {
   interface FunctionContext {
-    /** Command storage as an NBT holder: `ctx.storage(Id("ns:id")).set(...)`. */
-    storage(id: Id): NbtHolder;
+    /** Command storage as an NBT holder: `ctx.storage(dp.storage("state")).set(...)`. */
+    storage(id: Storage): NbtHolder;
     /** An entity's NBT as a holder: `ctx.entity(Selector.self()).get("Health")`. */
     entity(target: Selector): NbtHolder;
     /** A block's NBT as a holder: `ctx.block(Pos.here()).remove("Items[0]")`. */
@@ -136,7 +137,7 @@ declare module "./context" {
   }
 }
 
-FunctionContext.prototype.storage = function (this: FunctionContext, id: Id) {
+FunctionContext.prototype.storage = function (this: FunctionContext, id: Storage) {
   return new NbtHolder(this, { kind: "storage", locator: id });
 };
 FunctionContext.prototype.entity = function (

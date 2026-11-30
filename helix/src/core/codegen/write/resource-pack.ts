@@ -46,10 +46,16 @@ function copyAssets(dp: Datapack, outDir: string) {
       fs.copyFileSync(path.join(dir, rel), dest);
     }
   }
-  for (const id of dp.postEffectIds) {
+  requireAssets(dp, "postEffect", dp.postEffectIds, "post_effect", ".json");
+  requireAssets(dp, "texture", dp.textureIds, "textures", ".png");
+}
+
+/** Throws if an id requested through `dp.<what>` has no file in any `addAssets` folder. */
+function requireAssets(dp: Datapack, what: string, ids: ReadonlySet<string>, folder: string, ext: string) {
+  for (const id of ids) {
     const [ns, name] = id.split(":");
-    const rel = path.join(ns, "post_effect", `${name}.json`);
+    const rel = path.join(ns, folder, `${name}${ext}`);
     if (!dp.assetSources.some((dir) => fs.existsSync(path.join(dir, rel))))
-      throw new Error(`postEffect: ${id} has no assets/${rel} in any addAssets folder`);
+      throw new Error(`${what}: ${id} has no assets/${rel} in any addAssets folder`);
   }
 }

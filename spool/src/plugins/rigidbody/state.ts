@@ -1,5 +1,5 @@
 // Objectives, per-body vectors, scratch slots and the function table the engine shares.
-import { EntityType, Id, Objective, ScoreTarget, ScoreVec3, Selector } from "helix";
+import { EntityType, Objective, ScoreTarget, ScoreVec3, Selector } from "helix";
 import type { Datapack, Score } from "helix";
 import { locator } from "../locator";
 
@@ -146,7 +146,7 @@ export function createState(dp: Datapack) {
     objectives,
     fn,
     /** Render buffer, so each body costs two entity writes instead of seven. */
-    render: Id(`${dp.name}:rb/render`),
+    render: dp.storage("rb/render"),
     locator: locator(dp),
   };
 }

@@ -10,6 +10,7 @@ import { ItemModifier, ItemModifierRef } from "./item-modifier";
 import { RecipeDef, RecipeRef } from "./recipe";
 import { DataComponentType, Enchantment } from "./resource.generated";
 import { Id } from "./id";
+import { Storage } from "./storage";
 import { NbtPath } from "./nbt";
 import { NbtRef } from "../frontend/nodes/nbt_ref";
 import { text } from "../frontend/nodes/text";
@@ -183,7 +184,7 @@ describe("item modifiers", () => {
   });
   it("emits set_lore with storage text resolved as this", () => {
     const dp = new Datapack("testpack", v1_21_4);
-    const count = NbtRef.storage(Id("testpack:tmp"), NbtPath("n"));
+    const count = NbtRef.storage(new Storage("testpack:tmp"), NbtPath("n"));
     dp.itemModifier("tip", new ItemModifier().apply(LootFunction.setLore(["Ammo", [text("Left: "), count]])));
     expect(emitted(dp, "data/testpack/item_modifier/tip.json")).toEqual({
       function: "minecraft:set_lore",

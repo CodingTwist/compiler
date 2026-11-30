@@ -1,4 +1,5 @@
 // The `/compute` ops the int and float languages share.
+import { Storage } from "../storage";
 import { PredicateRef } from "../predicate";
 import { Id } from "../id";
 import { NbtPath } from "../nbt";
@@ -91,12 +92,12 @@ export function sharedOps<P extends ProviderBase, R extends number | P>(
       ),
 
     /** Read a number out of command storage. */
-    storage: (storage: Id | string, path: NbtPath | string, fallback?: R): P =>
+    storage: (storage: Storage, path: NbtPath | string, fallback?: R): P =>
       wrap(
         fields({
           type: lit("storage"),
           storage: lit(
-            typeof storage === "string" ? Id(storage).render() : storage.render(),
+            storage.render(),
           ),
           path: lit(typeof path === "string" ? path : path.render()),
           fallback: fallback === undefined ? undefined : op(fallback),

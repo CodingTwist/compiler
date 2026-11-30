@@ -8,6 +8,7 @@ import {
   Id,
   Pos,
   Structure,
+  Template,
   TemplateMirror,
   TemplatePool,
   TemplateRotation,
@@ -49,7 +50,7 @@ export class PlaceBuilder extends CommandBuilder<TreeCommandNode> {
 
   /** `place template <template> [pos] [rotation] [mirror] [integrity] [seed]` */
   template(
-    template: Id,
+    template: Template,
     pos?: Pos,
     rotation?: TemplateRotation,
     mirror?: TemplateMirror,
@@ -67,7 +68,7 @@ export class PlaceBuilder extends CommandBuilder<TreeCommandNode> {
 
   /** `place template <template> <pos> <rotation> <mirror> <integrity> <seed> strict` Not in 1.20.1, 1.20.4, 1.21.4. */
   templateStrict(
-    template: Id,
+    template: Template,
     pos: Pos,
     rotation: TemplateRotation,
     mirror: TemplateMirror,

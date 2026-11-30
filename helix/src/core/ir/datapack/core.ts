@@ -7,6 +7,8 @@ import { toChains } from "../../commands/if/normalize";
 import { supportsCommand } from "../../../versions/capabilities";
 import { VersionProfile } from "../../../versions/profile";
 import type { ClearFill } from "../../codegen/structure";
+import { Template } from "../../values/template";
+import { Storage } from "../../values/storage";
 import { ScoreboardTiming } from "../../timing/scoreboard-timing";
 import { DEFAULT_TARGET, RuntimeTarget } from "../target";
 import type { LineInfo } from "../line-info";
@@ -99,6 +101,7 @@ export class DatapackCore {
   private structureDirs: string[] = [];
   // `_clear` structure variants to derive, keyed by structure path, with their fill block.
   private clearVariants = new Map<string, ClearFill>();
+  private templates = new Set<string>();
 
   constructor(
     name: string,
@@ -172,6 +175,30 @@ export class DatapackCore {
   addStructures(dir: string): this {
     this.structureDirs.push(dir);
     return this;
+  }
+
+  /**
+   * A structure template for `ctx.place().template(...)`: `dp.template("cog")` is `<ns>:cog`.
+   * When the pack ships structures, writing it fails if a template in its own namespace isn't
+   * among them (or a requested `_clear` variant), so a typo fails the build.
+   */
+  template(name: string): Template {
+    const id = name.includes(":") ? name : `${this.name}:${name}`;
+    this.templates.add(id);
+    return new Template(id);
+  }
+
+  /** A command storage: `dp.storage("state")` is `<ns>:state`. */
+  storage(name: string): Storage {
+    return new Storage(name.includes(":") ? name : `${this.name}:${name}`);
+  }
+
+  /**
+   * Templates requested via {@link template}, for the datapack writer.
+   * @internal
+   */
+  get templateIds(): ReadonlySet<string> {
+    return this.templates;
   }
 
   /**

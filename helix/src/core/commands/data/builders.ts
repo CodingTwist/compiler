@@ -1,6 +1,7 @@
 // `ctx.data()` builders, split one level at the first sub-command (get/merge/modify/remove).
+import { Storage } from "../../values/storage";
 import { CommandBuilder } from "../base";
-import { Id, Nbt, NbtPath, Pos, warnRawEntityNbt } from "../../values";
+import { Nbt, NbtPath, Pos, warnRawEntityNbt } from "../../values";
 import { Selector } from "../../frontend/nodes/selector";
 import { DataNode } from "./args";
 
@@ -29,7 +30,7 @@ export class DataMergeBuilder extends CommandBuilder<DataNode> {
   block(targetPos: Pos, value: Nbt): void {
     this.node.args = { sub: "mergeBlock", targetPos, value };
   }
-  storage(target: Id, value: Nbt): void {
+  storage(target: Storage, value: Nbt): void {
     this.node.args = { sub: "mergeStorage", target, value };
   }
 }
@@ -41,7 +42,7 @@ export class DataGetBuilder extends CommandBuilder<DataNode> {
   entity(target: Selector, path?: NbtPath, scale?: number): void {
     this.node.args = { sub: "getEntity", target, path, scale };
   }
-  storage(target: Id, path?: NbtPath, scale?: number): void {
+  storage(target: Storage, path?: NbtPath, scale?: number): void {
     this.node.args = { sub: "getStorage", target, path, scale };
   }
 }
@@ -53,14 +54,14 @@ export class DataRemoveBuilder extends CommandBuilder<DataNode> {
   entity(target: Selector, path: NbtPath): void {
     this.node.args = { sub: "removeEntity", target, path };
   }
-  storage(target: Id, path: NbtPath): void {
+  storage(target: Storage, path: NbtPath): void {
     this.node.args = { sub: "removeStorage", target, path };
   }
 }
 
 export class DataModifyBuilder extends CommandBuilder<DataNode> {
   storageMergeFromEntity(
-    target: Id,
+    target: Storage,
     targetPath: NbtPath,
     source: Selector,
     sourcePath?: NbtPath,

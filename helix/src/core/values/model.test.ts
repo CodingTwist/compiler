@@ -10,6 +10,7 @@ import { Item } from "./item";
 import { DisplayContext, Model, ModelRef } from "./model";
 import { BlockState } from "./block-state";
 import { ItemModel } from "./item-model";
+import { Texture } from "./texture";
 
 /** Build the resource pack and return the parsed JSON at `path` (fails if missing). */
 function emitted(dp: Datapack, path: string): any {
@@ -29,7 +30,7 @@ describe("Model builder", () => {
   });
 
   it("Model.item renders a flat generated sprite", () => {
-    expect(Model.item("minecraft:item/carrot_on_a_stick").toJson()).toEqual({
+    expect(Model.item(new Texture("minecraft:item/carrot_on_a_stick")).toJson()).toEqual({
       parent: "minecraft:item/generated",
       textures: { layer0: "minecraft:item/carrot_on_a_stick" },
     });
@@ -39,7 +40,7 @@ describe("Model builder", () => {
     expect(
       new Model()
         .parent("block/cube_all")
-        .texture("all", "block/stone")
+        .texture("all", new Texture("block/stone"))
         .toJson(),
     ).toEqual({
       parent: "minecraft:block/cube_all",
@@ -56,7 +57,7 @@ describe("Model builder", () => {
 describe("dp.model registration + resource-pack codegen", () => {
   it("emits the model file and the 1.21.4+ item definition, returns a ModelRef", () => {
     const dp = new Datapack("testpack", v26_2);
-    const ref = dp.model("web", Model.item("minecraft:item/carrot_on_a_stick"));
+    const ref = dp.model("web", Model.item(new Texture("minecraft:item/carrot_on_a_stick")));
     expect(ref).toBeInstanceOf(ModelRef);
     expect(ref.id).toBe("testpack:web");
 
@@ -71,14 +72,14 @@ describe("dp.model registration + resource-pack codegen", () => {
 
   it("a dp.model ref works as a parent and in ItemModel.model, naming the model file", () => {
     const dp = new Datapack("testpack", v26_2);
-    const base = dp.model("base", Model.item("minecraft:item/stick"));
+    const base = dp.model("base", Model.item(new Texture("minecraft:item/stick")));
     expect(new Model().parent(base).toJson()).toEqual({ parent: "testpack:item/base" });
     expect(ItemModel.model(base).toJson()).toEqual({ type: "minecraft:model", model: "testpack:item/base" });
   });
 
   it("omits the item definition on versions predating it (pre-1.21.4)", () => {
     const dp = new Datapack("testpack", v1_20_4);
-    dp.model("web", Model.item("minecraft:item/carrot_on_a_stick"));
+    dp.model("web", Model.item(new Texture("minecraft:item/carrot_on_a_stick")));
     const files = buildResourcePack(dp);
     expect(files.has("assets/testpack/models/item/web.json")).toBe(true);
     expect(files.has("assets/testpack/items/web.json")).toBe(false);
@@ -96,10 +97,10 @@ describe("dp.model registration + resource-pack codegen", () => {
     const dp = new Datapack("testpack", v26_2);
     dp.resourceFile("atlases", "minecraft:blocks", { sources: [] });
     expect(emitted(dp, "assets/minecraft/atlases/blocks.json")).toEqual({ sources: [] });
-    expect(dp.vanillaTexture("minecraft:entity/minecart/minecart", { texture: "minecraft:entity/minecart/minecart" }, { opacity: 0 })).toBe(
+    expect(dp.vanillaTexture("minecraft:entity/minecart/minecart", { texture: "minecraft:entity/minecart/minecart" }, { opacity: 0 }).render()).toBe(
       "minecraft:entity/minecart/minecart",
     );
-    expect(dp.vanillaTexture("block/minecart", { texture: "minecraft:entity/minecart/minecart" })).toBe("testpack:block/minecart");
+    expect(dp.vanillaTexture("block/minecart", { texture: "minecraft:entity/minecart/minecart" }).render()).toBe("testpack:block/minecart");
   });
 
   it("the resource pack.mcmeta uses the RESOURCE format, not the data one", () => {
@@ -117,7 +118,7 @@ describe("dp.model registration + resource-pack codegen", () => {
 
 describe("block models + blockstates", () => {
   it("Model.cubeAll builds a full-cube block model", () => {
-    expect(Model.cubeAll("modules_demo:block/glow").toJson()).toEqual({
+    expect(Model.cubeAll(new Texture("modules_demo:block/glow")).toJson()).toEqual({
       parent: "minecraft:block/cube_all",
       textures: { all: "modules_demo:block/glow" },
     });
@@ -125,7 +126,7 @@ describe("block models + blockstates", () => {
 
   it("dp.blockModel emits under models/block and returns a block: ref", () => {
     const dp = new Datapack("testpack", v26_2);
-    const ref = dp.blockModel("glow", Model.cubeAll("testpack:block/glow"));
+    const ref = dp.blockModel("glow", Model.cubeAll(new Texture("testpack:block/glow")));
     expect(ref.id).toBe("testpack:block/glow");
     expect(emitted(dp, "assets/testpack/models/block/glow.json")).toEqual({
       parent: "minecraft:block/cube_all",
@@ -135,7 +136,7 @@ describe("block models + blockstates", () => {
 
   it("BlockState.variants renders variant models (ModelRef + string)", () => {
     const dp = new Datapack("testpack", v26_2);
-    const glow = dp.blockModel("glow", Model.cubeAll("testpack:block/glow"));
+    const glow = dp.blockModel("glow", Model.cubeAll(new Texture("testpack:block/glow")));
     // Blockstate id defaults to the minecraft namespace (it overrides a real block).
     dp.blockState(
       "note_block",
@@ -204,7 +205,7 @@ describe("Item.model version-aware lowering", () => {
 
 describe("Model elements", () => {
   const face = { texture: "#all" };
-  const tilted = new Model().texture("all", "block/stone").element({
+  const tilted = new Model().texture("all", new Texture("block/stone")).element({
     from: [0, 0, 0],
     to: [16, 1, 16],
     faces: { up: face, down: face },

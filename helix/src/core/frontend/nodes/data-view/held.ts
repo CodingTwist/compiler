@@ -1,5 +1,5 @@
+import { Storage } from "../../../values/storage";
 import type { DataMatch, ItemDataSchema } from "../../../values/item-data";
-import { Id } from "../../../values/id";
 import { LootFunction } from "../../../values/loot-function";
 import { Byte, NbtPath } from "../../../values/nbt";
 import { PosValue, type Pos } from "../../../values/pos";
@@ -14,7 +14,7 @@ import { dataView, type DataView } from "./types";
 import { NbtView } from "./view";
 
 /** Where `edit`/`view` read an item's `custom_data` to. One slot, so edits can't nest. */
-const SCRATCH = Id("helix:item_data");
+const SCRATCH = new Storage("helix:item_data");
 const ROOT = NbtPath("data");
 let editing = false;
 

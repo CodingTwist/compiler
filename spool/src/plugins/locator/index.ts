@@ -8,7 +8,7 @@
  *
  * One per pack, moved and used within the same function, so callers can share it.
  */
-import { Datapack, Double, EntityAnchor, Id, Marker, Nbt, NbtPath, Path, Pos, Selector } from "helix";
+import { Datapack, Double, EntityAnchor, Marker, Nbt, NbtPath, Path, Pos, Selector } from "helix";
 import type { FunctionContext, ScoreVec3 } from "helix";
 
 /** The handle {@link locator} returns. */
@@ -35,7 +35,7 @@ const locators = new WeakMap<Datapack, Locator>();
 export function locator(dp: Datapack): Locator {
   const existing = locators.get(dp.root);
   if (existing) return existing;
-  const storage = Id(`${dp.name}:locator`);
+  const storage = dp.storage("locator");
   // Indexed stores only write into a list that already exists.
   dp.root.plugin("locator").createFunction("init", "load").build((ctx) =>
     ctx.storage(storage).mergeAll(Nbt({ pos: [Double(0), Double(0), Double(0)] })),

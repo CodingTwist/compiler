@@ -4,6 +4,7 @@ import { Model, ModelRef } from "../../values/model";
 import { ItemModel } from "../../values/item-model";
 import { BlockState } from "../../values/block-state";
 import { PostEffect } from "../../values/post-effect";
+import { Texture } from "../../values/texture";
 import { normalizeId } from "../../../versions/registry";
 import { DatapackData, splitDefName } from "./data";
 
@@ -57,6 +58,7 @@ export class DatapackAssets extends DatapackData {
   private assetDirs: string[] = [];
   private vanillaTextures = new Map<string, VanillaTexture>();
   private postEffects = new Set<string>();
+  private textures = new Set<string>();
 
   /**
    * Registers a {@link Model} and (1.21.4+) its item definition, returning a ref for
@@ -224,6 +226,25 @@ export class DatapackAssets extends DatapackData {
   }
 
   /**
+   * A texture shipped in an {@link addAssets} folder, for {@link Model}: `dp.texture("item/wand")`.
+   * Writing the resource pack fails if no folder has its `<ns>/textures/<path>.png`.
+   */
+  texture(name: string): Texture {
+    const { namespace, path } = splitDefName(this, name);
+    const id = `${namespace}:${path}`;
+    this.textures.add(id);
+    return new Texture(id);
+  }
+
+  /**
+   * Textures requested via {@link texture}, for the resource-pack writer.
+   * @internal
+   */
+  get textureIds(): ReadonlySet<string> {
+    return this.textures;
+  }
+
+  /**
    * Copies a vanilla texture into the pack as `assets/<ns>/textures/<name>.png` and returns
    * its id, e.g. `dp.vanillaTexture("gui/arrow", { item: "minecraft:arrow" }, { opacity: 0.4 })`.
    * A namespaced `name` (`minecraft:entity/minecart/minecart`) replaces that texture.
@@ -231,14 +252,14 @@ export class DatapackAssets extends DatapackData {
    * Read from the client jar at `MC_CLIENT_JAR`, or one downloaded once into the cache, when the
    * resource pack is written. An item with no flat icon (most blocks) fails the write.
    */
-  vanillaTexture(name: string, from: VanillaTexture["from"], opts: { opacity?: number; fullWidth?: boolean } = {}): string {
+  vanillaTexture(name: string, from: VanillaTexture["from"], opts: { opacity?: number; fullWidth?: boolean } = {}): Texture {
     const def: VanillaTexture = { from, opacity: opts.opacity ?? 1, ...(opts.fullWidth && { fullWidth: true }) };
     const existing = this.vanillaTextures.get(name);
     if (existing && JSON.stringify(existing) !== JSON.stringify(def))
       throw new Error(`Vanilla texture "${name}" already registered with a different source`);
     this.vanillaTextures.set(name, def);
     const { namespace, path } = splitDefName(this, name);
-    return `${namespace}:${path}`;
+    return new Texture(`${namespace}:${path}`);
   }
 
   /**

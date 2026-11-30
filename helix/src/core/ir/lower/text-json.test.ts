@@ -1,3 +1,4 @@
+import { Storage } from "../../values/storage";
 import { describe, expect, it } from "vitest";
 import { Component } from "../../values/component";
 import { text } from "../../frontend/nodes/text";
@@ -31,7 +32,7 @@ describe("nbt components", () => {
   it("joins a list, parsed as text, with the given separator", () => {
     const dp = new Datapack("t", v26_3);
     dp.public("f").build((ctx) =>
-      ctx.tellraw(Selector.allPlayers(), ctx.storage(Id("t:out")).at(NbtPath("story[]")).interpret().separator(text(""))),
+      ctx.tellraw(Selector.allPlayers(), ctx.storage(new Storage("t:out")).at(NbtPath("story[]")).interpret().separator(text(""))),
     );
     buildDatapack(dp);
     expect(dp.files.get("f")).toBe('tellraw @a {"nbt":"story[]","storage":"t:out","interpret":true,"separator":{"text":""}}');

@@ -62,6 +62,7 @@ function collectDatapackFiles(dp: Datapack): Map<string, Buffer> {
 
   const folder = dp.version.paths.structure;
   const clearVariants = dp.clearStructureVariants;
+  const shipped = new Set<string>();
   for (const dir of dp.structureSources) {
     if (!fs.existsSync(dir)) {
       throw new Error(`addStructures: directory does not exist: ${dir}`);
@@ -76,11 +77,21 @@ function collectDatapackFiles(dp: Datapack): Map<string, Buffer> {
         .replace(/\.nbt$/, "")
         .split(path.sep)
         .join("/");
+      shipped.add(key);
       const fill = clearVariants.get(key);
       if (fill) {
+        shipped.add(`${key}_clear`);
         const clearDest = dest.replace(/\.nbt$/, "_clear.nbt");
         files.set(clearDest, deriveClearStructure(content, fill));
       }
+    }
+  }
+
+  if (dp.structureSources.length) {
+    for (const id of dp.templateIds) {
+      const [ns, name] = id.split(":");
+      if (ns === dp.name && !shipped.has(name))
+        throw new Error(`template: ${id} has no ${name}.nbt in any addStructures folder`);
     }
   }
 

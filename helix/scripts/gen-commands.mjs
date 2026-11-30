@@ -419,6 +419,8 @@ const PARSERS = {
 // and a typo fails to compile, the same as every other concept slot.
 const ARG_OVERRIDES = {
   "playsound.sound": V("SoundEvent"),
+  "place.template": V("Template"),
+  "posteffect.posteffect": V("PostEffect"),
   // (`stopsound` and `playsound` are HAND_REFINED, so their own files carry the same type.)
 };
 

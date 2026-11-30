@@ -1,4 +1,5 @@
 // Calling `dp.macro` functions: `ctx.invoke(fn, { name: value })`.
+import { Storage } from "../values/storage";
 import { unsupported } from "../../versions/registry";
 import { renderValue } from "../ir/lower/render";
 import { atLeast } from "../ir/lower/since";
@@ -7,7 +8,6 @@ import { CodegenContext, CommandHandler } from "../ir/commandhandler";
 import { buildTokens, lit, arg, renderArg } from "../ir/command-builder";
 import { callLine } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
-import { Id } from "../values/id";
 import { Nbt, NbtPath, NbtValue, type NbtInput } from "../values/nbt";
 import { NbtRef } from "../frontend/nodes/nbt_ref";
 // Type-only, or it would close the command-file import cycle.
@@ -15,7 +15,7 @@ import type { MacroFn } from "../function_ref";
 import type { Score } from "../frontend/nodes/score";
 
 /** Where score args are staged; read by the call straight after, so one slot is enough. */
-const STAGING = Id("helix:macro");
+const STAGING = new Storage("helix:macro");
 
 /** `function <ns>:<name> <args>`: calls a macro function with arguments. */
 export class MacroCallNode extends ASTNode {

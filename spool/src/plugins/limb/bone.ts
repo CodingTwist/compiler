@@ -1,6 +1,6 @@
 // Bones: block displays on the rig, each stretched along one span of the solved chain.
 import { BlockDisplay, Byte, EntityType, Float, Nbt, NbtPath, Range, Relation, Selector, math } from "helix";
-import type { FunctionContext, Id, Score, ScoreVec3 } from "helix";
+import type { FunctionContext, Score, ScoreVec3, Storage } from "helix";
 import type { LimbState } from "./state";
 
 /** Rotation components are stored at this scale. */
@@ -12,7 +12,7 @@ const Q = 10000;
  * The shortest turn: axis +z × d, with |d| + d.z for the half angle, normalised. `w` is scratch.
  * The list must already hold four floats.
  */
-export function aimRotation(ctx: FunctionContext, storage: Id, path: string, d: ScoreVec3, w: Score): void {
+export function aimRotation(ctx: FunctionContext, storage: Storage, path: string, d: ScoreVec3, w: Score): void {
   math`len(${d}) + ${d.z}`.into(w, ctx);
   // z stays 0: the turn's axis is always level.
   const stored = [0, 1, 3];

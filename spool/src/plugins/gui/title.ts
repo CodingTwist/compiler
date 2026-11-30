@@ -57,7 +57,7 @@ function ghostFile(dp: Datapack, from: { item: string } | { texture: string }, o
   const id = "item" in from ? from.item : from.texture;
   const name = `${FONT}/${"item" in from ? "item" : "texture"}/${id.replace(":", "/")}_${Math.round(opacity * 100)}`;
   // Full width, or the glyph advances less than GHOST_ADVANCE and every later ghost drifts left.
-  return `${dp.root.vanillaTexture(name, from, { opacity, fullWidth: true })}.png`;
+  return `${dp.root.vanillaTexture(name, from, { opacity, fullWidth: true }).render()}.png`;
 }
 
 /**

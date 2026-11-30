@@ -1,3 +1,4 @@
+import { Storage } from "../../../values/storage";
 import { describe, expect, it } from "vitest";
 import { Byte, Datapack, Id, Item, ItemData, Pos, Selector, Slot, StorageData, type StoredStack } from "../../../../index";
 import { v26_3 } from "../../../../versions/profiles";
@@ -6,7 +7,7 @@ import { Sim } from "../../../sim";
 
 type Bag = { mag?: StoredStack[]; pick?: number };
 const Bow = ItemData<Bag>(Item("minecraft:crossbow"));
-const bag = () => StorageData<Bag>(Id("t:bag"));
+const bag = () => StorageData<Bag>(new Storage("t:bag"));
 
 /** The built pack with one public function `f`. */
 function pack(body: Parameters<ReturnType<Datapack["createFunction"]>["build"]>[0]) {

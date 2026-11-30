@@ -1,4 +1,4 @@
-import { Id, NbtPath, Objective, Pos, Relation, ScoreTarget, Selector } from "helix";
+import { NbtPath, Objective, Pos, Relation, ScoreTarget, Selector, Storage } from "helix";
 import type { FunctionContext, ItemSlot, ItemSlotRef, Score } from "helix";
 
 /**
@@ -51,7 +51,7 @@ export const barrelHost: GuiHost = {
   },
 };
 
-const SCRATCH = Id("gui:cart");
+const SCRATCH = new Storage("gui:cart");
 const STAGED = NbtPath("out");
 
 /** A chest minecart that is `@s`; its marker rides it. */

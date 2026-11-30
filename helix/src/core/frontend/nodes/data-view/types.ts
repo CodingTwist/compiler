@@ -1,5 +1,5 @@
+import { Storage } from "../../../values/storage";
 import type { NbtTargetSpec } from "../../../commands/data_op";
-import { Id } from "../../../values/id";
 import { NbtPath } from "../../../values/nbt";
 import { ItemListView, type StoredStack } from "./items";
 import type { NbtView } from "./view";
@@ -28,7 +28,7 @@ export function dataView<T>(target: NbtTargetSpec, root: NbtPath, touched?: Set<
 /**
  * Command storage `id`, its fields typed by `T`.
  *
- *   const tip = StorageData<{ mode: string; fire: number }>(Id("pack:tip"));
+ *   const tip = StorageData<{ mode: string; fire: number }>(dp.storage("tip"));
  *   tip.fire.set(count);
  */
-export const StorageData = <T extends object>(id: Id): DataView<T> => dataView<T>({ kind: "storage", locator: id }, NbtPath(""));
+export const StorageData = <T extends object>(id: Storage): DataView<T> => dataView<T>({ kind: "storage", locator: id }, NbtPath(""));

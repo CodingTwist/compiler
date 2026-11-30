@@ -1,10 +1,10 @@
+import { Storage } from "../../../values/storage";
 import type { FunctionContext } from "../../context";
 import type { NbtHolder } from "../../data";
 import type { Detector } from "../../detect";
 import type { DataSourceSpec, NbtTargetSpec } from "../../../commands/data_op";
 import { Range } from "../../../ir/node";
 import { NbtPath, NbtValue, Nbt, type NbtInput } from "../../../values/nbt";
-import type { Id } from "../../../values/id";
 import { NbtRef } from "../nbt_ref";
 import { Score } from "../score";
 import type { Selector } from "../selector";
@@ -28,7 +28,7 @@ export class NbtView {
   protected holder(ctx?: FunctionContext): NbtHolder {
     const c = emitInto(ctx, "NbtView");
     const { kind, locator } = this.target;
-    if (kind === "storage") return c.storage(locator as Id);
+    if (kind === "storage") return c.storage(locator as Storage);
     if (kind === "entity") return c.entity(locator as Selector);
     return c.block(locator as Pos);
   }
@@ -76,7 +76,7 @@ export class NbtView {
 
   private dataCheck(b: Parameters<Detector>[0], mode: "if" | "unless"): void {
     const { kind, locator } = this.target;
-    if (kind === "storage") void (mode === "if" ? b.ifStorageData(locator as Id, this.path) : b.unlessStorageData(locator as Id, this.path));
+    if (kind === "storage") void (mode === "if" ? b.ifStorageData(locator as Storage, this.path) : b.unlessStorageData(locator as Storage, this.path));
     else if (kind === "entity") void (mode === "if" ? b.ifEntityData(locator as Selector, this.path) : b.unlessEntityData(locator as Selector, this.path));
     else void (mode === "if" ? b.ifBlockData(locator as Pos, this.path) : b.unlessBlockData(locator as Pos, this.path));
   }
@@ -121,7 +121,7 @@ export class NbtView {
   /** `execute store result` into this value, as an int. */
   protected storeInto(chain: ReturnType<FunctionContext["execute"]>) {
     const { kind, locator } = this.target;
-    if (kind === "storage") return chain.storeResultStorage(locator as Id, this.path, "int", 1);
+    if (kind === "storage") return chain.storeResultStorage(locator as Storage, this.path, "int", 1);
     if (kind === "entity") return chain.storeResultEntity(locator as Selector, this.path, "int", 1);
     return chain.storeResultBlock(locator as Pos, this.path, "int", 1);
   }

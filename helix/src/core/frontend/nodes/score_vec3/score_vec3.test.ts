@@ -1,3 +1,4 @@
+import { Storage } from "../../../values/storage";
 import { describe, it, expect } from "vitest";
 import { Datapack } from "../../../ir/datapack";
 import { v1_21_4 } from "../../../../versions/profiles";
@@ -98,7 +99,7 @@ describe("ScoreVec3", () => {
 
   it("reads a 3-element storage list into the components", () => {
     const out = emit((vec) => {
-      vec("k").readStorage(Id("test:temp"), NbtPath("vec_k"), 100000);
+      vec("k").readStorage(new Storage("test:temp"), NbtPath("vec_k"), 100000);
     });
     expect(out).toContain(
       "execute store result score #k_y work run data get storage test:temp vec_k[1] 100000",

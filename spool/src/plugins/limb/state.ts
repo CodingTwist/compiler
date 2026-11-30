@@ -1,5 +1,5 @@
 // The limb's scores: per-leg feet on the body, scratch vectors for the solve.
-import { Id, Objective, ScoreTarget, ScoreVec3, Selector } from "helix";
+import { Objective, ScoreTarget, ScoreVec3, Selector } from "helix";
 import type { Datapack, Score } from "helix";
 import { locator } from "../locator";
 import type { LimbOptions } from "./types";
@@ -57,7 +57,7 @@ export function createState(dp: Datapack, opts: LimbOptions) {
     /** Polls each group waits after landing, on the body, so the other group gets the next step. */
     held: [onSelf("h0", 1), onSelf("h1", 1)],
     /** Solved bone frames, by `b<leg>_<bone>`. */
-    frames: Id(`${dp.name}:${name}/frames`),
+    frames: dp.storage(`${name}/frames`),
     /** On a body whose feet have been placed once. */
     planted: `${name}.planted`,
     /** On a body that has its bones. */

@@ -1,4 +1,4 @@
-import { Objective, ScoreTarget, ScoreVec3, Selector, Id } from "helix";
+import { Objective, ScoreTarget, ScoreVec3, Selector } from "helix";
 import type { Datapack } from "helix";
 import {
   MARKER_UUID,
@@ -18,7 +18,7 @@ export function createInternals(dp: Datapack) {
   const ns = dp.name;
   const self = () => Selector.self();
   const marker = () => Selector.uuid(MARKER_UUID);
-  const temp = Id(`${ns}:internal/temp`);
+  const temp = dp.storage("internal/temp");
 
   // --- Objectives (kept under their global `player_motion.*` names) ----------
   const api = new Objective("player_motion.api.launch");

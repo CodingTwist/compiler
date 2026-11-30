@@ -1,4 +1,5 @@
 // `ctx.execute()`'s chain builder: guards, stores and the terminal `run`.
+import { Storage } from "../../values/storage";
 import { Range } from "../../ir/node";
 import { FunctionContext } from "../../frontend/context";
 import { runInContext } from "../../frontend/context/ambient";
@@ -114,11 +115,11 @@ export class ExecuteBuilder extends ExecuteShifts {
     return this.push({ k: "entityData", mode: "unless", sel, path });
   }
   /** `if data storage <id> <path>`: passes when `path` matches anything in the storage. */
-  ifStorageData(id: Id, path: NbtPath): this {
+  ifStorageData(id: Storage, path: NbtPath): this {
     return this.push({ k: "storageData", mode: "if", id, path });
   }
   /** Passes when `path` matches nothing in the storage. */
-  unlessStorageData(id: Id, path: NbtPath): this {
+  unlessStorageData(id: Storage, path: NbtPath): this {
     return this.push({ k: "storageData", mode: "unless", id, path });
   }
   /** `if data block <pos> <path>`: passes when `path` matches anything in the block entity. */
@@ -191,7 +192,7 @@ export class ExecuteBuilder extends ExecuteShifts {
   }
   /** Stores the result in storage `id` at `path`, as `type` times `scale`. */
   storeResultStorage(
-    id: Id,
+    id: Storage,
     path: NbtPath,
     type: StoreNumType,
     scale: number,
@@ -215,7 +216,7 @@ export class ExecuteBuilder extends ExecuteShifts {
   }
   /** Stores 1 or 0 for success in storage `id` at `path`. */
   storeSuccessStorage(
-    id: Id,
+    id: Storage,
     path: NbtPath,
     type: StoreNumType,
     scale: number,

@@ -2,6 +2,7 @@ import type { VersionProfile } from "../../versions/profile";
 import { normalizeId } from "../../versions/registry";
 import { type ModelElement, renderElement } from "./model-element";
 import { CommandValue } from "./value";
+import type { Texture } from "./texture";
 
 /** Where an item model is being drawn, for {@link Model.display}. Use `DisplayContext.HEAD`. */
 export const DisplayContext = {
@@ -30,7 +31,7 @@ export interface DisplayTransform {
  * for
  * others, `.raw(json)` as an escape hatch. Registered with {@link Datapack.model}.
  *
- *   dp.model("web_shooter", Model.item("minecraft:item/carrot_on_a_stick"))
+ *   dp.model("web_shooter", Model.item(Texture.vanilla("item/carrot_on_a_stick")))
  */
 export class Model {
   private parentId?: string;
@@ -42,21 +43,21 @@ export class Model {
   private rawJson?: Record<string, unknown>;
 
   /** A flat sprite item model (`parent: item/generated`, `textures.layer0 = texture`). */
-  static item(texture: string): Model {
+  static item(texture: Texture): Model {
     return new Model()
       .parent("minecraft:item/generated")
       .texture("layer0", texture);
   }
 
   /** A full-cube block model with one texture on every face (`block/cube_all`). */
-  static cubeAll(texture: string): Model {
+  static cubeAll(texture: Texture): Model {
     return new Model()
       .parent("minecraft:block/cube_all")
       .texture("all", texture);
   }
 
   /** A column block model - `end` on top/bottom, `side` around (`block/cube_column`). */
-  static cubeColumn(side: string, end: string): Model {
+  static cubeColumn(side: Texture, end: Texture): Model {
     return new Model()
       .parent("minecraft:block/cube_column")
       .texture("side", side)
@@ -69,9 +70,9 @@ export class Model {
     return this;
   }
 
-  /** Bind a texture `slot` (e.g. `layer0`, `all`) to a texture id. */
-  texture(slot: string, id: string): this {
-    this.textureMap[slot] = normalizeId(id);
+  /** Binds a texture `slot` (e.g. `layer0`, `all`) to a texture. */
+  texture(slot: string, texture: Texture): this {
+    this.textureMap[slot] = texture.render();
     return this;
   }
 

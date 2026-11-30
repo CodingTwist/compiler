@@ -1,4 +1,4 @@
-import { and, Id, Item, LootFunction, NbtPath, Objective, Range, Relation, ScoreTarget, Selector, Slot, Trigger } from "helix";
+import { and, Item, LootFunction, NbtPath, Objective, Range, Relation, ScoreTarget, Selector, Slot, Storage, Trigger } from "helix";
 import type { Datapack, FunctionContext, FunctionRef, ItemSlot } from "helix";
 import { ejectVia } from "./eject";
 import type { GuiState } from "./context";
@@ -8,7 +8,7 @@ import type { CarryEdit, Held } from "./types";
 
 const ANY = () => Item("*");
 /** Scratch copy of a cart's items, by GUI id, so they are read once per tick. */
-const SNAP = Id("gui:snap");
+const SNAP = new Storage("gui:snap");
 
 /** The functions a carried editor adds, each run as the cart. */
 export interface EditParts {

@@ -1,6 +1,6 @@
+import { Storage } from "../../values/storage";
 import { TellrawPart } from "./tellraw_part";
 import type { ArgInput } from "../../values/value";
-import type { Id } from "../../values/id";
 import type { NbtPath } from "../../values/nbt";
 import type { NbtTargetSpec, DataSourceSpec } from "../../commands/data_op";
 
@@ -24,7 +24,7 @@ export class NbtRef extends TellrawPart {
   }
 
   /** A path in storage `id`, outside any function: for text in data files such as lore. */
-  static storage(id: Id, path?: NbtPath): NbtRef {
+  static storage(id: Storage, path?: NbtPath): NbtRef {
     return new NbtRef({ kind: "storage", locator: id }, path);
   }
 
