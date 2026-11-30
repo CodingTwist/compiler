@@ -47,7 +47,7 @@ fn.build((ctx) => {
 });
 ```
 
-Bare ids and `#tags` work too (`Item("diamond")`, `Item("#planks")`), and a typed member
+Bare ids and `#tags` work too (`Item.DIAMOND`, `Item.tag("planks")`), and a typed member
 (`Item.DIAMOND_SWORD`) autocompletes the vanilla ids.
 
 ## NBT and typed numbers

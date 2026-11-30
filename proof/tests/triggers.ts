@@ -21,9 +21,9 @@ function sample(f: TriggerField): unknown {
     case "position":
       return { biome: "minecraft:plains" };
     case "item":
-      return Item("stick");
+      return Item.STICK;
     case "items":
-      return [Item("stick")];
+      return [Item.STICK];
     case "bound":
       return { min: 1 };
     case "bounds":

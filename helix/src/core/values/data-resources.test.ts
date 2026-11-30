@@ -123,12 +123,12 @@ describe("item modifiers", () => {
 
   it("emits set_item as the bare item id", () => {
     const dp = new Datapack("testpack", v26_3);
-    dp.itemModifier("swap", new ItemModifier().apply(LootFunction.setItem(Item("spyglass"))));
+    dp.itemModifier("swap", new ItemModifier().apply(LootFunction.setItem(Item.SPYGLASS)));
     expect(emitted(dp, "data/testpack/item_modifier/swap.json")).toEqual({ type: "minecraft:set_item", item: "minecraft:spyglass" });
   });
 
   it("rejects set_item with components, which it would drop", () => {
-    expect(() => LootFunction.setItem(Item("spyglass").named("x"))).toThrow(/setComponents/);
+    expect(() => LootFunction.setItem(Item.SPYGLASS.named("x"))).toThrow(/setComponents/);
   });
 
   it("keys each function by type from 26.3", () => {
@@ -202,8 +202,8 @@ describe("recipes", () => {
       "ruby_block",
       RecipeDef.shaped(
         ["##", "##"],
-        { "#": Item("mypack:ruby") },
-        Item("mypack:ruby_block"),
+        { "#": Item.of("mypack:ruby") },
+        Item.of("mypack:ruby_block"),
       ),
     );
     expect(ref).toBeInstanceOf(RecipeRef);

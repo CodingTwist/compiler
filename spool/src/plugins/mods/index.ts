@@ -3,7 +3,7 @@
  *
  *   installKit([raycast, gui]);
  *   const mods = defineMods(dp, {
- *     base: Item("minecraft:crossbow"),
+ *     base: Item.CROSSBOW,
  *     sockets: { sight: 2, barrel: 12 },
  *     mods: [{ id: "scope", socket: "sight", look: "minecraft:spyglass", name: "Scope", lore: "...", effects: {...} }, ...],
  *     conflicts: [["scope", "split"]],

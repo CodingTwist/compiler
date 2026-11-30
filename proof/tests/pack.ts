@@ -108,17 +108,17 @@ dp.public("chain/forked").build((ctx) => {
 /** A spool GUI: a crossbow socket, a mod socket, an output and a button. */
 const here = Pos.here();
 const multishot = dp.itemModifier("gui_multishot", new ItemModifier().apply(LootFunction.setEnchantments([[Enchantment.MULTISHOT, 1]])));
-export const modItem = Item("minecraft:iron_nugget").customData({ mod: "split" });
-const multishotCrossbow = Item("minecraft:crossbow").subPredicate("enchantments", [{ enchantments: "minecraft:multishot" }]);
+export const modItem = Item.IRON_NUGGET.customData({ mod: "split" });
+const multishotCrossbow = Item.CROSSBOW.subPredicate("enchantments", [{ enchantments: "minecraft:multishot" }]);
 const bench = dp.gui("bench", {
   title: "Bench",
-  filler: Item("minecraft:gray_stained_glass_pane").hideTooltip(),
+  filler: Item.GRAY_STAINED_GLASS_PANE.hideTooltip(),
   slots: {
-    base: { at: 11, accepts: Item("minecraft:crossbow") },
+    base: { at: 11, accepts: Item.CROSSBOW },
     mod: { at: 2, accepts: modItem },
     out: { at: 15, output: true },
     // Marks the click with a block under the barrel, which the test reads back.
-    ping: { at: 24, button: Item("minecraft:barrier"), onClick: (ctx) => void ctx.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK) },
+    ping: { at: 24, button: Item.BARRIER, onClick: (ctx) => void ctx.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK) },
   },
   preview: (ctx, s, host) => {
     host.slot(s.out).replace(host.slot(s.base));
@@ -137,10 +137,10 @@ const unmultishot = dp.itemModifier("gui_unmultishot", new ItemModifier().apply(
 /** The lab crossbow's parts on the bench. Built while twine mounts, since its arrows are twine items. */
 function crossbow(): void {
   // The lab crossbow's magazine: arrow sockets at 6-8 and a pick button at 16. Nothing here saves arrows.
-  const mag = magazine(dp, { multishot: multishotCrossbow, saver: Item("minecraft:crossbow").customData({ proof_never: true }) });
+  const mag = magazine(dp, { multishot: multishotCrossbow, saver: Item.CROSSBOW.customData({ proof_never: true }) });
   // The lab crossbow's Scope: a loaded scoped crossbow becomes a spyglass while sneaking. Enchantment `proof:mod_scope`.
   const mods = defineMods(dp, {
-    base: Item("minecraft:crossbow"),
+    base: Item.CROSSBOW,
     sockets: { sight: 2 },
     mods: [
       {
@@ -158,7 +158,7 @@ function crossbow(): void {
   dp.createFunction("scope_tick", "tick").build(scope(dp, mods.get("scope"), mag, crossbowLooks(dp, mods)));
   dp.public("gui/give_fire").build((ctx) => ctx.playerGive(Selector.nearest(), AMMO[1].item, 4));
   // An unloaded crossbow in the off hand opens the bench on itself: multishot shows as the mod.
-  bench.carry(Item("minecraft:crossbow").chargedProjectiles(), {
+  bench.carry(Item.CROSSBOW.chargedProjectiles(), {
     slot: "offhand",
     edit: {
       show: "base",
@@ -188,23 +188,23 @@ dp.public("gui/mark_multishot").build((ctx) =>
  * opens when the stick's `slots` is at least 1, socket 4 at 2. The stick is consumable, as a
  * right-click wand is.
  */
-const EditStick = ItemData<{ slots?: number; cores?: StoredStack[] }>(Item("minecraft:stick"));
+const EditStick = ItemData<{ slots?: number; cores?: StoredStack[] }>(Item.STICK);
 const editSlots = new Objective("proof.edit_slots");
 dp.createFunction("edit_init", "load").build(() => editSlots.init());
 const editStick = (cores: number[]) =>
-  Item("minecraft:stick")
+  Item.STICK
     .maxStackSize(1)
     .consumable({ consumeSeconds: 1e6, animation: ItemUseAnimation.NONE, sound: SoundEvent.INTENTIONALLY_EMPTY, hasConsumeParticles: false })
     .customData({ slots: 1, cores: cores.map((n) => ({ Slot: Byte(n), id: "minecraft:iron_nugget", count: 1 })) });
 const opens = (n: number) => editSlots.score(Selector.self()).matches(Range.atLeast(n));
 const editor = dp.gui("editor", {
   title: "Editor",
-  filler: Item("minecraft:light_gray_stained_glass_pane").hideTooltip(),
-  locked: Item("minecraft:barrier"),
+  filler: Item.LIGHT_GRAY_STAINED_GLASS_PANE.hideTooltip(),
+  locked: Item.BARRIER,
   slots: {
-    stick: { at: 10, accepts: Item("minecraft:stick"), single: true },
-    a: { at: 3, accepts: Item("minecraft:iron_nugget"), single: true, open: opens(1) },
-    b: { at: 4, accepts: Item("minecraft:iron_nugget"), single: true, open: opens(2) },
+    stick: { at: 10, accepts: Item.STICK, single: true },
+    a: { at: 3, accepts: Item.IRON_NUGGET, single: true, open: opens(1) },
+    b: { at: 4, accepts: Item.IRON_NUGGET, single: true, open: opens(2) },
   },
   edit: {
     show: "stick",
@@ -239,7 +239,7 @@ const crossbowModule = defineModule({ name: "crossbow", imports: AMMO.slice(1).m
 DatapackFactory.mount(dp, defineModule({ name: "app", imports: [counter, crossbowModule] }, {}));
 
 /** A custom item matched by its id, on a base vanilla can't smelt. */
-export const scrap = Item("minecraft:recovery_compass")
+export const scrap = Item.RECOVERY_COMPASS
   .model("minecraft:ancient_debris")
   .itemName("Scrap")
   .customData({ smithed: { id: "proof:scrap" } })
@@ -248,14 +248,14 @@ const furnaceWith = (input: Item) => (ctx: FunctionContext) => {
   ctx.setblock(here, Block("minecraft:air"));
   ctx.setblock(here, Block("minecraft:furnace"));
   here.slot(Slot.container(0)).replace(input);
-  here.slot(Slot.container(1)).replace(Item("minecraft:coal"));
+  here.slot(Slot.container(1)).replace(Item.COAL);
 };
 // Renamed, to check the match ignores everything but the id.
 dp.public("scrap/smelt").build(furnaceWith(scrap.copy().named("Junk")));
-dp.public("scrap/smelt_debris").build(furnaceWith(Item("minecraft:ancient_debris")));
+dp.public("scrap/smelt_debris").build(furnaceWith(Item.ANCIENT_DEBRIS));
 dp.public("scrap/check").build((ctx) => {
   s("#scrap").set(0);
   s("#smelted").set(0);
   ctx.if(here.slot(Slot.container(0)).has(scrap), () => void s("#scrap").set(1));
-  ctx.if(here.slot(Slot.container(2)).has(Item("minecraft:netherite_scrap")), () => void s("#smelted").set(1));
+  ctx.if(here.slot(Slot.container(2)).has(Item.NETHERITE_SCRAP), () => void s("#smelted").set(1));
 });

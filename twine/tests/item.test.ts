@@ -23,7 +23,7 @@ function compile(root: new () => object) {
   return { files, all: [...files.values()].join("\n"), tick, file };
 }
 
-@CustomItem({ name: "frost_wand", item: Item("stick").named("Frost Wand").modelData(7) })
+@CustomItem({ name: "frost_wand", item: Item.STICK.named("Frost Wand").modelData(7) })
 class FrostWand {}
 
 @Upgrade({ name: "scope", look: "minecraft:spyglass", label: "Scope", lore: "" })
@@ -31,16 +31,16 @@ class Scope {}
 @Upgrade({ name: "stock", look: "minecraft:stick", label: "Stock", lore: "" })
 class Stock {}
 
-@CustomItem({ name: "bow", item: Item("minecraft:crossbow"), upgrades: { 2: Scope, 3: Stock } })
+@CustomItem({ name: "bow", item: Item.CROSSBOW, upgrades: { 2: Scope, 3: Stock } })
 class Bow {}
-@CustomItem({ name: "longbow", item: Item("minecraft:bow"), upgrades: { 4: Scope } })
+@CustomItem({ name: "longbow", item: Item.BOW, upgrades: { 4: Scope } })
 class Longbow {}
 
 describe("CustomItem", () => {
   it("is a declaration: a public give, its recipe, and no behaviour", () => {
     @CustomItem({
       name: "fire_arrow",
-      item: Item("minecraft:tipped_arrow").named("Fire Arrow"),
+      item: Item.TIPPED_ARROW.named("Fire Arrow"),
       recipe: (self) => RecipeDef.shapeless([Item.ARROW, Item.BLAZE_POWDER], self, 8),
     })
     class FireArrow {}
@@ -56,7 +56,7 @@ describe("CustomItem", () => {
   it("has variants with their own gives, and recipes that check the input", () => {
     @CustomItem({
       name: "trap",
-      item: Item("iron_nugget"),
+      item: Item.IRON_NUGGET,
       variants: { 1: (i) => i.customData({ lv: 1 }), 2: (i) => i.customData({ lv: 2 }) },
       variantRecipes: { 2: { from: 1, with: [Item.IRON_INGOT] } },
     })
@@ -77,7 +77,7 @@ describe("CustomItem", () => {
   it("stamps an id and matches by it; a look item is inert, a vanilla one is left alone", () => {
     @CustomItem({ name: "scrap", look: Item.ANCIENT_DEBRIS, label: "Scrap" })
     class Scrap {}
-    @CustomItem({ name: "any_bow", item: Item("minecraft:crossbow"), vanilla: true })
+    @CustomItem({ name: "any_bow", item: Item.CROSSBOW, vanilla: true })
     class AnyBow {}
     @Module({ name: "check" })
     class Check {
@@ -193,7 +193,7 @@ describe("item handlers", () => {
       aim(ctx: FunctionContext) {
         ctx.say("aim");
       }
-      @WhileHeld(() => Item("minecraft:spyglass").named("Scoped"))
+      @WhileHeld(() => Item.SPYGLASS.named("Scoped"))
       look(ctx: FunctionContext) {
         ctx.say("look");
       }
@@ -213,7 +213,7 @@ describe("item handlers", () => {
   });
 
   it("sweeps holders in the module's tick, and right-clicks via the used:<item> statistic", () => {
-    @CustomItem({ name: "web_shooter", item: Item("carrot_on_a_stick").named("Web Shooter") })
+    @CustomItem({ name: "web_shooter", item: Item.CARROT_ON_A_STICK.named("Web Shooter") })
     class WebShooter {}
     @Module({ name: "grapple", imports: [WebShooter, FrostWand] })
     class Grapple {

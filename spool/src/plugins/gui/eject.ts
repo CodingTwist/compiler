@@ -19,7 +19,7 @@ export function buildEjector(g: Datapack, host: GuiHost): Ejector {
   const ejected = () => Selector.allEntities().type(EntityType("minecraft:item")).tag(EJECTED).limit(1);
   const fn = g.macro(`eject_${host.name}`, (ctx, a: { slot: number }) => {
     ctx.summon(
-      ItemEntity({ item: Item("minecraft:stone").stackNbt(), tags: [EJECTED], pickupDelay: 0 }),
+      ItemEntity({ item: Item.STONE.stackNbt(), tags: [EJECTED], pickupDelay: 0 }),
       Pos.rel(0, LIFT, 0),
     );
     ejected().slot(Slot.CONTENTS).replace(host.slot(Slot.container(a.slot)), ctx);

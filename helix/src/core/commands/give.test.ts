@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { Item } from "../values/item";
 import { PlayerGiveCommand } from "./give";
 import { ItemSpec, PlayerGiveNode } from "./give";
 import { CodegenContext, Dispatcher } from "../ir/commandhandler";
@@ -25,19 +26,19 @@ function give(version: VersionProfile, item: ItemSpec): string {
 
 describe("PlayerGiveCommand - registry validation", () => {
   it("emits give for a valid item id", () => {
-    expect(give(v1_21_4, { id: "minecraft:diamond", count: 3 })).toBe(
+    expect(give(v1_21_4, { id: Item.DIAMOND, count: 3 })).toBe(
       "give @a minecraft:diamond 3",
     );
   });
 
   it("normalizes a bare item id and defaults count to 1", () => {
-    expect(give(v1_21_4, { id: "diamond" })).toBe(
+    expect(give(v1_21_4, { id: Item.DIAMOND })).toBe(
       "give @a minecraft:diamond 1",
     );
   });
 
   it("throws naming the version for an unknown item id", () => {
-    expect(() => give(v1_21_4, { id: "minecraft:not_a_real_item" })).toThrow(
+    expect(() => give(v1_21_4, { id: Item.of("minecraft:not_a_real_item") })).toThrow(
       /minecraft:not_a_real_item.*1\.21\.4/,
     );
   });
@@ -46,7 +47,7 @@ describe("PlayerGiveCommand - registry validation", () => {
 describe("PlayerGiveCommand - NBT vs components (model change)", () => {
   // Same authored node, lowered against two versions.
   const spec: ItemSpec = {
-    id: "minecraft:diamond_sword",
+    id: Item.DIAMOND_SWORD,
     count: 1,
     customName: "Excalibur",
     customModelData: 1234,
@@ -66,7 +67,7 @@ describe("PlayerGiveCommand - NBT vs components (model change)", () => {
   });
 
   it("plain item is identical across versions (no data)", () => {
-    const plain: ItemSpec = { id: "minecraft:diamond", count: 2 };
+    const plain: ItemSpec = { id: Item.DIAMOND, count: 2 };
     expect(give(v1_21_4, plain)).toBe(give(v1_20_1, plain));
     expect(give(v1_21_4, plain)).toBe("give @a minecraft:diamond 2");
   });
@@ -76,7 +77,7 @@ describe("playerGive", () => {
   it("leaves the caller's item without the count", async () => {
     const { Item } = await import("../values/item");
     const dp = new Datapack("testpack", v1_21_4);
-    const arrow = Item("minecraft:arrow");
+    const arrow = Item.ARROW;
     dp.createFunction("give").build((ctx) => ctx.playerGive(Selector.self(), arrow, 16));
     expect(arrow.getCount()).toBeUndefined();
   });

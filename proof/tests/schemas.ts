@@ -134,7 +134,7 @@ function sample(s: Shape, at: string): unknown {
     case "itemPredicate":
     case "components":
     case "stack":
-      return Item("minecraft:stick");
+      return Item.STICK;
     case "textString":
       return "x";
     case "entity":
@@ -211,7 +211,7 @@ export function everyComponent(dp: Datapack): { modifiers: string[]; functions: 
       skipped.push(id);
       continue;
     }
-    const item = () => Item("minecraft:stick").set(id as "max_damage", value as never);
+    const item = () => Item.STICK.set(id as "max_damage", value as never);
     const name = `components/${id.replace("/", "_")}`;
     dp.itemModifier(name, new ItemModifier().apply(LootFunction.setComponents(item())));
     dp.public(name).build((ctx) => ctx.playerGive(Selector.allPlayers(), item()));

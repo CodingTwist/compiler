@@ -26,10 +26,10 @@ const SLOTS: ItemSlot[] = [
  */
 const refreshOf = (dp: Datapack, item: Item): LootFunction => {
   const data = item.s.extraComponents.filter((c) => c.name === "custom_data");
-  const filter = Item("*").matchByData();
+  const filter = Item.ANY.matchByData();
   filter.s.extraComponents.push(...data);
   const fix = [
-    LootFunction.setItem(Item(item.baseId())),
+    LootFunction.setItem(item.bare()),
     LootFunction.setComponents(item.copy().without(DataComponentType.CUSTOM_DATA, DataComponentType.ENCHANTMENTS)),
     ...data.map((c) => LootFunction.of("set_custom_data", { tag: c.value as never })),
   ];

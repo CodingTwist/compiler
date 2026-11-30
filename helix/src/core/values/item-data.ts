@@ -21,7 +21,7 @@ export type DataMatch<T> = T extends readonly (infer U)[]
 /**
  * An item's `custom_data`, typed by `T`, so a wrong key or value fails to compile.
  *
- *   const Bow = ItemData<{ pick?: number }>(Item("minecraft:crossbow"));
+ *   const Bow = ItemData<{ pick?: number }>(Item.CROSSBOW);
  *   Bow.is({ pick: 1 })                               // item predicate
  *   Bow.set({ pick: 1 })                              // loot function for an item modifier
  *   Bow.on(Path.Player.held(Slot.MAINHAND), "pick")   // path on a holder

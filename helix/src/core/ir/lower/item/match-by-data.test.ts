@@ -7,16 +7,16 @@ import { itemPredicate, itemPredicateArg, itemStack } from "./forms";
 import { v26_3 } from "../../../../versions/profiles";
 
 const scrap = () =>
-  Item("minecraft:recovery_compass").itemName("Scrap").customData({ smithed: { id: "map:scrap" } }).matchByData();
+  Item.RECOVERY_COMPASS.itemName("Scrap").customData({ smithed: { id: "map:scrap" } }).matchByData();
 
 describe("customData", () => {
   it("merges into what's there", () => {
-    const item = Item("minecraft:stick").customData({ a: 1 }).customData({ b: 2 });
+    const item = Item.STICK.customData({ a: 1 }).customData({ b: 2 });
     expect(itemStack(item, v26_3)).toBe("minecraft:stick[custom_data={a:1,b:2}]");
   });
 
   it("replaces raw SNBT", () => {
-    const item = Item("minecraft:stick").customData("{a:1}").customData({ b: 2 });
+    const item = Item.STICK.customData("{a:1}").customData({ b: 2 });
     expect(itemStack(item, v26_3)).toBe("minecraft:stick[custom_data={b:2}]");
   });
 });
@@ -38,6 +38,6 @@ describe("matchByData", () => {
 
   it("gets its own holding predicate", () => {
     const dp = new Datapack("t", v26_3);
-    expect(holdingPredicateName(scrap(), {}, dp)).not.toBe(holdingPredicateName(Item("minecraft:recovery_compass"), {}, dp));
+    expect(holdingPredicateName(scrap(), {}, dp)).not.toBe(holdingPredicateName(Item.RECOVERY_COMPASS, {}, dp));
   });
 });

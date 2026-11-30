@@ -50,7 +50,7 @@ export type { Gui, GuiSpec, GuiSlot, SocketSlot, ButtonSlot, OutputSlot, CarryOp
  */
 export function guiPlacer(dp: Datapack, name: string, spec: Pick<GuiSpec<string>, "title" | "look">): Item {
   const id = dp.group(name).path.replace(/\//g, ".");
-  const placer = Item("minecraft:barrel").itemName(spec.title).customData({ gui: id });
+  const placer = Item.BARREL.itemName(spec.title).customData({ gui: id });
   if (spec.look) placer.model(spec.look);
   return placer;
 }
@@ -111,7 +111,7 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
   const skinTag = `${tag}.skin`;
   const skins = () => Selector.allEntities().type(EntityType.ITEM_DISPLAY).tag(skinTag);
   const skin = ItemDisplay({
-    ...(spec.look && { item: Item("minecraft:barrel").model(spec.look).stackNbt() }),
+    ...(spec.look && { item: Item.BARREL.model(spec.look).stackNbt() }),
     itemDisplay: "none",
     tags: [skinTag],
     transformation: Nbt({
@@ -129,7 +129,7 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
     ctx
       .execute()
       .ifBlock(Pos.here(), unfilled)
-      .unlessItemsBlock(Pos.here(), "container.*", Item("*"))
+      .unlessItemsBlock(Pos.here(), "container.*", Item.ANY)
       .run((b) => b.data().merge().block(Pos.here(), Barrel({ customName: title, items })));
     const ours = () => ctx.execute().ifItemsBlock(Pos.here(), Slot.container(layout.idSlot), spec.filler);
     ours().run((b) => b.data().merge().block(Pos.here(), Barrel({ customName: title })));
@@ -141,7 +141,7 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
   });
   s.placed.build((ctx) => ctx.call(anchor));
   // Only for this GUI's placer, so placing anything else costs nothing.
-  g.event("place", Trigger.placedBlock(Block("minecraft:barrel"), undefined, Item("minecraft:barrel").customData({ gui: id })), (ctx) =>
+  g.event("place", Trigger.placedBlock(Block("minecraft:barrel"), undefined, Item.BARREL.customData({ gui: id })), (ctx) =>
     ctx.execute().anchored(EntityAnchor.EYES).positioned(Pos.local(0, 0, 0)).run((b) => b.call(s.scan)),
   );
   // Opening one too, so barrels placed before the display existed get one.
@@ -172,7 +172,7 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
 
   // Runs as each item near a broken barrel: its own drop keeps only its name, so it becomes the placer.
   const spilled = g.createFunction("spilled").build((ctx) => {
-    ctx.execute().ifItems(Selector.self(), Slot.CONTENTS, Item("minecraft:barrel").named(title)).run((b) =>
+    ctx.execute().ifItems(Selector.self(), Slot.CONTENTS, Item.BARREL.named(title)).run((b) =>
       b.item().replaceEntityWith(Selector.self(), Slot.CONTENTS, placer),
     );
     for (const item of locked) ctx.execute().ifItems(Selector.self(), Slot.CONTENTS, item).run((b) => b.kill(Selector.self()));

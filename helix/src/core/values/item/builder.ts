@@ -303,8 +303,8 @@ export class ItemBuilder extends LoweredValue {
   /**
    * An item sub-predicate: asks about a component instead of matching it exactly.
    *
-   *   Item("diamond_sword").subPredicate("enchantments", [{}])   // any enchantment
-   *   Item("diamond_sword").subPredicate("damage", { durability: { min: 1 } })
+   *   Item.DIAMOND_SWORD.subPredicate("enchantments", [{}])   // any enchantment
+   *   Item.DIAMOND_SWORD.subPredicate("damage", { durability: { min: 1 } })
    *
    * Predicate-only; ignored when rendering a stack. For "absent", wrap in
    * `Predicate.not(...)`.

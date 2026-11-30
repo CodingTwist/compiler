@@ -23,7 +23,7 @@ export function buildHeld(dp: Datapack, handlers: HeldHandler[], checksOf: (ref:
   if (!handlers.length) return;
   const holding = handlers.map((h) => holdingPredicate(dp, h.item, { exact: h.exact }));
   const ids = [...new Set(handlers.map((h) => asItem(h.item).baseId()))];
-  const held = dp.itemTag("twine/held", ids.map((id) => Item(id)));
+  const held = dp.itemTag("twine/held", ids.map((id) => Item.of(id)));
   const one = Range.exactly(1);
   const twine = dp.root.group("twine");
   const route = twine.createFunction("held/route").build((ctx: FunctionContext) => {

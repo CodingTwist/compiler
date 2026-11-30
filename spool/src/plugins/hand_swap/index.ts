@@ -2,7 +2,7 @@
  * F-key gestures for an item: tapping F flips it straight back to the main hand and runs `onTap`;
  * Sneak + F leaves it in the off hand, where the holder gets `tag` (for gui's `carry({ tag })`).
  *
- *   const swap = handSwap(dp, "wand", { item: Item("minecraft:stick"), onTap: (ctx) => ... });
+ *   const swap = handSwap(dp, "wand", { item: Item.STICK, onTap: (ctx) => ... });
  *
  * The flip parks the main-hand item on the cursor, so it only runs while the cursor is empty.
  * Every body runs as the player. Needs no install.
@@ -38,7 +38,7 @@ export function handSwap<B = void>(dp: Datapack, name: string, opts: HandSwapOpt
     cursor.replace(main);
     main.replace(off);
     off.replace(cursor);
-    cursor.replace(Item("minecraft:air"));
+    cursor.replace(Item.AIR);
     opts.onTap(ctx, before);
   });
 
@@ -48,7 +48,7 @@ export function handSwap<B = void>(dp: Datapack, name: string, opts: HandSwapOpt
       off.has(opts.item),
       Detect.noEntity(self().tag(tag)),
       Detect.noEntity(self().predicate(sneakingPredicate(dp))),
-      cursor.lacks(Item("*")),
+      cursor.lacks(Item.ANY),
     );
     ctx.if(fresh, (c) => c.call(flip));
     ctx.if(off.has(opts.item), (c) => c.tag().add(self(), tag));

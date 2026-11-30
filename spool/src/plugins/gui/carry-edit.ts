@@ -6,7 +6,7 @@ import { cartHost, HOLDER } from "./host";
 import type { Layout } from "./layout";
 import type { CarryEdit, Held } from "./types";
 
-const ANY = () => Item("*");
+const ANY = () => Item.ANY;
 /** Scratch copy of a cart's items, by GUI id, so they are read once per tick. */
 const SNAP = new Storage("gui:snap");
 
@@ -36,7 +36,7 @@ export function buildEdit(
   const show = slot(showAt);
   const held: Held = { who: Selector.allPlayers().tag(HOLDER).limit(1), slot: heldSlot };
   // The shown copy is marked so a taken one can be cleared without touching the real item.
-  const shown = Item(item.baseId()).subPredicate("custom_data", { gui_shown: id });
+  const shown = item.bare().subPredicate("custom_data", { gui_shown: id });
   const eject = s.ejector(cartHost);
   const near = () => Selector.allPlayers().distance(Range.atMost(8));
 
@@ -49,9 +49,9 @@ export function buildEdit(
   const rescues = [showAt, ...layout.sockets.map((sock) => sock.at)].map((at) =>
     g.createFunction(`rescue_${at}`).build((ctx) => {
       ctx.allow("nbt-read", "runs only when an item is F-swapped into the menu");
-      ctx.if(slot(at).has(Item(item.baseId())), (c) => edit.save(c, cartHost, { who: Selector.self(), slot: Slot.container(at) }));
+      ctx.if(slot(at).has(item.bare()), (c) => edit.save(c, cartHost, { who: Selector.self(), slot: Slot.container(at) }));
       ejectVia(ctx, eject, at);
-      slot(at).replace(Item("minecraft:air"));
+      slot(at).replace(Item.AIR);
     }),
   );
   const rescue = (ctx: FunctionContext) => {

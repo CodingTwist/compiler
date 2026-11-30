@@ -13,7 +13,7 @@ describe("Datapack.advancement registration", () => {
       "zzz/item/stick/on_use",
       new AdvancementDef().criterion(
         "trigger",
-        Trigger.usingItem(Item("stick")),
+        Trigger.usingItem(Item.STICK),
       ),
     );
     expect(ref.render()).toBe("mypack:zzz/item/stick/on_use");
@@ -40,7 +40,7 @@ describe("Datapack.advancement registration", () => {
     const dp = new Datapack("mypack", v1_21_4);
     const { advancement, fn } = dp
       .group("exit")
-      .event("eat_chorus", Trigger.consumeItem(Item("chorus_fruit")), (ctx) => {
+      .event("eat_chorus", Trigger.consumeItem(Item.CHORUS_FRUIT), (ctx) => {
         ctx.say("out you go");
       });
     const id = "mypack:zzzprivate/exit/eat_chorus";

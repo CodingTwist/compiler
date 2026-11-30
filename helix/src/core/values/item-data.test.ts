@@ -10,7 +10,7 @@ import { Slot } from "./enums";
 import { Enchantment, MobEffect } from "./resource.generated";
 
 const Bow = ItemData<{ pick?: number; mag?: { Slot: ReturnType<typeof Byte>; count: number }[] }>(
-  Item("minecraft:crossbow"),
+  Item.CROSSBOW,
 );
 
 describe("NbtPath", () => {
@@ -57,10 +57,10 @@ describe("ItemData", () => {
 
 describe("item sugar", () => {
   it("hasEnchantment and potionContents", () => {
-    expect(renderValue(new ItemPredicateArg(Item("minecraft:crossbow").hasEnchantment(Enchantment("ns:scope"))), v26_3)).toBe(
+    expect(renderValue(new ItemPredicateArg(Item.CROSSBOW.hasEnchantment(Enchantment("ns:scope"))), v26_3)).toBe(
       'minecraft:crossbow[enchantments~[{enchantments:"ns:scope"}]]',
     );
-    const arrow = Item("minecraft:tipped_arrow").potionContents({ color: 1, effects: [{ id: MobEffect.SLOWNESS, duration: 60 }] });
+    const arrow = Item.TIPPED_ARROW.potionContents({ color: 1, effects: [{ id: MobEffect.SLOWNESS, duration: 60 }] });
     expect(renderValue(arrow, v26_3)).toBe(
       'minecraft:tipped_arrow[potion_contents={custom_color:1,custom_effects:[{id:"minecraft:slowness",duration:60}]}]',
     );

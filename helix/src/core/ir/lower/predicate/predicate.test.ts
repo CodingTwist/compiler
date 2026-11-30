@@ -115,7 +115,7 @@ describe("Datapack.predicate registration", () => {
 
 describe("Item as single source of truth (give <-> predicate)", () => {
   it("renders one Item definition to both a give stack and a match_tool predicate", () => {
-    const excalibur = Item("diamond_sword")
+    const excalibur = Item.DIAMOND_SWORD
       .named("Excalibur")
       .enchant("sharpness", 5)
       .modelData(1234);
@@ -140,7 +140,7 @@ describe("Item as single source of truth (give <-> predicate)", () => {
   });
 
   it("lowers the same Item to NBT-era give + predicate on pre-1.21", () => {
-    const item = Item("diamond_sword")
+    const item = Item.DIAMOND_SWORD
       .named("Excalibur")
       .enchant("sharpness", 5);
     expect(renderValue(item, v1_20_1)).toBe(

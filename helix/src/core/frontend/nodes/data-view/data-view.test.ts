@@ -6,7 +6,7 @@ import { buildDatapack } from "../../../codegen/codegen";
 import { Sim } from "../../../sim";
 
 type Bag = { mag?: StoredStack[]; pick?: number };
-const Bow = ItemData<Bag>(Item("minecraft:crossbow"));
+const Bow = ItemData<Bag>(Item.CROSSBOW);
 const bag = () => StorageData<Bag>(new Storage("t:bag"));
 
 /** The built pack with one public function `f`. */
@@ -29,7 +29,7 @@ describe("item lists", () => {
   });
 
   it("put starts a stack in an empty slot, then adds to it", () => {
-    const sim = new Sim(pack(() => void bag().mag.slot(6).put(Item("minecraft:arrow"), 3)));
+    const sim = new Sim(pack(() => void bag().mag.slot(6).put(Item.ARROW, 3)));
     sim.run("function t:f");
     expect(sim.storage("t:bag").mag).toEqual([{ Slot: 6, id: "minecraft:arrow", count: 3 }]);
     sim.run("function t:f");
@@ -100,7 +100,7 @@ describe("held item data", () => {
 describe("item slots", () => {
   it("lacks and enchant render as unless items and an inline modifier", () => {
     const hand = Selector.self().slot(Slot.MAINHAND);
-    const out = text(pack((ctx) => void ctx.if(hand.lacks(Item("minecraft:bow")), () => void hand.enchant(Id("t:x") as never, 2))));
+    const out = text(pack((ctx) => void ctx.if(hand.lacks(Item.BOW), () => void hand.enchant(Id("t:x") as never, 2))));
     expect(out).toBe(
       'execute unless items entity @s weapon.mainhand minecraft:bow run item modify entity @s weapon.mainhand {type:"minecraft:set_enchantments",enchantments:{"t:x":2}}',
     );
@@ -109,7 +109,7 @@ describe("item slots", () => {
   it("reaches a block's slot and copies between slots", () => {
     const box = Pos.here().slot(Slot.container(0));
     const hand = Selector.self().slot(Slot.MAINHAND);
-    const out = text(pack((ctx) => void ctx.if(box.has(Item("*")), () => void hand.replace(box))));
+    const out = text(pack((ctx) => void ctx.if(box.has(Item.ANY), () => void hand.replace(box))));
     expect(out).toBe("execute if items block ~ ~ ~ container.0 * run item replace entity @s weapon.mainhand from block ~ ~ ~ container.0");
   });
 

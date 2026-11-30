@@ -3,7 +3,7 @@ import { Datapack, Item, RecipeDef, Selector, Slot, v26_3 } from "../../../index
 import { asItem, provideItem } from "./like";
 
 class Ruby {}
-provideItem(Ruby, () => Item("minecraft:emerald").named("Ruby"));
+provideItem(Ruby, () => Item.EMERALD.named("Ruby"));
 
 describe("ItemLike", () => {
   it("lets a provided class stand in for its item in commands, checks and recipes", () => {

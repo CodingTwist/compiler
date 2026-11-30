@@ -12,7 +12,7 @@ import { criterionJson } from ".";
 describe("Trigger.of", () => {
   it("writes every condition of a trigger with no shortcut", () => {
     const json = criterionJson(
-      Trigger.of("bred_animals", { child: { type: "minecraft:mule" }, player: Predicate.holding(Item("wheat")) }),
+      Trigger.of("bred_animals", { child: { type: "minecraft:mule" }, player: Predicate.holding(Item.WHEAT) }),
       v1_21_4,
     );
     expect(json.trigger).toBe("minecraft:bred_animals");
@@ -26,7 +26,7 @@ describe("Trigger.of", () => {
   });
 
   it("lowers items, bounds, bound structs, distances and effects", () => {
-    const rod = Item("fishing_rod");
+    const rod = Item.FISHING_ROD;
     const c = (t: Trigger) => criterionJson(t, v1_21_4).conditions;
     expect(c(Trigger.of("fishing_rod_hooked", { rod }))).toEqual({ rod: itemPredicate(rod, v1_21_4) });
     expect(c(Trigger.of("enchanted_item", { levels: { min: 30 } }))).toEqual({ levels: { min: 30 } });
@@ -91,7 +91,7 @@ describe("shortcuts keep their pre-generation output", () => {
   });
 
   it("itemUsedOnBlock", () => {
-    const stick = Item("stick");
+    const stick = Item.STICK;
     expect(criterionJson(Trigger.itemUsedOnBlock(at, stick), v1_21_4)).toEqual({
       trigger: "minecraft:item_used_on_block",
       conditions: {

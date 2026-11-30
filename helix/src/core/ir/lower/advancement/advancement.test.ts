@@ -11,7 +11,7 @@ import { advancementJson, criterionJson } from ".";
 
 describe("Trigger", () => {
   it("renders using_item with the item's predicate form", () => {
-    const wand = Item("stick").named("Frost Wand").modelData(7);
+    const wand = Item.STICK.named("Frost Wand").modelData(7);
     expect(criterionJson(Trigger.usingItem(wand), v1_21_4)).toEqual({
       trigger: "minecraft:using_item",
       conditions: { item: itemPredicate(wand, v1_21_4) },
@@ -19,7 +19,7 @@ describe("Trigger", () => {
   });
 
   it("renders player_hurt_entity gated by holding the item (reuses Predicate.holding)", () => {
-    const wand = Item("stick").named("Frost Wand");
+    const wand = Item.STICK.named("Frost Wand");
     const json = criterionJson(Trigger.playerHurtEntity(wand), v1_21_4);
     expect(json.trigger).toBe("minecraft:player_hurt_entity");
     const player = (json.conditions as Record<string, unknown>)
@@ -91,7 +91,7 @@ describe("Trigger location/entity/block helpers", () => {
   });
 
   it("consumeItem renders the item's predicate form", () => {
-    const fruit = Item("chorus_fruit");
+    const fruit = Item.CHORUS_FRUIT;
     expect(criterionJson(Trigger.consumeItem(fruit), v1_21_4)).toEqual({
       trigger: "minecraft:consume_item",
       conditions: { item: itemPredicate(fruit, v1_21_4) },
@@ -99,7 +99,7 @@ describe("Trigger location/entity/block helpers", () => {
   });
 
   it("recipeCrafted names the recipe by version and matches ingredients", () => {
-    const trap = Item("iron_nugget").customData({ lv: 1 });
+    const trap = Item.IRON_NUGGET.customData({ lv: 1 });
     expect(criterionJson(Trigger.recipeCrafted("p:up", trap), v1_21_4)).toEqual({
       trigger: "minecraft:recipe_crafted",
       conditions: { recipe_id: "p:up", ingredients: [itemPredicate(trap, v1_21_4)] },
@@ -118,7 +118,7 @@ describe("Trigger location/entity/block helpers", () => {
   });
 
   it("shotCrossbow renders the item's predicate form", () => {
-    const bow = Item("crossbow");
+    const bow = Item.CROSSBOW;
     expect(criterionJson(Trigger.shotCrossbow(bow), v1_21_4)).toEqual({
       trigger: "minecraft:shot_crossbow",
       conditions: { item: itemPredicate(bow, v1_21_4) },
@@ -141,7 +141,7 @@ describe("Trigger location/entity/block helpers", () => {
   });
 
   it("placedBlock puts the block, location and item in the location conditions", () => {
-    const item = Item("minecraft:barrel").customData({ gui: "bench" });
+    const item = Item.BARREL.customData({ gui: "bench" });
     expect(
       criterionJson(
         Trigger.placedBlock(Block.STONE_BUTTON, { dimension: "minecraft:the_end" }, item),
@@ -188,7 +188,7 @@ describe("Trigger on 26.3", () => {
 
 describe("AdvancementDef", () => {
   it("renders criteria + reward function", () => {
-    const wand = Item("stick").named("Frost Wand");
+    const wand = Item.STICK.named("Frost Wand");
     const def = new AdvancementDef()
       .criterion("trigger", Trigger.usingItem(wand))
       .reward("mypack:zzz/item/stick/on_use");
@@ -217,7 +217,7 @@ describe("AdvancementDef", () => {
   });
 
   it("renders parent and a full display block", () => {
-    const icon = Item("stone_bricks");
+    const icon = Item.STONE_BRICKS;
     const def = new AdvancementDef()
       .criterion("t", Trigger.impossible())
       .parent("mypack:core/root")
@@ -244,7 +244,7 @@ describe("AdvancementDef", () => {
   });
 
   it("keeps the icon's components", () => {
-    const icon = Item("dragon_egg").maxStackSize(1);
+    const icon = Item.DRAGON_EGG.maxStackSize(1);
     const def = new AdvancementDef()
       .criterion("t", Trigger.impossible())
       .display({ title: "T", description: "D", icon });

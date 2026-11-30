@@ -16,7 +16,7 @@ export interface StoredStack {
  * The stack at one `Slot` of an {@link ItemListView}.
  *
  *   list.slot(3).take(1)                    // one fewer; the stack goes at 0
- *   list.slot(3).put(Item("minecraft:arrow"), 1)
+ *   list.slot(3).put(Item.ARROW, 1)
  */
 export class StackView extends NbtView {
   constructor(

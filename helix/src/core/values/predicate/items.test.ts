@@ -58,7 +58,7 @@ describe("inventory slot matches", () => {
 
 describe("item sub-predicates", () => {
   it("asks about a component instead of matching its value, and inverts", () => {
-    const enchanted = Item("diamond_sword").subPredicate("enchantments", [{}]);
+    const enchanted = Item.DIAMOND_SWORD.subPredicate("enchantments", [{}]);
 
     expect(predicateJson(Predicate.matchTool(enchanted), v26_1_2)).toEqual({
       condition: "minecraft:match_tool",

@@ -6,9 +6,9 @@ import type { GuiHost } from "./host";
 import type { Layout } from "./layout";
 import type { GuiSpec } from "./types";
 
-const ANY = () => Item("*");
-const AIR = () => Item("minecraft:air");
-const STACKED = () => Item("*").subPredicate("count", { min: 2 });
+const ANY = () => Item.ANY;
+const AIR = () => Item.AIR;
+const STACKED = () => Item.ANY.subPredicate("count", { min: 2 });
 const near = () => Selector.allPlayers().distance(Range.atMost(8));
 /** Tags the player who took a button, while its `onClick` runs. */
 const CLICKER = "gui.clicker";

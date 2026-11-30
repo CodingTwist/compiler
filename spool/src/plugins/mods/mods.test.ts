@@ -9,7 +9,7 @@ import { defineMod, defineMods, modBench, modSet } from ".";
 installKit([raycast, gui]);
 
 const spec = {
-  base: Item("minecraft:crossbow"),
+  base: Item.CROSSBOW,
   sockets: { sight: 2, barrel: 12 },
   mods: [
     { id: "scope", socket: "sight", look: "minecraft:spyglass", name: "Scope", lore: "Zoom" },
@@ -45,8 +45,8 @@ describe("defineMod / modSet", () => {
   it("shares one mod's enchantment between two items, each with its own slot", () => {
     const dp = new Datapack("test", v26_3);
     const scope = defineMod(dp, spec.mods[0], { supportedItems: Item.tag("test:scoped") });
-    const bow = modSet({ base: Item("minecraft:bow"), slots: [{ part: scope, at: 4 }] });
-    const crossbow = modSet({ base: Item("minecraft:crossbow"), slots: [{ part: scope, at: 2 }] });
+    const bow = modSet({ base: Item.BOW, slots: [{ part: scope, at: 4 }] });
+    const crossbow = modSet({ base: Item.CROSSBOW, slots: [{ part: scope, at: 2 }] });
     expect(scope.enchantment.render()).toBe("test:scope");
     expect(bow.slotOf(scope)).toBe(4);
     expect(crossbow.slotOf(scope)).toBe(2);
@@ -59,7 +59,7 @@ describe("defineMod / modSet", () => {
 describe("modBench", () => {
   it("hands out the same placer guiPlacer predicts", () => {
     const dp = new Datapack("test", v26_3);
-    const opts = { title: "Bench", filler: Item("minecraft:stone"), base: 11, out: 15, strip: 24 };
+    const opts = { title: "Bench", filler: Item.STONE, base: 11, out: 15, strip: 24 };
     const predicted = guiPlacer(dp, "bench", opts);
     const placer = modBench(dp, defineMods(dp, spec), opts).placer;
     dp.public("a").build((ctx) => ctx.playerGive(ctx.self, predicted));
@@ -71,7 +71,7 @@ describe("modBench", () => {
   it("clears the output and bounces the newer mod of a clashing pair", () => {
     const dp = new Datapack("test", v26_3);
     const mods = defineMods(dp, spec);
-    modBench(dp, mods, { title: "Bench", filler: Item("minecraft:stone"), base: 11, out: 15, strip: 24, carry: {} });
+    modBench(dp, mods, { title: "Bench", filler: Item.STONE, base: 11, out: 15, strip: 24, carry: {} });
     dp.report();
     const all = [...dp.files.values()].join("\n");
     expect(all).toContain("The Scope and Split Barrel don't fit together");
@@ -80,7 +80,7 @@ describe("modBench", () => {
 
   it("tells only the bench's viewers about a clash", () => {
     const dp = new Datapack("test", v26_3);
-    modBench(dp, defineMods(dp, spec), { title: "Bench", filler: Item("minecraft:stone"), base: 11, out: 15, strip: 24, carry: {} });
+    modBench(dp, defineMods(dp, spec), { title: "Bench", filler: Item.STONE, base: 11, out: 15, strip: 24, carry: {} });
     dp.report();
     const all = [...dp.files.values()].join("\n");
     expect(all).toMatch(/as @a if score @s gui\.view = #viewer gui\.view run /);
@@ -90,7 +90,7 @@ describe("modBench", () => {
 
   it("compares each carried editor against its own cart's marker", () => {
     const dp = new Datapack("test", v26_3);
-    modBench(dp, defineMods(dp, spec), { title: "Bench", filler: Item("minecraft:stone"), base: 11, out: 15, strip: 24, carry: {} });
+    modBench(dp, defineMods(dp, spec), { title: "Bench", filler: Item.STONE, base: 11, out: 15, strip: 24, carry: {} });
     dp.report();
     const check = [...dp.files].find(([name]) => name.endsWith("/check"))![1];
     expect(check).toContain("store success score #dirty gui.work on passengers run data modify entity @s data.items set from storage gui:snap");
@@ -98,7 +98,7 @@ describe("modBench", () => {
 
   it("reads a carried editor's NBT only after a cheap sign of change", () => {
     const dp = new Datapack("test", v26_3);
-    modBench(dp, defineMods(dp, spec), { title: "Bench", filler: Item("minecraft:stone"), base: 11, out: 15, strip: 24, carry: {} });
+    modBench(dp, defineMods(dp, spec), { title: "Bench", filler: Item.STONE, base: 11, out: 15, strip: 24, carry: {} });
     dp.report();
     const sync = [...dp.files].find(([name]) => name.endsWith("/sync"))![1];
     expect(sync).not.toContain("from entity");
@@ -108,7 +108,7 @@ describe("modBench", () => {
 
   it("gives stripped mods back to the player who clicked strip", () => {
     const dp = new Datapack("test", v26_3);
-    modBench(dp, defineMods(dp, spec), { title: "Bench", filler: Item("minecraft:stone"), base: 11, out: 15, strip: 24 });
+    modBench(dp, defineMods(dp, spec), { title: "Bench", filler: Item.STONE, base: 11, out: 15, strip: 24 });
     dp.report();
     const all = [...dp.files.values()].join("\n");
     expect(all).toContain("give @a[tag=gui.clicker,limit=1]");

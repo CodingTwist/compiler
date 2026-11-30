@@ -21,7 +21,7 @@ export function emitInto(ctx: FunctionContext | undefined, what: string): Functi
  * Checks are detectors for `ctx.if`; changes emit into the ambient context.
  *
  *   const hand = Selector.self().slot(Slot.MAINHAND);
- *   ctx.if(hand.has(Item("minecraft:crossbow")), () => hand.enchant(fireBolts));
+ *   ctx.if(hand.has(Item.CROSSBOW), () => hand.enchant(fireBolts));
  */
 export class ItemSlotRef {
   constructor(

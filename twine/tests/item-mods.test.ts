@@ -15,10 +15,10 @@ const compile = (root: new () => object) =>
 @Upgrade({ name: "fire_core", look: "minecraft:blaze_powder", label: "Fire Core", lore: "Burns" })
 class FireCore {}
 
-@CustomItem({ name: "wand", item: Item("minecraft:stick"), upgrades: { 2: FireCore } })
+@CustomItem({ name: "wand", item: Item.STICK, upgrades: { 2: FireCore } })
 class Wand {}
 
-const benchOpts = { title: "Wandsmith", filler: Item("minecraft:stone"), base: 11, out: 15, strip: 24 };
+const benchOpts = { title: "Wandsmith", filler: Item.STONE, base: 11, out: 15, strip: 24 };
 
 describe("Bench", () => {
   it("builds its menu, gives, and opens from an off-hand item tapped with @OnTap", () => {

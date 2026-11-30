@@ -12,7 +12,7 @@ import type { Datapack, ItemLike, RecipeRef } from "helix";
  */
 export function guardedRecipe(dp: Datapack, name: string, inputs: ItemLike[], output: ItemLike, count = 1): RecipeRef {
   const items = inputs.map(asItem);
-  const bases = items.map((i) => Item(i.baseId()));
+  const bases = items.map((i) => i.bare());
   const out = asItem(output);
   const recipe = dp.recipe(name, RecipeDef.shapeless(bases, out, count));
   // Every craft counts as pending and only the right input counts as ok; the gap is undone a

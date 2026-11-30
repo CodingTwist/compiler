@@ -14,7 +14,7 @@ export function modBench(dp: Datapack, mods: Mods, opts: BenchOptions): Gui<stri
   const base = mods.base;
   const socketOf = (m: ModParts) => Slot.container(mods.slotOf(m));
   const pairs = mods.conflicts;
-  const AIR = () => Item("minecraft:air");
+  const AIR = () => Item.AIR;
   // Each pair's two mods both sitting in their sockets.
   const bothIn = (host: GuiHost, a: ModParts, b: ModParts): Condition =>
     and(host.slot(socketOf(a)).has(a.item), host.slot(socketOf(b)).has(b.item));
@@ -29,7 +29,7 @@ export function modBench(dp: Datapack, mods: Mods, opts: BenchOptions): Gui<stri
   slots.out = { at: opts.out, output: true };
   slots.strip = {
     at: opts.strip,
-    button: Item("minecraft:barrier").itemName("Remove mods"),
+    button: Item.BARRIER.itemName("Remove mods"),
     onClick: (ctx: FunctionContext, host: GuiHost, clicker: Selector) => {
       // Nobody clicked if the button was dropped out, and the mods would go nowhere.
       for (const m of mods.all) {
@@ -54,8 +54,8 @@ export function modBench(dp: Datapack, mods: Mods, opts: BenchOptions): Gui<stri
       for (const m of mods.all) {
         const socket = host.slot(s[m.def.id]);
         ctx.if(base.has(mods.fitted(m)), (b) => {
-          b.if(socket.has(Item("*")), (c) => void c.summon(ItemEntity({ item: m.item.stackNbt(), pickupDelay: 0 }), Pos.rel(0, 0.6, 0)));
-          b.if(socket.lacks(Item("*")), () => socket.replace(m.item));
+          b.if(socket.has(Item.ANY), (c) => void c.summon(ItemEntity({ item: m.item.stackNbt(), pickupDelay: 0 }), Pos.rel(0, 0.6, 0)));
+          b.if(socket.lacks(Item.ANY), () => socket.replace(m.item));
           base.modify(m.remove);
         });
       }

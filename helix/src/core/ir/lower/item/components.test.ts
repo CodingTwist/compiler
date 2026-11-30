@@ -81,18 +81,18 @@ describe("typed item components", () => {
   });
 
   it("matches charged_projectiles in predicates, so an empty list means unloaded", () => {
-    expect(itemPredicate(Item("minecraft:crossbow").chargedProjectiles(), v26_2)).toEqual({
+    expect(itemPredicate(Item.CROSSBOW.chargedProjectiles(), v26_2)).toEqual({
       items: "minecraft:crossbow",
       components: { "minecraft:charged_projectiles": [] },
     });
-    expect(itemPredicate(Item("minecraft:crossbow").chargedProjectiles(Item("minecraft:arrow")), v26_2)).toEqual({
+    expect(itemPredicate(Item.CROSSBOW.chargedProjectiles(Item.ARROW), v26_2)).toEqual({
       items: "minecraft:crossbow",
       components: { "minecraft:charged_projectiles": [{ id: "minecraft:arrow", count: 1 }] },
     });
   });
 
   it("renders sub-predicates and the * wildcard as a command item predicate", () => {
-    const any = Item("*").subPredicate("custom_data", { gui: { preview: 1 } });
+    const any = Item.ANY.subPredicate("custom_data", { gui: { preview: 1 } });
     expect(itemPredicateArg(any, v26_2)).toBe("*[custom_data~{gui:{preview:1}}]");
     const named = Item.CROSSBOW.itemName("X").subPredicate("enchantments", [{ enchantments: "a:b" }]);
     expect(itemPredicateArg(named, v26_2)).toMatch(
@@ -101,7 +101,7 @@ describe("typed item components", () => {
   });
 
   it("tests that a component is present in a command predicate only", () => {
-    const loaded = Item("*").hasComponent(DataComponentType.CHARGED_PROJECTILES);
+    const loaded = Item.ANY.hasComponent(DataComponentType.CHARGED_PROJECTILES);
     expect(itemPredicateArg(loaded, v26_2)).toBe("*[charged_projectiles]");
     expect(() => itemPredicate(loaded, v26_2)).toThrow(/present/);
   });

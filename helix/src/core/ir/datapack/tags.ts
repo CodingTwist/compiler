@@ -111,7 +111,7 @@ export class DatapackTags extends DatapackFunctions {
       values: items.map((i) => asItem(i).baseId()),
       replace: opts.replace,
     });
-    return Item(`#${this.name}:${name}`);
+    return Item.tag(`${this.name}:${name}`);
   }
 
   /**

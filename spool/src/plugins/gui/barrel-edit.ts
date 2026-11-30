@@ -5,8 +5,8 @@ import { barrelHost, VIEW } from "./host";
 import type { Layout } from "./layout";
 import type { BarrelEdit } from "./types";
 
-const ANY = () => Item("*");
-const AIR = () => Item("minecraft:air");
+const ANY = () => Item.ANY;
+const AIR = () => Item.AIR;
 /** The item being given back, while it's moved to its player. */
 const GIVEN = "gui.given";
 /** Every player who had the barrel open, while the nearest is picked. */
@@ -57,7 +57,7 @@ export function buildBarrelEdit(g: Datapack, s: GuiState, layout: Layout, edit: 
   // Dropped on the barrel, then moved to the nearest player who had it open, if any is left.
   const giveBack = g.createFunction("give_back").build((ctx) => {
     ctx.call(save);
-    ctx.summon(ItemEntity({ item: Item("minecraft:stone").stackNbt(), tags: [GIVEN], pickupDelay: 0 }), Pos.rel(0, 0.6, 0));
+    ctx.summon(ItemEntity({ item: Item.STONE.stackNbt(), tags: [GIVEN], pickupDelay: 0 }), Pos.rel(0, 0.6, 0));
     viewer.assign(VIEW.score(Selector.self()));
     ctx.execute().as(Selector.allPlayers().distance(Range.atMost(8))).ifScore(VIEW.score(Selector.self()), "=", viewer).run((b) => void b.tag().add(Selector.self(), CLOSER));
     ctx.execute().as(given()).run((b) => {

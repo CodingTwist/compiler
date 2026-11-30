@@ -6,7 +6,7 @@ describe("handSwap", () => {
   it("runs beforeFlip, swaps the hands through the cursor, then runs onTap", () => {
     const dp = new Datapack("test", v26_3);
     const swap = handSwap(dp.group("wand"), "wand", {
-      item: Item("minecraft:stick"),
+      item: Item.STICK,
       beforeFlip: (ctx) => {
         ctx.say("before");
         return "tap";

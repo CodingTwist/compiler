@@ -12,7 +12,7 @@ import { normalizeId } from "../../../versions/registry";
  * Pass the same object to `give` and to predicates; it renders per version (components on
  * 1.20.5+, NBT before) and per use (stack string or predicate JSON).
  *
- *   const excalibur = Item("diamond_sword")
+ *   const excalibur = Item.DIAMOND_SWORD
  *     .named("Excalibur").enchant("sharpness", 5).modelData(1234);
  *
  *   ctx.playerGive(Selector.nearest(), excalibur);          // give …[components] 1
@@ -23,6 +23,11 @@ export class ItemValue extends ItemBuilder {
   /** The normalized item id with no data/components (`minecraft:diamond`, `#minecraft:planks`). */
   baseId(): string {
     return baseId(this.s);
+  }
+
+  /** A new item with only this one's id, dropping its data. */
+  bare(): ItemValue {
+    return new ItemValue(this.baseId());
   }
 
   /** The `item_model` id set with {@link model}, if any (`minecraft:spyglass`). */
@@ -98,15 +103,14 @@ export class ItemPredicateArg extends LoweredValue {
 
 export type Item = ItemValue;
 
-/** An item from any id, or a generated member like `Item.DIAMOND`. Use `Item.tag(...)` for tags. */
-export const Item = Object.assign(
-  withMembers(
-    (id: string): ItemValue => new ItemValue(id),
-    ITEM_IDS,
-    (id) => new ItemValue(id),
-  ),
+/** Items: a generated member like `Item.DIAMOND`, `Item.ANY`, `Item.tag(...)`, or `Item.of(id)`. */
+export const Item = withMembers(
   {
     /** An item tag, e.g. `Item.tag(ITEM_TAGS.PLANKS)`. */
     tag: (id: string): ItemValue => new ItemValue(id.startsWith("#") ? id : `#${id}`),
+    /** An item by id, for modded items or ids read from data; use `Item.X` for vanilla ones. */
+    of: (id: string): ItemValue => new ItemValue(id),
   },
+  { ...ITEM_IDS, ANY: "*" },
+  (id) => new ItemValue(id),
 );

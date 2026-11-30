@@ -95,9 +95,9 @@ describe("debug source tracking", () => {
     const hand = Selector.self().slot(Slot.MAINHAND);
     let raw = 0;
     dp.createFunction("f").build((ctx) => {
-      ctx.if(hand.has(Item("minecraft:stick")), (c) => c.say("verb"));
+      ctx.if(hand.has(Item.STICK), (c) => c.say("verb"));
       raw = here() + 1;
-      ctx.execute().ifItems(Selector.self(), Slot.MAINHAND, Item("minecraft:stick")).run((c) => c.say("raw"));
+      ctx.execute().ifItems(Selector.self(), Slot.MAINHAND, Item.STICK).run((c) => c.say("raw"));
     });
     const found = dp.report().lints.filter((l) => l.rule === "plumbing");
     expect(found).toHaveLength(1);

@@ -11,11 +11,11 @@ installKit([raycast, gui]);
 type Keys = "base" | "out" | "strip";
 const spec = (over: Partial<GuiSpec<Keys>> = {}): GuiSpec<Keys> => ({
   title: "Bench",
-  filler: Item("minecraft:gray_stained_glass_pane").hideTooltip(),
+  filler: Item.GRAY_STAINED_GLASS_PANE.hideTooltip(),
   slots: {
-    base: { at: 10, accepts: Item("minecraft:crossbow") },
+    base: { at: 10, accepts: Item.CROSSBOW },
     out: { at: 16, output: true },
-    strip: { at: 24, button: Item("minecraft:barrier"), onClick: (ctx) => ctx.say("strip") },
+    strip: { at: 24, button: Item.BARRIER, onClick: (ctx) => ctx.say("strip") },
   },
   preview: (_ctx, s, host) => void host.slot(s.out).replace(host.slot(s.base)),
   ...over,
@@ -31,7 +31,7 @@ function build(...names: string[]) {
 describe("dp.gui", () => {
   it("rejects bad layouts", () => {
     const dp = new Datapack("test", v26_3);
-    const filler = () => Item("minecraft:stone");
+    const filler = () => Item.STONE;
     expect(() => dp.gui("a", { title: "a", filler: filler(), slots: { x: { at: 27, output: true } } })).toThrow("outside 0-26");
     expect(() =>
       dp.gui("b", { title: "b", filler: filler(), slots: { x: { at: 1, output: true }, y: { at: 1, output: true } } }),
@@ -54,10 +54,10 @@ describe("dp.gui", () => {
   it("draws the background, then a ghost of each socket's item at its slot, then the title", () => {
     const dp = new Datapack("test", v26_3);
     const slots = {
-      base: { at: 10, accepts: Item("minecraft:crossbow"), ghost: "minecraft:item/crossbow_standby" },
-      ammo: { at: 6, accepts: Item("minecraft:arrow") },
-      mod: { at: 12, accepts: Item("minecraft:iron_nugget").model("minecraft:spyglass") },
-      any: { at: 13, accepts: Item("#minecraft:arrows") },
+      base: { at: 10, accepts: Item.CROSSBOW, ghost: "minecraft:item/crossbow_standby" },
+      ammo: { at: 6, accepts: Item.ARROW },
+      mod: { at: 12, accepts: Item.IRON_NUGGET.model("minecraft:spyglass") },
+      any: { at: 13, accepts: Item.tag("minecraft:arrows") },
       out: { at: 16, output: true as const },
     };
     const bench = dp.gui("bench", { ...spec(), background: "test:gui/bench.png", slots });
@@ -173,7 +173,7 @@ describe("dp.gui", () => {
 
   it("tags whoever took a button as the clicker before clearing it", () => {
     const dp = new Datapack("test", v26_3);
-    const strip = { at: 24, button: Item("minecraft:barrier"), onClick: (ctx: FunctionContext, _h: GuiHost, who: Selector) => void ctx.kill(who) };
+    const strip = { at: 24, button: Item.BARRIER, onClick: (ctx: FunctionContext, _h: GuiHost, who: Selector) => void ctx.kill(who) };
     dp.gui("bench", spec({ slots: { ...spec().slots, strip } }));
     dp.report();
     const check = dp.files.get("zzzprivate/bench/clicker_0")!.split("\n");
@@ -188,7 +188,7 @@ describe("dp.gui", () => {
 
   it("carries a hidden chest minecart at the eyes of a player holding the item", () => {
     const dp = new Datapack("test", v26_3);
-    const wand = dp.gui("bench", spec()).carry(Item("minecraft:stick"));
+    const wand = dp.gui("bench", spec()).carry(Item.STICK);
     const report = dp.report();
     expect(report.warnings).toEqual([]);
     expect(report.lints).toEqual([]);
@@ -204,14 +204,14 @@ describe("dp.gui", () => {
 
   it("carries for an offhand item under its own predicate", () => {
     const dp = new Datapack("test", v26_3);
-    dp.gui("bench", spec()).carry(Item("minecraft:crossbow"), { slot: "offhand" });
+    dp.gui("bench", spec()).carry(Item.CROSSBOW, { slot: "offhand" });
     expect(dp.report().lints).toEqual([]);
     expect(dp.files.get("zzzplugin/gui/tick")).toMatch(/as @a\[predicate=test:zzz\/holding\/crossbow_offhand_\w+\]/);
   });
 
   it("with sneak, keeps an unsneaked cart only while the look the marker kept still matches", () => {
     const dp = new Datapack("test", v26_3);
-    const bow = Item("minecraft:crossbow");
+    const bow = Item.CROSSBOW;
     dp.gui("bench", spec()).carry(bow, { sneak: true });
     const report = dp.report();
     expect(report.warnings).toEqual([]);
@@ -234,12 +234,12 @@ describe("dp.gui edit barrel", () => {
   const slots = new Objective("t.slots");
   const editSpec = (): GuiSpec<"item" | "a" | "b"> => ({
     title: "Editor",
-    filler: Item("minecraft:gray_stained_glass_pane").hideTooltip(),
-    locked: Item("minecraft:barrier").hideTooltip(),
+    filler: Item.GRAY_STAINED_GLASS_PANE.hideTooltip(),
+    locked: Item.BARRIER.hideTooltip(),
     slots: {
-      item: { at: 10, accepts: Item("minecraft:stick"), single: true },
-      a: { at: 3, accepts: Item("minecraft:iron_nugget"), single: true },
-      b: { at: 4, accepts: Item("minecraft:iron_nugget"), single: true, open: slots.score(Selector.self()).matches(Range.atLeast(2)) },
+      item: { at: 10, accepts: Item.STICK, single: true },
+      a: { at: 3, accepts: Item.IRON_NUGGET, single: true },
+      b: { at: 4, accepts: Item.IRON_NUGGET, single: true, open: slots.score(Selector.self()).matches(Range.atLeast(2)) },
     },
     edit: {
       show: "item",

@@ -81,7 +81,7 @@ describe("FunctionContext", () => {
     const ctx = new FunctionContext(fn, v1_21_4);
     const player = new Player(fn, "Steve");
 
-    ctx.playerGive(player, Item("diamond"), 3);
+    ctx.playerGive(player, Item.DIAMOND, 3);
 
     expect(fn.nodes[0]).toBeInstanceOf(PlayerGiveNode);
     const node = fn.nodes[0] as PlayerGiveNode;
