@@ -1,5 +1,5 @@
 import type { FunctionContext } from "../context";
-import type { Selector } from "./selector";
+import type { Selector } from "./selector/selector";
 import type { Id } from "../../values/id";
 import { emitInto } from "./item-slot";
 
@@ -8,7 +8,7 @@ import { emitInto } from "./item-slot";
  *
  * Verbs emit into the ambient context; pass `ctx` to override.
  *
- *   postEffects(Selector.self()).set(Id("pack:roll"));
+ *   Selector.self().postEffects.set(Id("pack:roll"));
  */
 export class PostEffectsRef {
   constructor(public readonly target: Selector) {}
@@ -36,6 +36,3 @@ export class PostEffectsRef {
     return this;
   }
 }
-
-/** A handle on `target`'s camera post effects; see {@link PostEffectsRef}. */
-export const postEffects = (target: Selector): PostEffectsRef => new PostEffectsRef(target);

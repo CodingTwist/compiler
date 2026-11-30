@@ -1,4 +1,4 @@
-import { EntityType, Item, ItemEntity, Pos, Selector, Slot, itemSlot } from "helix";
+import { EntityType, Item, ItemEntity, Pos, Selector, Slot } from "helix";
 import type { Condition, Datapack, FunctionContext, MacroFn } from "helix";
 import type { GuiHost } from "./host";
 
@@ -22,7 +22,7 @@ export function buildEjector(g: Datapack, host: GuiHost): Ejector {
       ItemEntity({ item: Item("minecraft:stone").stackNbt(), tags: [EJECTED], pickupDelay: 0 }),
       Pos.rel(0, LIFT, 0),
     );
-    itemSlot(ejected(), Slot.CONTENTS).replace(host.slot(Slot.container(a.slot)), ctx);
+    ejected().slot(Slot.CONTENTS).replace(host.slot(Slot.container(a.slot)), ctx);
     ctx.tag().remove(ejected(), EJECTED);
   });
   g.allow("repeated-selector", fn, "runs only when a slot needs fixing, and the tag picks one fresh item");

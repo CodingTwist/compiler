@@ -7,7 +7,6 @@ import { Selector } from "../frontend/nodes/selector";
 import { Nbt, Byte } from "../values/nbt";
 import { buildDatapack } from "../codegen/codegen";
 import { v1_21_4 } from "../../versions/profiles";
-import { itemSlot } from "../frontend/nodes/item-slot";
 import { Item } from "../values/item";
 import { Slot } from "../values/enums";
 import type { DebugOptions } from "./sources";
@@ -93,7 +92,7 @@ describe("debug source tracking", () => {
 
   it("warns on a low-level call from author code, but not on the verb built from it", () => {
     const dp = new Datapack("dbg", v1_21_4, undefined, { debug: { sources: true } });
-    const hand = itemSlot(Selector.self(), Slot.MAINHAND);
+    const hand = Selector.self().slot(Slot.MAINHAND);
     let raw = 0;
     dp.createFunction("f").build((ctx) => {
       ctx.if(hand.has(Item("minecraft:stick")), (c) => c.say("verb"));
@@ -103,6 +102,6 @@ describe("debug source tracking", () => {
     const found = dp.report().lints.filter((l) => l.rule === "plumbing");
     expect(found).toHaveLength(1);
     expect(found[0].source).toMatch(new RegExp(`sources\\.test\\.ts:${raw}:`));
-    expect(found[0].hint).toContain("itemSlot");
+    expect(found[0].hint).toContain(".slot(slot)");
   });
 });

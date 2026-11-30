@@ -1,4 +1,4 @@
-import { and, Id, Item, itemSlot, LootFunction, NbtPath, Objective, Range, Relation, ScoreTarget, Selector, Slot, Trigger } from "helix";
+import { and, Id, Item, LootFunction, NbtPath, Objective, Range, Relation, ScoreTarget, Selector, Slot, Trigger } from "helix";
 import type { Datapack, FunctionContext, FunctionRef, ItemSlot } from "helix";
 import { ejectVia } from "./eject";
 import type { GuiState } from "./context";
@@ -41,7 +41,7 @@ export function buildEdit(
   const near = () => Selector.allPlayers().distance(Range.atMost(8));
 
   const redraw = () => {
-    show.replace(itemSlot(held.who, held.slot));
+    show.replace(held.who.slot(held.slot));
     show.apply(LootFunction.setCustomData({ gui_shown: id }));
   };
 

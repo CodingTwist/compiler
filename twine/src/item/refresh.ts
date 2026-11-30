@@ -1,6 +1,6 @@
 // Brings players' copies of the pack's items up to date after the pack changes: their look,
 // name, lore and model are rewritten from the current definitions within a second.
-import { DataComponentType, Item, ItemModifier, LootFunction, Range, ScoreTarget, Selector, Slot, TICKS_PER_SECOND, itemSlot } from "helix";
+import { DataComponentType, Item, ItemModifier, LootFunction, Range, ScoreTarget, Selector, Slot, TICKS_PER_SECOND } from "helix";
 import type { Datapack, ItemSlot } from "helix";
 import { atLeast, renderValue } from "helix/internal";
 import { hashOf } from "spool";
@@ -59,7 +59,7 @@ export function buildItemRefresh(dp: Datapack, parts: ReadonlyMap<unknown, ItemP
   const seen = dp.objective("twine.items").score(ScoreTarget(Selector.self()));
   const twine = dp.root.group("twine");
   const refresh = twine.createFunction("items/refresh").build((ctx) => {
-    for (const slot of SLOTS) itemSlot(ctx.self, slot).modify(modifier);
+    for (const slot of SLOTS) ctx.self.slot(slot).modify(modifier);
     seen.set(build);
   });
   // Once a second is soon enough after a reload or join.

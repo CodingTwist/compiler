@@ -1,4 +1,4 @@
-import { and, Block, Byte, Detect, EntityType, Item, ItemEntity, NbtPath, Pos, Range, ScoreTarget, Selector, Slot, Sort, itemSlot } from "helix";
+import { and, Block, Byte, Detect, EntityType, Item, ItemEntity, NbtPath, Pos, Range, ScoreTarget, Selector, Slot, Sort } from "helix";
 import type { Datapack, FunctionContext } from "helix";
 import type { GuiState } from "./context";
 import { barrelHost, VIEW } from "./host";
@@ -61,7 +61,7 @@ export function buildBarrelEdit(g: Datapack, s: GuiState, layout: Layout, edit: 
     viewer.assign(VIEW.score(Selector.self()));
     ctx.execute().as(Selector.allPlayers().distance(Range.atMost(8))).ifScore(VIEW.score(Selector.self()), "=", viewer).run((b) => void b.tag().add(Selector.self(), CLOSER));
     ctx.execute().as(given()).run((b) => {
-      itemSlot(Selector.self(), Slot.CONTENTS).replace(show);
+      Selector.self().slot(Slot.CONTENTS).replace(show);
       b.execute().at(Selector.allPlayers().tag(CLOSER).sort(Sort.NEAREST).limit(1)).run((c) => void c.teleport(Selector.self(), Pos.here()));
       b.tag().remove(Selector.self(), GIVEN);
     });

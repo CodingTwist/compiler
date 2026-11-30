@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { Attribute, AttributeModifier, Datapack, Id, Selector, attribute } from "../../../index";
+import { Attribute, AttributeModifier, Datapack, Id, Selector } from "../../../index";
 import { v26_2 } from "../../../versions/profiles";
 import { buildDatapack } from "../../codegen/codegen";
 
@@ -12,7 +12,7 @@ function build(
   return buildDatapack(dp).get("data/t/function/f.mcfunction")!.trim();
 }
 
-const speed = () => attribute(Selector.self(), Attribute.MOVEMENT_SPEED);
+const speed = () => Selector.self().attribute(Attribute.MOVEMENT_SPEED);
 const A = "attribute @s minecraft:movement_speed";
 
 describe("attribute", () => {

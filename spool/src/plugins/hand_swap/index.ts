@@ -7,7 +7,7 @@
  * The flip parks the main-hand item on the cursor, so it only runs while the cursor is empty.
  * Every body runs as the player. Needs no install.
  */
-import { and, Detect, Item, itemSlot, Selector, Slot, Trigger } from "helix";
+import { and, Detect, Item, Selector, Slot, Trigger } from "helix";
 import type { Datapack, FunctionContext } from "helix";
 import { sneakingPredicate } from "../gui/carry-shared";
 import { itemEvent } from "../item_event";
@@ -31,7 +31,7 @@ export interface HandSwap {
 export function handSwap<B = void>(dp: Datapack, name: string, opts: HandSwapOptions<B>): HandSwap {
   const tag = `${name}.in_off`;
   const self = () => Selector.self();
-  const [main, off, cursor] = [Slot.MAINHAND, Slot.OFFHAND, Slot.CURSOR].map((s) => itemSlot(self(), s));
+  const [main, off, cursor] = [Slot.MAINHAND, Slot.OFFHAND, Slot.CURSOR].map((s) => self().slot(s));
 
   const flip = dp.createFunction("flip").build((ctx) => {
     const before = opts.beforeFlip?.(ctx) as B;

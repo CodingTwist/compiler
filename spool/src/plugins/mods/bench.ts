@@ -1,4 +1,4 @@
-import { and, Component, Detect, Item, ItemEntity, itemSlot, Pos, Selector, Slot, SoundEvent, SoundSource } from "helix";
+import { and, Component, Detect, Item, ItemEntity, Pos, Selector, Slot, SoundEvent, SoundSource } from "helix";
 import type { Condition, Datapack, FunctionContext } from "helix";
 import { hud } from "../hud";
 import type { Gui, GuiHost, GuiSlot, SocketSlot } from "../gui";
@@ -79,13 +79,13 @@ export function modBench(dp: Datapack, mods: Mods, opts: BenchOptions): Gui<stri
         show: "base",
         slots: carry.slots,
         load: (ctx, host, held) => {
-          const item = itemSlot(held.who, held.slot);
+          const item = held.who.slot(held.slot);
           for (const m of mods.all) ctx.if(item.has(mods.fitted(m)), () => host.slot(socketOf(m)).replace(m.item));
           carry.load?.(ctx, host, held);
         },
         save: (ctx, host, held) => {
           carry.save?.(ctx, host, held);
-          const item = itemSlot(held.who, held.slot);
+          const item = held.who.slot(held.slot);
           // Of a clashing pair, the one just put in goes back.
           for (const [a, b] of pairs) {
             const bounce = (m: ModParts) => (c: FunctionContext) => {

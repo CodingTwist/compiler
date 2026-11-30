@@ -7,7 +7,6 @@ import {
   ContextInt as i,
   Enchantment,
   Item,
-  itemSlot,
   and,
   ItemModifier,
   LootFunction,
@@ -165,12 +164,12 @@ function crossbow(): void {
       show: "base",
       slots: mag.slots,
       load: (ctx, host, held) => {
-        ctx.if(itemSlot(held.who, held.slot).has(multishotCrossbow), () => host.slot(bench.slots.mod).replace(modItem));
+        ctx.if(held.who.slot(held.slot).has(multishotCrossbow), () => host.slot(bench.slots.mod).replace(modItem));
         mag.load(ctx, host, held);
       },
       save: (ctx, host, held) => {
         mag.save(ctx, host, held);
-        const item = itemSlot(held.who, held.slot);
+        const item = held.who.slot(held.slot);
         const mod = host.slot(bench.slots.mod);
         ctx.if(and(item.lacks(multishotCrossbow), mod.has(modItem)), () => item.modify(multishot));
         ctx.if(and(item.has(multishotCrossbow), mod.lacks(modItem)), () => item.modify(unmultishot));
@@ -228,7 +227,7 @@ dp.public("gui/edit_place").build((ctx) => {
   ctx.block(here).set(NbtPath("Items"), keep.at(NbtPath("items")));
   ctx.call(dp.functionRef("zzzplugin/gui/hit")!);
 });
-dp.public("gui/edit_put").build(() => void itemSlot(here, Slot.container(10)).replace(editStick([3])));
+dp.public("gui/edit_put").build(() => void here.slot(Slot.container(10)).replace(editStick([3])));
 
 /** A twine module that counts its own ticks, so tests can switch it off and on in game. */
 export const counter = defineModule(
@@ -248,8 +247,8 @@ export const scrap = Item("minecraft:recovery_compass")
 const furnaceWith = (input: Item) => (ctx: FunctionContext) => {
   ctx.setblock(here, Block("minecraft:air"));
   ctx.setblock(here, Block("minecraft:furnace"));
-  itemSlot(here, Slot.container(0)).replace(input);
-  itemSlot(here, Slot.container(1)).replace(Item("minecraft:coal"));
+  here.slot(Slot.container(0)).replace(input);
+  here.slot(Slot.container(1)).replace(Item("minecraft:coal"));
 };
 // Renamed, to check the match ignores everything but the id.
 dp.public("scrap/smelt").build(furnaceWith(scrap.copy().named("Junk")));
@@ -257,6 +256,6 @@ dp.public("scrap/smelt_debris").build(furnaceWith(Item("minecraft:ancient_debris
 dp.public("scrap/check").build((ctx) => {
   s("#scrap").set(0);
   s("#smelted").set(0);
-  ctx.if(itemSlot(here, Slot.container(0)).has(scrap), () => void s("#scrap").set(1));
-  ctx.if(itemSlot(here, Slot.container(2)).has(Item("minecraft:netherite_scrap")), () => void s("#smelted").set(1));
+  ctx.if(here.slot(Slot.container(0)).has(scrap), () => void s("#scrap").set(1));
+  ctx.if(here.slot(Slot.container(2)).has(Item("minecraft:netherite_scrap")), () => void s("#smelted").set(1));
 });

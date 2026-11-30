@@ -8,7 +8,6 @@ import {
   Objective,
   Selector,
   Slot,
-  itemSlot,
   math,
 } from "../../../../index";
 import { v26_3, v26_4_snapshot_8 } from "../../../../versions/profiles";
@@ -63,7 +62,7 @@ describe("loot-context check in commands", () => {
   const bonus = new ItemModifier().apply(LootFunction.raw("apply_bonus", { enchantment: "minecraft:fortune", formula: "minecraft:ore_drops" }));
 
   it("fails the build on 26.4 and leaves 26.3 alone", () => {
-    const body = (ctx: any) => itemSlot(Selector.self(), Slot.MAINHAND).modify(bonus, ctx);
+    const body = (ctx: any) => Selector.self().slot(Slot.MAINHAND).modify(bonus, ctx);
     expect(() => build(v, body)).toThrow(/"apply_bonus" reads .*"tool".*command_modifier/);
     expect(build(v26_3, body)).toContain("item modify entity @s weapon.mainhand");
   });

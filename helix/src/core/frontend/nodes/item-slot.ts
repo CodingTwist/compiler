@@ -1,7 +1,7 @@
 import type { FunctionContext } from "../context";
 import { currentContext } from "../context/ambient";
 import type { Detector } from "../detect";
-import type { Selector } from "./selector";
+import type { Selector } from "./selector/selector";
 import type { ItemSlot } from "../../values/enums";
 import { PosValue, type Pos } from "../../values/pos";
 import type { Enchantment } from "../../values/resource.generated";
@@ -20,7 +20,7 @@ export function emitInto(ctx: FunctionContext | undefined, what: string): Functi
  * One item slot on an entity or a container block, like an {@link AttributeRef} for items.
  * Checks are detectors for `ctx.if`; changes emit into the ambient context.
  *
- *   const hand = itemSlot(Selector.self(), Slot.MAINHAND);
+ *   const hand = Selector.self().slot(Slot.MAINHAND);
  *   ctx.if(hand.has(Item("minecraft:crossbow")), () => hand.enchant(fireBolts));
  */
 export class ItemSlotRef {
@@ -44,7 +44,7 @@ export class ItemSlotRef {
   /** Runs `modifier` on the item. An unregistered {@link ItemModifier} is written into the command. */
   modify(modifier: ItemModifierRef | ItemModifier, ctx?: FunctionContext): this {
     const m = modifier instanceof ItemModifier ? new InlineItemModifier(modifier) : modifier;
-    const item = emitInto(ctx, "itemSlot").item();
+    const item = emitInto(ctx, "slot").item();
     if (this.on instanceof PosValue) item.modifyBlock(this.on, this.slot, m);
     else item.modifyEntity(this.on, this.slot, m);
     return this;
@@ -59,7 +59,7 @@ export class ItemSlotRef {
 
   /** Puts `source` in the slot: an item, or a copy of what another slot holds. */
   replace(source: ItemLike | ItemSlotRef, ctx?: FunctionContext): this {
-    const item = emitInto(ctx, "itemSlot").item();
+    const item = emitInto(ctx, "slot").item();
     const [to, at] = [this.on, this.slot];
     if (source instanceof ItemSlotRef) {
       const [from, fromAt] = [source.on, source.slot];
@@ -77,5 +77,13 @@ export class ItemSlotRef {
   }
 }
 
-/** One item slot on an entity or the block at a position. See {@link ItemSlotRef}. */
-export const itemSlot = (on: Selector | Pos, slot: ItemSlot): ItemSlotRef => new ItemSlotRef(on, slot);
+declare module "../../values/pos" {
+  interface PosValue {
+    /** One item slot in the container block here. See {@link ItemSlotRef}. */
+    slot(slot: ItemSlot): ItemSlotRef;
+  }
+}
+
+PosValue.prototype.slot = function (this: PosValue, slot: ItemSlot) {
+  return new ItemSlotRef(this, slot);
+};

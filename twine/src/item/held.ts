@@ -1,5 +1,5 @@
 // The one holding check for the whole pack: players holding any @WhileHeld item route to that item's handlers.
-import { Item, Range, Selector, Slot, asItem, holdingPredicate, itemSlot } from "helix";
+import { Item, Range, Selector, Slot, asItem, holdingPredicate } from "helix";
 import type { Datapack, FunctionContext, FunctionRef, ItemLike } from "helix";
 import type { ModuleRef } from "../core/module.interface";
 import type { GateCheck } from "../core/factory/switches";
@@ -38,6 +38,6 @@ export function buildHeld(dp: Datapack, handlers: HeldHandler[], checksOf: (ref:
     ctx
       .execute()
       .as(Selector.allPlayers())
-      .run((b) => b.if(itemSlot(b.self, Slot.MAINHAND).has(held), (c) => c.execute().at(c.self).run((d) => d.call(route)))),
+      .run((b) => b.if(b.self.slot(Slot.MAINHAND).has(held), (c) => c.execute().at(c.self).run((d) => d.call(route)))),
   );
 }

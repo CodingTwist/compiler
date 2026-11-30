@@ -15,7 +15,7 @@ import { ExecuteShifts } from "./shifts";
 import type { BossbarField, PredicateLike, StoreNumType } from "./types";
 import { asItem, type ItemLike } from "../../values/item/like";
 
-const USE_SLOT = "use itemSlot(on, slot).has(item) or .lacks(item) as the condition";
+const USE_SLOT = "use on.slot(slot).has(item) or .lacks(item) as the condition";
 
 function predicateId(ref: PredicateLike): string {
   return ref instanceof PredicateRef

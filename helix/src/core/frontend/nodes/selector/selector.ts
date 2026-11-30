@@ -6,6 +6,11 @@ import { renderSelector } from "../../../ir/lower/selector";
 import { FunctionContext } from "../../context";
 import { runInContext } from "../../context/ambient";
 import { SelectorFilters } from "./filters";
+import { ItemSlotRef } from "../item-slot";
+import { AttributeRef } from "../attribute";
+import { PostEffectsRef } from "../post-effects";
+import type { ItemSlot } from "../../../values/enums";
+import type { Attribute } from "../../../values/resource.generated";
 
 /**
  * A typed entity selector, e.g. `Selector.allEntities().type(EntityType.ZOMBIE).tag("boss")`.
@@ -73,6 +78,21 @@ export class Selector extends SelectorFilters {
    */
   reach(): "self" | "world" {
     return this.base === SelectorBase.SELF ? "self" : "world";
+  }
+
+  /** One item slot on this entity. See {@link ItemSlotRef}. */
+  slot(slot: ItemSlot): ItemSlotRef {
+    return new ItemSlotRef(this, slot);
+  }
+
+  /** This entity's `attr` attribute. See {@link AttributeRef}. */
+  attribute(attr: Attribute): AttributeRef {
+    return new AttributeRef(this, attr);
+  }
+
+  /** These players' camera post effects. See {@link PostEffectsRef}. */
+  get postEffects(): PostEffectsRef {
+    return new PostEffectsRef(this);
   }
 
   /** A body that runs `fn`'s commands as each matched entity, one `execute as` per command. */

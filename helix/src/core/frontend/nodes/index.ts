@@ -9,7 +9,7 @@ export * from "./player";
 export * from "./score";
 export * from "./attribute";
 export * from "./post-effects";
-export { ItemSlotRef, itemSlot } from "./item-slot";
+export { ItemSlotRef } from "./item-slot";
 export * from "./data-view";
 export * from "./score_vec3";
 export * from "./fixed";

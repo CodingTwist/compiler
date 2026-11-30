@@ -11,7 +11,7 @@ export type ModifierOperation =
  * A named change to an attribute: `id`, `amount` and how it combines.
  *
  * Build one with `AttributeModifier.add/multiplyBase/multiplyTotal/scale`, then pass it to
- * `attribute(target, attr).apply(...)`.
+ * `target.attribute(attr).apply(...)`.
  */
 export class AttributeModifierValue {
   constructor(

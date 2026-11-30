@@ -1,4 +1,4 @@
-import { Id, NbtPath, Objective, Pos, Relation, ScoreTarget, Selector, itemSlot } from "helix";
+import { Id, NbtPath, Objective, Pos, Relation, ScoreTarget, Selector } from "helix";
 import type { FunctionContext, ItemSlot, ItemSlotRef, Score } from "helix";
 
 /**
@@ -39,7 +39,7 @@ const viewer = () => VIEW.score(ScoreTarget("#viewer"));
 /** A barrel at the current position; the GUI's marker sits inside it as `@s`. */
 export const barrelHost: GuiHost = {
   name: "barrel",
-  slot: (slot) => itemSlot(here, slot),
+  slot: (slot) => here.slot(slot),
   remember: (ctx, path, changed) => {
     const write = (b: FunctionContext) => b.entity(self()).set(OUT, b.block(here).at(path));
     if (changed) ctx.execute().storeSuccessScore(changed).run(write);
@@ -57,7 +57,7 @@ const STAGED = NbtPath("out");
 /** A chest minecart that is `@s`; its marker rides it. */
 export const cartHost: GuiHost = {
   name: "cart",
-  slot: (slot) => itemSlot(self(), slot),
+  slot: (slot) => self().slot(slot),
   // The marker can't read the cart directly, so the slot goes through storage. Cleared first
   // so an empty slot leaves nothing behind, like the barrel's failed copy.
   remember: (ctx, path, changed) => {

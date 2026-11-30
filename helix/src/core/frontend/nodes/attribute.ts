@@ -1,6 +1,6 @@
 import type { FunctionContext } from "../context";
 import { currentContext } from "../context/ambient";
-import type { Selector } from "./selector";
+import type { Selector } from "./selector/selector";
 import type { Attribute } from "../../values/resource.generated";
 import type { Id } from "../../values/id";
 import {
@@ -26,7 +26,7 @@ const idOf = (m: AttributeModifier | Id): Id =>
  *
  * Verbs emit into the ambient context; pass `ctx` to override.
  *
- *   attribute(Selector.self(), Attribute.MOVEMENT_SPEED)
+ *   Selector.self().attribute(Attribute.MOVEMENT_SPEED)
  *     .apply(AttributeModifier.scale(Id("pack:slow"), 0.85));
  */
 export class AttributeRef {
@@ -94,7 +94,3 @@ export class AttributeRef {
     return this;
   }
 }
-
-/** A handle on `target`'s `attribute`; see {@link AttributeRef}. */
-export const attribute = (target: Selector, attr: Attribute): AttributeRef =>
-  new AttributeRef(target, attr);

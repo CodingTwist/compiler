@@ -204,7 +204,7 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   do the same. Typed as any class, since a decorator can't mark one; `asItem` throws for a class
   nothing provided.
 - **Item slots and NBT views** (`frontend/nodes/item-slot.ts`, `frontend/nodes/data-view/`):
-  `itemSlot(entity | pos, slot)` and `ItemData(...).in(who | pos, slot)` (a block's `container.<n>` reads `Items[{Slot:nb}]`) give detectors (`has`/`lacks`/`is`) and
+  `entity.slot(slot)` / `pos.slot(slot)` and `ItemData(...).in(who | pos, slot)` (a block's `container.<n>` reads `Items[{Slot:nb}]`) give detectors (`has`/`lacks`/`is`) and
   ambient verbs (`modify`/`enchant`/`set`, `replace(item | otherSlot)`); `ExecuteBuilder.when(detector)` puts one in a `store` chain; an unregistered `ItemModifier` renders inline in the
   command (1.20.5+). `edit`/`view` copy the item's `custom_data` to storage `helix:item_data data`,
   run the body on typed `DataView`s, and `edit` copies back the touched keys with an inline
@@ -536,6 +536,15 @@ rebuild the handler map per version.
 
 ## Conventions
 
+- **Target handles hang off the target.** If something can be both checked and changed, it's a
+  noun handle on the `Selector` (or `Pos`): `ctx.self.slot(Slot.MAINHAND)`, `.attribute(attr)`,
+  `.postEffects`. Use a name that can't be read as a filter. If there's nothing to read back
+  (kill, tp, title, playsound, summon), it stays `ctx.<cmd>()`. Planned next: `inventory`
+  (`give`/`has`/`clear`) and `effects`. Handles on `Selector` are real class methods, not
+  augmentations: once helix augments `Selector` itself, TS stops merging consumers'
+  `declare module "helix"` additions (spool's `holding`) through the named re-export, and the
+  handle files would form an import cycle. `Pos.slot` is an augmentation (values can't import
+  frontend), which is safe because `Pos` reaches the barrel through `export *`.
 - **No hand-built command fragments in handlers ("typed concepts not strings").** Domain values -
   selectors, positions, blocks, items, nbt, ids - must be constructed via their typed value/builder
   classes (`Selector`, `Pos`, `Block`, `Nbt`, …) and rendered through the IR (`renderArg(x, ctx.version)`),

@@ -100,7 +100,7 @@ FunctionContext.prototype.whenItems = function (
   build: (ctx: FunctionContext) => void,
   mode: Cond = "if",
 ): void {
-  notePlumbing(this.fn, "whenItems", "use ctx.if(itemSlot(target, slot).has(item), build)");
+  notePlumbing(this.fn, "whenItems", "use ctx.if(target.slot(slot).has(item), build)");
   const chain = this.execute();
   (mode === "if" ? chain.ifItems : chain.unlessItems).call(
     chain,
