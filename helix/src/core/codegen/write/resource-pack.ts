@@ -46,4 +46,10 @@ function copyAssets(dp: Datapack, outDir: string) {
       fs.copyFileSync(path.join(dir, rel), dest);
     }
   }
+  for (const id of dp.postEffectIds) {
+    const [ns, name] = id.split(":");
+    const rel = path.join(ns, "post_effect", `${name}.json`);
+    if (!dp.assetSources.some((dir) => fs.existsSync(path.join(dir, rel))))
+      throw new Error(`postEffect: ${id} has no assets/${rel} in any addAssets folder`);
+  }
 }

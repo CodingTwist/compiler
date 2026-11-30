@@ -1,6 +1,6 @@
 import type { FunctionContext } from "../context";
 import type { Selector } from "./selector/selector";
-import type { Id } from "../../values/id";
+import type { PostEffect } from "../../values/post-effect";
 import { emitInto } from "./item-slot";
 
 /**
@@ -8,24 +8,24 @@ import { emitInto } from "./item-slot";
  *
  * Verbs emit into the ambient context; pass `ctx` to override.
  *
- *   Selector.self().postEffects.set(Id("pack:roll"));
+ *   Selector.self().postEffects.set(dp.postEffect("roll"));
  */
 export class PostEffectsRef {
   constructor(public readonly target: Selector) {}
 
   /** Shows only `effect`; clears first, since effects stack. */
-  set(effect: Id, ctx?: FunctionContext): this {
+  set(effect: PostEffect, ctx?: FunctionContext): this {
     return this.clear(ctx).add(effect, ctx);
   }
 
   /** `posteffect add`: stacks `effect` on the ones already showing. */
-  add(effect: Id, ctx?: FunctionContext): this {
+  add(effect: PostEffect, ctx?: FunctionContext): this {
     emitInto(ctx, "postEffects").posteffect().add(this.target, effect);
     return this;
   }
 
   /** `posteffect remove`. */
-  remove(effect: Id, ctx?: FunctionContext): this {
+  remove(effect: PostEffect, ctx?: FunctionContext): this {
     emitInto(ctx, "postEffects").posteffect().remove(this.target, effect);
     return this;
   }

@@ -3,6 +3,7 @@
 import { Model, ModelRef } from "../../values/model";
 import { ItemModel } from "../../values/item-model";
 import { BlockState } from "../../values/block-state";
+import { PostEffect } from "../../values/post-effect";
 import { normalizeId } from "../../../versions/registry";
 import { DatapackData, splitDefName } from "./data";
 
@@ -55,6 +56,7 @@ export class DatapackAssets extends DatapackData {
   private resourceFiles = new Map<string, unknown>();
   private assetDirs: string[] = [];
   private vanillaTextures = new Map<string, VanillaTexture>();
+  private postEffects = new Set<string>();
 
   /**
    * Registers a {@link Model} and (1.21.4+) its item definition, returning a ref for
@@ -199,6 +201,26 @@ export class DatapackAssets extends DatapackData {
   addAssets(dir: string): this {
     this.assetDirs.push(dir);
     return this;
+  }
+
+  /**
+   * The id of a post effect shipped in an {@link addAssets} folder, for `ctx.self.postEffects`.
+   * Writing the resource pack fails if no folder has its `<ns>/post_effect/<name>.json`, so a
+   * typo is caught at build time instead of silently showing nothing.
+   */
+  postEffect(name: string): PostEffect {
+    const { namespace, path } = splitDefName(this, name);
+    const id = `${namespace}:${path}`;
+    this.postEffects.add(id);
+    return new PostEffect(id);
+  }
+
+  /**
+   * Post effects requested via {@link postEffect}, for the resource-pack writer.
+   * @internal
+   */
+  get postEffectIds(): ReadonlySet<string> {
+    return this.postEffects;
   }
 
   /**

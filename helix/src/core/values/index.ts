@@ -12,6 +12,7 @@ export * from "./model-element";
 export * from "./item-model";
 export * from "./block-state";
 export * from "./id";
+export * from "./post-effect";
 export * from "./entity-type-tags";
 export { DAMAGE_TYPE_TAGS } from "../../versions/data/ids";
 export * from "./score_target";
