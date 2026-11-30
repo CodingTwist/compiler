@@ -3,14 +3,14 @@
  * consuming pack's namespace `ns`.
  */
 
-import { Predicate, type VersionProfile } from "helix";
+import { Objective, Predicate, ScoreTarget, type VersionProfile } from "helix";
 import { predicateJson } from "helix/internal";
 
 /** The dummy marker entity's fixed UUID (`d4bd74a7-4e82-4a07-8850-dfc4d89f9e2f`). */
 export const MARKER_UUID = "d4bd74a7-4e82-4a07-8850-dfc4d89f9e2f";
 
 /** The shared store objective every enchantment effect reads its bit from. */
-const STORE = "player_motion.internal.store";
+const STORE = new Objective("player_motion.internal.store");
 
 /** `0.0001 * 2^bit` as an exact decimal, bit 31 negative (the sign bit). */
 export function magnitude(bit: number): number {
@@ -35,7 +35,7 @@ export function enchantmentJson(resetFn: string, v: VersionProfile): unknown {
   for (const [axis, direction] of axes) {
     for (let bit = 31; bit >= 0; bit--) {
       effects.push({
-        requirements: predicateJson(Predicate.scoreValue(`#${axis}.${bit}`, STORE, 1), v),
+        requirements: predicateJson(Predicate.scoreValue(STORE.score(ScoreTarget(`#${axis}.${bit}`)), 1), v),
         effect: {
           type: "minecraft:apply_impulse",
           direction,
@@ -59,9 +59,10 @@ export function enchantmentJson(resetFn: string, v: VersionProfile): unknown {
 }
 
 /** `internal/large_global` - true when any input axis is outside [-12398, 12398]. */
+const LAUNCH = new Objective("player_motion.api.launch");
 export const largeGlobal = Predicate.any(
   ...["$x", "$y", "$z"].map((name) =>
-    Predicate.scoreValue(name, "player_motion.api.launch", {
+    Predicate.scoreValue(LAUNCH.score(ScoreTarget(name)), {
       min: -12398,
       max: 12398,
     }).not(),

@@ -12,13 +12,15 @@ import { Dispatcher, CodegenContext } from "../../commandhandler";
 import { createHandlerMap } from "../../../codegen/codegen";
 import { IfElseNode, predicateCheck } from "../../../commands/if";
 import { FunctionNode } from "../../node";
+import { Objective } from "../../../frontend/nodes/objective";
+import { ScoreTarget } from "../../../values/score_target";
 import { FunctionContext } from "../../../frontend/context";
 import { v1_21_4 } from "../../../../versions/profiles";
 import { v1_20_1, v26_3 } from "../../../../versions/profiles";
 
 describe("Predicate builder", () => {
   it("renders scoreValue as value_check before 26.3 and int_value_check since", () => {
-    const p = Predicate.scoreValue("#x", "obj", 1);
+    const p = Predicate.scoreValue(new Objective("obj").score(ScoreTarget("#x")), 1);
     expect(predicateJson(p, v1_21_4)).toMatchObject({
       condition: "minecraft:value_check",
       range: 1,
@@ -27,6 +29,10 @@ describe("Predicate builder", () => {
       type: "minecraft:int_value_check",
       test: 1,
     });
+  });
+
+  it("scoreValue rejects a selector holder", () => {
+    expect(() => Predicate.scoreValue(new Objective("obj").score(Selector.self()), 1)).toThrow(/fake-player/);
   });
 
   it("renders an entity_properties check with an embedded NBT match", () => {

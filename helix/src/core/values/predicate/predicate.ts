@@ -3,6 +3,7 @@ import type { Id } from "../id";
 import type { BlockValue } from "../block";
 import type { ItemValue } from "../item";
 import type { PredicateRef } from "./ref";
+import type { Score } from "../../frontend/nodes/score";
 import {
   SLOTS,
   type Bound,
@@ -116,13 +117,19 @@ export class Predicate {
 
   // ---- world ---------------------------------------------------------------
 
-  /** `value_check` - passes when fixed score holder `name`'s `objective` score is in `range`. */
-  static scoreValue(
-    name: string,
-    objective: string,
-    range: ScoreBound,
-  ): Predicate {
-    return new Predicate({ kind: "score_value", name, objective, range });
+  /**
+   * `value_check` - passes when `score` is in `range`.
+   *
+   * `score` must belong to a fake player like `#x`, since the check has no entity to read.
+   */
+  static scoreValue(score: Score, range: ScoreBound): Predicate {
+    const name = score.target.target;
+    if (typeof name !== "string")
+      throw new Error("Predicate.scoreValue needs a fake-player score like #x, not a selector");
+    // The range is compared raw, so a scaled score would silently test the wrong units.
+    if (score.scale !== 1)
+      throw new Error("Predicate.scoreValue doesn't support scaled scores");
+    return new Predicate({ kind: "score_value", name, objective: score.objective.getName(), range });
   }
 
   /** `block_state_property` - the block being checked plus optional blockstate values. */
