@@ -19,8 +19,9 @@ export function scopeFor(
     dimension,
     fn(fnName, body, opts) {
       const fn = opts?.public ? dp.public(fnName) : dp.createFunction(fnName);
+      const dim = opts?.dimension ?? dimension;
       fn.build((ctx) => {
-        if (dimension) ctx.execute().in(dimension).run(body);
+        if (dim) ctx.execute().in(dim).run(body);
         else body(ctx);
       });
       return fn;

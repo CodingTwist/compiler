@@ -34,6 +34,8 @@ export class ExecuteHandler extends CommandHandler<ExecuteNode> {
         { keepEmpty },
       );
       if (!target.cmd) return;
+      // `execute run X` is just `X`.
+      if (!parts.length) return ctx.emit(target.cmd, target.info);
       parts.push(runClause(target.cmd));
       body = target.info;
     }

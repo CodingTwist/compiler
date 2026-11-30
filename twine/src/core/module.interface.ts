@@ -18,15 +18,15 @@ export interface ModuleScope {
   readonly dimension?: Dimension;
 
   /**
-   * Creates a function in this module's group whose body runs in {@link dimension}. Private
-   * unless `opts.public`.
+   * Creates a function in this module's group whose body runs in {@link dimension}, or in
+   * `opts.dimension` when given. Private unless `opts.public`.
    *
    * Use it for functions called from outside the tick tree: admin commands, schedules, rewards.
    */
   fn(
     name: string,
     body: (ctx: FunctionContext) => void,
-    opts?: { public?: boolean },
+    opts?: { public?: boolean; dimension?: Dimension },
   ): FunctionRef;
 
   /**

@@ -212,6 +212,7 @@ const EXTRA_HANDLERS = [
   { module: "near_guard", cls: "NearGuardHandler" },
   { module: "native", cls: "NativeCallHandler" },
   { module: "loop", cls: "LoopHandler" },
+  { module: "wait", cls: "WaitHandler" },
 ];
 
 // Hand-written modules that install `ctx.<method>` augmentations but register no

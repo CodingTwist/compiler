@@ -116,6 +116,14 @@ export function runCommand(sim: Sim, line: string, src: SimSource): number {
     }
     case "schedule":
       return schedule(sim, t);
+    case "random": {
+      const [lo, hi] = (/^(-?\d+)\.\.(-?\d+)$/.exec(t[2] ?? "") ?? fail(`unsupported: ${line}`)).slice(1).map(Number);
+      if (t[1] !== "value" || t.length > 3) throw new Error(`unsupported: ${line}`);
+      return lo + Math.floor(Math.random() * (hi - lo + 1));
+    }
+    case "time":
+      if (t[1] !== "query" || t[2] !== "gametime") throw new Error(`unsupported: ${line}`);
+      return sim.gametime;
     case "say":
       sim.said.push(line.slice(4));
       return 1;

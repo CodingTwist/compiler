@@ -1,6 +1,6 @@
 import { Storage } from "../../../values/storage";
 import { describe, expect, it } from "vitest";
-import { Byte, Datapack, Id, Item, ItemData, Pos, Selector, Slot, StorageData, type StoredStack } from "../../../../index";
+import { Byte, Datapack, Id, Item, ItemData, NbtPath, Pos, Selector, Slot, StorageData, type StoredStack } from "../../../../index";
 import { v26_3 } from "../../../../versions/profiles";
 import { buildDatapack } from "../../../codegen/codegen";
 import { Sim } from "../../../sim";
@@ -126,5 +126,35 @@ describe("HeldData.switch", () => {
     expect(all).toContain("custom_data~{pick:2}");
     expect(all).not.toContain("custom_data~{pick:0}");
     for (const k of [0, 1, 2]) expect(all).toContain(`say k${k}`);
+  });
+});
+
+describe("nested fields and lists", () => {
+  type Game = { boss: { hp: number }; players: { hp?: number }[]; nums: number[] };
+  const game = () => StorageData<Game>(new Storage("t:game"));
+
+  it("reaches nested compound fields", () => {
+    expect(text(pack(() => void game().boss.hp.set(3)))).toBe("data modify storage t:game boss.hp set value 3");
+  });
+
+  it("forEach runs the body once per element and leaves the list alone", () => {
+    const sim = new Sim(pack(() => game().nums.forEach((c, n) => c.storage(new Storage("t:out")).append(NbtPath("seen"), n.ref()))));
+    sim.run("data modify storage t:game nums set value [1,2,3]");
+    sim.run("function t:f");
+    expect(sim.storage("t:out").seen).toEqual([1, 2, 3]);
+    expect(sim.storage("t:game").nums).toEqual([1, 2, 3]);
+    expect(sim.errors).toEqual([]);
+  });
+
+  it("nested forEach walks separate copies; elements have typed fields", () => {
+    const out = [...pack(() =>
+      game().players.forEach((_, p) => {
+        p.hp.set(20);
+        game().nums.forEach(() => {});
+      }),
+    ).entries()].filter(([k]) => k.endsWith(".mcfunction")).map(([, v]) => v).join("\n");
+    expect(out).toContain("helix:each f_0");
+    expect(out).toContain("helix:each f_1");
+    expect(out).toContain("data modify storage helix:each f_0[0].hp set value 20");
   });
 });

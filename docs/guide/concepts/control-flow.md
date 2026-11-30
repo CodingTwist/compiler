@@ -91,6 +91,25 @@ dp.createFunction("look").build((ctx) => {
 Both need `return run`. A loop is a recursive function, so `maxCommandChainLength` limits
 how many passes fit in one tick.
 
+A list field of a `StorageData` view loops with `forEach`. It walks a copy, so the body can
+change the list. Nested compounds get typed fields too:
+
+```ts
+const game = StorageData<{ players: { name: string; hp: number }[] }>(dp.storage("game"));
+game.players.forEach((c, p) => c.if(p.hp.missing(), () => p.hp.set(20)));
+```
+
+## Random and later
+
+`ctx.pick([[weight, body], …])` runs one body, each as likely as its weight.
+`ctx.wait(time, body)` runs `body` later as and at the same entity. Each entity wakes on its own
+tick, and one that's gone by then never wakes. Locals don't carry across a wait.
+
+```ts
+ctx.pick([[3, (c) => c.say("common")], [1, rareDrop]]);
+ctx.wait(Time.seconds(2), (c) => c.particle(Particle.FLAME, Pos.here()));
+```
+
 ## Functions
 
 `dp.fn(name, (ctx, ...params) => result)` defines a function that takes scores and can

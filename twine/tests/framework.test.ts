@@ -975,6 +975,26 @@ describe("register scope", () => {
     expect(admin).toContain("setblock 0 64 0 minecraft:stone");
   });
 
+  it("wraps a function in its own dimension when given", () => {
+    @Module({ name: "plain" })
+    class Plain {
+      register(_dp: any, scope: any) {
+        scope.fn(
+          "plain/there",
+          (ctx: any) => ctx.setblock(Pos(0, 64, 0), Block.STONE),
+          { dimension: Id("minecraft:the_nether") },
+        );
+      }
+    }
+
+    const { files } = compileRoot(Plain);
+    const there = [...files].find(([p]) =>
+      p.endsWith("plain/there.mcfunction"),
+    )![1];
+
+    expect(there).toContain("in minecraft:the_nether");
+  });
+
   it("leaves a dimensionless module's function unwrapped", () => {
     @Module({ name: "plain" })
     class Plain {

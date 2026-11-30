@@ -174,6 +174,14 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   the else under `return run`): `if cond run return run function pass`, then the exit. `pass` is
   the body plus `execute <advance> run return run function <loop>`, so a `return` in the body or
   exit reaches the loop's caller. Needs `return run`; throws on 1.20.1.
+- **Pick and wait** (`commands/random.ts`, `commands/wait.ts`): `ctx.pick([[w, body], …])` rolls
+  `random value` into a local and `dispatchScore`s on it inside an `execute run` child, so a case's
+  `return run` ends only the pick (an `execute` with no clauses renders as its bare body).
+  `ctx.wait(time, body)` stores the due gametime in a per-site objective `helix.wait.<root>.<n>`
+  on `@s`, tags it, and schedules a `wake` function (`append`) that runs `body` as/at each tagged
+  entity whose due time has passed; with no `@s` it schedules `body` plainly. Per-site objectives
+  go in the root's `FunctionNode.objectives`, declared at load like locals. `WaitNode` only
+  writes the scheduled functions, since no call reaches them.
 - **Function names and groups** (`ir/datapack/functions.ts`, `core.ts`, `group.ts`, `private-fn.ts`):
   every function has a name. `dp.createFunction(name)` is private, `dp.public(name)` is public
   (run by hand). `dp.group("door")` returns a Proxy view of the pack whose functions go under
@@ -210,7 +218,9 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   run the body on typed `DataView`s, and `edit` copies back the touched keys with an inline
   `copy_custom_data` (`write` skips the read, for any slot). One scratch: nested edits throw at
   build, but a function called from an edit body at runtime can still clobber it. `StorageData<T>(id)`
-  is the same view over storage. `held.show(to, type?)` tellraws the item's `custom_data` (or another component) for debugging. `StoredStack[]` fields and `ctx.entity(e).items()` are
+  is the same view over storage. Compound fields are typed views of their own (`fields()` in
+  `view.ts` proxies unknown keys to `child`), and other array fields are `ListView<E>`s with
+  typed `index` and `forEach` (walks a copy in `helix:each`, through `ctx.while`). `held.show(to, type?)` tellraws the item's `custom_data` (or another component) for debugging. `StoredStack[]` fields and `ctx.entity(e).items()` are
   `ItemListView`s (`slot(at).take/put`, `append`); any view takes `index`/`all`/`where`/`append`, on storage, entity or block NBT. `ctx.cases([[cond, body], …])` is `if` + `elif`s.
   `held.switch(key, values, body)` / `schema.switchModel(key, values, model)` branch on one key; the
   first value is the fallback, since neither an item check nor a model condition sees a missing key.

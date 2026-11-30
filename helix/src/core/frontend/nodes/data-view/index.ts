@@ -6,5 +6,6 @@
 //   ctx.entity(cart).items().append(data.mag);
 export { NbtView, type ViewSource } from "./view";
 export { ItemListView, StackView, type StoredStack } from "./items";
+export { ListView } from "./list";
 export { StorageData, type DataView, type FieldView } from "./types";
 export { HeldData } from "./held";

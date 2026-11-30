@@ -1,7 +1,8 @@
 import { Byte, type NbtNum } from "../../../values/nbt";
 import { SlottedStack } from "../../../values/block-entity-nbt/fields";
 import { emitInto } from "../item-slot";
-import { NbtView, source } from "./view";
+import { NbtView } from "./view";
+import { ListView } from "./list";
 import { asItem, type ItemLike } from "../../../values/item/like";
 
 /** One stack in an item list, as a container's `Items` holds it: the stack plus its `Slot`. */
@@ -55,7 +56,7 @@ export class StackView extends NbtView {
  *
  *   ctx.entity(cart).items().append(bow.mag)    // every stack in the bow's list
  */
-export class ItemListView extends NbtView {
+export class ItemListView extends ListView<StoredStack> {
   /** The stack at `at`. */
   slot(at: number): StackView {
     return new StackView(this, at);

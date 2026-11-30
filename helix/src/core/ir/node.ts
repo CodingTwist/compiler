@@ -24,6 +24,10 @@ export class FunctionNode extends ASTNode {
   locals = 0;
   /** Ref tags allocated so far, counted on the root. */
   refs = 0;
+  /** Scratch slots (`forEach` copies, `wait` sites) allocated so far, counted on the root. */
+  scratch = 0;
+  /** Objectives this function's helpers need declared at load, collected on the root. */
+  readonly objectives = new Set<string>();
   /** Lint rules silenced for this function and what it calls, with why. Set on the root by `ctx.allow`. */
   readonly allows = new Map<LintRule, string>();
   /**

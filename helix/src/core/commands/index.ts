@@ -22,6 +22,7 @@ import { EntityGuardHandler } from "./entity_guard";
 import { NearGuardHandler } from "./near_guard";
 import { NativeCallHandler } from "./native";
 import { LoopHandler } from "./loop";
+import { WaitHandler } from "./wait";
 import { DataHandler } from "./data";
 import { SetblockHandler } from "./setblock";
 
@@ -99,6 +100,7 @@ export * from "./entity_guard";
 export * from "./near_guard";
 export * from "./native";
 export * from "./loop";
+export * from "./wait";
 export * from "./allow";
 export * from "./local";
 export * from "./ref";
@@ -133,6 +135,7 @@ export function createCommandHandlers(): CommandHandler[] {
     new NearGuardHandler(),
     new NativeCallHandler(),
     new LoopHandler(),
+    new WaitHandler(),
     new DataHandler(),
     new SetblockHandler(),
   ];

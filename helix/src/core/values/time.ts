@@ -15,6 +15,11 @@ export class TimeValue implements CommandValue {
     private readonly unit: Unit,
   ) {}
 
+  /** The duration in game ticks, rounded as `schedule` rounds it. */
+  get ticks(): number {
+    return Math.round(this.amount * { t: 1, s: 20, d: 24000 }[this.unit]);
+  }
+
   render(): string {
     return this.unit === "t" ? `${this.amount}` : `${this.amount}${this.unit}`;
   }

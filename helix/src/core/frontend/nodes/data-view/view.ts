@@ -132,6 +132,24 @@ export class NbtView {
   }
 }
 
+/**
+ * `view`, where reading a key that isn't one of its members gives the view of that child field.
+ * Child fields are made with `Child`, the view's own class by default.
+ * @internal
+ */
+export function fields<V extends NbtView>(view: V, Child: FieldCtor = view.constructor as FieldCtor): V {
+  return new Proxy(view, {
+    get: (t, key, recv) => {
+      // `then` must stay undefined, or awaiting a view would treat it as a promise.
+      if (typeof key !== "string" || key in t || key === "then") return Reflect.get(t, key, recv);
+      return fields(new Child(t.target, t.path.child(key)), Child);
+    },
+  });
+}
+
+/** A view class made from a holder and a path. @internal */
+export type FieldCtor = new (target: NbtTargetSpec, path: NbtPath) => NbtView;
+
 /** A copy source for `data modify`. */
 export function source(value: NbtInput | NbtView): Nbt | NbtRef | DataSourceSpec {
   if (value instanceof NbtView) return value.ref();

@@ -76,6 +76,7 @@ export class DatapackEntry extends DatapackAssets {
 
     if ([...this.functions.values()].some((fn) => fn.locals > 0))
       this.objective(LOCALS_OBJECTIVE);
+    for (const fn of this.functions.values()) for (const name of fn.objectives) this.objective(name);
 
     // Rebuild from the current objectives each time, since more may be added between
     // codegen calls.

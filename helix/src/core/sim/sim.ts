@@ -41,6 +41,10 @@ export class Sim {
   private readonly placed = new Map<string, string>();
   private nextUuid = 1;
   /** Game ticks run so far. */
+  /** Game ticks run so far, as `time query gametime` reads it. */
+  get gametime(): number {
+    return this.time;
+  }
   private time = 0;
   /** Functions waiting on `schedule`, by the tick they run at. */
   private readonly scheduled: { id: string; at: number }[] = [];
