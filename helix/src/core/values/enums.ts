@@ -177,6 +177,8 @@ export const Slot = {
   hotbar: (n: number): ItemSlot => `hotbar.${n}`,
   /** `inventory.<n>` - a player's main inventory (the 27 slots above the hotbar), 0-26. */
   inventory: (n: number): ItemSlot => `inventory.${n}`,
+  /** `player.crafting.<n>` - a player's 2x2 inventory crafting grid, 0-3. */
+  crafting: (n: number): ItemSlot => `player.crafting.${n}`,
 } as const;
 
 export type ScoreboardSlot = string; // `scoreboard_slot`
