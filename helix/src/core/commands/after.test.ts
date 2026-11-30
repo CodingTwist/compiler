@@ -38,4 +38,15 @@ describe("dp.after", () => {
       "schedule function mypack:zzzprivate/door/next 1",
     );
   });
+
+  it("schedules an existing function as-is", () => {
+    const dp = new Datapack("mypack", v1_21_4);
+    const next = dp.group("door").createFunction("next").build((c) => c.say("hi"));
+    dp.tick((ctx) => dp.after(ctx, Time(5), next));
+    const files = buildDatapack(dp);
+    expect(files.get("data/mypack/function/tick.mcfunction")).toBe(
+      "schedule function mypack:zzzprivate/door/next 5",
+    );
+    expect(files.has("data/mypack/function/zzzprivate/tick/after_0.mcfunction")).toBe(false);
+  });
 });

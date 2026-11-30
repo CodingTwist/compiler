@@ -63,7 +63,7 @@ export function sequence(
     running,
     start(ctx, who = ctx.self) {
       if (opts.tag) ctx.tag().add(who, opts.tag);
-      ctx.schedule().functionReplace(dp.idOf(fn), Time(1));
+      ctx.schedule().functionReplace(fn, Time(1));
     },
     finish(ctx) {
       if (opts.tag) ctx.tag().remove(ctx.self, opts.tag);
@@ -81,7 +81,7 @@ export function sequence(
     ctx
       .execute()
       .ifEntity(running())
-      .run((c) => c.schedule().functionReplace(dp.idOf(fn), Time(1)));
+      .run((c) => c.schedule().functionReplace(fn, Time(1)));
   });
   return seq;
 }

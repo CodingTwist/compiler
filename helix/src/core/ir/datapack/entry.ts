@@ -16,24 +16,22 @@ export class DatapackEntry extends DatapackAssets {
   }
 
   /**
-   * Runs `build` once after `time`:
+   * Runs `fn` once after `time`:
    *
    *   dp.after(ctx, Time.seconds(3), (c) => c.say("done"));
+   *   dp.after(ctx, Time(5), swap);
    *
-   * The body goes in an auto-named child function, so you don't invent a name. `append`
-   * queues
-   * instead of replacing a pending run. Not a coroutine: the body runs later at the world
-   * origin
-   * as the server, so it must set its own `as`/`at`.
+   * A body goes in an auto-named child function, so you don't invent a name. `append` queues
+   * instead of replacing a pending run. Not a coroutine: it runs later at the world origin as
+   * the server, so it must set its own `as`/`at`.
    */
   after(
     ctx: FunctionContext,
     time: Time,
-    build: (ctx: FunctionContext) => void,
+    fn: FunctionRef | ((ctx: FunctionContext) => void),
     append = false,
   ): FunctionRef {
-    const ref = this.functionAt(ctx.createChildFunction("after").name);
-    ref.build(build);
+    const ref = fn instanceof FunctionRef ? fn : this.functionAt(ctx.createChildFunction("after").name).build(fn);
     const schedule = ctx.schedule();
     if (append) schedule.functionAppend(ref, time);
     else schedule.function_(ref, time);

@@ -101,9 +101,7 @@ export class Suite {
     fns.forEach((f, i) => {
       f.setup.build((ctx) => {
         f.spec.setup?.(ctx);
-        ctx
-          .schedule()
-          .function_(this.dp.idOf(f.check), Time(f.spec.after ?? 1));
+        this.dp.after(ctx, Time(f.spec.after ?? 1), f.check);
       });
 
       f.check.build((ctx) => {
@@ -117,7 +115,7 @@ export class Suite {
         f.spec.teardown?.(ctx);
 
         const next = fns[i + 1]?.setup ?? report;
-        ctx.schedule().function_(this.dp.idOf(next), Time(1));
+        this.dp.after(ctx, Time(1), next);
       });
     });
 
