@@ -48,7 +48,7 @@ export function solveLaunch(
     const ay = sampleAt(Ay, t);
     if (a <= 0 || ay <= 0) continue;
 
-    // The exact inverse: horizontal displacement is v_h·A, vertical is v_y·Ay + G.
+    // The exact inverse: horizontal displacement is v_h*A, vertical is v_y*Ay + G.
     const vh = range / a;
     const vy = (dy - sampleAt(G, t)) / ay;
     const v: Vec3 = [vh * ux, vy, vh * uz];

@@ -77,7 +77,7 @@ const ids = <T extends { render(): string }>(x: T | readonly T[]) => (Array.isAr
 
 /**
  * Each of vanilla's entity effects. Pass them to an enchantment's `hitBlock`, `postAttack`,
- * `tick`, `projectileSpawned`… Every one also works as a {@link LocationEffect}.
+ * `tick`, `projectileSpawned`... Every one also works as a {@link LocationEffect}.
  */
 export const EntityEffect = {
   /** Runs each in order. */

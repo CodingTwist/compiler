@@ -19,7 +19,7 @@ type ScoreTest = Extract<Clause, { k: "scoreMatches" }>;
 
 /**
  * The chain's branches sorted by range, when there are at least {@link SPLIT_MIN}, each is one
- * `if score … matches` on the same score, and no two ranges overlap; otherwise undefined.
+ * `if score ... matches` on the same score, and no two ranges overlap; otherwise undefined.
  *
  * Disjoint ranges can't depend on first-match order, so they can be searched in any order.
  */
@@ -73,7 +73,7 @@ export function emitSearch(
   search(out, branches);
 }
 
-/** The condition's score test, when it is exactly one `if score … matches`. */
+/** The condition's score test, when it is exactly one `if score ... matches`. */
 function scoreTest(
   condition: Parameters<typeof toChains>[0],
 ): ScoreTest | undefined {

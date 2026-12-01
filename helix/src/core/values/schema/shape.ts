@@ -29,7 +29,7 @@ export interface Rest {
 }
 
 /**
- * How a value is lowered. Plain kinds (`num`, `str`, `lit`, …) pass through; `struct`,
+ * How a value is lowered. Plain kinds (`num`, `str`, `lit`, ...) pass through; `struct`,
  * `dispatch`, `list` and `union` recurse; the rest hand off to helix's own lowerers.
  */
 export type Shape =
@@ -71,7 +71,7 @@ export type Shape =
         | "components";
     };
 
-/** One generated resource kind (a loot function, a condition…): its versions and its arguments' shape. */
+/** One generated resource kind (a loot function, a condition...): its versions and its arguments' shape. */
 export interface Schema extends Gate {
   readonly s: Shape;
 }

@@ -1,7 +1,7 @@
 // Starts the agent's JVM: unpack the server, compile the Java, run vanilla's game-test server.
 //
-// Both modes go through here — a game-test run selects `proof:*`, a live session selects the
-// bridge — so there is one place that knows how the server is started.
+// Both modes go through here - a game-test run selects `proof:*`, a live session selects the
+// bridge - so there is one place that knows how the server is started.
 import { spawn, type ChildProcess } from "child_process";
 import path from "path";
 import { classpath } from "./classpath";

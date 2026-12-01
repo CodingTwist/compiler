@@ -19,11 +19,11 @@ export type Scratch = ReturnType<typeof createScratch>;
 /**
  * Every scratch slot one swing tick uses:
  *   pos      #pos_*       player position (decimetres)
- *   velocity #vel_*       pos − prev
- *   toAnchor #to_anchor_* r = anchor − pos
+ *   velocity #vel_*       pos - prev
+ *   toAnchor #to_anchor_* r = anchor - pos
  *   radVec   #rad_*       radial part of velocity
- *   distSq   #dist_sq     |r|²
- *   dot      #dot         v · r
+ *   distSq   #dist_sq     |r|^2
+ *   dot      #dot         v * r
  *   coef/frac/fracRad     constraint intermediates
  */
 export function swingScratch(scratch: Scratch) {

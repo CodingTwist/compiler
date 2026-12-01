@@ -27,7 +27,7 @@ export function fieldsJson(fields: object, v: VersionProfile, verbatim = false):
 }
 
 /**
- * `x` as data-resource JSON for `v`. A block is its block state, a particle its `{type, …}`
+ * `x` as data-resource JSON for `v`. A block is its block state, a particle its `{type, ...}`
  * object, a predicate its condition, and any id its string.
  */
 export function dataJson(x: unknown, v: VersionProfile): unknown {

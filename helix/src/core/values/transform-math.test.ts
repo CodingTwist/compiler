@@ -18,7 +18,7 @@ describe("transform-math", () => {
   });
 
   it("quat(z,90) is [0,0,sin45,cos45]", () => {
-    const h = Math.SQRT1_2; // sin/cos of 45°
+    const h = Math.SQRT1_2; // sin/cos of 45 deg
     quat("z", 90).forEach((n, i) => expect(n).toBeCloseTo([0, 0, h, h][i], 6));
   });
 
@@ -41,7 +41,7 @@ describe("transform-math", () => {
   it("rotateAboutPivot orbits around a non-origin pivot", () => {
     // A point at the pivot never moves.
     close(rotateAboutPivot([2, 0, 0], [2, 0, 0], quat("z", 123)), [2, 0, 0]);
-    // 180° about pivot [1,0,0] sends [2,0,0] to [0,0,0].
+    // 180 deg about pivot [1,0,0] sends [2,0,0] to [0,0,0].
     close(rotateAboutPivot([2, 0, 0], [1, 0, 0], quat("z", 180)), [0, 0, 0]);
   });
 

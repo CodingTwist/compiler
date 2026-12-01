@@ -77,7 +77,7 @@ export class ClipTimeline {
   }
 
   // --- additional tracks -------------------------------------------------------
-  /** Add another display-model transform track (chain `.move`/`.spin`/… on it). */
+  /** Add another display-model transform track (chain `.move`/`.spin`/... on it). */
   track(model: DisplayValue): TransformTrack {
     const t = new TransformTrack(modelTarget(model));
     this.s.tracks.push(t);

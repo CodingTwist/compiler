@@ -4,7 +4,7 @@ helix turns TypeScript that describes game logic into a Minecraft datapack: `.mc
 files, tag JSON, data-resource JSON and a `pack.mcmeta`, all rendered for one Minecraft version.
 
 ```text
-author code ──► FunctionContext ──► AST nodes ──► handlers ──► lines + LineInfo ──► passes ──► files
+author code --> FunctionContext --> AST nodes --> handlers --> lines + LineInfo --> passes --> files
                ctx.say(), ctx.if()   per function   per node     validated per version   optional   Map<path, text>
 ```
 
@@ -26,7 +26,7 @@ A profile is built from Mojang data (via misode/mcmeta) fetched by `scripts/vers
 into `src/versions/data/` (gitignored). It carries:
 
 - the pack format and folder names (`function` vs `functions`, singular vs plural tag folders)
-- every registry (blocks, items, effects, …) for id checks
+- every registry (blocks, items, effects, ...) for id checks
 - the Brigadier command tree, which validates every emitted line
 
 Version data reaches the compiler only through `dp.version` at build time. Handlers are
@@ -52,8 +52,8 @@ Commands come in two kinds:
 
 | Kind | Where | Node | Handler |
 | ---- | ----- | ---- | ------- |
-| Generated, 1:1 with vanilla (`fill`, `effect`, `tp`, …) | `scripts/gen-commands.mjs` → `commands/*.ts` | a plain `TreeCommandNode` | the one shared `TreeCommandHandler` |
-| Sugar (`say`, `tellraw`, `if`, `while`, score ops, `execute`, …) | hand-written in `commands/` | its own node class | its own handler |
+| Generated, 1:1 with vanilla (`fill`, `effect`, `tp`, ...) | `scripts/gen-commands.mjs` -> `commands/*.ts` | a plain `TreeCommandNode` | the one shared `TreeCommandHandler` |
+| Sugar (`say`, `tellraw`, `if`, `while`, score ops, `execute`, ...) | hand-written in `commands/` | its own node class | its own handler |
 
 Arguments are typed values (`Selector`, `Pos`, `Block`, `Item`, `Nbt`, `Score`) from
 `src/core/values/` and `src/core/frontend/nodes/`. They are plain data and never read the
@@ -83,7 +83,7 @@ into a `CodegenContext` with `ctx.emit(line, info)`.
 Handlers never import each other. To render a child body, a handler dispatches it into a fresh
 scratch `CodegenContext` with the same dispatcher. `generateRunTarget` then picks the form:
 
-- one line: put inline after `run` (`execute if … run say High`)
+- one line: put inline after `run` (`execute if ... run say High`)
 - several lines: committed as a child function, and the call is put inline
 - no lines: `""`, and the parent drops its whole line
 
@@ -126,18 +126,18 @@ ctx.if(s.greaterThan(20), (b) => { b.say("High"); b.say("Very") })
 
 ```text
 main                        function ns:zzzprivate/main/if_0_chain
-zzzprivate/main/if_0_chain  execute if score … matches 21.. run return run function …/if_0
-                            execute if score … matches 4 run return run function …/elif_0
+zzzprivate/main/if_0_chain  execute if score ... matches 21.. run return run function .../if_0
+                            execute if score ... matches 4 run return run function .../elif_0
                             say Low
 ```
 
 `return run` stops at the first branch that matches, so no condition is tested after a body has
-changed state. A lone `if` is a single `execute if … run` line. With 16 or more ranges on one
+changed state. A lone `if` is a single `execute if ... run` line. With 16 or more ranges on one
 score the chain becomes a binary search. On 1.20.1, which has no `return run`, the branch number
 goes in a local score instead.
 
 Loops work the same way: `LoopNode`'s handler picks the form at codegen time. A small fixed-count
-loop is unrolled in place, a `while` becomes a function that calls itself, and a `while … else`
+loop is unrolled in place, a `while` becomes a function that calls itself, and a `while ... else`
 becomes a pass and exit pair.
 
 ## 5. Output passes
@@ -169,7 +169,7 @@ produces. `dp.writeResourcePack(path)` does the same for the separate `assets/` 
 | ----- | ------------------- |
 | Version profiles and data | `versions/` |
 | Pack registry | `core/ir/datapack/` |
-| Author API (`FunctionContext`, `Selector`, `text`, …) | `core/frontend/` |
+| Author API (`FunctionContext`, `Selector`, `text`, ...) | `core/frontend/` |
 | Typed values | `core/values/` |
 | Command nodes, builders and handlers | `core/commands/<cmd>.ts` |
 | Node base classes | `core/ir/node.ts` |

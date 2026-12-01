@@ -58,7 +58,7 @@ dp.createFunction("setup").build(() => {
 
 dp.createFunction("poll").build((ctx) => {
   ctx.if(home.score(Selector.self()).greaterThan(0), (c) => {
-    c.tellraw(Selector.self(), "teleporting home…");
+    c.tellraw(Selector.self(), "teleporting home...");
   });
 });
 ```

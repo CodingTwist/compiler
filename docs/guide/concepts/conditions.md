@@ -38,7 +38,7 @@ dp.createFunction("tick").build((ctx) => {
 
 ## Match many values
 
-`ctx.cases([[cond, body], …])` is a flat `elif` chain. `ctx.dispatchScore(score, ranges)`
+`ctx.cases([[cond, body], ...])` is a flat `elif` chain. `ctx.dispatchScore(score, ranges)`
 picks a body by a score's value, using a binary search past 8 cases.
 
 ## See also

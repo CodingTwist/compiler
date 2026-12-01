@@ -37,7 +37,7 @@ Rough edges:
   The "args then mode" shape a reader expects is a type error.
 - `effect().give(sel, effect, 10, 1)` takes bare seconds and amplifier (`05-events`).
 - `summon` can't run commands as the new entity, so `07-physics` tags it "fresh" to find it.
-- `schedule().function_(dp.idOf(fn), …)` takes an id, not the `FunctionRef`, and the
+- `schedule().function_(dp.idOf(fn), ...)` takes an id, not the `FunctionRef`, and the
   method has a trailing underscore.
 - `fn.build(...)` returns `void`, so a function can't be declared and built in one
   statement (`const f = dp.createFunction("f").build(...)`).

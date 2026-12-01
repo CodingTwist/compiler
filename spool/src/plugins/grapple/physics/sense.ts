@@ -4,7 +4,7 @@ import type { SwingScratch } from "../state";
 import type { PhysicsDeps } from "./types";
 
 /**
- * Measures this tick's swing state (position, velocity, vector to anchor, dist², dot)
+ * Measures this tick's swing state (position, velocity, vector to anchor, dist^2, dot)
  * and stores what the next tick and release need.
  */
 export function senseSwingState(
@@ -21,14 +21,14 @@ export function senseSwingState(
 }
 
 /**
- * velocity = pos − prev: the actual movement last tick, including engine gravity and drag.
+ * velocity = pos - prev: the actual movement last tick, including engine gravity and drag.
  * `pos` must hold this tick's position and `prev` last tick's.
  */
 function measureVelocity(d: PhysicsDeps, scratch: SwingScratch): void {
   scratch.velocity.assign(scratch.pos).sub(d.repo.prevVec());
 }
 
-/** r = anchor − pos (the vector from the player to the anchor). */
+/** r = anchor - pos (the vector from the player to the anchor). */
 export function vectorToAnchor(
   d: Pick<PhysicsDeps, "repo">,
   scratch: SwingScratch,
@@ -36,7 +36,7 @@ export function vectorToAnchor(
   scratch.toAnchor.assign(d.repo.anchorVec()).sub(scratch.pos);
 }
 
-/** `distSq = |r|²` (taut when ≥ ropeLen²) and `dot = v · r` (radial direction). No sqrt. */
+/** `distSq = |r|^2` (taut when >= ropeLen^2) and `dot = v · r` (radial direction). No sqrt. */
 function measureRadial(scratch: SwingScratch): void {
   scratch.toAnchor.lengthSquared(scratch.distSq);
   scratch.velocity.dot(scratch.toAnchor, scratch.dot);

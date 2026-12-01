@@ -735,7 +735,7 @@ describe("triggers", () => {
     expect(lampLines.length).toBeGreaterThan(0);
     for (const line of lampLines) {
       // Each is reached only via cellar's or attic's flag (whether inlined into
-      // the tick as `execute if score #cellar active … run tellraw …`, or sitting
+      // the tick as `execute if score #cellar active ... run tellraw ...`, or sitting
       // inside the child function that flag dispatches to).
       const guarded =
         line.includes("#cellar active") || line.includes("#attic active");

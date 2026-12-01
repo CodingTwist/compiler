@@ -36,7 +36,7 @@ const fn = (files: Map<string, string>, name: string) =>
 
 describe("Clip: baked spin", () => {
   const dp = pack();
-  const spin = dp.clip(cog()).spin("z", 90); // N = 4, step 90°
+  const spin = dp.clip(cog()).spin("z", 90); // N = 4, step 90 deg
   dp.load((ctx) => spin.play(ctx));
   const files = buildDatapack(dp);
 
@@ -67,11 +67,11 @@ describe("Clip: baked spin", () => {
 
 describe("Clip: slow spin keyframes", () => {
   const dp = pack();
-  const c = dp.clip(cog()).spin("z", 1).forSeconds(4.5); // 90 ticks, 1°/tick
+  const c = dp.clip(cog()).spin("z", 1).forSeconds(4.5); // 90 ticks, 1 deg/tick
   dp.load((ctx) => c.play(ctx));
   const files = buildDatapack(dp);
 
-  // Radius 1 sags 1/32 block at ~28.7°, so one keyframe covers 28 ticks.
+  // Radius 1 sags 1/32 block at ~28.7 deg, so one keyframe covers 28 ticks.
   it("bakes one tween per keyframe instead of a frame per tick", () => {
     const play = fn(files, "zzzprivate/cog/play");
     expect(play.trim().split("\n")).toHaveLength(4);

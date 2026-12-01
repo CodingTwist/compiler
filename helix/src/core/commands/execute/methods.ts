@@ -24,11 +24,11 @@ const DISPATCH_LEAF = 8;
 
 declare module "../../frontend/context" {
   interface FunctionContext {
-    /** A general `execute … run …` chain. See {@link ExecuteBuilder}. */
+    /** A general `execute ... run ...` chain. See {@link ExecuteBuilder}. */
     execute(): ExecuteBuilder;
     /**
      * Runs the commands from `build` at `selector` with one `execute at <selector> [align]
-     * run …`.
+     * run ...`.
      *
      * Multiple commands go in one child function, so the selector is evaluated once.
      * `align` (e.g. "xyz") snaps to the block grid, needed for block ops at fractional
@@ -56,7 +56,7 @@ declare module "../../frontend/context" {
      * Score-range switch: the first matching range runs its case and returns its result.
      *
      * A case is a function or the commands to run. More than 8 sorted, non-overlapping cases
-     * become a binary search, so a lookup costs about 2·log2(n) commands instead of n.
+     * become a binary search, so a lookup costs about 2*log2(n) commands instead of n.
      */
     dispatchScore(score: Score, cases: readonly DispatchCase[]): void;
   }

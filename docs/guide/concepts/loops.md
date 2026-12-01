@@ -9,10 +9,10 @@ ctx.repeat(3, (c, i) => c.tellraw(Selector.allPlayers(), [i]));
 
 | Loop                                          | Runs                                       |
 | --------------------------------------------- | ------------------------------------------ |
-| `ctx.repeat(n, (ctx, i) => …)`                | `n` times, `i` from 0                      |
+| `ctx.repeat(n, (ctx, i) => ...)`                | `n` times, `i` from 0                      |
 | `ctx.repeat(n, body, { unroll: true })`       | `n` copies in place, `i` a number          |
 | `ctx.while(cond, body, { advance?, max? })`   | while `cond` holds, at most `max` passes; `.else` after |
-| `list.forEach((ctx, el) => …)`                | once per element of a storage list         |
+| `list.forEach((ctx, el) => ...)`                | once per element of a storage list         |
 
 ::: warning
 A loop that stays a loop needs `return run` (1.20.2+), and `maxCommandChainLength` caps its
@@ -27,7 +27,7 @@ helix writes a loop out in place when the pass count is fixed and the copies fit
 | ------------------------------------------ | -------------------------------------------------- |
 | `ctx.repeat(3, body)`                      | the body 3 times, `i` set before each copy only if the body reads it |
 | `ctx.repeat(20, longBody)`                 | 20 calls to the body's function                    |
-| `ctx.while(cond, body, { max: 10 })`       | 10 `execute if <cond> run …` copies, no counter    |
+| `ctx.while(cond, body, { max: 10 })`       | 10 `execute if <cond> run ...` copies, no counter    |
 
 It stays a loop when `n` is a score, the body has a `return`, or a `while` has `advance`,
 `.else` or an `or()` condition. A `while` with no `.else` is one function that calls itself:

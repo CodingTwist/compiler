@@ -76,7 +76,7 @@ export function vacuousExecute({ line, i, add }: LineCheck): void {
   }
 }
 
-/** `fold-into-selector`: `as <sel> if score|entity @s…` right after `as`. */
+/** `fold-into-selector`: `as <sel> if score|entity @s...` right after `as`. */
 export function foldIntoSelector({ line, i, sels, add }: LineCheck): void {
   for (const s of sels) {
     if (!/(^|\s)as $/.test(line.slice(0, s.start))) continue;

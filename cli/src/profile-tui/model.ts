@@ -5,7 +5,7 @@ import { describeChanges } from "../report/profile.js";
 
 /** One row on screen. Times are per tick (or for the one worst tick). */
 export interface Row {
-  /** Matches the same row in another dump, for the Δ column. */
+  /** Matches the same row in another dump, for the delta  column. */
   key: string;
   /** Own time plus everything it calls. */
   ns: number;

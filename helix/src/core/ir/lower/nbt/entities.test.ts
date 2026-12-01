@@ -72,7 +72,7 @@ describe("entity NBT schemas", () => {
     expect(renderValue(Blaze({ persistenceRequired: true }), v1_21_4)).toBe(
       "{PersistenceRequired:1b}",
     );
-    // …and one with its own fields carries those too.
+    // ...and one with its own fields carries those too.
     expect(renderValue(Zombie({ isBaby: true, canBreakDoors: true }), v1_21_4)).toBe(
       "{IsBaby:1b,CanBreakDoors:1b}",
     );

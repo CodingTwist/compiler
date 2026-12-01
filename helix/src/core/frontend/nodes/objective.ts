@@ -19,7 +19,7 @@ export type ObjectiveKind =
   | `killedByTeam.${string}`
   | `teamkill.${string}`;
 
-/** Vanilla criteria that mirror a live player property (hunger, health…) every tick. */
+/** Vanilla criteria that mirror a live player property (hunger, health...) every tick. */
 export type VanillaCriterion =
   | "deathCount"
   | "playerKillCount"

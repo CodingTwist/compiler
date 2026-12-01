@@ -59,7 +59,7 @@
 }
 
 /* Landing-page "Next" row: pill links with a CSS chevron that nudges on hover,
-   in place of the literal "→" arrows. */
+   in place of the literal "->" arrows. */
 .next-links {
   display: flex;
   flex-wrap: wrap;

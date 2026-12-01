@@ -28,7 +28,7 @@ dp.createFunction("tick").build(() => {
 <div class="pg-page">
   <p class="pg-intro">
     Helix runs in your browser: edit on the left, and the right shows the exact files it emits.
-    <a href="/guide/getting-started">Guide</a> · <a href="/api/">API</a>
+    <a href="/guide/getting-started">Guide</a> * <a href="/api/">API</a>
   </p>
   <ClientOnly>
     <Playground :code="code" height="calc(100vh - var(--vp-nav-height) - 96px)" />

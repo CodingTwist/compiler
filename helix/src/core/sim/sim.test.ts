@@ -24,7 +24,7 @@ function tickOnce(version: VersionProfile, a: number, b: number, formula: (a: Sc
 
 describe("Sim", () => {
   it("stops a chain at commandLimit, charging per command, clause and call like the game", () => {
-    // `f` costs 1 (the call) + 3 (say) = 4; `execute if … run function t:f` adds 1 for the clause.
+    // `f` costs 1 (the call) + 3 (say) = 4; `execute if ... run function t:f` adds 1 for the clause.
     const files = new Map([
       ["data/t/function/f.mcfunction", "say a\nsay b\nsay c"],
       ["data/t/function/g.mcfunction", "function t:f\nexecute if score #x o matches 0.. run function t:f"],

@@ -11,7 +11,7 @@ const vel = new ScoreVec3(m.score(ScoreTarget("vx")), m.score(ScoreTarget("vy"))
 | ----------------------------------------------------- | ---------------------------- |
 | `.assign` `.add` `.sub` `.scale` `.divide` `.clamp`   | per axis, chainable          |
 | `.dot(o, out)`                                        | dot product into `out`       |
-| `.lengthSquared(out)`                                 | `\|v\|²` into `out`          |
+| `.lengthSquared(out)`                                 | `\|v\|^2` into `out`          |
 
 It holds references only; you choose where the three scores live (per-entity or scratch).
 
@@ -36,7 +36,7 @@ dp.createFunction("step").build(() => {
 
 ::: tip
 Each chained call is its own commands. For a formula, use
-[`` math`…` ``](/guide/concepts/math-and-compute), which takes `ScoreVec3` holes.
+[`` math`...` ``](/guide/concepts/math-and-compute), which takes `ScoreVec3` holes.
 :::
 
 ## Measure length
@@ -45,7 +45,7 @@ Compare squared lengths against squared thresholds. For the real length on 26.3+
 `` math`len(${v}) * 100`.into(out) `` (scaled to keep two decimals).
 
 ::: warning
-`divide` and `scale` are integer ops; `divide` floors toward −∞. For fractions, use
+`divide` and `scale` are integer ops; `divide` floors toward -infinity. For fractions, use
 [`Fixed`](/guide/concepts/fixed)-scaled scores.
 :::
 

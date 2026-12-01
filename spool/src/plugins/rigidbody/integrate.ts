@@ -12,7 +12,7 @@ export function integrate(s: RigidState, t: RigidTuning): void {
   math`${spin} * ${t.damping}`.into(spin);
   pos.add(vel);
 
-  // q += ½·(0, ω)·q, written to scratch first since both parts read the old q.
+  // q += 1/2*(0, omega)*q, written to scratch first since both parts read the old q.
   const nw = s.scalar("q_w", qw.scale);
   const nv = s.vector("q_v", qw.scale);
   math`${qw} - 0.5 * (${spin} · ${qv})`.into(nw);

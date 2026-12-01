@@ -11,9 +11,9 @@ ctx.invoke(clamp, [hp, 20], hp);
 | Call                                      | Does                                           |
 | ----------------------------------------- | ---------------------------------------------- |
 | `dp.fn(name, (ctx, ...params) => result)` | function with score parameters and result      |
-| `dp.macro(name, (ctx, args) => …)`        | macro function with typed arguments            |
+| `dp.macro(name, (ctx, args) => ...)`        | macro function with typed arguments            |
 | `ctx.invoke(fn, args, into?)`             | calls it; stores the result in `into`          |
-| `dp.createFunction(name).build(…)`        | a plain function with no parameters            |
+| `dp.createFunction(name).build(...)`        | a plain function with no parameters            |
 
 ## Return a score
 
@@ -39,7 +39,7 @@ storage.
 
 ```ts
 const mark = dp.macro("mark", (ctx, a: { dist: number }) => {
-  ctx.setblock(Pos.local(0, 0, a.dist), Block.GLOWSTONE); // $setblock ^ ^ ^$(dist) …
+  ctx.setblock(Pos.local(0, 0, a.dist), Block.GLOWSTONE); // $setblock ^ ^ ^$(dist) ...
 });
 ctx.invoke(mark, { dist: range });
 ```

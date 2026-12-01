@@ -36,7 +36,7 @@ function scoreboardVelocity(from: Vec3, to: Vec3, ticks: number): Vec3 {
   const { A, G } = trajectoryBasis(TNT, ticks);
   const aFixed = Math.round(A[ticks] * 100);
   const gFixed = Math.round(G[ticks] * 100);
-  const centi = (x: number) => Math.trunc(x * 100); // `data get … 100`
+  const centi = (x: number) => Math.trunc(x * 100); // `data get ... 100`
   return [0, 1, 2].map((axis) => {
     let s = centi(to[axis]) - centi(from[axis]);
     if (axis === 1) s -= gFixed;
@@ -93,7 +93,7 @@ describe("runtime ballistics", () => {
     expect(lines).toContain(
       "tag @e[tag=art.shot,limit=1,type=minecraft:tnt] remove art.shot",
     );
-    // Nothing fires unless every axis is within ±10; the return value says which happened.
+    // Nothing fires unless every axis is within +/-10; the return value says which happened.
     expect(lines).toContain(
       "execute unless score #vx ballistics matches -100000..100000 run return 0",
     );

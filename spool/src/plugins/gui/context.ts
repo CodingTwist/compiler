@@ -80,7 +80,7 @@ function createGuiState(g: Datapack): GuiState {
 
   const placed = g.createFunction("placed");
   // Every cell in reach, since a barrel placed on a slab or off the crosshair is missed by a ray.
-  // Only offsets whose cell can touch a 4.5 block reach sphere: |d| < 4.5 + sqrt(3), so |d|² <= 38.
+  // Only offsets whose cell can touch a 4.5 block reach sphere: |d| < 4.5 + sqrt(3), so |d|^2 <= 38.
   // ponytail: survival reach only; raise the bounds if a pack gives players more reach.
   const scan = g.createFunction("scan").build((ctx) => {
     for (let x = -5; x <= 5; x++)

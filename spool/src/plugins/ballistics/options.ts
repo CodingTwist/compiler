@@ -11,10 +11,10 @@ import type { ShellOptions, ShellSpec } from "./shell";
  * subtracts, divides and writes `Motion`:
  *
  * ```
- *   v = (target - launcher - ĵ·G(n)) / A(n)
+ *   v = (target - launcher - j*G(n)) / A(n)
  * ```
  *
- * The function returns `0` and doesn't fire when an axis would exceed vanilla's ±10 Motion
+ * The function returns `0` and doesn't fire when an axis would exceed vanilla's +/-10 Motion
  * limit,
  * because vanilla zeroes it instead of clamping (the TNT would drop on the thrower).
  *

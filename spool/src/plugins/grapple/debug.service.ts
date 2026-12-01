@@ -15,7 +15,7 @@ interface DebugDeps {
 
 /** Optional swing readouts, gated by the `DEBUG`/`LOG` flags. Read-only. */
 export function createDebugService(d: DebugDeps) {
-  /** Reads the player's yaw and pitch (×100) into work scores. Run as the player. */
+  /** Reads the player's yaw and pitch (x100) into work scores. Run as the player. */
   function readFacing(ctx: FunctionContext) {
     const yaw = d.scratch.scalar("face_yaw");
     const pitch = d.scratch.scalar("face_pitch");
@@ -36,8 +36,8 @@ export function createDebugService(d: DebugDeps) {
 
   return {
     /**
-     * Action-bar readout of dist², rope² and dot.
-     * The rope is taut when dist² ≥ rope²; if dist² never gets there, you're free-falling.
+     * Action-bar readout of dist^2, rope^2 and dot.
+     * The rope is taut when dist^2 >= rope^2; if dist^2 never gets there, you're free-falling.
      */
     readout(scratch: SwingScratch, ctx: FunctionContext): void {
       const { yaw, pitch } = readFacing(ctx);
@@ -68,7 +68,7 @@ export function createDebugService(d: DebugDeps) {
      * Logs the full swing state to chat each tick, so it lands in `logs/latest.log` for
      * analysis.
      *
-     * Positions and velocity are in decimetres; dist², rope² and dot in scale².
+     * Positions and velocity are in decimetres; dist^2, rope^2 and dot in scale^2.
      * `#log_frame` orders
      * lines within a second, since log timestamps are per second.
      */

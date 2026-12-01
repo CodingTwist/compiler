@@ -38,7 +38,7 @@ export interface PlayerMotion {
   launchLocal(ctx: FunctionContext, velocity: LocalVelocity): void;
   /**
    * Launches the executing player along world axes. Run at the player.
-   * Values beyond ±12398 per axis aren't supported and `return fail`.
+   * Values beyond +/-12398 per axis aren't supported and `return fail`.
    */
   launchGlobal(ctx: FunctionContext, velocity: GlobalVelocity): void;
 
@@ -53,7 +53,7 @@ export interface PlayerMotion {
   /**
    * Like {@link launchGlobal}, but sustained per tick. See {@link applyLocal}.
    *
-   * Past ±12398 it fails before clearing the sustain flag, which can leak into the next
+   * Past +/-12398 it fails before clearing the sustain flag, which can leak into the next
    * launch.
    * Not an issue at per-tick speeds.
    */

@@ -156,7 +156,7 @@ function publish(root: string, report: ReportJson): void {
     severity?: vscode.DiagnosticSeverity,
   ) => {
     const loc = f.source && /^(.*):(\d+):(\d+)$/.exec(f.source);
-    // `@twine/…` is inside a library, not a file in the pack.
+    // `@twine/...` is inside a library, not a file in the pack.
     if (loc && !loc[1].startsWith("@"))
       push(
         path.resolve(root, loc[1]),

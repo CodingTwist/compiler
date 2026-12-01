@@ -80,7 +80,7 @@ export * from "./waypoint";
 export * from "./weather";
 export * from "./worldborder";
 // Re-export the sugar command modules. Without this, their `declare module` augmentations
-// (ctx.if, ctx.whenEntity, score ops…) drop out of the .d.ts and other packages can't see
+// (ctx.if, ctx.whenEntity, score ops...) drop out of the .d.ts and other packages can't see
 // them.
 export * from "./saycommand";
 export * from "./scoreboard";

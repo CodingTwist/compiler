@@ -34,7 +34,7 @@ export function collideWorld(s: RigidState, ctx: FunctionContext): void {
   }
 }
 
-/** The cube's three half-edge vectors in world space: the rotation matrix's columns × half. */
+/** The cube's three half-edge vectors in world space: the rotation matrix's columns x half. */
 export function halfExtents(s: RigidState, [h0, h1, h2]: ScoreVec3[]): void {
   const { half, qw: w } = s.body;
   const { x: i, y: j, z: k } = s.body.qv;

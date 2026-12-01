@@ -1,12 +1,12 @@
 // proof: runs a helix pack inside a real Minecraft server, with a Java agent compiled against
 // the server jar so tests read live game objects instead of command output.
 //
-// Game-test mode — the test is Java, run by vanilla's own headless test server:
+// Game-test mode - the test is Java, run by vanilla's own headless test server:
 //
 //   @Test static void golemSurvives(GameTestHelper h) { ... }   // agent/tests/proof/*.java
 //   $ proof test
 //
-// Live mode — the test is TypeScript, driving the same agent over a socket:
+// Live mode - the test is TypeScript, driving the same agent over a socket:
 //
 //   const mc = await useServer(dp);
 //   await mc.fn("proof:golem/summon", [2, 1, 2]);

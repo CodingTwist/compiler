@@ -47,7 +47,7 @@ export function defineMath(I: PlayerMotionInternals): void {
         100000,
       );
 
-    // local = (g·i, g·j, g·k) / 100000
+    // local = (g*i, g*j, g*k) / 100000
     ref("i").dot(g, work.x);
     ref("j").dot(g, work.y);
     ref("k").dot(g, work.z);

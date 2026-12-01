@@ -27,7 +27,7 @@ function shareable(
   return stays ? clauses : clauses.slice(0, fork);
 }
 
-/** Selector arguments an `if entity @s[…]` can test in place of the `as` that had them. */
+/** Selector arguments an `if entity @s[...]` can test in place of the `as` that had them. */
 const INTRINSIC = new Set([
   "tag",
   "type",

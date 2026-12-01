@@ -73,7 +73,7 @@ export class DisplayBuilder {
   }
 
   /**
-   * Fixes the light level (0–15) so displays match nearby blocks instead of rendering dark.
+   * Fixes the light level (0-15) so displays match nearby blocks instead of rendering dark.
    * `sky` defaults to `block`. Applies to every member.
    */
   brightness(block: number, sky: number = block): this {

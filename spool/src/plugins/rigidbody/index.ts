@@ -56,7 +56,7 @@ export interface RigidBodies {
   raycast(ctx: FunctionContext, ray: Ray, range: number, onHit: (ctx: FunctionContext, point: ScoreVec3) => void): void;
   /** `@e[tag=rb.body]`. */
   bodies(): Selector;
-  /** The executing body's state scores, for game code (position, velocity, …). */
+  /** The executing body's state scores, for game code (position, velocity, ...). */
   readonly body: RigidState["body"];
 }
 

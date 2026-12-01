@@ -68,7 +68,7 @@ function missing(x: unknown, allowed: Set<LootParam>): { element: string; param:
 /**
  * Throws if loot JSON `json` reads a param the command context `context` doesn't provide.
  *
- * Contexts other than the command ones (an inline loot table's `chest`, …) aren't checked.
+ * Contexts other than the command ones (an inline loot table's `chest`, ...) aren't checked.
  */
 export function checkLootContext(json: unknown, context: string, version: VersionProfile): void {
   if (!(context in COMMAND_CONTEXTS)) return;

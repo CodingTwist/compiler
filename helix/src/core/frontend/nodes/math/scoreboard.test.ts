@@ -22,7 +22,7 @@ const op = (a: string, o: string, b: string) =>
 
 describe("math`` as a scoreboard chain", () => {
   // The grapple rope constraint:
-  //   coef = −dot + min((dist² − ropeLen²) / BAUM_DIV, baumMax)
+  //   coef = -dot + min((dist^2 - ropeLen^2) / BAUM_DIV, baumMax)
   const coef = () =>
     math`-${sc("dot")} + min((${sc("dist_sq")} - ${sc("rope_len_sq")}) / ${sc("baum_div")}, ${sc("baum_max")})`.into(
       sc("coef"),

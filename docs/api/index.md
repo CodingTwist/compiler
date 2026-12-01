@@ -19,8 +19,8 @@ where every `ctx.<command>()` lives.
 | Symbol | What it's for |
 | --- | --- |
 | [`Datapack`](/api/helix/classes/Datapack) | The pack itself: `createFunction`, `objective`, `writeDatapack`, resource files, `report()`. |
-| [`FunctionContext`](/api/helix/classes/FunctionContext) | The `ctx` inside `.build()` - every command (`say`, `tellraw`, `if`, `fill`, score ops…) is a method here. |
-| [`FunctionRef`](/api/helix/interfaces/FunctionRef) | What `createFunction` returns; call `.build(ctx => …)` on it. |
+| [`FunctionContext`](/api/helix/classes/FunctionContext) | The `ctx` inside `.build()` - every command (`say`, `tellraw`, `if`, `fill`, score ops...) is a method here. |
+| [`FunctionRef`](/api/helix/interfaces/FunctionRef) | What `createFunction` returns; call `.build(ctx => ...)` on it. |
 | version profiles | [`v1_20_1`](/api/helix/variables/v1_20_1), [`v1_20_4`](/api/helix/variables/v1_20_4), [`v1_21_4`](/api/helix/variables/v1_21_4), [`v26_2`](/api/helix/variables/v26_2) - pass one to `new Datapack`. |
 
 ```ts compile
@@ -42,8 +42,8 @@ Naming a function `load` (or `tick`) auto-registers it in the matching
 
 | Symbol | What it's for |
 | --- | --- |
-| [`Selector`](/api/helix/classes/Selector) | `@a`/`@e`/`@p`/`@s`/`@r` plus a fluent, version-aware filter chain (`.tag`, `.limit`, `.distance`, `.gamemode`, `.nbt`, `.score`…). |
-| [`ScoreTarget`](/api/helix/variables/ScoreTarget) | A score holder - a fake player name or a selector - for `objective.score(…)`. |
+| [`Selector`](/api/helix/classes/Selector) | `@a`/`@e`/`@p`/`@s`/`@r` plus a fluent, version-aware filter chain (`.tag`, `.limit`, `.distance`, `.gamemode`, `.nbt`, `.score`...). |
+| [`ScoreTarget`](/api/helix/variables/ScoreTarget) | A score holder - a fake player name or a selector - for `objective.score(...)`. |
 
 ```ts compile
 import { Datapack, v26_2, Selector, text, Color } from "helix";
@@ -68,8 +68,8 @@ to extend the value's API, not to hand-build a fragment.
 
 | Symbol | What it's for |
 | --- | --- |
-| [`Pos`](/api/helix/variables/Pos) | Coordinates: `Pos(x,y,z)`, `Pos.rel(…)`, `Pos.local(…)`, `Pos.here()`, `.offset`, `.center`. |
-| [`Block`](/api/helix/variables/Block) | `Block.STONE`, `Block(id, states)`, `Block.tag(…)`. |
+| [`Pos`](/api/helix/variables/Pos) | Coordinates: `Pos(x,y,z)`, `Pos.rel(...)`, `Pos.local(...)`, `Pos.here()`, `.offset`, `.center`. |
+| [`Block`](/api/helix/variables/Block) | `Block.STONE`, `Block(id, states)`, `Block.tag(...)`. |
 | [`Item`](/api/helix/variables/Item) | Item stacks with components; renders differently as a give-stack vs predicate JSON. |
 | [`Nbt`](/api/helix/variables/Nbt) | Typed NBT compounds/lists/numbers (`Byte`/`Short`/`Float`/`Double`/`Long`). |
 | [`Id`](/api/helix/variables/Id) | Namespaced resource ids. |
@@ -140,7 +140,7 @@ author commands with.
 
 | Symbol | What it's for |
 | --- | --- |
-| [`buildDatapack`](/api/helix/functions/buildDatapack) | Run codegen in-memory → `Map<path, contents>` (the disk form is `dp.writeDatapack`). |
+| [`buildDatapack`](/api/helix/functions/buildDatapack) | Run codegen in-memory -> `Map<path, contents>` (the disk form is `dp.writeDatapack`). |
 | [`dp.report()`](/api/helix/classes/Datapack) / [`CostReport`](/api/helix/interfaces/CostReport) | Worst-case commands/tick and unbounded-`@e` detection. |
 | [`validateDatapack`](/api/helix/functions/validateDatapack) | Check emitted JSON against the vanilla schema for the target version (optional Spyglass deps). |
 

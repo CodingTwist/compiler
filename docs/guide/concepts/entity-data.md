@@ -1,6 +1,6 @@
 # Entity data
 
-Each entity has a typed factory (`Tnt`, `Villager`, `Pillager`…) with camelCase fields.
+Each entity has a typed factory (`Tnt`, `Villager`, `Pillager`...) with camelCase fields.
 helix picks the vanilla key and suffix, and drops fields the target version doesn't have.
 
 ```ts

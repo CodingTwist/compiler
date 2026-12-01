@@ -20,7 +20,7 @@ export interface IdentifiedBlockEntityNbt extends BlockEntityNbtValue {
  *     lock: field({ key: "Lock" }),
  *   }, "mymod:crate");
  *
- * Every vanilla block entity already has a factory (`Chest`, `Sign`, …).
+ * Every vanilla block entity already has a factory (`Chest`, `Sign`, ...).
  */
 export function defineBlockEntityNbt<F extends object>(
   schema: BlockEntityNbtSchema<F>,

@@ -71,7 +71,7 @@ export class ExecuteShifts {
     return this.push({ k: "anchored", anchor });
   }
   /**
-   * `on <relation>`: switch the executor to a related entity (target, vehicle, owner…)
+   * `on <relation>`: switch the executor to a related entity (target, vehicle, owner...)
    * without moving.
    *
    * If there's no such entity the chain does nothing, so `on target` also tests "is it

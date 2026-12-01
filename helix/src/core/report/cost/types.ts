@@ -19,7 +19,7 @@ export interface FunctionCost {
 export interface CallSiteCost {
   /** The called function (bare name). */
   callee: string;
-  /** The `execute …` guard this call sits behind, or `""` when unconditional. */
+  /** The `execute ...` guard this call sits behind, or `""` when unconditional. */
   guard: string;
   /** Attributed commands: this callee's subtree, shared functions counted once. */
   commands: number;

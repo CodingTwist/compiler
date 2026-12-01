@@ -8,7 +8,7 @@ export type PhaseOf = (node: Node, period: number, explicit?: number) => number;
  * Picks phases so throttled work lands on the least busy ticks, across all periods.
  *
  * Two gates `(p, a)` and `(q, b)` fire together on `1/lcm(p, q)` of ticks when
- * `a ≡ b (mod gcd(p, q))`, so each new gate takes the phase with the least overlap. Periods
+ * `a == b (mod gcd(p, q))`, so each new gate takes the phase with the least overlap. Periods
  * like 2/5/10/20 would otherwise all fire on tick 0. An explicit phase wins but still counts
  * as load. One phase per (module, period), so a module's same-period work shares one check.
  */

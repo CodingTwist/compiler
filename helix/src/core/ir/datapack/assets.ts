@@ -75,7 +75,7 @@ export class DatapackAssets extends DatapackData {
   }
 
   /**
-   * Registered models (name → definition), for resource-pack codegen.
+   * Registered models (name -> definition), for resource-pack codegen.
    * @internal
    */
   get modelDefs(): ReadonlyMap<string, Model> {
@@ -113,7 +113,7 @@ export class DatapackAssets extends DatapackData {
   }
 
   /**
-   * Registered item definitions (name → definition), for resource-pack codegen.
+   * Registered item definitions (name -> definition), for resource-pack codegen.
    * @internal
    */
   get itemDefinitionDefs(): ReadonlyMap<string, ItemDefinition> {
@@ -128,7 +128,7 @@ export class DatapackAssets extends DatapackData {
   }
 
   /**
-   * Registered block models (name → definition), for resource-pack codegen.
+   * Registered block models (name -> definition), for resource-pack codegen.
    * @internal
    */
   get blockModelDefs(): ReadonlyMap<string, Model> {
@@ -164,7 +164,7 @@ export class DatapackAssets extends DatapackData {
   }
 
   /**
-   * Registered item overrides (`<ns>:<item>` → model), for codegen.
+   * Registered item overrides (`<ns>:<item>` -> model), for codegen.
    * @internal
    */
   get itemOverrideDefs(): ReadonlyMap<string, ItemModel> {
@@ -172,7 +172,7 @@ export class DatapackAssets extends DatapackData {
   }
 
   /**
-   * Registered block states (`<ns>:<block>` → definition), for codegen.
+   * Registered block states (`<ns>:<block>` -> definition), for codegen.
    * @internal
    */
   get blockStateDefs(): ReadonlyMap<string, BlockState> {
@@ -189,7 +189,7 @@ export class DatapackAssets extends DatapackData {
   }
 
   /**
-   * Registered raw resource files (`<folder>/<name>` → JSON), for codegen.
+   * Registered raw resource files (`<folder>/<name>` -> JSON), for codegen.
    * @internal
    */
   get resourceFileDefs(): ReadonlyMap<string, unknown> {
@@ -198,7 +198,7 @@ export class DatapackAssets extends DatapackData {
 
   /**
    * Copies every file under `dir` into the resource pack's `assets/`, keeping subfolders.
-   * `dir` should contain `<ns>/…` folders.
+   * `dir` should contain `<ns>/...` folders.
    */
   addAssets(dir: string): this {
     this.assetDirs.push(dir);
@@ -263,7 +263,7 @@ export class DatapackAssets extends DatapackData {
   }
 
   /**
-   * Registered vanilla textures (name → source), for the resource-pack writer.
+   * Registered vanilla textures (name -> source), for the resource-pack writer.
    * @internal
    */
   get vanillaTextureDefs(): ReadonlyMap<string, VanillaTexture> {

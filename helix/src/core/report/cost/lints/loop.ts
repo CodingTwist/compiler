@@ -6,7 +6,7 @@ import type { AddLint } from "./types";
 const HINT =
   "a loop by hand: use ctx.while(cond, body, { max, advance }) or ctx.repeat so helix can unroll it";
 
-/** Flags each `execute if|unless … run function <self>` line; unguarded recursion walks a tree instead. */
+/** Flags each `execute if|unless ... run function <self>` line; unguarded recursion walks a tree instead. */
 export function handRolledLoop(
   dp: Datapack,
   addFor: (fn: string) => AddLint,

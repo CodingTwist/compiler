@@ -8,7 +8,7 @@ export interface KitPlugin {
   /** Plugins that must be installed first. A missing one is an error. */
   readonly deps?: readonly string[];
   /**
-   * Adds the feature (e.g. `Selector.prototype.holding = …`). Runs at most once, so needn't
+   * Adds the feature (e.g. `Selector.prototype.holding = ...`). Runs at most once, so needn't
    * be idempotent.
    */
   install(): void;

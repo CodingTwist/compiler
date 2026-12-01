@@ -28,7 +28,7 @@ export interface Transform {
 
 /**
  * What one display member renders. `context` is the item model's display section (`fixed`,
- * `head`…).
+ * `head`...).
  */
 export type DisplayContent =
   | { readonly kind: "block"; readonly block: BlockValue }

@@ -33,7 +33,7 @@ interface Transition {
  */
 export class StateMachine {
   private readonly states = new Map<string, StateConfig>();
-  private readonly order: string[] = []; // declaration order → stable ids
+  private readonly order: string[] = []; // declaration order -> stable ids
   private readonly transitions: Transition[] = [];
   private initialState?: string;
 

@@ -3,7 +3,7 @@ import { fail, holders } from "./commands";
 import type { Sim } from "./sim";
 import type { SimSource } from "./types";
 
-/** Runs `scoreboard …` (tokens `t`) and returns its result. */
+/** Runs `scoreboard ...` (tokens `t`) and returns its result. */
 export function scoreboard(sim: Sim, t: string[], src: SimSource): number {
   if (t[1] === "objectives") return 0; // objectives aren't tracked: any name works
   const [verb, holder, objective] = [t[2], t[3], t[4]];

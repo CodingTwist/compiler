@@ -9,13 +9,13 @@ const total = game.score(ScoreTarget("total"));
 
 | Method                                                                        | Emits                                   |
 | ----------------------------------------------------------------------------- | --------------------------------------- |
-| `.set(n)` `.add(n)` `.remove(n)` `.reset()`                                   | `scoreboard players set/add/remove … n` |
-| `.assign` `.plus` `.minus` `.times` `.divide` `.modulo` `.min` `.max` `.swap` | `scoreboard players operation …`        |
+| `.set(n)` `.add(n)` `.remove(n)` `.reset()`                                   | `scoreboard players set/add/remove ... n` |
+| `.assign` `.plus` `.minus` `.times` `.divide` `.modulo` `.min` `.max` `.swap` | `scoreboard players operation ...`        |
 | `.equal` `.greaterThan` `.lessThan`                                           | nothing; returns a condition            |
 
 ## Change a score
 
-Use `add`/`set` with a number and `plus`/`times`/… with another score. Calls emit into the
+Use `add`/`set` with a number and `plus`/`times`/... with another score. Calls emit into the
 callback you're inside, so there's no `ctx` to pass.
 
 ```ts compile
@@ -36,7 +36,7 @@ tick.build((ctx) => {
 
 ::: tip
 Operation verbs chain (`acc.times(k).plus(delta)`), one command each. For a formula with
-nested terms, use [`` math`…` ``](/guide/concepts/math-and-compute).
+nested terms, use [`` math`...` ``](/guide/concepts/math-and-compute).
 :::
 
 ## Branch on a score

@@ -33,7 +33,7 @@ export const otherBox = (s: RigidState): Box => ({
 /** Axis `m`: the other body's face axes are 0-2, this body's 3-5. */
 const axisOf = (s: RigidState, m: number) => {
   const [ref, inc] = m < 3 ? [otherBox(s), ownBox(s)] : [ownBox(s), otherBox(s)];
-  // `dot` is a centre offset times a half edge, so it's in blocks².
+  // `dot` is a centre offset times a half edge, so it's in blocks^2.
   return { ref, inc, k: m % 3, dot: s.scalar(`sat_d${m}`, 1e6), overlap: s.scalar(`sat_o${m}`) };
 };
 

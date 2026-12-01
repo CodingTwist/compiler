@@ -1,7 +1,7 @@
-// Typed SNBT numbers (`1.0f`, `64b`…) and int arrays.
+// Typed SNBT numbers (`1.0f`, `64b`...) and int arrays.
 
 /**
- * A number with an SNBT type suffix (`0.0f`, `64b`…). Use {@link Float}, {@link Double} and
+ * A number with an SNBT type suffix (`0.0f`, `64b`...). Use {@link Float}, {@link Double} and
  * friends.
  */
 export class NbtNum {
@@ -30,7 +30,7 @@ export const Short = (n: number): NbtNum => new NbtNum(n, "s");
 /** `1l` - a long. */
 export const Long = (n: number): NbtNum => new NbtNum(n, "l");
 
-/** A typed NBT array: `[B;…]` bytes, `[I;…]` ints (UUIDs, block positions), `[L;…]` longs. */
+/** A typed NBT array: `[B;...]` bytes, `[I;...]` ints (UUIDs, block positions), `[L;...]` longs. */
 export class NbtArray {
   constructor(
     readonly type: "B" | "I" | "L",

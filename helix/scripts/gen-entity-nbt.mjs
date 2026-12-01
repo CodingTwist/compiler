@@ -21,7 +21,7 @@ import { conceptFor, conceptImports } from "./nbt-concepts.mjs";
 const OUT = path.join("src", "core", "values", "entities.generated.ts");
 
 // Structs whose generated names are the ones the hand-written schemas already used, so
-// consumers keep `ENTITY`/`MobFields`/… across this change.
+// consumers keep `ENTITY`/`MobFields`/... across this change.
 const ALIASES = {
   EntityBase: "Entity",
   LivingEntity: "Living",
@@ -56,7 +56,7 @@ const EXTRA_DISPATCH = {
 };
 
 
-/** Every `struct X {}` and `dispatch minecraft:entity[…] to …` in the tree. */
+/** Every `struct X {}` and `dispatch minecraft:entity[...] to ...` in the tree. */
 function parseFile(text) {
   const structs = [];
   const re =
@@ -72,7 +72,7 @@ function parseFile(text) {
     });
     re.lastIndex = close;
   }
-  // The other dispatch form: ids onto a struct declared elsewhere (`… to MobBase`), which
+  // The other dispatch form: ids onto a struct declared elsewhere (`... to MobBase`), which
   // is how the 40-odd entities with no NBT of their own - blaze, spider, every boat - are
   // spelled. No entry list, just more ids for a struct another file defines.
   const ref =

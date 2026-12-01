@@ -42,7 +42,7 @@ have sustained per-tick counterparts - `applyLocal` / `applyGlobal` - for contin
 motion (a thrust, a grapple arc) once a launch is already underway; the `grapple` plugin
 is built on exactly that primitive.
 
-No macros, no hand-built NBT: the whole 96-effect enchantment (32 bits × 3 axes) and its
+No macros, no hand-built NBT: the whole 96-effect enchantment (32 bits x 3 axes) and its
 predicates are generated resource JSON, driven entirely by the typed `LocalVelocity`/
 `GlobalVelocity` interfaces.
 

@@ -11,7 +11,7 @@ interface Body {
 }
 
 /**
- * A call line this pass rewrites: `function`, `execute … run function` or `return run function`.
+ * A call line this pass rewrites: `function`, `execute ... run function` or `return run function`.
  * `store` reads the call's result, which a function without `return` doesn't have.
  */
 const CALL = /^(execute (?!.*\bstore\b).*? run )?(return run )?function (\S+)$/;
@@ -59,7 +59,7 @@ export function inlineSingleCommandFunctions(
     }
   }
 
-  // Names still mentioned anywhere (tags, schedules, `if function`, …) keep their file.
+  // Names still mentioned anywhere (tags, schedules, `if function`, ...) keep their file.
   const refs = referenceCounts(dp, otherFiles);
   for (const name of replaced) if (!refs.has(name)) dropFunction(dp, name);
 }

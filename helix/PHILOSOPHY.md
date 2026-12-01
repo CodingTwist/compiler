@@ -41,7 +41,7 @@ of the same shape.
 | -------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Selector                               | `Selector`                                          | [src/core/frontend/nodes/selector/](src/core/frontend/nodes/selector/)                                                                |
 | Resource location (generic)            | `Id` / `IdValue`                                    | [src/core/values/id.ts](src/core/values/id.ts)                                                                                        |
-| Registry entry (biome, enchantment, …) | `Biome`, `Enchantment`, … - branded `ResourceId<R>` | [src/core/values/resource.ts](src/core/values/resource.ts) + generated [resource.generated.ts](src/core/values/resource.generated.ts) |
+| Registry entry (biome, enchantment, ...) | `Biome`, `Enchantment`, ... - branded `ResourceId<R>` | [src/core/values/resource.ts](src/core/values/resource.ts) + generated [resource.generated.ts](src/core/values/resource.generated.ts) |
 | NBT + NBT path                         | `Nbt` / `NbtPath`                                   | [src/core/values/nbt/](src/core/values/nbt/)                                                                                          |
 | Position                               | `Pos`                                               | [src/core/values/pos.ts](src/core/values/pos.ts)                                                                                      |
 | Block                                  | `Block`                                             | [src/core/values/block.ts](src/core/values/block.ts)                                                                                  |
@@ -65,7 +65,7 @@ use it - not fall back to `string`.
 
 ## Principle 2 - Layer separation: Frontend and IR must not touch
 
-The pipeline is **Frontend → Commands → IR → Codegen**, and dependencies flow one way.
+The pipeline is **Frontend -> Commands -> IR -> Codegen**, and dependencies flow one way.
 
 - **Frontend** ([src/core/frontend/](src/core/frontend/)) is the author-facing fluent
   API. It builds nodes; it does not know how they are rendered.
@@ -95,10 +95,10 @@ branching at construction time. Building the same source twice builds the same t
   plain data (often a `LoweredValue` with a `kind` tag), not a closure over the version.
 - The IR picks what each version gets. Every version decision lives in
   [src/core/ir/lower/](src/core/ir/lower/) (`renderValue`, `advancementJson`,
-  `predicateJson`, `lowerNbt`, …), or in a handler. The `no-restricted-imports` lint
+  `predicateJson`, `lowerNbt`, ...), or in a handler. The `no-restricted-imports` lint
   stops `values/` and `frontend/` importing the version profile.
 - `CommandValue.render()` takes no version; it is only for values that read the same on
-  every version (`Id`, `Pos`, `Range`, `NbtPath`, …).
+  every version (`Id`, `Pos`, `Range`, `NbtPath`, ...).
 - The AST is the same for every version. A node never changes shape because of the
   target; the handler lowers it differently instead (e.g. `if` branch locals are
   allocated before codegen only when the target lacks `return run`).
@@ -119,7 +119,7 @@ this list - new code must comply.**
       built by string interpolation; now uses the `Selector` builder.
 - [x] [src/core/commands/data/args.ts](src/core/commands/data/args.ts) - `DataArgs`
       `| string` arms removed; concept-only.
-- [x] All generated command builders (`teleport`, …) - the `| string` / `| number`
+- [x] All generated command builders (`teleport`, ...) - the `| string` / `| number`
       escape-hatch arms were removed at the source in
       [scripts/gen-commands.mjs](scripts/gen-commands.mjs) (the `PARSERS` map) and the
       78 files regenerated. Hand-refined `setblock` tightened to match.

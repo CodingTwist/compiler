@@ -89,9 +89,9 @@ execute if score #x o matches 50..99 run return run function p:zzzprivate/f/if_0
 
 | Matching branch of 100 | Flat chain | Split |
 | ---------------------- | ---------- | ----- |
-| 99th                   | 27 µs      | 4 µs  |
-| 50th                   | 14 µs      | 3 µs  |
-| 3rd                    | 1.5 µs     | 3 µs  |
+| 99th                   | 27 us      | 4 us  |
+| 50th                   | 14 us      | 3 us  |
+| 3rd                    | 1.5 us     | 3 us  |
 
 Times are per call, on a 26.3 server. Chains under 16 branches stay flat, since they're as fast
 that way. Turn it off if nearly every call matches one of the first few branches.

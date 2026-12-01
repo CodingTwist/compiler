@@ -1,6 +1,6 @@
 // Lookup tables the lint rules match rendered lines against.
 
-/** Commands whose target takes many entities, so `execute as <sel> run <cmd @s>` ≡ `<cmd sel>`. */
+/** Commands whose target takes many entities, so `execute as <sel> run <cmd @s>` == `<cmd sel>`. */
 export const MULTI_TARGET = [
   /^effect (give|clear) @s\b/,
   /^tag @s (add|remove) /,

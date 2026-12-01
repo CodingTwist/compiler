@@ -28,10 +28,10 @@ function predicateId(ref: PredicateLike): string {
 
 /**
  * An `execute` chain from `ctx.execute()`: each method adds a clause, and `run` ends it, e.g.
- * `ctx.execute().as(sel).at(Selector.self()).run((c) => …)`.
+ * `ctx.execute().as(sel).at(Selector.self()).run((c) => ...)`.
  */
 export class ExecuteBuilder extends ExecuteShifts {
-  /** Passes when `score` is in `range` (`if score … matches`). */
+  /** Passes when `score` is in `range` (`if score ... matches`). */
   ifScoreMatches(score: Score, range: Range): this {
     return this.push({ k: "scoreMatches", mode: "if", score, range });
   }
@@ -265,7 +265,7 @@ export class ExecuteBuilder extends ExecuteShifts {
 
   /**
    * {@link run}, or if no clauses were added, emits `build` directly instead of `execute
-   * run …`.
+   * run ...`.
    */
   runOrInline(build: (ctx: FunctionContext) => void): void {
     if (this.clauseCount > 0) return this.run(build);

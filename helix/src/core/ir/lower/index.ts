@@ -1,6 +1,6 @@
 // Lowering: turns input-only values into each version's command text and JSON.
 //
-//   renderValue(Item.DIAMOND.named("x"), v26_1_2)   // minecraft:diamond[custom_name=…]
+//   renderValue(Item.DIAMOND.named("x"), v26_1_2)   // minecraft:diamond[custom_name=...]
 //   predicateJson(Predicate.weather({ raining: true }), v1_21_4)
 export { renderValue } from "./render";
 export { advancementJson, criterionJson } from "./advancement";

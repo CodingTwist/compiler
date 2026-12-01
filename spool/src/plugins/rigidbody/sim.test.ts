@@ -12,7 +12,7 @@ interface BodyInit { at: V3; rotation?: Quat; spin?: V3; vel?: V3 }
 
 /** Top of the floor: every block below y=64 is solid. */
 const FLOOR = 64;
-/** A wall: every block at x ≥ 3 is solid. */
+/** A wall: every block at x >= 3 is solid. */
 const WALL = 3;
 
 /** Builds the pack, spawns each body with its own spawn function, and gives it a starting push. */

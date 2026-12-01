@@ -29,7 +29,7 @@ export interface ScoreVec3NbtOptions {
  * Arithmetic lowers per axis to `/compute` or `operation`. Holds references to existing
  * slots,
  * emits into the ambient context (or `ctx`), and chains: `v.assign(a).sub(b).scale(k)`.
- * Division floors toward −∞.
+ * Division floors toward -infinity.
  */
 export class ScoreVec3<S extends number = number> extends ScoreVec3Ops<S> {
   /**

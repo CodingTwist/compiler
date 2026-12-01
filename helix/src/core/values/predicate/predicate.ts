@@ -97,7 +97,7 @@ export class Predicate {
     return new Predicate({ kind: "scores", scores, who });
   }
 
-  /** Matches an entity holding `item` in `slot` (default main hand). Replaces `nbt={SelectedItem:…}`. */
+  /** Matches an entity holding `item` in `slot` (default main hand). Replaces `nbt={SelectedItem:...}`. */
   static holding(
     item: ItemLike,
     slot: keyof EquipmentSpec = "mainhand",

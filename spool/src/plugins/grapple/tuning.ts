@@ -1,6 +1,6 @@
 import { EntityType, Id, Unit } from "helix";
 
-// ── Tuning knobs ────────────────────────────────────────────────────────────
+// -- Tuning knobs ------------------------------------------------------------
 // Every grapple number in one file for playtesting. The maths is in `physics.ts`.
 
 /**
@@ -10,7 +10,7 @@ import { EntityType, Id, Unit } from "helix";
  * radial
  * velocity. Don't simulate gravity in the solver instead; that was tried and felt sluggish.
  *
- * Decimetres because the cancel divides by dist² in integers: centimetres truncate to 0 on
+ * Decimetres because the cancel divides by dist^2 in integers: centimetres truncate to 0 on
  * long
  * ropes (free fall), and finer scales overflow int32 on fast swings.
  */
@@ -24,7 +24,7 @@ export const MAX_STEPS = 100;
  */
 export const MAX_IMPULSE = 8000;
 
-/* ── Feel knobs (tweak these, rebuild, playtest) ──────────────────────────── */
+/* -- Feel knobs (tweak these, rebuild, playtest) ---------------------------- */
 /**
  * Position-trim softness: overshoot is divided by this. Higher is softer, `0` disables it.
  *
@@ -50,13 +50,13 @@ export const BAUMGARTE_MAX = 80;
 export const SUSTAIN_DIV = 18;
 /** Extra radial damping. Keep at `0`: it adds bounce instead of removing it. */
 export const RADIAL_DAMP_DIV = 0;
-/** Fixed-point multiplier that preserves precision across the integer `/dist²` divide (see POS_PER_BLOCK). */
+/** Fixed-point multiplier that preserves precision across the integer `/dist^2` divide (see POS_PER_BLOCK). */
 export const FRAC_SCALE = Unit.THOUSANDTHS;
 
 /**
- * Release fling strength, scaled by swing speed² (no sqrt in commands).
+ * Release fling strength, scaled by swing speed^2 (no sqrt in commands).
  *
- * Launch units per dm² of speed²: at `90`, a 1 block/tick swing flings at ~0.9 block/tick.
+ * Launch units per dm^2 of speed^2: at `90`, a 1 block/tick swing flings at ~0.9 block/tick.
  * Lower is gentler, `0` disables. Capped by {@link RELEASE_KICK_MAX}.
  */
 export const RELEASE_KICK = 90;

@@ -1,4 +1,4 @@
-// Lowers `ctx.if(...)` to `execute if … run` lines, folding nested guards into one chain.
+// Lowers `ctx.if(...)` to `execute if ... run` lines, folding nested guards into one chain.
 import { ASTNode, FunctionNode, Range } from "../../ir/node";
 import { scoreLitNode } from "../scoreboard";
 import { CodegenContext, CommandHandler } from "../../ir/commandhandler";
@@ -160,9 +160,9 @@ export class IfHandler extends CommandHandler<IfElseNode> {
   }
 
   /**
-   * Folds a body that is just another guard into this chain, so it emits one `execute … if
-   * … if … run`
-   * instead of `execute … run execute …`. No extra function is created.
+   * Folds a body that is just another guard into this chain, so it emits one `execute ... if
+   * ... if ... run`
+   * instead of `execute ... run execute ...`. No extra function is created.
    */
   private emitBodyChain(
     ctx: CodegenContext,

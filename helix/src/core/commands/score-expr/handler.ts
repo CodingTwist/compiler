@@ -65,7 +65,7 @@ export class ScoreExprCommand extends CommandHandler<ScoreExprNode> {
       for (const n of chain) ctx.dispatcher.dispatch(n, ctx);
       return;
     }
-    // `compute` is validated alone; the `execute store … run` head is raw because the
+    // `compute` is validated alone; the `execute store ... run` head is raw because the
     // data's redirects drop it.
     const provider = toProvider(expr);
     const compute = buildTokens(version, [

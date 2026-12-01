@@ -3,7 +3,7 @@ import type { FunctionContext } from "helix";
 import type { KitPlugin } from "../../plugin";
 
 /**
- * A named set of entities tracked by a tag, so you query `@e[tag=…]` instead of scanning
+ * A named set of entities tracked by a tag, so you query `@e[tag=...]` instead of scanning
  * all of `@e`.
  *
  * Sets with the same name share members.

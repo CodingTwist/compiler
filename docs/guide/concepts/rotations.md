@@ -6,7 +6,7 @@ compile time so you never write one by hand.
 ```ts
 import { quatFromTo } from "helix";
 
-const flat = quatFromTo([0, -1, 0], [0, 0, 1]); // point-down → point forward
+const flat = quatFromTo([0, -1, 0], [0, 0, 1]); // point-down -> point forward
 ```
 
 | Function                          | Use it when                                         |
@@ -71,7 +71,7 @@ place. twine's `Gesture` does both.
 ## Gotchas
 
 - Turning about the axis the model lies along does nothing visible.
-- `quat("y", 405)` equals `quat("y", 45)`. Spin with a sequence of poses, each under 360°.
+- `quat("y", 405)` equals `quat("y", 45)`. Spin with a sequence of poses, each under 360 deg.
 - Minecraft interpolates the shortest way. If a step snaps backwards, add a pose between.
 
 ## See also

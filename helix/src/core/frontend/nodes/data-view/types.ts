@@ -9,7 +9,7 @@ import { fields, type NbtView } from "./view";
  * The view a field of type `V` gets: an item list, a typed list, a compound with typed fields,
  * or a plain value.
  *
- * A compound field named like a view method (`set`, `get`, …) is left off its fields; reach it
+ * A compound field named like a view method (`set`, `get`, ...) is left off its fields; reach it
  * with `.child(name)`.
  */
 export type FieldView<V> = V extends readonly StoredStack[]

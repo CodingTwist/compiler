@@ -21,10 +21,10 @@ const it = Selector.allPlayers().tag("it").limit(1);
 | `.tag(name)`                              | `tag=` (repeatable)                   |
 | `.limit(n)` / `.sort(order)`              | `limit=` / `sort=`                    |
 | `.distance(range)`                        | `distance=`                           |
-| `.score(objective, range)`                | `scores={…}`                          |
+| `.score(objective, range)`                | `scores={...}`                          |
 | `.gamemode(mode)`                         | `gamemode=`                           |
 | `.team(name)` / `.name(name)`             | `team=` / `name=`                     |
-| `.nbt(nbt)`                               | `nbt={…}`                             |
+| `.nbt(nbt)`                               | `nbt={...}`                             |
 | `.predicate(ref)`                         | `predicate=` (repeatable)             |
 | `.volume(from, to)`                       | `x/y/z` + `dx/dy/dz`                  |
 | `.xRotation(range)` / `.yRotation(range)` | `x_rotation=` / `y_rotation=`         |
@@ -79,6 +79,6 @@ Register a check once with `dp.predicate(...)` and use `.predicate(ref)` instead
 
 ## See also
 
-- [Helpers](/guide/concepts/helpers): `on`, `killWithPassengers`, `slot`, …
+- [Helpers](/guide/concepts/helpers): `on`, `killWithPassengers`, `slot`, ...
 - [Execute chains](/guide/concepts/execute)
 - [Data resources](/guide/concepts/data-resources): predicates

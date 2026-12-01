@@ -1,4 +1,4 @@
-// Chain links: the guards an `if` chain folds into one `execute … if … if … run`.
+// Chain links: the guards an `if` chain folds into one `execute ... if ... if ... run`.
 import { ASTNode, FunctionNode } from "../../ir/node";
 import { Selector } from "../../frontend/nodes/selector";
 import { Pos } from "../../values";

@@ -72,7 +72,7 @@ export class LootTableDef {
   readonly functionsList: LootFunction[] = [];
 
   /**
-   * @param type loot context type (`chest`, `block`, `entity`…). Omit for an untyped table.
+   * @param type loot context type (`chest`, `block`, `entity`...). Omit for an untyped table.
    */
   constructor(readonly type?: string) {}
 

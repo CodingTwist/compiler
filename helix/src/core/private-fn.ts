@@ -21,7 +21,7 @@ export function isPrivate(name: string): boolean {
   );
 }
 
-/** The private path for `name`: `mace/tick_one` → `zzzprivate/mace/tick_one`. Idempotent. */
+/** The private path for `name`: `mace/tick_one` -> `zzzprivate/mace/tick_one`. Idempotent. */
 export function privateName(name: string, layout: FunctionLayout): string {
   if (isPrivate(name)) return name;
   if (layout === "split") return `${SPLIT_ROOT}/${name}`;
@@ -30,7 +30,7 @@ export function privateName(name: string, layout: FunctionLayout): string {
   return `${name.slice(0, slash)}/${BESIDE_ROOT}/${name.slice(slash + 1)}`;
 }
 
-/** A private helper under `parent`: `mace/tick` → `zzzprivate/mace/tick/if_0`. */
+/** A private helper under `parent`: `mace/tick` -> `zzzprivate/mace/tick/if_0`. */
 export function privateChild(
   parent: string,
   leaf: string,

@@ -106,7 +106,7 @@ export function quatFromTo(from: Vec3, to: Vec3): Quat {
   return [x / len, y / len, z / len, w / len];
 }
 
-/** Rotate a vector by a quaternion: `v' = v + 2w(u×v) + 2u×(u×v)`, `u = q.xyz`. */
+/** Rotate a vector by a quaternion: `v' = v + 2w(uxv) + 2ux(uxv)`, `u = q.xyz`. */
 export function rotateVec(v: Vec3, q: Quat): Vec3 {
   const u: Vec3 = [q[0], q[1], q[2]];
   const w = q[3];

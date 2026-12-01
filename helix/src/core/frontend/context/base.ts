@@ -36,7 +36,7 @@ export class ContextBase {
   /**
    * Creates a uniquely named child function for control-flow bodies.
    *
-   * Private and nested under the parent's path: `mace/tick` → `zzzprivate/mace/tick/if_0`.
+   * Private and nested under the parent's path: `mace/tick` -> `zzzprivate/mace/tick/if_0`.
    * @internal
    */
   createChildFunction(suffix: string): FunctionNode {

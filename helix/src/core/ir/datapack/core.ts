@@ -243,7 +243,7 @@ export class DatapackCore {
   }
 
   /**
-   * Requested `_clear` variants (path → fill block), for codegen.
+   * Requested `_clear` variants (path -> fill block), for codegen.
    * @internal
    */
   get clearStructureVariants(): ReadonlyMap<string, ClearFill> {

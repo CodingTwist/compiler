@@ -176,7 +176,7 @@ export const staysPut = (clauses: SharedClause[]): boolean =>
   clauses.every((c) => !c.relocates);
 
 /**
- * A clause that picks `sel` (`as`, `at`, `positioned as`, …), or `undefined` when grouping
+ * A clause that picks `sel` (`as`, `at`, `positioned as`, ...), or `undefined` when grouping
  * would change what it picks.
  *
  * `executor` is true for `as`, where plain `@s` changes nothing, and `moves` for `at` and

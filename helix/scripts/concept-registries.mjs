@@ -9,7 +9,7 @@
 // Both generators derive the const name the same way so the imports line up.
 //
 // Only registries with stable, enumerable vanilla contents belong here.
-// Datapack-defined registries (recipes, functions, advancements, …) are absent:
+// Datapack-defined registries (recipes, functions, advancements, ...) are absent:
 // you author those, so there's nothing to list. Loot tables are the exception,
 // since packs often point at vanilla ones (`LootTable.EMPTY`).
 export const CONCEPT_REGISTRIES = [

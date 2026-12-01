@@ -36,7 +36,7 @@ use ids like `26.2`.)
 
 - **registries** (`items`, `blocks`, `effects`, `particles`, `sounds`,
   `entityTypes`, `enchantments`) from the mcmeta registry report.
-- **paths** - singular `function` / `tags/function` for data version ≥ 3953
+- **paths** - singular `function` / `tags/function` for data version >= 3953
   (1.21), plural otherwise.
 - **pack** - scalar `pack_format` below pack format 80, min/max range at/above.
 - **itemUses** - what vanilla does with each item (`place`, `eat`, `craft`), derived at fetch

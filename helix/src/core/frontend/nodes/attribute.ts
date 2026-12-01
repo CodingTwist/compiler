@@ -35,31 +35,31 @@ export class AttributeRef {
     public readonly attribute: Attribute,
   ) {}
 
-  /** `attribute … get`: the current value as the command's result, times `scale`. */
+  /** `attribute ... get`: the current value as the command's result, times `scale`. */
   get(scale?: number, ctx?: FunctionContext): this {
     emitInto(ctx).attribute().get(this.target, this.attribute, scale);
     return this;
   }
 
-  /** `attribute … base get`: the base value as the command's result, times `scale`. */
+  /** `attribute ... base get`: the base value as the command's result, times `scale`. */
   getBase(scale?: number, ctx?: FunctionContext): this {
     emitInto(ctx).attribute().baseGet(this.target, this.attribute, scale);
     return this;
   }
 
-  /** `attribute … base set`. */
+  /** `attribute ... base set`. */
   setBase(value: number, ctx?: FunctionContext): this {
     emitInto(ctx).attribute().baseSet(this.target, this.attribute, value);
     return this;
   }
 
-  /** `attribute … base reset`: back to the entity type's default. */
+  /** `attribute ... base reset`: back to the entity type's default. */
   resetBase(ctx?: FunctionContext): this {
     emitInto(ctx).attribute().baseReset(this.target, this.attribute);
     return this;
   }
 
-  /** `attribute … modifier add`. Fails in game if the id is already there; see {@link apply}. */
+  /** `attribute ... modifier add`. Fails in game if the id is already there; see {@link apply}. */
   add(mod: AttributeModifier, ctx?: FunctionContext): this {
     const b = emitInto(ctx).attribute();
     const { id, amount } = mod;
@@ -80,13 +80,13 @@ export class AttributeRef {
     return this.remove(mod, ctx).add(mod, ctx);
   }
 
-  /** `attribute … modifier remove`. */
+  /** `attribute ... modifier remove`. */
   remove(mod: AttributeModifier | Id, ctx?: FunctionContext): this {
     emitInto(ctx).attribute().modifierRemove(this.target, this.attribute, idOf(mod));
     return this;
   }
 
-  /** `attribute … modifier value get`: the modifier's amount as the command's result, times `scale`. */
+  /** `attribute ... modifier value get`: the modifier's amount as the command's result, times `scale`. */
   getModifier(mod: AttributeModifier | Id, scale?: number, ctx?: FunctionContext): this {
     emitInto(ctx)
       .attribute()

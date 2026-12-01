@@ -10,7 +10,7 @@ const BLOCK_STATE_ID_DATA_VERSION = 4904;
 const blockData = (b: BlockValue, v: VersionProfile): string =>
   typeof b.nbt === "string" ? b.nbt : toSnbt(b.nbt!, v);
 
-/** `minecraft:furnace[facing=north]{…}`: id, states and block-entity data. */
+/** `minecraft:furnace[facing=north]{...}`: id, states and block-entity data. */
 export function blockString(b: BlockValue, v: VersionProfile): string {
   let out = b.baseId();
   const entries = Object.entries(b.states);

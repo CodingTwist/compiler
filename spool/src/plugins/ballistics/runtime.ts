@@ -67,7 +67,7 @@ export function defineRuntimeShot(
     const sel = Selector.allEntities().tag(shotTag).limit(1);
     return shotType ? sel.type(shotType) : sel;
   };
-  // `motion` is zeroed rather than omitted: `store … entity Motion[i]` below needs the
+  // `motion` is zeroed rather than omitted: `store ... entity Motion[i]` below needs the
   // list to already exist.
   let spawnShell = (c: FunctionContext) =>
     summonShell(c, Pos.here(), { shell: opts.shell, ...shellSpec });
@@ -131,7 +131,7 @@ export function defineRuntimeShot(
     math`${drop} * ${V_SCALE} / ${dragFixedY}`.into(velocity.y, ctx);
     math`${displacement(2)} * ${V_SCALE} / ${dragFixed}`.into(velocity.z, ctx);
 
-    // Vanilla zeroes a Motion axis past ±10, which would drop the shot on the thrower.
+    // Vanilla zeroes a Motion axis past +/-10, which would drop the shot on the thrower.
     // Return 0 instead.
     const limit = MOTION_AXIS_LIMIT * V_SCALE;
     for (const axis of velocity.components) {

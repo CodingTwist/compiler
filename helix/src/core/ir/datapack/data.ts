@@ -64,7 +64,7 @@ export class DatapackData extends DatapackTags {
   }
 
   /**
-   * Registered predicates (name → definition), for codegen.
+   * Registered predicates (name -> definition), for codegen.
    * @internal
    */
   get predicateDefs(): ReadonlyMap<string, Predicate> {
@@ -81,7 +81,7 @@ export class DatapackData extends DatapackTags {
   }
 
   /**
-   * Registered advancements (name → definition), for codegen.
+   * Registered advancements (name -> definition), for codegen.
    * @internal
    */
   get advancementDefs(): ReadonlyMap<string, AdvancementDef> {
@@ -126,7 +126,7 @@ export class DatapackData extends DatapackTags {
   }
 
   /**
-   * Registered loot tables (name → definition), for codegen.
+   * Registered loot tables (name -> definition), for codegen.
    * @internal
    */
   get lootTableDefs(): ReadonlyMap<string, LootTableDef> {
@@ -140,7 +140,7 @@ export class DatapackData extends DatapackTags {
   }
 
   /**
-   * Registered item modifiers (name → definition), for codegen.
+   * Registered item modifiers (name -> definition), for codegen.
    * @internal
    */
   get itemModifierDefs(): ReadonlyMap<string, ItemModifier> {
@@ -154,7 +154,7 @@ export class DatapackData extends DatapackTags {
   }
 
   /**
-   * Registered recipes (name → definition), for codegen.
+   * Registered recipes (name -> definition), for codegen.
    * @internal
    */
   get recipeDefs(): ReadonlyMap<string, RecipeDef> {
@@ -168,7 +168,7 @@ export class DatapackData extends DatapackTags {
   }
 
   /**
-   * Registered enchantments (name → definition), for codegen.
+   * Registered enchantments (name -> definition), for codegen.
    * @internal
    */
   get enchantmentDefs(): ReadonlyMap<string, EnchantmentDef> {
@@ -182,7 +182,7 @@ export class DatapackData extends DatapackTags {
   }
 
   /**
-   * Registered dialogs (name → definition), for codegen.
+   * Registered dialogs (name -> definition), for codegen.
    * @internal
    */
   get dialogDefs(): ReadonlyMap<string, DialogDef> {
@@ -204,7 +204,7 @@ export class DatapackData extends DatapackTags {
   }
 
   /**
-   * Registered biomes (name as authored → definition), for codegen.
+   * Registered biomes (name as authored -> definition), for codegen.
    * @internal
    */
   get biomeDefs(): ReadonlyMap<string, BiomeDef> {

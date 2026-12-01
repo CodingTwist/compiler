@@ -30,7 +30,7 @@ const VANILLA_JIGSAW = [
  * jigsaw state. Carts tagged `hidden` are left alone.
  *
  * A cart a player places is drawn at once. Others (dispensers, mineshafts, `/summon`) wait for a
- * once-a-second scan, since a scan of every entity costs about 70 µs.
+ * once-a-second scan, since a scan of every entity costs about 70 us.
  */
 export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
   const state = new BlockState();

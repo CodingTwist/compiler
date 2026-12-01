@@ -1,7 +1,7 @@
 # Predicates
 
 A [`Predicate`](/api/helix/classes/Predicate) is a reusable condition file the game checks
-itself, cheaper than a large `nbt={…}` in a selector.
+itself, cheaper than a large `nbt={...}` in a selector.
 
 ```ts
 const sneaking = dp.predicate("sneaking", Predicate.entity({ flags: { is_sneaking: true } }));
@@ -9,8 +9,8 @@ const sneaking = dp.predicate("sneaking", Predicate.entity({ flags: { is_sneakin
 
 | Builder                                                 | Checks                  |
 | ------------------------------------------------------- | ----------------------- |
-| `Predicate.entity({…})`                                 | entity state and NBT    |
-| `Predicate.scores({…})`                                 | scores                  |
+| `Predicate.entity({...})`                                 | entity state and NBT    |
+| `Predicate.scores({...})`                                 | scores                  |
 | `Predicate.holding(item, slot?)`                        | an equipment slot       |
 | `Predicate.matchTool(item)`                             | the tool (loot context) |
 | `Predicate.blockState` / `.location` / `.weather`       | world state             |
@@ -20,7 +20,7 @@ const sneaking = dp.predicate("sneaking", Predicate.entity({ flags: { is_sneakin
 
 ## Make and use one
 
-Use the ref in `Selector.predicate(ref)` or `ctx.if(predicateCheck(ref), …)`.
+Use the ref in `Selector.predicate(ref)` or `ctx.if(predicateCheck(ref), ...)`.
 
 ```ts compile
 import { Datapack, v26_2, Selector, Predicate, Nbt, Short } from "helix";

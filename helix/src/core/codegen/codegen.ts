@@ -105,7 +105,7 @@ function build(dp: Datapack): Map<string, string> {
     });
   }
 
-  // Emit raw registry files (dimensions, worldgen, damage types, …) verbatim.
+  // Emit raw registry files (dimensions, worldgen, damage types, ...) verbatim.
   for (const [key, json] of dp.registryFileDefs) {
     files.set(registryFilePath(dp, key), JSON.stringify(json, null, 2));
   }

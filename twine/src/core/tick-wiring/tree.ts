@@ -23,7 +23,7 @@ export function wireTick(
   const node = w.graph.nodes.get(ref)!;
   emitTick(w, node, ctx);
   for (const childRef of node.children) {
-    if (!w.needsTick(childRef)) continue; // nothing to run below → emit nothing
+    if (!w.needsTick(childRef)) continue; // nothing to run below -> emit nothing
     const child = w.graph.nodes.get(childRef)!;
     if (child.meta.area) {
       emitArea(w, childRef, ctx, dim, gates);

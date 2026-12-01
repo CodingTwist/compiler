@@ -2,7 +2,7 @@
 
 /** Physics constants, in blocks and ticks. Defaults are SethBling's tetherblock values. */
 export interface RigidTuning {
-  /** Downward acceleration, blocks/tick². */
+  /** Downward acceleration, blocks/tick^2. */
   gravity: number;
   /** Share of velocity kept per tick. */
   damping: number;

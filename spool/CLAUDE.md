@@ -34,7 +34,7 @@ never install twice and two plugins can't fight over one method. The only shared
 is the helix prototype, and each plugin only ever writes its own slot on it.
 
 > Naming note: nothing here is called "the registry." The `entity_set` plugin gives you
-> `dp.entitySet(name)` → `EntitySet` (a tagged `@e[tag=…]` set so you avoid scanning every
+> `dp.entitySet(name)` -> `EntitySet` (a tagged `@e[tag=...]` set so you avoid scanning every
 > entity), and [src/kit.ts](src/kit.ts) is the **installer**. The word "registry" is
 > reserved for helix's `dp.registryFile(...)` (raw registry-resource JSON) - keep them
 > distinct.
@@ -52,7 +52,7 @@ is the helix prototype, and each plugin only ever writes its own slot on it.
   `rig`, `mob`, `difficulty`, `sequence`, `item_event`, `hidden_carts`, `hand_swap`, `mods`) skip the `KitPlugin` and export plain functions. A plugin's
   whole implementation - engine code, concern files, its own `*.test.ts` - lives inside its folder and nowhere else, so the folder is the unit you
   read, move, or delete. There are **no flat files** under `plugins/` - a loose file
-  would not resolve through the `./plugins/*` → `*/index.js` subpath mapping.
+  would not resolve through the `./plugins/*` -> `*/index.js` subpath mapping.
 
 ## Using it
 
@@ -64,7 +64,7 @@ installKit([holding]); // now dp/Selector have the holding helpers
 ```
 
 Consumers import from a plugin's **subpath** - `spool/plugins/<name>` resolves to
-`plugins/<name>/index.ts` via the `./plugins/*` → `dist/plugins/*/index.js` mapping in
+`plugins/<name>/index.ts` via the `./plugins/*` -> `dist/plugins/*/index.js` mapping in
 [package.json](package.json). The folder is invisible from the outside: the import path is
 just the plugin name.
 
@@ -113,8 +113,8 @@ fall and `<gesture>_clock`, the triggers, the yaw copy, and the hit relay.
 - **wake:** one `as <mobs>` scan into `wake_one`, then one `at @a as <mobs>[distance]` scan into
   `wake_near`.
 - **triggers:** all gesture triggers sit behind one `unless finishing` check (`<name>/triggers`).
-- **animation steps:** a sequence's steps are one `dispatchScore` on the clock (`<g>_pose` →
-  `<g>_step_<k>`), with no per-member `as @s[scores=…]`.
+- **animation steps:** a sequence's steps are one `dispatchScore` on the clock (`<g>_pose` ->
+  `<g>_step_<k>`), with no per-member `as @s[scores=...]`.
 - **states:** a multi-phase mob uses `.states({ name: { polls?, onEnter?, tick?, onDone?, then? } })`,
   never hand-rolled tags that each line re-checks. The index lives in `<name>.state` and
   `tick_one` checks it once; `<name>/state` dispatches on a `#<name>_state` copy so entering a
@@ -169,7 +169,7 @@ item that places the GUI, usable as a recipe result) and `place(ctx)`.
   `store success`: a copy that changes nothing means untouched. A marker on the item itself
   can't work - a player can swap an older marked item in.
 - **Eject** is the shared `eject_<host> {slot:N}` macro: summon an item with a placeholder
-  stack, then `item replace … from block|entity`. `execute summon minecraft:item` doesn't work: an item
+  stack, then `item replace ... from block|entity`. `execute summon minecraft:item` doesn't work: an item
   entity with no item discards itself as it loads.
 - **Clicker:** a button's `onClick` gets `clicker`, the player tagged `gui.clicker` for holding the
   taken button (cursor, inventory or off hand) before `press_<i>` clears it. Never `@p`: that's

@@ -81,7 +81,7 @@ export function generateFunction(
 }
 
 /**
- * The `run …` tail for a {@link generateRunTarget} result. A nested `execute` is merged
+ * The `run ...` tail for a {@link generateRunTarget} result. A nested `execute` is merged
  * into
  * the chain instead of nesting.
  */
@@ -127,7 +127,7 @@ export function functionCall(dp: Datapack, name: string): string {
 }
 
 /**
- * Renders a body for `execute … run`. One command is returned inline; more (or none) become
+ * Renders a body for `execute ... run`. One command is returned inline; more (or none) become
  * a function and its call is returned. Inlining avoids piles of tiny helper files.
  */
 export function generateRunTarget(

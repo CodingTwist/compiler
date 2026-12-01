@@ -26,5 +26,5 @@ export function decodeShare(hash: string): Record<string, string> | null {
   return null;
 }
 
-/** A `files=…` hash payload for `files`. */
+/** A `files=...` hash payload for `files`. */
 export const encodeShare = (files: Record<string, string>) => `files=${toB64(JSON.stringify(files))}`;

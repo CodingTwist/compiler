@@ -883,7 +883,7 @@ ${HAND_REFINED_HANDLERS.map((c) => `import { ${pascal(c)}Handler } from "./${c}"
 
 ${generated.map((c) => `export * from "./${c}";`).join("\n")}
 // Re-export the sugar command modules. Without this, their \`declare module\` augmentations
-// (ctx.if, ctx.whenEntity, score ops…) drop out of the .d.ts and other packages can't see
+// (ctx.if, ctx.whenEntity, score ops...) drop out of the .d.ts and other packages can't see
 // them.
 ${[...new Set([...EXTRA_HANDLERS.map((e) => e.module), ...AUGMENT_ONLY])].map((m) => `export * from "./${m}";`).join("\n")}
 

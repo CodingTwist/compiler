@@ -24,7 +24,7 @@ Or try it in the [playground](/playground).
 | Package                | Use it for                                          |
 | ---------------------- | --------------------------------------------------- |
 | [helix](/guide/helix)  | the compiler: typed values and commands             |
-| [spool](/guide/spool)  | opt-in plugins (motion, cutscenes, entity sets…)    |
+| [spool](/guide/spool)  | opt-in plugins (motion, cutscenes, entity sets...)    |
 | [twine](/guide/twine)  | structuring a whole pack as modules                 |
 
 Each builds only on the one above it. See [Architecture](/guide/architecture) for why.

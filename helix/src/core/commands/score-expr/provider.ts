@@ -77,7 +77,7 @@ const ref = (e: ExprNode): Ref => {
 const floatOnlyOp = (op: FloatOp, args: Ref[]): FloatRef => {
   const a = args.map(asFloat);
   switch (op) {
-    // `length` IS `sqrt(Σ xᵢ²)`, so a vector length is one node, not four.
+    // `length` IS `sqrt(sum x_i^2)`, so a vector length is one node, not four.
     case "len":
       return f.length(...a);
     case "sqrt":

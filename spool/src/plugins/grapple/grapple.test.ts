@@ -118,7 +118,7 @@ describe("dp.grapple (kit)", () => {
     );
 
     const attach = attachBody(dp);
-    // rope length² is written straight into the per-player score via lengthSquared.
+    // rope length^2 is written straight into the per-player score via lengthSquared.
     expect(attach).toContain(
       "scoreboard players operation @s grapple.rope_len_sq = #to_anchor_x grapple.work",
     );
@@ -275,7 +275,7 @@ describe("dp.grapple (kit)", () => {
     expect(drive).toContain(
       "scoreboard players set $z player_motion.api.launch 0",
     );
-    // constraint runs only when taut (dist² ≥ rope²)
+    // constraint runs only when taut (dist^2 >= rope^2)
     expect(drive).toContain(
       "execute if score #dist_sq grapple.work >= @s grapple.rope_len_sq run function test:zzzplugin/grapple/constrain",
     );
@@ -329,14 +329,14 @@ describe("dp.grapple (kit)", () => {
     expect(dp.files.get("zzzplugin/grapple/drive")).toContain(
       "scoreboard players operation @s grapple.vel_x = #vel_x grapple.work",
     );
-    // kick reads that stored velocity and takes speed² = v·v (lengthSquared), NOT a fresh pos−prev
+    // kick reads that stored velocity and takes speed^2 = v*v (lengthSquared), NOT a fresh pos-prev
     expect(all).toContain(
       "scoreboard players operation #frac grapple.work = @s grapple.vel_x",
     );
     expect(all).toContain(
       "scoreboard players operation #frac grapple.work *= @s grapple.vel_x",
     );
-    // forward launch (local +z / line of sight) = speed² * release_kick, capped, sideways/up zeroed
+    // forward launch (local +z / line of sight) = speed^2 * release_kick, capped, sideways/up zeroed
     expect(all).toContain(
       "scoreboard players set $x player_motion.api.launch 0",
     );

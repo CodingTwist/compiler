@@ -1,6 +1,6 @@
 # Execute chains
 
-`ctx.execute()` builds a raw `execute … run …` chain, one clause per method in call order.
+`ctx.execute()` builds a raw `execute ... run ...` chain, one clause per method in call order.
 
 ::: tip
 Prefer `ctx.if`, `sel.forEach` and the other [helpers](/guide/concepts/helpers). Use
@@ -16,12 +16,12 @@ Prefer `ctx.if`, `sel.forEach` and the other [helpers](/guide/concepts/helpers).
 | `.anchored(EntityAnchor.EYES)`                | `anchored`                     |
 | `.in(dim)` / `.align(axes)`                   | `in` / `align`                 |
 
-| Guard (each has an `unless…` twin) | Clause                        |
+| Guard (each has an `unless...` twin) | Clause                        |
 | ---------------------------------- | ----------------------------- |
 | `.ifEntity(sel)`                   | `if entity`                   |
 | `.ifBlock(pos, block)`             | `if block`                    |
-| `.ifScoreMatches(score, range)`    | `if score … matches`          |
-| `.ifScore(a, op, b)`               | `if score … <op> …`           |
+| `.ifScoreMatches(score, range)`    | `if score ... matches`          |
+| `.ifScore(a, op, b)`               | `if score ... <op> ...`           |
 | `.ifPredicate(ref)`                | `if predicate`                |
 | `.ifItems(sel, slot, item)`        | `if items entity`             |
 

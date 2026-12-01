@@ -30,7 +30,7 @@ export function createAttachService(d: AttachDeps) {
   return {
     /** Latches the executing player onto the fresh anchor. Run as and at the player. */
     latch(ctx: FunctionContext): void {
-      // Fix the swing radius = current distance² to the anchor, seeding prev-pos.
+      // Fix the swing radius = current distance^2 to the anchor, seeding prev-pos.
       d.repo.readPos(ctx, d.selectors.self(), scratch.pos);
       fixRopeLength(d, scratch);
 

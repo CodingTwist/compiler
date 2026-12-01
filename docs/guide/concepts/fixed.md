@@ -11,7 +11,7 @@ speed.set(0.5); // stored as 500
 | `Unit`                                       | Per real unit | For             |
 | -------------------------------------------- | ------------- | --------------- |
 | `DM` / `CM` / `MM`                           | 10 / 100 / 1000 | lengths, per block |
-| `THOUSANDTHS` / `TEN_THOUSANDTHS` / `HUNDRED_THOUSANDTHS` | 1000 / 10⁴ / 10⁵ | values with no unit |
+| `THOUSANDTHS` / `TEN_THOUSANDTHS` / `HUNDRED_THOUSANDTHS` | 1000 / 10^4 / 10^5 | values with no unit |
 
 Any other number works too, e.g. `.scaled(100)`.
 

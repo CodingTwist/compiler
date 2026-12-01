@@ -1,4 +1,4 @@
-// Lowers NBT-shaped values (text, block states, effect ids, …) to plain NBT for a version.
+// Lowers NBT-shaped values (text, block states, effect ids, ...) to plain NBT for a version.
 import type { VersionProfile } from "../../../../versions/profile";
 import { BlockEntityNbtValue, PotDecorations } from "../../../values/block-entity-nbt";
 import { EffectIdNbt } from "../../../values/effect";

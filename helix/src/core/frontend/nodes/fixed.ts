@@ -18,7 +18,7 @@ function emitInto(ctx?: FunctionContext): FunctionContext {
 }
 
 /**
- * A fixed-point number: one integer {@link Score} holding `realValue × scale`.
+ * A fixed-point number: one integer {@link Score} holding `realValue x scale`.
  *
  * Scoreboards are integers, so multiply and divide must rebalance the scale; the method
  * names
@@ -27,7 +27,7 @@ function emitInto(ctx?: FunctionContext): FunctionContext {
  *
  * Holds a reference to an existing slot, emits into the ambient context (or `ctx`), and
  * chains.
- * Division floors toward −∞.
+ * Division floors toward -infinity.
  */
 export class Fixed {
   constructor(

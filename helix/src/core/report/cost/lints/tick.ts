@@ -116,7 +116,7 @@ export function pollTrigger(
             )),
     )
   ) {
-    // Only `as @a[…]` in a fixed area; `if entity @a[…]` is a presence check a trigger
+    // Only `as @a[...]` in a fixed area; `if entity @a[...]` is a presence check a trigger
     // can't replace.
     add("poll-trigger", line, i, LOCATION_HINT);
   } else if (

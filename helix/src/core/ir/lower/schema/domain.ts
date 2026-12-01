@@ -1,4 +1,4 @@
-// Lowers the shape kinds helix already models (items, text, conditions…) with their own lowerers.
+// Lowers the shape kinds helix already models (items, text, conditions...) with their own lowerers.
 import type { VersionProfile } from "../../../../versions/profile";
 import type { TellrawPart } from "../../../frontend/nodes/tellraw_part";
 import type { BlockValue } from "../../../values/block";

@@ -18,7 +18,7 @@ import type { Datapack } from "./core/ir/datapack";
 import { buildResourcePack } from "./core/codegen/resource-pack";
 import type { AdvancementDef } from "./core/values/advancement";
 
-/** The pack's registered advancements (name → definition), for layers that rewire rewards. */
+/** The pack's registered advancements (name -> definition), for layers that rewire rewards. */
 export const advancementDefs = (dp: Datapack): ReadonlyMap<string, AdvancementDef> => dp.advancementDefs;
 
 /** Whether the pack has anything to put in a resource pack. */

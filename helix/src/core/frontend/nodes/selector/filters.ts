@@ -1,4 +1,4 @@
-// The filter setters of `Selector` (`tag=`, `distance=`, `type=`…); each returns the selector.
+// The filter setters of `Selector` (`tag=`, `distance=`, `type=`...); each returns the selector.
 import { Range } from "../../../ir/node";
 import { SelectorBase, SelectorSource } from "../../../commands/selector";
 import { Nbt } from "../../../values/nbt";
@@ -34,7 +34,7 @@ export abstract class SelectorFilters extends SelectorSource {
     super();
   }
 
-  /** Matches entities whose `objective` score is in `range` (`scores={…}`). */
+  /** Matches entities whose `objective` score is in `range` (`scores={...}`). */
   score(objective: Objective, range: Range): this {
     this.scores.set(objective, range);
     return this;
@@ -189,7 +189,7 @@ export abstract class SelectorFilters extends SelectorSource {
 
   /**
    * Matches entities passing a predicate (`predicate=<id>`). Repeat to require several.
-   * Cheaper than inline `nbt={…}`.
+   * Cheaper than inline `nbt={...}`.
    */
   predicate(ref: PredicateRef | Id | string): this {
     this.predicateIds.push(predicateId(ref));

@@ -68,7 +68,7 @@ export function plant(s: LimbState, ctx: FunctionContext): void {
 /**
  * `probe_<leg>`: finds the ground under the leg's rest point and starts a step there.
  * A rest point over a drop deeper than the probe starts nothing, so the foot stays put.
- * Called from {@link step}, which leaves the world rest point in `world` and the drift² in `w`.
+ * Called from {@link step}, which leaves the world rest point in `world` and the drift^2 in `w`.
  */
 export function buildProbe(
   s: LimbState,

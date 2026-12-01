@@ -92,7 +92,7 @@ export function runCommand(sim: Sim, line: string, src: SimSource): number {
     }
     case "teleport":
     case "tp": {
-      // Rotation (`facing …`, yaw pitch) isn't tracked.
+      // Rotation (`facing ...`, yaw pitch) isn't tracked.
       if (t.length === 3) throw new Error(`unsupported teleport to an entity: ${line}`);
       const own = t.length === 4;
       const targets = own ? (src.self ? [src.self] : []) : select(sim.entities, t[1], src);

@@ -42,7 +42,7 @@ const floatShared = sharedOps<ContextFloatProvider, FloatRef>(float);
 export const ContextInt = {
   ...intShared,
 
-  /** Divide rounding toward −∞. Right for coordinates. */
+  /** Divide rounding toward -infinity. Right for coordinates. */
   floorDiv: intShared.bin("floor_div"),
   /** Floored modulo - the partner of {@link floorDiv}; `floorMod(-5, 2)` is `1`, not `-1`. */
   floorMod: intShared.bin("floor_mod"),
@@ -70,7 +70,7 @@ export const ContextFloat = {
   round: floatShared.un("round"),
   truncate: floatShared.un("truncate"),
 
-  /** Euclidean length of the inputs treated as a vector - `sqrt(Σ xᵢ²)` in one node. */
+  /** Euclidean length of the inputs treated as a vector - `sqrt(sum x_i^2)` in one node. */
   length: floatShared.agg("length"),
 
   /** Widen an int expression to a float. */

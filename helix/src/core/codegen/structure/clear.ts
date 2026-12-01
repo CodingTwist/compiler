@@ -80,7 +80,7 @@ export function deriveClearStructure(gz: Buffer, fill: ClearFill): Buffer {
     const m = comp(b);
     const state = m.get("state");
     const stateIdx = state && state.id === INT ? state.v : 0;
-    if (airIndex.has(stateIdx)) continue; // listed air → leave the cell alone
+    if (airIndex.has(stateIdx)) continue; // listed air -> leave the cell alone
     keptBlocks.push({
       id: COMPOUND,
       v: new Map<string, Tag>([

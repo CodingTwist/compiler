@@ -14,7 +14,7 @@ export const listHeight = (height: number) => Math.max(height - CHROME, 1);
 
 
 export interface AppProps {
-  /** The dump on screen and the one before it, for the Δ column. */
+  /** The dump on screen and the one before it, for the delta  column. */
   data: { now: Data; prev?: Data };
   status: string;
   state: ViewState;
@@ -33,7 +33,7 @@ export function App({ data, status, state, onEffect }: AppProps) {
     stdout.on("resize", resize);
     return () => void stdout.off("resize", resize);
   }, [stdout]);
-  // A new status (a new dump, an error) replaces the old note ("opened …").
+  // A new status (a new dump, an error) replaces the old note ("opened ...").
   useEffect(() => setNote(undefined), [data, status]);
 
   const { now: d, prev } = data;

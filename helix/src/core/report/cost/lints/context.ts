@@ -25,7 +25,7 @@ export function packFacts(dp: Datapack, roots: string[]): PackFacts {
       criteria.set(m[1], m[2]);
   }
 
-  // Called behind `as @a…` and down through calls that keep `@s`.
+  // Called behind `as @a...` and down through calls that keep `@s`.
   const perPlayer = new Set<string>();
   const stack: [string, boolean][] = roots.map((r) => [r, false]);
   const visited = new Set<string>();

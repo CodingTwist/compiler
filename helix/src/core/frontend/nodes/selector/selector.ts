@@ -1,4 +1,4 @@
-// `Selector`: the typed entity selector (`@a`, `@e[type=…,tag=…]`); the IR renders it.
+// `Selector`: the typed entity selector (`@a`, `@e[type=...,tag=...]`); the IR renders it.
 import { FunctionNode } from "../../../ir/node";
 import { ExecuteAsNode } from "../../../commands/execute_as";
 import { SelectorBase, SelectorNode } from "../../../commands/selector";

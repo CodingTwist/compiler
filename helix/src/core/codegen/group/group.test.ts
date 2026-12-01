@@ -33,7 +33,7 @@ const aim = () => Selector.allEntities().tag("aim").limit(1);
 const o = new Objective("o");
 const holder = o.score(ScoreTarget("#n"));
 
-/** Three `execute <clauses> run say …` lines. */
+/** Three `execute <clauses> run say ...` lines. */
 /** A pack that keeps forked lines in their written order. */
 const ordered = () =>
   new Datapack("p", v1_21_4, undefined, { optimize: { reorderForks: false } });

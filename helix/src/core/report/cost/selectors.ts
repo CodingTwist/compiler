@@ -1,7 +1,7 @@
 // Parses target selectors out of a rendered line, for the lints.
 
 export interface Sel {
-  /** `@e`, `@a`, … */
+  /** `@e`, `@a`, ... */
   kind: string;
   /** Whole selector text, brackets included. */
   text: string;

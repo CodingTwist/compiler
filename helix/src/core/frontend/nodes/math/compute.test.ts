@@ -55,7 +55,7 @@ describe("math`` sums", () => {
 
 describe("math`` on /compute (26.3+)", () => {
   // The grapple rope constraint:
-  //   coef = −dot + min((dist² − ropeLen²) / BAUM_DIV, baumMax)
+  //   coef = -dot + min((dist^2 - ropeLen^2) / BAUM_DIV, baumMax)
   const coef = () =>
     math`-${sc("dot")} + min((${sc("dist_sq")} - ${sc("rope_len_sq")}) / ${sc("baum_div")}, ${sc("baum_max")})`.into(
       sc("coef"),
@@ -119,7 +119,7 @@ describe("math`` on /compute (26.3+)", () => {
       v26_3,
     );
     expect(lines).toHaveLength(3);
-    // x = a.y·b.z − a.z·b.y
+    // x = a.y*b.z - a.z*b.y
     expect(lines[0]).toContain("store result score #c_x work");
     expect(lines[0]).toMatch(/"name":"#a_y".*"name":"#b_z".*"name":"#a_z".*"name":"#b_y"/);
     expect(bad2(() => math`cross(${vec("a")}, ${sc("k")})`)).toContain(

@@ -24,7 +24,7 @@ export function plainType(s: Sel): string | undefined {
 /**
  * Returns the one entity type the pack ever gives `tag`, if there is one.
  *
- * A tag resolves when the pack's typed selectors, summons and `tag … add` only ever pair it with
+ * A tag resolves when the pack's typed selectors, summons and `tag ... add` only ever pair it with
  * one type. Entities tagged outside the pack (world save, structures, other packs) must be that
  * type too.
  */

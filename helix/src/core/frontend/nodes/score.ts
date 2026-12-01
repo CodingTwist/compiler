@@ -211,7 +211,7 @@ export class Score<S extends number = number> extends TellrawPart implements Exp
 
   /**
    * `scoreboard players operation <this> <op> <other>`. Chains; prefer the named verbs
-   * (`plus`, `times`…).
+   * (`plus`, `times`...).
    *
    * Emits into the ambient context; pass `ctx` to override. See {@link currentContext}.
    */
@@ -221,7 +221,7 @@ export class Score<S extends number = number> extends TellrawPart implements Exp
     return this;
   }
 
-  /** `this = other` (`scoreboard players operation … =`). */
+  /** `this = other` (`scoreboard players operation ... =`). */
   assign(other: Score<S>, ctx?: FunctionContext): this {
     return this.operation("=", other, ctx);
   }
@@ -237,7 +237,7 @@ export class Score<S extends number = number> extends TellrawPart implements Exp
   times(other: Score<S>, ctx?: FunctionContext): this {
     return this.operation("*=", other, ctx);
   }
-  /** `this /= other` (integer division, floors toward −∞). */
+  /** `this /= other` (integer division, floors toward -infinity). */
   divide(other: Score<S>, ctx?: FunctionContext): this {
     return this.operation("/=", other, ctx);
   }

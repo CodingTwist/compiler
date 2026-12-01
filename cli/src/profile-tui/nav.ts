@@ -1,7 +1,7 @@
 // What each key does to the TUI's state. Pure, so tests can drive the real keys.
 import { here, rowsOf, type Data, type Screen, type ViewState } from "./model.js";
 
-/** A key, by name (`up`, `escape`, `return`, …) or the character typed. */
+/** A key, by name (`up`, `escape`, `return`, ...) or the character typed. */
 export type KeyName = string;
 
 /** What the caller must do besides redrawing. */

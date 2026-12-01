@@ -34,9 +34,9 @@ export function sharedOps<P extends ProviderBase, R extends number | P>(
     bin,
     un,
 
-    /** `a + b + …` */
+    /** `a + b + ...` */
     add: agg("add"),
-    /** `a * b * …` */
+    /** `a * b * ...` */
     mul: agg("mul"),
     /** Arithmetic mean. */
     avg: agg("avg"),

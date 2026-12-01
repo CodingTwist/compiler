@@ -52,7 +52,7 @@ export const scoreOpNode = (
 
 /**
  * `scoreboard players set|add|remove <target> <objective> <value>` - literal arithmetic.
- * A negative add or remove flips to the other verb, since both only parse amounts ≥ 0.
+ * A negative add or remove flips to the other verb, since both only parse amounts >= 0.
  */
 export const scoreLitNode = (
   verb: "set" | "add" | "remove",

@@ -86,23 +86,23 @@ export class NbtHolder {
     );
   }
 
-  /** `data modify … set` */
+  /** `data modify ... set` */
   set(path: NbtPath, source: DataSource): void {
     this.modify("set", path, source);
   }
-  /** `data modify … merge` */
+  /** `data modify ... merge` */
   merge(path: NbtPath, source: DataSource): void {
     this.modify("merge", path, source);
   }
-  /** `data modify … append` */
+  /** `data modify ... append` */
   append(path: NbtPath, source: DataSource): void {
     this.modify("append", path, source);
   }
-  /** `data modify … prepend` */
+  /** `data modify ... prepend` */
   prepend(path: NbtPath, source: DataSource): void {
     this.modify("prepend", path, source);
   }
-  /** `data modify … insert <index>` */
+  /** `data modify ... insert <index>` */
   insert(index: number, path: NbtPath, source: DataSource): void {
     this.modify("insert", path, source, index);
   }

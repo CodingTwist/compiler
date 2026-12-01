@@ -1,6 +1,6 @@
 # Math and `/compute`
 
-`` math`…` `` writes a formula over scores and compiles it to one `/compute` on 26.3+, or a
+`` math`...` `` writes a formula over scores and compiles it to one `/compute` on 26.3+, or a
 chain of scoreboard operations below that.
 
 ```ts
@@ -14,7 +14,7 @@ math`-${dot} + min((${distSq} - ${ropeLenSq}) / ${DIV}, ${MAX})`.into(coef);
 | --------------------------------------------------------------------------- | ------------------------ |
 | `+ - * / %`, unary `-`, `min` `max` `abs` `dot`/`·` `len2` `vec`            | all                      |
 | `sqrt` `sin` `cos` `pow` `avg` `round` `floor` `ceil` `len`, `0.5` literals | 26.3+                    |
-| `ContextInt`/`ContextFloat` holes (`uniform`, `storage`, `conditional`…)    | 26.3+                    |
+| `ContextInt`/`ContextFloat` holes (`uniform`, `storage`, `conditional`...)    | 26.3+                    |
 
 Using a 26.3+ op on an older target fails the build, naming the op and version.
 
@@ -36,7 +36,7 @@ tick.build((ctx) => {
 ```
 
 ::: warning
-Integer `/` floors toward −∞ and `%` is floor-modulo, like the scoreboard. In a float
+Integer `/` floors toward -infinity and `%` is floor-modulo, like the scoreboard. In a float
 formula `%` truncates instead, so `-5 % 2` is `-1`.
 :::
 

@@ -21,7 +21,7 @@ export function nbtReadHint(line: string): string | undefined {
   return undefined;
 }
 
-/** Identical reads in one function (the same line twice) → one entry with a count. */
+/** Identical reads in one function (the same line twice) -> one entry with a count. */
 export function collapseReads(reads: NbtRead[]): NbtRead[] {
   const out = new Map<string, NbtRead>();
   for (const r of reads) {

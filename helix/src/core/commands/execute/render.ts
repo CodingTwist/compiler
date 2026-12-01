@@ -48,7 +48,7 @@ export function shared(c: Clause, text: string): SharedClause | undefined {
     // Conditions and stores belong to their own line. No `default`, so a new clause kind
     // must be decided here.
     case "entity": {
-      // On `@s` it filters the executor just as `as @s[…]` does.
+      // On `@s` it filters the executor just as `as @s[...]` does.
       const sel = c.sel.build();
       return c.mode === "if" && sel.base === SelectorBase.SELF
         ? selectorClause(text, sel, true)

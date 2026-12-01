@@ -15,9 +15,9 @@ import { normalizeId } from "../../../versions/registry";
  *   const excalibur = Item.DIAMOND_SWORD
  *     .named("Excalibur").enchant("sharpness", 5).modelData(1234);
  *
- *   ctx.playerGive(Selector.nearest(), excalibur);          // give …[components] 1
- *   ctx.if(predicateCheck(dp.predicate("excalibur",         // if predicate … run …
- *     Predicate.matchTool(excalibur))), …);
+ *   ctx.playerGive(Selector.nearest(), excalibur);          // give ...[components] 1
+ *   ctx.if(predicateCheck(dp.predicate("excalibur",         // if predicate ... run ...
+ *     Predicate.matchTool(excalibur))), ...);
  */
 export class ItemValue extends ItemBuilder {
   /** The normalized item id with no data/components (`minecraft:diamond`, `#minecraft:planks`). */
@@ -66,7 +66,7 @@ export class ItemValue extends ItemBuilder {
   }
 
   /**
-   * This item as an item-stack NBT compound, for use inside `Nbt({ Item: … })`.
+   * This item as an item-stack NBT compound, for use inside `Nbt({ Item: ... })`.
    *
    * `match: true` gives what an entity's stored stack is tested against with `nbt=`: no count,
    * and for a {@link matchByData} item only its id and `custom_data`, since NBT tests match

@@ -38,7 +38,7 @@ export interface FnState {
 
 /** Pack-wide facts the tick rules need. */
 export interface PackFacts {
-  /** Objective → stat criterion, off the rendered `scoreboard objectives add` lines. */
+  /** Objective -> stat criterion, off the rendered `scoreboard objectives add` lines. */
   criteria: Map<string, string>;
   /** Functions running as each player. */
   perPlayer: Set<string>;

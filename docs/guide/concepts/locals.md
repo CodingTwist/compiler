@@ -7,7 +7,7 @@ never pick holder names.
 const distSq = ctx.let(math`${x} * ${x} + ${z} * ${z}`);
 ```
 
-`init` can be a number, a score or a `` math`…` `` expression.
+`init` can be a number, a score or a `` math`...` `` expression.
 
 ## Use a local
 

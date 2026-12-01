@@ -31,7 +31,7 @@ class ChainLimit extends Error {}
 export class Sim {
   /** Live entities, in summon order. */
   readonly entities: SimEntity[] = [];
-  /** Commands that failed as they would in game (int overflow, missing score…), with why. */
+  /** Commands that failed as they would in game (int overflow, missing score...), with why. */
   readonly errors: string[] = [];
   /** Text every `say` has printed, so a pack can report to its test runner. */
   readonly said: string[] = [];

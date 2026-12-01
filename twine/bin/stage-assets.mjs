@@ -4,7 +4,7 @@
 // build (`node dist/main.js`) finds its assets next to the emitted `.js` via
 // `path.join(__dirname, ...)` exactly as the tsx dev run finds them in `src/`.
 //
-// tsc only emits `.ts` → `.js`; it drops everything else. Structure `.nbt`
+// tsc only emits `.ts` -> `.js`; it drops everything else. Structure `.nbt`
 // templates and resource-pack textures live beside the source that registers
 // them (`dp.addStructures(...)` / `dp.addAssets(...)`), so they must be staged
 // into `dist/` too. This is generic framework plumbing - a consumer shouldn't

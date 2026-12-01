@@ -10,7 +10,7 @@ import type { Gate, Shape } from "../../../values/schema/shape";
 import { SHAPES } from "../../../values/schema/vanilla.generated";
 import { atLeast } from "../since";
 
-/** A plain `{…}` object, not a class instance or array. */
+/** A plain `{...}` object, not a class instance or array. */
 export const isPlain = (x: unknown): x is Record<string, unknown> =>
   x !== null && typeof x === "object" && Object.getPrototypeOf(x) === Object.prototype;
 

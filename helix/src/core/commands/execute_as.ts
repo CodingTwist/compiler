@@ -20,10 +20,10 @@ export class ExecuteAsNode extends ASTNode {
 }
 
 /**
- * Commands where `execute as <S> run <cmd> @s …` equals `<cmd> <S> …`, so the wrapper can
+ * Commands where `execute as <S> run <cmd> @s ...` equals `<cmd> <S> ...`, so the wrapper can
  * be dropped.
  *
- * Only multi-target commands. Single-entity slots (e.g. `data … from entity @s`) are
+ * Only multi-target commands. Single-entity slots (e.g. `data ... from entity @s`) are
  * excluded.
  */
 const FOLDABLE_AS_TARGET = new Set([

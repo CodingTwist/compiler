@@ -103,7 +103,7 @@ export function captureSource(fn: FunctionNode, node: ASTNode): void {
   if (loc) byNode.set(node, loc);
 }
 
-// Where each registered definition (predicate, tag, …) was declared, for build errors.
+// Where each registered definition (predicate, tag, ...) was declared, for build errors.
 const defLocs = new WeakMap<object, SourceLoc>();
 
 /** Records the author line registering `def`, when tracking is on. The first site wins. */

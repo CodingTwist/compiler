@@ -82,7 +82,7 @@ export class BiomeEffects {
   }
 
   /**
-   * Particle with extra options (`dust`, `block`…); `options` is the particle object as-is.
+   * Particle with extra options (`dust`, `block`...); `options` is the particle object as-is.
    */
   particleRaw(options: Record<string, unknown>, probability: number): this {
     this.s.particleSpec = { options, probability };
@@ -108,7 +108,7 @@ export class BiomeEffects {
   }
 
   /**
-   * Adds a music track. Repeatable on 1.21.4–1.21.10 (weighted list).
+   * Adds a music track. Repeatable on 1.21.4-1.21.10 (weighted list).
    * Older versions and 1.21.11+ only use the first call.
    */
   music(sound: SoundEvent, opts: MusicOpts): this {

@@ -19,7 +19,7 @@ describe("cost report", () => {
     const report = dp.report();
     const tickRoot = report.tickRoots.find((r) => r.root === "tick")!;
 
-    // tick: `say hi` + `function …:helper` = 2; helper: 2 → 4 total
+    // tick: `say hi` + `function ...:helper` = 2; helper: 2 -> 4 total
     expect(tickRoot.worstCaseCommands).toBe(4);
     expect(tickRoot.reachableFunctions).toBe(2);
     expect(report.totalWorstCaseCommandsPerTick).toBe(4);

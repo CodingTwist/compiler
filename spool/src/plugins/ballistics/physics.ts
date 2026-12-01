@@ -29,7 +29,7 @@ export function stepOnce(
   if (profile.order === "move-drag-gravity") m.v[1] -= gravity;
 }
 
-/** Integrate `ticks` ticks from a launch, returning position at tick `0…ticks` inclusive. */
+/** Integrate `ticks` ticks from a launch, returning position at tick `0...ticks` inclusive. */
 export function simulate(
   from: Vec3,
   velocity: Vec3,
@@ -49,12 +49,12 @@ export function simulate(
  * How position after `n` ticks depends on launch velocity and gravity.
  *
  * ```
- *   p(n) = p₀ + (v₀ ∘ [A(n), Ay(n), A(n)]) + ĵ·G(n)
+ *   p(n) = p0 + (v0 * [A(n), Ay(n), A(n)]) + j*G(n)
  * ```
  *
  * Measured by running {@link stepOnce}, not a formula, so it stays correct if the physics
  * change.
- * Solving for velocity is then division: `v_h = R / A(n)`, `v_y = (Δy − G(n)) / Ay(n)`.
+ * Solving for velocity is then division: `v_h = R / A(n)`, `v_y = (delta y - G(n)) / Ay(n)`.
  */
 export interface TrajectoryBasis {
   /** `A[n]`: blocks travelled **horizontally** per 1 block/tick of launch velocity. */

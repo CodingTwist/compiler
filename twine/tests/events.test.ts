@@ -89,7 +89,7 @@ describe("@On", () => {
     class Root {}
 
     const { all } = compile(Root);
-    // Two distinct periods → two distinct phase gates, each emitted once.
+    // Two distinct periods -> two distinct phase gates, each emitted once.
     expect(all).toMatch(/matches 0 .*run .*say fast|say fast/);
     expect(all).toContain("say slow");
     expect(all).toContain("40");

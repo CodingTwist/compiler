@@ -25,7 +25,7 @@ export class DatapackTags extends DatapackFunctions {
   private registryFiles = new Map<string, unknown>();
 
   /**
-   * Registers a registry tag (`block`, `item`, `entity_type`…). Registering again appends.
+   * Registers a registry tag (`block`, `item`, `entity_type`...). Registering again appends.
    * `replace: true` drops members from lower-priority packs.
    */
   tag(
@@ -46,7 +46,7 @@ export class DatapackTags extends DatapackFunctions {
   }
 
   /**
-   * Registered registry tags (`<registry>/<name>` → body), for codegen.
+   * Registered registry tags (`<registry>/<name>` -> body), for codegen.
    * @internal
    */
   get registryTagDefs(): ReadonlyMap<string, RegistryTag> {
@@ -123,7 +123,7 @@ export class DatapackTags extends DatapackFunctions {
   }
 
   /**
-   * Registered raw registry files (`<folder>/<name>` → JSON), for codegen.
+   * Registered raw registry files (`<folder>/<name>` -> JSON), for codegen.
    * @internal
    */
   get registryFileDefs(): ReadonlyMap<string, unknown> {

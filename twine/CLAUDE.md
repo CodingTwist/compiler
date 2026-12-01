@@ -249,7 +249,7 @@ name. A module imported by several parents is built once. A `<name>/tick` that c
 an existing function throws. Tests reading "the tick" should join every
 `*/tick.mcfunction`, not only the root file.
 
-**Debug source tracking.** Pass `DatapackFactory.create(Root, { …, debug: { sources, comments } })`.
+**Debug source tracking.** Pass `DatapackFactory.create(Root, { ..., debug: { sources, comments } })`.
 It's off by default; lab turns it on for dev builds via `helix.config.ts`. Each command then maps to the TS line that
 emitted it:
 
@@ -275,7 +275,7 @@ own `build` script (`tsc && twine-stage-assets`). Only needed by a pack that run
 (lab no longer uses it). `tsc` emits only `.js`; it drops every
 non-source file, so a prod `node dist/main.js` can't find the structure `.nbt` templates
 (`dp.addStructures`) or resource-pack `.png` textures (`dp.addAssets`) it registers by
-`__dirname`. The bin mirrors them `src/` → `dist/`, preserving paths. It's a **denylist**
+`__dirname`. The bin mirrors them `src/` -> `dist/`, preserving paths. It's a **denylist**
 (copies anything that isn't a TS/JS source or `.md`), so a consumer never maintains a
 per-project extension whitelist. This is framework-owned build plumbing on purpose - asset
 staging is a _how-a-pack-is-built_ concern, so it lives here, not re-hand-rolled per

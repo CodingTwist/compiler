@@ -19,7 +19,7 @@ const IDENTITY_QUAT: Quat = [0, 0, 0, 1];
  * Interpolation moves translation in a straight line, cutting the arc by r(1 - cos(a/2)).
  */
 const MAX_CHORD_SAG = 1 / 32;
-/** Largest spin angle one keyframe may cover; slerp takes the short way past 180°. */
+/** Largest spin angle one keyframe may cover; slerp takes the short way past 180 deg. */
 const MAX_KEYFRAME_DEG = 90;
 
 /** Build the per-member transform NBT for one baked frame. */

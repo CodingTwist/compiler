@@ -17,7 +17,7 @@ function relativeVelocity(s: RigidState, c: Contact, paired: boolean): MathExpr 
 /**
  * Inverse effective mass of the contact along `dir`, where `dir / len` is a unit vector.
  *
- * A cube's inertia is the same about every axis, so this is `invMass + invInertia·|r×d|²` for
+ * A cube's inertia is the same about every axis, so this is `invMass + invInertia·|rxd|^2` for
  * each body - no contact-frame matrices needed.
  */
 function inverseMass(s: RigidState, c: Contact, dir: ScoreVec3, len: Score | number, paired: boolean): MathExpr {
@@ -73,7 +73,7 @@ export function prepareContact(s: RigidState, t: RigidTuning, ctx: FunctionConte
  * Builds `contact/solve_<i>`: one sequential-impulse step for contact `i`.
  *
  * The normal impulse accumulates and is clamped at zero (contacts push, never pull), and
- * friction accumulates and is clamped to μ·that, so repeated passes converge on the answer
+ * friction accumulates and is clamped to u*that, so repeated passes converge on the answer
  * where all contacts share the load instead of the first one taking it all.
  */
 export function defineSolve(s: RigidState, t: RigidTuning, i: number): void {
@@ -88,11 +88,11 @@ export function defineSolve(s: RigidState, t: RigidTuning, i: number): void {
     relativeVelocity(s, c, paired).into(vp);
     math`${vp} · ${c.normal}`.into(vn);
 
-    // Normal: λ = max(λ + (target − vn)/K, 0), applying only the change.
+    // Normal: lambda = max(lambda + (target - vn)/K, 0), applying only the change.
     old.assign(c.acc);
     math`max(${c.acc} + (${c.target} - ${vn}) / ${c.kn}, 0)`.into(c.acc);
 
-    // Friction: push the sliding velocity to zero, keeping |F| ≤ μ·λ.
+    // Friction: push the sliding velocity to zero, keeping |F| <= u*lambda.
     const vt = s.vector("vt");
     const tl = s.scalar("vt_len");
     const prev = s.vector("f_old");

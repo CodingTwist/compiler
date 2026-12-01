@@ -22,7 +22,7 @@ import type { FunctionRef } from "../../function_ref";
 export type Cond = "if" | "unless";
 /** `result` (the value) or `success` (1/0) for a `store` clause. */
 export type StoreMode = "result" | "success";
-/** SNBT numeric type a `store … storage` write coerces to. */
+/** SNBT numeric type a `store ... storage` write coerces to. */
 export type StoreNumType =
   | "byte"
   | "short"
@@ -38,7 +38,7 @@ export type Heightmap =
   | "motion_blocking"
   | "motion_blocking_no_leaves"
   | "ocean_floor";
-/** Which number of a bossbar a `store … bossbar` clause writes. */
+/** Which number of a bossbar a `store ... bossbar` clause writes. */
 export type BossbarField = "value" | "max";
 
 /** One sub-command of an `execute` chain (context shift, store, or guard). */

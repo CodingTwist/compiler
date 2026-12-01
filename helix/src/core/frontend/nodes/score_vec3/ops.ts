@@ -93,7 +93,7 @@ export class ScoreVec3Ops<S extends number = number> {
     return out;
   }
 
-  /** Squared length `|v|² = v·v` (into `out`). */
+  /** Squared length `|v|^2 = v·v` (into `out`). */
   lengthSquared(out: Score, ctx?: FunctionContext): Score {
     return this.dot(this, out, ctx);
   }

@@ -42,7 +42,7 @@ export async function validateDatapack(
   const relPaths: string[] = [];
   const contents = new Map<string, string>();
   for (const [rel, content] of files) {
-    if (!rel.endsWith(".json")) continue; // skip .mcfunction, structures, …
+    if (!rel.endsWith(".json")) continue; // skip .mcfunction, structures, ...
     if (opts.registryFilesOnly && !isRegistryFile(dp, rel)) continue;
     const abs = path.join(root, rel);
     fs.mkdirSync(path.dirname(abs), { recursive: true });

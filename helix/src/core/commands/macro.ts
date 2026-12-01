@@ -68,7 +68,7 @@ declare module "../frontend/context" {
      */
     invoke<A extends object>(fn: MacroFn<A>, args: MacroArgs<A>): void;
     /**
-     * Calls a `dp.macro` function with its args read from NBT (`function … with …`), e.g.
+     * Calls a `dp.macro` function with its args read from NBT (`function ... with ...`), e.g.
      * `ctx.invoke(fn, ctx.entity(sel).at())`.
      */
     invoke<A extends object>(fn: MacroFn<A>, source: NbtRef): void;

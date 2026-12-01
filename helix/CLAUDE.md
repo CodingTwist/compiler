@@ -9,7 +9,7 @@ wired_; that one covers _why_.
 ## What this is
 
 A TypeScript compiler for Minecraft datapacks. You author a pack in fluent TS; it compiles
-**AST → IR → `.mcfunction` files + tag JSON**, targeting a specific Minecraft **VersionProfile** so
+**AST -> IR -> `.mcfunction` files + tag JSON**, targeting a specific Minecraft **VersionProfile** so
 the same source emits correct, different output across versions (folder names, pack format, command
 grammar, registry membership).
 
@@ -45,10 +45,10 @@ see new types/behaviour - a stale dist silently hides breaking type changes.
 - `npm run gen:commands` - regenerate `src/core/commands/*` + `values/resource.generated.ts` from
   version data (see landmines below)
 - `npm run gen:entity-nbt` - regenerate `values/entities.generated.ts` (a typed NBT concept per
-  entity - `Tnt`, `Zombie`, …) + `values/entity-versions.generated.ts` (the `since`/`until`
+  entity - `Tnt`, `Zombie`, ...) + `values/entity-versions.generated.ts` (the `since`/`until`
   gate table) from **vanilla-mcdoc**, cached in gitignored `scripts/.cache/`. Both outputs are
   committed, so a normal build needs no network; re-run it when a Minecraft version lands.
-  Curated fields the parser can't infer (`blockState` → `BlockValue`) live in the script's
+  Curated fields the parser can't infer (`blockState` -> `BlockValue`) live in the script's
   `OVERRIDES`; `entities.ts` keeps only the raw-NBT warning. A field mcdoc marks
   `#[id="<registry>"]` takes helix's **typed concept** for that registry
   (`AttributeInstance({ id: Attribute.MAX_HEALTH })`, not an id string) - the pairing is
@@ -99,7 +99,7 @@ imports them from `"helix"`. The `helix` command that reads them is its own pack
     `Id`, `Path`). They are input only and never read the version.
 - **`src/core/ir/lower/`** - every per-version decision about a value: `renderValue` (one
   command token), plus the data-resource lowerers (`advancementJson`, `predicateJson`,
-  `lootTableJson`, `recipeJson`, `biomeJson`, `lowerNbt`, `textJson`, …). Handlers render
+  `lootTableJson`, `recipeJson`, `biomeJson`, `lowerNbt`, `textJson`, ...). Handlers render
   arguments with `renderArg(x, ctx.version)`, which `render.ts` installs through
   `setArgRenderer` (a direct import from `ir/commandhandler` would cycle through
   `commands/`). Values must not import from here; commands and codegen may. A value
@@ -122,8 +122,8 @@ imports them from `"helix"`. The `helix` command that reads them is its own pack
      chain, plus the `atEntity`/`whenItems` sugar), `execute_as`, `entity_guard`, `near_guard`,
      `selector`, `data_op`, `native`. These are NOT 1:1 vanilla commands - their nodes are emitted
      by the frontend mixins. Registered via the generator's `EXTRA_HANDLERS` list, never regenerated.
-  3. **`score-expr`** - the one handler that picks a _backend_. `math\`…\``(frontend/nodes/math/,
-jsep-parsed infix → the`ExprNode`tree in`frontend/nodes/expr.ts`) emits one `ScoreExprNode`per destination slot; the handler lowers it to a single`/compute`on 26.3+ and to the
+  3. **`score-expr`** - the one handler that picks a _backend_. `math\`...\``(frontend/nodes/math/,
+jsep-parsed infix -> the`ExprNode`tree in`frontend/nodes/expr.ts`) emits one `ScoreExprNode`per destination slot; the handler lowers it to a single`/compute`on 26.3+ and to the
 equivalent`scoreboard players operation`chain below it. Both lowerings live in`score-expr/`
 (`toProvider`/`toScoreOps`) so an op is written once, not once per version. `COMPUTE_ONLY_OPS`
 in expr.ts (`sqrt`, `sin`, `cos`, `pow`, `avg`, `round`, `floor`, `ceil`, `len`) and the
@@ -141,19 +141,19 @@ Temps are`#\_t<depth>`fake players on the destination's own objective - a **rese
  `emitScoreExpr`rewrites through`score-expr/units.ts`so formulas, literals,`set`and
   compares use real values. Same-scale`+ - min max abs` stays integer; anything else goes
      float and rounds at the destination. Scoreboard ops across scales throw.
-- **Function macros.** `dp.macro(name, (ctx, args: A) => …)` builds a macro function: `args` is
+- **Function macros.** `dp.macro(name, (ctx, args: A) => ...)` builds a macro function: `args` is
   a Proxy whose fields are `$(name)` placeholders (`values/macro.ts`), typed by `A`;
   `CodegenContext.emit` prefixes any line containing `$(` with `$`, so every handler gets macro
   lines right without knowing about them (`generateRunTarget` strips the `$` when inlining a
-  body so the prefix ends up on the composed `execute … run` line, and the validator skips a
-  leading `$`). `ctx.invoke(fn, { … })` (`commands/macro.ts`) type-checks args against `A`;
+  body so the prefix ends up on the composed `execute ... run` line, and the validator skips a
+  leading `$`). `ctx.invoke(fn, { ... })` (`commands/macro.ts`) type-checks args against `A`;
   constants go inline, and any `Score` arg stages everything in storage `helix:macro args`
   first. There's no untyped `Macro()`/`callWith` any more. Number args reach handlers as
   placeholder objects, so a handler doing arithmetic on one breaks (`Pos` renders them, but
   `offset` throws).
 - **Run-clause peepholes** (`ir/generate.ts`): `generateRunTarget` inlines a one-line body, and
   `runClause` splices a body that is itself an `execute` chain into the parent's clauses
-  (`execute A run execute B run c` → `execute A B run c`). An empty body renders `""` and the
+  (`execute A run execute B run c` -> `execute A B run c`). An empty body renders `""` and the
   `execute`/`if` handlers drop the whole line, unless a `store` clause needs its result.
 - **if/elif/else** (`commands/if/handler.ts`): a lone `if` folds into one `execute` chain. With
   `elif`/`else` the whole chain becomes a private `<then>_chain` function of `execute if <cond> run
@@ -168,9 +168,9 @@ flat. Versions without `return run` (1.20.1) record the branch number in a local
   `helix.var`. Child bodies share their root's counter via `FunctionNode.root`, so any code that
   makes a scratch `FunctionNode` must set `root`. The objective is declared at load only if some
   function used a local. Not safe under recursion.
-- **Refs** (`commands/ref.ts`): `ctx.ref(target, (c, ref) => …)` tags `target` with
+- **Refs** (`commands/ref.ts`): `ctx.ref(target, (c, ref) => ...)` tags `target` with
   `helix.ref.<root fn>.<n>` around the body, and `ref()` finds it again under any `execute as`.
-  Inline, no child function: the tag comes off `@s` (or `@e[tag=…]` for other selectors) after the
+  Inline, no child function: the tag comes off `@s` (or `@e[tag=...]` for other selectors) after the
   body, so a bare `return` in the body leaves it on. `ref()` copies the target's `type=`.
 - **Loops** (`commands/loop/`): `ctx.while(cond, body, { advance, max }).else(exit)` and
   `ctx.repeat(n, body)` both go through `buildLoop` (`build.ts`) into one `LoopNode`, whose
@@ -189,7 +189,7 @@ flat. Versions without `return run` (1.20.1) record the branch number in a local
   `sel.forEach`/`sel.on`/`sel.killWithPassengers` live on the `Selector` class, not in an augmenting
   file: an `export *` of a file augmenting `./selector` broke spool's own `Selector` augmentation.
   `killWithPassengers` recurses by emitting its own body node (`b.emit(c.fn)`).
-- **Pick and wait** (`commands/random.ts`, `commands/wait.ts`): `ctx.pick([[w, body], …])` rolls
+- **Pick and wait** (`commands/random.ts`, `commands/wait.ts`): `ctx.pick([[w, body], ...])` rolls
   `random value` into a local and `dispatchScore`s on it inside an `execute run` child, so a case's
   `return run` ends only the pick (an `execute` with no clauses renders as its bare body).
   `ctx.wait(time, body)` stores the due gametime in a per-site objective `helix.wait.<root>.<n>`
@@ -236,11 +236,11 @@ flat. Versions without `return run` (1.20.1) record the branch number in a local
   is the same view over storage. Compound fields are typed views of their own (`fields()` in
   `view.ts` proxies unknown keys to `child`), and other array fields are `ListView<E>`s with
   typed `index` and `forEach` (walks a copy in `helix:each`, through `ctx.while`). `held.show(to, type?)` tellraws the item's `custom_data` (or another component) for debugging. `StoredStack[]` fields and `ctx.entity(e).items()` are
-  `ItemListView`s (`slot(at).take/put`, `append`); any view takes `index`/`all`/`where`/`append`, on storage, entity or block NBT. `ctx.cases([[cond, body], …])` is `if` + `elif`s.
+  `ItemListView`s (`slot(at).take/put`, `append`); any view takes `index`/`all`/`where`/`append`, on storage, entity or block NBT. `ctx.cases([[cond, body], ...])` is `if` + `elif`s.
   `held.switch(key, values, body)` / `schema.switchModel(key, values, model)` branch on one key; the
   first value is the fallback, since neither an item check nor a model condition sees a missing key.
 - **Inlining** (`codegen/inline/`, end of `buildDatapack`): `single-command.ts`: a _private_
-  (`zzzprivate/`, `zzz/` or `zzzplugin/`, and not in `publicNames`) function with one command is spliced into its `function` / `execute … run function`
+  (`zzzprivate/`, `zzz/` or `zzzplugin/`, and not in `publicNames`) function with one command is spliced into its `function` / `execute ... run function`
   / `return run function` call sites, and dropped if nothing else names it (tags, JSON,
   `schedule`, `if function`). Skipped: macro or `return` bodies, `store` callers, functions
   with a `dp.allow`, and forking bodies (`as`/`at`/`on`/`summon`) under `return run`, which
@@ -271,9 +271,9 @@ flat. Versions without `return run` (1.20.1) record the branch number in a local
   multi-entity `as`/`at`) group whole per entity, which reorders work across entities;
   `optimize.reorderForks` (default on) accepts that, and `false` brings back the old rule:
   forked lines must be `local` (touch only `@s`), or `placed` for `at`/`positioned as`. A line
-  whose `as @e[A,B]` narrows the run's `as @e[A]` joins as `… if entity @s[B]` (only tag/type/
+  whose `as @e[A,B]` narrows the run's `as @e[A]` joins as `... if entity @s[B]` (only tag/type/
   team/name/player/rotation args, no `limit`/`sort`); if it ends up alone it keeps its original
-  text (`Line.original`). Needs ≥3 lines, or ≥2 when the prefix scans or forks. Runs declined as
+  text (`Line.original`). Needs >=3 lines, or >=2 when the prefix scans or forks. Runs declined as
   unsafe still show up as the `group-execute` lint.
 - **Function dedupe** (`codegen/dedupe.ts`, right after grouping): private functions with
   identical text share the first one's file; calls (and `LineInfo.calls`) are repointed and the
@@ -281,8 +281,8 @@ flat. Versions without `return run` (1.20.1) record the branch number in a local
   `keepsFile`, keep their own file. Debug comments make bodies differ, so dev builds merge less.
 - **Selector type inference** (`codegen/infer-types.ts`, last pass): an `@e`/`@n` with no
   `type=` gets one when its required tags resolve to a single type. A tag resolves when typed
-  selectors, `summon … {Tags:[…]}` and `tag <typed sel> add` only ever pair it with that type.
-  `tag @s add T`, a second type, or `data merge/modify entity … Tags` leave it unresolved, and any
+  selectors, `summon ... {Tags:[...]}` and `tag <typed sel> add` only ever pair it with that type.
+  `tag @s add T`, a second type, or `data merge/modify entity ... Tags` leave it unresolved, and any
   macro line that tags gives up on the whole pack. Entities tagged outside the pack's commands
   (world save, structures, other packs) are assumed to be the same type; if one isn't, it stops
   matching, so turn the pass off.
@@ -298,7 +298,7 @@ flat. Versions without `return run` (1.20.1) record the branch number in a local
 - **Entity-test limit** (`commands/selector.ts` `renderExistence`): every `if`/`unless entity`
   rendered by the execute chain, `if` links, and the entity/near guards gives an unbounded
   `@e`/`@a` `limit=1`, so the engine stops at the first match instead of scanning every entity.
-  Only where the chain goes on to `run` - a bare `store result … if entity @e[…]` is the
+  Only where the chain goes on to `run` - a bare `store result ... if entity @e[...]` is the
   entity-count idiom and is left alone. Guard bodies (`whenPlayerNear`/`whenEntity`) run under
   `runInContext`, so ambient score verbs land inside the guard, not in the parent function.
 - **Build errors** (`ir/build-errors.ts`): inside `buildDatapack`, each node, validated line and
@@ -310,27 +310,27 @@ flat. Versions without `return run` (1.20.1) record the branch number in a local
   `checkRegistryId` against `profile.allRegistries`; `ID_SINCE`/`COMMAND_SINCE` in the generated
   `ids.ts` name the first *supported* version with an id or command path.
 - **`src/core/codegen/codegen.ts`** - the **pure** build half: `buildDatapack` (plus
-  `resource-pack.ts`'s `buildResourcePack` and `mcmeta.ts`'s `buildPackMcmeta`, all → in-memory
+  `resource-pack.ts`'s `buildResourcePack` and `mcmeta.ts`'s `buildPackMcmeta`, all -> in-memory
   `Map<path, contents>`), `createHandlerMap()` (just
-  `createCommandHandlers()` → Map by node `type`); re-exports `generate*` from `ir/generate`. It (and
+  `createCommandHandlers()` -> Map by node `type`); re-exports `generate*` from `ir/generate`. It (and
   the whole authoring import graph) imports **no Node built-ins** - that's what lets helix run in a
   browser (see the browser entry below). The resource pack is built here too: `buildResourcePack`
-  emits the `assets/` tree (item `Model`s → `models/item` + `items/` definitions, block `Model`s →
-  `models/block`, `BlockState`s → `blockstates/`, `resourceFile` JSON) with a _resource-format_
+  emits the `assets/` tree (item `Model`s -> `models/item` + `items/` definitions, block `Model`s ->
+  `models/block`, `BlockState`s -> `blockstates/`, `resourceFile` JSON) with a _resource-format_
   `pack.mcmeta` (`profile.resourcePack`, distinct from the datapack `pack_format`).
 - **Data resources.** Each typed builder in `values/` registers on the `Datapack` and is
-  serialized by a loop in `codegen.ts` into its version-aware folder (`paths.lootTable`, …).
+  serialized by a loop in `codegen.ts` into its version-aware folder (`paths.lootTable`, ...).
   `values/biome/` (`BiomeDef`) is the one that carries real format drift - `carvers` became a
   flat list in 1.21.2 (4058), `music` a weighted list in 1.21.4 (4174), `dry_foliage_color`
   arrived in 1.21.5 (4316), and in 1.21.11 / 25w42a (4654) the ambience fields left `effects`
   for the **environment-attribute map** (`attributes`, keyed `minecraft:visual/fog_color`,
-  `minecraft:audio/ambient_sounds`, …). The author-facing setters are version-agnostic;
+  `minecraft:audio/ambient_sounds`, ...). The author-facing setters are version-agnostic;
   `ir/lower/biome/` decides the half. Biomes are also the one registry whose registered name is
-  **namespace-aware** (`dp.biome("minecraft:plains", …)` overrides vanilla) - see
+  **namespace-aware** (`dp.biome("minecraft:plains", ...)` overrides vanilla) - see
   `splitDefName` in `ir/datapack/data.ts`.
 - **Enchantments and worldgen values** (`values/enchantment/`, `values/worldgen/`) cover vanilla's
   whole format. Every effect, level-based value, provider and block predicate is a helper
-  (`EntityEffect.summonEntity`, `BlockStateProvider.weighted`, …) that returns a `JsonValue`:
+  (`EntityEffect.summonEntity`, `BlockStateProvider.weighted`, ...) that returns a `JsonValue`:
   vanilla's `type`, camelCase fields and a `since`/`until` gate. One lowerer
   (`ir/lower/data-json.ts`) writes them all, so a new type is one helper line and no lowering.
   vanilla-mcdoc is wrong in places, so check type ids against the version data's registries
@@ -360,11 +360,11 @@ flat. Versions without `return run` (1.20.1) record the branch number in a local
   declaration still references breaks it silently for consumers.
 - **Two entry points.** `src/public-api.ts` is the environment-agnostic surface (no Node built-ins on
   its graph). `src/index.ts` (Node, the default `helix` import) = `public-api` + the eager disk-backed
-  version constants (`v1_21_4`, …, which `loadProfile` from disk at import) + `validateDatapack`.
+  version constants (`v1_21_4`, ..., which `loadProfile` from disk at import) + `validateDatapack`.
   `src/browser.ts` (the `helix/browser` export) = `public-api` only; build a `VersionProfile` at
   runtime from fetched mcmeta JSON with `profileFromRaw` (pure, in `versions/raw-profile.ts`; the
   disk-reading `loadProfile` stays in `versions/load.ts`). The docs playground consumes `helix/browser`.
-  Attach a model to an item with `Item.X.model(dp.model(...))` → the `item_model` component (1.21.4+)
+  Attach a model to an item with `Item.X.model(dp.model(...))` -> the `item_model` component (1.21.4+)
   or a legacy `custom_model_data` fallback - never a magic number. The `assets/<ns>/items/<name>.json`
   **item definition** is a first-class value: `dp.model(name, Model)` is the flat single-model case,
   `dp.itemDefinition(name, ItemModel)` the full typed union (`values/item-model/` - `ItemModel`
@@ -386,7 +386,7 @@ It enforces the command chain limit (`SimOptions.commandLimit`, default 65,536 l
 `max_command_sequence_length`): each command run costs 1 per source, each `execute` clause 1,
 each function call 1 (the `function` command itself is free), `return run` nothing. A chain
 starts at `run()`, each tag member and each scheduled function; running out logs
-`chain limit: …` to `errors` and stops the chain, as the game does silently. These charges are
+`chain limit: ...` to `errors` and stops the chain, as the game does silently. These charges are
 checked against the real server in `proof/tests/live/chain.test.ts`.
 
 ### Cost report NBT-read warnings (`src/core/report/cost/`)
@@ -397,19 +397,19 @@ lints live in `lints/` (`exact.ts` for every function, `tick.ts` for tick-reacha
 `dp.report()` also lists every entity/block NBT read (`nbt=`, `data get`, `if data`,
 `from entity|block`) reachable from `tick`, with its cadence read off helix's own clock
 gates (`if score t<N> clock matches <k>`, nested gates by lcm). Faster than t5
-(`NBT_READ_MIN_PERIOD`) → `warnings`, unless `dp.allowNbtRead(fn, reason)` covers it; an
-allow inherits down the call tree (so it covers `execute … run` child functions). Static:
+(`NBT_READ_MIN_PERIOD`) -> `warnings`, unless `dp.allowNbtRead(fn, reason)` covers it; an
+allow inherits down the call tree (so it covers `execute ... run` child functions). Static:
 an event-driven function called from the tick tree looks per-tick - allow it where the
 caller knows better.
 
 It also runs the Minecraft Wiki's _Optimizing a data pack_ checks as `lints` (`WARN <rule>`,
 identical findings in one function collapsed into `count`). **Exact** rules flag a line that has
 an equivalent cheaper form and check every function: `vacuous-execute`, `fold-into-selector`
-(`as <sel> if score|entity @s…` right after `as`, skipped across `limit`/`sort`),
+(`as <sel> if score|entity @s...` right after `as`, skipped across `limit`/`sort`),
 `redundant-as` (an allowlist of multi-target commands), `macro-score-set`, `missing-type`
 (bare `@e` in tick code is an unbounded scan instead), `constant-condition` (a `matches` check
 on a fake player set earlier in the function; any call or other mention forgets the value) and
-`group-execute` (≥3 consecutive lines sharing an `if`/`unless`-free execute prefix, ≥2 when it scans). The last three
+`group-execute` (>=3 consecutive lines sharing an `if`/`unless`-free execute prefix, >=2 when it scans). The last three
 mirror the datapack-optimization VS Code extension. `duplicate-function` flags each set of private
 functions whose command lines (comments ignored) match another function's, once per set: the fix is
 building it once where it's made. `chain-limit` (`lints/chain.ts`) flags each entry function (tag
@@ -420,11 +420,11 @@ path. A worst case where every guard passes can be unrealistic: `dp.allow` it wi
 so it becomes `ctx.while`/`ctx.repeat` and helix can pick its form. **Tick-only**
 rules: `nbt-write` (only fields a command can set: item/Rotation/Pos/Tags/effects/attributes),
 `repeated-selector` (positional selectors are keyed by their execute context),
-and `poll-trigger` (stat objectives polled per player, `as @a[…]` in a fixed area, and
-inventory-slot polls). Presence checks (`if/unless entity @a[…]`) and `weapon.*` are
+and `poll-trigger` (stat objectives polled per player, `as @a[...]` in a fixed area, and
+inventory-slot polls). Presence checks (`if/unless entity @a[...]`) and `weapon.*` are
 deliberately left out, since no trigger replaces them. Keep it precise: a false positive means
 tightening the pattern. `dp.allow(rule, fn, why)` silences a rule for `fn` and what it calls,
-using the same walk as `allowNbtRead`, which is now `allow("nbt-read", …)`.
+using the same walk as `allowNbtRead`, which is now `allow("nbt-read", ...)`.
 A function reached only behind an `if`/`unless` (clock gates aside) prints `up to every N
 tick(s)`: the static period is a ceiling there, not a rate. `staleAllows` lists `dp.allow` calls
 naming a function the pack doesn't have (after a rename it silently silences nothing).
@@ -459,7 +459,7 @@ byte-identical to a normal build.
 
 `validateDatapack(dp, opts?)` checks the pack's emitted JSON resources against the _vanilla
 schema_ for `dp.version.id`, returning `McdocDiagnostic[]` (`formatMcdocDiagnostics` pretty-prints).
-It reads **rendered output** (`buildDatapack(dp)` → temp datapack root), same stance as `dp.report()`,
+It reads **rendered output** (`buildDatapack(dp)` -> temp datapack root), same stance as `dp.report()`,
 never the AST - and is aimed at the `dp.registryFile(...)` raw-JSON seam (pass
 `registryFilesOnly: true` to scope to just those; default validates every emitted `.json`, which also
 cross-checks the typed builders).
@@ -509,13 +509,13 @@ rebuild the handler map per version.
 - `scripts/versions.mjs sync` fetches Mojang-derived data from misode/mcmeta into
   `src/versions/data/*.json` - **gitignored, NOT committed/shipped.** `sync` runs before every build
   and test, and skips versions already present (so a normal build needs no network).
-- 26.4 changed the command tree's shape (`argument: {type, …}` instead of `parser`/`properties`,
+- 26.4 changed the command tree's shape (`argument: {type, ...}` instead of `parser`/`properties`,
   `brigadier:*` renamed `minecraft:*`, entity/score_holder options renamed). `fetchVersion` runs
   `scripts/normalize-commands.mjs` so every tree is stored in the old shape; a new
   `argument.type` or option rename goes there. 26.4+ arguments also carry `properties.context`.
 - **Loot-context check** (`ir/lower/loot-context/`): from 26.4 the game won't load a function
   whose inline item modifier or `/compute` provider reads a loot-context param its command
-  doesn't give (`apply_bonus` needs `tool`, `enchantment_level` its own param, …). `buildTokens`
+  doesn't give (`apply_bonus` needs `tool`, `enchantment_level` its own param, ...). `buildTokens`
   calls the check when the matched argument has `properties.context` and the token carries its
   typed `input` (pass `arg(text, value)`). Conditions never fail: one needing a missing param is
   constant false and the element behind it is skipped, which the check mirrors. `contexts.ts`
@@ -529,7 +529,7 @@ rebuild the handler map per version.
   state properties as a type, so `Block.X.state({...})` is checked. The mcmeta block summary is
   cached in `scripts/.cache/`; offline with no cache it writes an empty map and `.state()` stays
   loose.
-- It also generates `src/versions/data/ids.ts` (the `Blocks`/`Items`/`Effects`/… const namespaces)
+- It also generates `src/versions/data/ids.ts` (the `Blocks`/`Items`/`Effects`/... const namespaces)
   - also gitignored, regenerated on every `sync`.
 - **Consequence:** a fresh checkout shows IDE squiggles on `versions/data/*` imports until the first
   `npm run build`/`npm test`. This is expected.
@@ -585,8 +585,8 @@ rebuild the handler map per version.
   frontend), which is safe because `Pos` reaches the barrel through `export *`.
 - **No hand-built command fragments in handlers ("typed concepts not strings").** Domain values -
   selectors, positions, blocks, items, nbt, ids - must be constructed via their typed value/builder
-  classes (`Selector`, `Pos`, `Block`, `Nbt`, …) and rendered through the IR (`renderArg(x, ctx.version)`),
-  never string-interpolated (`@a[distance=..6]`, `0 64 0`, `{Health:20f}`, …). If a handler needs a
+  classes (`Selector`, `Pos`, `Block`, `Nbt`, ...) and rendered through the IR (`renderArg(x, ctx.version)`),
+  never string-interpolated (`@a[distance=..6]`, `0 64 0`, `{Health:20f}`, ...). If a handler needs a
   concept the typed API can't yet express, **add it to that API first** (e.g. `Selector.distance()`
   was added so `near_guard` didn't hand-build `@a[distance=..r]`), then compose it. The only allowed
   `raw(...)` is execute grammar the token validator can't follow past a redirect (see `execute/`

@@ -64,7 +64,7 @@ function splitFiles(code) {
 // stays warning-free. JSON resources get proper highlighting.
 const langFor = (path) => (path.endsWith(".json") ? "json" : "txt");
 
-/** A `files=…` hash payload; must match playground/share.ts's decoder. */
+/** A `files=...` hash payload; must match playground/share.ts's decoder. */
 const encodeShare = (files) =>
   "files=" + Buffer.from(JSON.stringify(files), "utf8").toString("base64url");
 

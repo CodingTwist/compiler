@@ -8,7 +8,7 @@ Every example's Compiled output panel is real helix output.
 
 ## Create a pack
 
-`dp.createFunction(name).build(ctx => …)` writes a function; `ctx` has a method per
+`dp.createFunction(name).build(ctx => ...)` writes a function; `ctx` has a method per
 command. Functions named `load` or `tick` join the matching tag.
 
 ```ts compile

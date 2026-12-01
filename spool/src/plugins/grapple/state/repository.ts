@@ -13,7 +13,7 @@ interface StateRepositoryDeps {
 /**
  * Per-player grapple state that survives between ticks: anchor, previous position,
  * velocity,
- * rope length² and id.
+ * rope length^2 and id.
  */
 export function createStateRepository(d: StateRepositoryDeps) {
   const self = d.selectors.self;
@@ -44,7 +44,7 @@ export function createStateRepository(d: StateRepositoryDeps) {
   const prevVec = () => selfVec([prevX, prevY, prevZ]);
   /** This player's last swing velocity, stored by drive, read by the release kick. */
   const velVec = () => selfVec([velX, velY, velZ]);
-  /** This player's fixed rope length², the constraint gates on. */
+  /** This player's fixed rope length^2, the constraint gates on. */
   const ropeLenSqOf = () => ropeLenSq.score(self());
   /** player_motion's launch input, viewed as a vector the constraint writes into. */
   const launchVec = () =>

@@ -1,10 +1,10 @@
-// `SpecialModel`: the hardcoded block-entity renderers (bed, banner, chest…) for `ItemModel.special`.
+// `SpecialModel`: the hardcoded block-entity renderers (bed, banner, chest...) for `ItemModel.special`.
 import { normalizeId } from "../../../versions/registry";
 import { SPECIAL_MODEL_TYPES } from "./properties";
 import type { DyeColor } from "../enums";
 
 /**
- * A special model (bed, banner, chest…) for `ItemModel.special`. `.raw()` for others.
+ * A special model (bed, banner, chest...) for `ItemModel.special`. `.raw()` for others.
  */
 export class SpecialModel {
   private constructor(private readonly data: Record<string, unknown>) {}

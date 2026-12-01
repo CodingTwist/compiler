@@ -68,7 +68,7 @@ function parse(text) {
     const open = m.index + m[0].length - 1;
     structs.set(m[1], parseBody(text.slice(open + 1, matchBracket(text, open))));
   }
-  // `type X = AllOptional<…>` / `ParitalRequired<…>` (sic): the trigger condition types.
+  // `type X = AllOptional<...>` / `ParitalRequired<...>` (sic): the trigger condition types.
   const types = new Map();
   for (const m of text.matchAll(/^type\s+(\w+)\s*=\s*(AllOptional|ParitalRequired)<\s*/gm)) {
     const at = m.index + m[0].length;
@@ -81,7 +81,7 @@ function parse(text) {
     } else body = /^\w+/.exec(text.slice(at))[0];
     types.set(m[1], body);
   }
-  // Dispatches, with the `#[…]` and `///` lines directly above each one.
+  // Dispatches, with the `#[...]` and `///` lines directly above each one.
   const dispatches = [];
   const lines = text.split("\n");
   lines.forEach((line, n) => {

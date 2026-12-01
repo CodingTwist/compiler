@@ -12,7 +12,7 @@ un-opinionated, the opinions live in the upper layers.
 
 | Package                    | Layer         | One line                                                                                   |
 | -------------------------- | ------------- | ------------------------------------------------------------------------------------------ |
-| [`helix`](helix/CLAUDE.md) | core compiler | AST → IR → `.mcfunction` + tag JSON, version-profile aware. **Mechanism, never policy.**   |
+| [`helix`](helix/CLAUDE.md) | core compiler | AST -> IR -> `.mcfunction` + tag JSON, version-profile aware. **Mechanism, never policy.**   |
 | [`spool`](spool/CLAUDE.md) | conveniences  | Opt-in `KitPlugin`s composed from helix's public API. Nothing on by default.               |
 | [`twine`](twine/CLAUDE.md) | framework     | The opinionated layer: NestJS-style module / area / lifecycle composition of a whole pack. |
 
@@ -57,11 +57,11 @@ the **built `dist/`**, symlinked into `node_modules`, not the source. So:
   polling; no published benchmark numbers exist). Caveats: the reward function must
   `advancement revoke` itself to re-arm; per-player only, so absence ("nobody near"),
   entity-only events, scores and timers still need a poll; `location` is checked ~once
-  a second per player (≤1s latency) and matches a box, not a radius. If `Trigger` lacks
+  a second per player (<=1s latency) and matches a box, not a radius. If `Trigger` lacks
   the event you need, add it to helix first.
 - **One file, one job.** A feature with more than one job is a folder whose `index.ts` is
   the entry point: a short header saying what it is, then its exports. Behind it, files are
-  named by role (`types.ts`, `analyze.ts`, `format.ts`, …) and stay under ~150 lines. Tests
+  named by role (`types.ts`, `analyze.ts`, `format.ts`, ...) and stay under ~150 lines. Tests
   sit beside the file they test. Generated files are exempt. Examples:
   `helix/src/core/report/cost/`, `helix/src/core/values/predicate/`, `twine/src/mob/`,
   `spool/src/plugins/<name>/`.
@@ -80,7 +80,7 @@ Shows `dp.report()` findings as editor warnings on the TS line that emitted them
 sibling like `docs/`. On save of a `.ts` file (or "Helix: Run Report") it runs
 `helix report --json` in the nearest folder with a `helix.config.ts` and maps each finding's
 `source` to a diagnostic; build errors (unsupported features, ids the version lacks) show as
-errors on their line. Findings with no source, sources inside a library (`@twine/…`) and stale
+errors on their line. Findings with no source, sources inside a library (`@twine/...`) and stale
 allows go on the config's first line. A failed build logs to the "Helix" output channel and keeps the old diagnostics. New lints
 need no extension changes. Install:
 
@@ -94,7 +94,7 @@ ln -s "$PWD" ~/.vscode/extensions/helix-report   # then reload the window
 Runs a pack in a headless vanilla server so game behaviour is checked against the real game.
 No assertion goes through a command: a small Java agent compiled against the (deobfuscated)
 26.3 server jar reads live objects, and both modes run under vanilla's own `GameTestServer`.
-Write tests in TypeScript (`useServer(dp)` → `mc.tick/cmd/fn/entities/block/score`, `npm test`)
+Write tests in TypeScript (`useServer(dp)` -> `mc.tick/cmd/fn/entities/block/score`, `npm test`)
 or in Java as `@Test` methods on `GameTestHelper` (`npm run test:mc`).
 See [proof/CLAUDE.md](proof/CLAUDE.md).
 

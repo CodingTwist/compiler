@@ -36,7 +36,7 @@ export type TickOrder =
 export interface ProjectileProfile {
   /** The entity id to `/summon`. */
   readonly id: string;
-  /** Blocks/tick² subtracted from `vy` once per tick (`Entity.getDefaultGravity()`). */
+  /** Blocks/tick^2 subtracted from `vy` once per tick (`Entity.getDefaultGravity()`). */
   readonly gravity: number;
   /** Per-tick horizontal velocity multiplier. */
   readonly drag: number;

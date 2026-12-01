@@ -10,7 +10,7 @@ straight against the vanilla server jar and reads live objects - `Entity.getDelt
 
 ## Two modes
 
-| Mode         | The test is…                          | Run it with           |
+| Mode         | The test is...                          | Run it with           |
 | ------------ | ------------------------------------- | --------------------- |
 | **live**     | TypeScript (`tests/live/*.test.ts`)   | `npm test`            |
 | **gametest** | Java (`agent/tests/proof/*.java`)     | `npm run test:mc`     |
@@ -39,7 +39,7 @@ test area. A request that goes unanswered for 60s reports instead of hanging.
 
 ```java
 @Test(maxTicks = 60)
-static void golemSummonsWithItsRig(GameTestHelper h) { … }
+static void golemSummonsWithItsRig(GameTestHelper h) { ... }
 ```
 
 Java is the single source of truth for the test list: `Discovery` scans the compiled classes and
@@ -59,9 +59,9 @@ and helix emits no test JSON.
   `runAtTickTime` callback, so every read sees a settled world and one released permit is
   exactly one tick. Don't reach for `tick freeze` / `tick step`.
 - `GameTestHelper.onEachTick` eagerly schedules a runnable for *every* tick up to the timeout,
-  so it OOMs on a large `max_ticks`. Self-reschedule with `runAtTickTime(getTick() + 1, …)`.
-- `succeedOnTickWhen(n, …)` **fails** a condition that was already true before tick `n`. To
-  assert state at a tick, use `runAtTickTime(n, …)` then `succeed()` (the `at` helper in
+  so it OOMs on a large `max_ticks`. Self-reschedule with `runAtTickTime(getTick() + 1, ...)`.
+- `succeedOnTickWhen(n, ...)` **fails** a condition that was already true before tick `n`. To
+  assert state at a tick, use `runAtTickTime(n, ...)` then `succeed()` (the `at` helper in
   `MobTests`).
 - **A test area is also the only region that keeps ticking.** Tests run side by side in one
   world, so anything placed or summoned outside the area lands in a neighbour's - where

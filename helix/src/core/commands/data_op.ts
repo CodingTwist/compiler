@@ -67,7 +67,7 @@ function targetTokens(t: NbtTargetSpec, v: VersionProfile): Token[] {
   return [lit(t.kind), arg(renderArg(t.locator, v))];
 }
 
-/** The `value … | from … | string …` tail of a `data modify`. */
+/** The `value ... | from ... | string ...` tail of a `data modify`. */
 function sourceTokens(s: DataSourceSpec, v: VersionProfile): Token[] {
   switch (s.via) {
     case "value":

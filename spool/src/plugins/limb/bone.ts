@@ -6,7 +6,7 @@ import type { LimbState } from "./state";
 /**
  * Writes the turn that points +z along `d` into the `left_rotation` list at `path` in `storage`.
  *
- * The shortest turn: axis +z × d, with |d| + d.z for the half angle, normalised. `w` is scratch.
+ * The shortest turn: axis +z x d, with |d| + d.z for the half angle, normalised. `w` is scratch.
  * The list must already hold four floats.
  */
 export function aimRotation(ctx: FunctionContext, storage: Storage, path: string, d: ScoreVec3, w: Score): void {

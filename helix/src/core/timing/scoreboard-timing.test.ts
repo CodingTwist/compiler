@@ -14,9 +14,9 @@ describe("ScoreboardTiming.everyTicks phase staggering", () => {
 
     buildDatapack(dp);
     const clock = dp.files.get("zzzprivate/helix/clock")!;
-    // One shared cycle counter for the period…
+    // One shared cycle counter for the period...
     expect(clock).toContain("scoreboard players add t20 clock 1");
-    // …and two distinct fire checks, one per phase.
+    // ...and two distinct fire checks, one per phase.
     expect(clock).toContain("matches 0");
     expect(clock).toContain("matches 5");
   });

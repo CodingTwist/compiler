@@ -59,6 +59,6 @@ export function directCallSites(
   return out;
 }
 
-/** A gate on the line itself (`execute if score t20 … run data get …`) slows it further. */
+/** A gate on the line itself (`execute if score t20 ... run data get ...`) slows it further. */
 export const linePeriod = (line: string, p: number) =>
   [...line.matchAll(CLOCK_GATE)].reduce((acc, m) => lcm(acc, Number(m[1])), p);

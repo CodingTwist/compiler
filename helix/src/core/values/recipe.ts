@@ -102,7 +102,7 @@ export class RecipeDef {
     });
   }
 
-  /** `minecraft:smithing_transform` - template + base + addition → result (1.20+ smithing). */
+  /** `minecraft:smithing_transform` - template + base + addition -> result (1.20+ smithing). */
   static smithingTransform(
     template: IngredientLike,
     base: IngredientLike,

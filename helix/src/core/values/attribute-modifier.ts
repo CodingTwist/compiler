@@ -26,7 +26,7 @@ export type AttributeModifier = AttributeModifierValue;
 export const AttributeModifier = {
   /** Adds `amount` to the value (`add_value`). */
   add: (id: Id, amount: number) => new AttributeModifierValue(id, amount, "add_value"),
-  /** Adds `amount × base` (`add_multiplied_base`). */
+  /** Adds `amount x base` (`add_multiplied_base`). */
   multiplyBase: (id: Id, amount: number) =>
     new AttributeModifierValue(id, amount, "add_multiplied_base"),
   /** Multiplies the total by `1 + amount` (`add_multiplied_total`). */

@@ -59,7 +59,7 @@ export function matchBracket(text, i) {
   throw new Error("unbalanced bracket");
 }
 
-/** Split a struct body into `{ kind: "field" | "spread", … }` entries. */
+/** Split a struct body into `{ kind: "field" | "spread", ... }` entries. */
 export function parseBody(body) {
   const entries = [];
   let i = 0;

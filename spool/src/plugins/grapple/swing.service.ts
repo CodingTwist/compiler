@@ -43,12 +43,12 @@ export function createSwingService(d: SwingDeps) {
 
   /** One swing step for the executing player. */
   function swingStep(ctx: FunctionContext): void {
-    senseSwingState(d, scratch, ctx); // position, velocity, vector-to-anchor, dist²/dot
+    senseSwingState(d, scratch, ctx); // position, velocity, vector-to-anchor, dist^2/dot
 
     if (DEBUG) d.debug.readout(scratch, ctx);
     if (LOG) d.debug.log(scratch, ctx);
 
-    applyRopeImpulse(ctx); // rope correction → player_motion, if taut
+    applyRopeImpulse(ctx); // rope correction -> player_motion, if taut
 
     d.rope.draw(ctx); // the visible particle line
   }
@@ -60,7 +60,7 @@ export function createSwingService(d: SwingDeps) {
    * Builds and fires this tick's launch impulse. `applyGlobal` adds to velocity, so:
    *
    * - Start at zero, so a slack tick leaves the player to gravity.
-   * - When taut (dist² ≥ ropeLen²), `constrain` writes the rope correction. Gate on
+   * - When taut (dist^2 >= ropeLen^2), `constrain` writes the rope correction. Gate on
    *   distance only, since the position trim must still run while moving inward.
    * - Clamp per axis to cap the first yank, then sustain the impulse.
    */

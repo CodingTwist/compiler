@@ -97,7 +97,7 @@ function element(c: Cube, move: (q: Vec) => Vec, tex: typeof CART) {
 
 /**
  * From the minecart model's space to its display block's, for a cart whose `DisplayOffset`
- * is `offset`: the renderer flips the body and draws the block at 3/4 scale, turned 90°.
+ * is `offset`: the renderer flips the body and draws the block at 3/4 scale, turned 90 deg.
  */
 const fromCart =
   (offset: number) =>

@@ -9,7 +9,7 @@ import { FunctionContext } from "../frontend/context";
  * A call to a companion server plugin's command, for ops too costly or impossible in
  * vanilla.
  *
- * On `"paper"` builds it emits `<name> <args…>` unvalidated. On `"vanilla"` it runs the
+ * On `"paper"` builds it emits `<name> <args...>` unvalidated. On `"vanilla"` it runs the
  * `fallback`,
  * or fails the build if there isn't one.
  */

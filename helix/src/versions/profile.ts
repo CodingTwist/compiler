@@ -67,7 +67,7 @@ export interface VersionProfile {
    */
   singularFolders: boolean;
   registries: RegistrySet;
-  /** Every mcmeta registry by key (`loot_function_type`, `tag/block`, …), ids namespaced. */
+  /** Every mcmeta registry by key (`loot_function_type`, `tag/block`, ...), ids namespaced. */
   allRegistries: ReadonlyMap<string, ReadonlySet<string>>;
   /** What vanilla does with each item that has a use, by namespaced id. */
   itemUses: ReadonlyMap<string, readonly ItemUse[]>;

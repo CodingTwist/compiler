@@ -26,7 +26,7 @@ export {
   type Countdown,
 } from "./core/timing/scoreboard-timing";
 export type { CallableFn, FunctionRef, MacroFn } from "./core/function_ref";
-// Builds a `Datapack` into a path → contents map, without writing to disk.
+// Builds a `Datapack` into a path -> contents map, without writing to disk.
 export { buildDatapack } from "./core/codegen/codegen";
 export { textJson } from "./core/ir/lower";
 // Where generated helper functions live.

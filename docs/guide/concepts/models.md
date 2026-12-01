@@ -12,7 +12,7 @@ const shooterModel = dp.model("web_shooter", Model.item(dp.texture("item/web_sho
 | `dp.model(name, def)`            | `models/item/<name>` + `items/<name>`  | `ModelRef` |
 | `dp.blockModel(name, def)`       | `models/block/<name>`                  | `ModelRef` |
 | `dp.blockState(block, def)`      | `blockstates/<block>`                  | -          |
-| `dp.itemDefinition(name, model)` | `items/<name>` (conditions, selects…)  | `ModelRef` |
+| `dp.itemDefinition(name, model)` | `items/<name>` (conditions, selects...)  | `ModelRef` |
 | `dp.addAssets(dir)`              | a directory copied as-is               | -          |
 
 `Model.item`, `Model.cubeAll` and `Model.cubeColumn` cover common shapes; `.parent`,

@@ -119,7 +119,7 @@ export function or(...conds: Condition[]): OrNode {
 /**
  * Passes when `cond` fails.
  *
- * Throws at build if `cond` forks (`as`, `at`, `on`…) or stores, since "no entity passes"
+ * Throws at build if `cond` forks (`as`, `at`, `on`...) or stores, since "no entity passes"
  * has no `unless` form.
  */
 export function not(cond: Condition): NotNode {

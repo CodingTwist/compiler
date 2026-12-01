@@ -13,8 +13,8 @@ them to any command that takes one.
 
 | Block                        | Renders                           |
 | ---------------------------- | --------------------------------- |
-| `Block.FURNACE.state({ … })` | `minecraft:furnace[facing=north]` |
-| `Block.CHEST.data(nbt)`      | `minecraft:chest{…}`              |
+| `Block.FURNACE.state({ ... })` | `minecraft:furnace[facing=north]` |
+| `Block.CHEST.data(nbt)`      | `minecraft:chest{...}`              |
 | `Block.tag(BLOCK_TAGS.LOGS)` | `#minecraft:logs`                 |
 
 ## Place blocks
@@ -35,7 +35,7 @@ dp.createFunction("place").build((ctx) => {
 
 ## Fill an area
 
-`ctx.fill(from, to, block)` fills solid; `ctx.fill().<mode>(…)` picks a mode.
+`ctx.fill(from, to, block)` fills solid; `ctx.fill().<mode>(...)` picks a mode.
 
 ```ts compile
 import { Datapack, v26_2, Pos, Block, BLOCK_TAGS, Furnace, text } from "helix";
@@ -53,7 +53,7 @@ dp.createFunction("build_room").build((ctx) => {
 ```
 
 ::: tip
-Use `BLOCK_TAGS` constants, not `"#minecraft:…"` strings.
+Use `BLOCK_TAGS` constants, not `"#minecraft:..."` strings.
 :::
 
 ## See also

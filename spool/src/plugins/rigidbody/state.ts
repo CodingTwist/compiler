@@ -46,7 +46,7 @@ export function createState(dp: Datapack) {
     /** Inverse rotational inertia (a cube's inertia is the same about every axis). */
     invInertia: onSelf("ii", Unit.MM),
     sleeping: onSelf("sleep"),
-    /** Decaying sum of recent |v|² + |ω|², for the sleep check. */
+    /** Decaying sum of recent |v|^2 + |omega|^2, for the sleep check. */
     motion: onSelf("motion", MM2),
     /** Upward-facing contacts last tick; a body resting on 3+ counts as ground for the one above. */
     support: onSelf("support"),

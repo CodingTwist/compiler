@@ -1,5 +1,5 @@
-// `proof test [filter] [--verbose]` — runs the Java game tests and reports them.
-// `proof install <world>` — writes the same pack into a save, to play with it by hand.
+// `proof test [filter] [--verbose]` - runs the Java game tests and reports them.
+// `proof install <world>` - writes the same pack into a save, to play with it by hand.
 import path from "path";
 import type { Datapack } from "helix";
 import { runTests } from "./gametest";
