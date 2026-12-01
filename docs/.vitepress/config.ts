@@ -205,7 +205,7 @@ export default defineConfig({
     socialLinks: [],
     footer: {
       message:
-        'Released under the MIT License · <a href="/credits">Credits</a>',
+        'Released under the MIT License · <a href="/credits">Credits</a><br>These docs were written with AI; the layout and every page have been reviewed by a human.',
       copyright: "Built by Twist",
     },
   },
