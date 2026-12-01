@@ -32,15 +32,20 @@ declare module "../../frontend/context" {
 FunctionContext.prototype.repeat = function (
   this: FunctionContext,
   n: number | Score,
-  body: (ctx: FunctionContext, i: any) => void,
+  body:
+    | ((ctx: FunctionContext, i: Score) => void)
+    | ((ctx: FunctionContext, i: number) => void),
   opts?: { unroll: true },
 ): void {
+  // The overloads pair `unroll` with a number body, so each branch knows which one it has.
   if (opts?.unroll) {
-    for (let k = 0; k < (n as number); k++) body(this, k);
+    const each = body as (ctx: FunctionContext, i: number) => void;
+    for (let k = 0; k < (n as number); k++) each(this, k);
     return;
   }
+  const each = body as (ctx: FunctionContext, i: Score) => void;
   const i = allocLocal(this.fn);
-  buildLoop(this, i.lessThan(n), (c) => body(c, i), {
+  buildLoop(this, i.lessThan(n), (c) => each(c, i), {
     init: [scoreLitNode("set", i, 0)],
     tail: (c) => void i.add(1, c),
     unroll: () => (typeof n === "number" ? { kind: "count", n, i } : undefined),

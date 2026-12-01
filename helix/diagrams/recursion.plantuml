@@ -1,11 +1,13 @@
-@startuml
+@startuml Recursion
+!theme plain
+title Handlers compile child bodies through the dispatcher
 
 participant generateFunction
-participant dispatch
+participant Dispatcher
 participant "handler.generate" as handler
 
-generateFunction -> dispatch
-dispatch -> handler : generate()
-handler -> generateFunction : generateFunction()
+generateFunction -> Dispatcher : each node
+Dispatcher -> handler : generate()
+handler -> generateFunction : child body (if branch, loop …)
 
 @enduml

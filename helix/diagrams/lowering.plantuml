@@ -1,0 +1,20 @@
+@startuml Lowering
+!theme plain
+title One value, rendered per version
+left to right direction
+
+rectangle "values/\nItem, Nbt, Pos, Selector …\n(no version)" as value
+rectangle "ir/lower/\nrenderArg(x, version)" as lower
+rectangle "1.20.1 output" as old
+rectangle "26.3 output" as new
+
+value --> lower
+lower --> old
+lower --> new
+
+note bottom of lower
+  Every version choice lives here.
+  Values never import it, so they stay version-free.
+end note
+
+@enduml

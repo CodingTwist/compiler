@@ -1,82 +1,27 @@
 @startuml Selector_System
-
+!theme plain
 title Selector System
+hide empty members
+hide circle
 
-package "frontend/nodes/" {
-  class Selector {
-    - base: SelectorBase
-    - scores: Map<Objective, Range>
-    - tags: string[]
-    - limit?: number
-    - sort?: string
-    - team?: string
-    - nameValue?: string
-    --
-    + {static} allPlayers(): Selector
-    + {static} allEntities(): Selector
-    + {static} nearest(): Selector
-    + {static} random(): Selector
-    + {static} self(): Selector
-    --
-    + score(obj, range): this
-    + tag(name): this
-    + limit(n): this
-    + sort(order): this
-    + team(name): this
-    + name(name): this
-    + build(): SelectorNode
-  }
+class "Selector\n(frontend/nodes/selector/)" as Selector {
+  allPlayers() / allEntities() / self() …
+  tag() / type() / distance() / score() …
+  forEach() / on()
 }
-
-package "ast" {
-  class SelectorNode {
-    + type = "selector"
-    + base: SelectorBase
-    + scores: Map<Objective, Range>
-    + tags: string[]
-    + limit?: number
-    + sort?: string
-    + team?: string
-    + playerName?: string
-  }
+class "SelectorNode\n(commands/selector.ts)" as Node {
+  plain data
 }
+class "renderSelector(node, version)\n(ir/lower/selector.ts)" as render
+class "Any handler" as handler
 
-package "ir/handlers/" {
-  class SelectorCommand {
-    + type = "selector"
-    + generate(node, ctx): void
-    + resolve(node: SelectorNode): string
-  }
-}
-
-package "consumers" {
-  class TellrawCommand
-  class ExecuteAsHandler
-  class TellrawNode {
-    + target: string | SelectorNode
-  }
-  class ExecuteAsNode {
-    + selector: SelectorNode
-  }
-}
-
-Selector ..> SelectorNode : build()
-SelectorCommand ..> SelectorNode : resolves to string
-TellrawCommand ..> SelectorCommand : resolve(node.target)
-ExecuteAsHandler ..> SelectorCommand : resolve(node.selector)
-TellrawNode o-- SelectorNode : target
-ExecuteAsNode o-- SelectorNode : selector
-
-note bottom of SelectorNode
-  Pure data - no methods
-  no toString(), no logic
-  IR owns serialization
-end note
+Selector --> Node : build()
+handler --> render : renderArg()
+render --> Node : reads
 
 note bottom of Selector
-  Frontend builder only
-  call .build() to get
-  an immutable SelectorNode
+  Builders change it in place,
+  so don't reuse one across clauses.
 end note
 
 @enduml

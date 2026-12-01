@@ -152,6 +152,37 @@ export default defineConfig({
             { text: "Resource-pack models", link: "/guide/concepts/models" },
           ],
         },
+        {
+          text: "Compiler internals",
+          collapsed: true,
+          items: [
+            {
+              text: "Overview",
+              items: [
+                { text: "Pipeline", link: "/guide/internals/" },
+                { text: "Build errors", link: "/guide/internals/build-errors" },
+              ],
+            },
+            {
+              text: "Frontend",
+              items: [
+                { text: "Building the AST", link: "/guide/internals/ast" },
+                { text: "Values", link: "/guide/internals/values" },
+              ],
+            },
+            {
+              text: "Backend",
+              items: [
+                { text: "Commands and handlers", link: "/guide/internals/handlers" },
+                { text: "Lowering", link: "/guide/internals/versions" },
+                { text: "Line info", link: "/guide/internals/line-info" },
+                { text: "If / elif / else", link: "/guide/internals/if-else" },
+                { text: "Loops", link: "/guide/internals/loops" },
+                { text: "Output passes", link: "/guide/internals/passes" },
+              ],
+            },
+          ],
+        },
       ],
       "/examples/": [
         {

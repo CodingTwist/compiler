@@ -1,52 +1,40 @@
-@startuml IfElse_Recursion_Tree
+@startuml IfElse_Files
+!theme plain
+title Files from a nested if / elif / else
+hide empty members
+hide circle
 
-
-title Function Tree - Nested If Compilation
-
-class "main.mcfunction" as main {
-  SayNode "Hello"
-  IfElseNode (score > 20)
-  SayNode "End"
+class "main" as main {
+  say Hello
+  function …/if_0_chain
+  say End
+}
+class "main/if_0_chain" as chain {
+  if > 20 -> return run function …/if_0
+  if = 4 -> return run function …/elif_0
+  say Low
+}
+class "main/if_0" as if0 {
+  function …/if_0/if_0_chain
+  say High
+}
+class "main/elif_0" as elif0 {
+  say Medium
+  say Medium 2
+}
+class "main/if_0/if_0_chain" as inner {
+  if = 4 -> return run say Exactly 4
+  say High but not 4
 }
 
-class "__internal_main_if_0.mcfunction" as if0 {
-  IfElseNode (score == 4)
-  SayNode "High"
-}
+main --> chain
+chain --> if0
+chain --> elif0
+if0 --> inner
 
-class "__internal_main_if_0_if_0.mcfunction" as ifif0 {
-  SayNode "Exactly 4"
-}
-
-class "__internal_main_elif_0.mcfunction" as elif0 {
-  SayNode "Medium"
-  PlayerGiveNode diamond 3
-}
-
-class "__internal_main_else_0.mcfunction" as else0 {
-  SayNode "Low"
-}
-
-class "__internal_main_if_0_else_0.mcfunction" as ifelse0 {
-  SayNode "High but not 4"
-}
-
-main "if score > 20" --> if0
-main "elif score == 4" --> elif0
-main "else" --> else0
-
-if0 "if score == 4" --> ifif0
-if0 "else" --> ifelse0
-
-note bottom of main
-  compiled first by buildDatapack()
-  each IfElseNode triggers recursive
-  generateFunction() calls
-end note
-
-note bottom of ifif0
-  last node - no further
-  recursion needed
+note bottom of chain
+  return run stops at the first branch that matches.
+  One-line bodies (else, Exactly 4) stay inline.
 end note
 
 @enduml

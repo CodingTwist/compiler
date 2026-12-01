@@ -1,0 +1,16 @@
+@startuml Loop_Forms
+!theme plain
+title Which form a loop compiles to
+
+start
+:ctx.repeat(n) / ctx.while(cond);
+if (fixed count, small body,\nno return or macro?) then (yes)
+  :Unrolled\ncopies written in place;
+elseif (has .else()?) then (no)
+  :Self-calling pass\nexecute if cond run function pass;
+else (yes)
+  :Pass + exit\nneeds return run (not 1.20.1);
+endif
+stop
+
+@enduml

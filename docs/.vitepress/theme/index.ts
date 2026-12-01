@@ -5,14 +5,17 @@ import DefaultTheme from "vitepress/theme";
 import type { Theme } from "vitepress";
 import Layout from "./Layout.vue";
 import Playground from "./Playground.vue";
+import Diagram from "./Diagram.vue";
 import "./brand.css";
 import "./try-it.css";
 import "./credits.css";
+import "./diagram.css";
 
 export default {
   extends: DefaultTheme,
   Layout,
   enhanceApp({ app }) {
     app.component("Playground", Playground);
+    app.component("Diagram", Diagram);
   },
 } satisfies Theme;

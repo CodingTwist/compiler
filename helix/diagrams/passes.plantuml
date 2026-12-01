@@ -1,0 +1,21 @@
+@startuml Output_Passes
+!theme plain
+title Output passes (end of buildDatapack)
+
+start
+:Rendered files + lineInfo;
+:inline\nfold one-command and single-caller\nprivate functions into their callers;
+:group\nlines sharing an execute prefix\n-> one execute … run function;
+:dedupe\nidentical private functions share one file;
+:inferTypes\nadd type= when a tag only ever\nbelongs to one entity type;
+:internReads\nscore reads used twice in /compute\n-> one provider file;
+:Final files;
+stop
+
+note right
+  Each one can be turned off:
+  optimize: { inline: false, … }
+  dp.keep(fn) keeps a function as its own file.
+end note
+
+@enduml

@@ -1,0 +1,23 @@
+@startuml Packages
+!theme plain
+title Package stack
+
+rectangle "your pack" as pack
+rectangle "twine\nmodules, areas, lifecycle" as twine
+rectangle "spool\nopt-in plugins" as spool
+rectangle "helix\ncompiler: values, commands, codegen" as helix
+rectangle "helix-cli\nhelix build / report" as cli
+
+pack --> twine
+pack --> spool
+twine --> spool
+twine --> helix
+spool --> helix
+cli --> helix
+
+note right of helix
+  Each layer uses only the public API
+  of the one below, through its built dist/.
+end note
+
+@enduml

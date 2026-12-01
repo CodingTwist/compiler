@@ -16,7 +16,8 @@ it to an IR and renders `.mcfunction` and JSON for that version, so one source g
 right folders, pack format and command syntax per version.
 
 `buildDatapack(dp)` does this in memory; `dp.writeDatapack(path)` writes it to disk. Cost
-reports, JSON validation and the playground all read the in-memory output.
+reports, JSON validation and the playground all read the in-memory output. The
+stage-by-stage detail is in [Compiler internals](/guide/internals/).
 
 ## Why typed values
 

@@ -1,52 +1,20 @@
 @startuml Codegen_Flow
-
+!theme plain
 title Codegen Flow
 
 start
-
-:User creates **Datapack**;
-note right
-  new Datapack("name")
-end note
-
-:User calls **createFunction()**;
-note right
-  returns FunctionRef
-  registers FunctionNode
-  auto-tags if name == "tick" / "load"
-end note
-
-:User calls **fn.build(ctx => …)**;
-note right
-  FunctionContext wraps FunctionNode
-  ctx.say(), ctx.tellraw(), ctx.if()…
-  each call pushes an ASTNode
-end note
-
-:FunctionNode holds **ASTNode[]**;
-
-:User calls **dp.writeDatapack(path)**;
-
-:buildDatapack() iterates **dp.functions**;
-
-fork
-  :generateFunction() per FunctionNode;
-  :Dispatcher.dispatch() per node;
-  :CommandHandler.generate(node, ctx);
-  :ctx.emit(mcfunction string);
-  :dp.files.set(name, lines.join);
-fork again
-  :Write **tick.json / load.json**
-  from dp.tags map;
-end fork
-
-:writeDatapack() writes all files;
-note right
-  data/<ns>/function/*.mcfunction
-  data/minecraft/tags/function/*.json
-  pack.mcmeta
-end note
-
+:new Datapack("ns", v26_3);
+:dp.createFunction(name) / dp.public(name);
+:fn.build(ctx => …)\neach ctx call pushes a node;
+:buildDatapack(dp);
+:Render every function\nnode -> handler -> lines;
+:Run passes\ninline, group, dedupe, infer types, intern reads;
+if (errors?) then (yes)
+  :throw HelixBuildError\n(lists all of them);
+  stop
+endif
+:Files in memory;
+:dp.writeDatapack(path);
 stop
 
 @enduml
