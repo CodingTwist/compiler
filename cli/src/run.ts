@@ -53,7 +53,8 @@ const USAGE = `usage: helix <command> [options]
   --only <name>           passed to the pack as build.only (twine: build only these modules); repeatable
   --prod                  prod mode (debug off, twine prunes dev modules)
   --version <id>          force a Minecraft version, e.g. "1.21.4" (overrides the config)
-  --no-inline             disable the single-command inlining pass
+  --no-inline             disable inlining one-command and once-called functions
+  --no-unroll             keep fixed-count loops as loops
   --no-group              disable the execute-prefix grouping pass
   --comments              write "# <file>:<line>" source comments above commands
   --no-comments           strip them, even if helix.config.ts turns them on`;
@@ -72,6 +73,7 @@ export async function runCli(argv: string[]): Promise<number> {
       version: { type: "string" },
       "no-inline": { type: "boolean" },
       "no-group": { type: "boolean" },
+      "no-unroll": { type: "boolean" },
       comments: { type: "boolean" },
       "no-comments": { type: "boolean" },
       out: { type: "string" },
@@ -101,6 +103,7 @@ export async function runCli(argv: string[]): Promise<number> {
   const optimize = {
     ...(values["no-inline"] ? { inline: false } : {}),
     ...(values["no-group"] ? { group: false } : {}),
+    ...(values["no-unroll"] ? { unroll: false } : {}),
   };
   const debug = values.comments
     ? { comments: true }

@@ -41,7 +41,7 @@ export async function loadPack(opts: {
   debug?: DebugOptions;
   /** Overrides the config/entry version, e.g. from `--version`. */
   version?: VersionProfile;
-  /** Merged over `config.optimize`, e.g. from `--no-inline`/`--no-group`. */
+  /** Merged over `config.optimize`, e.g. from `--no-inline`/`--no-group`/`--no-unroll`. */
   optimize?: OptimizeOptions;
   /** Passed to the entry as `build.only`, e.g. from `--only`. */
   only?: string[];
