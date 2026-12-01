@@ -49,12 +49,11 @@ FunctionContext.prototype.summon = function (
   pos?: Pos,
   nbt?: Nbt | ((ctx: FunctionContext) => void),
   body?: (ctx: FunctionContext) => void,
-): any {
-  // `any`: the overloads above give each form its own return type.
+): SummonBuilder | void {
   // The one-argument form: the concept carries the id, so shift it into place.
   if (entity instanceof EntityNbtValue) {
     if (typeof nbt === "function") body = nbt;
-    [entity, nbt, pos] = [EntityType(entity.entity), entity, pos];
+    [entity, nbt] = [EntityType(entity.entity), entity];
   }
   if (typeof nbt === "function")
     throw new Error("ctx.summon: pass the NBT (or undefined) before the body");
@@ -72,7 +71,7 @@ FunctionContext.prototype.summon = function (
   }
   node.parts = parts;
   return new SummonBuilder(node);
-};
+} as FunctionContext["summon"];
 
 function summonWith(
   ctx: FunctionContext,
