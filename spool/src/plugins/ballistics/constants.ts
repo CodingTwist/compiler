@@ -1,4 +1,5 @@
 /** Fixed-point scales and naming shared by the runtime shot and its lead tracker. */
+import { Unit } from "helix";
 
 /** Objective the runtime solver keeps every score on (its own, plus `.vx`/`.px`/`.ttl` per axis). */
 export const OBJECTIVE = "ballistics";
@@ -11,5 +12,5 @@ export const AXES = ["x", "y", "z"] as const;
  *
  * Keeps the maths inside 32-bit scores out to ~2000 blocks, for ~0.003 blocks of error.
  */
-export const POS_SCALE = 100;
-export const V_SCALE = 10000;
+export const POS_SCALE = Unit.CM;
+export const V_SCALE = Unit.TEN_THOUSANDTHS;

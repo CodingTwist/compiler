@@ -1,4 +1,4 @@
-import { Datapack } from "helix";
+import { Datapack, Unit } from "helix";
 import type { FunctionRef, Score, ScoreVec3, FunctionContext } from "helix";
 import type { KitPlugin } from "../../plugin";
 import { createInternals } from "./context";
@@ -78,9 +78,6 @@ export interface PlayerMotion {
   readonly launchVelocity: ScoreVec3;
 }
 
-/** Fixed-point scale of the input scores: `10000` units == 1.0 block/tick. */
-const FIXED_POINT_PER_BLOCK = 10000;
-
 const installed = new WeakMap<Datapack, PlayerMotion>();
 
 function definePlayerMotion(dp: Datapack): PlayerMotion {
@@ -90,7 +87,7 @@ function definePlayerMotion(dp: Datapack): PlayerMotion {
   defineLaunch(I);
   defineMath(I);
   defineApi(I);
-  const velocity = I.input.scaled(FIXED_POINT_PER_BLOCK);
+  const velocity = I.input.scaled(Unit.TEN_THOUSANDTHS); // blocks/tick
   const setLocal = (ctx: FunctionContext, v: LocalVelocity): void => {
     velocity.x.set(v.sideways ?? 0);
     velocity.y.set(v.up ?? 0);

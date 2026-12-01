@@ -1,4 +1,4 @@
-import { EntityType, Id } from "helix";
+import { EntityType, Id, Unit } from "helix";
 
 // ── Tuning knobs ────────────────────────────────────────────────────────────
 // Every grapple number in one file for playtesting. The maths is in `physics.ts`.
@@ -14,7 +14,7 @@ import { EntityType, Id } from "helix";
  * long
  * ropes (free fall), and finer scales overflow int32 on fast swings.
  */
-export const POS_PER_BLOCK = 10;
+export const POS_PER_BLOCK = Unit.DM;
 /** Default raycast steps (0.5 blocks each) when `maxReach` is unset - 50 blocks. */
 export const MAX_STEPS = 100;
 /**
@@ -51,7 +51,7 @@ export const SUSTAIN_DIV = 18;
 /** Extra radial damping. Keep at `0`: it adds bounce instead of removing it. */
 export const RADIAL_DAMP_DIV = 0;
 /** Fixed-point multiplier that preserves precision across the integer `/dist²` divide (see POS_PER_BLOCK). */
-export const FRAC_SCALE = 1000;
+export const FRAC_SCALE = Unit.THOUSANDTHS;
 
 /**
  * Release fling strength, scaled by swing speed² (no sqrt in commands).

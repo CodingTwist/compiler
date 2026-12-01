@@ -7,10 +7,11 @@ import {
   Pos,
   and,
   math,
-  not
+  not,
+  Unit
 } from "helix";
 import type { FunctionContext, FunctionRef, ScoreVec3 } from "helix";
-import { MM, type LimbState } from "./state";
+import type { LimbState } from "./state";
 import type { Local } from "./types";
 
 const AIR = Block.tag(BLOCK_TAGS.AIR);
@@ -23,7 +24,7 @@ export function readBody(s: LimbState, ctx: FunctionContext): void {
   ctx
     .execute()
     .storeResultScore(s.yaw)
-    .run((c) => c.entity(c.self).get(NbtPath("Rotation[0]"), MM));
+    .run((c) => c.entity(c.self).get(NbtPath("Rotation[0]"), Unit.MM));
   math`sin(${s.yaw} * ${Math.PI / 180})`.into(s.sin, ctx);
   math`cos(${s.yaw} * ${Math.PI / 180})`.into(s.cos, ctx);
 }

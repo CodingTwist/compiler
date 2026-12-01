@@ -1,19 +1,10 @@
 // Objectives, per-body vectors, scratch slots and the function table the engine shares.
-import { EntityType, Objective, ScoreTarget, ScoreVec3, Selector } from "helix";
+import { EntityType, Objective, ScoreTarget, ScoreVec3, Selector, Unit } from "helix";
 import type { Datapack, Score } from "helix";
 import { locator } from "../locator";
 
-/** Stored units per block for lengths, velocities, points and impulses: millimetres. */
-export const MM = 1000;
-/** Quaternion components are stored ×10000; ×1000 wobbles visibly as it drifts. */
-const Q = 10000;
-/**
- * Angular velocity is stored in 1e-5 rad/tick. Milliradians truncate a nearly balanced cube's
- * small tipping torque to zero, so it freezes on an edge.
- */
-const W = 100000;
 /** Squared speeds, for the sleep check. */
-const MM2 = MM * MM;
+const MM2 = Unit.MM * Unit.MM;
 /** One fixed contact slot per cube vertex, so no contact list is kept. */
 export const VERTICES = 8;
 /**
@@ -38,32 +29,36 @@ export function createState(dp: Datapack) {
     ScoreVec3.from((axis) => obj(`${name}${axis}`).score(self())).scaled(scale);
 
   const body = {
-    pos: selfVec("p", MM),
-    vel: selfVec("v", MM),
-    /** Angular velocity, rad/tick. */
-    spin: selfVec("w", W),
-    qw: onSelf("qw", Q),
+    pos: selfVec("p", Unit.MM),
+    vel: selfVec("v", Unit.MM),
+    /**
+     * Angular velocity, rad/tick. Milliradians truncate a nearly balanced cube's small tipping
+     * torque to zero, so it freezes on an edge.
+     */
+    spin: selfVec("w", Unit.HUNDRED_THOUSANDTHS),
+    /** The quaternion's real part. Thousandths wobble visibly as it drifts. */
+    qw: onSelf("qw", Unit.TEN_THOUSANDTHS),
     /** The quaternion's vector part (i, j, k). */
-    qv: selfVec("q", Q),
+    qv: selfVec("q", Unit.TEN_THOUSANDTHS),
     /** Half the edge length. */
-    half: onSelf("half", MM),
-    invMass: onSelf("im", MM),
+    half: onSelf("half", Unit.MM),
+    invMass: onSelf("im", Unit.MM),
     /** Inverse rotational inertia (a cube's inertia is the same about every axis). */
-    invInertia: onSelf("ii", MM),
+    invInertia: onSelf("ii", Unit.MM),
     sleeping: onSelf("sleep"),
     /** Decaying sum of recent |v|² + |ω|², for the sleep check. */
     motion: onSelf("motion", MM2),
     /** Upward-facing contacts last tick; a body resting on 3+ counts as ground for the one above. */
     support: onSelf("support"),
     /** How far along the last ray this body was hit; see `raycast`. */
-    ray: onSelf("ray", MM),
+    ray: onSelf("ray", Unit.MM),
   };
 
   const work = new Objective("rb.work");
   /** A scratch number, in blocks unless `scale` says otherwise; counts and flags pass 1. */
-  const scalar = (name: string, scale = MM): Score => work.score(ScoreTarget(`#${name}`)).scaled(scale);
+  const scalar = (name: string, scale: number = Unit.MM): Score => work.score(ScoreTarget(`#${name}`)).scaled(scale);
   const count = (name: string): Score => scalar(name, 1);
-  const vector = (name: string, scale = MM) =>
+  const vector = (name: string, scale: number = Unit.MM) =>
     ScoreVec3.from((axis) => work.score(ScoreTarget(`#${name}_${axis}`))).scaled(scale);
 
   /**
@@ -94,7 +89,7 @@ export function createState(dp: Datapack) {
   const other = {
     pos: vector("o.p"),
     vel: vector("o.v"),
-    spin: vector("o.w", W),
+    spin: vector("o.w", Unit.HUNDRED_THOUSANDTHS),
     half: scalar("o.half"),
     invMass: scalar("o.im"),
     invInertia: scalar("o.ii"),

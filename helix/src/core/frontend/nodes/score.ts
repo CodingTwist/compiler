@@ -33,7 +33,7 @@ export class Score<S extends number = number> extends TellrawPart implements Exp
     super();
   }
 
-  /** This slot holding `scale` units per real unit, e.g. `.scaled(1000)` for millimetres. */
+  /** This slot holding `scale` units per real unit, e.g. `.scaled(Unit.MM)` for millimetres. */
   scaled<K extends number>(scale: K): Score<K> {
     return new Score(this.objective, this.target, scale);
   }

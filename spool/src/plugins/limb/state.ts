@@ -1,13 +1,8 @@
 // The limb's scores: per-leg feet on the body, scratch vectors for the solve.
-import { Objective, ScoreTarget, ScoreVec3, Selector } from "helix";
+import { Objective, ScoreTarget, ScoreVec3, Selector, Unit } from "helix";
 import type { Datapack, Score } from "helix";
 import { locator } from "../locator";
 import type { LimbOptions } from "./types";
-
-/** Stored units per block. */
-export const MM = 1000;
-/** Stored units per unit for sines and cosines. */
-const UNIT = 10000;
 
 /** Everything the limb's builders share. */
 export type LimbState = ReturnType<typeof createState>;
@@ -22,10 +17,10 @@ export function createState(dp: Datapack, opts: LimbOptions) {
     return o;
   };
   const onSelf = (short: string, scale: number) => obj(short).score(Selector.self()).scaled(scale);
-  const selfVec = (short: string) => ScoreVec3.from((a) => obj(`${short}${a}`).score(Selector.self())).scaled(MM);
+  const selfVec = (short: string) => ScoreVec3.from((a) => obj(`${short}${a}`).score(Selector.self())).scaled(Unit.MM);
   const work = obj("work");
-  const scalar = (short: string, scale = MM): Score => work.score(ScoreTarget(`#${short}`)).scaled(scale);
-  const vector = (short: string) => ScoreVec3.from((a) => work.score(ScoreTarget(`#${short}_${a}`))).scaled(MM);
+  const scalar = (short: string, scale: number = Unit.MM): Score => work.score(ScoreTarget(`#${short}`)).scaled(scale);
+  const vector = (short: string) => ScoreVec3.from((a) => work.score(ScoreTarget(`#${short}_${a}`))).scaled(Unit.MM);
 
   const legs = opts.legs.map((_, i) => ({
     foot: selfVec(`l${i}f`),
@@ -42,8 +37,8 @@ export function createState(dp: Datapack, opts: LimbOptions) {
     legs,
     body: vector("body"),
     yaw: scalar("yaw"),
-    sin: scalar("sin", UNIT),
-    cos: scalar("cos", UNIT),
+    sin: scalar("sin", Unit.TEN_THOUSANDTHS),
+    cos: scalar("cos", Unit.TEN_THOUSANDTHS),
     /** The foot being solved, from the rig's seat on world axes, since bones keep yaw 0. */
     local: vector("local"),
     /** A world point: a rest point being probed. */

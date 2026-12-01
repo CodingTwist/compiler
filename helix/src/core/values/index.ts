@@ -36,6 +36,7 @@ export * from "./function-tag";
 export * from "./time";
 export * from "./component";
 export * from "./enums";
+export * from "./unit";
 export * from "./predicate";
 export * from "./context-provider";
 export * from "./holding";

@@ -1,10 +1,7 @@
 // Bones: block displays on the rig, each stretched along one span of the solved chain.
-import { BlockDisplay, Byte, EntityType, Float, Nbt, NbtPath, Range, Relation, Selector, math } from "helix";
+import { BlockDisplay, Byte, EntityType, Float, Nbt, NbtPath, Range, Relation, Selector, Unit, math } from "helix";
 import type { FunctionContext, Score, ScoreVec3, Storage } from "helix";
 import type { LimbState } from "./state";
-
-/** Rotation components are stored at this scale. */
-const Q = 10000;
 
 /**
  * Writes the turn that points +z along `d` into the `left_rotation` list at `path` in `storage`.
@@ -22,8 +19,8 @@ export function aimRotation(ctx: FunctionContext, storage: Storage, path: string
       [math`-${d.y} / ${n}`, math`${d.x} / ${n}`, math`${w} / ${n}`].forEach((part, i) =>
         b
           .execute()
-          .storeResultStorage(storage, NbtPath(`${path}[${stored[i]}]`), "float", 1 / Q)
-          .run((c) => c.compute().defaultFloat(part.floatProvider, Q)),
+          .storeResultStorage(storage, NbtPath(`${path}[${stored[i]}]`), "float", 1 / Unit.TEN_THOUSANDTHS)
+          .run((c) => c.compute().defaultFloat(part.floatProvider, Unit.TEN_THOUSANDTHS)),
       );
     })
     // Pointing straight down -z, or no length at all: half a turn about y.
