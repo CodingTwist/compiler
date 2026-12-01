@@ -150,11 +150,10 @@ describe("debug source tracking", () => {
     let raw = 0;
     dp.createFunction("f").build((ctx) => {
       ctx.if(hand.has(Item.STICK), (c) => c.say("verb"));
+      // Kept short enough for one line: the lint points at the `ifItems` call itself.
+      const [chain, self] = [ctx.execute(), Selector.self()];
       raw = here() + 1;
-      ctx
-        .execute()
-        .ifItems(Selector.self(), Slot.MAINHAND, Item.STICK)
-        .run((c) => c.say("raw"));
+      chain.ifItems(self, Slot.MAINHAND, Item.STICK).run((c) => c.say("raw"));
     });
     const found = dp.report().lints.filter((l) => l.rule === "plumbing");
     expect(found).toHaveLength(1);
