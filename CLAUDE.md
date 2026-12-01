@@ -16,8 +16,11 @@ un-opinionated, the opinions live in the upper layers.
 | [`spool`](spool/CLAUDE.md) | conveniences  | Opt-in `KitPlugin`s composed from helix's public API. Nothing on by default.               |
 | [`twine`](twine/CLAUDE.md) | framework     | The opinionated layer: NestJS-style module / area / lifecycle composition of a whole pack. |
 
-The `helix` command lives beside them in [`cli`](cli/CLAUDE.md) (`helix-cli`), so it can take
+The `helix` command lives beside them in [`cli`](cli/CLAUDE.md), so it can take
 dependencies the compiler shouldn't. Packs add it as a dev dependency.
+
+On npm they are `@helix-mc/helix`, `@helix-mc/spool`, `@helix-mc/twine` and `@helix-mc/cli`;
+import them by those names everywhere, including `declare module` augmentations.
 
 The governing stance: **helix is un-opinionated, twine is opinionated, spool is the opt-in
 middle.** If something feels like a _shortcut_ or a _best practice_ rather than a
@@ -26,12 +29,19 @@ primitive, it does not belong in helix - push it up to spool or twine. See
 
 ## How they link (read this before debugging stale types)
 
-`spool` and `twine` depend on helix (and each other) via `file:../<pkg>` - they consume
-the **built `dist/`**, symlinked into `node_modules`, not the source. So:
+`spool`, `twine` and `cli` list helix (and twine lists spool) twice: a `peerDependency`
+(`^<version>`, what npm installs, so a pack has one helix copy for `instanceof` and type
+augmentation) and a `file:../<pkg>` devDependency (the local link). They consume the
+**built `dist/`**, symlinked into `node_modules`, not the source. So:
 
 - After changing a package's source, **`npm run build` it** before any consumer sees the
   new types/behaviour. A stale `dist/` silently hides breaking changes.
 - Build downward-up: helix first, then spool, then twine.
+- On a minor version bump (0.1 -> 0.2), bump the peer ranges too, or the local link stops
+  satisfying them.
+- `npm pack` / `npm publish` run `prepack` (clean + build). helix's tarball leaves out the
+  version JSON; users fetch it with `npx helix data`. Check a release with `npm pack` and
+  an install into an empty folder.
 
 ## Conventions shared across every package
 

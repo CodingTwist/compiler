@@ -1,5 +1,5 @@
 // The options and shape of one event handler, and how its registration arguments are read.
-import type { Detector, FunctionContext } from "helix";
+import type { Detector, FunctionContext } from "@helix-mc/helix";
 
 /** How a handler is polled. */
 export interface OnOptions {

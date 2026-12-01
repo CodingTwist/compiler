@@ -1,5 +1,5 @@
 // The boss module's state, and the selectors, scores and bar helpers every layer uses.
-import { EntityType, Id, ScoreTarget, Selector } from "helix";
+import { EntityType, Id, ScoreTarget, Selector } from "@helix-mc/helix";
 import type {
   Datapack,
   FunctionContext,
@@ -8,7 +8,7 @@ import type {
   Objective,
   Pos,
   Score,
-} from "helix";
+} from "@helix-mc/helix";
 import type { AreaTrigger } from "../../core/module.interface";
 import type {
   Ability,

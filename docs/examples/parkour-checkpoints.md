@@ -21,7 +21,7 @@ import {
   Color,
   Component,
   and,
-} from "helix";
+} from "@helix-mc/helix";
 import { START, CHECKPOINT_1, CHECKPOINT_2, FINISH } from "./course";
 import {
   dp,
@@ -90,14 +90,14 @@ dp.tick(() => {
     });
 });
 // @filename: course.ts
-import { Pos } from "helix";
+import { Pos } from "@helix-mc/helix";
 
 export const START = Pos(0, 64, 0);
 export const CHECKPOINT_1 = Pos(12, 70, 4);
 export const CHECKPOINT_2 = Pos(20, 78, -6);
 export const FINISH = Pos(31, 85, 0);
 // @filename: pack.ts
-import { Datapack, v26_3, Selector } from "helix";
+import { Datapack, v26_3, Selector } from "@helix-mc/helix";
 
 export const dp = new Datapack("parkour", v26_3);
 
@@ -108,7 +108,7 @@ export const restart = restartObj.score(Selector.self());
 export const timer = dp.objective("pk_ticks").score(Selector.self());
 export const best = dp.objective("pk_best").score(Selector.self());
 // @filename: runs.ts
-import { Selector } from "helix";
+import { Selector } from "@helix-mc/helix";
 import { START, CHECKPOINT_1, CHECKPOINT_2 } from "./course";
 import { dp, checkpoint, timer, restart } from "./pack";
 
@@ -129,7 +129,7 @@ export const respawn = dp.createFunction("respawn").build((ctx) => {
     );
 });
 // @filename: finish.ts
-import { Selector, triggerCmd, text, Color, click, hover } from "helix";
+import { Selector, triggerCmd, text, Color, click, hover } from "@helix-mc/helix";
 import { dp, restartObj, checkpoint, timer, best } from "./pack";
 
 export const finish = dp.createFunction("finish").build((ctx) => {

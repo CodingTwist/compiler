@@ -3,9 +3,9 @@
  *
  * This barrel only exports types; nothing is active until you install plugins:
  *
- *   import { installKit } from "spool";
- *   import { holding } from "spool/plugins/holding";
- *   import { clip } from "spool/plugins/clip";
+ *   import { installKit } from "@helix-mc/spool";
+ *   import { holding } from "@helix-mc/spool/plugins/holding";
+ *   import { clip } from "@helix-mc/spool/plugins/clip";
  *   installKit([holding, clip]);
  *
  * To add a plugin, see spool/CLAUDE.md.

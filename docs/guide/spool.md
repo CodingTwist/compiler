@@ -4,8 +4,8 @@ spool is a set of opt-in plugins built on helix's public API. Nothing is on unti
 install it.
 
 ```ts
-import { installKit } from "spool";
-import { holding } from "spool/plugins/holding";
+import { installKit } from "@helix-mc/spool";
+import { holding } from "@helix-mc/spool/plugins/holding";
 
 installKit([holding]);
 ```

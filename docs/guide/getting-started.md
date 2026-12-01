@@ -5,7 +5,7 @@ Write a datapack in TypeScript and compile it for any supported Minecraft versio
 ## Write a pack
 
 ```ts
-import { Datapack, Selector, v26_2 } from "helix";
+import { Datapack, Selector, v26_2 } from "@helix-mc/helix";
 
 const dp = new Datapack("mypack", v26_2);
 

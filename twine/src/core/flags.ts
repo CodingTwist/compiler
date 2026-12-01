@@ -1,5 +1,5 @@
-import type { Datapack, FunctionContext, Score } from "helix";
-import { ScoreTarget } from "helix";
+import type { Datapack, FunctionContext, Score } from "@helix-mc/helix";
+import { ScoreTarget } from "@helix-mc/helix";
 
 /** Scoreboard objective holding every area's `active` flag (`#<area> active`). */
 export const ACTIVE_OBJECTIVE = "active";

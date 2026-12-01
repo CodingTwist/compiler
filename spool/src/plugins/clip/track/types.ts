@@ -1,5 +1,5 @@
 // The interface every clip track implements.
-import type { FunctionContext } from "helix";
+import type { FunctionContext } from "@helix-mc/helix";
 
 export type TrackMode = "smooth" | "frame";
 

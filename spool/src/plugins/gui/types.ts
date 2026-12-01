@@ -6,7 +6,7 @@ import type {
   ModelRef,
   Selector,
   TellrawPart,
-} from "helix";
+} from "@helix-mc/helix";
 import type { GuiHost } from "./host";
 
 /** A slot the player puts items into; anything `accepts` doesn't match is pushed back out. */

@@ -5,7 +5,7 @@ your pack in TypeScript - typed selectors, scores, items, blocks, NBT and comman
 compile it straight to `.mcfunction` and JSON, version-profile aware.
 
 ```ts
-import { Datapack, v26_2, Selector, Item } from "helix";
+import { Datapack, v26_2, Selector, Item } from "@helix-mc/helix";
 
 const dp = new Datapack("welcome", v26_2);
 

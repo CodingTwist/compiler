@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Arrow, Datapack, v26_3 } from "helix";
+import { Arrow, Datapack, v26_3 } from "@helix-mc/helix";
 import { shoot } from "./shoot";
 
 describe("shoot", () => {

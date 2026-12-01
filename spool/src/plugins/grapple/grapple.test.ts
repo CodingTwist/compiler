@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { Datapack, v26_2, Block } from "helix";
+import { Datapack, v26_2, Block } from "@helix-mc/helix";
 import { installKit } from "../../kit";
 import { playerMotion } from "../player_motion";
 import { raycast } from "../raycast";

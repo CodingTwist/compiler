@@ -1,6 +1,6 @@
 // The `ModuleScope` a module's `register` receives.
-import { Range } from "helix";
-import type { Datapack, Dimension, Score } from "helix";
+import { Range } from "@helix-mc/helix";
+import type { Datapack, Dimension, Score } from "@helix-mc/helix";
 import type { ModuleScope } from "../module.interface";
 
 /**

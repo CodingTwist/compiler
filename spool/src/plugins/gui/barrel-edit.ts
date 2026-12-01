@@ -13,8 +13,8 @@ import {
   Selector,
   Slot,
   Sort,
-} from "helix";
-import type { Datapack, FunctionContext } from "helix";
+} from "@helix-mc/helix";
+import type { Datapack, FunctionContext } from "@helix-mc/helix";
 import type { GuiState } from "./context";
 import { barrelHost, VIEW } from "./host";
 import type { Layout } from "./layout";

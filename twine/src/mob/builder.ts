@@ -1,9 +1,9 @@
-import { TICKS_PER_SECOND } from "helix";
-import type { FunctionContext } from "helix";
+import { TICKS_PER_SECOND } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import {
   MobBuilder as SpoolMobBuilder,
   type MobState,
-} from "spool/plugins/mob";
+} from "@helix-mc/spool/plugins/mob";
 import { every } from "../core/events";
 import { defineModule } from "../core/module.decorator";
 import type { DatapackModule } from "../core/module.interface";

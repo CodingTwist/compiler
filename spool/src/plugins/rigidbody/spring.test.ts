@@ -10,7 +10,7 @@ import {
   buildDatapack,
   math,
   v26_3,
-} from "helix";
+} from "@helix-mc/helix";
 import { installKit } from "../../kit";
 import { rigidbody } from ".";
 

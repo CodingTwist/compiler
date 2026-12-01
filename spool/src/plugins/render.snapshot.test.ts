@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { Datapack, v26_2, v26_3 } from "helix";
+import { Datapack, v26_2, v26_3 } from "@helix-mc/helix";
 import { installKit } from "../kit";
 import { playerMotion } from "./player_motion";
 import { raycast } from "./raycast";

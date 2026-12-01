@@ -6,7 +6,7 @@ import {
   Block,
   Selector,
   v1_21_4,
-} from "helix";
+} from "@helix-mc/helix";
 import { installKit } from "../../kit";
 import { clip } from ".";
 

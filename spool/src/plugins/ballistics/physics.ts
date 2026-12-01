@@ -1,5 +1,5 @@
 // Vanilla projectile integration, the trajectory basis the solver inverts, and closest approach.
-import type { Vec3 } from "helix";
+import type { Vec3 } from "@helix-mc/helix";
 import type { ProjectileProfile } from "./projectiles";
 
 /** Mutable integrator state: position and velocity, both in blocks (per tick for `v`). */

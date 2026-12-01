@@ -6,8 +6,8 @@
  * `item modify` inside an `inventory_changed` reward fires the trigger again at once, so without
  * the guard the body would run twice. Needs no install.
  */
-import { Selector } from "helix";
-import type { Datapack, FunctionContext, FunctionRef, Trigger } from "helix";
+import { Selector } from "@helix-mc/helix";
+import type { Datapack, FunctionContext, FunctionRef, Trigger } from "@helix-mc/helix";
 
 export function itemEvent(
   dp: Datapack,

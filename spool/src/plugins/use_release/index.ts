@@ -9,8 +9,8 @@
  * Use is seen by the `using_item` advancement, so a held use costs nothing until it ends.
  * Both run as and at the player. Needs no install.
  */
-import { Selector, Trigger } from "helix";
-import type { Datapack, FunctionContext, Item } from "helix";
+import { Selector, Trigger } from "@helix-mc/helix";
+import type { Datapack, FunctionContext, Item } from "@helix-mc/helix";
 
 export interface UseReleaseOptions {
   readonly item: Item;

@@ -58,7 +58,7 @@ ships without comments.
 Turn a pass off to see what it changed, or to rule it out when output looks wrong.
 
 ```ts compile
-import { Datapack, v26_2, Selector } from "helix";
+import { Datapack, v26_2, Selector } from "@helix-mc/helix";
 
 const dp = new Datapack("game", v26_2, undefined, {
   optimize: { inline: false, group: false },

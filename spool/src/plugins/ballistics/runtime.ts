@@ -8,8 +8,8 @@ import {
   ScoreVec3,
   Selector,
   math,
-} from "helix";
-import type { FunctionContext, FunctionRef, Score } from "helix";
+} from "@helix-mc/helix";
+import type { FunctionContext, FunctionRef, Score } from "@helix-mc/helix";
 import { DEFAULT_SHELL, shellFuse, summonShell } from "./shell";
 import { trajectoryBasis } from "./physics";
 import { MOTION_AXIS_LIMIT } from "./projectiles";

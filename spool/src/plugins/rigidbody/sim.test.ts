@@ -1,7 +1,7 @@
 // Drops bodies in the helix simulator and checks they land, slide, bounce and stack sensibly.
 import { describe, expect, it } from "vitest";
-import { Datapack, Item, Sim, buildDatapack, quat, v26_3 } from "helix";
-import type { Quat } from "helix";
+import { Datapack, Item, Sim, buildDatapack, quat, v26_3 } from "@helix-mc/helix";
+import type { Quat } from "@helix-mc/helix";
 import { installKit } from "../../kit";
 import { rigidbody } from ".";
 

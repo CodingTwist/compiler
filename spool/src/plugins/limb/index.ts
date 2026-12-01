@@ -10,7 +10,7 @@
  * are solved on world axes: easing a turn and a frame separately would swing the feet. Needs 26.3.
  */
 
-import type { Datapack } from "helix";
+import type { Datapack } from "@helix-mc/helix";
 import { framesInit, poseBones, storeFrames, summonBones } from "./bone";
 import { solve } from "./solve";
 import { createState } from "./state";

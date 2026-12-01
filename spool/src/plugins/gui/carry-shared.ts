@@ -1,5 +1,5 @@
-import { Objective, Predicate } from "helix";
-import type { Datapack, PredicateRef } from "helix";
+import { Objective, Predicate } from "@helix-mc/helix";
+import type { Datapack, PredicateRef } from "@helix-mc/helix";
 
 const owners = new WeakMap<Datapack, Objective>();
 const sneakings = new WeakMap<Datapack, PredicateRef>();

@@ -1,6 +1,6 @@
 // The `onDisable` / `onEnable` hooks a module switch runs, cascading to the modules below it.
-import { Range } from "helix";
-import type { Datapack, FunctionContext, FunctionRef, Score } from "helix";
+import { Range } from "@helix-mc/helix";
+import type { Datapack, FunctionContext, FunctionRef, Score } from "@helix-mc/helix";
 import type { ModuleRef } from "../module.interface";
 import type { ModuleSwitches } from "../flags";
 import type { Graph } from "../graph";

@@ -10,10 +10,10 @@ import {
   Selector,
   Slot,
   TICKS_PER_SECOND,
-} from "helix";
-import type { Datapack, ItemSlot } from "helix";
-import { atLeast, renderValue } from "helix/internal";
-import { hashOf } from "spool";
+} from "@helix-mc/helix";
+import type { Datapack, ItemSlot } from "@helix-mc/helix";
+import { atLeast, renderValue } from "@helix-mc/helix/internal";
+import { hashOf } from "@helix-mc/spool";
 import { declOf } from "./state";
 import type { ItemParts } from "./types";
 

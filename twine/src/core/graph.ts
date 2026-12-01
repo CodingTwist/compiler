@@ -1,4 +1,4 @@
-import type { Dimension } from "helix";
+import type { Dimension } from "@helix-mc/helix";
 import {
   getModuleFactory,
   getModuleMetadata,

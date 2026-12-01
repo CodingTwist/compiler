@@ -1,5 +1,5 @@
-import { Component, Path, TellrawText, text } from "helix";
-import type { FunctionContext, TellrawPart } from "helix";
+import { Component, Path, TellrawText, text } from "@helix-mc/helix";
+import type { FunctionContext, TellrawPart } from "@helix-mc/helix";
 import type {
   GrappleSelectors,
   Scratch,

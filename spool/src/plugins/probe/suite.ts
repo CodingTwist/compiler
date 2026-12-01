@@ -11,8 +11,8 @@ import {
   Selector,
   Time,
   text,
-} from "helix";
-import type { Detector } from "helix";
+} from "@helix-mc/helix";
+import type { Detector } from "@helix-mc/helix";
 
 /** One in-game test: do something, wait, then check the world says what it should. */
 export interface ProbeCase {

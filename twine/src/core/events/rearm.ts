@@ -1,5 +1,5 @@
 // Re-arms a module's `once` handlers.
-import type { Datapack, FunctionContext } from "helix";
+import type { Datapack, FunctionContext } from "@helix-mc/helix";
 import { EventLatches } from "./latches";
 import { getEventHandlers } from "./register";
 

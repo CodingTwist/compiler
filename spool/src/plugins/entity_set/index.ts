@@ -1,5 +1,5 @@
-import { Datapack, Selector } from "helix";
-import type { FunctionContext } from "helix";
+import { Datapack, Selector } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 
 /**
@@ -34,7 +34,7 @@ export class EntitySet {
 
 // Declares `dp.entitySet()` for the type checker; the plugin's `install()` adds it at
 // runtime.
-declare module "helix" {
+declare module "@helix-mc/helix" {
   interface Datapack {
     /** An {@link EntitySet} for `name`. */
     entitySet(name: string): EntitySet;

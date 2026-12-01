@@ -1,6 +1,6 @@
 // Places the anchor marker where the web hits.
-import { Pos, Range } from "helix";
-import type { FunctionContext } from "helix";
+import { Pos, Range } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import type { GrappleConfig } from "./config";
 import type { GrappleSelectors } from "./selectors";
 import type { StateRepository } from "./repository";

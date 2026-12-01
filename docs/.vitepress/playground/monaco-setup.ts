@@ -40,8 +40,8 @@ export async function setupMonaco(): Promise<typeof monaco> {
     moduleResolution: monaco.languages.typescript.ModuleResolutionKind.NodeJs,
     baseUrl: "file:///",
     paths: {
-      helix: ["node_modules/helix/dist/index.d.ts"],
-      "helix/browser": ["node_modules/helix/dist/browser.d.ts"],
+      "@helix-mc/helix": ["node_modules/helix/dist/index.d.ts"],
+      "@helix-mc/helix/browser": ["node_modules/helix/dist/browser.d.ts"],
     },
     allowNonTsExtensions: true,
     strict: false,

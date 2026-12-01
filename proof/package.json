@@ -27,10 +27,10 @@
   "author": "Sam Hardy",
   "license": "MIT",
   "dependencies": {
-    "helix": "file:../helix",
-    "spool": "file:../spool",
-    "tsx": "^4.19.0",
-    "twine": "file:../twine"
+    "@helix-mc/helix": "file:../helix",
+    "@helix-mc/spool": "file:../spool",
+    "@helix-mc/twine": "file:../twine",
+    "tsx": "^4.19.0"
   },
   "devDependencies": {
     "@types/node": "^25.3.1",

@@ -1,5 +1,5 @@
 // A clip's shared state, and how its duration, mode and frame period are worked out.
-import type { Datapack, FunctionContext } from "helix";
+import type { Datapack, FunctionContext } from "@helix-mc/helix";
 import type { Track } from "./track";
 
 export type Emit = (ctx: FunctionContext) => void;

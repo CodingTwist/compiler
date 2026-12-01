@@ -1,7 +1,7 @@
 // `proof test [filter] [--verbose]` - runs the Java game tests and reports them.
 // `proof install <world>` - writes the same pack into a save, to play with it by hand.
 import path from "path";
-import type { Datapack } from "helix";
+import type { Datapack } from "@helix-mc/helix";
 import { runTests } from "./gametest";
 
 /** The pack under test, anchored to the package: the CLI is meant to run from anywhere. */

@@ -4,7 +4,7 @@ import type {
   Dimension,
   IdentifiedEntityNbt,
   Pos,
-} from "helix";
+} from "@helix-mc/helix";
 import type { AreaTrigger, ConfiguredModule } from "../core/module.interface";
 import { defineModule } from "../core/module.decorator";
 import { BossModule } from "./module";

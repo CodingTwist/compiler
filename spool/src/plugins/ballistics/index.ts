@@ -1,5 +1,5 @@
-import { Datapack, FunctionContext } from "helix";
-import type { FunctionRef, Vec3 } from "helix";
+import { Datapack, FunctionContext } from "@helix-mc/helix";
+import type { FunctionRef, Vec3 } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 import { PROJECTILES } from "./projectiles";
 import { defineRuntimeShot } from "./runtime";
@@ -58,7 +58,7 @@ export type { LaunchOptions, LaunchSolution } from "./launch";
  * });
  * ```
  */
-declare module "helix" {
+declare module "@helix-mc/helix" {
   interface FunctionContext {
     /**
      * Solves a launch from `from` to `to` at build time and emits the `/summon`.

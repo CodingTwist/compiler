@@ -1,4 +1,4 @@
-import { EntityType, Selector } from "helix";
+import { EntityType, Selector } from "@helix-mc/helix";
 import type {
   Datapack,
   FunctionContext,
@@ -6,7 +6,7 @@ import type {
   Objective,
   Quat,
   Score,
-} from "helix";
+} from "@helix-mc/helix";
 import type { Rig } from "../../rig";
 import type { MobStates } from "../types";
 import { memberPose, type ResolvedGesture } from "../gesture";

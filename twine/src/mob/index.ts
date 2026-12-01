@@ -3,12 +3,12 @@
 import {
   writeMobPreview as writePreview,
   type MobPreviewOpts,
-} from "spool/plugins/mob";
+} from "@helix-mc/spool/plugins/mob";
 import type { MobModuleRef } from "./types";
 
 export { defineMob, MobBuilder } from "./builder";
 export type { MobModuleOpts, MobModuleRef } from "./types";
-export type { MobPreview, MobPreviewOpts, MobStates } from "spool/plugins/mob";
+export type { MobPreview, MobPreviewOpts, MobStates } from "@helix-mc/spool/plugins/mob";
 
 /** Writes an HTML page that renders a mob module's rig and plays its gestures. */
 export function writeMobPreview(

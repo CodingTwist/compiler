@@ -7,7 +7,7 @@ import {
   v26_2,
   v26_3,
   v26_4_snapshot_8,
-} from "helix";
+} from "@helix-mc/helix";
 import { inertBase } from "./inert";
 
 describe("inertItem", () => {

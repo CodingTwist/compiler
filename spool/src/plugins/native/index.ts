@@ -1,5 +1,5 @@
-import { FunctionContext, Id } from "helix";
-import type { Selector, Pos } from "helix";
+import { FunctionContext, Id } from "@helix-mc/helix";
+import type { Selector, Pos } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 
 // The builder `ctx.native(...)` returns, for chaining `.fallback(...)`.
@@ -28,7 +28,7 @@ export class PaperOps {
   }
 }
 
-declare module "helix" {
+declare module "@helix-mc/helix" {
   interface FunctionContext {
     /**
      * The companion Paper plugin's ops. Only emitted on `target: "paper"` builds. See

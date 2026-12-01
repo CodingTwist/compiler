@@ -1,7 +1,7 @@
 // Emits a clip's functions: the smooth play/reverse, baked frames, and the tick driver.
-import { FOREVER, FunctionId, ScoreTarget, Time } from "helix";
-import { FunctionNode } from "helix/internal";
-import type { Countdown, FunctionContext } from "helix";
+import { FOREVER, FunctionId, ScoreTarget, Time } from "@helix-mc/helix";
+import { FunctionNode } from "@helix-mc/helix/internal";
+import type { Countdown, FunctionContext } from "@helix-mc/helix";
 import { activeTracks, resolve, type ClipState } from "./resolve";
 
 /** Generates every function the clip's used drivers need. */

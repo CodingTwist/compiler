@@ -2,10 +2,10 @@
  * Keyframe sampling for the timeline engine. The maths itself (`lerp`, `quat`...) lives in
  * helix.
  */
-import { lerp, lerpVec3 } from "helix";
-import type { Vec3, NbtInput } from "helix";
+import { lerp, lerpVec3 } from "@helix-mc/helix";
+import type { Vec3, NbtInput } from "@helix-mc/helix";
 
-export { lerp, lerpVec3 } from "helix";
+export { lerp, lerpVec3 } from "@helix-mc/helix";
 
 /** How a keyframe segment is traversed up to the *next* keyframe. */
 export type Ease = "linear" | "step";

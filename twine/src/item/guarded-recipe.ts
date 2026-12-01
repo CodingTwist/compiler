@@ -1,7 +1,7 @@
 // A shapeless recipe that undoes crafts made from the wrong items (vanilla recipes only match the
 // item id, so any custom item on the same base would do).
-import { Item, RecipeDef, Selector, Time, Trigger, asItem } from "helix";
-import type { Datapack, ItemLike, RecipeRef } from "helix";
+import { Item, RecipeDef, Selector, Time, Trigger, asItem } from "@helix-mc/helix";
+import type { Datapack, ItemLike, RecipeRef } from "@helix-mc/helix";
 
 /**
  * Registers `name`, a shapeless recipe making `count` of `output` from `inputs`, and the events

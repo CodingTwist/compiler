@@ -9,7 +9,7 @@ import { spawn } from "child_process";
 import fs from "fs";
 import path from "path";
 import { render } from "ink";
-import type { Datapack, ProfileDump } from "helix";
+import type { Datapack, ProfileDump } from "@helix-mc/helix";
 import { dumpTime, listProfiles, PROFILE_DIR } from "../report/profile-file.js";
 import { App } from "./App.js";
 import { root as rootState, type Data, type Row } from "./model.js";

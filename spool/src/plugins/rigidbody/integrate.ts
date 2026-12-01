@@ -1,5 +1,5 @@
 // One integration step for the executing body: gravity, damping, position and orientation.
-import { math } from "helix";
+import { math } from "@helix-mc/helix";
 import { type RigidState } from "./state";
 import type { RigidTuning } from "./tuning";
 

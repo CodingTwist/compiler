@@ -1,5 +1,5 @@
 /** Seconds-to-ticks conversion for clips. */
-import { TICKS_PER_SECOND } from "helix";
+import { TICKS_PER_SECOND } from "@helix-mc/helix";
 
 /**
  * Whole ticks for `seconds`, rounded.

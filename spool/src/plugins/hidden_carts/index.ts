@@ -10,7 +10,7 @@
  * Every texture is copied from the client jar when the resource pack is written. Also blanks the
  * chest minecart's name, which a carried GUI's title would otherwise show.
  */
-import type { Datapack } from "helix";
+import type { Datapack } from "@helix-mc/helix";
 import { redrawCarts } from "./redraw";
 
 /** On a cart that stays invisible. */

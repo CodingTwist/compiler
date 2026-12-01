@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { Item } from "helix";
+import { Item } from "@helix-mc/helix";
 import { editLayout, resolveLayout } from "./layout";
 
 const filler = Item.STONE;

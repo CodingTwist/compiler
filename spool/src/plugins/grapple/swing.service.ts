@@ -1,4 +1,4 @@
-import type { FunctionContext } from "helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import { DEBUG, LOG } from "./tuning";
 import { senseSwingState, solveConstraint } from "./physics";
 import type { PlayerMotion } from "../player_motion";

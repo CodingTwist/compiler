@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Datapack, Item, Selector, v26_3 } from "helix";
+import { Datapack, Item, Selector, v26_3 } from "@helix-mc/helix";
 import { useRelease } from ".";
 
 describe("useRelease", () => {

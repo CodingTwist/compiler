@@ -1,6 +1,6 @@
 // Runs each plugin's tick from the root tick, once, while any module that used it is on.
-import { Range, ScoreTarget } from "helix";
-import type { Datapack, FunctionContext, FunctionRef } from "helix";
+import { Range, ScoreTarget } from "@helix-mc/helix";
+import type { Datapack, FunctionContext, FunctionRef } from "@helix-mc/helix";
 import type { ModuleRef } from "../module.interface";
 import type { GateCheck } from "./switches";
 import type { PluginTick } from "./tick-owners";

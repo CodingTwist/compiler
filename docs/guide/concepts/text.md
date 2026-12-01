@@ -17,7 +17,7 @@ ctx.tellraw(Selector.allPlayers(), [text("Hi ").color(Color.GOLD), "there"]);
 ## Style a message
 
 ```ts compile
-import { Datapack, v26_2, Selector, text, Color } from "helix";
+import { Datapack, v26_2, Selector, text, Color } from "@helix-mc/helix";
 
 const dp = new Datapack("ui", v26_2);
 
@@ -40,7 +40,7 @@ dp.createFunction("banner").build((ctx) => {
 | `hover.text(parts)`   | tooltip                         |
 
 ```ts compile
-import { Datapack, v26_2, Selector, text, Color, click, hover } from "helix";
+import { Datapack, v26_2, Selector, text, Color, click, hover } from "@helix-mc/helix";
 
 const dp = new Datapack("ui", v26_2);
 

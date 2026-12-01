@@ -1,6 +1,6 @@
 // Per-player room membership for `entrances` areas.
-import { Range, Selector } from "helix";
-import type { Datapack, Objective } from "helix";
+import { Range, Selector } from "@helix-mc/helix";
+import type { Datapack, Objective } from "@helix-mc/helix";
 import type { ModuleRef } from "./module.interface";
 import type { Graph } from "./graph";
 

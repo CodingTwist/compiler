@@ -1,6 +1,6 @@
 // RELEASE: flings the player on let-go.
-import { math } from "helix";
-import type { FunctionContext } from "helix";
+import { math } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import type { SwingScratch } from "../state";
 import type { PhysicsDeps } from "./types";
 

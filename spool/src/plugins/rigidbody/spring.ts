@@ -1,6 +1,6 @@
 // Points fixed to a body, and rope-like springs pulling on them.
-import { math } from "helix";
-import type { FunctionContext, Score, ScoreVec3 } from "helix";
+import { math } from "@helix-mc/helix";
+import type { FunctionContext, Score, ScoreVec3 } from "@helix-mc/helix";
 import { type RigidState } from "./state";
 import { halfExtents } from "./world";
 

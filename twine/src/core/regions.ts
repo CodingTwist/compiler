@@ -1,5 +1,5 @@
-import type { FunctionContext } from "helix";
-import { Pos, Selector } from "helix";
+import type { FunctionContext } from "@helix-mc/helix";
+import { Pos, Selector } from "@helix-mc/helix";
 import type { AreaTrigger, Zone } from "./area";
 
 /** The zones of a geometric trigger. `score` and `players` triggers have none. */

@@ -580,7 +580,7 @@ rebuild the handler map per version.
   (kill, tp, title, playsound, summon), it stays `ctx.<cmd>()`. Planned next: `inventory`
   (`give`/`has`/`clear`) and `effects`. Handles on `Selector` are real class methods, not
   augmentations: once helix augments `Selector` itself, TS stops merging consumers'
-  `declare module "helix"` additions (spool's `holding`) through the named re-export, and the
+  `declare module "@helix-mc/helix"` additions (spool's `holding`) through the named re-export, and the
   handle files would form an import cycle. `Pos.slot` is an augmentation (values can't import
   frontend), which is safe because `Pos` reaches the barrel through `export *`.
 - **No hand-built command fragments in handlers ("typed concepts not strings").** Domain values -

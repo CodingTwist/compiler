@@ -1,4 +1,4 @@
-import { Pos, Range } from "helix";
+import { Pos, Range } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 import { globalConversionTail } from "./global-conversion";
 

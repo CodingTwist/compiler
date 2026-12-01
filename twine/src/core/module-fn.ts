@@ -1,5 +1,5 @@
 // Functions a module owns and other modules call, without writing its path out.
-import type { Datapack, FunctionRef } from "helix";
+import type { Datapack, FunctionRef } from "@helix-mc/helix";
 import { getModuleMetadata, isConfiguredModule } from "./module.decorator";
 import type { ModuleRef } from "./module.interface";
 

@@ -1,6 +1,6 @@
 // Solver passes over the contact slots, and pushing bodies back out of what they sank into.
-import { math } from "helix";
-import type { FunctionContext, FunctionRef } from "helix";
+import { math } from "@helix-mc/helix";
+import type { FunctionContext, FunctionRef } from "@helix-mc/helix";
 import { VERTICES, type RigidState } from "./state";
 import type { RigidTuning } from "./tuning";
 

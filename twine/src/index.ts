@@ -10,8 +10,8 @@ export {
   DIFFICULTY,
   defineDifficulty,
   setDifficulty,
-} from "spool/plugins/difficulty";
-export type { Difficulty } from "spool/plugins/difficulty";
+} from "@helix-mc/spool/plugins/difficulty";
+export type { Difficulty } from "@helix-mc/spool/plugins/difficulty";
 export { Bench, CustomItem, Upgrade } from "./item/decorators";
 export {
   BenchCarry,

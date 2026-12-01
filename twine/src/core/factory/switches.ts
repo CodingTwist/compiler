@@ -1,7 +1,7 @@
 // Per-module `disable` / `enable` functions for switching a module off in game.
-import { Advancement, Range } from "helix";
-import { advancementDefs } from "helix/internal";
-import type { Datapack, FunctionRef, Score } from "helix";
+import { Advancement, Range } from "@helix-mc/helix";
+import { advancementDefs } from "@helix-mc/helix/internal";
+import type { Datapack, FunctionRef, Score } from "@helix-mc/helix";
 import type { ModuleMetadata, ModuleRef } from "../module.interface";
 import type { ActiveFlags, ModuleSwitches } from "../flags";
 import type { Graph } from "../graph";

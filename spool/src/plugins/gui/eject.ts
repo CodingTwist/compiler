@@ -1,5 +1,5 @@
-import { EntityType, Item, ItemEntity, Pos, Selector, Slot } from "helix";
-import type { Condition, Datapack, FunctionContext, MacroFn } from "helix";
+import { EntityType, Item, ItemEntity, Pos, Selector, Slot } from "@helix-mc/helix";
+import type { Condition, Datapack, FunctionContext, MacroFn } from "@helix-mc/helix";
 import type { GuiHost } from "./host";
 
 export type Ejector = MacroFn<{ slot: number }>;

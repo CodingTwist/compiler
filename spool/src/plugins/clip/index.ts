@@ -4,8 +4,8 @@
  * Pure animation. World tricks like block/display swapping belong in the app.
  */
 
-import { Datapack } from "helix";
-import type { DisplayValue } from "helix";
+import { Datapack } from "@helix-mc/helix";
+import type { DisplayValue } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 import { Clip } from "./clip";
 import { Cutscene } from "./cutscene";
@@ -36,7 +36,7 @@ export { secondsToTicks } from "./time";
 // --- The plugin ------------------------------------------------------------
 // Declares `dp.clip()`/`dp.cutscene()` for the type checker; `install()` adds them at
 // runtime.
-declare module "helix" {
+declare module "@helix-mc/helix" {
   interface Datapack {
     /**
      * Starts a {@link Clip} for a display model.

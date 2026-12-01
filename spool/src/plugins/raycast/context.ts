@@ -1,5 +1,5 @@
-import { Objective, ScoreTarget, ScoreVec3 } from "helix";
-import type { Datapack, FunctionRef } from "helix";
+import { Objective, ScoreTarget, ScoreVec3 } from "@helix-mc/helix";
+import type { Datapack, FunctionRef } from "@helix-mc/helix";
 
 /** A bound scoreboard slot - what `Objective.score(...)` yields. */
 type Score = ReturnType<Objective["score"]>;

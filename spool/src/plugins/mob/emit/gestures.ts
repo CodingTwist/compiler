@@ -1,5 +1,5 @@
-import { Range } from "helix";
-import type { Datapack, FunctionContext, FunctionRef } from "helix";
+import { Range } from "@helix-mc/helix";
+import type { Datapack, FunctionContext, FunctionRef } from "@helix-mc/helix";
 import type { ResolvedGesture } from "../gesture";
 import type { MobParts } from "./parts";
 

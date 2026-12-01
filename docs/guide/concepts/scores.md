@@ -19,7 +19,7 @@ Use `add`/`set` with a number and `plus`/`times`/... with another score. Calls e
 callback you're inside, so there's no `ctx` to pass.
 
 ```ts compile
-import { Datapack, v26_2, ScoreTarget } from "helix";
+import { Datapack, v26_2, ScoreTarget } from "@helix-mc/helix";
 
 const dp = new Datapack("scores", v26_2);
 const game = dp.objective("game");
@@ -45,7 +45,7 @@ Comparisons return a condition for [`ctx.if`](/guide/concepts/conditions). They 
 number or another score.
 
 ```ts compile
-import { Datapack, v26_2, ScoreTarget } from "helix";
+import { Datapack, v26_2, ScoreTarget } from "@helix-mc/helix";
 
 const dp = new Datapack("scores", v26_2);
 const game = dp.objective("game");

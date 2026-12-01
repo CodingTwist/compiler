@@ -1,6 +1,6 @@
 // Claims the tick functions each module's `register` adds, so they tick under that module.
-import { advancementDefs } from "helix/internal";
-import type { Datapack, FunctionRef } from "helix";
+import { advancementDefs } from "@helix-mc/helix/internal";
+import type { Datapack, FunctionRef } from "@helix-mc/helix";
 import type { ModuleRef } from "../module.interface";
 import { getModuleFactory } from "../module.decorator";
 import type { Graph } from "../graph";

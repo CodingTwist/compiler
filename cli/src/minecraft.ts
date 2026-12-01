@@ -6,7 +6,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import type { HelixConfig } from "helix";
+import type { HelixConfig } from "@helix-mc/helix";
 
 /** The resolved instance: its `.minecraft` folder and the world save to use. */
 export interface MinecraftTarget {

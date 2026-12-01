@@ -25,7 +25,7 @@ const excalibur = Item.DIAMOND_SWORD.named("Excalibur").enchant(
 ## Give an item
 
 ```ts compile
-import { Datapack, v26_2, Selector, Item, Enchantment } from "helix";
+import { Datapack, v26_2, Selector, Item, Enchantment } from "@helix-mc/helix";
 
 const dp = new Datapack("loot", v26_2);
 

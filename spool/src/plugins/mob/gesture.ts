@@ -1,6 +1,6 @@
 // Gestures: one-shot rig animations, their defaults and pose timeline.
-import { addVec3, mulQuat, rotateAboutPivot, round6 } from "helix";
-import type { Detector, DisplayValue, Quat, Transform, Vec3 } from "helix";
+import { addVec3, mulQuat, rotateAboutPivot, round6 } from "@helix-mc/helix";
+import type { Detector, DisplayValue, Quat, Transform, Vec3 } from "@helix-mc/helix";
 import type { MobTick } from "./types";
 
 /**

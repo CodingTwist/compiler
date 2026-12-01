@@ -1,6 +1,6 @@
 // Body-body collisions: find nearby bodies, find contacts, solve them with the world contacts.
-import { EntityType, Range, Selector, math } from "helix";
-import type { FunctionContext } from "helix";
+import { EntityType, Range, Selector, math } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import { VERTICES, type RigidState } from "./state";
 import { defineAxes, findContacts, ownBox } from "./sat";
 import { prepareContact } from "./solve";

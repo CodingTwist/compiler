@@ -1,5 +1,5 @@
 // Per-tick scratch scores, and the slots one swing tick uses.
-import { Objective, ScoreTarget, ScoreVec3 } from "helix";
+import { Objective, ScoreTarget, ScoreVec3 } from "@helix-mc/helix";
 
 /** A bound scoreboard slot - what `Objective.score(...)` yields. */
 type Score = ReturnType<Objective["score"]>;

@@ -1,4 +1,4 @@
-import { Item, Enchantment, Range, SoundEvent, math } from "helix";
+import { Item, Enchantment, Range, SoundEvent, math } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 
 /**

@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import { describe, it, expect } from "vitest";
-import { Datapack, Selector, v1_21_4, buildDatapack } from "helix";
+import { Datapack, Selector, v1_21_4, buildDatapack } from "@helix-mc/helix";
 import { StateMachine } from "../src/state-machine";
 
 function compile(build: (dp: Datapack) => void): Map<string, string> {

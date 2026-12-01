@@ -1,6 +1,6 @@
 // Builds the admin mob menu: `/function <ns>:mobs` opens a dialog of groups and tags, each a page
 // of buttons that summon its mobs where you stand.
-import type { Datapack } from "helix";
+import type { Datapack } from "@helix-mc/helix";
 import type { Graph } from "../core/graph";
 import { buildMenu, titleCase } from "../core/menu";
 import type { MobModuleRef } from "./types";

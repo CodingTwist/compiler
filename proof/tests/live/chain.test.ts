@@ -1,6 +1,6 @@
 // helix's Sim stops a command chain where the game does, and `/compute` reads by provider id.
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { buildDatapack, Sim } from "helix";
+import { buildDatapack, Sim } from "@helix-mc/helix";
 import { useServer, type Mc } from "../../src/live";
 import { dp, objective } from "../pack";
 

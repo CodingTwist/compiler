@@ -1,6 +1,6 @@
 // Prints a cost report (`dp.report()`) for a terminal.
-import type { CostReport } from "helix";
-import { NBT_READ_MIN_PERIOD } from "helix/internal";
+import type { CostReport } from "@helix-mc/helix";
+import { NBT_READ_MIN_PERIOD } from "@helix-mc/helix/internal";
 
 /**
  * Human-readable summary of a {@link CostReport} for printing to a terminal.

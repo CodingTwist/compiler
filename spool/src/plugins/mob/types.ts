@@ -1,5 +1,5 @@
 // The public types of a custom mob: its bodies and states.
-import type { Datapack, FunctionContext, Score } from "helix";
+import type { Datapack, FunctionContext, Score } from "@helix-mc/helix";
 import type { Difficulty } from "../difficulty";
 
 /** Options for {@link MobBuilder.build}. */

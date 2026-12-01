@@ -1,4 +1,4 @@
-import { ignoreSourceFrames } from "helix";
+import { ignoreSourceFrames } from "@helix-mc/helix";
 import type { KitPlugin } from "./plugin";
 
 // Debug source tracking points at the plugin's caller, not plugin internals.

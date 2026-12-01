@@ -1,6 +1,6 @@
 /** Area geometry: zones a player can stand in, and the triggers that switch an area on. */
 
-import type { Selector } from "helix";
+import type { Selector } from "@helix-mc/helix";
 
 /** A world position / corner: `[x, y, z]`. */
 export type Vec3 = [number, number, number];

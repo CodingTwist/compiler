@@ -9,8 +9,8 @@ import {
   Slot,
   SoundEvent,
   SoundSource,
-} from "helix";
-import type { Datapack, FunctionContext, ItemSlot } from "helix";
+} from "@helix-mc/helix";
+import type { Datapack, FunctionContext, ItemSlot } from "@helix-mc/helix";
 import { hud } from "../hud";
 import type { Gui, GuiHost, GuiSlot, Held, SocketSlot } from "../gui";
 import type { BenchCarry, BenchOptions, ModParts, Mods } from "./types";

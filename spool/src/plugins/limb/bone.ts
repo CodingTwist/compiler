@@ -11,8 +11,8 @@ import {
   Selector,
   Unit,
   math,
-} from "helix";
-import type { FunctionContext, Score, ScoreVec3, Storage } from "helix";
+} from "@helix-mc/helix";
+import type { FunctionContext, Score, ScoreVec3, Storage } from "@helix-mc/helix";
 import type { LimbState } from "./state";
 
 /**

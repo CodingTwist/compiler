@@ -1,5 +1,5 @@
 // Solves the launch velocity that makes a projectile hit a target.
-import type { Vec3 } from "helix";
+import type { Vec3 } from "@helix-mc/helix";
 import {
   closestApproach,
   sampleAt,

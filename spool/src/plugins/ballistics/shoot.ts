@@ -1,5 +1,5 @@
-import { EntityAnchor, Path, Pos, ScoreVec3, Selector, math } from "helix";
-import type { FunctionContext } from "helix";
+import { EntityAnchor, Path, Pos, ScoreVec3, Selector, math } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import type { ShellFactory } from "./shell";
 
 const DEG = Math.PI / 180;

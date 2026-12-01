@@ -1,5 +1,5 @@
 // The table of every function the grapple plugin emits.
-import type { Datapack } from "helix";
+import type { Datapack } from "@helix-mc/helix";
 
 /**
  * Every function the plugin emits, created up front so bodies can reference each other.

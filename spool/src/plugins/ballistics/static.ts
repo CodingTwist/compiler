@@ -4,8 +4,8 @@
  * Costs one command and supports every {@link LaunchOptions}; use `runtime.ts` for moving
  * targets.
  */
-import { Pos, round6 } from "helix";
-import type { FunctionContext, Vec3 } from "helix";
+import { Pos, round6 } from "@helix-mc/helix";
+import type { FunctionContext, Vec3 } from "@helix-mc/helix";
 import { shellFuse, summonShell, type ShellOptions } from "./shell";
 import { solveLaunch } from "./solve";
 import type { LaunchOptions, LaunchSolution } from "./launch";

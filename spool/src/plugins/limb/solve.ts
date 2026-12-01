@@ -1,6 +1,6 @@
 // FABRIK: bends a leg's bone chain from its hip to the solved foot.
-import { math } from "helix";
-import type { FunctionContext, ScoreVec3 } from "helix";
+import { math } from "@helix-mc/helix";
+import type { FunctionContext, ScoreVec3 } from "@helix-mc/helix";
 import type { LimbState } from "./state";
 
 /** Stops a zero-length span dividing by zero. */

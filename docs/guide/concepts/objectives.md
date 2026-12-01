@@ -23,7 +23,7 @@ Redeclaring a name with a different kind throws.
 hide it from the sidebar).
 
 ```ts compile
-import { Datapack, v26_2, ScoreTarget, Selector } from "helix";
+import { Datapack, v26_2, ScoreTarget, Selector } from "@helix-mc/helix";
 
 const dp = new Datapack("game", v26_2);
 const game = dp.objective("game");
@@ -47,7 +47,7 @@ dp.createFunction("tick").build(() => {
 Enable a trigger objective per player, read it next tick, then enable it again.
 
 ```ts compile
-import { Datapack, v26_2, Selector } from "helix";
+import { Datapack, v26_2, Selector } from "@helix-mc/helix";
 
 const dp = new Datapack("menu", v26_2);
 const home = dp.objective("home", "trigger");

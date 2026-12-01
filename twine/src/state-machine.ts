@@ -1,10 +1,10 @@
-import { Datapack, ScoreTarget } from "helix";
+import { Datapack, ScoreTarget } from "@helix-mc/helix";
 import type {
   ExpressionNode,
   FunctionContext,
   FunctionRef,
   Objective,
-} from "helix";
+} from "@helix-mc/helix";
 
 /** Code emitted at a state's enter / tick / exit point. */
 export type StateBody = (ctx: FunctionContext) => void;

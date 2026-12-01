@@ -39,7 +39,7 @@ export function helixDev(dist: string, nodeStub: string): Plugin {
     name: "helix-dev",
     apply: "serve",
     enforce: "pre",
-    resolveId: (id) => (id === "helix/browser" ? ID : undefined),
+    resolveId: (id) => (id === "@helix-mc/helix/browser" ? ID : undefined),
     load: (id) => (id === ID ? (code ??= bundle()) : undefined),
     configureServer(server) {
       let timer: ReturnType<typeof setTimeout> | undefined;

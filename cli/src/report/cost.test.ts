@@ -1,4 +1,4 @@
-import type { CostReport } from "helix";
+import type { CostReport } from "@helix-mc/helix";
 import { describe, expect, it } from "vitest";
 import { formatCostReport } from "./cost.js";
 

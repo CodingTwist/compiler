@@ -1,6 +1,6 @@
 // A set of event handlers on a helper object a module holds as a field.
-import { Detect } from "helix";
-import type { Datapack, Detector, FunctionContext } from "helix";
+import { Detect } from "@helix-mc/helix";
+import type { Datapack, Detector, FunctionContext } from "@helix-mc/helix";
 import { EventLatches } from "./latches";
 import {
   handlerOf,

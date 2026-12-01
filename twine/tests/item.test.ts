@@ -3,8 +3,8 @@ import { describe, it, expect } from "vitest";
 // Import everything from the "helix" barrel - the same specifier twine's src uses -
 // so test-built Items share one class identity with the give handler (vitest loads
 // a deep `helix/dist/...` path as a separate copy, breaking `instanceof ItemValue`).
-import { buildDatapack, Selector, Item, RecipeDef, v26_3 } from "helix";
-import type { FunctionContext } from "helix";
+import { buildDatapack, Selector, Item, RecipeDef, v26_3 } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import { Module } from "../src/core/module.decorator";
 import { DatapackFactory } from "../src/core/factory";
 import { CustomItem, Upgrade } from "../src/item/decorators";
@@ -116,7 +116,7 @@ describe("CustomItem", () => {
     class AnyBow {}
     @Module({ name: "check" })
     class Check {
-      register(dp: import("helix").Datapack) {
+      register(dp: import("@helix-mc/helix").Datapack) {
         dp.public("f").build((ctx) => {
           ctx.clear(ctx.self, Scrap);
           ctx.clear(ctx.self, AnyBow);
@@ -156,7 +156,7 @@ describe("CustomItem", () => {
   it("is passed as an item from a module registered first, with upgrades installed", () => {
     @Module({ name: "shop" })
     class Shop {
-      register(dp: import("helix").Datapack) {
+      register(dp: import("@helix-mc/helix").Datapack) {
         dp.public("sell").build((ctx) => {
           ctx.playerGive(ctx.self, withUpgrades(Bow, Scope, Stock));
           ctx.playerGive(ctx.self, Scope, 2);
@@ -196,7 +196,7 @@ describe("CustomItem", () => {
   it("throws when an item isn't in the build", () => {
     @Module({ name: "shop" })
     class Shop {
-      register(dp: import("helix").Datapack) {
+      register(dp: import("@helix-mc/helix").Datapack) {
         dp.public("sell").build((ctx) =>
           ctx.playerGive(ctx.self, itemOf(FrostWand).item),
         );

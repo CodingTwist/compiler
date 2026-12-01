@@ -6,7 +6,7 @@ import type {
   FunctionRef,
   Selector,
   Transform,
-} from "helix";
+} from "@helix-mc/helix";
 
 /** Creates and builds a function. */
 export type RigFn = (

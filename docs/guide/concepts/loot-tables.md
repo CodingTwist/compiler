@@ -15,7 +15,7 @@ dp.lootTable(
 An item's count and components become loot functions for you.
 
 ```ts compile
-import { Datapack, v26_2, Item, LootTableDef, LootPool } from "helix";
+import { Datapack, v26_2, Item, LootTableDef, LootPool } from "@helix-mc/helix";
 
 const dp = new Datapack("loot", v26_2);
 

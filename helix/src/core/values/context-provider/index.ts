@@ -3,7 +3,7 @@
  * floats and `sqrt`.
  *
  * ```ts
- * import { ContextFloat as f } from "helix";
+ * import { ContextFloat as f } from "@helix-mc/helix";
  *
  * const speed = f.sqrt(f.add(f.mul(vx, vx), f.mul(vy, vy), f.mul(vz, vz)));
  * ctx.execute().storeResultScore(out).run((b) => b.compute().defaultFloat(speed, 100));

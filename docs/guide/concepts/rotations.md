@@ -4,7 +4,7 @@ Display entities store orientation as a quaternion `[x, y, z, w]`; helix builds 
 compile time so you never write one by hand.
 
 ```ts
-import { quatFromTo } from "helix";
+import { quatFromTo } from "@helix-mc/helix";
 
 const flat = quatFromTo([0, -1, 0], [0, 0, 1]); // point-down -> point forward
 ```
@@ -23,7 +23,7 @@ at yaw 0; they don't need to be unit length.
 ## Combine two turns
 
 ```ts
-import { mulQuat, quat, rotateVec } from "helix";
+import { mulQuat, quat, rotateVec } from "@helix-mc/helix";
 
 const pose = mulQuat(quat("z", 90), quat("x", 180)); // flip, then quarter turn
 rotateVec([0, 1, 0], pose); // [1, 0, 0]
@@ -47,7 +47,7 @@ import {
   quat,
   quatFromTo,
   mulQuat,
-} from "helix";
+} from "@helix-mc/helix";
 
 const dp = new Datapack("blade", v26_2);
 

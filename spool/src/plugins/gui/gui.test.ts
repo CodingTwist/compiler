@@ -9,8 +9,8 @@ import {
   Pos,
   Range,
   Selector,
-} from "helix";
-import type { FunctionContext } from "helix";
+} from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import type { GuiHost, GuiSpec } from ".";
 import { installKit } from "../../kit";
 import { raycast } from "../raycast";

@@ -1,6 +1,6 @@
 // Cube-vs-world contacts: each vertex inside a solid block becomes a contact on that block's face.
-import { Block, Detect, Pos, math, and } from "helix";
-import type { FunctionContext, Score, ScoreVec3 } from "helix";
+import { Block, Detect, Pos, math, and } from "@helix-mc/helix";
+import type { FunctionContext, Score, ScoreVec3 } from "@helix-mc/helix";
 import { VERTICES, type RigidState } from "./state";
 import { prepareContact } from "./solve";
 import type { RigidTuning } from "./tuning";

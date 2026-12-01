@@ -1,5 +1,5 @@
 // Crafting recipes that turn one variant of an item into another.
-import type { Datapack } from "helix";
+import type { Datapack } from "@helix-mc/helix";
 import { guardedRecipe } from "./guarded-recipe";
 import type { CustomItemMeta, VariantParts } from "./types";
 

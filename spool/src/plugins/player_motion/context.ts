@@ -1,5 +1,5 @@
-import { Objective, ScoreTarget, ScoreVec3, Selector } from "helix";
-import type { Datapack } from "helix";
+import { Objective, ScoreTarget, ScoreVec3, Selector } from "@helix-mc/helix";
+import type { Datapack } from "@helix-mc/helix";
 import {
   MARKER_UUID,
   enchantmentJson,

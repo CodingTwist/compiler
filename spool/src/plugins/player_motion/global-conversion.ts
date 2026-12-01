@@ -1,6 +1,6 @@
 // The cached world-to-local conversion at the end of `launch_global_xyz`.
-import { Pos, Id, Range, ScoreVec3, math } from "helix";
-import type { FunctionContext } from "helix";
+import { Pos, Id, Range, ScoreVec3, math } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 import { VEC } from "./math";
 

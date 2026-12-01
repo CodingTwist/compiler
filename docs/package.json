@@ -17,6 +17,6 @@
     "vitepress": "^1.6.4"
   },
   "dependencies": {
-    "helix": "file:../helix"
+    "@helix-mc/helix": "file:../helix"
   }
 }

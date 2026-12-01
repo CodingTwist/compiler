@@ -8,9 +8,9 @@
  * A clip is either smooth (one native interpolation per member) or frame-baked, never both.
  * Compiled in `dp.onFinalize`, so settings chained after the motion still apply.
  */
-import { FunctionId, Time } from "helix";
-import { FunctionNode } from "helix/internal";
-import type { FunctionContext } from "helix";
+import { FunctionId, Time } from "@helix-mc/helix";
+import { FunctionNode } from "@helix-mc/helix/internal";
+import type { FunctionContext } from "@helix-mc/helix";
 import { framePath, keyframes } from "./compile";
 import { resolve } from "./resolve";
 import { ClipTimeline } from "./timeline";

@@ -34,13 +34,13 @@ import {
   SoundEvent,
   type StoredStack,
   type FunctionContext,
-} from "helix";
-import { installKit } from "spool";
-import { gui } from "spool/plugins/gui";
-import { defineMods } from "spool/plugins/mods";
-import { defineMob } from "spool/plugins/mob";
-import { raycast } from "spool/plugins/raycast";
-import { DatapackFactory, defineModule, type ModuleRef } from "twine";
+} from "@helix-mc/helix";
+import { installKit } from "@helix-mc/spool";
+import { gui } from "@helix-mc/spool/plugins/gui";
+import { defineMods } from "@helix-mc/spool/plugins/mods";
+import { defineMob } from "@helix-mc/spool/plugins/mob";
+import { raycast } from "@helix-mc/spool/plugins/raycast";
+import { DatapackFactory, defineModule, type ModuleRef } from "@helix-mc/twine";
 import { AMMO } from "../../../compiler_projects/lab/src/modules/crossbow/ammo";
 import { magazine } from "../../../compiler_projects/lab/src/modules/crossbow/magazine";
 import { crossbowLooks } from "../../../compiler_projects/lab/src/modules/crossbow/looks";

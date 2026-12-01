@@ -1,6 +1,6 @@
 // Per-area `activate`/`deactivate` functions, and per-module `rearm` functions.
-import { Range } from "helix";
-import type { Datapack, FunctionContext, FunctionRef, Dimension } from "helix";
+import { Range } from "@helix-mc/helix";
+import type { Datapack, FunctionContext, FunctionRef, Dimension } from "@helix-mc/helix";
 import type { ModuleRef } from "../module.interface";
 import type { ActiveFlags, ModuleSwitches } from "../flags";
 import { getEventHandlers, type EventLatches } from "../events";

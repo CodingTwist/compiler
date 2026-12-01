@@ -1,5 +1,5 @@
 // SENSE: measures position, velocity and the vector to the anchor.
-import type { FunctionContext } from "helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import type { SwingScratch } from "../state";
 import type { PhysicsDeps } from "./types";
 

@@ -34,7 +34,7 @@ const it = Selector.allPlayers().tag("it").limit(1);
 `new Range(min, max)` leaves an end open with `undefined`: `new Range(undefined, 8)` is `..8`.
 
 ```ts compile
-import { Datapack, v26_2, Selector, Range, Gamemode, Sort } from "helix";
+import { Datapack, v26_2, Selector, Range, Gamemode, Sort } from "@helix-mc/helix";
 
 const dp = new Datapack("targets", v26_2);
 const game = dp.objective("game");
@@ -61,7 +61,7 @@ targets.
 `sel.forEach(body)` runs `body` as and at each match.
 
 ```ts compile
-import { Datapack, v26_2, Selector, EntityType } from "helix";
+import { Datapack, v26_2, Selector, EntityType } from "@helix-mc/helix";
 
 const dp = new Datapack("targets", v26_2);
 

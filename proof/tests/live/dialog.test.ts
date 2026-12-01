@@ -1,6 +1,6 @@
 // Dialogs of every type load on the real server; a bad dialog file is dropped or stops the boot.
 import { beforeAll, expect, it } from "vitest";
-import { Datapack, DialogDef, Item, click, text, v26_3 } from "helix";
+import { Datapack, DialogDef, Item, click, text, v26_3 } from "@helix-mc/helix";
 import { useServer, type Mc } from "../../src/live";
 
 const dp = new Datapack("proof", v26_3);

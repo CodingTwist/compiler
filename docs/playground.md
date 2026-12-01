@@ -7,7 +7,7 @@ sidebar: false
 <script setup>
 import { LATEST } from "./.vitepress/playground/versions";
 
-const code = `import { Datapack, ${LATEST}, Selector, ScoreTarget } from "helix";
+const code = `import { Datapack, ${LATEST}, Selector, ScoreTarget } from "@helix-mc/helix";
 
 // Edit to recompile. Leave a top-level \`const dp\`.
 const dp = new Datapack("game", ${LATEST});

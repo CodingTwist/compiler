@@ -1,5 +1,5 @@
-import { Component, Detect, Range, Selector, text } from "helix";
-import type { Datapack, FunctionContext, Objective, TellrawPart } from "helix";
+import { Component, Detect, Range, Selector, text } from "@helix-mc/helix";
+import type { Datapack, FunctionContext, Objective, TellrawPart } from "@helix-mc/helix";
 import { SHOWN, type Part } from "./parts";
 
 /** The state {@link buildTick} reads; filled in while the pack is authored. */

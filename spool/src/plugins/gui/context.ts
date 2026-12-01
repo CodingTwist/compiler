@@ -8,8 +8,8 @@ import {
   Pos,
   Range,
   Selector,
-} from "helix";
-import type { Datapack, FunctionRef, ItemModifierRef } from "helix";
+} from "@helix-mc/helix";
+import type { Datapack, FunctionRef, ItemModifierRef } from "@helix-mc/helix";
 import { buildEjector, type Ejector } from "./eject";
 import { VIEW } from "./host";
 import type { GuiHost } from "./host";

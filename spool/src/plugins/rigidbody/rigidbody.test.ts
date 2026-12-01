@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { Datapack, Item, quat, v26_3 } from "helix";
+import { Datapack, Item, quat, v26_3 } from "@helix-mc/helix";
 import { installKit } from "../../kit";
 import { rigidbody } from ".";
 

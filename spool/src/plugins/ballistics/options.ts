@@ -1,5 +1,5 @@
-import { Selector } from "helix";
-import type { EntityType, FunctionContext, Score } from "helix";
+import { Selector } from "@helix-mc/helix";
+import type { EntityType, FunctionContext, Score } from "@helix-mc/helix";
 import { PROJECTILES } from "./projectiles";
 import type { ShellOptions, ShellSpec } from "./shell";
 

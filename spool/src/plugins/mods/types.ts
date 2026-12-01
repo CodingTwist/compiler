@@ -6,7 +6,7 @@ import type {
   ItemModel,
   ItemModifierRef,
   ModelRef,
-} from "helix";
+} from "@helix-mc/helix";
 import type { ButtonSlot, GuiHost, Held, SocketSlot } from "../gui";
 
 /** One mod: the item that installs it and the enchantment it installs, whatever item it goes on. */

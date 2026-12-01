@@ -11,9 +11,9 @@
  * Every member keeps its own rotation and a killed vehicle only dismounts its riders, which is
  * why facing and cleanup need commands at all.
  */
-import { NbtPath, Pos, Range, Relation, Selector, displayPose } from "helix";
-import { atLeast } from "helix/internal";
-import type { Datapack, FunctionContext, FunctionRef } from "helix";
+import { NbtPath, Pos, Range, Relation, Selector, displayPose } from "@helix-mc/helix";
+import { atLeast } from "@helix-mc/helix/internal";
+import type { Datapack, FunctionContext, FunctionRef } from "@helix-mc/helix";
 import type { Rig, RigFn, RigOptions } from "./types";
 
 export type { Relay, Rig, RigFn, RigOptions } from "./types";

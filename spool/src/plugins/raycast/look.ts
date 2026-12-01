@@ -1,6 +1,6 @@
 // A ray held in scores: where an entity looks from and which way, for math-based hit tests.
-import { Path, ScoreTarget, math } from "helix";
-import type { FunctionContext, ScoreVec3 } from "helix";
+import { Path, ScoreTarget, math } from "@helix-mc/helix";
+import type { FunctionContext, ScoreVec3 } from "@helix-mc/helix";
 import type { RaycastState } from "./context";
 import { locator } from "../locator";
 

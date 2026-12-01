@@ -1,5 +1,5 @@
-import { Item } from "helix";
-import type { ModelRef } from "helix";
+import { Item } from "@helix-mc/helix";
+import type { ModelRef } from "@helix-mc/helix";
 
 /** The base every inert item is built on. */
 export const inertBase = (): Item => Item.RECOVERY_COMPASS;

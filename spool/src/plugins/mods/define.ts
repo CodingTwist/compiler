@@ -4,8 +4,8 @@ import {
   ItemModel,
   ItemModifier,
   LootFunction,
-} from "helix";
-import type { Datapack, EnchantmentDef } from "helix";
+} from "@helix-mc/helix";
+import type { Datapack, EnchantmentDef } from "@helix-mc/helix";
 import { inertItem } from "../../inert";
 import type { ModDef, ModParts, Mods, ModSetSpec, ModsSpec } from "./types";
 

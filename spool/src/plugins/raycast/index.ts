@@ -1,5 +1,5 @@
-import { Datapack } from "helix";
-import type { Block, FunctionRef, FunctionContext, Selector } from "helix";
+import { Datapack } from "@helix-mc/helix";
+import type { Block, FunctionRef, FunctionContext, Selector } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 import { createRaycastState } from "./context";
 import type { RaycastState } from "./context";
@@ -89,7 +89,7 @@ function defineRaycast(dp: Datapack, opts: RaycastOptions): RaycastRef {
   };
 }
 
-declare module "helix" {
+declare module "@helix-mc/helix" {
   interface Datapack {
     /** Registers a block raycast as `<name>` in this group. Not cached; call once per ray. */
     raycast(opts: RaycastOptions): RaycastRef;

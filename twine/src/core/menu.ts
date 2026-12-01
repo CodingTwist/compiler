@@ -1,7 +1,7 @@
 // Builds an admin menu dialog: `/function <ns>:<id>` opens a home page of groups and tags, each a
 // page of buttons that run a function. The item and mob menus are built on it.
-import { Dialog, DialogDef, click } from "helix";
-import type { Datapack, FunctionRef, TextLike } from "helix";
+import { Dialog, DialogDef, click } from "@helix-mc/helix";
+import type { Datapack, FunctionRef, TextLike } from "@helix-mc/helix";
 
 /** One button, and the pages it shows on. */
 export interface MenuEntry {

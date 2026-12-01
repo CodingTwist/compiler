@@ -12,13 +12,13 @@ import {
   quat,
   quatFromTo,
   v26_2,
-} from "helix";
-import type { VersionProfile } from "helix";
+} from "@helix-mc/helix";
+import type { VersionProfile } from "@helix-mc/helix";
 import { Module } from "../src/core/module.decorator";
 import { DatapackFactory } from "../src/core/factory";
 import { defineMob } from "../src/mob/builder";
-import { DIFFICULTY_IDS, setDifficulty } from "spool/plugins/difficulty";
-import type { Detector } from "helix";
+import { DIFFICULTY_IDS, setDifficulty } from "@helix-mc/spool/plugins/difficulty";
+import type { Detector } from "@helix-mc/helix";
 
 function build(version?: VersionProfile) {
   const rig = Display(Block.STONE)

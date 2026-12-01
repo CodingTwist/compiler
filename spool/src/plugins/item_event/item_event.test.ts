@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Datapack, Item, Trigger, buildDatapack, v26_3 } from "helix";
+import { Datapack, Item, Trigger, buildDatapack, v26_3 } from "@helix-mc/helix";
 import { itemEvent } from ".";
 
 describe("itemEvent", () => {

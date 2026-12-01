@@ -1,6 +1,6 @@
 // Seeds the level once and dispatches bodies on it.
 import { describe, expect, it } from "vitest";
-import { Datapack, buildDatapack, v26_3 } from "helix";
+import { Datapack, buildDatapack, v26_3 } from "@helix-mc/helix";
 import { byDifficulty, difficulty } from ".";
 
 describe("difficulty", () => {

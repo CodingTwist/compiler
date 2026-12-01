@@ -1,13 +1,13 @@
 // Body-body contacts by separating axes: the face axis with the least overlap gives the normal,
 // and vertices of either box that sit against the other along it become contacts.
-import { and, math } from "helix";
+import { and, math } from "@helix-mc/helix";
 import type {
   Condition,
   FunctionContext,
   FunctionRef,
   Score,
   ScoreVec3,
-} from "helix";
+} from "@helix-mc/helix";
 import { VERTICES, type RigidState } from "./state";
 import type { RigidTuning } from "./tuning";
 

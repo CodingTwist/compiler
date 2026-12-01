@@ -1,4 +1,4 @@
-import { Marker, Pos } from "helix";
+import { Marker, Pos } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 
 /**

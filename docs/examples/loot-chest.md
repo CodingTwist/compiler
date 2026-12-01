@@ -11,7 +11,7 @@ A function that drops a chest and fills it from one of three loot tiers, picked 
 | Inline effects | `main.ts`: the epic case adds particles and a broadcast alongside the loot                    |
 
 ```ts compile
-import { Selector, Pos, Block, Particle, text, Color } from "helix";
+import { Selector, Pos, Block, Particle, text, Color } from "@helix-mc/helix";
 import { dp } from "./pack";
 import { common, rare, epic } from "./loot";
 
@@ -40,7 +40,7 @@ dp.public("drop").build((ctx) => {
   ]);
 });
 // @filename: pack.ts
-import { Datapack, v26_3 } from "helix";
+import { Datapack, v26_3 } from "@helix-mc/helix";
 
 export const dp = new Datapack("drops", v26_3);
 // @filename: loot.ts
@@ -52,7 +52,7 @@ import {
   LootFunction,
   text,
   Color,
-} from "helix";
+} from "@helix-mc/helix";
 import { dp } from "./pack";
 
 // Three tiers of chest loot; rare and epic roll the tier below too.

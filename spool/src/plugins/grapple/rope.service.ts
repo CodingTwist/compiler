@@ -1,5 +1,5 @@
-import { Pos, Particle, EntityAnchor, Detect, not } from "helix";
-import type { FunctionContext } from "helix";
+import { Pos, Particle, EntityAnchor, Detect, not } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import type {
   GrappleConfig,
   GrappleFunctions,

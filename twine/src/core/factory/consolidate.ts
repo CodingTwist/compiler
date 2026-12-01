@@ -1,5 +1,5 @@
 // Gathers every tick function under the pack's own `<ns>:tick`.
-import type { Datapack } from "helix";
+import type { Datapack } from "@helix-mc/helix";
 
 /**
  * Moves every `minecraft:tick` function under the pack's own `<ns>:tick`.

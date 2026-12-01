@@ -57,13 +57,13 @@ is the helix prototype, and each plugin only ever writes its own slot on it.
 ## Using it
 
 ```ts
-import { installKit } from "spool";
-import { holding } from "spool/plugins/holding";
+import { installKit } from "@helix-mc/spool";
+import { holding } from "@helix-mc/spool/plugins/holding";
 
 installKit([holding]); // now dp/Selector have the holding helpers
 ```
 
-Consumers import from a plugin's **subpath** - `spool/plugins/<name>` resolves to
+Consumers import from a plugin's **subpath** - `@helix-mc/spool/plugins/<name>` resolves to
 `plugins/<name>/index.ts` via the `./plugins/*` -> `dist/plugins/*/index.js` mapping in
 [package.json](package.json). The folder is invisible from the outside: the import path is
 just the plugin name.

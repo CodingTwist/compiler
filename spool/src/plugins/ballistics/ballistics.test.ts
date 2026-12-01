@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Block, Datapack, FallingBlock, Tnt, v1_21_4 } from "helix";
+import { Block, Datapack, FallingBlock, Tnt, v1_21_4 } from "@helix-mc/helix";
 import { installKit } from "../../kit";
 import { ballistics } from "./index";
 import { PROJECTILES } from "./projectiles";

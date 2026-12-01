@@ -1,4 +1,4 @@
-import type { Item, ItemClassRef } from "helix";
+import type { Item, ItemClassRef } from "@helix-mc/helix";
 import { ensureItem } from "./register";
 import { itemName } from "./state";
 import type { ItemParts } from "./types";

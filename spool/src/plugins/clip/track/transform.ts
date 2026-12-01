@@ -6,8 +6,8 @@ import {
   quat,
   rotateAboutPivot,
   round6,
-} from "helix";
-import type { FunctionContext, Vec3, Quat, Axis } from "helix";
+} from "@helix-mc/helix";
+import type { FunctionContext, Vec3, Quat, Axis } from "@helix-mc/helix";
 import type { ModelTarget } from "../targets";
 import { lerpVec3 } from "../value";
 import type { Track, TrackMode } from "./types";

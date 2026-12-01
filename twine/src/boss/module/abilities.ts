@@ -1,6 +1,6 @@
 // Weighted random ability picks, gated by per-ability cooldowns.
-import { Range, math } from "helix";
-import type { FunctionContext, FunctionRef } from "helix";
+import { Range, math } from "@helix-mc/helix";
+import type { FunctionContext, FunctionRef } from "@helix-mc/helix";
 import type { ModuleScope } from "../../core/module.interface";
 import type { Phase } from "../builder";
 import { BossFight } from "./fight";

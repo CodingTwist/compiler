@@ -1,6 +1,6 @@
 // Latch flags for `once` handlers, and emitting one handler.
-import { Range, ScoreTarget } from "helix";
-import type { Datapack, FunctionContext, Score } from "helix";
+import { Range, ScoreTarget } from "@helix-mc/helix";
+import type { Datapack, FunctionContext, Score } from "@helix-mc/helix";
 import type { EventHandler } from "./types";
 
 /** Scoreboard objective holding every `once` handler's already-fired flag. */

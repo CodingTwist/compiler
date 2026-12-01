@@ -1,8 +1,8 @@
 // `DatapackFactory`: builds a datapack from a root module.
 import "reflect-metadata";
 import path from "path";
-import { Datapack, ignoreSourceFrames, v1_20_4 } from "helix";
-import { difficulty } from "spool/plugins/difficulty";
+import { Datapack, ignoreSourceFrames, v1_20_4 } from "@helix-mc/helix";
+import { difficulty } from "@helix-mc/spool/plugins/difficulty";
 import type { BuildEnv, ModuleClass, ModuleRef } from "../module.interface";
 import { buildEnv, setBuildEnv } from "../env";
 import { setModulePaths } from "../module-fn";

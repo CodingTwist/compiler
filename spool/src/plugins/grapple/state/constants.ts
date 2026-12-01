@@ -1,5 +1,5 @@
 // Load-time constants on `grapple.const`, seeded from `tuning.ts`.
-import { Objective, ScoreTarget } from "helix";
+import { Objective, ScoreTarget } from "@helix-mc/helix";
 import {
   BAUMGARTE_DIV,
   BAUMGARTE_MAX,

@@ -1,6 +1,6 @@
 // One module's `<path>/tick`: its onTick and event handlers, throttled by period.
-import { Datapack } from "helix";
-import type { FunctionContext, FunctionRef, Dimension } from "helix";
+import { Datapack } from "@helix-mc/helix";
+import type { FunctionContext, FunctionRef, Dimension } from "@helix-mc/helix";
 import type {
   DatapackModule,
   ModuleMetadata,

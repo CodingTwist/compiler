@@ -24,7 +24,7 @@ where every `ctx.<command>()` lives.
 | version profiles | [`v1_20_1`](/api/helix/variables/v1_20_1), [`v1_20_4`](/api/helix/variables/v1_20_4), [`v1_21_4`](/api/helix/variables/v1_21_4), [`v26_2`](/api/helix/variables/v26_2) - pass one to `new Datapack`. |
 
 ```ts compile
-import { Datapack, v26_2 } from "helix";
+import { Datapack, v26_2 } from "@helix-mc/helix";
 
 const dp = new Datapack("demo", v26_2);
 
@@ -46,7 +46,7 @@ Naming a function `load` (or `tick`) auto-registers it in the matching
 | [`ScoreTarget`](/api/helix/variables/ScoreTarget) | A score holder - a fake player name or a selector - for `objective.score(...)`. |
 
 ```ts compile
-import { Datapack, v26_2, Selector, text, Color } from "helix";
+import { Datapack, v26_2, Selector, text, Color } from "@helix-mc/helix";
 
 const dp = new Datapack("demo", v26_2);
 
@@ -75,7 +75,7 @@ to extend the value's API, not to hand-build a fragment.
 | [`Id`](/api/helix/variables/Id) | Namespaced resource ids. |
 
 ```ts compile
-import { Datapack, v26_2, Pos, Block } from "helix";
+import { Datapack, v26_2, Pos, Block } from "@helix-mc/helix";
 
 const dp = new Datapack("demo", v26_2);
 
@@ -96,7 +96,7 @@ platform.build((ctx) => {
 | [`ScoreVec3`](/api/helix/classes/ScoreVec3) | A 3-vector of scores for runtime vector math. |
 
 ```ts compile
-import { Datapack, v26_2, ScoreTarget } from "helix";
+import { Datapack, v26_2, ScoreTarget } from "@helix-mc/helix";
 
 const dp = new Datapack("demo", v26_2);
 const score = dp.objective("score");

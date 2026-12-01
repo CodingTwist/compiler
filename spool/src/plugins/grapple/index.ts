@@ -1,4 +1,4 @@
-import { Datapack } from "helix";
+import { Datapack } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 import { defineGrapple } from "./grapple.module";
 import type { Grapple } from "./grapple.module";
@@ -20,7 +20,7 @@ export type { GrappleOptions } from "./state";
 
 const installed = new WeakMap<Datapack, Grapple>();
 
-declare module "helix" {
+declare module "@helix-mc/helix" {
   interface Datapack {
     /**
      * Installs the {@link Grapple} feature (idempotent) and returns its handle.

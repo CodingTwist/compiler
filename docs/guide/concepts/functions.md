@@ -20,7 +20,7 @@ ctx.invoke(clamp, [hp, 20], hp);
 The argument count is checked at build time.
 
 ```ts compile
-import { Datapack, v26_2, Selector } from "helix";
+import { Datapack, v26_2, Selector } from "@helix-mc/helix";
 
 const dp = new Datapack("flow", v26_2);
 const hp = dp.objective("hp").score(Selector.self());

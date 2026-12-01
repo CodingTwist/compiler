@@ -1,11 +1,11 @@
-import { Color, Detect, Range, Selector, math } from "helix";
+import { Color, Detect, Range, Selector, math } from "@helix-mc/helix";
 import type {
   Datapack,
   FunctionContext,
   Objective,
   Score,
   TellrawPart,
-} from "helix";
+} from "@helix-mc/helix";
 
 /** The tag on players with something to draw this tick. */
 export const SHOWN = "hud.on";

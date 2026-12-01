@@ -3,7 +3,7 @@
 import fs from "fs";
 import path from "path";
 import { pathToFileURL } from "url";
-import { Datapack } from "helix";
+import { Datapack } from "@helix-mc/helix";
 import type {
   BuildMode,
   DebugOptions,
@@ -12,8 +12,8 @@ import type {
   PackEntry,
   RuntimeTarget,
   VersionProfile,
-} from "helix";
-import { hasAssets } from "helix/internal";
+} from "@helix-mc/helix";
+import { hasAssets } from "@helix-mc/helix/internal";
 import {
   minecraftTarget,
   resolveOut,

@@ -1,6 +1,6 @@
 // The boss fight's per-poll upkeep: health mirroring, arena tracking and cleanup.
-import { Path, Pos, Range, Selector, math } from "helix";
-import type { FunctionContext } from "helix";
+import { Path, Pos, Range, Selector, math } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import type { Vec3 } from "../../core/module.interface";
 import { rearmEvents } from "../../core/events";
 import { triggerZones } from "../../core/regions";

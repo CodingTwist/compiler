@@ -35,7 +35,7 @@ Prefer `ctx.if`, `sel.forEach` and the other [helpers](/guide/concepts/helpers).
 A one-command body inlines into `run`; a longer one becomes its own function.
 
 ```ts compile
-import { Datapack, v26_2, Selector, Pos, Block, Range } from "helix";
+import { Datapack, v26_2, Selector, Pos, Block, Range } from "@helix-mc/helix";
 
 const dp = new Datapack("gameplay", v26_2);
 const game = dp.objective("game");
@@ -54,7 +54,7 @@ dp.createFunction("standing_on_gold").build((ctx) => {
 ## Store a result
 
 ```ts compile
-import { Datapack, v26_2, Selector, ScoreTarget } from "helix";
+import { Datapack, v26_2, Selector, ScoreTarget } from "@helix-mc/helix";
 
 const dp = new Datapack("gameplay", v26_2);
 const game = dp.objective("game");

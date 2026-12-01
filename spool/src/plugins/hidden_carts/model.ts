@@ -1,5 +1,5 @@
 // Block models that draw a minecart's body (and a chest) as its display block.
-import { Model } from "helix";
+import { Model } from "@helix-mc/helix";
 
 type Vec = [number, number, number];
 type Dir = "down" | "up" | "north" | "south" | "west" | "east";

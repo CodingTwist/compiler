@@ -9,7 +9,7 @@ import {
   buildDatapack,
   math,
   v26_3,
-} from "helix";
+} from "@helix-mc/helix";
 import { locator } from ".";
 
 describe("locator", () => {

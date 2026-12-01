@@ -31,7 +31,7 @@ Here's a small function that greets every player and hands them some diamonds. T
 below are the actual files the compiler produced from it:
 
 ```ts compile
-import { Datapack, v26_2, Selector, Item } from "helix";
+import { Datapack, v26_2, Selector, Item } from "@helix-mc/helix";
 
 const dp = new Datapack("welcome", v26_2);
 

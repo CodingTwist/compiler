@@ -3,14 +3,14 @@
 import fs from "fs";
 import path from "path";
 import { parseArgs } from "util";
-import type { ProfileDump, RuntimeTarget, VersionProfile } from "helix";
+import type { ProfileDump, RuntimeTarget, VersionProfile } from "@helix-mc/helix";
 import {
   authorFrame,
   HelixBuildError,
   RUNTIME_TARGETS,
   versionProfiles,
   type BuildProblem,
-} from "helix/internal";
+} from "@helix-mc/helix/internal";
 import { formatCostReport } from "./report/cost.js";
 import { formatProfileReport } from "./report/profile.js";
 import { dumpTime, latestProfile, PROFILE_DIR } from "./report/profile-file.js";
@@ -264,7 +264,7 @@ async function profile(
 }
 
 async function validate({ packs }: LoadResult): Promise<number> {
-  const { validateDatapack, formatMcdocDiagnostics } = await import("helix");
+  const { validateDatapack, formatMcdocDiagnostics } = await import("@helix-mc/helix");
   let errors = false;
   for (const { dp } of packs) {
     const problems = await validateDatapack(dp);

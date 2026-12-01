@@ -12,7 +12,7 @@ const distSq = ctx.let(math`${x} * ${x} + ${z} * ${z}`);
 ## Use a local
 
 ```ts compile
-import { Datapack, v26_2, Selector, math } from "helix";
+import { Datapack, v26_2, Selector, math } from "@helix-mc/helix";
 
 const dp = new Datapack("flow", v26_2);
 const x = dp.objective("x").score(Selector.self());

@@ -1,7 +1,7 @@
 // Walks the module graph and emits each tick, gating child areas and disabled modules.
 // A disabled area needs no tick gate: `disable` deactivates it and `activate` refuses while off.
-import { Range } from "helix";
-import type { FunctionContext, Dimension, Score } from "helix";
+import { Range } from "@helix-mc/helix";
+import type { FunctionContext, Dimension, Score } from "@helix-mc/helix";
 import type { ModuleRef } from "../module.interface";
 import type { Wiring } from "./types";
 import { emitTick, moduleTick } from "./module-tick";

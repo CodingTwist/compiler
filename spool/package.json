@@ -1,6 +1,6 @@
 {
-  "name": "spool",
-  "version": "1.0.0",
+  "name": "@helix-mc/spool",
+  "version": "0.1.0",
   "description": "Composed AST-building conveniences as an opt-in plugin system (holding, clip, entity_set, native, player_motion) layered on helix - the middle ground between the core compiler and twine",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -15,7 +15,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/.tsbuildinfo"
   ],
   "scripts": {
     "build": "node node_modules/typescript-7/bin/tsc",
@@ -23,15 +24,18 @@
     "watch": "node node_modules/typescript-7/bin/tsc -w --preserveWatchOutput",
     "test": "vitest run",
     "test:watch": "vitest",
-    "docs": "typedoc"
+    "docs": "typedoc",
+    "prepack": "npm run clean && npm run build"
   },
-  "keywords": [],
+  "keywords": [
+    "minecraft",
+    "datapack",
+    "mcfunction"
+  ],
   "author": "Sam Hardy",
   "license": "MIT",
-  "dependencies": {
-    "helix": "file:../helix"
-  },
   "devDependencies": {
+    "@helix-mc/helix": "file:../helix",
     "@types/node": "^25.3.1",
     "typedoc": "^0.28.0",
     "typedoc-plugin-markdown": "^4.3.0",
@@ -39,5 +43,16 @@
     "typescript": "^5.7.0",
     "typescript-7": "npm:typescript@^7.0.2",
     "vitest": "^4.1.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CodingTwist/compiler.git",
+    "directory": "spool"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@helix-mc/helix": "^0.1.0"
   }
 }

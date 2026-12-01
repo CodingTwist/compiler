@@ -1,6 +1,6 @@
 // CONSTRAIN: keeps the player on the rope and the swing going.
-import { math } from "helix";
-import type { Score, ScoreVec3 } from "helix";
+import { math } from "@helix-mc/helix";
+import type { Score, ScoreVec3 } from "@helix-mc/helix";
 import { BAUMGARTE_DIV, SUSTAIN_DIV, RADIAL_DAMP_DIV } from "../tuning";
 import type { SwingScratch } from "../state";
 import type { PhysicsDeps } from "./types";

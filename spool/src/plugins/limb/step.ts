@@ -9,8 +9,8 @@ import {
   math,
   not,
   Unit,
-} from "helix";
-import type { FunctionContext, FunctionRef, ScoreVec3 } from "helix";
+} from "@helix-mc/helix";
+import type { FunctionContext, FunctionRef, ScoreVec3 } from "@helix-mc/helix";
 import type { LimbState } from "./state";
 import type { Local } from "./types";
 

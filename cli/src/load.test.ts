@@ -2,7 +2,7 @@ import { describe, it, expect, afterAll, vi } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { buildDatapack, Selector, v1_21_4 } from "helix";
+import { buildDatapack, Selector, v1_21_4 } from "@helix-mc/helix";
 import { loadPack, worldDir } from "./load.js";
 import { runCli } from "./run.js";
 

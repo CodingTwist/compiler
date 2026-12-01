@@ -7,8 +7,8 @@
  * The flip parks the main-hand item on the cursor, so it only runs while the cursor is empty.
  * Every body runs as the player. Needs no install.
  */
-import { and, Detect, Item, Selector, Slot, Trigger } from "helix";
-import type { Datapack, FunctionContext } from "helix";
+import { and, Detect, Item, Selector, Slot, Trigger } from "@helix-mc/helix";
+import type { Datapack, FunctionContext } from "@helix-mc/helix";
 import { sneakingPredicate } from "../gui/carry-shared";
 import { itemEvent } from "../item_event";
 

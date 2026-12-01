@@ -13,9 +13,9 @@ import {
   Selector,
   Slot,
   holdingPredicate,
-} from "helix";
-import { Component } from "helix";
-import type { Datapack, FunctionContext, TellrawPart } from "helix";
+} from "@helix-mc/helix";
+import { Component } from "@helix-mc/helix";
+import type { Datapack, FunctionContext, TellrawPart } from "@helix-mc/helix";
 import { hideCarts, HIDDEN } from "../hidden_carts";
 import { ownerObjective, sneakingPredicate } from "./carry-shared";
 import { buildEdit } from "./carry-edit";

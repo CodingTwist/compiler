@@ -5,7 +5,7 @@
  * base
  * transform and motion is added on top.
  */
-import type { DisplayValue, Selector, Vec3, Quat } from "helix";
+import type { DisplayValue, Selector, Vec3, Quat } from "@helix-mc/helix";
 
 const IDENTITY_QUAT: Quat = [0, 0, 0, 1];
 const UNIT_SCALE: Vec3 = [1, 1, 1];

@@ -1,4 +1,4 @@
-import type { DamageType, DisplayValue, IdentifiedEntityNbt } from "helix";
+import type { DamageType, DisplayValue, IdentifiedEntityNbt } from "@helix-mc/helix";
 import { Mob, type Relay } from "./emit";
 import { resolveGesture, type Gesture } from "./gesture";
 import type { MobDifficulty, MobOptions, MobState, MobTick } from "./types";

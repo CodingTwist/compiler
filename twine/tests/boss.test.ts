@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 // Import from the "helix" barrel - the same specifier twine's src uses - so the
 // entity concepts built here share one class identity with the summon handler
 // (a deep `helix/dist/...` path loads a second copy and breaks `instanceof`).
-import { buildDatapack, Component, Pos, Wither } from "helix";
+import { buildDatapack, Component, Pos, Wither } from "@helix-mc/helix";
 import { Module } from "../src/core/module.decorator";
 import { DatapackFactory } from "../src/core/factory";
 import { defineBoss } from "../src/boss/builder";

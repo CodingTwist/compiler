@@ -1,9 +1,9 @@
-import { Selector, holdingPredicate } from "helix";
-import type { Datapack, HoldingOptions, Item } from "helix";
+import { Selector, holdingPredicate } from "@helix-mc/helix";
+import type { Datapack, HoldingOptions, Item } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 
 // Declares `.holding()` for the type checker; the plugin's `install()` adds it at runtime.
-declare module "helix" {
+declare module "@helix-mc/helix" {
   interface Selector {
     /**
      * Matches entities holding `item` in their main hand.

@@ -1,4 +1,4 @@
-import { Datapack, FunctionContext, ItemValue } from "helix";
+import { Datapack, FunctionContext, ItemValue } from "@helix-mc/helix";
 import { isDev } from "../core/env";
 
 /**

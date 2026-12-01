@@ -1,5 +1,5 @@
-import { Range } from "helix";
-import type { FunctionRef } from "helix";
+import { Range } from "@helix-mc/helix";
+import type { FunctionRef } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 
 /**

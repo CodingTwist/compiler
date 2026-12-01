@@ -1,5 +1,5 @@
 // The limb plugin's public types: options and the handle.
-import type { Block, FunctionContext, FunctionRef } from "helix";
+import type { Block, FunctionContext, FunctionRef } from "@helix-mc/helix";
 
 /** A point in the body's frame, like `^left ^up ^forward`, in blocks. */
 export type Local = readonly [number, number, number];

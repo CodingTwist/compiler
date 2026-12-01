@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { Datapack, v1_21_4, type ProfileDump } from "helix";
+import { Datapack, v1_21_4, type ProfileDump } from "@helix-mc/helix";
 import { formatProfileReport, toFoldedStacks } from "./profile.js";
 
 describe("formatProfileReport", () => {

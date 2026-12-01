@@ -11,8 +11,8 @@ import {
   Slot,
   Storage,
   Trigger,
-} from "helix";
-import type { Datapack, FunctionContext, FunctionRef, ItemSlot } from "helix";
+} from "@helix-mc/helix";
+import type { Datapack, FunctionContext, FunctionRef, ItemSlot } from "@helix-mc/helix";
 import { ejectVia } from "./eject";
 import type { GuiState } from "./context";
 import { cartHost, HOLDER } from "./host";

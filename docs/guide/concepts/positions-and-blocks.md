@@ -22,7 +22,7 @@ them to any command that takes one.
 `.offset(dx, dy, dz)` shifts a position; `.center()` adds 0.5 on each axis.
 
 ```ts compile
-import { Datapack, v26_2, Pos, Block } from "helix";
+import { Datapack, v26_2, Pos, Block } from "@helix-mc/helix";
 
 const dp = new Datapack("world", v26_2);
 
@@ -38,7 +38,7 @@ dp.createFunction("place").build((ctx) => {
 `ctx.fill(from, to, block)` fills solid; `ctx.fill().<mode>(...)` picks a mode.
 
 ```ts compile
-import { Datapack, v26_2, Pos, Block, BLOCK_TAGS, Furnace, text } from "helix";
+import { Datapack, v26_2, Pos, Block, BLOCK_TAGS, Furnace, text } from "@helix-mc/helix";
 
 const dp = new Datapack("world", v26_2);
 

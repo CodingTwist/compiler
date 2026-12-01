@@ -4,7 +4,7 @@ import type {
   FunctionContext,
   FunctionRef,
   IdentifiedEntityNbt,
-} from "helix";
+} from "@helix-mc/helix";
 import type { MobDifficulty, MobState, MobTick } from "../types";
 import type { ResolvedGesture } from "../gesture";
 

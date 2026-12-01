@@ -1,6 +1,6 @@
 // Contact response: accumulated velocity impulses with friction, for world and body-body slots.
-import { and, math, or } from "helix";
-import type { FunctionContext, MathExpr, Score, ScoreVec3 } from "helix";
+import { and, math, or } from "@helix-mc/helix";
+import type { FunctionContext, MathExpr, Score, ScoreVec3 } from "@helix-mc/helix";
 import { isPaired, type RigidState } from "./state";
 import type { RigidTuning } from "./tuning";
 

@@ -1,5 +1,5 @@
 // The two math functions player_motion emits: store reference vectors and convert to local axes.
-import { Pos, NbtPath, ScoreVec3 } from "helix";
+import { Pos, NbtPath, ScoreVec3 } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 
 /**

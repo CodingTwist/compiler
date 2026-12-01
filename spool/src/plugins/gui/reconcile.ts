@@ -8,14 +8,14 @@ import {
   ScoreTarget,
   Selector,
   Slot,
-} from "helix";
+} from "@helix-mc/helix";
 import type {
   Condition,
   Datapack,
   FunctionContext,
   FunctionRef,
   ItemSlot,
-} from "helix";
+} from "@helix-mc/helix";
 import type { GuiState } from "./context";
 import { ejectVia } from "./eject";
 import type { GuiHost } from "./host";

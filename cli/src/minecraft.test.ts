@@ -3,7 +3,7 @@ import os from "os";
 import path from "path";
 import { describe, expect, it } from "vitest";
 import { minecraftTarget, parseLog, resolveOut } from "./minecraft.js";
-import type { HelixConfig } from "helix";
+import type { HelixConfig } from "@helix-mc/helix";
 
 function instance(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "helix-mc-"));

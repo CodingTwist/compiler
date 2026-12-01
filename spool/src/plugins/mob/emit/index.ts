@@ -1,9 +1,9 @@
 // The mob a builder compiles to. Wiring only: each job lives in its own file.
-import { Mob as MobNbt, Range, ScoreTarget } from "helix";
+import { Mob as MobNbt, Range, ScoreTarget } from "@helix-mc/helix";
 import { rig } from "../../rig";
-import { renderValue } from "helix/internal";
+import { renderValue } from "@helix-mc/helix/internal";
 import { hashOf } from "../../../hash";
-import type { Datapack, FunctionContext, FunctionRef, Selector } from "helix";
+import type { Datapack, FunctionContext, FunctionRef, Selector } from "@helix-mc/helix";
 import { mobPreview, type MobPreview } from "../preview/rig";
 import { registerGesture } from "./gestures";
 import { MobParts } from "./parts";

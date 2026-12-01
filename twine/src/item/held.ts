@@ -1,6 +1,6 @@
 // The one holding check for the whole pack: players holding any @WhileHeld item route to that item's handlers.
-import { Item, Range, Selector, Slot, asItem, holdingPredicate } from "helix";
-import type { Datapack, FunctionContext, FunctionRef, ItemLike } from "helix";
+import { Item, Range, Selector, Slot, asItem, holdingPredicate } from "@helix-mc/helix";
+import type { Datapack, FunctionContext, FunctionRef, ItemLike } from "@helix-mc/helix";
 import type { ModuleRef } from "../core/module.interface";
 import type { GateCheck } from "../core/factory/switches";
 

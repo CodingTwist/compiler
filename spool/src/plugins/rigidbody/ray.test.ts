@@ -12,10 +12,10 @@ import {
   math,
   quat,
   v26_3,
-} from "helix";
+} from "@helix-mc/helix";
 
 const work = new Objective("rb.work");
-import type { Quat } from "helix";
+import type { Quat } from "@helix-mc/helix";
 import { installKit } from "../../kit";
 import { rigidbody } from ".";
 

@@ -1,6 +1,6 @@
 {
-  "name": "helix-cli",
-  "version": "1.0.0",
+  "name": "@helix-mc/cli",
+  "version": "0.1.0",
   "description": "The helix command: build, dev, report, profile and validate a pack from helix.config.ts",
   "type": "module",
   "author": "Sam Hardy",
@@ -10,17 +10,20 @@
   },
   "files": [
     "dist",
-    "bin"
+    "bin",
+    "!dist/.tsbuildinfo",
+    "!dist/**/*.map"
   ],
   "scripts": {
     "build": "tsc",
-    "test": "vitest"
+    "test": "vitest",
+    "clean": "rm -rf dist",
+    "prepack": "npm run clean && npm run build"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
-    "helix": "file:../helix",
     "ink": "^6.8.0",
     "react": "^19.3.1",
     "tsx": "^4.22.4"
@@ -30,6 +33,23 @@
     "@types/react": "^19.3.0",
     "ink-testing-library": "^4.0.0",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "@helix-mc/helix": "file:../helix"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CodingTwist/compiler.git",
+    "directory": "cli"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "minecraft",
+    "datapack",
+    "mcfunction"
+  ],
+  "peerDependencies": {
+    "@helix-mc/helix": "^0.1.0"
   }
 }

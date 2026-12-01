@@ -1,5 +1,5 @@
-import { Pos, Range } from "helix";
-import type { FunctionContext, FunctionRef } from "helix";
+import { Pos, Range } from "@helix-mc/helix";
+import type { FunctionContext, FunctionRef } from "@helix-mc/helix";
 import {
   byDifficulty as dispatchDifficulty,
   type Difficulty,

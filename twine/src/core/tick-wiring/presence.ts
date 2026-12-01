@@ -1,5 +1,5 @@
 // An area's leave check, run while it is active.
-import type { FunctionContext } from "helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import type { ModuleRef } from "../module.interface";
 import { triggerZones, whenPlayerInZones } from "../regions";
 import type { Wiring } from "./types";

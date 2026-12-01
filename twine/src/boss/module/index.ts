@@ -2,8 +2,8 @@
  * The module a {@link BossBuilder} compiles to: phases on a state machine, abilities, a bossbar
  * and victory/defeat.
  */
-import { Path, Range } from "helix";
-import type { Datapack, FunctionContext, FunctionRef } from "helix";
+import { Path, Range } from "@helix-mc/helix";
+import type { Datapack, FunctionContext, FunctionRef } from "@helix-mc/helix";
 import type { DatapackModule, ModuleScope } from "../../core/module.interface";
 import { StateMachine } from "../../state-machine";
 import type { Phase } from "../builder";

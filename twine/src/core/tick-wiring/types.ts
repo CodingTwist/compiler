@@ -1,5 +1,5 @@
 // The state threaded through the tick-tree walk.
-import type { Datapack, FunctionContext, FunctionRef, Dimension } from "helix";
+import type { Datapack, FunctionContext, FunctionRef, Dimension } from "@helix-mc/helix";
 import type { ModuleRef } from "../module.interface";
 import type { Graph, Node } from "../graph";
 import type { ActiveFlags, ModuleSwitches } from "../flags";

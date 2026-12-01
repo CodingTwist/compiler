@@ -7,7 +7,7 @@
 import fs from "fs";
 import path from "path";
 import readline from "readline";
-import type { Datapack } from "helix";
+import type { Datapack } from "@helix-mc/helix";
 import { build, launch } from "./launch";
 
 export interface Result {

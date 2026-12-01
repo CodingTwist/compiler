@@ -1,5 +1,5 @@
-import { FunctionContext, Pos, round6 } from "helix";
-import type { Particle, Selector } from "helix";
+import { FunctionContext, Pos, round6 } from "@helix-mc/helix";
+import type { Particle, Selector } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 
 export interface RingOptions {
@@ -44,7 +44,7 @@ export interface RingOptions {
  *
  * ponytail: `count` is the command cost every time; avoid large rings every tick.
  */
-declare module "helix" {
+declare module "@helix-mc/helix" {
   interface FunctionContext {
     /** Draw a ring (or spiral) of `particle` around the run position. */
     particleRing(particle: Particle, opts: RingOptions): void;

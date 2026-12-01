@@ -1,6 +1,6 @@
 // An area's activation check: score/players polls, or location advancements.
-import { Pos, Range, Trigger } from "helix";
-import type { FunctionContext, Dimension, Score } from "helix";
+import { Pos, Range, Trigger } from "@helix-mc/helix";
+import type { FunctionContext, Dimension, Score } from "@helix-mc/helix";
 import type { ModuleRef } from "../module.interface";
 import type { Zone } from "../area";
 import { triggerZones } from "../regions";

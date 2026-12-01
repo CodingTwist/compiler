@@ -7,7 +7,7 @@ import {
   Sim,
   buildDatapack,
   v26_3,
-} from "helix";
+} from "@helix-mc/helix";
 import { hud } from ".";
 
 describe("hud", () => {

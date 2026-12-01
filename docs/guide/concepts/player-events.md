@@ -27,7 +27,7 @@ import {
   Enchantment,
   AdvancementDef,
   Trigger,
-} from "helix";
+} from "@helix-mc/helix";
 
 const dp = new Datapack("wand", v26_2);
 const wand = Item.STICK.named("Wand").enchant(Enchantment.KNOCKBACK, 1);

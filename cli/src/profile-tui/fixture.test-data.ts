@@ -1,5 +1,5 @@
 // A small dump for the TUI tests: `tick` runs one line that calls trap/tick, which runs one heavy line.
-import type { ProfileDump, ProfileReport } from "helix";
+import type { ProfileDump, ProfileReport } from "@helix-mc/helix";
 import type { Data } from "./model.js";
 
 /** The dump, with `trapNs` spent in trap/tick's line; `stretches` adds two stretches of activity. */

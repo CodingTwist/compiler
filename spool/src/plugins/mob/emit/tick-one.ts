@@ -1,5 +1,5 @@
-import { Range } from "helix";
-import type { FunctionContext } from "helix";
+import { Range } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import { triggers } from "./gestures";
 import type { MobParts } from "./parts";
 

@@ -6,7 +6,7 @@
 import fs from "fs";
 import path from "path";
 import readline from "readline";
-import type { Datapack } from "helix";
+import type { Datapack } from "@helix-mc/helix";
 import { build, launch } from "../launch";
 import { connect } from "./client";
 import { mc, type Mc } from "./mc";

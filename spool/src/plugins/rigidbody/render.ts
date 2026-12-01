@@ -1,6 +1,6 @@
 // Draws the executing body: position and orientation onto its item_display.
-import { Byte, Double, Float, Nbt, NbtPath, and, math } from "helix";
-import type { FunctionContext } from "helix";
+import { Byte, Double, Float, Nbt, NbtPath, and, math } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import { type RigidState } from "./state";
 
 const FRAME = NbtPath("frame");

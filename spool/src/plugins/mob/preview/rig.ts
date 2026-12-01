@@ -1,6 +1,6 @@
 // The rig and gesture timelines as plain data, for the preview page.
-import { addVec3 } from "helix";
-import type { DisplayValue, Quat, Transform, Vec3 } from "helix";
+import { addVec3 } from "@helix-mc/helix";
+import type { DisplayValue, Quat, Transform, Vec3 } from "@helix-mc/helix";
 import { memberPose, type ResolvedGesture } from "../gesture";
 
 /** A mob rig as the game sees it: each member's rest transform, and every write each gesture makes. */

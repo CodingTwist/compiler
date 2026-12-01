@@ -1,5 +1,5 @@
-import { Attribute } from "helix";
-import type { FunctionContext } from "helix";
+import { Attribute } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import { DEBUG, ZERO_GRAVITY, GRAVITY_MODIFIER_ID } from "./tuning";
 import { fixRopeLength } from "./physics";
 import { swingScratch } from "./state";

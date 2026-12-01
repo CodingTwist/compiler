@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import { provideItem } from "helix";
-import type { ItemClassRef } from "helix";
+import { provideItem } from "@helix-mc/helix";
+import type { ItemClassRef } from "@helix-mc/helix";
 import { Module, setModuleFactory } from "../core/module.decorator";
 import type { ModuleClass, ModuleRef } from "../core/module.interface";
 import { ensureItem } from "./register";

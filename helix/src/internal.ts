@@ -1,7 +1,7 @@
 // Compiler machinery for packages built on helix (spool, twine, helix-cli), kept out of the
 // main entry so pack authors' completions stay clean.
 //
-//   import { FunctionNode, renderValue } from "helix/internal";
+//   import { FunctionNode, renderValue } from "@helix-mc/helix/internal";
 export * from "./core/ir/node";
 export * from "./core/ir/lower";
 export { analyzeCost, NBT_READ_MIN_PERIOD } from "./core/report/cost";

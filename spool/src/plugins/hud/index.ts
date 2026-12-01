@@ -14,8 +14,8 @@
  * Meters and numbers show only on the tick they're set, so nothing needs hiding. Parts draw in
  * the order they were registered; messages sit under the meters. Needs no install.
  */
-import { Component, Datapack, Selector, text } from "helix";
-import type { FunctionContext, TellrawPart } from "helix";
+import { Component, Datapack, Selector, text } from "@helix-mc/helix";
+import type { FunctionContext, TellrawPart } from "@helix-mc/helix";
 import {
   SHOWN,
   meterPart,

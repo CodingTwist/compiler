@@ -5,7 +5,7 @@ import type {
   ProfileReport,
   ProfileSpanReport,
   ProfileStretch,
-} from "helix";
+} from "@helix-mc/helix";
 
 /**
  * Folded-stack flame graph input (`a;b;command selfNs` per line), for speedscope or

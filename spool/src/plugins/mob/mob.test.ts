@@ -8,7 +8,7 @@ import {
   buildDatapack,
   quat,
   v26_3,
-} from "helix";
+} from "@helix-mc/helix";
 import { defineMob } from ".";
 
 describe("mob", () => {

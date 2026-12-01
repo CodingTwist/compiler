@@ -1,6 +1,6 @@
 // The generic NBT track: any path on any selector, baked per tick.
-import { Float, Nbt, Selector, round6 } from "helix";
-import type { FunctionContext, Vec3 } from "helix";
+import { Float, Nbt, Selector, round6 } from "@helix-mc/helix";
+import type { FunctionContext, Vec3 } from "@helix-mc/helix";
 import { lerpVec3, nest, sample, type Keyframe } from "../value";
 import type { Track, TrackMode } from "./types";
 

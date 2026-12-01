@@ -1,4 +1,4 @@
-import { Pos, EntityAnchor } from "helix";
+import { Pos, EntityAnchor } from "@helix-mc/helix";
 import { DEBUG } from "./tuning";
 import type { RaycastRef } from "../raycast";
 import type { AttachService } from "./attach.service";

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { quat } from "helix";
+import { quat } from "@helix-mc/helix";
 import { resolveGesture } from "./gesture";
 
 const TICK_EVERY = 1;

@@ -11,8 +11,8 @@ import type {
   ModelRef,
   RecipeDef,
   Selector,
-} from "helix";
-import type { BenchCarry, ModParts, Mods } from "spool/plugins/mods";
+} from "@helix-mc/helix";
+import type { BenchCarry, ModParts, Mods } from "@helix-mc/spool/plugins/mods";
 
 /** What every item declaration has. */
 interface ItemDeclaration {

@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import { describe, expect, it } from "vitest";
-import { buildDatapack, type Datapack, type FunctionContext } from "helix";
+import { buildDatapack, type Datapack, type FunctionContext } from "@helix-mc/helix";
 import { Module } from "../src/core/module.decorator";
 import { moduleFn } from "../src/core/module-fn";
 import { DatapackFactory } from "../src/core/factory";

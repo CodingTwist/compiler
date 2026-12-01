@@ -1,5 +1,5 @@
-import { Attribute } from "helix";
-import type { FunctionContext } from "helix";
+import { Attribute } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import { ZERO_GRAVITY, GRAVITY_MODIFIER_ID } from "./tuning";
 import { releaseKick } from "./physics";
 import type { PlayerMotion } from "../player_motion";

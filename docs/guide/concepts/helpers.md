@@ -32,7 +32,7 @@ import {
   Relation,
   Selector,
   EntityType,
-} from "helix";
+} from "@helix-mc/helix";
 
 const dp = new Datapack("helpers", v26_3);
 const owner = dp.objective("owner");

@@ -12,7 +12,7 @@ Tnt({ fuse: 40, blockState: Block.SAND }).render(v1_20_1); // {Fuse:40s}
 The factory names the entity, so `ctx.summon(data, pos)` needs no entity type.
 
 ```ts compile
-import { Datapack, v26_2, Pos, Pillager, Item, Enchantment } from "helix";
+import { Datapack, v26_2, Pos, Pillager, Item, Enchantment } from "@helix-mc/helix";
 
 const dp = new Datapack("mobs", v26_2);
 

@@ -22,7 +22,7 @@ It holds references only; you choose where the three scores live (per-entity or 
 ## Add vectors
 
 ```ts compile
-import { Datapack, v26_2, ScoreTarget, ScoreVec3 } from "helix";
+import { Datapack, v26_2, ScoreTarget, ScoreVec3 } from "@helix-mc/helix";
 
 const dp = new Datapack("physics", v26_2);
 const motion = dp.objective("motion");

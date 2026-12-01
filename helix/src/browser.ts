@@ -3,7 +3,7 @@
 // No disk-loaded version constants or `validateDatapack`. Build a profile from fetched
 // JSON:
 //
-//   import { Datapack, buildDatapack, profileFromRaw } from "helix/browser";
+//   import { Datapack, buildDatapack, profileFromRaw } from "@helix-mc/helix/browser";
 //   const raw = await (await fetch("/versions/1_21_4.json")).json();
 //   const dp = new Datapack("demo", profileFromRaw(raw));
 //   const files = buildDatapack(dp); // Map<path, contents>, no disk I/O

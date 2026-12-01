@@ -1,4 +1,4 @@
-import { Byte, type NbtNum } from "../../../values/nbt";
+import { Byte, type NbtInput, type NbtNum } from "../../../values/nbt";
 import { SlottedStack } from "../../../values/block-entity-nbt/fields";
 import { emitInto } from "../item-slot";
 import { NbtView } from "./view";
@@ -70,7 +70,7 @@ export class ItemListView extends ListView<StoredStack> {
   }
 
   /** Adds a stack (any view of one, like `list.index(0)`), or every stack of another list, at the end. */
-  override append(stacks: NbtView | SlottedStack): this {
+  override append(stacks: NbtInput | NbtView): this {
     return super.append(stacks instanceof ItemListView ? stacks.all() : stacks);
   }
 

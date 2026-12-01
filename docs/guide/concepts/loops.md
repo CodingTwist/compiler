@@ -40,7 +40,7 @@ with `optimize: { unroll: false }`.
 into text, positions or paths.
 
 ```ts compile
-import { Datapack, v26_2, Selector } from "helix";
+import { Datapack, v26_2, Selector } from "@helix-mc/helix";
 
 const dp = new Datapack("flow", v26_2);
 
@@ -60,7 +60,7 @@ dp.createFunction("count").build((ctx) => {
 `advance` moves the context each pass. `.else` runs where the loop stopped.
 
 ```ts compile
-import { Datapack, v26_2, Detect, Pos, Block, BLOCK_TAGS } from "helix";
+import { Datapack, v26_2, Detect, Pos, Block, BLOCK_TAGS } from "@helix-mc/helix";
 
 const dp = new Datapack("flow", v26_2);
 
@@ -78,7 +78,7 @@ dp.createFunction("look").build((ctx) => {
 `max` stops after that many passes. With no `advance` or `.else`, a small cap unrolls.
 
 ```ts compile
-import { Datapack, v26_2 } from "helix";
+import { Datapack, v26_2 } from "@helix-mc/helix";
 
 const dp = new Datapack("flow", v26_2);
 const applied = dp.objective("solver").score("#applied");

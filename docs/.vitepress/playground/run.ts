@@ -6,8 +6,8 @@
 import * as esbuild from "esbuild-wasm";
 // Vite resolves this to the shipped wasm binary's URL.
 import wasmURL from "esbuild-wasm/esbuild.wasm?url";
-import * as helix from "helix/browser";
-import type { RawProfile, VersionProfile } from "helix/browser";
+import * as helix from "@helix-mc/helix/browser";
+import type { RawProfile, VersionProfile } from "@helix-mc/helix/browser";
 import { bundle, evaluate } from "./bundle.mjs";
 import { VERSION_FILES, VERSIONS } from "./versions";
 import { mapSourceComments } from "./source-lines";
@@ -111,7 +111,8 @@ export async function compile(
     }
 
     const require = (id: string) => {
-      if (id === "helix" || id === "helix/browser") return api;
+      // Bare "helix" keeps share links from before the @helix-mc rename working.
+      if (/^(@helix-mc\/)?helix(\/browser)?$/.test(id)) return api;
       throw new Error(`Only helix can be imported here, not "${id}".`);
     };
     // helix's exports are also free names, so code without imports still runs.

@@ -7,7 +7,7 @@ import {
   Selector,
   buildDatapack,
   v1_21_4,
-} from "helix";
+} from "@helix-mc/helix";
 import { installKit } from "../../kit";
 import { probe } from "./index";
 

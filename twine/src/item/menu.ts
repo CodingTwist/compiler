@@ -1,7 +1,7 @@
 // Builds the admin item menu: `/function <ns>:items` opens a dialog of groups and tags, each a
 // page of buttons that give its items.
-import { text } from "helix";
-import type { Datapack, TextLike } from "helix";
+import { text } from "@helix-mc/helix";
+import type { Datapack, TextLike } from "@helix-mc/helix";
 import { buildMenu, titleCase, type MenuEntry } from "../core/menu";
 import { declOf } from "./state";
 import type { ItemParts } from "./types";

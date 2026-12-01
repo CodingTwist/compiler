@@ -1,7 +1,7 @@
 // One advancement per vanilla trigger, every condition set, so the server's parser checks
 // helix's generated trigger schema.
-import { AdvancementDef, Block, Item, Trigger, type Datapack } from "helix";
-import { TRIGGERS, type TriggerField } from "helix/internal";
+import { AdvancementDef, Block, Item, Trigger, type Datapack } from "@helix-mc/helix";
+import { TRIGGERS, type TriggerField } from "@helix-mc/helix/internal";
 
 const IDS: Record<string, string> = {
   from: "minecraft:overworld",

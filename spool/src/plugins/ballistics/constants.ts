@@ -1,5 +1,5 @@
 /** Fixed-point scales and naming shared by the runtime shot and its lead tracker. */
-import { Unit } from "helix";
+import { Unit } from "@helix-mc/helix";
 
 /** Objective the runtime solver keeps every score on (its own, plus `.vx`/`.px`/`.ttl` per axis). */
 export const OBJECTIVE = "ballistics";

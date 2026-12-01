@@ -7,8 +7,8 @@ import {
   Range,
   Selector,
   Trigger,
-} from "helix";
-import type { Datapack, FunctionRef, ModelRef } from "helix";
+} from "@helix-mc/helix";
+import type { Datapack, FunctionRef, ModelRef } from "@helix-mc/helix";
 import { cartModel } from "./model";
 
 /** Marks a cart whose display block is already set. */

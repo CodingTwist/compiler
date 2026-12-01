@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Datapack, v26_3 } from "helix";
+import { Datapack, v26_3 } from "@helix-mc/helix";
 import { hideCarts, HIDDEN } from ".";
 
 describe("hideCarts", () => {

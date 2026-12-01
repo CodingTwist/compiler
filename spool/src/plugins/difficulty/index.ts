@@ -13,8 +13,8 @@
  *   ctx.call(byDifficulty(dp, "hit", (c, level) => c.damage(Selector.nearest(), config[level].hitDamage)));
  *   when: (c) => c.unlessScoreMatches(DIFFICULTY, Range.exactly(DIFFICULTY_IDS.easy))
  */
-import { Datapack, Objective, Range, ScoreTarget } from "helix";
-import type { FunctionContext, FunctionRef, Score } from "helix";
+import { Datapack, Objective, Range, ScoreTarget } from "@helix-mc/helix";
+import type { FunctionContext, FunctionRef, Score } from "@helix-mc/helix";
 
 /** A difficulty level. `medium` is vanilla's `normal`. */
 export type Difficulty = "easy" | "medium" | "hard";

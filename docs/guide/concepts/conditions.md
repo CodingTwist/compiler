@@ -20,7 +20,7 @@ ctx.if(hp.atMost(4), (c) => c.say("low")).else((c) => c.say("ok"));
 Only one branch runs, even if a body changes the scores its condition read.
 
 ```ts compile
-import { Datapack, v26_2, Detect, Selector, Range, and, or } from "helix";
+import { Datapack, v26_2, Detect, Selector, Range, and, or } from "@helix-mc/helix";
 
 const dp = new Datapack("flow", v26_2);
 const hp = dp.objective("hp").score(Selector.self());

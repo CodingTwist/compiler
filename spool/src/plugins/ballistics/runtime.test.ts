@@ -6,7 +6,7 @@ import {
   buildDatapack,
   v1_21_4,
   type Vec3,
-} from "helix";
+} from "@helix-mc/helix";
 import { installKit } from "../../kit";
 import { ballistics, type RuntimeShotOptions } from "./index";
 import { closestApproach, simulate, trajectoryBasis } from "./physics";

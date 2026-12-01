@@ -44,8 +44,8 @@ import {
   Range,
   ScoreTarget,
   Trigger,
-} from "helix";
-import type { ItemSlot } from "helix";
+} from "@helix-mc/helix";
+import type { ItemSlot } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 import { buildBarrelEdit } from "./barrel-edit";
 import { buildCarry } from "./carry";
@@ -356,7 +356,7 @@ function defineGui<K extends string>(
   };
 }
 
-declare module "helix" {
+declare module "@helix-mc/helix" {
   interface Datapack {
     /** Defines a barrel GUI named `name`; see {@link GuiSpec}. Call once per GUI. */
     gui<K extends string>(name: string, spec: GuiSpec<K>): Gui<K>;

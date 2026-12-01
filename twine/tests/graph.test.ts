@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import { describe, it, expect } from "vitest";
-import { Id } from "helix";
+import { Id } from "@helix-mc/helix";
 import { defineModule } from "../src/core/module.decorator";
 import {
   buildGraph,

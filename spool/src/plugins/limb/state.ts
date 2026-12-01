@@ -1,6 +1,6 @@
 // The limb's scores: per-leg feet on the body, scratch vectors for the solve.
-import { Objective, ScoreTarget, ScoreVec3, Selector, Unit } from "helix";
-import type { Datapack, Score } from "helix";
+import { Objective, ScoreTarget, ScoreVec3, Selector, Unit } from "@helix-mc/helix";
+import type { Datapack, Score } from "@helix-mc/helix";
 import { locator } from "../locator";
 import type { LimbOptions } from "./types";
 

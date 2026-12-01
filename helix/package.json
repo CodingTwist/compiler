@@ -1,7 +1,7 @@
 {
-  "name": "helix",
-  "version": "1.0.0",
-  "description": "",
+  "name": "@helix-mc/helix",
+  "version": "0.1.0",
+  "description": "TypeScript compiler for Minecraft datapacks: typed values and commands to .mcfunction, per game version",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -21,9 +21,13 @@
   },
   "files": [
     "dist",
-    "!dist/versions/data",
+    "!dist/versions/data/*.json",
+    "!dist/.tsbuildinfo",
+    "!dist/**/*.map",
     "scripts/versions.mjs",
     "scripts/concept-registries.mjs",
+    "scripts/block-states.mjs",
+    "scripts/normalize-commands.mjs",
     "scripts/copy-data.mjs",
     "scripts/supported-versions.json"
   ],
@@ -40,9 +44,14 @@
     "gen:entity-nbt": "node scripts/gen-entity-nbt.mjs",
     "gen:block-entity-nbt": "node scripts/gen-block-entity-nbt.mjs",
     "gen:triggers": "node scripts/gen-triggers.mjs",
-    "gen:schemas": "node scripts/gen-schemas.mjs"
+    "gen:schemas": "node scripts/gen-schemas.mjs",
+    "prepack": "npm run clean && npm run build"
   },
-  "keywords": [],
+  "keywords": [
+    "minecraft",
+    "datapack",
+    "mcfunction"
+  ],
   "author": "Sam Hardy",
   "license": "MIT",
   "devDependencies": {
@@ -70,5 +79,13 @@
   },
   "dependencies": {
     "jsep": "^1.4.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CodingTwist/compiler.git",
+    "directory": "helix"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

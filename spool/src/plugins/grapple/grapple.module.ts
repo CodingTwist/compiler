@@ -1,4 +1,4 @@
-import type { Datapack } from "helix";
+import type { Datapack } from "@helix-mc/helix";
 import { createDebugService } from "./debug.service";
 import { createRopeService } from "./rope.service";
 import { createAttachService } from "./attach.service";
@@ -22,9 +22,9 @@ export interface Grapple {
   /**
    * `grapple/start`: raycast an anchor and latch the player. Must run as and at the player.
    */
-  readonly start: import("helix").FunctionRef;
+  readonly start: import("@helix-mc/helix").FunctionRef;
   /** `grapple/stop` - release the executing player (removes the `grappling` tag). */
-  readonly stop: import("helix").FunctionRef;
+  readonly stop: import("@helix-mc/helix").FunctionRef;
 }
 
 /**

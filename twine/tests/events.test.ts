@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import { describe, it, expect } from "vitest";
-import { Block, Datapack, Detect, Pos, Selector, buildDatapack } from "helix";
-import type { Detector, FunctionContext } from "helix";
+import { Block, Datapack, Detect, Pos, Selector, buildDatapack } from "@helix-mc/helix";
+import type { Detector, FunctionContext } from "@helix-mc/helix";
 import { Module } from "../src/core/module.decorator";
 import { DatapackFactory } from "../src/core/factory";
 import { HandlerGroup, On, rearmEvents } from "../src/core/events";

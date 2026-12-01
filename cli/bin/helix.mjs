@@ -12,7 +12,7 @@ if (args[0] === "data") {
   // Handled here, before dist is imported: importing helix loads every version profile,
   // which throws while the (unshipped) data is missing.
   const root = path.dirname(
-    createRequire(import.meta.url).resolve("helix/package.json"),
+    createRequire(import.meta.url).resolve("@helix-mc/helix/package.json"),
   );
   const run = (script, extra = []) =>
     spawnSync(process.execPath, [`scripts/${script}`, ...extra], {

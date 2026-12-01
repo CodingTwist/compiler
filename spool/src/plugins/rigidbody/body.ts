@@ -9,8 +9,8 @@ import {
   Range,
   Selector,
   math,
-} from "helix";
-import type { FunctionContext, ItemValue, Quat, ScoreVec3 } from "helix";
+} from "@helix-mc/helix";
+import type { FunctionContext, ItemValue, Quat, ScoreVec3 } from "@helix-mc/helix";
 import { type RigidState } from "./state";
 
 /** What {@link spawnBody} summons. */

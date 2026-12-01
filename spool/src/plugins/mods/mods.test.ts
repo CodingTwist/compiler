@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Datapack, Item, v26_3 } from "helix";
+import { Datapack, Item, v26_3 } from "@helix-mc/helix";
 import { installKit } from "../../kit";
 import { gui } from "../gui";
 import { raycast } from "../raycast";

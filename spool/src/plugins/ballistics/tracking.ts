@@ -1,5 +1,5 @@
-import { Datapack, Path, Range, ScoreVec3, Selector } from "helix";
-import type { FunctionRef, Objective } from "helix";
+import { Datapack, Path, Range, ScoreVec3, Selector } from "@helix-mc/helix";
+import type { FunctionRef, Objective } from "@helix-mc/helix";
 import { AXES, OBJECTIVE, POS_SCALE } from "./constants";
 
 /**

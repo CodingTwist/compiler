@@ -1,5 +1,5 @@
 // The options and result of `solveLaunch`.
-import type { Vec3 } from "helix";
+import type { Vec3 } from "@helix-mc/helix";
 import type { ProjectileProfile } from "./projectiles";
 
 /**

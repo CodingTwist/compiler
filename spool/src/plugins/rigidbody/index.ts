@@ -1,5 +1,6 @@
 /**
- * The `rigidbody` plugin: rotating physics cubes, ported from SethBling's cbscript engine.
+ * The `rigidbody` plugin: rotating physics cubes, a modern take on SethBling's cbscript physics
+ * that does its maths in 26.3's `/compute` instead of fixed-point scoreboard arithmetic.
  *
  *   installKit([rigidbody]);
  *   const rb = dp.rigidbody();
@@ -8,8 +9,8 @@
  * Needs 26.3+ (`/compute`). Bodies collide with world blocks and each other; spawn
  * bodies bigger than 1 block with `maxSize` set.
  */
-import { Datapack, Range, Selector } from "helix";
-import type { FunctionContext, ScoreVec3 } from "helix";
+import { Datapack, Range, Selector } from "@helix-mc/helix";
+import type { FunctionContext, ScoreVec3 } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 import { createState, SLOTS, VERTICES, type RigidState } from "./state";
 import { DEFAULT_TUNING, type RigidTuning } from "./tuning";
@@ -157,7 +158,7 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
   };
 }
 
-declare module "helix" {
+declare module "@helix-mc/helix" {
   interface Datapack {
     /** Installs the rigid-body engine (once per pack; later options are ignored) and returns its handle. */
     rigidbody(opts?: RigidOptions): RigidBodies;

@@ -10,14 +10,14 @@
  * Each tick it adds 1 to every running entity's timer, runs the steps whose range matches (as
  * and at the entity), and reschedules itself while any entity is still running.
  */
-import { Selector, Time } from "helix";
+import { Selector, Time } from "@helix-mc/helix";
 import type {
   Datapack,
   FunctionContext,
   FunctionRef,
   Objective,
   Range,
-} from "helix";
+} from "@helix-mc/helix";
 
 /** One step: runs when the entity's timer is in `at` (every tick if left out). */
 export interface Step {

@@ -1,5 +1,5 @@
-import { Pos, Block, BLOCK_TAGS, Detect, and, not } from "helix";
-import type { Datapack, FunctionRef, Score } from "helix";
+import { Pos, Block, BLOCK_TAGS, Detect, and, not } from "@helix-mc/helix";
+import type { Datapack, FunctionRef, Score } from "@helix-mc/helix";
 import type { RaycastOptions } from "./index";
 
 /** The default "keep going" block: the march steps forward while the cell ahead is air. */

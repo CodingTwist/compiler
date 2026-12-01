@@ -243,7 +243,7 @@ export default defineConfig({
       // yields `{ default }` and `esbuild.initialize` is undefined. helix/browser
       // is bundled separately in dev (plugins/helix-dev.ts) so a rebuild needs no restart.
       include: ["esbuild-wasm"],
-      exclude: ["helix/browser"],
+      exclude: ["@helix-mc/helix/browser"],
     },
     worker: { format: "es" },
     build: {

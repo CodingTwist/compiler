@@ -27,7 +27,7 @@ Any other number works too, e.g. `.scaled(100)`.
 Scales are converted for you, so a small value over a large one doesn't floor to zero.
 
 ```ts compile
-import { Datapack, v26_3, ScoreTarget, Unit, math } from "helix";
+import { Datapack, v26_3, ScoreTarget, Unit, math } from "@helix-mc/helix";
 
 const dp = new Datapack("physics", v26_3);
 const work = dp.objective("work");

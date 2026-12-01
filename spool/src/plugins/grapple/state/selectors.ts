@@ -1,5 +1,5 @@
 // The named selectors grapple services use.
-import { Range, Selector } from "helix";
+import { Range, Selector } from "@helix-mc/helix";
 import { ANCHOR_TYPE } from "../tuning";
 
 /** Every selector the plugin uses, named so services read as intent. */

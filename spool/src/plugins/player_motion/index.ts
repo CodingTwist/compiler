@@ -1,5 +1,5 @@
-import { Datapack, Unit } from "helix";
-import type { FunctionRef, Score, ScoreVec3, FunctionContext } from "helix";
+import { Datapack, Unit } from "@helix-mc/helix";
+import type { FunctionRef, Score, ScoreVec3, FunctionContext } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 import { createInternals } from "./context";
 import { defineInit } from "./init";
@@ -125,7 +125,7 @@ function definePlayerMotion(dp: Datapack): PlayerMotion {
   };
 }
 
-declare module "helix" {
+declare module "@helix-mc/helix" {
   interface Datapack {
     /** Installs the {@link PlayerMotion} library (idempotent) and returns its handle. */
     playerMotion(): PlayerMotion;

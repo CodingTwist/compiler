@@ -21,7 +21,7 @@ Using a 26.3+ op on an older target fails the build, naming the op and version.
 ## Write a formula
 
 ```ts compile
-import { Datapack, v26_2, ScoreTarget, math } from "helix";
+import { Datapack, v26_2, ScoreTarget, math } from "@helix-mc/helix";
 
 const dp = new Datapack("pythagoras-demo", v26_2);
 const stats = dp.objective("stats");
@@ -46,7 +46,7 @@ Float ops and fractional literals make the formula float. It truncates once, whe
 in the score, so scale inside the formula to keep decimals.
 
 ```ts compile
-import { Datapack, v26_3, ScoreTarget, ScoreVec3, math } from "helix";
+import { Datapack, v26_3, ScoreTarget, ScoreVec3, math } from "@helix-mc/helix";
 
 const dp = new Datapack("sqrt-demo", v26_3);
 const phys = dp.objective("phys");
@@ -71,7 +71,7 @@ tick.build((ctx) => {
 a vector.
 
 ```ts compile
-import { Datapack, v26_2, ScoreTarget, ScoreVec3, math } from "helix";
+import { Datapack, v26_2, ScoreTarget, ScoreVec3, math } from "@helix-mc/helix";
 
 const dp = new Datapack("math-vec-demo", v26_2);
 const phys = dp.objective("phys");
@@ -100,7 +100,7 @@ import {
   Selector,
   ContextFloat,
   math,
-} from "helix";
+} from "@helix-mc/helix";
 
 const dp = new Datapack("ballistics-demo", v26_3);
 const shot = dp.objective("shot");
@@ -122,7 +122,7 @@ tick.build((ctx) => {
 (float) to `ctx.compute()`.
 
 ```ts compile
-import { Datapack, v26_3, ScoreTarget, ScoreVec3, Selector, math } from "helix";
+import { Datapack, v26_3, ScoreTarget, ScoreVec3, Selector, math } from "@helix-mc/helix";
 
 const dp = new Datapack("compute-dest-demo", v26_3);
 const phys = dp.objective("phys");

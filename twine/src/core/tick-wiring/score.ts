@@ -1,5 +1,5 @@
 // The score cell and range a score trigger denotes.
-import { Range, ScoreTarget } from "helix";
+import { Range, ScoreTarget } from "@helix-mc/helix";
 import type { ScoreTrigger } from "../area";
 import type { Wiring } from "./types";
 

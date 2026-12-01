@@ -1,4 +1,4 @@
-import type { Item } from "helix";
+import type { Item } from "@helix-mc/helix";
 import type {
   ButtonSlot,
   GuiSlot,

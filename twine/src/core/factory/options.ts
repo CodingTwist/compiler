@@ -1,5 +1,5 @@
 // The options `DatapackFactory.create` takes.
-import type { DebugOptions, RuntimeTarget, VersionProfile } from "helix";
+import type { DebugOptions, RuntimeTarget, VersionProfile } from "@helix-mc/helix";
 import type { BuildEnv } from "../module.interface";
 
 /** Options for `DatapackFactory.create`. */

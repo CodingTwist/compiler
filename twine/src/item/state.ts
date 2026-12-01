@@ -1,6 +1,6 @@
 // What the item decorators record, and the build the items register into.
 import "reflect-metadata";
-import type { Datapack, ItemClassRef, ItemLike } from "helix";
+import type { Datapack, ItemClassRef, ItemLike } from "@helix-mc/helix";
 import type { Graph } from "../core/graph";
 import type { HeldHandler } from "./held";
 import type {

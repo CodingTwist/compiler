@@ -6,8 +6,8 @@ import {
   ScoreVec3,
   Selector,
   Unit,
-} from "helix";
-import type { Datapack, Score } from "helix";
+} from "@helix-mc/helix";
+import type { Datapack, Score } from "@helix-mc/helix";
 import { locator } from "../locator";
 
 /** Squared speeds, for the sleep check. */

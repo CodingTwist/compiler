@@ -24,7 +24,7 @@ const shooterModel = dp.model(
 ## Give an item a model
 
 ```ts compile
-import { Datapack, v26_2, Selector, Item, Model } from "helix";
+import { Datapack, v26_2, Selector, Item, Model } from "@helix-mc/helix";
 
 const dp = new Datapack("gear", v26_2);
 const shooterModel = dp.model(

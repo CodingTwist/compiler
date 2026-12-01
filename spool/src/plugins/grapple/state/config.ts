@@ -1,6 +1,6 @@
 // Grapple options and the resolved per-install config.
-import { Marker } from "helix";
-import type { Block, Condition, Datapack, Nbt as NbtType } from "helix";
+import { Marker } from "@helix-mc/helix";
+import type { Block, Condition, Datapack, Nbt as NbtType } from "@helix-mc/helix";
 import { ANCHOR_TYPE, MAX_STEPS } from "../tuning";
 
 /**

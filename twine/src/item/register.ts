@@ -8,18 +8,18 @@ import {
   Selector,
   asItem,
   holdingPredicate,
-} from "helix";
-import { text } from "helix";
-import type { Datapack, ItemClassRef } from "helix";
-import { inertItem, installKit } from "spool";
-import { gui, guiPlacer } from "spool/plugins/gui";
+} from "@helix-mc/helix";
+import { text } from "@helix-mc/helix";
+import type { Datapack, ItemClassRef } from "@helix-mc/helix";
+import { inertItem, installKit } from "@helix-mc/spool";
+import { gui, guiPlacer } from "@helix-mc/spool/plugins/gui";
 import {
   defineMod,
   modBench,
   modSet,
   type BenchCarry,
-} from "spool/plugins/mods";
-import { raycast } from "spool/plugins/raycast";
+} from "@helix-mc/spool/plugins/mods";
+import { raycast } from "@helix-mc/spool/plugins/raycast";
 import { modulePath } from "../core/module-fn";
 import type { ModuleRef } from "../core/module.interface";
 import { guardedRecipe } from "./guarded-recipe";

@@ -18,8 +18,8 @@ import {
   Path,
   Pos,
   Selector,
-} from "helix";
-import type { FunctionContext, ScoreVec3 } from "helix";
+} from "@helix-mc/helix";
+import type { FunctionContext, ScoreVec3 } from "@helix-mc/helix";
 
 /** The handle {@link locator} returns. */
 export interface Locator {

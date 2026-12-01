@@ -8,7 +8,7 @@ import {
   Selector,
   buildDatapack,
   v26_3,
-} from "helix";
+} from "@helix-mc/helix";
 import { rig } from ".";
 
 describe("rig", () => {

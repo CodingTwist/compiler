@@ -7,7 +7,7 @@ import {
   ScoreTarget,
   Selector,
   text,
-} from "helix";
+} from "@helix-mc/helix";
 
 /** How serious a log line is; each player sees lines at or above the level they picked. */
 export type LogLevel = "debug" | "info" | "warn";

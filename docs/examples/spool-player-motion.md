@@ -12,9 +12,9 @@ A plugin does nothing until it's installed. `installKit` adds its method to the 
 `Datapack` prototype, once, ever:
 
 ```ts
-import { Datapack, Selector, v26_2 } from "helix";
-import { installKit } from "spool";
-import { playerMotion } from "spool/plugins/player_motion";
+import { Datapack, Selector, v26_2 } from "@helix-mc/helix";
+import { installKit } from "@helix-mc/spool";
+import { playerMotion } from "@helix-mc/spool/plugins/player_motion";
 
 installKit([playerMotion]);
 

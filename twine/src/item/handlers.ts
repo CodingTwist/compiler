@@ -7,11 +7,11 @@ import {
   Trigger,
   holdingPredicate,
   usedStatCriteria,
-} from "helix";
-import type { Datapack, FunctionContext, ItemClassRef, ItemLike } from "helix";
+} from "@helix-mc/helix";
+import type { Datapack, FunctionContext, ItemClassRef, ItemLike } from "@helix-mc/helix";
 import type { ModuleRef } from "../core/module.interface";
-import { handSwap } from "spool/plugins/hand_swap";
-import type { BenchCarry as CarryOptions } from "spool/plugins/mods";
+import { handSwap } from "@helix-mc/spool/plugins/hand_swap";
+import type { BenchCarry as CarryOptions } from "@helix-mc/spool/plugins/mods";
 import { buildBench, ensureItem } from "./register";
 import {
   addItemHandler,

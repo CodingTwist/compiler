@@ -1,4 +1,4 @@
-import { EntityType, Id, Unit } from "helix";
+import { EntityType, Id, Unit } from "@helix-mc/helix";
 
 // -- Tuning knobs ------------------------------------------------------------
 // Every grapple number in one file for playtesting. The maths is in `physics.ts`.

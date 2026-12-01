@@ -10,7 +10,7 @@ Right-click a custom stick to fire a ray that stops at the first block or undead
 | Per-player cooldown | `main.ts`: `cooldown.countDown()` in tick; the event checks it before casting                           |
 
 ```ts compile
-import { Selector, Trigger, text, Color, Component } from "helix";
+import { Selector, Trigger, text, Color, Component } from "@helix-mc/helix";
 import { dp } from "./pack";
 import { wand } from "./wand";
 import { cast } from "./cast";
@@ -37,11 +37,11 @@ dp.tick(() => {
   Selector.allPlayers().forEach(() => cooldown.countDown());
 });
 // @filename: pack.ts
-import { Datapack, v26_3 } from "helix";
+import { Datapack, v26_3 } from "@helix-mc/helix";
 
 export const dp = new Datapack("wand", v26_3);
 // @filename: wand.ts
-import { Selector, Item, ItemUseAnimation, text, Color } from "helix";
+import { Selector, Item, ItemUseAnimation, text, Color } from "@helix-mc/helix";
 import { dp } from "./pack";
 
 // A long use time, so holding right-click keeps the wand in use.
@@ -72,7 +72,7 @@ import {
   Range,
   Dust,
   and,
-} from "helix";
+} from "@helix-mc/helix";
 import { dp } from "./pack";
 
 const undead = EntityType.tag(ENTITY_TYPE_TAGS.UNDEAD);

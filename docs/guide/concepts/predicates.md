@@ -26,7 +26,7 @@ const sneaking = dp.predicate(
 Use the ref in `Selector.predicate(ref)` or `ctx.if(predicateCheck(ref), ...)`.
 
 ```ts compile
-import { Datapack, v26_2, Selector, Predicate, Nbt, Short } from "helix";
+import { Datapack, v26_2, Selector, Predicate, Nbt, Short } from "@helix-mc/helix";
 
 const dp = new Datapack("checks", v26_2);
 
@@ -48,7 +48,7 @@ dp.createFunction("reward").build((ctx) => {
 `Predicate.holding` takes the same `Item` you gave, so it always matches it.
 
 ```ts compile
-import { Datapack, v26_2, Selector, Item, Enchantment, Predicate } from "helix";
+import { Datapack, v26_2, Selector, Item, Enchantment, Predicate } from "@helix-mc/helix";
 
 const dp = new Datapack("checks", v26_2);
 const wand = Item.STICK.named("Wand").enchant(Enchantment.KNOCKBACK, 1);

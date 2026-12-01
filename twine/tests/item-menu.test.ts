@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import { describe, expect, it } from "vitest";
-import { buildDatapack, Item, v26_3 } from "helix";
+import { buildDatapack, Item, v26_3 } from "@helix-mc/helix";
 import { Module } from "../src/core/module.decorator";
 import { DatapackFactory } from "../src/core/factory";
 import { CustomItem } from "../src/item/decorators";

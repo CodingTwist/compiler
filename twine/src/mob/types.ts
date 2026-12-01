@@ -1,6 +1,6 @@
 // The twine-side mob types: module options and the module handle.
-import type { FunctionRef, Dimension } from "helix";
-import type { MobOptions, MobPreview } from "spool/plugins/mob";
+import type { FunctionRef, Dimension } from "@helix-mc/helix";
+import type { MobOptions, MobPreview } from "@helix-mc/spool/plugins/mob";
 import type { ConfiguredModule } from "../core/module.interface";
 
 /** Extra module metadata `toModule` passes straight through. */

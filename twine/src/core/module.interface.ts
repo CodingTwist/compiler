@@ -1,5 +1,5 @@
-import type { Datapack, FunctionRef, Dimension } from "helix";
-import type { FunctionContext } from "helix";
+import type { Datapack, FunctionRef, Dimension } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import type { AreaTrigger } from "./area";
 
 export type { AreaTrigger, EntrancesTrigger, Vec3, Zone } from "./area";

@@ -1,6 +1,6 @@
 // Rays against bodies: where a look or a shot first meets a cube.
-import { and, math } from "helix";
-import type { FunctionContext, ScoreVec3 } from "helix";
+import { and, math } from "@helix-mc/helix";
+import type { FunctionContext, ScoreVec3 } from "@helix-mc/helix";
 import type { Ray } from "../raycast";
 import { type RigidState } from "./state";
 import { halfExtents } from "./world";

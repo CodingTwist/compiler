@@ -9,7 +9,7 @@ import {
   Datapack,
   v1_20_4,
   Trigger,
-} from "helix";
+} from "@helix-mc/helix";
 import { Module, defineModule } from "../src/core/module.decorator";
 import { DatapackFactory, consolidateTick } from "../src/core/factory";
 import { isDev, setBuildEnv } from "../src/core/env";

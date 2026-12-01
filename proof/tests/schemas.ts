@@ -8,7 +8,7 @@ import {
   Predicate,
   Selector,
   type Datapack,
-} from "helix";
+} from "@helix-mc/helix";
 import {
   COMPONENTS,
   LOOT_CONDITIONS,
@@ -17,7 +17,7 @@ import {
   type Field,
   type Gate,
   type Shape,
-} from "helix/internal";
+} from "@helix-mc/helix/internal";
 
 /** The version proof runs. */
 const RUNS = [26, 3];

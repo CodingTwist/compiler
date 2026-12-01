@@ -12,5 +12,5 @@ const require = createRequire(import.meta.url);
 const files = JSON.parse(readFileSync(0, "utf8"));
 const { code } = await bundle(esbuild, files);
 const dp = evaluate(code, require);
-const { buildDatapack } = require("helix");
+const { buildDatapack } = require("@helix-mc/helix");
 process.stdout.write(JSON.stringify([...buildDatapack(dp)]));

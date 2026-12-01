@@ -1,6 +1,6 @@
 // The teleport track: moves a selector along keyframes, optionally gliding.
-import { DisplayBase, Pos, Selector } from "helix";
-import type { FunctionContext, Vec3 } from "helix";
+import { DisplayBase, Pos, Selector } from "@helix-mc/helix";
+import type { FunctionContext, Vec3 } from "@helix-mc/helix";
 import { sampleVec3, type Keyframe } from "../value";
 import type { Track, TrackMode } from "./types";
 

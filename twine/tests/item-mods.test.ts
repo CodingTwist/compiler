@@ -1,8 +1,8 @@
 import "reflect-metadata";
 import { describe, expect, it } from "vitest";
-import { buildDatapack, Item, Selector, Slot, v26_3 } from "helix";
-import type { FunctionContext } from "helix";
-import type { BenchCarry as CarryOptions } from "spool/plugins/mods";
+import { buildDatapack, Item, Selector, Slot, v26_3 } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
+import type { BenchCarry as CarryOptions } from "@helix-mc/spool/plugins/mods";
 import { Module } from "../src/core/module.decorator";
 import { DatapackFactory } from "../src/core/factory";
 import { Bench, CustomItem, Upgrade } from "../src/item/decorators";

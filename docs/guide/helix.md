@@ -12,7 +12,7 @@ Every example's Compiled output panel is real helix output.
 command. Functions named `load` or `tick` join the matching tag.
 
 ```ts compile
-import { Datapack, v26_2 } from "helix";
+import { Datapack, v26_2 } from "@helix-mc/helix";
 
 const dp = new Datapack("mypack", v26_2);
 
@@ -26,7 +26,7 @@ dp.createFunction("load").build((ctx) => {
 ## Target entities
 
 ```ts compile
-import { Datapack, v26_2, Selector, text, Color } from "helix";
+import { Datapack, v26_2, Selector, text, Color } from "@helix-mc/helix";
 
 const dp = new Datapack("mypack", v26_2);
 
@@ -46,7 +46,7 @@ See [Selectors](/guide/concepts/selectors) and [Text](/guide/concepts/text).
 Build positions, blocks, items and NBT with their classes, never strings.
 
 ```ts compile
-import { Datapack, v26_2, Pos, Block } from "helix";
+import { Datapack, v26_2, Pos, Block } from "@helix-mc/helix";
 
 const dp = new Datapack("mypack", v26_2);
 
@@ -62,7 +62,7 @@ See [Positions & blocks](/guide/concepts/positions-and-blocks) and
 ## Keep score and branch
 
 ```ts compile
-import { Datapack, v26_2, ScoreTarget } from "helix";
+import { Datapack, v26_2, ScoreTarget } from "@helix-mc/helix";
 
 const dp = new Datapack("mypack", v26_2);
 const score = dp.objective("score");
@@ -92,7 +92,7 @@ import {
   SoundEvent,
   SpawnCategory,
   EntityType,
-} from "helix";
+} from "@helix-mc/helix";
 
 const dp = new Datapack("mypack", v26_2);
 

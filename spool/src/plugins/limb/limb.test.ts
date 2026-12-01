@@ -1,6 +1,6 @@
 // Walks a body in the helix simulator and checks the legs stay attached, keep their length and plant on the ground.
 import { describe, expect, it } from "vitest";
-import { Block, Datapack, Sim, buildDatapack, v26_3 } from "helix";
+import { Block, Datapack, Sim, buildDatapack, v26_3 } from "@helix-mc/helix";
 import { limb } from ".";
 import type { Leg } from ".";
 

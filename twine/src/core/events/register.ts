@@ -1,7 +1,7 @@
 // Registers event handlers: the `@On`/`@Every` decorators and their imperative forms.
 import "reflect-metadata";
-import { Detect } from "helix";
-import type { Detector, FunctionContext } from "helix";
+import { Detect } from "@helix-mc/helix";
+import type { Detector, FunctionContext } from "@helix-mc/helix";
 import { HandlerGroup } from "./group";
 import {
   handlerOf,

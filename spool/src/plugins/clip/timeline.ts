@@ -1,5 +1,5 @@
 // A clip's tracks, duration, snap and events: the chainable half of {@link Clip}.
-import type { Datapack, DisplayValue, Vec3, Quat, Axis, Selector } from "helix";
+import type { Datapack, DisplayValue, Vec3, Quat, Axis, Selector } from "@helix-mc/helix";
 import { modelTarget } from "./targets";
 import { NbtTrack, TpTrack, TransformTrack, type NbtValue } from "./track";
 import { secondsToTicks } from "./time";

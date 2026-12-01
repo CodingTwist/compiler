@@ -6,8 +6,8 @@ import {
   ScoreTarget,
   Selector,
   Storage,
-} from "helix";
-import type { FunctionContext, ItemSlot, ItemSlotRef, Score } from "helix";
+} from "@helix-mc/helix";
+import type { FunctionContext, ItemSlot, ItemSlotRef, Score } from "@helix-mc/helix";
 
 /**
  * Where a GUI's slots live: a barrel at the current position, or a chest minecart that is `@s`.

@@ -1,5 +1,5 @@
-import { Color, text } from "helix";
-import type { Datapack, TellrawPart } from "helix";
+import { Color, text } from "@helix-mc/helix";
+import type { Datapack, TellrawPart } from "@helix-mc/helix";
 import type { Layout } from "./layout";
 import type { SocketSlot } from "./types";
 

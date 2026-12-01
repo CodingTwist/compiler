@@ -1,5 +1,5 @@
-import { Range, ScoreTarget, Selector } from "helix";
-import type { FunctionContext } from "helix";
+import { Range, ScoreTarget, Selector } from "@helix-mc/helix";
+import type { FunctionContext } from "@helix-mc/helix";
 import { DIFFICULTY } from "../../difficulty";
 import type { MobParts } from "./parts";
 import { onDifficultyFn } from "./summon";
