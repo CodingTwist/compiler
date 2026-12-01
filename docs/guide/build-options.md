@@ -1,0 +1,82 @@
+# Build options
+
+Build options change how helix writes the pack, not what it does: optimizer passes and debug
+helpers.
+
+```ts
+// helix.config.ts
+export default defineConfig({
+  name: "game",
+  version: v26_3,
+  entry: "src/pack.ts",
+  out: { datapack: "out" },
+  debug: { comments: true },
+  optimize: { inline: false },
+});
+```
+
+| Option                 | Default   | Does                                                            |
+| ---------------------- | --------- | --------------------------------------------------------------- |
+| `debug.sources`        | off       | Maps each command to the TS line that emitted it                |
+| `debug.comments`       | off       | Also writes `# <file>:<line>` above commands. Implies `sources` |
+| `optimize.inline`      | on        | Folds one-command private functions into their callers          |
+| `optimize.group`       | on        | Moves lines sharing an `execute` prefix into one call           |
+| `optimize.reorderForks`| on        | Lets grouping run a forked prefix whole per entity              |
+| `optimize.inferTypes`  | on        | Adds `type=` to selectors whose tags only one entity type gets  |
+| `optimize.internReads` | on        | Interns `/compute` score reads used more than once              |
+| `layout`               | `"split"` | Private functions under `zzzprivate/`, or `"beside"` their owner |
+
+## Find the line behind a command
+
+`debug.comments` writes the source line above each run of commands.
+
+```text
+# src/pack.ts:12
+scoreboard players add @s game 1
+# src/pack.ts:13
+say tick!
+```
+
+`debug.sources` alone keeps the files clean. `helix report` then shows a `↳` line under each
+warning, and the build writes `helix-sources.json` next to the pack.
+
+::: tip
+In `helix.config.ts`, `debug` applies to dev builds only, so `helix build --prod` always
+ships without comments.
+:::
+
+## Turn an optimization off
+
+Turn a pass off to see what it changed, or to rule it out when output looks wrong.
+
+```ts compile
+import { Datapack, v26_2, Selector } from "helix";
+
+const dp = new Datapack("game", v26_2, undefined, {
+  optimize: { inline: false, group: false },
+});
+
+dp.createFunction("tick").build(() => {
+  Selector.allPlayers().forEach((p) => p.say("hi"));
+});
+```
+
+::: warning
+`reorderForks` assumes no entity depends on another's order inside a forked `execute`. Turn
+it off if your per-entity lines read each other's state.
+:::
+
+## Set them without a config
+
+Pass the same options as the fourth `Datapack` argument: `new Datapack(name, version,
+target, { debug, optimize, layout })`.
+
+## Try them in the playground
+
+The [playground](/playground)'s build menu toggles `debug.comments` and each `optimize` pass.
+There, comments show as `line N` labels; click one to jump to its line.
+
+## See also
+
+- [Getting started](/guide/getting-started)
+- [Helix](/guide/helix): `helix report` and the other commands

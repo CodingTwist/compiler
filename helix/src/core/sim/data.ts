@@ -19,7 +19,17 @@ export function dataTarget(sim: Sim, kind: string, target: string, src: SimSourc
 export function data(sim: Sim, t: string[], src: SimSource): number {
   const verb = t[1];
   const root = dataTarget(sim, t[2], t[3], src);
-  if (verb === "merge") return mergeInto(root, parseSnbt(t[4]) as Compound), 1;
+  if (verb === "merge") {
+    const value = parseSnbt(t[4]) as Compound;
+    mergeInto(root, value);
+    // Tags live in their own set, as `summon` reads them.
+    if (t[2] === "entity" && Array.isArray(value.Tags)) {
+      const tags = one(sim, t[3], src).tags;
+      tags.clear();
+      for (const tag of value.Tags as string[]) tags.add(tag);
+    }
+    return 1;
+  }
   if (verb === "get") {
     const v = t[4] === undefined ? root : getPath(root, t[4]);
     if (v === undefined) fail(`no data at ${t[4]}`);

@@ -174,6 +174,11 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   the else under `return run`): `if cond run return run function pass`, then the exit. `pass` is
   the body plus `execute <advance> run return run function <loop>`, so a `return` in the body or
   exit reaches the loop's caller. Needs `return run`; throws on 1.20.1.
+- **Entity verbs** (`commands/summon.ts`, `frontend/nodes/selector/selector.ts`): `ctx.summon(e,
+  pos, body)` is `execute summon` plus a `data merge` of the NBT, so it throws on `passengers`.
+  `sel.forEach`/`sel.on`/`sel.killWithPassengers` live on the `Selector` class, not in an augmenting
+  file: an `export *` of a file augmenting `./selector` broke spool's own `Selector` augmentation.
+  `killWithPassengers` recurses by emitting its own body node (`b.emit(c.fn)`).
 - **Pick and wait** (`commands/random.ts`, `commands/wait.ts`): `ctx.pick([[w, body], …])` rolls
   `random value` into a local and `dispatchScore`s on it inside an `execute run` child, so a case's
   `return run` ends only the pick (an `execute` with no clauses renders as its bare body).

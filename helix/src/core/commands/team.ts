@@ -28,8 +28,17 @@ export class TeamBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `team leave <members>` */
-  leave(members: Selector): this {
+  /**
+   * `team leave <members>`
+   *
+   * Leave out `members` to target `@s`.
+   */
+  leave(): this;
+  leave(members: Selector): this;
+  leave(...args: unknown[]): this {
+    const [members] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(litPart("team"), litPart("leave"), argPart(members));
     return this;
   }

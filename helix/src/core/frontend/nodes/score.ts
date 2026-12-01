@@ -154,6 +154,15 @@ export class Score<S extends number = number> extends TellrawPart implements Exp
     return this;
   }
 
+  /** Takes one off while above zero, for cooldowns and timers ticked down each tick. */
+  countDown(ctx?: FunctionContext): this {
+    (this.emitter(ctx) as FunctionContext)
+      .execute()
+      .ifScoreMatches(this.unscaled(), Range.atLeast(1))
+      .run((c) => void this.unscaled().remove(1, c));
+    return this;
+  }
+
   /** `scoreboard players get <this>`: the score as the command's result. */
   get(ctx?: FunctionContext): this {
     this.emitter(ctx).emit(playersNode("get", this));

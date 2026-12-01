@@ -16,14 +16,28 @@ export class EffectBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `effect give <targets> <effect> [seconds] [amplifier] [hideParticles]` */
+  /**
+   * `effect give <targets> <effect> [seconds] [amplifier] [hideParticles]`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  give(
+    effect: MobEffect,
+    seconds?: number,
+    amplifier?: number,
+    hideParticles?: boolean,
+  ): this;
   give(
     targets: Selector,
     effect: MobEffect,
     seconds?: number,
     amplifier?: number,
     hideParticles?: boolean,
-  ): this {
+  ): this;
+  give(...args: unknown[]): this {
+    const [targets, effect, seconds, amplifier, hideParticles] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, MobEffect, number?, number?, boolean?];
     this.$set(
       litPart("effect"),
       litPart("give"),
@@ -36,13 +50,26 @@ export class EffectBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `effect give <targets> <effect> infinite [amplifier] [hideParticles]` */
+  /**
+   * `effect give <targets> <effect> infinite [amplifier] [hideParticles]`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  giveInfinite(
+    effect: MobEffect,
+    amplifier?: number,
+    hideParticles?: boolean,
+  ): this;
   giveInfinite(
     targets: Selector,
     effect: MobEffect,
     amplifier?: number,
     hideParticles?: boolean,
-  ): this {
+  ): this;
+  giveInfinite(...args: unknown[]): this {
+    const [targets, effect, amplifier, hideParticles] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, MobEffect, number?, boolean?];
     this.$set(
       litPart("effect"),
       litPart("give"),

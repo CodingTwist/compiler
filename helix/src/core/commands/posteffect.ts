@@ -8,8 +8,17 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `posteffect` subcommands; get one from `ctx.posteffect()`. */
 export class PosteffectBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `posteffect add <targets> <posteffect>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
-  add(targets: Selector, posteffect: PostEffect): this {
+  /**
+   * `posteffect add <targets> <posteffect>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  add(posteffect: PostEffect): this;
+  add(targets: Selector, posteffect: PostEffect): this;
+  add(...args: unknown[]): this {
+    const [targets, posteffect] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, PostEffect];
     this.$set(
       litPart("posteffect"),
       litPart("add"),
@@ -19,14 +28,32 @@ export class PosteffectBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `posteffect clear <targets>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
-  clear(targets: Selector): this {
+  /**
+   * `posteffect clear <targets>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  clear(): this;
+  clear(targets: Selector): this;
+  clear(...args: unknown[]): this {
+    const [targets] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(litPart("posteffect"), litPart("clear"), argPart(targets));
     return this;
   }
 
-  /** `posteffect list <target>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
-  list(target: Selector): this {
+  /**
+   * `posteffect list <target>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `target` to target `@s`.
+   */
+  list(): this;
+  list(target: Selector): this;
+  list(...args: unknown[]): this {
+    const [target] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(
       litPart("posteffect"),
       litPart("list"),
@@ -35,8 +62,17 @@ export class PosteffectBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `posteffect remove <targets> <posteffect>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
-  remove(targets: Selector, posteffect: PostEffect): this {
+  /**
+   * `posteffect remove <targets> <posteffect>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  remove(posteffect: PostEffect): this;
+  remove(targets: Selector, posteffect: PostEffect): this;
+  remove(...args: unknown[]): this {
+    const [targets, posteffect] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, PostEffect];
     this.$set(
       litPart("posteffect"),
       litPart("remove"),

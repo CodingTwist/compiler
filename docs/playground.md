@@ -5,59 +5,49 @@ sidebar: false
 ---
 
 <script setup>
-const code = `import { Datapack, v26_2, Selector, ScoreTarget } from "helix";
+import { LATEST } from "./.vitepress/playground/versions";
 
-// Everything runs in your browser - editing recompiles live.
-// Leave a top-level \`const dp\`; the panels on the right are the real
-// files helix emits. Try the version selector, or start typing \`ctx.\`
-// for autocomplete.
+const code = `import { Datapack, ${LATEST}, Selector, ScoreTarget } from "helix";
 
-const dp = new Datapack("game", v26_2);
+// Edit to recompile. Leave a top-level \`const dp\`.
+const dp = new Datapack("game", ${LATEST});
 const game = dp.objective("game");
 
-const load = dp.createFunction("load");
-load.build((ctx) => {
+dp.createFunction("load").build(() => {
   game.score(ScoreTarget("#round")).set(0);
 });
 
-const tick = dp.createFunction("tick");
-tick.build((ctx) => {
-  // every player, once per tick
-  game.score(Selector.allPlayers()).add(1);
-  ctx.execute()
-    .as(Selector.allPlayers())
-    .at(Selector.self())
-    .run((ctx) => ctx.say("tick!"));
+dp.createFunction("tick").build(() => {
+  // Two loops over the same players: the "group" pass merges them into one.
+  Selector.allPlayers().forEach(() => game.score(Selector.self()).add(1));
+  Selector.allPlayers().forEach((p) => p.say("tick!"));
 });
 `;
 </script>
 
 <div class="pg-page">
-
-# Playground
-
-Write helix authoring code on the left; the compiled datapack - the exact
-`.mcfunction` and JSON files helix emits - appears on the right, recompiled as you
-type. It's the real compiler running in your browser (no server), so what you see
-here is what you'd get from `dp.writeDatapack(...)`. Change the **target** version to
-watch the output adapt (folder names, pack format, command grammar).
-
-<ClientOnly>
-  <Playground :code="code" height="calc(100vh - 240px)" />
-</ClientOnly>
-
-See the [Concepts guide](/guide/concepts/selectors) for the building blocks, or the
-[API reference](/api/) for everything in scope.
-
+  <p class="pg-intro">
+    Helix runs in your browser: edit on the left, and the right shows the exact files it emits.
+    <a href="/guide/getting-started">Guide</a> · <a href="/api/">API</a>
+  </p>
+  <ClientOnly>
+    <Playground :code="code" height="calc(100vh - var(--vp-nav-height) - 96px)" />
+  </ClientOnly>
 </div>
 
 <style>
 .pg-page {
-  max-width: 1600px;
+  max-width: 1800px;
   margin: 0 auto;
-  padding: 32px 24px 64px;
+  padding: 16px 24px 24px;
 }
-/* Give the playground itself a sensible floor so `calc(100vh …)` never
-   collapses on short viewports. */
-.pg-page .pg { min-height: 480px; }
+.pg-intro {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--vp-c-text-2);
+}
+.pg-intro a {
+  color: var(--vp-c-brand-1);
+  margin-left: 8px;
+}
 </style>

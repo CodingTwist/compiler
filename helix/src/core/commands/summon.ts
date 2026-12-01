@@ -22,6 +22,24 @@ declare module "../frontend/context" {
     summon(entity: EntityType, pos?: Pos, nbt?: Nbt): SummonBuilder;
     /** Summons an entity from its typed NBT, e.g. `ctx.summon(Villager({ level: 2 }), pos)`. */
     summon(nbt: IdentifiedEntityNbt, pos?: Pos): SummonBuilder;
+    /**
+     * Summons an entity and runs `body` as it, at `pos`: `execute summon`, so nothing has to
+     * find it again by tag.
+     *
+     * `@s` in `body` is the new entity, so copy the caller's scores into a `ctx.let` first. The
+     * NBT is merged on after it spawns, so `passengers` can't be set this way.
+     */
+    summon(
+      entity: EntityType,
+      pos: Pos | undefined,
+      nbt: Nbt | undefined,
+      body: (ctx: FunctionContext) => void,
+    ): void;
+    summon(
+      nbt: IdentifiedEntityNbt,
+      pos: Pos | undefined,
+      body: (ctx: FunctionContext) => void,
+    ): void;
   }
 }
 
@@ -29,11 +47,18 @@ FunctionContext.prototype.summon = function (
   this: FunctionContext,
   entity: EntityType | IdentifiedEntityNbt,
   pos?: Pos,
-  nbt?: Nbt,
-) {
+  nbt?: Nbt | ((ctx: FunctionContext) => void),
+  body?: (ctx: FunctionContext) => void,
+): any {
+  // `any`: the overloads above give each form its own return type.
   // The one-argument form: the concept carries the id, so shift it into place.
-  if (entity instanceof EntityNbtValue)
+  if (entity instanceof EntityNbtValue) {
+    if (typeof nbt === "function") body = nbt;
     [entity, nbt, pos] = [EntityType(entity.entity), entity, pos];
+  }
+  if (typeof nbt === "function")
+    throw new Error("ctx.summon: pass the NBT (or undefined) before the body");
+  if (body) return summonWith(this, entity, pos, nbt, body);
   const node = new TreeCommandNode("summon", { effect: Effect.EDITS });
   this.emit(node);
   const parts: CommandPart[] = [litPart("summon"), argPart(entity)];
@@ -48,3 +73,23 @@ FunctionContext.prototype.summon = function (
   node.parts = parts;
   return new SummonBuilder(node);
 };
+
+function summonWith(
+  ctx: FunctionContext,
+  type: EntityType,
+  pos: Pos | undefined,
+  nbt: Nbt | undefined,
+  body: (ctx: FunctionContext) => void,
+): void {
+  if (nbt instanceof EntityNbtValue && nbt.fields.passengers !== undefined)
+    throw new Error(
+      "ctx.summon: passengers only apply at spawn, so they can't go with a body",
+    );
+  if (nbt) warnRawEntityNbt(nbt, type.render());
+  const chain = ctx.execute();
+  if (pos) chain.positioned(pos);
+  chain.summon(type).run((c) => {
+    if (nbt) c.entity(c.self).mergeAll(nbt);
+    body(c);
+  });
+}

@@ -594,6 +594,7 @@ function groupMethods(endpoints, cmd) {
 function planSegments(cmd, segments, forceOptional, imports) {
   const used = new Set();
   const params = [];
+  const typed = []; // { id, type, optional }, for the `@s` default below
   const requiredParts = []; // part expressions, in order
   const optionalArgs = []; // { id, part } appended (guarded) after the required parts
   for (const seg of segments) {
@@ -610,6 +611,7 @@ function planSegments(cmd, segments, forceOptional, imports) {
     if (t.ref) imports.frontend.add("FunctionRef");
     if (t.registry) RESOURCE_TYPES.set(t.ident, t.registry);
     params.push(`${id}${optional ? "?" : ""}: ${t.type}`);
+    typed.push({ id, type: t.type, optional });
     // A multi-target selector here fails to parse and breaks the whole function.
     const oneEntity =
       seg.parser === "minecraft:entity" && seg.properties?.amount === "single";
@@ -625,8 +627,17 @@ function planSegments(cmd, segments, forceOptional, imports) {
     if (optional) optionalArgs.push({ id, part });
     else requiredParts.push(part);
   }
-  return { params: params.join(", "), requiredParts, optionalArgs };
+  return { params: params.join(", "), typed, requiredParts, optionalArgs };
 }
+
+/**
+ * Whether the leading target can be left out to mean `@s`.
+ * Not when the next arg is also a selector, since one selector would be ambiguous.
+ */
+const selfDefault = (typed) =>
+  typed[0]?.type === "Selector" &&
+  !typed[0].optional &&
+  typed[1]?.type !== "Selector";
 
 /** Every supported version's command tree, oldest first, for the hovers' version notes. */
 const VERSION_TREES = fs
@@ -675,7 +686,7 @@ function renderMethod(cmd, group, forceOptional) {
   // Collect this method's imports locally; the caller merges them only if the
   // method survives dedup, so a dropped duplicate leaves no orphaned import.
   const imports = { values: new Set(), frontend: new Set() };
-  const { params, requiredParts, optionalArgs } = planSegments(
+  const { params, typed, requiredParts, optionalArgs } = planSegments(
     cmd,
     group.segments,
     forceOptional,
@@ -683,11 +694,25 @@ function renderMethod(cmd, group, forceOptional) {
   );
 
   const note = availability(group.segments);
-  const lines = [
-    doc("  ", [`\`${syntax(group.segments, forceOptional)}\`${note ? " " + note : ""}`]),
-    `  ${name}(${params}): this {`,
-    `    this.$set(${requiredParts.join(", ")});`,
-  ];
+  const summary = `\`${syntax(group.segments, forceOptional)}\`${note ? " " + note : ""}`;
+  const lines = [];
+  if (selfDefault(typed)) {
+    const rest = typed
+      .slice(1)
+      .map((t) => `${t.id}${t.optional ? "?" : ""}: ${t.type}`)
+      .join(", ");
+    const tuple = typed.map((t) => `${t.type}${t.optional ? "?" : ""}`).join(", ");
+    lines.push(
+      doc("  ", [summary, "", `Leave out \`${typed[0].id}\` to target \`@s\`.`]),
+      `  ${name}(${rest}): this;`,
+      `  ${name}(${params}): this;`,
+      `  ${name}(...args: unknown[]): this {`,
+      `    const [${typed.map((t) => t.id).join(", ")}] = (args[0] instanceof Selector ? args : [Selector.self(), ...args]) as [${tuple}];`,
+    );
+  } else {
+    lines.push(doc("  ", [summary]), `  ${name}(${params}): this {`);
+  }
+  lines.push(`    this.$set(${requiredParts.join(", ")});`);
   for (const { id, part } of optionalArgs) {
     lines.push(`    if (${id} !== undefined) this.$append(${part});`);
   }

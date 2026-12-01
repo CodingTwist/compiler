@@ -7,8 +7,17 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `ride` subcommands; get one from `ctx.ride()`. */
 export class RideBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `ride <target> dismount` */
-  dismount(target: Selector): this {
+  /**
+   * `ride <target> dismount`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  dismount(): this;
+  dismount(target: Selector): this;
+  dismount(...args: unknown[]): this {
+    const [target] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(
       litPart("ride"),
       argPart(single(target, "ride")),

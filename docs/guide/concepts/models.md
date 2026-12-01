@@ -1,75 +1,54 @@
 # Resource-pack models
 
-Custom item and block appearances live in a **resource pack**, not the datapack. Helix builds
-that pack too: [`Model`](/api/helix/classes/Model) definitions, registered on the datapack,
-emit the `assets/` tree - and, crucially, wire themselves into the datapack side with **no
-magic numbers**. You attach a model to an [`Item`](/guide/concepts/items-and-nbt) and it
-lowers to the typed `item_model` component (1.21.4+), not a `custom_model_data` integer you
-have to track.
+[`Model`](/api/helix/classes/Model) definitions build the resource pack, and attaching one
+to an item sets its `item_model` component.
 
-## A model, and the handle it hands back
+```ts
+const shooterModel = dp.model("web_shooter", Model.item(dp.texture("item/web_shooter")));
+```
 
-`Model.item(texture)` is the flat sprite case; `Model.cubeAll` / `Model.cubeColumn` cover the
-common block shapes, with `.parent`/`.texture` for anything else and a `.raw(json)` escape
-hatch. `dp.model(name, def)` registers it and returns a
-[`ModelRef`](/api/helix/classes/ModelRef) - the handle you attach with `Item.X.model(ref)`:
+| Registrar                        | Emits (resource pack)                  | Returns    |
+| -------------------------------- | -------------------------------------- | ---------- |
+| `dp.model(name, def)`            | `models/item/<name>` + `items/<name>`  | `ModelRef` |
+| `dp.blockModel(name, def)`       | `models/block/<name>`                  | `ModelRef` |
+| `dp.blockState(block, def)`      | `blockstates/<block>`                  | -          |
+| `dp.itemDefinition(name, model)` | `items/<name>` (conditions, selects…)  | `ModelRef` |
+| `dp.addAssets(dir)`              | a directory copied as-is               | -          |
+
+`Model.item`, `Model.cubeAll` and `Model.cubeColumn` cover common shapes; `.parent`,
+`.texture` and `.raw(json)` cover the rest.
+
+## Give an item a model
 
 ```ts compile
 import { Datapack, v26_2, Selector, Item, Model } from "helix";
 
 const dp = new Datapack("gear", v26_2);
+const shooterModel = dp.model("web_shooter", Model.item(dp.texture("item/web_shooter")));
 
-// Register a model → get a handle. (The model JSON lands in the resource pack,
-// written separately by dp.writeResourcePack - see below.)
-const shooterModel = dp.model(
-  "web_shooter",
-  Model.item("gear:item/web_shooter"),
-);
-
-const give = dp.createFunction("give_shooter");
-give.build((ctx) => {
-  // Attach the handle - it lowers to the item_model component, no magic number.
-  const shooter =
-    Item.CARROT_ON_A_STICK.named("Web Shooter").model(shooterModel);
-  ctx.playerGive(Selector.nearest(), shooter);
+dp.createFunction("give_shooter").build((ctx) => {
+  ctx.playerGive(
+    Selector.nearest(),
+    Item.CARROT_ON_A_STICK.named("Web Shooter").model(shooterModel),
+  );
 });
 ```
 
-## Two output packs, two writers
+## Write the resource pack
 
-`buildDatapack` / `dp.writeDatapack(path)` emit the **datapack** (functions, tags, and the
-JSON data resources). The resource pack is a _separate_ tree with its own `pack.mcmeta`
-format, written by **`dp.writeResourcePack(path)`** - so the `assets/` files (the model JSON,
-the `items/` item definitions) don't appear in a datapack build. The compiled panels on this
-page are datapack output; the model wiring you can see there is the `item_model` component on
-the give command.
+`dp.writeResourcePack(path)` writes `assets/`; `dp.writeDatapack(path)` doesn't include it.
 
-| Registrar                        | Emits (in the resource pack)                               | Handle     |
-| -------------------------------- | ---------------------------------------------------------- | ---------- |
-| `dp.model(name, def)`            | `models/item/<name>` + `items/<name>` definition           | `ModelRef` |
-| `dp.blockModel(name, def)`       | `models/block/<name>`                                      | `ModelRef` |
-| `dp.blockState(block, def)`      | `blockstates/<block>` (overrides a vanilla block's look)   | -          |
-| `dp.itemDefinition(name, model)` | the full typed `items/<name>` union (conditions, selects…) | `ModelRef` |
-| `dp.addAssets(dir)`              | copies a directory of textures/sounds verbatim             | -          |
+::: warning
+Before 1.21.4 there's no `item_model`. Pass a fallback number,
+`dp.model(name, def, legacyModelData)`, or the build throws.
+:::
 
-## Version-aware, like everything else
+## Change a block's look
 
-The `item_model` component and `assets/<ns>/items/` definitions arrived in 1.21.4. On older
-versions there's no such component, so a `ModelRef` falls back to a legacy `custom_model_data`
-number - which you must supply (`dp.model(name, def, legacyModelData)`) or rendering throws.
-That's the same "one definition, correct per target version" stance as items and NBT: you
-describe the model once, and helix picks the right lowering for `dp.version`.
+There are no new blocks in vanilla, so `dp.blockState` overrides an existing block.
+`dp.blockModel` registers the model its variants point at.
 
-## Blocks
+## See also
 
-There is no vanilla "new block", so `dp.blockState` _overrides an existing block's_ appearance
-(the custom-block _technique_ is [spool](/guide/spool) policy, not core). `dp.blockModel`
-registers the model a blockstate variant points at. A [`Block`](/guide/concepts/positions-and-blocks)
-also exposes `.toBlockState()` for the `{Name, Properties}` compound that `block_display` and
-`block_state` fields want.
-
-## Going further
-
-The full item-model union - `condition`, `select`, `range_dispatch`, `composite`, `special`,
-tints - is `dp.itemDefinition(name, ItemModel…)`; `dp.model` is its flat single-model case.
-See **Data resources** in the [API reference](/api/) for the `ItemModel` builders.
+- [Items](/guide/concepts/items)
+- `ItemModel` builders in the [API reference](/api/)

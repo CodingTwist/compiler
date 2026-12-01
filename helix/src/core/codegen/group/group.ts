@@ -2,7 +2,7 @@
 import type { Datapack } from "../../ir/datapack";
 import { privateChild } from "../../private-fn";
 import { functionCall, underClauses, withoutClauses } from "../../ir/generate";
-import { callLine, chainLine } from "../../ir/line-info";
+import { callLine, chainLine, COMMENT_LINE } from "../../ir/line-info";
 import type { Line, Run } from "./types";
 import { reaches } from "./reach";
 import { findRuns, splitAtBlockers, worthGrouping } from "./runs";
@@ -38,6 +38,10 @@ export function groupExecutePrefixes(dp: Datapack): void {
     const call = (part: Run): Line[] => {
       const lead = part.lines.findIndex((l) => !l.info.comment);
       const body = part.lines.slice(lead);
+      const source = body[0].source;
+      // The comment above the run stays in the caller, so the child restates it.
+      if (dp.debug.comments && source)
+        body.unshift({ text: `# ${source}`, source: undefined, info: COMMENT_LINE });
       const clauses = part.shared.map((c) => c.text);
       let child: string;
       do child = privateChild(name, `group_${n++}`, dp.layout);
@@ -69,7 +73,7 @@ export function groupExecutePrefixes(dp: Datapack): void {
       const info = chainLine(part.shared, callLine(child));
       return [
         ...part.lines.slice(0, lead),
-        { text: callText, source: body[0].source, info },
+        { text: callText, source, info },
       ];
     };
 

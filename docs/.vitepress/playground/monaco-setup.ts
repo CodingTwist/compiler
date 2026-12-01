@@ -52,6 +52,51 @@ export async function setupMonaco(): Promise<typeof monaco> {
   // diagnostics are noise here.
   ts.setDiagnosticsOptions({ diagnosticCodesToIgnore: [2307, 1208] });
 
+  registerMcfunction();
+  defineThemes();
   await loadHelixTypes();
   return monaco;
+}
+
+const COMMANDS =
+  "advancement attribute bossbar clear clone damage data datapack defaultgamemode difficulty effect enchant execute experience fill fillbiome forceload function gamemode gamerule give item kill loot particle place playsound random recipe return ride rotate say schedule scoreboard setblock spawnpoint spreadplayers stopsound summon tag team teleport tell tellraw tick time title tp trigger weather worldborder xp".split(
+    " ",
+  );
+
+/** Minimal mcfunction highlighting for the output pane. */
+function registerMcfunction(): void {
+  monaco.languages.register({ id: "mcfunction" });
+  monaco.languages.setMonarchTokensProvider("mcfunction", {
+    commands: COMMANDS,
+    subcommands: ["run", "as", "at", "if", "unless", "store", "positioned", "rotated", "facing", "anchored", "align", "in", "on", "summon", "matches", "result", "success"],
+    tokenizer: {
+      root: [
+        [/#?[a-z0-9_.-]+:[a-z0-9_./-]+/, "type"],
+        [/#(\s.*)?$/, "comment"],
+        [/\$\([\w.]+\)/, "variable"],
+        [/@[aenprs]\b/, "variable"],
+        [/"([^"\\]|\\.)*"/, "string"],
+        [/'([^'\\]|\\.)*'/, "string"],
+        [/[~^]-?[\d.]*/, "number"],
+        [/-?\d+(\.\d+)?[bsldf]?\b/, "number"],
+        [/[a-z_]+/, { cases: { "@commands": "keyword", "@subcommands": "keyword.control", "@default": "" } }],
+      ],
+    },
+  } as any);
+}
+
+/** Themes whose backgrounds match VitePress's light and dark palettes. */
+function defineThemes(): void {
+  monaco.editor.defineTheme("helix-light", {
+    base: "vs",
+    inherit: true,
+    rules: [],
+    colors: { "editor.background": "#ffffff", "editorGutter.background": "#ffffff" },
+  });
+  monaco.editor.defineTheme("helix-dark", {
+    base: "vs-dark",
+    inherit: true,
+    rules: [],
+    colors: { "editor.background": "#1b1b1f", "editorGutter.background": "#1b1b1f" },
+  });
 }

@@ -14,8 +14,17 @@ export class WaypointBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `waypoint modify <waypoint> color <color>` Not in 1.20.1, 1.20.4, 1.21.4. */
-  modifyColor(waypoint: Selector, color: TeamColor): this {
+  /**
+   * `waypoint modify <waypoint> color <color>` Not in 1.20.1, 1.20.4, 1.21.4.
+   *
+   * Leave out `waypoint` to target `@s`.
+   */
+  modifyColor(color: TeamColor): this;
+  modifyColor(waypoint: Selector, color: TeamColor): this;
+  modifyColor(...args: unknown[]): this {
+    const [waypoint, color] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, TeamColor];
     this.$set(
       litPart("waypoint"),
       litPart("modify"),
@@ -26,8 +35,17 @@ export class WaypointBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `waypoint modify <waypoint> color hex <color>` Not in 1.20.1, 1.20.4, 1.21.4. */
-  modifyColorHex(waypoint: Selector, color: HexColor): this {
+  /**
+   * `waypoint modify <waypoint> color hex <color>` Not in 1.20.1, 1.20.4, 1.21.4.
+   *
+   * Leave out `waypoint` to target `@s`.
+   */
+  modifyColorHex(color: HexColor): this;
+  modifyColorHex(waypoint: Selector, color: HexColor): this;
+  modifyColorHex(...args: unknown[]): this {
+    const [waypoint, color] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, HexColor];
     this.$set(
       litPart("waypoint"),
       litPart("modify"),
@@ -39,8 +57,17 @@ export class WaypointBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `waypoint modify <waypoint> color reset` Not in 1.20.1, 1.20.4, 1.21.4. */
-  modifyColorReset(waypoint: Selector): this {
+  /**
+   * `waypoint modify <waypoint> color reset` Not in 1.20.1, 1.20.4, 1.21.4.
+   *
+   * Leave out `waypoint` to target `@s`.
+   */
+  modifyColorReset(): this;
+  modifyColorReset(waypoint: Selector): this;
+  modifyColorReset(...args: unknown[]): this {
+    const [waypoint] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(
       litPart("waypoint"),
       litPart("modify"),
@@ -51,8 +78,17 @@ export class WaypointBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `waypoint modify <waypoint> style reset` Not in 1.20.1, 1.20.4, 1.21.4. */
-  modifyStyleReset(waypoint: Selector): this {
+  /**
+   * `waypoint modify <waypoint> style reset` Not in 1.20.1, 1.20.4, 1.21.4.
+   *
+   * Leave out `waypoint` to target `@s`.
+   */
+  modifyStyleReset(): this;
+  modifyStyleReset(waypoint: Selector): this;
+  modifyStyleReset(...args: unknown[]): this {
+    const [waypoint] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(
       litPart("waypoint"),
       litPart("modify"),
@@ -63,8 +99,17 @@ export class WaypointBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `waypoint modify <waypoint> style set <style>` Not in 1.20.1, 1.20.4, 1.21.4. */
-  modifyStyleSet(waypoint: Selector, style: Id): this {
+  /**
+   * `waypoint modify <waypoint> style set <style>` Not in 1.20.1, 1.20.4, 1.21.4.
+   *
+   * Leave out `waypoint` to target `@s`.
+   */
+  modifyStyleSet(style: Id): this;
+  modifyStyleSet(waypoint: Selector, style: Id): this;
+  modifyStyleSet(...args: unknown[]): this {
+    const [waypoint, style] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Id];
     this.$set(
       litPart("waypoint"),
       litPart("modify"),

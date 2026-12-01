@@ -8,13 +8,22 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `damage` subcommands; get one from `ctx.damage()`. */
 export class DamageBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `damage <target> <amount> <damageType> at <location>` */
+  /**
+   * `damage <target> <amount> <damageType> at <location>`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  at(amount: number, damageType: DamageType, location: Pos): this;
   at(
     target: Selector,
     amount: number,
     damageType: DamageType,
     location: Pos,
-  ): this {
+  ): this;
+  at(...args: unknown[]): this {
+    const [target, amount, damageType, location] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, number, DamageType, Pos];
     this.$set(
       litPart("damage"),
       argPart(single(target, "damage")),
@@ -26,13 +35,22 @@ export class DamageBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `damage <target> <amount> <damageType> by <entity>` */
+  /**
+   * `damage <target> <amount> <damageType> by <entity>`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  by(amount: number, damageType: DamageType, entity: Selector): this;
   by(
     target: Selector,
     amount: number,
     damageType: DamageType,
     entity: Selector,
-  ): this {
+  ): this;
+  by(...args: unknown[]): this {
+    const [target, amount, damageType, entity] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, number, DamageType, Selector];
     this.$set(
       litPart("damage"),
       argPart(single(target, "damage")),
@@ -44,14 +62,28 @@ export class DamageBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `damage <target> <amount> <damageType> by <entity> from <cause>` */
+  /**
+   * `damage <target> <amount> <damageType> by <entity> from <cause>`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  byFrom(
+    amount: number,
+    damageType: DamageType,
+    entity: Selector,
+    cause: Selector,
+  ): this;
   byFrom(
     target: Selector,
     amount: number,
     damageType: DamageType,
     entity: Selector,
     cause: Selector,
-  ): this {
+  ): this;
+  byFrom(...args: unknown[]): this {
+    const [target, amount, damageType, entity, cause] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, number, DamageType, Selector, Selector];
     this.$set(
       litPart("damage"),
       argPart(single(target, "damage")),

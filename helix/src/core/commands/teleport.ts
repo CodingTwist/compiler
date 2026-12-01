@@ -8,8 +8,17 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `teleport` subcommands; get one from `ctx.teleport()`. */
 export class TeleportBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `teleport <targets> <location> facing <facingLocation>` */
-  facing(targets: Selector, location: Pos, facingLocation: Pos): this {
+  /**
+   * `teleport <targets> <location> facing <facingLocation>`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  facing(location: Pos, facingLocation: Pos): this;
+  facing(targets: Selector, location: Pos, facingLocation: Pos): this;
+  facing(...args: unknown[]): this {
+    const [targets, location, facingLocation] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Pos, Pos];
     this.$set(
       litPart("teleport"),
       argPart(targets),
@@ -20,13 +29,26 @@ export class TeleportBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `teleport <targets> <location> facing entity <facingEntity> [facingAnchor]` */
+  /**
+   * `teleport <targets> <location> facing entity <facingEntity> [facingAnchor]`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  facingEntity(
+    location: Pos,
+    facingEntity: Selector,
+    facingAnchor?: EntityAnchor,
+  ): this;
   facingEntity(
     targets: Selector,
     location: Pos,
     facingEntity: Selector,
     facingAnchor?: EntityAnchor,
-  ): this {
+  ): this;
+  facingEntity(...args: unknown[]): this {
+    const [targets, location, facingEntity, facingAnchor] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Pos, Selector, EntityAnchor?];
     this.$set(
       litPart("teleport"),
       argPart(targets),

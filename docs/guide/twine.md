@@ -1,48 +1,35 @@
 # Twine - the framework
 
-`twine` is the **opinionated framework layer**: a NestJS-style module/area/lifecycle
-system for composing a whole datapack out of features. It sits above `helix` (the
-un-opinionated compiler) and `spool` (conveniences) and owns _project composition_ -
-which features are enabled, how they nest, and when their behaviour runs.
+twine structures a whole pack as a tree of modules with lifecycle hooks and areas that
+switch features on and off.
 
-Where helix deliberately refuses to dictate structure, twine **is** the structure: a
-feature is a decorated module, modules form a tree, lifecycle runs through fixed hooks,
-and area ancestry gates tick cost.
+```ts
+@Module({ name: "courtyard", area: true, imports: [FrostWand] })
+export class CourtyardArea {
+  onTick(ctx: FunctionContext) {}
+}
 
-## Modules
+const dp = DatapackFactory.create(RootModule, opts);
+```
 
-A feature is a **module** - a class decorated with `@Module({ name, area?,
-activeByDefault?, imports?, env? })`. The app is a tree of modules wired through
-`imports`, and `DatapackFactory.create(RootModule, opts)` walks the enabled tree and
-emits one `Datapack`. A module **not reachable through `imports` is never constructed
-and emits nothing** - that's the compile-time disable.
+## Define a module
 
-## The module lifecycle
+`@Module({ name, area?, activeByDefault?, imports?, env? })` marks a class as a module.
+Modules not reachable through `imports` emit nothing.
 
-A module may implement any of:
+| Hook                                     | Runs                                       |
+| ---------------------------------------- | ------------------------------------------ |
+| `register(dp)`                           | once at build time                         |
+| `onLoad(ctx)`                            | on `load`                                  |
+| `onTick(ctx)`                            | each tick, while every parent area is on   |
+| `onActivate(ctx)` / `onDeactivate(ctx)`  | when an area turns on / off                |
 
-- `register(dp)` - one-off build-time setup (objectives, standalone functions,
-  structures).
-- `onLoad(ctx)` - appended to the shared `load` function; always runs.
-- `onTick(ctx)` - appended to the shared `tick` function, but only reached while every
-  `area` ancestor is active. Put per-tick work here.
-- `onActivate(ctx)` / `onDeactivate(ctx)` - edge functions for an `area` module (e.g.
-  summon/despawn a level's entities).
+An `area: true` module skips its whole subtree's tick with one check while inactive.
+twine routes all tick work through one `minecraft:tick` entry.
 
-An `area: true` module gates its subtree's tick cost behind a presence/region check -
-the parent's single `active` check skips the whole subtree for free when dormant.
+## Add custom items
 
-## One owned tick entry
-
-helix auto-tags every function created with the `tick` tag into vanilla
-`minecraft:tick`. twine collapses that to a single owned entry: `consolidateTick(dp)`
-(run automatically at the end of `DatapackFactory.create`) untags every other member and
-routes the whole pack's per-tick work through one traceable, gateable list.
-
-## Custom items
-
-An item is a class: a declaration with no body. Pass the class anywhere helix
-takes an item, and put it in a module's `imports`.
+An item is an empty class with a decorator. Pass the class anywhere helix takes an item.
 
 ```ts
 @Upgrade({ name: "scope", look: "minecraft:spyglass", label: "Scope", lore: "Zoom", effects: {...} })
@@ -51,15 +38,10 @@ export class Scope {}
 @CustomItem({ name: "crossbow", item: Item.CROSSBOW, upgrades: { 2: Scope } })
 export class CrossbowItem {}
 
-@Bench({ name: "gunsmith", for: CrossbowItem, title: "Gunsmith", filler, base: 11, out: 15, strip: 24 })
-export class Gunsmith {}
-
 ctx.playerGive(sel, withUpgrades(CrossbowItem, Scope));
-ctx.playerGive(sel, Gunsmith);
 ```
 
-An upgrade can go on several items, and is an item itself. What an item does lives
-in modules, as handlers that the module's area and switch gate:
+Behaviour goes in a module as a handler, gated by that module's area:
 
 ```ts
 @Module({ name: "courtyard", area: true, imports: [FrostWand] })
@@ -71,16 +53,13 @@ export class CourtyardArea {
 }
 ```
 
-Every item gets a public `<name>/give`. Items register before other modules, so any
-module can use them.
+Every item gets a public `<name>/give` function. `@Bench` defines an upgrade bench.
 
-## State machines
+## Track entity state
 
-`StateMachine` is a small typed helper for per-entity/per-player state built on helix
-`Objective`s, for features that need explicit states and transitions rather than ad-hoc
-scoreboard flags.
+`StateMachine` gives an entity or player explicit states and transitions, backed by
+scores.
 
-## Full API reference
+## See also
 
-See the generated [twine API reference](/api/twine/) for `Module`, `DatapackFactory`,
-`CustomItem`, `Upgrade`, `Bench`, `itemOf`, `StateMachine`, and the rest of the public surface.
+- [twine API reference](/api/twine/)

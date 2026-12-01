@@ -10,8 +10,9 @@ import { Score } from "../score";
 import type { Selector } from "../selector";
 import type { Pos } from "../../../values/pos";
 import { emitInto } from "../item-slot";
+import type { StoreNumType } from "../../../commands/execute";
 
-/** What a view can be set to: a value, another view, or a score (stored as an int). */
+/** What a view can be set to: a value, another view, or a score. */
 export type ViewSource = NbtInput | NbtView | Score;
 
 /**
@@ -81,10 +82,14 @@ export class NbtView {
     else void (mode === "if" ? b.ifBlockData(locator as Pos, this.path) : b.unlessBlockData(locator as Pos, this.path));
   }
 
-  /** Sets the value. A score is stored as an int. */
-  set(value: ViewSource): this {
+  /**
+   * Sets the value. A score is stored in real units, as `type`: an int by default, or a double
+   * for a scaled score.
+   */
+  set(value: ViewSource, type?: StoreNumType): this {
     if (value instanceof Score) {
-      this.storeInto(emitInto(undefined, "NbtView").execute()).run(() => void value.get());
+      const t = type ?? (value.scale === 1 ? "int" : "double");
+      this.storeInto(emitInto(undefined, "NbtView").execute(), t, 1 / value.scale).run(() => void value.get());
       return this;
     }
     this.holder().set(this.path, source(value));
@@ -118,12 +123,12 @@ export class NbtView {
     return this;
   }
 
-  /** `execute store result` into this value, as an int. */
-  protected storeInto(chain: ReturnType<FunctionContext["execute"]>) {
+  /** `execute store result` into this value, as `type` times `factor`. */
+  protected storeInto(chain: ReturnType<FunctionContext["execute"]>, type: StoreNumType = "int", factor = 1) {
     const { kind, locator } = this.target;
-    if (kind === "storage") return chain.storeResultStorage(locator as Storage, this.path, "int", 1);
-    if (kind === "entity") return chain.storeResultEntity(locator as Selector, this.path, "int", 1);
-    return chain.storeResultBlock(locator as Pos, this.path, "int", 1);
+    if (kind === "storage") return chain.storeResultStorage(locator as Storage, this.path, type, factor);
+    if (kind === "entity") return chain.storeResultEntity(locator as Selector, this.path, type, factor);
+    return chain.storeResultBlock(locator as Pos, this.path, type, factor);
   }
 
   /** Runs `body` when the number is at most `n`. */

@@ -8,13 +8,22 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `loot` subcommands; get one from `ctx.loot()`. */
 export class LootBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `loot give <players> fish <loot_table> <pos> [tool]` */
+  /**
+   * `loot give <players> fish <loot_table> <pos> [tool]`
+   *
+   * Leave out `players` to target `@s`.
+   */
+  giveFish(loot_table: LootTable, pos: Pos, tool?: ItemLike): this;
   giveFish(
     players: Selector,
     loot_table: LootTable,
     pos: Pos,
     tool?: ItemLike,
-  ): this {
+  ): this;
+  giveFish(...args: unknown[]): this {
+    const [players, loot_table, pos, tool] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, LootTable, Pos, ItemLike?];
     this.$set(
       litPart("loot"),
       litPart("give"),
@@ -27,8 +36,17 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot give <players> fish <loot_table> <pos> mainhand` */
-  giveFishMainhand(players: Selector, loot_table: LootTable, pos: Pos): this {
+  /**
+   * `loot give <players> fish <loot_table> <pos> mainhand`
+   *
+   * Leave out `players` to target `@s`.
+   */
+  giveFishMainhand(loot_table: LootTable, pos: Pos): this;
+  giveFishMainhand(players: Selector, loot_table: LootTable, pos: Pos): this;
+  giveFishMainhand(...args: unknown[]): this {
+    const [players, loot_table, pos] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, LootTable, Pos];
     this.$set(
       litPart("loot"),
       litPart("give"),
@@ -41,8 +59,17 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot give <players> fish <loot_table> <pos> offhand` */
-  giveFishOffhand(players: Selector, loot_table: LootTable, pos: Pos): this {
+  /**
+   * `loot give <players> fish <loot_table> <pos> offhand`
+   *
+   * Leave out `players` to target `@s`.
+   */
+  giveFishOffhand(loot_table: LootTable, pos: Pos): this;
+  giveFishOffhand(players: Selector, loot_table: LootTable, pos: Pos): this;
+  giveFishOffhand(...args: unknown[]): this {
+    const [players, loot_table, pos] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, LootTable, Pos];
     this.$set(
       litPart("loot"),
       litPart("give"),
@@ -67,8 +94,17 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot give <players> loot <loot_table>` */
-  giveLoot(players: Selector, loot_table: LootTable): this {
+  /**
+   * `loot give <players> loot <loot_table>`
+   *
+   * Leave out `players` to target `@s`.
+   */
+  giveLoot(loot_table: LootTable): this;
+  giveLoot(players: Selector, loot_table: LootTable): this;
+  giveLoot(...args: unknown[]): this {
+    const [players, loot_table] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, LootTable];
     this.$set(
       litPart("loot"),
       litPart("give"),
@@ -79,8 +115,17 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot give <players> mine <pos> [tool]` */
-  giveMine(players: Selector, pos: Pos, tool?: ItemLike): this {
+  /**
+   * `loot give <players> mine <pos> [tool]`
+   *
+   * Leave out `players` to target `@s`.
+   */
+  giveMine(pos: Pos, tool?: ItemLike): this;
+  giveMine(players: Selector, pos: Pos, tool?: ItemLike): this;
+  giveMine(...args: unknown[]): this {
+    const [players, pos, tool] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Pos, ItemLike?];
     this.$set(
       litPart("loot"),
       litPart("give"),
@@ -92,8 +137,17 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot give <players> mine <pos> mainhand` */
-  giveMineMainhand(players: Selector, pos: Pos): this {
+  /**
+   * `loot give <players> mine <pos> mainhand`
+   *
+   * Leave out `players` to target `@s`.
+   */
+  giveMineMainhand(pos: Pos): this;
+  giveMineMainhand(players: Selector, pos: Pos): this;
+  giveMineMainhand(...args: unknown[]): this {
+    const [players, pos] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Pos];
     this.$set(
       litPart("loot"),
       litPart("give"),
@@ -105,8 +159,17 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot give <players> mine <pos> offhand` */
-  giveMineOffhand(players: Selector, pos: Pos): this {
+  /**
+   * `loot give <players> mine <pos> offhand`
+   *
+   * Leave out `players` to target `@s`.
+   */
+  giveMineOffhand(pos: Pos): this;
+  giveMineOffhand(players: Selector, pos: Pos): this;
+  giveMineOffhand(...args: unknown[]): this {
+    const [players, pos] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Pos];
     this.$set(
       litPart("loot"),
       litPart("give"),
@@ -402,7 +465,18 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot replace entity <entities> <slot> <count> fish <loot_table> [pos] [tool]` */
+  /**
+   * `loot replace entity <entities> <slot> <count> fish <loot_table> [pos] [tool]`
+   *
+   * Leave out `entities` to target `@s`.
+   */
+  replaceEntityFish(
+    slot: ItemSlot,
+    count: number,
+    loot_table: LootTable,
+    pos?: Pos,
+    tool?: ItemLike,
+  ): this;
   replaceEntityFish(
     entities: Selector,
     slot: ItemSlot,
@@ -410,7 +484,11 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     loot_table: LootTable,
     pos?: Pos,
     tool?: ItemLike,
-  ): this {
+  ): this;
+  replaceEntityFish(...args: unknown[]): this {
+    const [entities, slot, count, loot_table, pos, tool] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, number, LootTable, Pos?, ItemLike?];
     this.$set(
       litPart("loot"),
       litPart("replace"),
@@ -426,14 +504,28 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot replace entity <entities> <slot> <count> fish <loot_table> [pos] mainhand` */
+  /**
+   * `loot replace entity <entities> <slot> <count> fish <loot_table> [pos] mainhand`
+   *
+   * Leave out `entities` to target `@s`.
+   */
+  replaceEntityFishMainhand(
+    slot: ItemSlot,
+    count: number,
+    loot_table: LootTable,
+    pos?: Pos,
+  ): this;
   replaceEntityFishMainhand(
     entities: Selector,
     slot: ItemSlot,
     count: number,
     loot_table: LootTable,
     pos?: Pos,
-  ): this {
+  ): this;
+  replaceEntityFishMainhand(...args: unknown[]): this {
+    const [entities, slot, count, loot_table, pos] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, number, LootTable, Pos?];
     this.$set(
       litPart("loot"),
       litPart("replace"),
@@ -449,14 +541,28 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot replace entity <entities> <slot> <count> fish <loot_table> [pos] offhand` */
+  /**
+   * `loot replace entity <entities> <slot> <count> fish <loot_table> [pos] offhand`
+   *
+   * Leave out `entities` to target `@s`.
+   */
+  replaceEntityFishOffhand(
+    slot: ItemSlot,
+    count: number,
+    loot_table: LootTable,
+    pos?: Pos,
+  ): this;
   replaceEntityFishOffhand(
     entities: Selector,
     slot: ItemSlot,
     count: number,
     loot_table: LootTable,
     pos?: Pos,
-  ): this {
+  ): this;
+  replaceEntityFishOffhand(...args: unknown[]): this {
+    const [entities, slot, count, loot_table, pos] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, number, LootTable, Pos?];
     this.$set(
       litPart("loot"),
       litPart("replace"),
@@ -472,13 +578,22 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot replace entity <entities> <slot> <count> kill [target]` */
+  /**
+   * `loot replace entity <entities> <slot> <count> kill [target]`
+   *
+   * Leave out `entities` to target `@s`.
+   */
+  replaceEntityKill(slot: ItemSlot, count: number, target?: Selector): this;
   replaceEntityKill(
     entities: Selector,
     slot: ItemSlot,
     count: number,
     target?: Selector,
-  ): this {
+  ): this;
+  replaceEntityKill(...args: unknown[]): this {
+    const [entities, slot, count, target] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, number, Selector?];
     this.$set(
       litPart("loot"),
       litPart("replace"),
@@ -492,13 +607,26 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot replace entity <entities> <slot> <count> loot [loot_table]` */
+  /**
+   * `loot replace entity <entities> <slot> <count> loot [loot_table]`
+   *
+   * Leave out `entities` to target `@s`.
+   */
+  replaceEntityLoot(
+    slot: ItemSlot,
+    count: number,
+    loot_table?: LootTable,
+  ): this;
   replaceEntityLoot(
     entities: Selector,
     slot: ItemSlot,
     count: number,
     loot_table?: LootTable,
-  ): this {
+  ): this;
+  replaceEntityLoot(...args: unknown[]): this {
+    const [entities, slot, count, loot_table] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, number, LootTable?];
     this.$set(
       litPart("loot"),
       litPart("replace"),
@@ -512,14 +640,28 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot replace entity <entities> <slot> <count> mine [pos] [tool]` */
+  /**
+   * `loot replace entity <entities> <slot> <count> mine [pos] [tool]`
+   *
+   * Leave out `entities` to target `@s`.
+   */
+  replaceEntityMine(
+    slot: ItemSlot,
+    count: number,
+    pos?: Pos,
+    tool?: ItemLike,
+  ): this;
   replaceEntityMine(
     entities: Selector,
     slot: ItemSlot,
     count: number,
     pos?: Pos,
     tool?: ItemLike,
-  ): this {
+  ): this;
+  replaceEntityMine(...args: unknown[]): this {
+    const [entities, slot, count, pos, tool] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, number, Pos?, ItemLike?];
     this.$set(
       litPart("loot"),
       litPart("replace"),
@@ -534,13 +676,22 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot replace entity <entities> <slot> <count> mine [pos] mainhand` */
+  /**
+   * `loot replace entity <entities> <slot> <count> mine [pos] mainhand`
+   *
+   * Leave out `entities` to target `@s`.
+   */
+  replaceEntityMineMainhand(slot: ItemSlot, count: number, pos?: Pos): this;
   replaceEntityMineMainhand(
     entities: Selector,
     slot: ItemSlot,
     count: number,
     pos?: Pos,
-  ): this {
+  ): this;
+  replaceEntityMineMainhand(...args: unknown[]): this {
+    const [entities, slot, count, pos] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, number, Pos?];
     this.$set(
       litPart("loot"),
       litPart("replace"),
@@ -555,13 +706,22 @@ export class LootBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `loot replace entity <entities> <slot> <count> mine [pos] offhand` */
+  /**
+   * `loot replace entity <entities> <slot> <count> mine [pos] offhand`
+   *
+   * Leave out `entities` to target `@s`.
+   */
+  replaceEntityMineOffhand(slot: ItemSlot, count: number, pos?: Pos): this;
   replaceEntityMineOffhand(
     entities: Selector,
     slot: ItemSlot,
     count: number,
     pos?: Pos,
-  ): this {
+  ): this;
+  replaceEntityMineOffhand(...args: unknown[]): this {
+    const [entities, slot, count, pos] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, number, Pos?];
     this.$set(
       litPart("loot"),
       litPart("replace"),

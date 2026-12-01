@@ -8,8 +8,17 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `title` subcommands; get one from `ctx.title()`. */
 export class TitleBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `title <targets> actionbar <title>` */
-  actionbar(targets: Selector, title: Component): this {
+  /**
+   * `title <targets> actionbar <title>`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  actionbar(title: Component): this;
+  actionbar(targets: Selector, title: Component): this;
+  actionbar(...args: unknown[]): this {
+    const [targets, title] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Component];
     this.$set(
       litPart("title"),
       argPart(targets),
@@ -19,20 +28,47 @@ export class TitleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `title <targets> clear` */
-  clear(targets: Selector): this {
+  /**
+   * `title <targets> clear`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  clear(): this;
+  clear(targets: Selector): this;
+  clear(...args: unknown[]): this {
+    const [targets] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(litPart("title"), argPart(targets), litPart("clear"));
     return this;
   }
 
-  /** `title <targets> reset` */
-  reset(targets: Selector): this {
+  /**
+   * `title <targets> reset`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  reset(): this;
+  reset(targets: Selector): this;
+  reset(...args: unknown[]): this {
+    const [targets] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(litPart("title"), argPart(targets), litPart("reset"));
     return this;
   }
 
-  /** `title <targets> subtitle <title>` */
-  subtitle(targets: Selector, title: Component): this {
+  /**
+   * `title <targets> subtitle <title>`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  subtitle(title: Component): this;
+  subtitle(targets: Selector, title: Component): this;
+  subtitle(...args: unknown[]): this {
+    const [targets, title] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Component];
     this.$set(
       litPart("title"),
       argPart(targets),
@@ -42,8 +78,17 @@ export class TitleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `title <targets> times <fadeIn> <stay> <fadeOut>` */
-  times(targets: Selector, fadeIn: Time, stay: Time, fadeOut: Time): this {
+  /**
+   * `title <targets> times <fadeIn> <stay> <fadeOut>`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  times(fadeIn: Time, stay: Time, fadeOut: Time): this;
+  times(targets: Selector, fadeIn: Time, stay: Time, fadeOut: Time): this;
+  times(...args: unknown[]): this {
+    const [targets, fadeIn, stay, fadeOut] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Time, Time, Time];
     this.$set(
       litPart("title"),
       argPart(targets),
@@ -55,8 +100,17 @@ export class TitleBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `title <targets> title <title>` */
-  title(targets: Selector, title: Component): this {
+  /**
+   * `title <targets> title <title>`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  title(title: Component): this;
+  title(targets: Selector, title: Component): this;
+  title(...args: unknown[]): this {
+    const [targets, title] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Component];
     this.$set(
       litPart("title"),
       argPart(targets),

@@ -8,8 +8,17 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `fetchprofile` subcommands; get one from `ctx.fetchprofile()`. */
 export class FetchprofileBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `fetchprofile entity <entity>` Not in 1.20.1, 1.20.4, 1.21.4. */
-  entity(entity: Selector): this {
+  /**
+   * `fetchprofile entity <entity>` Not in 1.20.1, 1.20.4, 1.21.4.
+   *
+   * Leave out `entity` to target `@s`.
+   */
+  entity(): this;
+  entity(entity: Selector): this;
+  entity(...args: unknown[]): this {
+    const [entity] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(
       litPart("fetchprofile"),
       litPart("entity"),

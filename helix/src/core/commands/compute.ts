@@ -60,12 +60,21 @@ export class ComputeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `compute entity <computeTarget> float <provider> [scale]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
+  /**
+   * `compute entity <computeTarget> float <provider> [scale]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `computeTarget` to target `@s`.
+   */
+  entityFloat(provider: ContextFloatProvider, scale?: number): this;
   entityFloat(
     computeTarget: Selector,
     provider: ContextFloatProvider,
     scale?: number,
-  ): this {
+  ): this;
+  entityFloat(...args: unknown[]): this {
+    const [computeTarget, provider, scale] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ContextFloatProvider, number?];
     this.$set(
       litPart("compute"),
       litPart("entity"),
@@ -77,8 +86,17 @@ export class ComputeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `compute entity <computeTarget> integer <provider>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
-  entityInteger(computeTarget: Selector, provider: ContextIntProvider): this {
+  /**
+   * `compute entity <computeTarget> integer <provider>` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `computeTarget` to target `@s`.
+   */
+  entityInteger(provider: ContextIntProvider): this;
+  entityInteger(computeTarget: Selector, provider: ContextIntProvider): this;
+  entityInteger(...args: unknown[]): this {
+    const [computeTarget, provider] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ContextIntProvider];
     this.$set(
       litPart("compute"),
       litPart("entity"),

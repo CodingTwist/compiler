@@ -1,45 +1,38 @@
 # Execute chains
 
-`ctx.execute()` builds the general `execute … run …` chain - the one command that composes
-context shifts, guards, and result capture. The
-[`ctx.execute()`](/api/helix/classes/FunctionContext) builder models the whole grammar: each
-method appends one clause **in call order**, and `.run(body)` terminates the chain.
+`ctx.execute()` builds a raw `execute … run …` chain, one clause per method in call order.
 
-The narrower helpers (`selector.run(...)` for a bare `as`, `ctx.atEntity(...)` for a body
-anchored at a selector, `ctx.whenItems(...)` for one slot guard) are shortcuts over this;
-reach for `ctx.execute()` directly when you need several clauses.
+::: tip
+Prefer `ctx.if`, `sel.forEach` and the other [helpers](/guide/concepts/helpers). Use
+`ctx.execute()` for ported packs or `store` maths.
+:::
 
-## The clauses
+| Context                                       | Clause                         |
+| --------------------------------------------- | ------------------------------ |
+| `.as(sel)` / `.at(sel)`                       | `as` / `at`                    |
+| `.positioned(pos)` / `.positionedAs(sel)`     | `positioned` / `positioned as` |
+| `.rotatedAs(sel)`                             | `rotated as`                   |
+| `.facing(pos)` / `.facingEntity(sel, anchor)` | `facing` / `facing entity`     |
+| `.anchored(EntityAnchor.EYES)`                | `anchored`                     |
+| `.in(dim)` / `.align(axes)`                   | `in` / `align`                 |
 
-Context shifts move the execution position/rotation/dimension/executor:
+| Guard (each has an `unless…` twin) | Clause                        |
+| ---------------------------------- | ----------------------------- |
+| `.ifEntity(sel)`                   | `if entity`                   |
+| `.ifBlock(pos, block)`             | `if block`                    |
+| `.ifScoreMatches(score, range)`    | `if score … matches`          |
+| `.ifScore(a, op, b)`               | `if score … <op> …`           |
+| `.ifPredicate(ref)`                | `if predicate`                |
+| `.ifItems(sel, slot, item)`        | `if items entity`             |
 
-| Method                                        | Clause                                  |
-| --------------------------------------------- | --------------------------------------- |
-| `.as(sel)` / `.at(sel)`                       | `as` / `at`                             |
-| `.positioned(pos)` / `.positionedAs(sel)`     | `positioned` / `positioned as`          |
-| `.rotatedAs(sel)`                             | `rotated as`                            |
-| `.facing(pos)` / `.facingEntity(sel, anchor)` | `facing` / `facing entity`              |
-| `.anchored(EntityAnchor.EYES \| .FEET)`       | `anchored`                              |
-| `.in(dim)`                                    | `in <dimension>`                        |
-| `.align(axes)`                                | `align <axes>` (snap to the block grid) |
-
-Guards keep or drop the chain (each has an `unless…` twin):
-
-| Method                          | Clause                                          |
-| ------------------------------- | ----------------------------------------------- |
-| `.ifEntity(sel)`                | `if entity <sel>`                               |
-| `.ifBlock(pos, block)`          | `if block <pos> <block>`                        |
-| `.ifScoreMatches(score, range)` | `if score … matches <range>`                    |
-| `.ifScore(a, op, b)`            | `if score … <op> …` (`<`, `<=`, `=`, `>=`, `>`) |
-| `.ifPredicate(ref)`             | `if predicate <id>`                             |
-| `.ifItems(sel, slot, item)`     | `if items entity <sel> <slot> <item>`           |
-
-Stores write the run target's result/success into a score or storage:
-
-| Method                                                   | Clause                        |
+| Store                                                    | Clause                        |
 | -------------------------------------------------------- | ----------------------------- |
 | `.storeResultScore(score)` / `.storeSuccessScore(score)` | `store result\|success score` |
-| `.storeResultStorage(id, path, type, scale)`             | `store result storage …`      |
+| `.storeResultStorage(id, path, type, scale)`             | `store result storage`        |
+
+## Chain clauses
+
+A one-command body inlines into `run`; a longer one becomes its own function.
 
 ```ts compile
 import { Datapack, v26_2, Selector, Pos, Block, Range } from "helix";
@@ -47,48 +40,34 @@ import { Datapack, v26_2, Selector, Pos, Block, Range } from "helix";
 const dp = new Datapack("gameplay", v26_2);
 const game = dp.objective("game");
 
-const fn = dp.createFunction("standing_on_gold");
-fn.build((ctx) => {
+dp.createFunction("standing_on_gold").build((ctx) => {
   ctx
     .execute()
     .as(Selector.allPlayers())
     .at(Selector.self())
     .ifBlock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK)
     .ifScoreMatches(game.score(Selector.self()), new Range(1, undefined))
-    .run((ctx) => {
-      ctx.say("standing on gold with a positive score");
-    });
+    .run((c) => c.say("standing on gold"));
 });
 ```
 
-## The `run` body compiles like `if`
-
-`.run(build)` captures the body into a child function, and it lowers the same way `ctx.if`
-does: a **single-command** body inlines straight into the `run` clause (no extra file), a
-**multi-command** body commits to its own `.mcfunction`. You don't decide - the compiler
-does, based on what you emit.
+## Store a result
 
 ```ts compile
-import { Datapack, v26_2, Selector } from "helix";
+import { Datapack, v26_2, Selector, ScoreTarget } from "helix";
 
 const dp = new Datapack("gameplay", v26_2);
 const game = dp.objective("game");
 
-const fn = dp.createFunction("count_players");
-fn.build((ctx) => {
-  // store result score: land the count of matching players in a cell.
+dp.createFunction("count").build((ctx) => {
   ctx
     .execute()
-    .storeResultScore(game.score(Selector.self()))
-    .run((ctx) => {
-      ctx.say("counting");
-    });
+    .storeResultScore(game.score(ScoreTarget("#players")))
+    .run((c) => c.say("counting"));
 });
 ```
 
-## Going further
+## See also
 
-Clauses take the same typed values as everywhere else - [`Selector`](/guide/concepts/selectors),
-[`Pos`/`Block`](/guide/concepts/positions-and-blocks), [`Score`](/guide/concepts/scores),
-`Range`. For returning a command's result up to the caller, `ctx.returnRun(body)` is the
-`return run …` sibling on the same builder file.
+- [Helpers](/guide/concepts/helpers)
+- [Conditions](/guide/concepts/conditions)

@@ -7,20 +7,47 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `tag` subcommands; get one from `ctx.tag()`. */
 export class TagBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `tag <targets> add <name>` */
-  add(targets: Selector, name: string): this {
+  /**
+   * `tag <targets> add <name>`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  add(name: string): this;
+  add(targets: Selector, name: string): this;
+  add(...args: unknown[]): this {
+    const [targets, name] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, string];
     this.$set(litPart("tag"), argPart(targets), litPart("add"), argPart(name));
     return this;
   }
 
-  /** `tag <targets> list` */
-  list(targets: Selector): this {
+  /**
+   * `tag <targets> list`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  list(): this;
+  list(targets: Selector): this;
+  list(...args: unknown[]): this {
+    const [targets] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(litPart("tag"), argPart(targets), litPart("list"));
     return this;
   }
 
-  /** `tag <targets> remove <name>` */
-  remove(targets: Selector, name: string): this {
+  /**
+   * `tag <targets> remove <name>`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  remove(name: string): this;
+  remove(targets: Selector, name: string): this;
+  remove(...args: unknown[]): this {
+    const [targets, name] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, string];
     this.$set(
       litPart("tag"),
       argPart(targets),

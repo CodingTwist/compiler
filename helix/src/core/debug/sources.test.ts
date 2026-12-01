@@ -10,6 +10,7 @@ import { v1_21_4 } from "../../versions/profiles";
 import { Item } from "../values/item";
 import { Slot } from "../values/enums";
 import type { DebugOptions } from "./sources";
+import { authorFrame, ignoreSourceFrames } from "./sources";
 
 /** The line this is called from, in the same (source-mapped) numbering capture uses. */
 const here = () =>
@@ -54,6 +55,28 @@ describe("debug source tracking", () => {
     expect(dp.files.get("tick")).not.toContain("#");
   });
 
+  it("works without V8's CallSite API (Firefox/Safari string stacks)", () => {
+    const desc = Object.getOwnPropertyDescriptor(Error, "prepareStackTrace");
+    Object.defineProperty(Error, "prepareStackTrace", { get: () => undefined, set() {}, configurable: true });
+    try {
+      const { dp, lines } = pack({ sources: true });
+      buildDatapack(dp);
+      expect(dp.sourceMap.get("tick")![0]).toMatch(new RegExp(`sources\\.test\\.ts:${lines.a}:\\d+$`));
+    } finally {
+      if (desc) Object.defineProperty(Error, "prepareStackTrace", desc);
+      else delete (Error as { prepareStackTrace?: unknown }).prepareStackTrace;
+    }
+  });
+
+  it("tells apart lines of eval'd code, which has no CallSite file name", () => {
+    const dp = new Datapack("dbg", v1_21_4, undefined, { debug: { sources: true } });
+    new Function("dp", 'dp.tick((ctx) => {\n  ctx.say("a");\n  ctx.say("b");\n});')(dp);
+    buildDatapack(dp);
+    const [a, b] = dp.sourceMap.get("tick")!;
+    expect(a).toMatch(/:4:\d+$/);
+    expect(b).toMatch(/:5:\d+$/);
+  });
+
   it("comments: writes # <loc> above each line, and the report still counts commands", () => {
     const { dp, lines } = pack({ comments: true });
     const report = dp.report();
@@ -62,6 +85,20 @@ describe("debug source tracking", () => {
     expect(text[1]).toBe("say a");
     expect(dp.sourceMap.get("tick")![0]).toBeUndefined(); // the comment line itself
     expect(report.tickRoots[0].worstCaseCommands).toBe(3);
+  });
+
+  it("comments: a grouped function restates the comment its first line had", () => {
+    const dp = new Datapack("dbg", v1_21_4, undefined, { debug: { comments: true } });
+    let a = 0;
+    dp.createFunction("tick").build((ctx) => {
+      a = here() + 1;
+      Selector.allPlayers().forEach((p) => p.say("a"));
+      Selector.allPlayers().forEach((p) => p.say("b"));
+    });
+    const files = buildDatapack(dp);
+    const group = [...files].find(([p]) => p.includes("group_0"))![1].split("\n");
+    expect(group[0]).toMatch(new RegExp(`^# .*sources\\.test\\.ts:${a}:`));
+    expect(group[1]).toBe("say a");
   });
 
   it("puts the source under a report warning", () => {
@@ -104,4 +141,10 @@ describe("debug source tracking", () => {
     expect(found[0].source).toMatch(new RegExp(`sources\\.test\\.ts:${raw}:`));
     expect(found[0].hint).toContain(".slot(slot)");
   });
+});
+
+it("authorFrame reads Firefox-style frames", () => {
+  ignoreSourceFrames("http://pg.test/");
+  const stack = "push@http://pg.test/helix.js:1:2\nanonymous@http://pg.test/run.ts line 9 > Function:5:8";
+  expect(authorFrame(stack)).toBe("Function:5:8");
 });

@@ -64,6 +64,8 @@ export function sourceOf(
 
 const TEST = /\.test\.[cm]?[jt]s$/;
 const FRAME = /\(?(?:file:\/\/)?([^\s()]+):(\d+):(\d+)\)?$/;
+/** Matches one stack line, V8 (`at f (file:1:2)`) or Firefox/Safari (`f@file:1:2`). */
+const frame = (line: string) => FRAME.exec(line.trim().replace(/^[^\s@()]*@/, ""));
 
 // Cache of source-mapped locations per call site. Formatting stacks is expensive, so each
 // site is formatted once.
@@ -80,17 +82,22 @@ export function captureSource(fn: FunctionNode, node: ASTNode): void {
   const prepare = Error.prepareStackTrace;
   Error.stackTraceLimit = 50; // twine's tick wiring runs deeper than the default 10
   Error.prepareStackTrace = (_, sites) => sites;
-  const sites = new Error().stack as unknown as NodeJS.CallSite[];
+  const sites = new Error().stack as unknown;
   Error.prepareStackTrace = prepare;
-  const site = sites.slice(1).find((c) => isAuthor(c.getFileName()));
-  const key = site
-    ? `${site.getFileName()}:${site.getLineNumber()}:${site.getColumnNumber()}`
-    : "";
-  let loc = bySite.get(key);
+  // Eval'd author code has no file name to key by, and engines without V8's CallSite API
+  // return a string: those format the stack every time.
+  const site = Array.isArray(sites)
+    ? (sites as NodeJS.CallSite[]).slice(1).find((c) => c.isEval() || isAuthor(c.getFileName()))
+    : undefined;
+  const key =
+    site && !site.isEval()
+      ? `${site.getFileName()}:${site.getLineNumber()}:${site.getColumnNumber()}`
+      : undefined;
+  let loc = key === undefined ? undefined : bySite.get(key);
   if (loc === undefined) {
     // Same site, same depth: the string stack lines up 1:1 with `sites`.
     loc = fromStack(new Error().stack ?? "");
-    bySite.set(key, loc);
+    if (key !== undefined) bySite.set(key, loc);
   }
   Error.stackTraceLimit = limit;
   if (loc) byNode.set(node, loc);
@@ -136,7 +143,7 @@ const plumbing = new WeakMap<FunctionNode, PlumbingCall[]>();
 export function notePlumbing(fn: FunctionNode, call: string, hint: string): void {
   if (!enabled) return;
   // Error, notePlumbing, the helix method, its caller.
-  const m = FRAME.exec((new Error().stack ?? "").split("\n")[3]?.trim() ?? "");
+  const m = frame((new Error().stack ?? "").split("\n")[3] ?? "");
   if (!m || !isAuthor(m[1])) return;
   const file = m[1].replace(/^file:\/\//, "").replace(/\\/g, "/");
   if (!TEST.test(file) && ignored.some((r) => file.startsWith(r.root))) return;
@@ -162,8 +169,9 @@ function isAuthor(name: string | null | undefined): boolean {
 
 /** The first author frame's location out of a formatted (source-mapped) stack. */
 function fromStack(stack: string): SourceLoc | null {
-  for (const frame of stack.split("\n").slice(1)) {
-    const m = FRAME.exec(frame.trim());
+  // No slice(1): Firefox stacks have no `Error:` header line, so the first line is a frame.
+  for (const line of stack.split("\n")) {
+    const m = frame(line);
     if (!m || !isAuthor(m[1])) continue;
     return `${relative(m[1].replace(/\\/g, "/"))}:${m[2]}:${m[3]}`;
   }

@@ -8,24 +8,38 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `swing` subcommands; get one from `ctx.swing()`. */
 export class SwingBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `swing <targets> mainhand [animation] [duration]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
+  /**
+   * `swing <targets> mainhand [animation] [duration]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  mainhand(animation?: SwingAnimation, duration?: Time): this;
   mainhand(
     targets: Selector,
     animation?: SwingAnimation,
     duration?: Time,
-  ): this {
+  ): this;
+  mainhand(...args: unknown[]): this {
+    const [targets, animation, duration] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, SwingAnimation?, Time?];
     this.$set(litPart("swing"), argPart(targets), litPart("mainhand"));
     if (animation !== undefined) this.$append(argPart(animation));
     if (duration !== undefined) this.$append(argPart(duration));
     return this;
   }
 
-  /** `swing <targets> offhand [animation] [duration]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
-  offhand(
-    targets: Selector,
-    animation?: SwingAnimation,
-    duration?: Time,
-  ): this {
+  /**
+   * `swing <targets> offhand [animation] [duration]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  offhand(animation?: SwingAnimation, duration?: Time): this;
+  offhand(targets: Selector, animation?: SwingAnimation, duration?: Time): this;
+  offhand(...args: unknown[]): this {
+    const [targets, animation, duration] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, SwingAnimation?, Time?];
     this.$set(litPart("swing"), argPart(targets), litPart("offhand"));
     if (animation !== undefined) this.$append(argPart(animation));
     if (duration !== undefined) this.$append(argPart(duration));

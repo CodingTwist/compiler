@@ -8,8 +8,17 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `attribute` subcommands; get one from `ctx.attribute()`. */
 export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `attribute <target> <attribute> base get [scale]` */
-  baseGet(target: Selector, attribute: Attribute, scale?: number): this {
+  /**
+   * `attribute <target> <attribute> base get [scale]`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  baseGet(attribute: Attribute, scale?: number): this;
+  baseGet(target: Selector, attribute: Attribute, scale?: number): this;
+  baseGet(...args: unknown[]): this {
+    const [target, attribute, scale] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Attribute, number?];
     this.$set(
       litPart("attribute"),
       argPart(single(target, "attribute")),
@@ -21,8 +30,17 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `attribute <target> <attribute> base reset` Not in 1.20.1, 1.20.4. */
-  baseReset(target: Selector, attribute: Attribute): this {
+  /**
+   * `attribute <target> <attribute> base reset` Not in 1.20.1, 1.20.4.
+   *
+   * Leave out `target` to target `@s`.
+   */
+  baseReset(attribute: Attribute): this;
+  baseReset(target: Selector, attribute: Attribute): this;
+  baseReset(...args: unknown[]): this {
+    const [target, attribute] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Attribute];
     this.$set(
       litPart("attribute"),
       argPart(single(target, "attribute")),
@@ -33,8 +51,17 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `attribute <target> <attribute> base set <value>` */
-  baseSet(target: Selector, attribute: Attribute, value: number): this {
+  /**
+   * `attribute <target> <attribute> base set <value>`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  baseSet(attribute: Attribute, value: number): this;
+  baseSet(target: Selector, attribute: Attribute, value: number): this;
+  baseSet(...args: unknown[]): this {
+    const [target, attribute, value] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Attribute, number];
     this.$set(
       litPart("attribute"),
       argPart(single(target, "attribute")),
@@ -46,8 +73,17 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `attribute <target> <attribute> get [scale]` */
-  get(target: Selector, attribute: Attribute, scale?: number): this {
+  /**
+   * `attribute <target> <attribute> get [scale]`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  get(attribute: Attribute, scale?: number): this;
+  get(target: Selector, attribute: Attribute, scale?: number): this;
+  get(...args: unknown[]): this {
+    const [target, attribute, scale] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Attribute, number?];
     this.$set(
       litPart("attribute"),
       argPart(single(target, "attribute")),
@@ -58,13 +94,26 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `attribute <target> <attribute> modifier add <id> <value> add_multiplied_base` Not in 1.20.1, 1.20.4. */
+  /**
+   * `attribute <target> <attribute> modifier add <id> <value> add_multiplied_base` Not in 1.20.1, 1.20.4.
+   *
+   * Leave out `target` to target `@s`.
+   */
+  modifierAddAddMultipliedBase(
+    attribute: Attribute,
+    id: Id,
+    value: number,
+  ): this;
   modifierAddAddMultipliedBase(
     target: Selector,
     attribute: Attribute,
     id: Id,
     value: number,
-  ): this {
+  ): this;
+  modifierAddAddMultipliedBase(...args: unknown[]): this {
+    const [target, attribute, id, value] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Attribute, Id, number];
     this.$set(
       litPart("attribute"),
       argPart(single(target, "attribute")),
@@ -78,13 +127,26 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `attribute <target> <attribute> modifier add <id> <value> add_multiplied_total` Not in 1.20.1, 1.20.4. */
+  /**
+   * `attribute <target> <attribute> modifier add <id> <value> add_multiplied_total` Not in 1.20.1, 1.20.4.
+   *
+   * Leave out `target` to target `@s`.
+   */
+  modifierAddAddMultipliedTotal(
+    attribute: Attribute,
+    id: Id,
+    value: number,
+  ): this;
   modifierAddAddMultipliedTotal(
     target: Selector,
     attribute: Attribute,
     id: Id,
     value: number,
-  ): this {
+  ): this;
+  modifierAddAddMultipliedTotal(...args: unknown[]): this {
+    const [target, attribute, id, value] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Attribute, Id, number];
     this.$set(
       litPart("attribute"),
       argPart(single(target, "attribute")),
@@ -98,13 +160,22 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `attribute <target> <attribute> modifier add <id> <value> add_value` Not in 1.20.1, 1.20.4. */
+  /**
+   * `attribute <target> <attribute> modifier add <id> <value> add_value` Not in 1.20.1, 1.20.4.
+   *
+   * Leave out `target` to target `@s`.
+   */
+  modifierAddAddValue(attribute: Attribute, id: Id, value: number): this;
   modifierAddAddValue(
     target: Selector,
     attribute: Attribute,
     id: Id,
     value: number,
-  ): this {
+  ): this;
+  modifierAddAddValue(...args: unknown[]): this {
+    const [target, attribute, id, value] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Attribute, Id, number];
     this.$set(
       litPart("attribute"),
       argPart(single(target, "attribute")),
@@ -118,8 +189,17 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `attribute <target> <attribute> modifier remove <id>` */
-  modifierRemove(target: Selector, attribute: Attribute, id: Id): this {
+  /**
+   * `attribute <target> <attribute> modifier remove <id>`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  modifierRemove(attribute: Attribute, id: Id): this;
+  modifierRemove(target: Selector, attribute: Attribute, id: Id): this;
+  modifierRemove(...args: unknown[]): this {
+    const [target, attribute, id] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Attribute, Id];
     this.$set(
       litPart("attribute"),
       argPart(single(target, "attribute")),
@@ -131,13 +211,22 @@ export class AttributeBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `attribute <target> <attribute> modifier value get <id> [scale]` */
+  /**
+   * `attribute <target> <attribute> modifier value get <id> [scale]`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  modifierValueGet(attribute: Attribute, id: Id, scale?: number): this;
   modifierValueGet(
     target: Selector,
     attribute: Attribute,
     id: Id,
     scale?: number,
-  ): this {
+  ): this;
+  modifierValueGet(...args: unknown[]): this {
+    const [target, attribute, id, scale] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Attribute, Id, number?];
     this.$set(
       litPart("attribute"),
       argPart(single(target, "attribute")),

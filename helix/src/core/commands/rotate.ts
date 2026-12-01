@@ -8,8 +8,17 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `rotate` subcommands; get one from `ctx.rotate()`. */
 export class RotateBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `rotate <target> facing <facingLocation>` Not in 1.20.1, 1.20.4. */
-  facing(target: Selector, facingLocation: Pos): this {
+  /**
+   * `rotate <target> facing <facingLocation>` Not in 1.20.1, 1.20.4.
+   *
+   * Leave out `target` to target `@s`.
+   */
+  facing(facingLocation: Pos): this;
+  facing(target: Selector, facingLocation: Pos): this;
+  facing(...args: unknown[]): this {
+    const [target, facingLocation] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Pos];
     this.$set(
       litPart("rotate"),
       argPart(single(target, "rotate")),

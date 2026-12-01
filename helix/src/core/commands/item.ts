@@ -74,14 +74,28 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `item fill entity <target> <slots> from block <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
+  /**
+   * `item fill entity <target> <slots> from block <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `target` to target `@s`.
+   */
+  fillEntityFromBlock(
+    slots: ItemSlot,
+    source: Pos,
+    sourceSlots: ItemSlot,
+    modifier?: LootModifier,
+  ): this;
   fillEntityFromBlock(
     target: Selector,
     slots: ItemSlot,
     source: Pos,
     sourceSlots: ItemSlot,
     modifier?: LootModifier,
-  ): this {
+  ): this;
+  fillEntityFromBlock(...args: unknown[]): this {
+    const [target, slots, source, sourceSlots, modifier] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, Pos, ItemSlot, LootModifier?];
     this.$set(
       litPart("item"),
       litPart("fill"),
@@ -97,14 +111,28 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `item fill entity <target> <slots> from entity <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
+  /**
+   * `item fill entity <target> <slots> from entity <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `target` to target `@s`.
+   */
+  fillEntityFromEntity(
+    slots: ItemSlot,
+    source: Selector,
+    sourceSlots: ItemSlot,
+    modifier?: LootModifier,
+  ): this;
   fillEntityFromEntity(
     target: Selector,
     slots: ItemSlot,
     source: Selector,
     sourceSlots: ItemSlot,
     modifier?: LootModifier,
-  ): this {
+  ): this;
+  fillEntityFromEntity(...args: unknown[]): this {
+    const [target, slots, source, sourceSlots, modifier] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, Selector, ItemSlot, LootModifier?];
     this.$set(
       litPart("item"),
       litPart("fill"),
@@ -120,13 +148,22 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `item fill entity <target> <slots> with <item> [count]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
+  /**
+   * `item fill entity <target> <slots> with <item> [count]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `target` to target `@s`.
+   */
+  fillEntityWith(slots: ItemSlot, item: ItemLike, count?: number): this;
   fillEntityWith(
     target: Selector,
     slots: ItemSlot,
     item: ItemLike,
     count?: number,
-  ): this {
+  ): this;
+  fillEntityWith(...args: unknown[]): this {
+    const [target, slots, item, count] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, ItemLike, number?];
     this.$set(
       litPart("item"),
       litPart("fill"),
@@ -153,12 +190,17 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `item modify entity <target> <slots> <modifier>` */
-  modifyEntity(
-    target: Selector,
-    slots: ItemSlot,
-    modifier: LootModifier,
-  ): this {
+  /**
+   * `item modify entity <target> <slots> <modifier>`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  modifyEntity(slots: ItemSlot, modifier: LootModifier): this;
+  modifyEntity(target: Selector, slots: ItemSlot, modifier: LootModifier): this;
+  modifyEntity(...args: unknown[]): this {
+    const [target, slots, modifier] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, LootModifier];
     this.$set(
       litPart("item"),
       litPart("modify"),
@@ -236,14 +278,28 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `item override entity <target> <slots> from block <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
+  /**
+   * `item override entity <target> <slots> from block <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `target` to target `@s`.
+   */
+  overrideEntityFromBlock(
+    slots: ItemSlot,
+    source: Pos,
+    sourceSlots: ItemSlot,
+    modifier?: LootModifier,
+  ): this;
   overrideEntityFromBlock(
     target: Selector,
     slots: ItemSlot,
     source: Pos,
     sourceSlots: ItemSlot,
     modifier?: LootModifier,
-  ): this {
+  ): this;
+  overrideEntityFromBlock(...args: unknown[]): this {
+    const [target, slots, source, sourceSlots, modifier] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, Pos, ItemSlot, LootModifier?];
     this.$set(
       litPart("item"),
       litPart("override"),
@@ -259,14 +315,28 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `item override entity <target> <slots> from entity <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
+  /**
+   * `item override entity <target> <slots> from entity <source> <sourceSlots> [modifier]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `target` to target `@s`.
+   */
+  overrideEntityFromEntity(
+    slots: ItemSlot,
+    source: Selector,
+    sourceSlots: ItemSlot,
+    modifier?: LootModifier,
+  ): this;
   overrideEntityFromEntity(
     target: Selector,
     slots: ItemSlot,
     source: Selector,
     sourceSlots: ItemSlot,
     modifier?: LootModifier,
-  ): this {
+  ): this;
+  overrideEntityFromEntity(...args: unknown[]): this {
+    const [target, slots, source, sourceSlots, modifier] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, Selector, ItemSlot, LootModifier?];
     this.$set(
       litPart("item"),
       litPart("override"),
@@ -282,13 +352,22 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `item override entity <target> <slots> with <item> [count]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2. */
+  /**
+   * `item override entity <target> <slots> with <item> [count]` Not in 1.20.1, 1.20.4, 1.21.4, 26.1.2, 26.2.
+   *
+   * Leave out `target` to target `@s`.
+   */
+  overrideEntityWith(slots: ItemSlot, item: ItemLike, count?: number): this;
   overrideEntityWith(
     target: Selector,
     slots: ItemSlot,
     item: ItemLike,
     count?: number,
-  ): this {
+  ): this;
+  overrideEntityWith(...args: unknown[]): this {
+    const [target, slots, item, count] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, ItemLike, number?];
     this.$set(
       litPart("item"),
       litPart("override"),
@@ -368,14 +447,28 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `item replace entity <target> <slots> from block <source> <sourceSlots> [modifier]` */
+  /**
+   * `item replace entity <target> <slots> from block <source> <sourceSlots> [modifier]`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  replaceEntityFromBlock(
+    slots: ItemSlot,
+    source: Pos,
+    sourceSlots: ItemSlot,
+    modifier?: LootModifier,
+  ): this;
   replaceEntityFromBlock(
     target: Selector,
     slots: ItemSlot,
     source: Pos,
     sourceSlots: ItemSlot,
     modifier?: LootModifier,
-  ): this {
+  ): this;
+  replaceEntityFromBlock(...args: unknown[]): this {
+    const [target, slots, source, sourceSlots, modifier] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, Pos, ItemSlot, LootModifier?];
     this.$set(
       litPart("item"),
       litPart("replace"),
@@ -391,14 +484,28 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `item replace entity <target> <slots> from entity <source> <sourceSlots> [modifier]` */
+  /**
+   * `item replace entity <target> <slots> from entity <source> <sourceSlots> [modifier]`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  replaceEntityFromEntity(
+    slots: ItemSlot,
+    source: Selector,
+    sourceSlots: ItemSlot,
+    modifier?: LootModifier,
+  ): this;
   replaceEntityFromEntity(
     target: Selector,
     slots: ItemSlot,
     source: Selector,
     sourceSlots: ItemSlot,
     modifier?: LootModifier,
-  ): this {
+  ): this;
+  replaceEntityFromEntity(...args: unknown[]): this {
+    const [target, slots, source, sourceSlots, modifier] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, Selector, ItemSlot, LootModifier?];
     this.$set(
       litPart("item"),
       litPart("replace"),
@@ -414,13 +521,22 @@ export class ItemBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `item replace entity <target> <slots> with <item> [count]` */
+  /**
+   * `item replace entity <target> <slots> with <item> [count]`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  replaceEntityWith(slots: ItemSlot, item: ItemLike, count?: number): this;
   replaceEntityWith(
     target: Selector,
     slots: ItemSlot,
     item: ItemLike,
     count?: number,
-  ): this {
+  ): this;
+  replaceEntityWith(...args: unknown[]): this {
+    const [target, slots, item, count] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, ItemSlot, ItemLike, number?];
     this.$set(
       litPart("item"),
       litPart("replace"),

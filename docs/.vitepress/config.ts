@@ -1,5 +1,5 @@
 import { defineConfig } from "vitepress";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, rmSync, utimesSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { compileHelix } from "./plugins/compile-helix.mjs";
 
@@ -71,6 +71,7 @@ export default defineConfig({
           text: "Guide",
           items: [
             { text: "Getting started", link: "/guide/getting-started" },
+            { text: "Build options", link: "/guide/build-options" },
             { text: "Architecture", link: "/guide/architecture" },
             { text: "Helix - the core compiler", link: "/guide/helix" },
             { text: "Spool - conveniences", link: "/guide/spool" },
@@ -78,34 +79,51 @@ export default defineConfig({
           ],
         },
         {
-          text: "Concepts",
+          text: "Values",
           items: [
             { text: "Selectors", link: "/guide/concepts/selectors" },
-            {
-              text: "Positions & blocks",
-              link: "/guide/concepts/positions-and-blocks",
-            },
-            { text: "Items & NBT", link: "/guide/concepts/items-and-nbt" },
+            { text: "Positions & blocks", link: "/guide/concepts/positions-and-blocks" },
+            { text: "Items", link: "/guide/concepts/items" },
+            { text: "NBT", link: "/guide/concepts/nbt" },
+            { text: "Entity data", link: "/guide/concepts/entity-data" },
+            { text: "Text & tellraw", link: "/guide/concepts/text" },
+          ],
+        },
+        {
+          text: "Scores & math",
+          items: [
             { text: "Objectives", link: "/guide/concepts/objectives" },
             { text: "Scores", link: "/guide/concepts/scores" },
             { text: "Score vectors", link: "/guide/concepts/score-vectors" },
             { text: "Fixed-point numbers", link: "/guide/concepts/fixed" },
-            {
-              text: "Math and /compute",
-              link: "/guide/concepts/math-and-compute",
-            },
-            {
-              text: "Conditions, loops & functions",
-              link: "/guide/concepts/control-flow",
-            },
-            { text: "Rotations", link: "/guide/concepts/rotations" },
-            { text: "Text & tellraw", link: "/guide/concepts/text" },
+            { text: "Math and /compute", link: "/guide/concepts/math-and-compute" },
+          ],
+        },
+        {
+          text: "Logic",
+          items: [
+            { text: "Conditions", link: "/guide/concepts/conditions" },
+            { text: "Locals", link: "/guide/concepts/locals" },
+            { text: "Loops", link: "/guide/concepts/loops" },
+            { text: "Functions & macros", link: "/guide/concepts/functions" },
+            { text: "Random & delays", link: "/guide/concepts/random-and-delays" },
+            { text: "Helpers", link: "/guide/concepts/helpers" },
             { text: "Execute chains", link: "/guide/concepts/execute" },
+          ],
+        },
+        {
+          text: "Data files",
+          items: [
             { text: "Data resources", link: "/guide/concepts/data-resources" },
-            {
-              text: "Loot & advancements",
-              link: "/guide/concepts/loot-and-advancements",
-            },
+            { text: "Predicates", link: "/guide/concepts/predicates" },
+            { text: "Loot tables", link: "/guide/concepts/loot-tables" },
+            { text: "Player events", link: "/guide/concepts/player-events" },
+          ],
+        },
+        {
+          text: "Display",
+          items: [
+            { text: "Rotations", link: "/guide/concepts/rotations" },
             { text: "Resource-pack models", link: "/guide/concepts/models" },
           ],
         },
@@ -132,6 +150,28 @@ export default defineConfig({
     },
   },
   vite: {
+    plugins: [
+      {
+        // helix is pre-bundled once per start, so a helix rebuild would go unseen until a restart.
+        // Deleting the pre-bundle forces a fresh one (a restart alone reuses it), and touching
+        // this file triggers VitePress's own restart (Vite's server.restart fails here).
+        name: "restart-on-helix-build",
+        configureServer(server) {
+          const dist = fileURLToPath(new URL("../../helix/dist", import.meta.url));
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          server.watcher.add(dist);
+          server.watcher.on("all", (_, file) => {
+            if (!file.startsWith(dist)) return;
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+              rmSync(`${server.config.cacheDir}/deps`, { recursive: true, force: true });
+              const now = new Date();
+              utimesSync(fileURLToPath(import.meta.url), now, now);
+            }, 1000);
+          });
+        },
+      },
+    ],
     resolve: {
       alias: [
         { find: /^(node:)?fs$/, replacement: nodeStub },

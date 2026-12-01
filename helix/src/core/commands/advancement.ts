@@ -8,8 +8,17 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `advancement` subcommands; get one from `ctx.advancement()`. */
 export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `advancement grant <targets> everything` */
-  grantEverything(targets: Selector): this {
+  /**
+   * `advancement grant <targets> everything`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  grantEverything(): this;
+  grantEverything(targets: Selector): this;
+  grantEverything(...args: unknown[]): this {
+    const [targets] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(
       litPart("advancement"),
       litPart("grant"),
@@ -19,8 +28,17 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `advancement grant <targets> from <advancement>` */
-  grantFrom(targets: Selector, advancement: Advancement): this {
+  /**
+   * `advancement grant <targets> from <advancement>`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  grantFrom(advancement: Advancement): this;
+  grantFrom(targets: Selector, advancement: Advancement): this;
+  grantFrom(...args: unknown[]): this {
+    const [targets, advancement] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Advancement];
     this.$set(
       litPart("advancement"),
       litPart("grant"),
@@ -31,12 +49,21 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `advancement grant <targets> only <advancement> [criterion]` */
+  /**
+   * `advancement grant <targets> only <advancement> [criterion]`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  grantOnly(advancement: Advancement, criterion?: string): this;
   grantOnly(
     targets: Selector,
     advancement: Advancement,
     criterion?: string,
-  ): this {
+  ): this;
+  grantOnly(...args: unknown[]): this {
+    const [targets, advancement, criterion] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Advancement, string?];
     this.$set(
       litPart("advancement"),
       litPart("grant"),
@@ -48,8 +75,17 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `advancement grant <targets> through <advancement>` */
-  grantThrough(targets: Selector, advancement: Advancement): this {
+  /**
+   * `advancement grant <targets> through <advancement>`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  grantThrough(advancement: Advancement): this;
+  grantThrough(targets: Selector, advancement: Advancement): this;
+  grantThrough(...args: unknown[]): this {
+    const [targets, advancement] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Advancement];
     this.$set(
       litPart("advancement"),
       litPart("grant"),
@@ -60,8 +96,17 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `advancement grant <targets> until <advancement>` */
-  grantUntil(targets: Selector, advancement: Advancement): this {
+  /**
+   * `advancement grant <targets> until <advancement>`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  grantUntil(advancement: Advancement): this;
+  grantUntil(targets: Selector, advancement: Advancement): this;
+  grantUntil(...args: unknown[]): this {
+    const [targets, advancement] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Advancement];
     this.$set(
       litPart("advancement"),
       litPart("grant"),
@@ -72,8 +117,17 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `advancement revoke <targets> everything` */
-  revokeEverything(targets: Selector): this {
+  /**
+   * `advancement revoke <targets> everything`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  revokeEverything(): this;
+  revokeEverything(targets: Selector): this;
+  revokeEverything(...args: unknown[]): this {
+    const [targets] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(
       litPart("advancement"),
       litPart("revoke"),
@@ -83,8 +137,17 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `advancement revoke <targets> from <advancement>` */
-  revokeFrom(targets: Selector, advancement: Advancement): this {
+  /**
+   * `advancement revoke <targets> from <advancement>`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  revokeFrom(advancement: Advancement): this;
+  revokeFrom(targets: Selector, advancement: Advancement): this;
+  revokeFrom(...args: unknown[]): this {
+    const [targets, advancement] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Advancement];
     this.$set(
       litPart("advancement"),
       litPart("revoke"),
@@ -95,12 +158,21 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `advancement revoke <targets> only <advancement> [criterion]` */
+  /**
+   * `advancement revoke <targets> only <advancement> [criterion]`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  revokeOnly(advancement: Advancement, criterion?: string): this;
   revokeOnly(
     targets: Selector,
     advancement: Advancement,
     criterion?: string,
-  ): this {
+  ): this;
+  revokeOnly(...args: unknown[]): this {
+    const [targets, advancement, criterion] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Advancement, string?];
     this.$set(
       litPart("advancement"),
       litPart("revoke"),
@@ -112,8 +184,17 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `advancement revoke <targets> through <advancement>` */
-  revokeThrough(targets: Selector, advancement: Advancement): this {
+  /**
+   * `advancement revoke <targets> through <advancement>`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  revokeThrough(advancement: Advancement): this;
+  revokeThrough(targets: Selector, advancement: Advancement): this;
+  revokeThrough(...args: unknown[]): this {
+    const [targets, advancement] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Advancement];
     this.$set(
       litPart("advancement"),
       litPart("revoke"),
@@ -124,8 +205,17 @@ export class AdvancementBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `advancement revoke <targets> until <advancement>` */
-  revokeUntil(targets: Selector, advancement: Advancement): this {
+  /**
+   * `advancement revoke <targets> until <advancement>`
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  revokeUntil(advancement: Advancement): this;
+  revokeUntil(targets: Selector, advancement: Advancement): this;
+  revokeUntil(...args: unknown[]): this {
+    const [targets, advancement] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Advancement];
     this.$set(
       litPart("advancement"),
       litPart("revoke"),

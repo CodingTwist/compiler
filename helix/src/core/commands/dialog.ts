@@ -8,14 +8,32 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `dialog` subcommands; get one from `ctx.dialog()`. */
 export class DialogBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `dialog clear <targets>` Not in 1.20.1, 1.20.4, 1.21.4. */
-  clear(targets: Selector): this {
+  /**
+   * `dialog clear <targets>` Not in 1.20.1, 1.20.4, 1.21.4.
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  clear(): this;
+  clear(targets: Selector): this;
+  clear(...args: unknown[]): this {
+    const [targets] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(litPart("dialog"), litPart("clear"), argPart(targets));
     return this;
   }
 
-  /** `dialog show <targets> <dialog>` Not in 1.20.1, 1.20.4, 1.21.4. */
-  show(targets: Selector, dialog: Dialog): this {
+  /**
+   * `dialog show <targets> <dialog>` Not in 1.20.1, 1.20.4, 1.21.4.
+   *
+   * Leave out `targets` to target `@s`.
+   */
+  show(dialog: Dialog): this;
+  show(targets: Selector, dialog: Dialog): this;
+  show(...args: unknown[]): this {
+    const [targets, dialog] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, Dialog];
     this.$set(
       litPart("dialog"),
       litPart("show"),

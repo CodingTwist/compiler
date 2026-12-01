@@ -67,7 +67,13 @@ export class TestBuilder extends CommandBuilder<TreeCommandNode> {
   }
 
   /** `test run <tests> [numberOfTimes] [untilFailed] [rotationSteps] [testsPerRow]` Not in 1.20.1, 1.20.4, 1.21.4. */
-  run(tests: TestInstance, numberOfTimes?: number, untilFailed?: boolean, rotationSteps?: number, testsPerRow?: number): this {
+  run(
+    tests: TestInstance,
+    numberOfTimes?: number,
+    untilFailed?: boolean,
+    rotationSteps?: number,
+    testsPerRow?: number,
+  ): this {
     this.$set(litPart("test"), litPart("run"), argPart(tests));
     if (numberOfTimes !== undefined) this.$append(argPart(numberOfTimes));
     if (untilFailed !== undefined) this.$append(argPart(untilFailed));
@@ -85,9 +91,16 @@ export class TestBuilder extends CommandBuilder<TreeCommandNode> {
   }
 
   /** `test runfailed [onlyRequiredTests] [numberOfTimes] [untilFailed] [rotationSteps] [testsPerRow]` Not in 1.20.1, 1.20.4, 1.21.4. */
-  runfailed(onlyRequiredTests?: boolean, numberOfTimes?: number, untilFailed?: boolean, rotationSteps?: number, testsPerRow?: number): this {
+  runfailed(
+    onlyRequiredTests?: boolean,
+    numberOfTimes?: number,
+    untilFailed?: boolean,
+    rotationSteps?: number,
+    testsPerRow?: number,
+  ): this {
     this.$set(litPart("test"), litPart("runfailed"));
-    if (onlyRequiredTests !== undefined) this.$append(argPart(onlyRequiredTests));
+    if (onlyRequiredTests !== undefined)
+      this.$append(argPart(onlyRequiredTests));
     if (numberOfTimes !== undefined) this.$append(argPart(numberOfTimes));
     if (untilFailed !== undefined) this.$append(argPart(untilFailed));
     if (rotationSteps !== undefined) this.$append(argPart(rotationSteps));

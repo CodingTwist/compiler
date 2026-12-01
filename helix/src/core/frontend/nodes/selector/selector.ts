@@ -11,6 +11,8 @@ import { AttributeRef } from "../attribute";
 import { PostEffectsRef } from "../post-effects";
 import type { ItemSlot } from "../../../values/enums";
 import type { Attribute } from "../../../values/resource.generated";
+import type { Relation } from "../../../values/enums";
+import { emitInto } from "../item-slot";
 
 /**
  * A typed entity selector, e.g. `Selector.allEntities().type(EntityType.ZOMBIE).tag("boss")`.
@@ -93,6 +95,32 @@ export class Selector extends SelectorFilters {
   /** These players' camera post effects. See {@link PostEffectsRef}. */
   get postEffects(): PostEffectsRef {
     return new PostEffectsRef(this);
+  }
+
+  /** Runs `body` as and at each matched entity. */
+  forEach(body: (ctx: FunctionContext) => void): void {
+    const chain = this.asThis();
+    (this.reach() === "self" ? chain : chain.at(Selector.self())).run(body);
+  }
+
+  /** Runs `body` as each entity `relation` of the matched ones, without moving. */
+  on(relation: Relation, body: (ctx: FunctionContext) => void): void {
+    this.asThis().on(relation).run(body);
+  }
+
+  /** Kills the matched entities and everything riding them, since a killed vehicle only drops its passengers. */
+  killWithPassengers(): void {
+    this.asThis().run((c) => {
+      // `c.fn` is this body's own function, so this recurses down the stack of riders.
+      c.execute().on("passengers").run((b) => b.emit(c.fn));
+      c.kill(c.self);
+    });
+  }
+
+  /** `execute as <this>` in the ambient context, skipped for `@s`. */
+  private asThis() {
+    const chain = emitInto(undefined, "Selector").execute();
+    return this.reach() === "self" ? chain : chain.as(this);
   }
 
   /** A body that runs `fn`'s commands as each matched entity, one `execute as` per command. */

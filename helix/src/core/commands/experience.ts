@@ -7,8 +7,17 @@ import { Selector } from "../frontend/nodes/selector";
 
 /** The `experience` subcommands; get one from `ctx.experience()`. */
 export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
-  /** `experience add <target> <amount>` */
-  add(target: Selector, amount: number): this {
+  /**
+   * `experience add <target> <amount>`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  add(amount: number): this;
+  add(target: Selector, amount: number): this;
+  add(...args: unknown[]): this {
+    const [target, amount] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, number];
     this.$set(
       litPart("experience"),
       litPart("add"),
@@ -18,8 +27,17 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `experience add <target> <amount> levels` */
-  addLevels(target: Selector, amount: number): this {
+  /**
+   * `experience add <target> <amount> levels`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  addLevels(amount: number): this;
+  addLevels(target: Selector, amount: number): this;
+  addLevels(...args: unknown[]): this {
+    const [target, amount] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, number];
     this.$set(
       litPart("experience"),
       litPart("add"),
@@ -30,8 +48,17 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `experience add <target> <amount> points` */
-  addPoints(target: Selector, amount: number): this {
+  /**
+   * `experience add <target> <amount> points`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  addPoints(amount: number): this;
+  addPoints(target: Selector, amount: number): this;
+  addPoints(...args: unknown[]): this {
+    const [target, amount] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, number];
     this.$set(
       litPart("experience"),
       litPart("add"),
@@ -42,8 +69,17 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `experience query <target> levels` */
-  queryLevels(target: Selector): this {
+  /**
+   * `experience query <target> levels`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  queryLevels(): this;
+  queryLevels(target: Selector): this;
+  queryLevels(...args: unknown[]): this {
+    const [target] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(
       litPart("experience"),
       litPart("query"),
@@ -53,8 +89,17 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `experience query <target> points` */
-  queryPoints(target: Selector): this {
+  /**
+   * `experience query <target> points`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  queryPoints(): this;
+  queryPoints(target: Selector): this;
+  queryPoints(...args: unknown[]): this {
+    const [target] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector];
     this.$set(
       litPart("experience"),
       litPart("query"),
@@ -64,8 +109,17 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `experience set <target> <amount>` */
-  set(target: Selector, amount: number): this {
+  /**
+   * `experience set <target> <amount>`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  set(amount: number): this;
+  set(target: Selector, amount: number): this;
+  set(...args: unknown[]): this {
+    const [target, amount] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, number];
     this.$set(
       litPart("experience"),
       litPart("set"),
@@ -75,8 +129,17 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `experience set <target> <amount> levels` */
-  setLevels(target: Selector, amount: number): this {
+  /**
+   * `experience set <target> <amount> levels`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  setLevels(amount: number): this;
+  setLevels(target: Selector, amount: number): this;
+  setLevels(...args: unknown[]): this {
+    const [target, amount] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, number];
     this.$set(
       litPart("experience"),
       litPart("set"),
@@ -87,8 +150,17 @@ export class ExperienceBuilder extends CommandBuilder<TreeCommandNode> {
     return this;
   }
 
-  /** `experience set <target> <amount> points` */
-  setPoints(target: Selector, amount: number): this {
+  /**
+   * `experience set <target> <amount> points`
+   *
+   * Leave out `target` to target `@s`.
+   */
+  setPoints(amount: number): this;
+  setPoints(target: Selector, amount: number): this;
+  setPoints(...args: unknown[]): this {
+    const [target, amount] = (
+      args[0] instanceof Selector ? args : [Selector.self(), ...args]
+    ) as [Selector, number];
     this.$set(
       litPart("experience"),
       litPart("set"),

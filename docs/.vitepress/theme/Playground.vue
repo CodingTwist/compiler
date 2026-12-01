@@ -1,38 +1,44 @@
 <script setup lang="ts">
-import { ref, shallowRef, onMounted, onBeforeUnmount, computed } from "vue";
+import { ref, shallowRef, onMounted, onBeforeUnmount, computed, watch } from "vue";
+import { useData } from "vitepress";
 import type { compile as CompileFn } from "../playground/run";
+import { VERSIONS, LATEST, versionLabel } from "../playground/versions";
 
 const props = withDefaults(defineProps<{ code?: string; height?: string }>(), {
   code: "",
-  height: "520px",
+  height: "640px",
 });
 
-const KNOWN_VERSIONS = [
-  "v1_20_1",
-  "v1_20_4",
-  "v1_21_4",
-  "v26_2",
-  "v26_3",
-] as const;
-const VERSION_LABELS: Record<string, string> = {
-  v1_20_1: "1.20.1",
-  v1_20_4: "1.20.4",
-  v1_21_4: "1.21.4",
-  v26_2: "26.2",
-  v26_3: "26.3",
-};
+const { isDark } = useData();
 
 const editorEl = ref<HTMLElement | null>(null);
+const outputEl = ref<HTMLElement | null>(null);
 const bodyEl = ref<HTMLElement | null>(null);
 const ready = ref(false);
+const pending = ref(false);
 const files = shallowRef<[string, string][]>([]);
-const activeFile = ref(0);
+const activePath = ref("");
 const error = ref<string | null>(null);
-const version = ref("v26_2");
+const version = ref<string>(LATEST);
+const wrap = ref(true);
+const flash = ref("");
 
-// The editor/output split is a draggable ratio (percent of width given to the
-// editor), clamped so neither pane can be dragged shut. Monaco's
-// `automaticLayout` reflows the editor as the column width changes.
+// helix's build-time optimizer passes, all on by default.
+const OPTIMIZE = [
+  ["inline", "Fold one-command private functions into callers"],
+  ["group", "Merge separate lines sharing an execute prefix into one call (a loop body is always one function)"],
+  ["reorderForks", "Let grouping run forked prefixes whole per entity"],
+  ["inferTypes", "Add type= to selectors whose tags fit one entity type"],
+  ["internReads", "Intern /compute score reads used more than once"],
+] as const;
+const optimize = ref<Record<string, boolean>>(
+  Object.fromEntries(OPTIMIZE.map(([k]) => [k, true])),
+);
+const comments = ref(false);
+const offCount = computed(() => Object.values(optimize.value).filter((v) => !v).length);
+watch([optimize, comments], () => scheduleCompile(), { deep: true });
+
+// Editor share of the width, in percent; clamped so neither pane drags shut.
 const split = ref(50);
 const bodyStyle = computed(() => ({
   gridTemplateColumns: `${split.value}% 6px 1fr`,
@@ -44,8 +50,7 @@ function startDrag(e: PointerEvent) {
   if (!body) return;
   const move = (ev: PointerEvent) => {
     const rect = body.getBoundingClientRect();
-    const pct = ((ev.clientX - rect.left) / rect.width) * 100;
-    split.value = Math.min(80, Math.max(20, pct));
+    split.value = Math.min(75, Math.max(25, ((ev.clientX - rect.left) / rect.width) * 100));
   };
   const up = () => {
     window.removeEventListener("pointermove", move);
@@ -57,48 +62,151 @@ function startDrag(e: PointerEvent) {
   window.addEventListener("pointerup", up);
 }
 
-// Filled in on mount (client-only modules).
 let editor: any = null;
+let output: any = null;
 let monacoNs: any = null;
 let compileFn: CompileFn | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
+let initial = "";
 
-const activeContent = computed(() => files.value[activeFile.value]?.[1] ?? "");
-const activeLang = computed(() =>
-  (files.value[activeFile.value]?.[0] ?? "").endsWith(".json")
-    ? "json"
-    : "mcfunction",
+/** Output files grouped by folder, in emit order. */
+const groups = computed(() => {
+  const map = new Map<string, { path: string; name: string }[]>();
+  for (const [path] of files.value) {
+    const cut = path.lastIndexOf("/");
+    const dir = cut < 0 ? "" : path.slice(0, cut);
+    if (!map.has(dir)) map.set(dir, []);
+    map.get(dir)!.push({ path, name: path.slice(cut + 1) });
+  }
+  return [...map];
+});
+
+const activeContent = computed(
+  () => files.value.find(([p]) => p === activePath.value)?.[1] ?? "",
 );
 
+const status = computed(() => {
+  if (!ready.value) return { kind: "idle", text: "loading" };
+  if (pending.value) return { kind: "busy", text: "compiling" };
+  if (error.value) return { kind: "err", text: "error" };
+  return { kind: "ok", text: `${files.value.length} files` };
+});
+
 function scheduleCompile() {
+  pending.value = true;
   if (timer) clearTimeout(timer);
   timer = setTimeout(run, 300);
 }
 
 async function run() {
   if (!compileFn || !editor) return;
-  const result = await compileFn(editor.getValue());
+  const result = await compileFn(editor.getValue(), { optimize: { ...optimize.value }, comments: comments.value });
+  pending.value = false;
   if (result.ok) {
     error.value = null;
     files.value = result.files;
-    if (activeFile.value >= result.files.length) activeFile.value = 0;
+    if (!result.files.some(([p]) => p === activePath.value)) {
+      // Prefer the first function file over pack.mcmeta.
+      const first = result.files.find(([p]) => p.endsWith(".mcfunction")) ?? result.files[0];
+      activePath.value = first?.[0] ?? "";
+    }
   } else {
+    // Keep the last good output visible under the error.
     error.value = result.error;
   }
 }
 
-// Switch the target version by rewriting whichever version identifier the code
-// uses - the version is a value passed to `new Datapack(...)`, so this keeps the
-// editor as the single source of truth.
+// The version is a value in the code, so switching rewrites the identifier in the editor.
 function changeVersion(next: string) {
   version.value = next;
   if (!editor) return;
   let src = editor.getValue();
-  for (const v of KNOWN_VERSIONS) {
-    src = src.replace(new RegExp(`\\b${v}\\b`, "g"), next);
-  }
+  for (const v of VERSIONS) src = src.replace(new RegExp(`\\b${v}\\b`, "g"), next);
   editor.setValue(src);
 }
+
+function reset() {
+  editor?.setValue(initial);
+}
+
+function encodeShare(code: string): string {
+  const bin = String.fromCharCode(...new TextEncoder().encode(code));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function say(msg: string) {
+  flash.value = msg;
+  setTimeout(() => (flash.value = ""), 1600);
+}
+
+async function share() {
+  if (!editor) return;
+  const url = `${location.origin}${location.pathname}#code=${encodeShare(editor.getValue())}`;
+  history.replaceState(null, "", url);
+  try {
+    await navigator.clipboard.writeText(url);
+    say("link copied");
+  } catch {
+    say("link in address bar");
+  }
+}
+
+async function copyFile() {
+  try {
+    await navigator.clipboard.writeText(activeContent.value);
+    say("copied");
+  } catch {}
+}
+
+const theme = () => (isDark.value ? "helix-dark" : "helix-light");
+watch(isDark, () => monacoNs?.editor.setTheme(theme()));
+watch(wrap, (on) => output?.updateOptions({ wordWrap: on ? "on" : "off" }));
+
+// Editor line behind each shown output line (1-based), from the stripped debug comments.
+let srcLines: (number | undefined)[] = [];
+let labels: any = null;
+
+/** Splits `# input.ts:<n>` comments out of a file: the text to show and each line's source. */
+function stripComments(text: string) {
+  const shown: string[] = [];
+  const src: (number | undefined)[] = [];
+  const firsts: number[] = [];
+  let cur: number | undefined;
+  for (const line of text.split("\n")) {
+    const m = /^# input\.ts:(\d+)$/.exec(line);
+    if (m) {
+      cur = Number(m[1]);
+      firsts.push(shown.length);
+      continue;
+    }
+    shown.push(line);
+    src.push(cur);
+  }
+  return { text: shown.join("\n"), src, firsts };
+}
+
+watch([activePath, activeContent], () => {
+  if (!output || !monacoNs) return;
+  const lang = activePath.value.endsWith(".json") || activePath.value.endsWith(".mcmeta")
+    ? "json"
+    : "mcfunction";
+  monacoNs.editor.setModelLanguage(output.getModel(), lang);
+  const { text, src, firsts } = stripComments(activeContent.value);
+  srcLines = src;
+  output.setValue(text);
+  // Label only the first line of each run, like the comments did.
+  const model = output.getModel();
+  labels?.set(
+    firsts.filter((i) => i < src.length).map((i) => ({
+      range: new monacoNs.Range(i + 1, model.getLineMaxColumn(i + 1), i + 1, model.getLineMaxColumn(i + 1)),
+      options: {
+        showIfCollapsed: true,
+        after: { content: `line ${src[i]}`, inlineClassName: "pg-src-label" },
+        hoverMessage: { value: `From input.ts line ${src[i]}; click to jump` },
+      },
+    })),
+  );
+});
 
 onMounted(async () => {
   const [{ setupMonaco }, runMod, { decodeShare }] = await Promise.all([
@@ -109,28 +217,46 @@ onMounted(async () => {
   compileFn = runMod.compile;
   monacoNs = await setupMonaco();
 
-  // A `#code=…` hash (from an "Open in playground" link) wins over the page's
-  // starter snippet, so an example lands in the editor exactly as authored.
-  const shared = decodeShare(window.location.hash);
-  const initial = shared ?? props.code;
-
-  // Detect the version the starter code uses so the dropdown matches.
-  const found = KNOWN_VERSIONS.find((v) =>
-    new RegExp(`\\b${v}\\b`).test(initial),
-  );
+  // A `#code=…` link wins over the page's starter snippet.
+  initial = decodeShare(window.location.hash) ?? props.code;
+  const found = VERSIONS.find((v) => new RegExp(`\\b${v}\\b`).test(initial));
   if (found) version.value = found;
 
-  editor = monacoNs.editor.create(editorEl.value, {
-    value: initial,
-    language: "typescript",
-    theme: "vs-dark",
+  const shared = {
+    theme: theme(),
     minimap: { enabled: false },
     fontSize: 13,
+    lineHeight: 20,
+    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, \"Liberation Mono\", monospace",
     scrollBeyondLastLine: false,
     automaticLayout: true,
-    tabSize: 2,
+    wordWrap: "on",
+    padding: { top: 12, bottom: 12 },
+    renderLineHighlight: "none",
+    overviewRulerLanes: 0,
+    scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
+  };
+  editor = monacoNs.editor.create(editorEl.value, { ...shared, value: initial, language: "typescript", tabSize: 2 });
+  output = monacoNs.editor.create(outputEl.value, {
+    ...shared,
+    value: "",
+    language: "mcfunction",
+    readOnly: true,
+    domReadOnly: true,
+    lineNumbersMinChars: 3,
+    folding: false,
   });
   editor.onDidChangeModelContent(scheduleCompile);
+  labels = output.createDecorationsCollection();
+  // Clicking a line that came from a debug comment's run jumps the editor to its source.
+  output.onMouseDown((e: any) => {
+    const ln = e.target.position?.lineNumber;
+    const lineNumber = ln && srcLines[ln - 1];
+    if (!lineNumber) return;
+    editor.revealLineInCenter(lineNumber);
+    editor.setSelection({ startLineNumber: lineNumber, startColumn: 1, endLineNumber: lineNumber, endColumn: editor.getModel().getLineMaxColumn(lineNumber) });
+    editor.focus();
+  });
   ready.value = true;
   run();
 });
@@ -138,58 +264,86 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   if (timer) clearTimeout(timer);
   editor?.dispose();
+  output?.dispose();
 });
 </script>
 
 <template>
   <div class="pg" :style="{ '--pg-height': height }">
-    <div class="pg-toolbar">
-      <span class="pg-title">helix playground</span>
-      <label class="pg-version">
-        target
-        <select
-          :value="version"
-          @change="changeVersion(($event.target as HTMLSelectElement).value)"
-        >
-          <option v-for="v in KNOWN_VERSIONS" :key="v" :value="v">
-            {{ VERSION_LABELS[v] }}
-          </option>
-        </select>
-      </label>
-    </div>
+    <header class="pg-bar">
+      <div class="pg-bar-left">
+        <span class="pg-title">helix</span>
+        <label class="pg-select">
+          <span>target</span>
+          <select :value="version" @change="changeVersion(($event.target as HTMLSelectElement).value)">
+            <option v-for="v in VERSIONS" :key="v" :value="v">
+              {{ versionLabel(v) }}{{ v === LATEST ? " (latest)" : "" }}
+            </option>
+          </select>
+        </label>
+        <details class="pg-flags">
+          <summary>build{{ offCount || comments ? " •" : "" }}</summary>
+          <div class="pg-flags-menu">
+            <div class="pg-flags-head">debug</div>
+            <label title="Click a comment in the output to jump to its line">
+              <input type="checkbox" v-model="comments" />
+              <span><code>comments</code><small>Label each command with its input.ts line; click one to jump there</small></span>
+            </label>
+            <div class="pg-flags-head">optimize</div>
+            <label v-for="[k, desc] in OPTIMIZE" :key="k" :title="desc">
+              <input type="checkbox" v-model="optimize[k]" />
+              <span><code>{{ k }}</code><small>{{ desc }}</small></span>
+            </label>
+          </div>
+        </details>
+        <span class="pg-status" :class="status.kind"><i></i>{{ status.text }}</span>
+      </div>
+      <div class="pg-bar-right">
+        <span class="pg-flash" v-if="flash">{{ flash }}</span>
+        <button class="pg-btn" @click="reset" :disabled="!ready">Reset</button>
+        <button class="pg-btn primary" @click="share" :disabled="!ready">Share</button>
+      </div>
+    </header>
+
     <div class="pg-body" ref="bodyEl" :style="bodyStyle">
-      <div class="pg-editor" ref="editorEl">
-        <div v-if="!ready" class="pg-loading">loading editor…</div>
-      </div>
-      <div class="pg-gutter" @pointerdown="startDrag" title="Drag to resize">
-        <span></span>
-      </div>
-      <div class="pg-output">
-        <div v-if="error" class="pg-error">
-          <pre>{{ error }}</pre>
+      <section class="pg-pane">
+        <div class="pg-pane-head">input.ts</div>
+        <div class="pg-monaco" ref="editorEl">
+          <div v-if="!ready" class="pg-loading">loading editor…</div>
         </div>
-        <template v-else>
-          <div class="pg-tabs">
+      </section>
+
+      <div class="pg-gutter" @pointerdown="startDrag" title="Drag to resize"></div>
+
+      <section class="pg-pane pg-out">
+        <nav class="pg-files">
+          <div v-for="[dir, items] in groups" :key="dir" class="pg-group">
+            <div class="pg-dir" :title="dir">{{ (dir || "/").replaceAll("/", "/\u200b") }}</div>
             <button
-              v-for="(f, i) in files"
-              :key="f[0]"
-              class="pg-tab"
-              :class="{ active: i === activeFile }"
-              @click="activeFile = i"
-              :title="f[0]"
+              v-for="f in items"
+              :key="f.path"
+              class="pg-file"
+              :class="{ active: f.path === activePath }"
+              :title="f.path"
+              @click="activePath = f.path"
             >
-              {{ f[0].split("/").pop() }}
+              {{ f.name }}
             </button>
-            <span v-if="!files.length" class="pg-empty">no output yet</span>
           </div>
-          <div class="pg-file">
-            <div class="pg-path">{{ files[activeFile]?.[0] }}</div>
-            <pre
-              :class="`language-${activeLang}`"
-            ><code>{{ activeContent }}</code></pre>
+          <div v-if="!files.length" class="pg-empty">no output yet</div>
+        </nav>
+        <div class="pg-view">
+          <div class="pg-pane-head">
+            <span class="pg-path">{{ activePath }}</span>
+            <span class="pg-head-actions">
+              <label class="pg-check"><input type="checkbox" v-model="wrap" /> wrap</label>
+              <button class="pg-link" @click="copyFile" :disabled="!activeContent">copy</button>
+            </span>
           </div>
-        </template>
-      </div>
+          <div class="pg-monaco" ref="outputEl"></div>
+          <div v-if="error" class="pg-error"><pre>{{ error }}</pre></div>
+        </div>
+      </section>
     </div>
   </div>
 </template>
@@ -198,74 +352,169 @@ onBeforeUnmount(() => {
 .pg {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  overflow: hidden;
-  margin: 16px 0;
-  /* Drag the bottom edge to make the whole playground taller/shorter. */
   height: var(--pg-height);
-  min-height: 260px;
-  resize: vertical;
+  min-height: 420px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--vp-c-bg);
+  box-shadow: var(--vp-shadow-2);
+  font-size: 13px;
 }
-.pg-toolbar {
+
+.pg-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 6px 12px;
-  background: var(--vp-c-bg-soft);
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  background: var(--vp-c-bg-alt);
   border-bottom: 1px solid var(--vp-c-divider);
-  font-size: 13px;
+}
+.pg-bar-left,
+.pg-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .pg-title {
-  font-weight: 600;
-  color: var(--vp-c-text-2);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--vp-c-brand-1);
 }
-.pg-version {
-  color: var(--vp-c-text-2);
+.pg-select {
   display: flex;
   align-items: center;
   gap: 6px;
+  color: var(--vp-c-text-2);
 }
-.pg-version select {
+.pg-select select {
+  appearance: auto;
   background: var(--vp-c-bg);
   color: var(--vp-c-text-1);
   border: 1px solid var(--vp-c-divider);
-  border-radius: 4px;
-  padding: 2px 6px;
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 13px;
 }
+.pg-flags {
+  position: relative;
+  color: var(--vp-c-text-2);
+}
+.pg-flags summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 3px 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+  user-select: none;
+}
+.pg-flags summary::-webkit-details-marker { display: none; }
+.pg-flags summary::after { content: " ▾"; color: var(--vp-c-text-3); }
+.pg-flags[open] summary { border-color: var(--vp-c-brand-1); }
+.pg-flags-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: 300px;
+  padding: 6px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg-elv);
+  box-shadow: var(--vp-shadow-3);
+}
+.pg-flags-head {
+  padding: 6px 8px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vp-c-text-3);
+}
+.pg-flags-menu label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.pg-flags-menu label:hover { background: var(--vp-c-default-soft); }
+.pg-flags-menu input { margin-top: 3px; }
+.pg-flags-menu span { display: flex; flex-direction: column; gap: 2px; }
+.pg-flags-menu code { font-size: 12px; color: var(--vp-c-text-1); }
+.pg-flags-menu small { font-size: 11px; line-height: 1.4; color: var(--vp-c-text-3); }
+.pg-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+}
+.pg-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vp-c-text-3);
+}
+.pg-status.ok i { background: var(--vp-c-green-1); }
+.pg-status.busy i { background: var(--vp-c-yellow-1); }
+.pg-status.err i { background: var(--vp-c-red-1); }
+.pg-status.err { color: var(--vp-c-red-1); }
+
+.pg-flash {
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+}
+.pg-btn {
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-weight: 500;
+  transition: border-color 0.15s, background 0.15s;
+}
+.pg-btn:hover:not(:disabled) { border-color: var(--vp-c-brand-1); }
+.pg-btn.primary {
+  background: var(--vp-c-brand-3);
+  border-color: var(--vp-c-brand-3);
+  color: var(--vp-c-white);
+}
+.pg-btn.primary:hover:not(:disabled) { background: var(--vp-c-brand-2); }
+.pg-btn:disabled { opacity: 0.5; cursor: default; }
+
 .pg-body {
   display: grid;
-  grid-template-columns: 50% 6px 1fr;
   flex: 1;
   min-height: 0;
 }
-.pg-editor {
-  position: relative;
+.pg-pane {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
 }
-/* Draggable divider between editor and output. */
-.pg-gutter {
-  cursor: col-resize;
-  background: var(--vp-c-divider);
+.pg-pane-head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  transition: background 0.15s;
+  justify-content: space-between;
+  gap: 8px;
+  height: 32px;
+  flex: none;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  color: var(--vp-c-text-2);
 }
-.pg-gutter:hover {
-  background: var(--vp-c-brand-1);
-}
-.pg-gutter span {
-  width: 2px;
-  height: 28px;
-  border-radius: 2px;
-  background: var(--vp-c-text-3);
-  opacity: 0.5;
-}
-.pg-gutter:hover span {
-  background: #fff;
-  opacity: 0.9;
+.pg-monaco {
+  position: relative;
+  flex: 1;
+  min-height: 0;
 }
 .pg-loading {
   position: absolute;
@@ -273,91 +522,126 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   color: var(--vp-c-text-3);
-  font-size: 13px;
 }
-.pg-output {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--vp-c-bg);
+
+.pg-gutter {
+  cursor: col-resize;
+  background: var(--vp-c-divider);
+  transition: background 0.15s;
 }
-.pg-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 6px;
-  border-bottom: 1px solid var(--vp-c-divider);
+.pg-gutter:hover { background: var(--vp-c-brand-1); }
+
+.pg-out {
+  flex-direction: row;
+}
+.pg-files {
+  flex: none;
+  width: 180px;
   overflow-y: auto;
-  max-height: 92px;
+  padding: 8px 0;
+  border-right: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-alt);
 }
-.pg-tab {
+.pg-group + .pg-group { margin-top: 8px; }
+.pg-dir {
+  padding: 2px 12px;
   font-size: 11px;
-  font-family: var(--vp-font-family-mono);
-  padding: 2px 8px;
-  border-radius: 4px;
-  color: var(--vp-c-text-2);
-  background: var(--vp-c-bg-soft);
-  border: 1px solid transparent;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.pg-tab.active {
-  color: var(--vp-c-text-1);
-  border-color: var(--vp-c-brand-1);
-}
-.pg-empty {
-  font-size: 12px;
   color: var(--vp-c-text-3);
-  padding: 2px 6px;
+  overflow-wrap: normal;
 }
 .pg-file {
+  display: block;
+  width: 100%;
+  padding: 3px 12px 3px 20px;
+  text-align: left;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+  overflow-wrap: anywhere;
+  border-left: 2px solid transparent;
+}
+.pg-file:hover { color: var(--vp-c-text-1); background: var(--vp-c-default-soft); }
+.pg-file.active {
+  color: var(--vp-c-brand-1);
+  border-left-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+.pg-empty {
+  padding: 4px 12px;
+  color: var(--vp-c-text-3);
+}
+
+.pg-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   flex: 1;
-  overflow: auto;
+  min-width: 0;
 }
 .pg-path {
-  font-family: var(--vp-font-family-mono);
-  font-size: 11px;
-  color: var(--vp-c-text-3);
-  padding: 6px 12px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
 }
-.pg-file pre {
-  margin: 0;
-  padding: 8px 12px 16px;
-  font-family: var(--vp-font-family-mono);
-  font-size: 12.5px;
-  line-height: 1.5;
-  white-space: pre;
+.pg-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
 }
+.pg-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.pg-link {
+  color: var(--vp-c-brand-1);
+  font-size: 12px;
+}
+.pg-link:disabled { color: var(--vp-c-text-3); }
+
 .pg-error {
-  padding: 12px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 45%;
   overflow: auto;
+  padding: 10px 12px;
+  background: var(--vp-c-danger-soft);
+  border-top: 1px solid var(--vp-c-danger-1);
+  backdrop-filter: blur(6px);
 }
 .pg-error pre {
   margin: 0;
   color: var(--vp-c-danger-1);
   font-family: var(--vp-font-family-mono);
-  font-size: 12.5px;
+  font-size: 12px;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
-@media (max-width: 720px) {
-  .pg {
-    height: auto;
-    resize: none;
-  }
-  /* Stack editor over output and drop the drag divider - override the inline
-     grid-template-columns the split ratio sets on wider screens. */
-  .pg-body {
-    grid-template-columns: 1fr !important;
-  }
-  .pg-editor {
-    height: 300px;
+
+@media (max-width: 760px) {
+  .pg { height: auto; }
+  .pg-body { grid-template-columns: 1fr !important; }
+  .pg-gutter { display: none; }
+  .pg-pane { height: 360px; }
+  .pg-pane:first-child { border-bottom: 1px solid var(--vp-c-divider); }
+  .pg-out { flex-direction: column; }
+  .pg-files {
+    width: auto;
+    max-height: 120px;
+    border-right: 0;
     border-bottom: 1px solid var(--vp-c-divider);
   }
-  .pg-gutter {
-    display: none;
-  }
-  .pg-output {
-    height: 300px;
-  }
+}
+.pg :deep(.pg-src-label) {
+  margin-left: 2.5ch;
+  color: var(--vp-c-text-3);
+  font-style: italic;
+  cursor: pointer;
 }
 </style>
