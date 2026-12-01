@@ -1,1 +1,0 @@
-import{_ as t,o as a,c as s,a4 as r}from"./chunks/framework.ChWm0dj_.js";const m=JSON.parse('{"title":"Credits","description":"","frontmatter":{},"headers":[],"relativePath":"credits.md","filePath":"credits.md"}'),i={name:"credits.md"};function o(n,e,c,l,d,p){return a(),s("div",null,[...e[0]||(e[0]=[r("",4)])])}const u=t(i,[["render",o]]);export{m as __pageData,u as default};
