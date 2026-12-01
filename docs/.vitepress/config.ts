@@ -1,7 +1,8 @@
 import { defineConfig } from "vitepress";
-import { readFileSync, existsSync, rmSync, utimesSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { compileHelix } from "./plugins/compile-helix.mjs";
+import { helixDev } from "./plugins/helix-dev";
 
 // Empty stand-in for Node built-ins so the playground can bundle helix (whose
 // disk-writer chunk references `fs`/`path`/`zlib` but is never executed in the
@@ -56,14 +57,38 @@ export default defineConfig({
       },
     },
     nav: [
-      { text: "Guide", link: "/guide/getting-started" },
-      { text: "Helix", link: "/guide/helix" },
-      { text: "Spool", link: "/guide/spool" },
-      { text: "Twine", link: "/guide/twine" },
-      { text: "Examples", link: "/examples/" },
+      {
+        text: "Guide",
+        activeMatch: "^/guide/",
+        items: [
+          {
+            items: [
+              { text: "Getting started", link: "/guide/getting-started" },
+              { text: "Architecture", link: "/guide/architecture" },
+            ],
+          },
+          {
+            text: "Packages",
+            items: [
+              { text: "Helix - core compiler", link: "/guide/helix" },
+              { text: "Spool - conveniences", link: "/guide/spool" },
+              { text: "Twine - framework", link: "/guide/twine" },
+            ],
+          },
+        ],
+      },
+      { text: "Examples", link: "/examples/", activeMatch: "^/examples/" },
       { text: "Playground", link: "/playground" },
-      { text: "API Reference", link: "/api/" },
-      { text: "Credits", link: "/credits" },
+      {
+        text: "API",
+        activeMatch: "^/api/",
+        items: [
+          { text: "Overview", link: "/api/" },
+          { text: "helix", link: "/api/helix/" },
+          { text: "spool", link: "/api/spool/" },
+          { text: "twine", link: "/api/twine/" },
+        ],
+      },
     ],
     sidebar: {
       "/guide/": [
@@ -150,28 +175,7 @@ export default defineConfig({
     },
   },
   vite: {
-    plugins: [
-      {
-        // helix is pre-bundled once per start, so a helix rebuild would go unseen until a restart.
-        // Deleting the pre-bundle forces a fresh one (a restart alone reuses it), and touching
-        // this file triggers VitePress's own restart (Vite's server.restart fails here).
-        name: "restart-on-helix-build",
-        configureServer(server) {
-          const dist = fileURLToPath(new URL("../../helix/dist", import.meta.url));
-          let timer: ReturnType<typeof setTimeout> | undefined;
-          server.watcher.add(dist);
-          server.watcher.on("all", (_, file) => {
-            if (!file.startsWith(dist)) return;
-            clearTimeout(timer);
-            timer = setTimeout(() => {
-              rmSync(`${server.config.cacheDir}/deps`, { recursive: true, force: true });
-              const now = new Date();
-              utimesSync(fileURLToPath(import.meta.url), now, now);
-            }, 1000);
-          });
-        },
-      },
-    ],
+    plugins: [helixDev(fileURLToPath(new URL("../../helix/dist", import.meta.url)), nodeStub)],
     resolve: {
       alias: [
         { find: /^(node:)?fs$/, replacement: nodeStub },
@@ -180,17 +184,11 @@ export default defineConfig({
       ],
     },
     optimizeDeps: {
-      // Both of these are CommonJS and MUST be pre-bundled (CJS -> ESM) so the
-      // browser gets real named/default exports instead of raw `exports`:
-      //  - helix/browser is a *linked* dep (symlinked into node_modules); Vite
-      //    skips pre-bundling linked deps by default, which would serve raw CJS
-      //    (`exports is not defined`). Its dynamically-imported disk-writer
-      //    chunk touches fs/path/zlib, aliased to node-stub above.
-      //  - esbuild-wasm's lib is CJS; if left un-optimized, `import * as esbuild`
-      //    yields `{ default }` and `esbuild.initialize` is undefined. The .wasm
-      //    is passed explicitly (wasmURL) and `worker:true` spawns esbuild's own
-      //    blob worker, so pre-bundling doesn't break wasm/worker resolution.
-      include: ["helix/browser", "esbuild-wasm"],
+      // esbuild-wasm's lib is CJS; if left un-optimized, `import * as esbuild`
+      // yields `{ default }` and `esbuild.initialize` is undefined. helix/browser
+      // is bundled separately in dev (plugins/helix-dev.ts) so a rebuild needs no restart.
+      include: ["esbuild-wasm"],
+      exclude: ["helix/browser"],
     },
     worker: { format: "es" },
     build: {
