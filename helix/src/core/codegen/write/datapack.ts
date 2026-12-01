@@ -3,7 +3,6 @@ import fs from "fs";
 import path from "path";
 import { Datapack } from "../../ir/datapack";
 import { buildDatapack } from "../codegen";
-import { buildPackMcmeta } from "../mcmeta";
 import { deriveClearStructure } from "../structure";
 import { buildZip } from "../zip";
 import { syncFiles, walkNbt } from "./sync";
@@ -95,10 +94,6 @@ function collectDatapackFiles(dp: Datapack): Map<string, Buffer> {
     }
   }
 
-  files.set(
-    "pack.mcmeta",
-    Buffer.from(JSON.stringify(buildPackMcmeta(dp), null, 2), "utf-8"),
-  );
   const sources = sourceMapJson(dp);
   if (sources) files.set(SOURCE_MAP_FILE, Buffer.from(sources, "utf-8"));
 

@@ -43,14 +43,14 @@ describe("version-driven paths and pack format", () => {
 
   it("scalar pack format uses pack_format", () => {
     expect(buildPackMcmeta(packWith(v1_20_4))).toEqual({
-      pack: { pack_format: 26, description: "testpack" },
+      pack: { pack_format: 26, description: "testpack\nCreated using Helix" },
     });
   });
 
   it("range pack format uses min_format/max_format", () => {
     expect(buildPackMcmeta(packWith(vRange))).toEqual({
       pack: {
-        description: "testpack",
+        description: "testpack\nCreated using Helix",
         min_format: [80, 0],
         max_format: [82, 0],
       },

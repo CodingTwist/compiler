@@ -7,15 +7,19 @@ import {
   FORKS,
   generateRunTargetLine,
   generateSingleNodeLine,
-  runClause,
 } from "../../ir/generate";
 import { supportsCommand } from "../../../versions/capabilities";
-import { chainLine, type LineInfo } from "../../ir/line-info";
-import { buildTokens, lit, raw } from "../../ir/command-builder";
+import type { LineInfo } from "../../ir/line-info";
 import { foldLink, type ChainLink } from "./links";
 import { IfElseNode } from "./nodes";
 import { toChains } from "./normalize";
-import { linkText } from "./render";
+import { emitUnder, returnRun, type Line } from "./render";
+import { emitSearch, splitBranches } from "./split";
+
+// `return run` stops a forking command after its first entity, and a body's own `return` must
+// stay in its own function.
+const inlineUnderReturn = (cmd: string, info: LineInfo) =>
+  !info.exits && !FORKS.test(cmd);
 
 export class IfHandler extends CommandHandler<IfElseNode> {
   type = "if_else";
@@ -41,12 +45,44 @@ export class IfHandler extends CommandHandler<IfElseNode> {
    * most one runs and each condition is checked before any body has run.
    */
   private emitBranches(node: IfElseNode, ctx: CodegenContext): void {
-    const call = commitLines(
-      `${node.thenBody.name}_chain`,
-      ctx.datapack,
-      this.branchLines(node, ctx),
-    );
+    const name = `${node.thenBody.name}_chain`;
+    const lines = this.splitLines(node, ctx) ?? this.branchLines(node, ctx);
+    const call = commitLines(name, ctx.datapack, lines);
     ctx.emit(call.cmd, call.info);
+  }
+
+  /**
+   * The branch function as a search over score ranges, for a long chain on one score (see
+   * {@link splitBranches}); undefined for any other chain or with `optimize.splitChains: false`.
+   */
+  private splitLines(
+    node: IfElseNode,
+    ctx: CodegenContext,
+  ): CodegenContext | undefined {
+    if (ctx.datapack.optimize.splitChains === false) return undefined;
+    const branches = splitBranches(node, ctx.version);
+    if (!branches) return undefined;
+    const out = new CodegenContext(ctx.datapack, ctx.dispatcher);
+    emitSearch(
+      out,
+      branches.map(({ test, body }) => ({
+        test,
+        line: this.returnLine(body, ctx),
+      })),
+      node.elseBody && this.returnLine(node.elseBody, ctx),
+      `${node.thenBody.name}_split`,
+    );
+    return out;
+  }
+
+  /** `return run <body>` (`return 0` for an empty body), keeping forks and returns in their own function. */
+  private returnLine(body: FunctionNode, ctx: CodegenContext): Line {
+    const call = generateRunTargetLine(body, ctx.datapack, ctx.dispatcher, {
+      inline: inlineUnderReturn,
+    });
+    return call.cmd
+      ? returnRun(call)
+      : { cmd: "return 0", info: { ...call.info, exits: true } };
   }
 
   /**
@@ -61,35 +97,22 @@ export class IfHandler extends CommandHandler<IfElseNode> {
   ): CodegenContext {
     const { datapack: dp, dispatcher } = ctx;
     const branch = new CodegenContext(dp, dispatcher);
-    // `return run` stops a forking command after its first entity, and a body's own
-    // `return` must stay in its own function.
-    const inline = (cmd: string, info: LineInfo) =>
-      !info.exits && !FORKS.test(cmd);
     for (const { condition, body } of [
       { condition: node.condition, body: node.thenBody },
       ...node.elifs,
     ]) {
-      const call = generateRunTargetLine(body, dp, dispatcher, { inline });
       // An empty body still has to stop the later branches.
-      const cmd = call.cmd ? `return run ${call.cmd}` : "return 0";
+      const line = this.returnLine(body, ctx);
       // Each chain of an `or` returns, so the body runs once however many pass.
-      for (const clauses of toChains(condition)) {
-        this.emitChain(branch, [{ kind: "clauses", clauses }], {
-          cmd,
-          info: { ...call.info, exits: true },
-        });
-      }
+      for (const clauses of toChains(condition))
+        emitUnder(branch, [{ kind: "clauses", clauses }], line);
     }
-    if (node.elseBody) {
-      const call = generateRunTargetLine(
-        node.elseBody,
-        dp,
-        dispatcher,
-        returnElse ? { inline } : {},
-      );
-      if (call.cmd && returnElse)
-        branch.emit(`return run ${call.cmd}`, { ...call.info, exits: true });
-      else if (call.cmd) branch.emit(call.cmd, call.info);
+    if (node.elseBody && returnElse) {
+      const line = this.returnLine(node.elseBody, ctx);
+      if (line.cmd !== "return 0") branch.emit(line.cmd, line.info);
+    } else if (node.elseBody) {
+      const call = generateRunTargetLine(node.elseBody, dp, dispatcher);
+      if (call.cmd) branch.emit(call.cmd, call.info);
     }
     return branch;
   }
@@ -128,7 +151,7 @@ export class IfHandler extends CommandHandler<IfElseNode> {
         dispatcher,
       );
       for (const clauses of toChains(condition))
-        this.emitChain(ctx, [is(0), { kind: "clauses", clauses }], mark);
+        emitUnder(ctx, [is(0), { kind: "clauses", clauses }], mark);
     });
     branches.forEach(({ body }, i) =>
       this.emitBodyChain(ctx, [is(i + 1)], body),
@@ -158,7 +181,7 @@ export class IfHandler extends CommandHandler<IfElseNode> {
       }
     }
     const call = generateRunTargetLine(body, ctx.datapack, ctx.dispatcher);
-    if (call.cmd) this.emitChain(ctx, chain, call);
+    if (call.cmd) emitUnder(ctx, chain, call);
   }
 
   /**
@@ -180,28 +203,10 @@ export class IfHandler extends CommandHandler<IfElseNode> {
       }
       return;
     }
-    this.emitChain(
+    emitUnder(
       ctx,
       chain,
       generateSingleNodeLine(node, ctx.datapack, ctx.dispatcher),
     );
-  }
-
-  /** Emits `call` under the chain's links, or bare when they add no clauses. */
-  private emitChain(
-    ctx: CodegenContext,
-    chain: ChainLink[],
-    call: { cmd: string; info: LineInfo },
-  ): void {
-    const links = chain
-      .map((link) => linkText(link, ctx.version, ctx.datapack.name))
-      .filter(Boolean);
-    if (!links.length) return void ctx.emit(call.cmd, call.info);
-    const line = buildTokens(ctx.version, [
-      lit("execute"),
-      raw(`${links.join(" ")} ${runClause(call.cmd)}`),
-    ]);
-    // Every chain starts with a condition, which can't be shared.
-    ctx.emit(line, chainLine([undefined], call.info));
   }
 }

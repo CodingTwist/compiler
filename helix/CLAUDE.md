@@ -159,7 +159,10 @@ Temps are`#\_t<depth>`fake players on the destination's own objective - a **rese
   `elif`/`else` the whole chain becomes a private `<then>_chain` function of `execute if <cond> run
 return run <body>` lines ending in the `else` body, so exactly one branch runs and no condition is
   checked after a body changed it. Bodies that fork or `return` stay function calls under `return
-run`. Versions without `return run` (1.20.1) record the branch number in a local: every
+run`. With 16+ branches that each test one score with disjoint ranges, `split.ts` makes the
+chain function a binary search over the ranges (halves in `<then>_split_<n>` functions, at most
+8 branches each, every one ending in the `else` line); `optimize.splitChains: false` keeps it
+flat. Versions without `return run` (1.20.1) record the branch number in a local: every
   condition sets it unless an earlier one did, then each body runs under its number.
 - **Locals** (`commands/local.ts`): `ctx.let(init?)` returns a Score `#<root fn>.<n>` on
   `helix.var`. Child bodies share their root's counter via `FunctionNode.root`, so any code that
@@ -290,7 +293,7 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   both registries reload with `/reload` (checked in proof). Single-use reads stay inline. Sim
   resolves the ids through the pack's files. Fractional literals render as the shortest decimal
   with the same float32 (`float32Text` in `ir/lower/provider.ts`).
-- **Turning passes off**: `new Datapack(..., { optimize: { inline: false, group: false, dedupe: false, reorderForks: false, inferTypes: false, internReads: false } })` or
+- **Turning passes off**: `new Datapack(..., { optimize: { inline: false, group: false, dedupe: false, splitChains: false, reorderForks: false, inferTypes: false, internReads: false } })` or
   `optimize` in `helix.config.ts` (every mode) skips that pass in `buildDatapack`.
 - **Entity-test limit** (`commands/selector.ts` `renderExistence`): every `if`/`unless entity`
   rendered by the execute chain, `if` links, and the entity/near guards gives an unbounded

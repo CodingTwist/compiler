@@ -20,6 +20,7 @@ import { recipeJson } from "../ir/lower/recipe";
 import { enchantmentJson } from "../ir/lower/enchantment";
 import { dialogJson } from "../ir/lower/dialog";
 import { biomeJson } from "../ir/lower/biome/def-json";
+import { buildPackMcmeta } from "./mcmeta";
 
 // Re-exported from their leaf home so existing importers keep working.
 export { generateFunction, generateSingleNode };
@@ -127,6 +128,7 @@ function build(dp: Datapack): Map<string, string> {
     );
   }
   for (const [path, content] of files) out.set(path, content);
+  out.set("pack.mcmeta", JSON.stringify(buildPackMcmeta(dp), null, 2));
   return out;
 }
 

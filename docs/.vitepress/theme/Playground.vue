@@ -29,10 +29,13 @@ const flash = ref("");
 // helix's build-time optimizer passes, all on by default.
 const OPTIMIZE = [
   ["inline", "Fold one-command private functions into callers"],
+  ["unroll", "Write fixed-count loops out in place when the copies are small"],
   ["group", "Merge separate lines sharing an execute prefix into one call (a loop body is always one function)"],
   ["reorderForks", "Let grouping run forked prefixes whole per entity"],
   ["inferTypes", "Add type= to selectors whose tags fit one entity type"],
   ["internReads", "Intern /compute score reads used more than once"],
+  ["dedupe", "Merge private functions with identical bodies into one file"],
+  ["splitChains", "Search long if/elif chains on one score by range instead of line by line"],
 ] as const;
 const optimize = ref<Record<string, boolean>>(
   Object.fromEntries(OPTIMIZE.map(([k]) => [k, true])),

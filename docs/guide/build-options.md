@@ -25,6 +25,8 @@ export default defineConfig({
 | `optimize.reorderForks`| on        | Lets grouping run a forked prefix whole per entity              |
 | `optimize.inferTypes`  | on        | Adds `type=` to selectors whose tags only one entity type gets  |
 | `optimize.internReads` | on        | Interns `/compute` score reads used more than once              |
+| `optimize.dedupe`      | on        | Merges private functions with identical bodies into one file    |
+| `optimize.splitChains` | on        | Searches an if/elif chain of 16+ branches on one score by range |
 | `layout`               | `"split"` | Private functions under `zzzprivate/`, or `"beside"` their owner |
 
 ::: tip
@@ -71,6 +73,28 @@ dp.createFunction("tick").build(() => {
 `reorderForks` assumes no entity depends on another's order inside a forked `execute`. Turn
 it off if your per-entity lines read each other's state.
 :::
+
+## Long if/elif chains
+
+An if/elif chain checks its branches in order and stops at the first match, so the last of 100
+branches costs 100 checks. When every branch tests the same score and no two ranges overlap,
+`splitChains` searches by range instead: check the half, then the half of that, down to 8
+branches per function.
+
+```text
+# f.mcfunction
+execute if score #x o matches 0..49 run return run function p:zzzprivate/f/if_0_split_14
+execute if score #x o matches 50..99 run return run function p:zzzprivate/f/if_0_split_29
+```
+
+| Matching branch of 100 | Flat chain | Split |
+| ---------------------- | ---------- | ----- |
+| 99th                   | 27 µs      | 4 µs  |
+| 50th                   | 14 µs      | 3 µs  |
+| 3rd                    | 1.5 µs     | 3 µs  |
+
+Times are per call, on a 26.3 server. Chains under 16 branches stay flat, since they're as fast
+that way. Turn it off if nearly every call matches one of the first few branches.
 
 ## Set them without a config
 

@@ -1,8 +1,11 @@
-// Renders a chain link as the command text that follows `execute`.
+// Renders chain links as the command text that follows `execute`, and lines under them.
 import { Range } from "../../ir/node";
 import { VersionProfile } from "../../../versions/profile";
 import { Selector } from "../../frontend/nodes/selector";
-import { renderArg } from "../../ir/command-builder";
+import { buildTokens, lit, raw, renderArg } from "../../ir/command-builder";
+import type { CodegenContext } from "../../ir/commandhandler";
+import { runClause } from "../../ir/generate";
+import { chainLine, type LineInfo } from "../../ir/line-info";
 import { renderExistence } from "../../ir/lower/selector";
 import { clause } from "../execute/render";
 import type { ChainLink } from "./links";
@@ -40,3 +43,30 @@ function nearLinkText(
   const match = link.perPlayer ? `as ${nearStr}` : `if entity ${nearStr}`;
   return `positioned ${posStr} ${match}${guard}`;
 }
+
+/** A rendered line and what it does. */
+export type Line = { cmd: string; info: LineInfo };
+
+/** Emits `line` under the chain's links, or bare when they add no clauses. */
+export function emitUnder(
+  ctx: CodegenContext,
+  chain: ChainLink[],
+  line: Line,
+): void {
+  const links = chain
+    .map((link) => linkText(link, ctx.version, ctx.datapack.name))
+    .filter(Boolean);
+  if (!links.length) return void ctx.emit(line.cmd, line.info);
+  const text = buildTokens(ctx.version, [
+    lit("execute"),
+    raw(`${links.join(" ")} ${runClause(line.cmd)}`),
+  ]);
+  // Every chain starts with a condition, which can't be shared.
+  ctx.emit(text, chainLine([undefined], line.info));
+}
+
+/** `line` behind `return run`, which ends the function it lands in. */
+export const returnRun = (line: Line): Line => ({
+  cmd: `return run ${line.cmd}`,
+  info: { ...line.info, exits: true },
+});

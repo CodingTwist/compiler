@@ -10,7 +10,8 @@ export function buildPackMcmeta(
   spec: PackFormatSpec = dp.version.pack,
 ): { pack: Record<string, unknown>; filter?: { block: unknown[] } } {
   const { description, filter } = dp.packMeta;
-  const desc = description === undefined ? dp.name : textJson(description);
+  // Only the default carries the credit; an author-set description is left as written.
+  const desc = description === undefined ? `${dp.name}\nCreated using Helix` : textJson(description);
   const pack =
     spec.kind === "scalar"
       ? { pack_format: spec.value, description: desc }

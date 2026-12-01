@@ -46,6 +46,11 @@ export interface OptimizeOptions {
   unroll?: boolean;
   /** Merge private functions with identical bodies into one file. */
   dedupe?: boolean;
+  /**
+   * Turn an if/elif chain of 16+ branches on one score into a binary search over its ranges,
+   * so a late branch costs a few checks instead of one per branch before it.
+   */
+  splitChains?: boolean;
 }
 
 export class DatapackCore {
