@@ -10,6 +10,7 @@ import { generateFunction, generateSingleNode } from "../ir/generate";
 import { inlineFunctions } from "./inline";
 import { groupExecutePrefixes } from "./group";
 import { internReads } from "./intern-reads";
+import { dedupeFunctions } from "./dedupe";
 import { inferSelectorTypes } from "./infer-types";
 import "../ir/lower/render"; // installs the value renderer
 import { advancementJson } from "../ir/lower/advancement";
@@ -115,6 +116,7 @@ function build(dp: Datapack): Map<string, string> {
   if (dp.optimize.inline !== false)
     inlineFunctions(dp, files.values());
   if (dp.optimize.group !== false) groupExecutePrefixes(dp);
+  if (dp.optimize.dedupe !== false) dedupeFunctions(dp, files.values());
   if (dp.optimize.inferTypes !== false) inferSelectorTypes(dp);
   if (dp.optimize.internReads !== false) internReads(dp, files);
   const out = new Map<string, string>();

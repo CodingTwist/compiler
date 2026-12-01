@@ -272,6 +272,10 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   team/name/player/rotation args, no `limit`/`sort`); if it ends up alone it keeps its original
   text (`Line.original`). Needs ≥3 lines, or ≥2 when the prefix scans or forks. Runs declined as
   unsafe still show up as the `group-execute` lint.
+- **Function dedupe** (`codegen/dedupe.ts`, right after grouping): private functions with
+  identical text share the first one's file; calls (and `LineInfo.calls`) are repointed and the
+  rest dropped, repeated until nothing changes. Functions named from JSON or a tag, or kept by
+  `keepsFile`, keep their own file. Debug comments make bodies differ, so dev builds merge less.
 - **Selector type inference** (`codegen/infer-types.ts`, last pass): an `@e`/`@n` with no
   `type=` gets one when its required tags resolve to a single type. A tag resolves when typed
   selectors, `summon … {Tags:[…]}` and `tag <typed sel> add` only ever pair it with that type.
@@ -286,7 +290,7 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   both registries reload with `/reload` (checked in proof). Single-use reads stay inline. Sim
   resolves the ids through the pack's files. Fractional literals render as the shortest decimal
   with the same float32 (`float32Text` in `ir/lower/provider.ts`).
-- **Turning passes off**: `new Datapack(..., { optimize: { inline: false, group: false, reorderForks: false, inferTypes: false, internReads: false } })` or
+- **Turning passes off**: `new Datapack(..., { optimize: { inline: false, group: false, dedupe: false, reorderForks: false, inferTypes: false, internReads: false } })` or
   `optimize` in `helix.config.ts` (every mode) skips that pass in `buildDatapack`.
 - **Entity-test limit** (`commands/selector.ts` `renderExistence`): every `if`/`unless entity`
   rendered by the execute chain, `if` links, and the entity/near guards gives an unbounded

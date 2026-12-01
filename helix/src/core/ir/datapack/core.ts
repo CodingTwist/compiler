@@ -44,6 +44,8 @@ export interface OptimizeOptions {
   internReads?: boolean;
   /** Write fixed-count loops (`repeat`, `while` with `max`) out in place when the copies are small. */
   unroll?: boolean;
+  /** Merge private functions with identical bodies into one file. */
+  dedupe?: boolean;
 }
 
 export class DatapackCore {
