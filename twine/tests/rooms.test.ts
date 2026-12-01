@@ -19,14 +19,15 @@ const fn = (path: string) => [...files].find(([p]) => p.endsWith(`zzzprivate/${p
 const all = [...files.values()].join("\n");
 
 describe("entrances areas", () => {
+  // `hall/place` has one caller, `hall/enter`, so its lines are inlined there.
   it("numbers rooms within their group", () => {
-    expect(fn("hall/place")).toContain("scoreboard players set @s where 1");
+    expect(fn("hall/enter")).toContain("scoreboard players set @s where 1");
     expect(fn("yard/place")).toContain("scoreboard players set @s where 2");
   });
 
   it("walking in someone not already inside runs enter, which places them and runs onEnter", () => {
     expect(fn("hall/enter_1")).toContain("unless score @s where matches 1 run function t:zzzprivate/hall/enter");
-    expect(fn("hall/enter")).toContain("function t:zzzprivate/hall/place");
+    expect(fn("hall/enter")).toContain("scoreboard players set @s where 1");
     expect(fn("hall/enter")).toContain("say hi");
     expect([...files.keys()].some((p) => p.endsWith("zzzprivate/hall/enter_1.json"))).toBe(true);
   });
@@ -34,7 +35,7 @@ describe("entrances areas", () => {
   it("is on while anyone is a member", () => {
     expect(all).toContain("if score #hall active matches 0 if entity @a[scores={where=1},limit=1] run function t:zzzprivate/hall/activate");
     expect(fn("hall/tick")).toContain("unless entity @a[scores={where=1},limit=1] run scoreboard players set #hall active 0");
-    expect(fn("hall/place")).toContain("if score #hall active matches 0 run function t:zzzprivate/hall/activate");
+    expect(fn("hall/enter")).toContain("if score #hall active matches 0 run function t:zzzprivate/hall/activate");
   });
 });
 

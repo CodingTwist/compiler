@@ -10,6 +10,9 @@ import {
 import { installKit } from "../../kit";
 import { clip } from ".";
 
+// Inlining off: these tests check the plugin's own functions by name.
+const pack = () => new Datapack("anim", v1_21_4, undefined, { optimize: { inline: false } });
+
 installKit([clip]); // installs dp.clip() / dp.cutscene()
 
 // A named 2-member model: root at offset [1,0,0], one child at the origin.
@@ -32,7 +35,7 @@ const fn = (files: Map<string, string>, name: string) =>
   files.get(`data/anim/function/${name}.mcfunction`) ?? "";
 
 describe("Clip: baked spin", () => {
-  const dp = new Datapack("anim", v1_21_4);
+  const dp = pack();
   const spin = dp.clip(cog()).spin("z", 90); // N = 4, step 90°
   dp.load((ctx) => spin.play(ctx));
   const files = buildDatapack(dp);
@@ -55,7 +58,7 @@ describe("Clip: baked spin", () => {
   });
 
   it("writes nothing until a driver is wired", () => {
-    const idle = new Datapack("anim", v1_21_4);
+    const idle = pack();
     idle.clip(cog()).spin("z", 90);
     const out = [...buildDatapack(idle).keys()];
     expect(out.filter((p) => p.includes("zzzprivate/cog/"))).toEqual([]);
@@ -63,7 +66,7 @@ describe("Clip: baked spin", () => {
 });
 
 describe("Clip: slow spin keyframes", () => {
-  const dp = new Datapack("anim", v1_21_4);
+  const dp = pack();
   const c = dp.clip(cog()).spin("z", 1).forSeconds(4.5); // 90 ticks, 1°/tick
   dp.load((ctx) => c.play(ctx));
   const files = buildDatapack(dp);
@@ -86,7 +89,7 @@ describe("Clip: slow spin keyframes", () => {
 });
 
 describe("Clip: play / reverse fan-out", () => {
-  const dp = new Datapack("anim", v1_21_4);
+  const dp = pack();
   const c = dp.clip(cog()).spin("z", 90);
   dp.load((ctx) => c.play(ctx));
   dp.public("close").build((ctx) => c.reverse(ctx));
@@ -111,7 +114,7 @@ describe("Clip: play / reverse fan-out", () => {
 });
 
 describe("Clip: smooth move (native tween)", () => {
-  const dp = new Datapack("anim", v1_21_4);
+  const dp = pack();
   const s = dp.clip(door()).move([0, -16, 0]).over(100);
   dp.public("open").build((ctx) => s.play(ctx));
   const files = buildDatapack(dp);
@@ -129,7 +132,7 @@ describe("Clip: smooth move (native tween)", () => {
   });
 
   it("rejects mixing a tween with a spin in one clip", () => {
-    const bad = new Datapack("anim", v1_21_4);
+    const bad = pack();
     const c = bad.clip(cog());
     c.move([0, -1, 0]); // smooth
     c.track(cog().named("cog2")).spin("z", 90); // frame
@@ -138,20 +141,20 @@ describe("Clip: smooth move (native tween)", () => {
   });
 
   it("accepts a snap that evenly divides the spin's per-frame step", () => {
-    const dp = new Datapack("anim", v1_21_4);
+    const dp = pack();
     dp.clip(cog()).spin("z", 90).snap(180); // 90deg/tick, snap every 180deg
     expect(() => buildDatapack(dp)).not.toThrow();
   });
 
   it("rejects a snap that doesn't divide the spin's per-frame step", () => {
-    const dp = new Datapack("anim", v1_21_4);
+    const dp = pack();
     dp.clip(cog()).spin("z", 90).snap(45); // 90deg/tick never lands on a 45deg multiple
     expect(() => buildDatapack(dp)).toThrow(/doesn't divide the spin evenly/);
   });
 });
 
 describe("Clip: continuous loop driver", () => {
-  const dp = new Datapack("anim", v1_21_4);
+  const dp = pack();
   const l = dp.clip(cog()).spin("z", 90).forSeconds(1);
   dp.load((ctx) => l.loop(ctx));
   const files = buildDatapack(dp);
@@ -178,7 +181,7 @@ describe("Clip: continuous loop driver", () => {
 });
 
 describe("Clip: generic NBT track + timeline events", () => {
-  const dp = new Datapack("anim", v1_21_4);
+  const dp = pack();
   const scale = dp.clip(door())
     .nbt(
       Selector.allEntities().tag("door_0").limit(1),
@@ -205,7 +208,7 @@ describe("Clip: generic NBT track + timeline events", () => {
 });
 
 describe("Clip: gliding tp track", () => {
-  const dp = new Datapack("anim", v1_21_4);
+  const dp = pack();
   const rig = Selector.allEntities().tag("rig").limit(1);
   const rig_model = Display(Block("minecraft:stone"))
     .named("swoop")

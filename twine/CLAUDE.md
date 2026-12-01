@@ -148,7 +148,8 @@ bare name. A module whose second parent is pruned by `env` nests in that build o
 `dp.public` / `scope.fn(n, body, { public: true })`. Framework plumbing (tick, rearm,
 enter_N, dispatch, and activate/deactivate of triggered areas) is private; an area with no
 trigger gets public `activate`/`deactivate`, and item give / `debug/*` commands are public.
-Private one-command functions get inlined, so tests should expect the inlined line.
+Private one-command functions, and private functions called from one plain `function` line, get
+inlined, so tests should expect the inlined lines where the caller is. `own` bodies are `dp.keep`-ed.
 
 A function one module owns and others call is a `moduleFn(Owner, name, { public? })` handle
 exported beside the owner: `handle(dp)` returns `<owner>/<name>`, created on first use, so module

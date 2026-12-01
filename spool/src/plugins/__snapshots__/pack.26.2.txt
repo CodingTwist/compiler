@@ -118,7 +118,6 @@ scoreboard players set #sustain player_motion.internal.dummy 1
 function test:zzzplugin/player_motion/launch_global_xyz
 scoreboard players operation #rope_id grapple.work = @s grapple.id
 execute as @e[tag=grapple.anchor,type=minecraft:marker] if score @s grapple.id = #rope_id grapple.work run tag @s add grapple._aim
-scoreboard players set #rope_step grapple.work 100
 execute anchored eyes positioned ^-0.4 ^-0.4 ^1 facing entity @e[tag=grapple._aim,limit=1,type=minecraft:marker] feet run function test:zzzplugin/grapple/rope
 tag @e[tag=grapple._aim,limit=1,type=minecraft:marker] remove grapple._aim
 === zzzplugin/grapple/init
@@ -146,9 +145,12 @@ scoreboard players set #impulse_max grapple.const 8000
 scoreboard players set #impulse_min grapple.const -8000
 execute unless score #next_id grapple.const = #next_id grapple.const run scoreboard players set #next_id grapple.const 0
 === zzzplugin/grapple/rope
-scoreboard players remove #rope_step grapple.work 1
+scoreboard players set #zzzplugin/grapple/rope.0 helix.var 100
+execute unless entity @e[distance=..0.6,tag=grapple._aim,limit=1,type=minecraft:marker] if score #zzzplugin/grapple/rope.0 helix.var matches 1.. run function test:zzzplugin/grapple/rope/while_0/pass_0
+=== zzzplugin/grapple/rope/while_0/pass_0
 particle minecraft:electric_spark ~ ~ ~ 0 0 0 0 1
-execute if score #rope_step grapple.work matches 1.. unless entity @e[distance=..0.6,tag=grapple._aim,limit=1,type=minecraft:marker] positioned ^ ^ ^1 run return run function test:zzzplugin/grapple/rope
+scoreboard players remove #zzzplugin/grapple/rope.0 helix.var 1
+execute positioned ^ ^ ^1 unless entity @e[distance=..0.6,tag=grapple._aim,limit=1,type=minecraft:marker] if score #zzzplugin/grapple/rope.0 helix.var matches 1.. run return run function test:zzzplugin/grapple/rope/while_0/pass_0
 === zzzplugin/grapple/start
 execute at @s anchored eyes positioned ^ ^ ^ run function test:zzzplugin/grapple/start/exec_0
 execute if entity @e[tag=grapple._new,limit=1,type=minecraft:marker] run function test:zzzplugin/grapple/start/exec_1
@@ -252,59 +254,6 @@ execute if score @s player_motion.internal.previous_method matches 0 if score @s
 scoreboard players operation @s player_motion.internal.previous_vec_k = #vec_k_combined player_motion.internal.dummy
 scoreboard players set @s player_motion.internal.previous_method 0
 execute if predicate test:internal/large_global run return fail
-function test:zzzplugin/player_motion/math/global/convert_to_local
-scoreboard players operation @s player_motion.internal.previous_x.in = $x player_motion.api.launch
-scoreboard players operation @s player_motion.internal.previous_y.in = $y player_motion.api.launch
-scoreboard players operation @s player_motion.internal.previous_z.in = $z player_motion.api.launch
-scoreboard players operation @s player_motion.internal.previous_x = #x player_motion.internal.dummy
-scoreboard players operation @s player_motion.internal.previous_y = #y player_motion.internal.dummy
-scoreboard players operation @s player_motion.internal.previous_z = #z player_motion.internal.dummy
-return run function test:zzzplugin/player_motion/launch/main
-=== zzzplugin/player_motion/launch_local_xyz
-execute if score $x player_motion.api.launch matches 0 if score $y player_motion.api.launch matches 0 if score $z player_motion.api.launch matches 0 run return 0
-scoreboard players operation #x player_motion.internal.dummy = $x player_motion.api.launch
-scoreboard players operation #y player_motion.internal.dummy = $y player_motion.api.launch
-scoreboard players operation #z player_motion.internal.dummy = $z player_motion.api.launch
-scoreboard players set #equal_context player_motion.internal.dummy 0
-execute positioned ^ ^ ^1 rotated as @s positioned ^ ^ ^-1 if entity @s[distance=..0.00001] run scoreboard players set #equal_context player_motion.internal.dummy 1
-execute if score #equal_context player_motion.internal.dummy matches 1 unless entity @s[x_rotation=-90] run return run function test:zzzplugin/player_motion/launch/main
-return fail
-=== zzzplugin/player_motion/launch/handle_polar/global
-execute if score #x player_motion.internal.dummy matches 0 if score #y player_motion.internal.dummy matches 0 run return run function test:zzzplugin/player_motion/launch/main
-scoreboard players operation #y player_motion.internal.dummy >< #z player_motion.internal.dummy
-execute store success score #y_abs_within_90 player_motion.internal.dummy if entity @s[y_rotation=90..-90]
-execute if score #y_abs_within_90 player_motion.internal.dummy matches 1 run function test:zzzplugin/player_motion/launch/handle_polar/global/exec_1
-execute if score #y_abs_within_90 player_motion.internal.dummy matches 0 run function test:zzzplugin/player_motion/launch/handle_polar/global/exec_2
-return run function test:zzzplugin/player_motion/launch/main
-=== zzzplugin/player_motion/launch/handle_polar/global/exec_1
-scoreboard players set #_t0 player_motion.internal.dummy -1
-scoreboard players operation #x player_motion.internal.dummy *= #_t0 player_motion.internal.dummy
-=== zzzplugin/player_motion/launch/handle_polar/global/exec_2
-scoreboard players set #_t0 player_motion.internal.dummy -1
-scoreboard players operation #y player_motion.internal.dummy *= #_t0 player_motion.internal.dummy
-=== zzzplugin/player_motion/launch/main
-item replace entity @s saddle with minecraft:saddle[enchantments={"test:internal/apply_impulse":1},equippable={slot: "saddle", equip_sound: "intentionally_empty"}]
-function test:zzzplugin/player_motion/store/x
-function test:zzzplugin/player_motion/store/y
-function test:zzzplugin/player_motion/store/z
-execute if score #sustain player_motion.internal.dummy matches 1 run return run scoreboard players set #sustain player_motion.internal.dummy 0
-execute if entity @s[gamemode=survival] run scoreboard players set #mode player_motion.internal.gamemode 2
-execute if entity @s[gamemode=adventure] run scoreboard players set #mode player_motion.internal.gamemode 3
-execute if score #mode player_motion.internal.gamemode matches 2..3 run gamemode spectator
-execute if score #mode player_motion.internal.gamemode matches 2 store success score #mode player_motion.internal.gamemode run return run gamemode survival
-execute if score #mode player_motion.internal.gamemode matches 3 store success score #mode player_motion.internal.gamemode run return run gamemode adventure
-scoreboard players set #falling player_motion.internal.gamemode 0
-execute if predicate test:internal/falling_creative_player store success score #falling player_motion.internal.gamemode run gamemode adventure
-execute if score #falling player_motion.internal.gamemode matches 0 run gamemode spectator
-return run gamemode creative
-=== zzzplugin/player_motion/launch/reset
-item replace entity @s saddle with minecraft:air
-=== zzzplugin/player_motion/launch/use_previous
-scoreboard players operation #x player_motion.internal.dummy = @s player_motion.internal.previous_x
-scoreboard players operation #y player_motion.internal.dummy = @s player_motion.internal.previous_y
-scoreboard players operation #z player_motion.internal.dummy = @s player_motion.internal.previous_z
-return run function test:zzzplugin/player_motion/launch/main
-=== zzzplugin/player_motion/math/global/convert_to_local
 scoreboard players operation #_x player_motion.internal.dummy = #x player_motion.internal.dummy
 scoreboard players operation #_y player_motion.internal.dummy = #y player_motion.internal.dummy
 scoreboard players operation #_z player_motion.internal.dummy = #z player_motion.internal.dummy
@@ -345,6 +294,57 @@ scoreboard players set #_k player_motion.internal.dummy 100000
 scoreboard players operation #x player_motion.internal.dummy /= #_k player_motion.internal.dummy
 scoreboard players operation #y player_motion.internal.dummy /= #_k player_motion.internal.dummy
 scoreboard players operation #z player_motion.internal.dummy /= #_k player_motion.internal.dummy
+scoreboard players operation @s player_motion.internal.previous_x.in = $x player_motion.api.launch
+scoreboard players operation @s player_motion.internal.previous_y.in = $y player_motion.api.launch
+scoreboard players operation @s player_motion.internal.previous_z.in = $z player_motion.api.launch
+scoreboard players operation @s player_motion.internal.previous_x = #x player_motion.internal.dummy
+scoreboard players operation @s player_motion.internal.previous_y = #y player_motion.internal.dummy
+scoreboard players operation @s player_motion.internal.previous_z = #z player_motion.internal.dummy
+return run function test:zzzplugin/player_motion/launch/main
+=== zzzplugin/player_motion/launch_local_xyz
+execute if score $x player_motion.api.launch matches 0 if score $y player_motion.api.launch matches 0 if score $z player_motion.api.launch matches 0 run return 0
+scoreboard players operation #x player_motion.internal.dummy = $x player_motion.api.launch
+scoreboard players operation #y player_motion.internal.dummy = $y player_motion.api.launch
+scoreboard players operation #z player_motion.internal.dummy = $z player_motion.api.launch
+scoreboard players set #equal_context player_motion.internal.dummy 0
+execute positioned ^ ^ ^1 rotated as @s positioned ^ ^ ^-1 if entity @s[distance=..0.00001] run scoreboard players set #equal_context player_motion.internal.dummy 1
+execute if score #equal_context player_motion.internal.dummy matches 1 unless entity @s[x_rotation=-90] run return run function test:zzzplugin/player_motion/launch/main
+return fail
+=== zzzplugin/player_motion/launch/handle_polar/global
+execute if score #x player_motion.internal.dummy matches 0 if score #y player_motion.internal.dummy matches 0 run return run function test:zzzplugin/player_motion/launch/main
+scoreboard players operation #y player_motion.internal.dummy >< #z player_motion.internal.dummy
+execute store success score #y_abs_within_90 player_motion.internal.dummy if entity @s[y_rotation=90..-90]
+execute if score #y_abs_within_90 player_motion.internal.dummy matches 1 run function test:zzzplugin/player_motion/launch/handle_polar/global/exec_1
+execute if score #y_abs_within_90 player_motion.internal.dummy matches 0 run function test:zzzplugin/player_motion/launch/handle_polar/global/exec_2
+return run function test:zzzplugin/player_motion/launch/main
+=== zzzplugin/player_motion/launch/handle_polar/global/exec_1
+scoreboard players set #_t0 player_motion.internal.dummy -1
+scoreboard players operation #x player_motion.internal.dummy *= #_t0 player_motion.internal.dummy
+=== zzzplugin/player_motion/launch/handle_polar/global/exec_2
+scoreboard players set #_t0 player_motion.internal.dummy -1
+scoreboard players operation #y player_motion.internal.dummy *= #_t0 player_motion.internal.dummy
+=== zzzplugin/player_motion/launch/main
+item replace entity @s saddle with minecraft:saddle[enchantments={"test:internal/apply_impulse":1},equippable={slot:"saddle",equip_sound:"minecraft:intentionally_empty"}]
+function test:zzzplugin/player_motion/store/x
+function test:zzzplugin/player_motion/store/y
+function test:zzzplugin/player_motion/store/z
+execute if score #sustain player_motion.internal.dummy matches 1 run return run scoreboard players set #sustain player_motion.internal.dummy 0
+execute if entity @s[gamemode=survival] run scoreboard players set #mode player_motion.internal.gamemode 2
+execute if entity @s[gamemode=adventure] run scoreboard players set #mode player_motion.internal.gamemode 3
+execute if score #mode player_motion.internal.gamemode matches 2..3 run gamemode spectator
+execute if score #mode player_motion.internal.gamemode matches 2 store success score #mode player_motion.internal.gamemode run return run gamemode survival
+execute if score #mode player_motion.internal.gamemode matches 3 store success score #mode player_motion.internal.gamemode run return run gamemode adventure
+scoreboard players set #falling player_motion.internal.gamemode 0
+execute if predicate test:internal/falling_creative_player store success score #falling player_motion.internal.gamemode run gamemode adventure
+execute if score #falling player_motion.internal.gamemode matches 0 run gamemode spectator
+return run gamemode creative
+=== zzzplugin/player_motion/launch/reset
+item replace entity @s saddle with minecraft:air
+=== zzzplugin/player_motion/launch/use_previous
+scoreboard players operation #x player_motion.internal.dummy = @s player_motion.internal.previous_x
+scoreboard players operation #y player_motion.internal.dummy = @s player_motion.internal.previous_y
+scoreboard players operation #z player_motion.internal.dummy = @s player_motion.internal.previous_z
+return run function test:zzzplugin/player_motion/launch/main
 === zzzplugin/player_motion/math/global/store_reference_vectors
 teleport @s ^1 ^ ^
 data modify storage test:internal/temp vec_i set from entity @s Pos
@@ -519,3 +519,4 @@ scoreboard objectives add ballistics.px dummy
 scoreboard objectives add ballistics.py dummy
 scoreboard objectives add ballistics.pz dummy
 scoreboard objectives add ballistics.ttl dummy
+scoreboard objectives add helix.var dummy

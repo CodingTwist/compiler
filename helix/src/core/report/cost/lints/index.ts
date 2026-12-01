@@ -19,6 +19,7 @@ import {
 import { duplicateFunctions } from "./duplicate";
 import { chainLimit } from "./chain";
 import { plumbing } from "./plumbing";
+import { handRolledLoop } from "./loop";
 import { leakyItem } from "./leaky-item";
 import { collectScans, nbtWrite, pollTrigger, repeatedSelector } from "./tick";
 import type { AddLint, FnState, LineCheck } from "./types";
@@ -96,6 +97,7 @@ export function lint(
   duplicateFunctions(dp, addFor);
   chainLimit(dp, addFor);
   plumbing(dp, addFor);
+  handRolledLoop(dp, addFor);
   return { lints: collapse(lints), allowedLints: collapse(allowedLints) };
 }
 

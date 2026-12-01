@@ -10,6 +10,8 @@ import {
 import { installKit } from "../../kit";
 import { clip } from ".";
 
+const pack = () => new Datapack("anim", v1_21_4);
+
 installKit([clip]); // installs dp.clip() / dp.cutscene()
 
 // A 2-member door slab (root at origin, one block above).
@@ -24,7 +26,7 @@ const fn = (files: Map<string, string>, name: string) =>
   files.get(`data/anim/function/${name}.mcfunction`) ?? "";
 
 describe("Cutscene: compose clips + camera + events on one timeline", () => {
-  const dp2 = new Datapack("anim", v1_21_4);
+  const dp2 = pack();
   const mv = dp2.clip(door()).move([0, 5, 0]).over(10);
   const cs = dp2
     .cutscene("intro")
@@ -38,8 +40,9 @@ describe("Cutscene: compose clips + camera + events on one timeline", () => {
   const files = buildDatapack(dp2);
 
   it("master play kicks the smooth sub-clip and fans the camera frames", () => {
-    const play = fn(files, "zzzprivate/intro/play");
-    expect(play).toContain("function anim:zzzprivate/door/play"); // smooth clip kicked at 0
+    // The master play and the smooth clip's play are each called once, so both are inlined into `go`.
+    const play = fn(files, "go");
+    expect(play).toContain("data merge entity @e[tag=door_0,limit=1"); // smooth clip kicked at 0
     expect(play).toContain("execute as @a run teleport 0 100 0"); // frame 0 inlined
     expect(play).toContain(
       "schedule function anim:zzzprivate/intro/cam_0/frame_1 1 append",

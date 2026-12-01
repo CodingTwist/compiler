@@ -11,7 +11,8 @@ type EnchEffect = {
 };
 
 function build() {
-  const dp = new Datapack("test", v26_2);
+  // Inlining off: these tests check the plugin's own functions by name.
+  const dp = new Datapack("test", v26_2, undefined, { optimize: { inline: false } });
   const pm = dp.playerMotion();
   dp.report(); // populate dp.files
   return { dp, pm };

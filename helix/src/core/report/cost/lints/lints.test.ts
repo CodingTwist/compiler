@@ -35,6 +35,17 @@ describe("wiki lints", () => {
     ).toEqual([]);
   });
 
+  it("hand-rolled-loop: a guarded call to itself, not a passenger walk", () => {
+    expect(
+      rules({
+        "zzz/ray": "particle minecraft:flame ~ ~ ~\nexecute if score #n s matches 1.. positioned ^ ^ ^1 run return run function p:zzz/ray",
+      }),
+    ).toEqual(["hand-rolled-loop"]);
+    expect(rules({ "zzz/kill": "execute on passengers run function p:zzz/kill\nkill @s" })).toEqual([]);
+    expect(rules({ "zzz/a": "execute if score #n s matches 1 run function p:zzz/ab" })).toEqual([]);
+    expect(rules({ "zzz/while_0/pass_0": "execute if score #n s matches 1 run return run function p:zzz/while_0/pass_0" })).toEqual([]);
+  });
+
   it("vacuous-execute: only with no subcommands", () => {
     expect(rules({ tick: "execute run say hi" })).toEqual(["vacuous-execute"]);
     expect(rules({ tick: "execute as @a run say hi" })).toEqual([]);

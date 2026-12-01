@@ -42,6 +42,8 @@ export interface OptimizeOptions {
   inferTypes?: boolean;
   /** Write each `/compute` score read used more than once as a registered provider's id. */
   internReads?: boolean;
+  /** Write fixed-count loops (`repeat`, `while` with `max`) out in place when the copies are small. */
+  unroll?: boolean;
 }
 
 export class DatapackCore {
@@ -82,6 +84,11 @@ export class DatapackCore {
    * @internal
    */
   readonly publicNames = new Set<string>();
+  /**
+   * Functions `keep` marked, which the inliner leaves alone.
+   * @internal
+   */
+  readonly keptNames = new Set<string>();
   /**
    * With `debug.sources`: the author line behind each rendered line (`undefined` for
    * comment lines).

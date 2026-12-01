@@ -60,7 +60,7 @@ dp.createFunction("place").build((ctx) => {
 | `ctx.if(c, …).elif(…).else(…)`             | `return run` chains, or a flag score per branch            | one `execute` per branch                     |
 | `ctx.cases([[cond, body], …])`             | a long `elif` chain                                        | the same as `if`/`elif`                      |
 | `ctx.dispatchScore(score, ranges)`         | one `if score … matches` per value                         | a binary search past 8 cases                 |
-| `ctx.repeat(n, body)`, `ctx.while(c, body)` | a recursive function by hand                              | a recursive function                         |
+| `ctx.repeat(n, body)`, `ctx.while(c, body)` | a recursive function by hand                              | a recursive function, or copies in place when the count is fixed and small |
 | `ctx.pick([[weight, body], …])`            | `random value` into a score, then ranges                   | one roll and a dispatch                      |
 | `ctx.wait(time, body)`                     | a schedule plus a tag and a due-tick score per entity      | `schedule … append`, with each entity waking on its own tick |
 | `dp.after(ctx, time, body)`                | naming a function just to schedule it                      | `schedule function … append`, run as the server |

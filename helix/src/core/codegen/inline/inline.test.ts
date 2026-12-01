@@ -58,9 +58,9 @@ test("single-command private functions are inlined and dropped", () => {
   expect(dp.files.get("m/zzz/kept")).toBe("say kept");
   expect(dp.files.has("m/zzz/uncalled")).toBe(true);
   expect(dp.files.has("m/pub")).toBe(true);
-  expect([...files.keys()].some((k) => k.endsWith("zzzprivate/one.mcfunction"))).toBe(
-    false,
-  );
+  expect(
+    [...files.keys()].some((k) => k.endsWith("zzzprivate/one.mcfunction")),
+  ).toBe(false);
   // Rebuilding must not bring the dropped file back.
   buildDatapack(dp);
   expect(dp.files.has("m/zzz/one")).toBe(false);
@@ -135,5 +135,7 @@ test("a kept function is never inlined", () => {
     c.call(two);
   });
   buildDatapack(dp);
-  expect(dp.files.get("f")).toBe("function p:zzzprivate/one\nfunction p:zzzprivate/two");
+  expect(dp.files.get("f")).toBe(
+    "function p:zzzprivate/one\nfunction p:zzzprivate/two",
+  );
 });

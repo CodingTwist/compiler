@@ -5,19 +5,21 @@ import { VERTICES, type RigidState } from "./state";
 import type { RigidTuning } from "./tuning";
 
 /**
- * Builds `fn`: one sweep over the hit contacts in slots `0..slots`, repeated while impulses
- * still change. Run as the body with `#pass` counting down.
+ * Builds `fn`: sweeps over the hit contacts in slots `0..slots`, repeated while impulses still
+ * change, at most `passes` times.
  */
-export function definePass(s: RigidState, fn: FunctionRef, slots: number): void {
+export function definePass(s: RigidState, fn: FunctionRef, slots: number, passes: number): void {
   const applied = s.count("applied");
-  const pass = s.count("pass");
   fn.build((ctx) => {
-    applied.set(0);
-    for (let i = 0; i < slots; i++) {
-      ctx.if(s.contact(i).hit.equal(1), (b) => b.call(s.fn.solve[i]));
-    }
-    pass.remove(1);
-    ctx.if(applied.equal(1), (b) => b.if(pass.greaterThan(0), (d) => d.call(fn)));
+    applied.set(1);
+    ctx.while(
+      applied.equal(1),
+      (b) => {
+        applied.set(0);
+        for (let i = 0; i < slots; i++) b.if(s.contact(i).hit.equal(1), (c) => c.call(s.fn.solve[i]));
+      },
+      { max: passes },
+    );
   });
 }
 

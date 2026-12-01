@@ -7,7 +7,7 @@ import { ASTNode } from "../ir/node";
 import { CommandHandler, Dispatcher } from "../ir/commandhandler";
 import { createCommandHandlers } from "../commands";
 import { generateFunction, generateSingleNode } from "../ir/generate";
-import { inlineSingleCommandFunctions } from "./inline";
+import { inlineFunctions } from "./inline";
 import { groupExecutePrefixes } from "./group";
 import { internReads } from "./intern-reads";
 import { inferSelectorTypes } from "./infer-types";
@@ -113,7 +113,7 @@ function build(dp: Datapack): Map<string, string> {
 
   // JSON may name functions, so inline once it's all rendered. Function files go first.
   if (dp.optimize.inline !== false)
-    inlineSingleCommandFunctions(dp, files.values());
+    inlineFunctions(dp, files.values());
   if (dp.optimize.group !== false) groupExecutePrefixes(dp);
   if (dp.optimize.inferTypes !== false) inferSelectorTypes(dp);
   if (dp.optimize.internReads !== false) internReads(dp, files);

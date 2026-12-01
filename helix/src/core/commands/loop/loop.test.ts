@@ -28,9 +28,13 @@ describe("ctx.while / ctx.repeat", () => {
     const dp = new Datapack("p", v26_2);
     dp.public("f").build(
       (ctx) =>
-        void ctx.while(Detect.block(Pos.here(), Block("#minecraft:air")), (c) => c.say("x"), {
-          advance: (e) => e.positioned(Pos.local(0, 0, 1)),
-        }),
+        void ctx.while(
+          Detect.block(Pos.here(), Block("#minecraft:air")),
+          (c) => c.say("x"),
+          {
+            advance: (e) => e.positioned(Pos.local(0, 0, 1)),
+          },
+        ),
     );
     dp.report();
     expect(lines(dp, "f")).toEqual([
@@ -73,40 +77,61 @@ describe("ctx.while / ctx.repeat", () => {
       }),
     );
     dp.report();
-    expect(lines(dp, "f")).toEqual(Array(20).fill("function p:zzzprivate/f/while_0/pass_0"));
-    expect(lines(dp, "zzzprivate/f/while_0/pass_0")).toEqual(["say a", "say b", "say c", "say d"]);
+    expect(lines(dp, "f")).toEqual(
+      Array(20).fill("function p:zzzprivate/f/while_0/pass_0"),
+    );
+    expect(lines(dp, "zzzprivate/f/while_0/pass_0")).toEqual([
+      "say a",
+      "say b",
+      "say c",
+      "say d",
+    ]);
   });
 
   it("loops when the count is over budget, has a return, or unroll is off", () => {
     const big = new Datapack("p", v26_2);
     big.public("f").build((ctx) => ctx.repeat(100, (c) => c.say("hi")));
     big.report();
-    expect(lines(big, "f")[1]).toMatch(/run function p:zzzprivate\/f\/while_0\/pass_0$/);
+    expect(lines(big, "f")[1]).toMatch(
+      /run function p:zzzprivate\/f\/while_0\/pass_0$/,
+    );
 
     const ret = new Datapack("p", v26_2);
     ret.public("f").build((ctx) => ctx.repeat(3, (c) => void c.return_(1)));
     ret.report();
-    expect(lines(ret, "f")[1]).toMatch(/run function p:zzzprivate\/f\/while_0\/pass_0$/);
+    expect(lines(ret, "f")[1]).toMatch(
+      /run function p:zzzprivate\/f\/while_0\/pass_0$/,
+    );
 
-    const off = new Datapack("p", v26_2, undefined, { optimize: { unroll: false } });
+    const off = new Datapack("p", v26_2, undefined, {
+      optimize: { unroll: false },
+    });
     off.public("f").build((ctx) => ctx.repeat(3, (c) => c.say("hi")));
     off.report();
-    expect(lines(off, "f")[1]).toMatch(/run function p:zzzprivate\/f\/while_0\/pass_0$/);
+    expect(lines(off, "f")[1]).toMatch(
+      /run function p:zzzprivate\/f\/while_0\/pass_0$/,
+    );
   });
 
   it("unrolls while with a small max into guarded copies", () => {
     const dp = new Datapack("p", v26_2);
     const s = dp.objective("s").score("#s");
-    dp.public("f").build((ctx) => void ctx.while(s.equal(1), (c) => c.say("x"), { max: 3 }));
+    dp.public("f").build(
+      (ctx) => void ctx.while(s.equal(1), (c) => c.say("x"), { max: 3 }),
+    );
     dp.report();
-    expect(lines(dp, "f")).toEqual(Array(3).fill("execute if score #s s matches 1 run say x"));
+    expect(lines(dp, "f")).toEqual(
+      Array(3).fill("execute if score #s s matches 1 run say x"),
+    );
   });
 
   it("keeps while with max a counted loop when it advances or has an else", () => {
     const dp = new Datapack("p", v26_2);
     const s = dp.objective("s").score("#s");
     dp.public("f").build((ctx) => {
-      ctx.while(s.equal(1), (c) => c.say("x"), { max: 3 }).else((c) => c.say("done"));
+      ctx
+        .while(s.equal(1), (c) => c.say("x"), { max: 3 })
+        .else((c) => c.say("done"));
     });
     dp.report();
     expect(lines(dp, "f")).toEqual([
@@ -132,7 +157,9 @@ describe("ctx.while / ctx.repeat", () => {
 
   it("unrolls in place with a compile-time i", () => {
     const dp = new Datapack("p", v26_2);
-    dp.public("f").build((ctx) => ctx.repeat(3, (c, i) => c.say(`hi ${i}`), { unroll: true }));
+    dp.public("f").build((ctx) =>
+      ctx.repeat(3, (c, i) => c.say(`hi ${i}`), { unroll: true }),
+    );
     dp.report();
     expect(lines(dp, "f")).toEqual(["say hi 0", "say hi 1", "say hi 2"]);
   });
@@ -153,7 +180,10 @@ describe("ctx.while / ctx.repeat", () => {
       ctx.say("after");
     });
     dp.report();
-    expect(lines(dp, "f")).toEqual(["function p:zzzprivate/f/while_0", "say after"]);
+    expect(lines(dp, "f")).toEqual([
+      "function p:zzzprivate/f/while_0",
+      "say after",
+    ]);
     expect(lines(dp, "zzzprivate/f/while_0")).toEqual([
       "execute if block ~ ~ ~ #minecraft:air run return run function p:zzzprivate/f/while_0/pass_0",
       "return run say hit",

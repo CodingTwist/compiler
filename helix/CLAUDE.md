@@ -169,11 +169,18 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   `helix.ref.<root fn>.<n>` around the body, and `ref()` finds it again under any `execute as`.
   Inline, no child function: the tag comes off `@s` (or `@e[tag=…]` for other selectors) after the
   body, so a bare `return` in the body leaves it on. `ref()` copies the target's `type=`.
-- **Loops** (`commands/loop.ts`): `ctx.while(cond, body, { advance }).else(exit)` and
-  `ctx.repeat(n, body)`. The loop function is the if handler's branch lines (`branchLines`, with
-  the else under `return run`): `if cond run return run function pass`, then the exit. `pass` is
-  the body plus `execute <advance> run return run function <loop>`, so a `return` in the body or
-  exit reaches the loop's caller. Needs `return run`; throws on 1.20.1.
+- **Loops** (`commands/loop/`): `ctx.while(cond, body, { advance, max }).else(exit)` and
+  `ctx.repeat(n, body)` both go through `buildLoop` (`build.ts`) into one `LoopNode`, whose
+  handler (`node.ts`) picks the form at codegen, once `.else` is known:
+  - **Unrolled** (`unroll.ts`): a number `repeat`, or a `while` with `max` and no `advance`/`else`/`or`,
+    whose body has no `return`/macro/native line and whose copies fit 64 lines. `repeat` copies
+    set `i` only if the body may read it; `while` copies are `execute if <cond> run <body>`.
+    Needs no `return run`. `optimize.unroll: false` turns it off.
+  - **Self-calling pass** (no `else`, one condition chain): `execute if cond run function pass`,
+    the pass ending `execute <advance> if <cond> run return run function pass`.
+  - **Pass + exit** (with `else`): the loop function is the if handler's branch lines, the pass
+    recursing into it. Needs `return run`; throws on 1.20.1.
+  `advance` is resolved once into clauses, since a Detector may mutate its selectors.
 - **Entity verbs** (`commands/summon.ts`, `frontend/nodes/selector/selector.ts`): `ctx.summon(e,
   pos, body)` is `execute summon` plus a `data merge` of the NBT, so it throws on `passengers`.
   `sel.forEach`/`sel.on`/`sel.killWithPassengers` live on the `Selector` class, not in an augmenting
@@ -229,13 +236,17 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   `ItemListView`s (`slot(at).take/put`, `append`); any view takes `index`/`all`/`where`/`append`, on storage, entity or block NBT. `ctx.cases([[cond, body], …])` is `if` + `elif`s.
   `held.switch(key, values, body)` / `schema.switchModel(key, values, model)` branch on one key; the
   first value is the fallback, since neither an item check nor a model condition sees a missing key.
-- **Single-command inlining** (`codegen/inline.ts`, end of `buildDatapack`): a _private_
+- **Inlining** (`codegen/inline/`, end of `buildDatapack`): `single-command.ts`: a _private_
   (`zzzprivate/`, `zzz/` or `zzzplugin/`, and not in `publicNames`) function with one command is spliced into its `function` / `execute … run function`
   / `return run function` call sites, and dropped if nothing else names it (tags, JSON,
   `schedule`, `if function`). Skipped: macro or `return` bodies, `store` callers, functions
   with a `dp.allow`, and forking bodies (`as`/`at`/`on`/`summon`) under `return run`, which
   stops after the first branch. Public functions are never touched. Dropped names go in
   `dp.inlined` so a rebuild doesn't regenerate them.
+  `single-call.ts` then splices a private function named exactly once, by a bare `function`
+  line, into that caller (whole body, line info and sources), skipping macro/`return` bodies and
+  callers that are `load`/`tick` tag members. Both skip `dp.keep(fn)` functions (`keptNames`);
+  `rules.ts` holds what they share.
 - **Line info** (`ir/line-info.ts`): every emitted line carries a `LineInfo` (its shareable
   leading clauses, its `Effect` on entities, the functions it calls, whether it `return`s),
   kept in `dp.lineInfo` beside `dp.files`. Handlers fill it from typed values
@@ -394,7 +405,9 @@ functions whose command lines (comments ignored) match another function's, once 
 building it once where it's made. `chain-limit` (`lints/chain.ts`) flags each entry function (tag
 member, scheduled, public, or never called) whose worst case passes 65,536 commands, using the
 Sim's charges; a guarded `return run` counts as one branch, so a dispatch tree costs its heaviest
-path. A worst case where every guard passes can be unrealistic: `dp.allow` it with the reason. **Tick-only**
+path. A worst case where every guard passes can be unrealistic: `dp.allow` it with the reason. `hand-rolled-loop`
+(`lints/loop.ts`) flags a function calling itself behind `if`/`unless` (not helix's own `while_N/pass_N`),
+so it becomes `ctx.while`/`ctx.repeat` and helix can pick its form. **Tick-only**
 rules: `nbt-write` (only fields a command can set: item/Rotation/Pos/Tags/effects/attributes),
 `repeated-selector` (positional selectors are keyed by their execute context),
 and `poll-trigger` (stat objectives polled per player, `as @a[…]` in a fixed area, and

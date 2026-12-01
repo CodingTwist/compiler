@@ -139,6 +139,13 @@ export function generateRunTarget(
   return generateRunTargetLine(fn, dp, dispatcher, opts).cmd;
 }
 
+/** Renders `fn`'s nodes into a fresh context without storing them, for callers that pick the form. */
+export function renderLines(fn: FunctionNode, dp: Datapack, dispatcher: Dispatcher): CodegenContext {
+  const ctx = new CodegenContext(dp, dispatcher);
+  withMacroParams(fn, () => dispatchAll(dp, fn, ctx, dispatcher), true);
+  return ctx;
+}
+
 /** {@link generateRunTarget}, plus what the returned command is. */
 export function generateRunTargetLine(
   fn: FunctionNode,
@@ -149,8 +156,7 @@ export function generateRunTargetLine(
     inline?: (cmd: string, info: LineInfo) => boolean;
   } = {},
 ): { cmd: string; info: LineInfo } {
-  const ctx = new CodegenContext(dp, dispatcher);
-  withMacroParams(fn, () => dispatchAll(dp, fn, ctx, dispatcher), true);
+  const ctx = renderLines(fn, dp, dispatcher);
 
   const inlinable =
     ctx.lines.length === 1 &&

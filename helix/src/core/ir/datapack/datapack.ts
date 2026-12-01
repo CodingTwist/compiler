@@ -103,6 +103,14 @@ export class Datapack extends DatapackEntry {
     this.explicitAllows.set(rule, fns);
   }
 
+  /**
+   * Keeps `fn` a function of its own: the inliner never pastes it into its callers.
+   * For a body the author asked to keep separate, so it shows by name in reports and profiles.
+   */
+  keep(fn: FunctionRef | string): void {
+    this.keptNames.add(typeof fn === "string" ? fn : fn.getName());
+  }
+
   /** {@link allow} for `"nbt-read"`: NBT reads faster than the t5 clock. */
   allowNbtRead(fn: FunctionRef | string, reason: string): void {
     this.allow("nbt-read", fn, reason);

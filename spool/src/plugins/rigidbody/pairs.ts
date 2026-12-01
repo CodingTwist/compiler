@@ -77,7 +77,6 @@ export function definePairs(s: RigidState, t: RigidTuning): void {
     for (let i = VERTICES; i < 3 * VERTICES; i++) {
       ctx.if(s.contact(i).hit.equal(1), (b) => prepareContact(s, t, b, i));
     }
-    s.count("pass").set(t.passes);
     ctx.call(s.fn.pairPass);
     resolvePairPenetration(s, t, ctx);
   });

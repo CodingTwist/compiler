@@ -45,8 +45,9 @@ describe("defineMob", () => {
     @Module({ name: "root", imports: [mob] })
     class Root {}
     const files = buildDatapack(DatapackFactory.create(Root as never, { name: "test", env: "dev" }));
+    // The switch hooks are each called once, so they're inlined into the public switches.
     const fn = (name: string) =>
-      [...files].find(([path]) => path.endsWith(`twine/${name}/sentinel.mcfunction`))![1];
+      [...files].find(([path]) => path.endsWith(`/sentinel/${name}.mcfunction`))![1];
     expect(fn("disable")).toContain(
       "execute as @e[tag=sentinel,nbt={NoAI:1b},type=minecraft:husk] run tag @s add sentinel.no_ai",
     );
@@ -506,8 +507,8 @@ describe("mob checks written once", () => {
         })
         .toModule("sentinel"),
     );
-    expect(fn("jump")).toContain("function test:zzzprivate/sentinel/enter/up");
-    expect(fn("enter/up")).toBe(
+    // `enter/up` has one caller, so its lines are inlined into the gesture.
+    expect(fn("jump")).toContain(
       [
         "scoreboard players set @s sentinel.state 1",
         "scoreboard players set @s sentinel.state_t 5",

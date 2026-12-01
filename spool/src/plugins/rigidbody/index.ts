@@ -92,7 +92,6 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
   s.fn.step.build((ctx) => {
     integrate(s, t);
     collideWorld(s, ctx);
-    s.count("pass").set(t.passes);
     ctx.call(s.fn.solvePass);
     collidePairs(s, t, ctx);
     resolvePenetration(s, t, ctx);
@@ -105,8 +104,8 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
 
   for (let i = 0; i < VERTICES; i++) defineDetect(s, t, i);
   for (let i = 0; i < SLOTS; i++) defineSolve(s, t, i);
-  definePass(s, s.fn.solvePass, VERTICES);
-  definePass(s, s.fn.pairPass, SLOTS);
+  definePass(s, s.fn.solvePass, VERTICES, t.passes);
+  definePass(s, s.fn.pairPass, SLOTS, t.passes);
   definePairs(s, t);
   defineImpulse(s, input);
   defineRay(s);

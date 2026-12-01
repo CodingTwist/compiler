@@ -1,4 +1,4 @@
-import { Range, Pos, Particle, EntityAnchor } from "helix";
+import { Pos, Particle, EntityAnchor, Detect, not } from "helix";
 import type { FunctionContext } from "helix";
 import type {
   GrappleConfig,
@@ -24,20 +24,13 @@ interface RopeDeps {
 
 /** Draws the visible rope as a line of particles from the hand to the anchor. */
 export function createRopeService(d: RopeDeps) {
-  const ropeStep = d.scratch.scalar("rope_step");
-
-  // The recursive marcher: a particle, then step a block toward the anchor and recurse.
-  // The step limit stops it if the aim is slightly off.
-  d.fn.rope.build((ctx) => {
-    ropeStep.remove(1);
-    ctx.particle(ROPE_PARTICLE, Pos.here(), Pos(0, 0, 0), 0, 1);
-    ctx
-      .execute()
-      .ifScoreMatches(ropeStep, new Range(1, undefined))
-      .unlessEntity(d.selectors.aimReached())
-      .positioned(Pos.local(0, 0, 1))
-      .run((b) => b.returnRun((r) => r.call(d.fn.rope)));
-  });
+  // A particle a block toward the anchor until the aim is reached; the cap stops it if the aim is slightly off.
+  d.fn.rope.build((ctx) =>
+    void ctx.while(not(Detect.entity(d.selectors.aimReached())), (c) => c.particle(ROPE_PARTICLE, Pos.here(), Pos(0, 0, 0), 0, 1), {
+      max: d.config.maxSteps,
+      advance: (e) => e.positioned(Pos.local(0, 0, 1)),
+    }),
+  );
 
   return {
     /**
@@ -54,7 +47,6 @@ export function createRopeService(d: RopeDeps) {
         .ifScore(d.repo.id.score(ctx.self), "=", ropeId)
         .run((b) => b.tag().add(b.self, "grapple._aim"));
 
-      ropeStep.set(d.config.maxSteps);
       // Start at the hand (`^-0.4 ^-0.4 ^1`) so particles don't cover the first-person
       // view.
       ctx

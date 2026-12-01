@@ -82,7 +82,6 @@ scoreboard players set #sustain player_motion.internal.dummy 1
 function test:zzzplugin/player_motion/launch_global_xyz
 scoreboard players operation #rope_id grapple.work = @s grapple.id
 execute as @e[tag=grapple.anchor,type=minecraft:marker] if score @s grapple.id = #rope_id grapple.work run tag @s add grapple._aim
-scoreboard players set #rope_step grapple.work 100
 execute anchored eyes positioned ^-0.4 ^-0.4 ^1 facing entity @e[tag=grapple._aim,limit=1,type=minecraft:marker] feet run function test:zzzplugin/grapple/rope
 tag @e[tag=grapple._aim,limit=1,type=minecraft:marker] remove grapple._aim
 === zzzplugin/grapple/init
@@ -110,9 +109,12 @@ scoreboard players set #impulse_max grapple.const 8000
 scoreboard players set #impulse_min grapple.const -8000
 execute unless score #next_id grapple.const = #next_id grapple.const run scoreboard players set #next_id grapple.const 0
 === zzzplugin/grapple/rope
-scoreboard players remove #rope_step grapple.work 1
+scoreboard players set #zzzplugin/grapple/rope.0 helix.var 100
+execute unless entity @e[distance=..0.6,tag=grapple._aim,limit=1,type=minecraft:marker] if score #zzzplugin/grapple/rope.0 helix.var matches 1.. run function test:zzzplugin/grapple/rope/while_0/pass_0
+=== zzzplugin/grapple/rope/while_0/pass_0
 particle minecraft:electric_spark ~ ~ ~ 0 0 0 0 1
-execute if score #rope_step grapple.work matches 1.. unless entity @e[distance=..0.6,tag=grapple._aim,limit=1,type=minecraft:marker] positioned ^ ^ ^1 run return run function test:zzzplugin/grapple/rope
+scoreboard players remove #zzzplugin/grapple/rope.0 helix.var 1
+execute positioned ^ ^ ^1 unless entity @e[distance=..0.6,tag=grapple._aim,limit=1,type=minecraft:marker] if score #zzzplugin/grapple/rope.0 helix.var matches 1.. run return run function test:zzzplugin/grapple/rope/while_0/pass_0
 === zzzplugin/grapple/start
 execute at @s anchored eyes positioned ^ ^ ^ run function test:zzzplugin/grapple/start/exec_0
 execute if entity @e[tag=grapple._new,limit=1,type=minecraft:marker] run function test:zzzplugin/grapple/start/exec_1
@@ -193,12 +195,30 @@ execute as d4bd74a7-4e82-4a07-8850-dfc4d89f9e2f in minecraft:overworld positione
 execute store result score #vec_k.x player_motion.internal.dummy run data get storage test:internal/temp vec_k[0] 10000
 execute store result score #vec_k.y player_motion.internal.dummy run data get storage test:internal/temp vec_k[1] 10000
 execute store result score #vec_k.z player_motion.internal.dummy run data get storage test:internal/temp vec_k[2] 10000
-execute store result score #vec_k_combined player_motion.internal.dummy run compute default integer {"type":"add","inputs":["test:zzz/3","test:zzz/4","test:zzz/5"]}
+execute store result score #vec_k_combined player_motion.internal.dummy run compute default integer {"type":"add","inputs":["test:zzz/0","test:zzz/1","test:zzz/2"]}
 execute if score @s player_motion.internal.previous_method matches 0 if score @s player_motion.internal.previous_vec_k = #vec_k_combined player_motion.internal.dummy if score @s player_motion.internal.previous_x.in = $x player_motion.api.launch if score @s player_motion.internal.previous_y.in = $y player_motion.api.launch if score @s player_motion.internal.previous_z.in = $z player_motion.api.launch run return run function test:zzzplugin/player_motion/launch/use_previous
 scoreboard players operation @s player_motion.internal.previous_vec_k = #vec_k_combined player_motion.internal.dummy
 scoreboard players set @s player_motion.internal.previous_method 0
 execute if predicate test:internal/large_global run return fail
-function test:zzzplugin/player_motion/math/global/convert_to_local
+scoreboard players operation #_x player_motion.internal.dummy = #x player_motion.internal.dummy
+scoreboard players operation #_y player_motion.internal.dummy = #y player_motion.internal.dummy
+scoreboard players operation #_z player_motion.internal.dummy = #z player_motion.internal.dummy
+execute store result score #vec_i.x player_motion.internal.dummy run data get storage test:internal/temp vec_i[0] 100000
+execute store result score #vec_i.y player_motion.internal.dummy run data get storage test:internal/temp vec_i[1] 100000
+execute store result score #vec_i.z player_motion.internal.dummy run data get storage test:internal/temp vec_i[2] 100000
+execute store result score #x player_motion.internal.dummy run compute default integer {"type":"add","inputs":[{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#vec_i.x"},"score":"player_motion.internal.dummy"},"test:zzz/3"]},{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#vec_i.y"},"score":"player_motion.internal.dummy"},"test:zzz/4"]},{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#vec_i.z"},"score":"player_motion.internal.dummy"},"test:zzz/5"]}]}
+execute store result score #vec_j.x player_motion.internal.dummy run data get storage test:internal/temp vec_j[0] 100000
+execute store result score #vec_j.y player_motion.internal.dummy run data get storage test:internal/temp vec_j[1] 100000
+execute store result score #vec_j.z player_motion.internal.dummy run data get storage test:internal/temp vec_j[2] 100000
+execute store result score #y player_motion.internal.dummy run compute default integer {"type":"add","inputs":[{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#vec_j.x"},"score":"player_motion.internal.dummy"},"test:zzz/3"]},{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#vec_j.y"},"score":"player_motion.internal.dummy"},"test:zzz/4"]},{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#vec_j.z"},"score":"player_motion.internal.dummy"},"test:zzz/5"]}]}
+execute store result score #vec_k.x player_motion.internal.dummy run data get storage test:internal/temp vec_k[0] 100000
+execute store result score #vec_k.y player_motion.internal.dummy run data get storage test:internal/temp vec_k[1] 100000
+execute store result score #vec_k.z player_motion.internal.dummy run data get storage test:internal/temp vec_k[2] 100000
+execute store result score #z player_motion.internal.dummy run compute default integer {"type":"add","inputs":[{"type":"mul","inputs":["test:zzz/0","test:zzz/3"]},{"type":"mul","inputs":["test:zzz/1","test:zzz/4"]},{"type":"mul","inputs":["test:zzz/2","test:zzz/5"]}]}
+scoreboard players set #_k player_motion.internal.dummy 100000
+scoreboard players operation #x player_motion.internal.dummy /= #_k player_motion.internal.dummy
+scoreboard players operation #y player_motion.internal.dummy /= #_k player_motion.internal.dummy
+scoreboard players operation #z player_motion.internal.dummy /= #_k player_motion.internal.dummy
 scoreboard players operation @s player_motion.internal.previous_x.in = $x player_motion.api.launch
 scoreboard players operation @s player_motion.internal.previous_y.in = $y player_motion.api.launch
 scoreboard players operation @s player_motion.internal.previous_z.in = $z player_motion.api.launch
@@ -229,7 +249,7 @@ scoreboard players operation #x player_motion.internal.dummy *= #_t0 player_moti
 scoreboard players set #_t0 player_motion.internal.dummy -1
 scoreboard players operation #y player_motion.internal.dummy *= #_t0 player_motion.internal.dummy
 === zzzplugin/player_motion/launch/main
-item replace entity @s saddle with minecraft:saddle[enchantments={"test:internal/apply_impulse":1},equippable={slot: "saddle", equip_sound: "intentionally_empty"}]
+item replace entity @s saddle with minecraft:saddle[enchantments={"test:internal/apply_impulse":1},equippable={slot:"saddle",equip_sound:"minecraft:intentionally_empty"}]
 function test:zzzplugin/player_motion/store/x
 function test:zzzplugin/player_motion/store/y
 function test:zzzplugin/player_motion/store/z
@@ -250,26 +270,6 @@ scoreboard players operation #x player_motion.internal.dummy = @s player_motion.
 scoreboard players operation #y player_motion.internal.dummy = @s player_motion.internal.previous_y
 scoreboard players operation #z player_motion.internal.dummy = @s player_motion.internal.previous_z
 return run function test:zzzplugin/player_motion/launch/main
-=== zzzplugin/player_motion/math/global/convert_to_local
-scoreboard players operation #_x player_motion.internal.dummy = #x player_motion.internal.dummy
-scoreboard players operation #_y player_motion.internal.dummy = #y player_motion.internal.dummy
-scoreboard players operation #_z player_motion.internal.dummy = #z player_motion.internal.dummy
-execute store result score #vec_i.x player_motion.internal.dummy run data get storage test:internal/temp vec_i[0] 100000
-execute store result score #vec_i.y player_motion.internal.dummy run data get storage test:internal/temp vec_i[1] 100000
-execute store result score #vec_i.z player_motion.internal.dummy run data get storage test:internal/temp vec_i[2] 100000
-execute store result score #x player_motion.internal.dummy run compute default integer {"type":"add","inputs":[{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#vec_i.x"},"score":"player_motion.internal.dummy"},"test:zzz/0"]},{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#vec_i.y"},"score":"player_motion.internal.dummy"},"test:zzz/1"]},{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#vec_i.z"},"score":"player_motion.internal.dummy"},"test:zzz/2"]}]}
-execute store result score #vec_j.x player_motion.internal.dummy run data get storage test:internal/temp vec_j[0] 100000
-execute store result score #vec_j.y player_motion.internal.dummy run data get storage test:internal/temp vec_j[1] 100000
-execute store result score #vec_j.z player_motion.internal.dummy run data get storage test:internal/temp vec_j[2] 100000
-execute store result score #y player_motion.internal.dummy run compute default integer {"type":"add","inputs":[{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#vec_j.x"},"score":"player_motion.internal.dummy"},"test:zzz/0"]},{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#vec_j.y"},"score":"player_motion.internal.dummy"},"test:zzz/1"]},{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#vec_j.z"},"score":"player_motion.internal.dummy"},"test:zzz/2"]}]}
-execute store result score #vec_k.x player_motion.internal.dummy run data get storage test:internal/temp vec_k[0] 100000
-execute store result score #vec_k.y player_motion.internal.dummy run data get storage test:internal/temp vec_k[1] 100000
-execute store result score #vec_k.z player_motion.internal.dummy run data get storage test:internal/temp vec_k[2] 100000
-execute store result score #z player_motion.internal.dummy run compute default integer {"type":"add","inputs":[{"type":"mul","inputs":["test:zzz/3","test:zzz/0"]},{"type":"mul","inputs":["test:zzz/4","test:zzz/1"]},{"type":"mul","inputs":["test:zzz/5","test:zzz/2"]}]}
-scoreboard players set #_k player_motion.internal.dummy 100000
-scoreboard players operation #x player_motion.internal.dummy /= #_k player_motion.internal.dummy
-scoreboard players operation #y player_motion.internal.dummy /= #_k player_motion.internal.dummy
-scoreboard players operation #z player_motion.internal.dummy /= #_k player_motion.internal.dummy
 === zzzplugin/player_motion/math/global/store_reference_vectors
 teleport @s ^1 ^ ^
 data modify storage test:internal/temp vec_i set from entity @s Pos
@@ -419,3 +419,4 @@ scoreboard objectives add ballistics.px dummy
 scoreboard objectives add ballistics.py dummy
 scoreboard objectives add ballistics.pz dummy
 scoreboard objectives add ballistics.ttl dummy
+scoreboard objectives add helix.var dummy

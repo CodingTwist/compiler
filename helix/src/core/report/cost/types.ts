@@ -95,6 +95,7 @@ export type LintRule =
   | "duplicate-function"
   | "chain-limit"
   | "plumbing"
+  | "hand-rolled-loop"
   | "leaky-item";
 
 export interface Lint {

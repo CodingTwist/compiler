@@ -11,10 +11,13 @@ import {
 import { installKit } from "../../kit";
 import { probe } from "./index";
 
+// Inlining off: these tests check the plugin's own functions by name.
+const pack = () => new Datapack("art", v1_21_4, undefined, { optimize: { inline: false } });
+
 installKit([probe]);
 
 function build(enabled: boolean): Map<string, string> {
-  const dp = new Datapack("art", v1_21_4);
+  const dp = pack();
   const suite = dp.probe({ enabled });
   suite.case("tnt exists", {
     setup: (ctx) => void ctx.summon(EntityType.TNT, Pos.here()),
