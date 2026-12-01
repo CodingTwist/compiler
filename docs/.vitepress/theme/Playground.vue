@@ -4,6 +4,7 @@ import { useData } from "vitepress";
 import type { compile as CompileFn } from "../playground/run";
 import { VERSIONS, LATEST, versionLabel } from "../playground/versions";
 import { ENTRY } from "../playground/bundle.mjs";
+import { zipFiles } from "../playground/zip";
 
 // `files` (name to source) wins over `code`, which is just a main.ts.
 const props = withDefaults(
@@ -222,6 +223,14 @@ async function share() {
   }
 }
 
+function download() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(zipFiles(files.value));
+  a.download = "datapack.zip";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 async function copyFile() {
   try {
     await navigator.clipboard.writeText(activeContent.value);
@@ -383,6 +392,7 @@ onBeforeUnmount(() => {
       <div class="pg-bar-right">
         <span class="pg-flash" v-if="flash">{{ flash }}</span>
         <button class="pg-btn" @click="reset" :disabled="!ready">Reset</button>
+        <button class="pg-btn" @click="download" :disabled="!files.length">Download</button>
         <button class="pg-btn primary" @click="share" :disabled="!ready">Share</button>
       </div>
     </header>
