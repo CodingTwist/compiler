@@ -10,93 +10,92 @@
 //
 // At build time this plugin runs that exact code through the helix compiler
 // (`buildDatapack`, in-memory) and rewrites the block into the original source
-// followed by a `::: code-group` of every emitted file. The output is therefore
-// always the real compiler output for the code on the page - there's no second
-// copy of the source in a script to drift out of sync.
+// followed by a `::: code-group` of every emitted file, plus an "Open in
+// playground" link carrying the same files.
 //
-// The block must leave a `Datapack` in a top-level `const dp`. It's compiled in
-// a throwaway ES module under this folder, so `import ... from "helix"` (and
-// "spool"/"twine", once added as deps) resolves via docs/node_modules.
+// Split a block into files with `// @filename: <name>.ts` lines. Text before the
+// first marker is main.ts, which must leave a top-level `dp`; the others are
+// imported from it with relative paths (`import "./wand"`). Bundling and running
+// happen in compile-runner.mjs, the same code the playground uses.
 import { execFileSync } from "node:child_process";
-import { writeFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { randomBytes } from "node:crypto";
+import { ENTRY } from "../playground/bundle.mjs";
 
-const here = dirname(fileURLToPath(import.meta.url));
+const runner = join(dirname(fileURLToPath(import.meta.url)), "compile-runner.mjs");
 
-function compile(source) {
-  const runner =
-    `import { buildDatapack as __buildDatapack } from "helix";\n` +
-    source +
-    `\nif (typeof dp === "undefined")` +
-    ` throw new Error("a \`ts compile\` block must define a top-level \`dp\`");\n` +
-    `process.stdout.write(JSON.stringify([...__buildDatapack(dp)]));\n`;
-
-  const tmp = join(here, `.compile-${randomBytes(6).toString("hex")}.mjs`);
-  writeFileSync(tmp, runner);
+function compile(files) {
   try {
-    const out = execFileSync(process.execPath, [tmp], { encoding: "utf8" });
+    const out = execFileSync(process.execPath, [runner], {
+      input: JSON.stringify(files),
+      encoding: "utf8",
+    });
     return JSON.parse(out);
   } catch (err) {
     const detail = err.stderr?.toString() || err.message;
     throw new Error(`helix compile block failed:\n${detail}`);
-  } finally {
-    rmSync(tmp, { force: true });
   }
+}
+
+/** A block's files, split on `// @filename:` lines; the part before any marker is main.ts. */
+function splitFiles(code) {
+  const files = {};
+  let name = ENTRY;
+  let lines = [];
+  const flush = () => {
+    const text = lines.join("\n").replace(/^\n+|\n+$/g, "");
+    if (text || name !== ENTRY) files[name] = text;
+  };
+  for (const line of code.split("\n")) {
+    const m = /^\/\/ @filename: *(\S+\.ts) *$/.exec(line);
+    if (!m) {
+      lines.push(line);
+      continue;
+    }
+    flush();
+    name = m[1];
+    lines = [];
+  }
+  flush();
+  return files;
 }
 
 // mcfunction has no bundled Shiki grammar; render it as plain text so the build
 // stays warning-free. JSON resources get proper highlighting.
 const langFor = (path) => (path.endsWith(".json") ? "json" : "txt");
 
-// Pack the block's source into a URL-hash payload the playground decodes on load
-// (see playground/share.ts for the matching decoder). base64url of the UTF-8
-// bytes keeps it hash-safe without percent-escaping; the two implementations
-// only need to agree on the standard base64url spec, not share code.
-function encodeShare(code) {
-  return Buffer.from(code, "utf8")
-    .toString("base64")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-}
+/** A `files=…` hash payload; must match playground/share.ts's decoder. */
+const encodeShare = (files) =>
+  "files=" + Buffer.from(JSON.stringify(files), "utf8").toString("base64url");
+
+const fence = (lang, title, body) => "```" + lang + (title ? ` [${title}]` : "") + "\n" + body + "\n```";
 
 function expand(src) {
-  return src.replace(
-    /^```ts compile[^\n]*\n([\s\S]*?)\n```/gm,
-    (_match, code) => {
-      const files = compile(code);
-      const panels = files
-        .map(
-          ([path, content]) =>
-            "```" +
-            langFor(path) +
-            " [" +
-            path +
-            "]\n" +
-            content.replace(/\n+$/, "") +
-            "\n```",
-        )
-        .join("\n\n");
+  return src.replace(/^```ts compile[^\n]*\n([\s\S]*?)\n```/gm, (_match, code) => {
+    const files = splitFiles(code);
+    const emitted = compile(files);
+    const names = Object.keys(files);
+    // main.ts first in the tabs, as in the playground.
+    const ordered = [ENTRY, ...names.filter((n) => n !== ENTRY)].filter((n) => n in files);
+    const source =
+      names.length === 1
+        ? fence("ts", "", files[ENTRY])
+        : "::: code-group\n\n" + ordered.map((n) => fence("ts", n, files[n])).join("\n\n") + "\n\n:::";
+    const panels = emitted
+      .map(([path, content]) => fence(langFor(path), path, content.replace(/\n+$/, "")))
+      .join("\n\n");
 
-      const tryLink =
-        `<a class="try-it" href="/playground.html#code=${encodeShare(code)}">` +
-        `▶ Open in playground</a>`;
-
-      return (
-        "```ts\n" +
-        code +
-        "\n```\n\n" +
-        tryLink +
-        "\n\n" +
-        "**Compiled output** - the real files helix emits for the code above:\n\n" +
-        "::: code-group\n\n" +
-        panels +
-        "\n\n:::"
-      );
-    },
-  );
+    return (
+      source +
+      "\n\n" +
+      `<a class="try-it" href="/playground.html#${encodeShare(files)}">▶ Open in playground</a>` +
+      "\n\n" +
+      "**Compiled output** - the real files helix emits for the code above:\n\n" +
+      "::: code-group\n\n" +
+      panels +
+      "\n\n:::"
+    );
+  });
 }
 
 export function compileHelix(md) {

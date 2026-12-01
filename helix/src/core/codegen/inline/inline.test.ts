@@ -139,3 +139,43 @@ test("a kept function is never inlined", () => {
     "function p:zzzprivate/one\nfunction p:zzzprivate/two",
   );
 });
+
+test("an if/elif chain that ends its function lands in that function", () => {
+  const dp = new Datapack("p", v1_21_4);
+  const flag = dp.objective("flag").score(Selector.self());
+  const respawn = dp.createFunction("respawn").build((c: any) =>
+    c.if(flag.equal(0), (b: any) => b.say("0")).elif(flag.equal(1), (b: any) => b.say("1")),
+  );
+  dp.public("tick").build((c: any) => {
+    c.call(respawn);
+    c.say("after");
+  });
+  buildDatapack(dp);
+  expect(dp.files.get("zzzprivate/respawn")).toBe(
+    [
+      "execute if score @s flag matches 0 run return run say 0",
+      "execute if score @s flag matches 1 run return run say 1",
+    ].join("\n"),
+  );
+  expect(dp.files.get("tick")).toBe("function p:zzzprivate/respawn\nsay after");
+});
+
+test("a chain followed by more lines, or whose caller's result is read, keeps its file", () => {
+  const dp = new Datapack("p", v1_21_4);
+  const flag = dp.objective("flag").score(Selector.self());
+  const chain = (c: any) =>
+    c.if(flag.equal(0), (b: any) => b.say("0")).elif(flag.equal(1), (b: any) => b.say("1"));
+  const before = dp.createFunction("before").build((c: any) => {
+    chain(c);
+    c.say("after");
+  });
+  const read = dp.createFunction("read").build(chain);
+  dp.public("f").build((c: any) => {
+    c.call(before);
+    c.execute().storeResultScore(flag).run((b: any) => b.call(read));
+  });
+  buildDatapack(dp);
+  // `before` itself has no return, so it joins f; its chain keeps its own file.
+  expect(dp.files.get("f")).toMatch(/^function p:zzzprivate\/before\/if_0_chain\nsay after\n/);
+  expect(dp.files.get("zzzprivate/read")).toMatch(/^function p:\S+_chain$/);
+});

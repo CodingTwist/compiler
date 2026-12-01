@@ -72,9 +72,8 @@ describe("IfHandler - ScoreRangeNode", () => {
         .else((c) => c.say("no"));
     });
     buildDatapack(dp);
-    const call = dp.files.get("f")!;
-    const chain = call.slice(call.indexOf(":") + 1);
-    const lines = dp.files.get(chain)!.split("\n");
+    // The chain is f's last line, so its lines go straight into f.
+    const lines = dp.files.get("f")!.split("\n");
     expect(lines[0]).toMatch(/matches 1 run return run function testpack:\S+$/);
     expect(lines[1]).toMatch(/matches 2 run return run function testpack:\S+$/);
     expect(lines[2]).toBe("say no");
@@ -166,8 +165,7 @@ describe("ctx.cases", () => {
         .else((c) => c.say("none"));
     });
     buildDatapack(dp);
-    const call = dp.files.get("f")!;
-    expect(dp.files.get(call.slice(call.indexOf(":") + 1))!.split("\n")).toEqual([
+    expect(dp.files.get("f")!.split("\n")).toEqual([
       "execute if score @s flag matches 1 run return run say 1",
       "execute if score @s flag matches 2 run return run say 2",
       "execute if score @s flag matches 3 run return run say 3",

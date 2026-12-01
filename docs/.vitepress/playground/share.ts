@@ -1,15 +1,30 @@
-// Decoder for the `#code=<base64url>` payload that a "Open in playground" link
-// carries (encoded at build time by plugins/compile-helix.mjs::encodeShare).
-// base64url of the UTF-8 bytes, so it survives in a URL hash without escaping.
-export function decodeShare(hash: string): string | null {
-  const m = /[#&]code=([^&]+)/.exec(hash);
-  if (!m) return null;
+// Encodes and decodes the playground's files in a URL hash. `#files=` holds a JSON
+// map of file name to source; old `#code=` links hold one file, read as main.ts.
+// Both are base64url of UTF-8, so they survive in a hash without escaping.
+// plugins/compile-helix.mjs writes the same format for "Open in playground" links.
+import { ENTRY } from "./bundle.mjs";
+
+const fromB64 = (s: string) =>
+  new TextDecoder().decode(
+    Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)),
+  );
+
+const toB64 = (s: string) =>
+  btoa(String.fromCharCode(...new TextEncoder().encode(s)))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+
+/** The files in a `#files=` or `#code=` hash, or null when it has neither or is corrupt. */
+export function decodeShare(hash: string): Record<string, string> | null {
   try {
-    const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
-    const bin = atob(b64);
-    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-    return new TextDecoder().decode(bytes);
-  } catch {
-    return null;
-  }
+    const files = /[#&]files=([^&]+)/.exec(hash);
+    if (files) return JSON.parse(fromB64(files[1]));
+    const code = /[#&]code=([^&]+)/.exec(hash);
+    if (code) return { [ENTRY]: fromB64(code[1]) };
+  } catch {}
+  return null;
 }
+
+/** A `files=…` hash payload for `files`. */
+export const encodeShare = (files: Record<string, string>) => `files=${toB64(JSON.stringify(files))}`;

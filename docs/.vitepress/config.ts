@@ -158,6 +158,10 @@ export default defineConfig({
           text: "Examples",
           items: [
             { text: "Overview", link: "/examples/" },
+            { text: "Minigame round timer", link: "/examples/round-timer" },
+            { text: "Smite wand", link: "/examples/magic-wand" },
+            { text: "Parkour checkpoints", link: "/examples/parkour-checkpoints" },
+            { text: "Supply drop", link: "/examples/loot-chest" },
             {
               text: "Spool plugin: player motion",
               link: "/examples/spool-player-motion",

@@ -97,8 +97,8 @@ describe("defineBoss", () => {
     );
     // Everything on cooldown => total 0 => the guard fails and nothing rolls.
     expect(phaseTwo).toContain("if score #king.total king matches 1..");
-    // The dispatch is a single chain call, so it's inlined into its caller.
-    expect(phaseTwo).toContain("king/dispatch/if_0_chain");
+    // The dispatch is only its if/elif chain, so the chain's lines are the dispatch itself.
+    expect(phaseTwo).toContain("matches 2 run return run function test:zzzprivate/king/dispatch/elif_0");
     expect(two).toBeTruthy();
   });
 

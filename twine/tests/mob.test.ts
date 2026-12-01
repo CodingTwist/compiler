@@ -594,8 +594,8 @@ describe("difficulty", () => {
 
   it("builds a byDifficulty body once per level, in its own function", () => {
     const all = scaled();
-    // The dispatch returns, which would cut off the rest of the caller.
-    expect(all).toContain("function test:zzzprivate/brute/by_difficulty_0\n");
+    // The dispatch returns, so it only joins a caller it ends: here all of on_tick.
+    expect(all).toContain("execute if score #level twine.difficulty matches 3 run return run damage @p 12");
     expect(all).toContain("damage @p 4");
     expect(all).toContain("damage @p 12");
   });

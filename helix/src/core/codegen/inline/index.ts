@@ -12,6 +12,9 @@ export function inlineFunctions(
   otherFiles: Iterable<string>,
 ): void {
   const json = [...otherFiles];
+  // Returning bodies first, so a one-line wrapper takes its callee's chain before the
+  // one-command pass splices the wrapper away.
+  inlineSingleCallFunctions(dp, json, { onlyReturning: true });
   inlineSingleCommandFunctions(dp, json);
   inlineSingleCallFunctions(dp, json);
 }

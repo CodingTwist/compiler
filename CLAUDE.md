@@ -123,12 +123,17 @@ and turned into a profile via `profileFromRaw`, since the browser can't read the
 from disk) and `helix-types.json` (all of helix's `.d.ts`, fed to Monaco for
 autocomplete). The pieces:
 
-- `.vitepress/playground/run.ts` - transpiles the user's TS with `esbuild-wasm`,
-  injects `helix/browser`'s exports as function args, runs it, returns
-  `buildDatapack`'s files (the same "inject + require a top-level `dp`" contract as
-  the build-time `compile-helix.mjs` plugin).
-- `.vitepress/theme/Playground.vue` + `monaco-setup.ts` - Monaco editor + output
-  panes. **Client-only** (Monaco/esbuild-wasm never run in SSR - dynamic-imported
+- `.vitepress/playground/bundle.mjs` - bundles the user's files (relative imports
+  between them, `helix` left to a supplied `require`) with `esbuild-wasm` and returns
+  `main.ts`'s top-level `dp`. Shared by `run.ts` (browser) and the build-time
+  `plugins/compile-runner.mjs`, so a docs block and the playground compile the same way.
+  Docs blocks split into files with `// @filename: x.ts` lines.
+- `.vitepress/playground/run.ts` - the browser side: bundles, runs against
+  `helix/browser` (its exports also injected as free names, so import-less code works),
+  returns `buildDatapack`'s files.
+- `.vitepress/theme/Playground.vue` + `monaco-setup.ts` - Monaco editor (one model per
+  file tab, so TS resolves imports between them) + output panes. Share links are
+  `#files=` (JSON of all files); old `#code=` links open as `main.ts`. **Client-only** (Monaco/esbuild-wasm never run in SSR - dynamic-imported
   from `onMounted`, and used behind `<ClientOnly>` on the page).
 - `config.ts` aliases the Node built-ins (`fs`/`path`/`zlib`) to an empty stub:
   helix's pure path never imports them, but its dynamic-imported disk-writer chunk

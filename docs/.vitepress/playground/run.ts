@@ -1,14 +1,16 @@
 // The in-browser compile core - the client-side twin of the build-time
-// `compile-helix.mjs` plugin. It transpiles the user's TypeScript with
-// esbuild-wasm, then runs it against `helix/browser` (the disk-free entry) and
-// returns the emitted datapack files. Same "inject helix's exports as function
-// arguments + require a top-level `dp`" contract the server plugin uses, so code
-// that works on a docs page works here unchanged.
+// `compile-helix.mjs` plugin. It bundles the user's files with esbuild-wasm
+// (see bundle.mjs), runs them against `helix/browser` (the disk-free entry) and
+// returns the emitted datapack files. Code that works on a docs page works here
+// unchanged.
 import * as esbuild from "esbuild-wasm";
 // Vite resolves this to the shipped wasm binary's URL.
 import wasmURL from "esbuild-wasm/esbuild.wasm?url";
 import * as helix from "helix/browser";
 import type { RawProfile, VersionProfile } from "helix/browser";
+import { bundle, evaluate } from "./bundle.mjs";
+import { VERSION_FILES, VERSIONS } from "./versions";
+import { mapSourceComments } from "./source-lines";
 
 const BASE = import.meta.env.BASE_URL; // honours a deployed sub-path base
 
@@ -19,9 +21,6 @@ function initEsbuild(): Promise<void> {
   return esbuildReady;
 }
 
-import { VERSION_FILES, VERSIONS } from "./versions";
-import { mapSourceComments } from "./source-lines";
-
 const profileCache = new Map<string, VersionProfile>();
 async function loadProfile(name: string): Promise<VersionProfile> {
   const cached = profileCache.get(name);
@@ -30,8 +29,7 @@ async function loadProfile(name: string): Promise<VersionProfile> {
   if (!res.ok) throw new Error(`could not load version data for ${name}`);
   // Bracket access (not `helix.profileFromRaw`): helix's dist is CommonJS, and a
   // dotted read on a namespace import of a CJS module trips a Rollup
-  // "not exported" false-positive. The runtime namespace has every export
-  // (that's also what the injection below relies on via Object.keys).
+  // "not exported" false-positive.
   const profileFromRaw = (helix as Record<string, unknown>)[
     "profileFromRaw"
   ] as (raw: RawProfile) => VersionProfile;
@@ -39,11 +37,6 @@ async function loadProfile(name: string): Promise<VersionProfile> {
   profileCache.set(name, profile);
   return profile;
 }
-
-// Strip every `import ... from "..."` / bare `import "..."` line: the browser
-// can't resolve module specifiers, and helix's exports are injected instead.
-const IMPORT_RE =
-  /^[ \t]*import\b[^\n]*?(?:from[ \t]*["'][^"']*["']|["'][^"']*["'])[ \t]*;?[ \t]*$/gm;
 
 export interface CompileOk {
   ok: true;
@@ -55,46 +48,39 @@ export interface CompileErr {
 }
 export type CompileResult = CompileOk | CompileErr;
 
-/**
- * Transpile + run `source`, returning the emitted `[path, contents]` files (as
- * `buildDatapack` produces them) or a readable error. `source` must leave a
- * top-level `const dp` (a built `Datapack`), exactly like a `ts compile` block.
- */
 export interface BuildFlags {
-  /** helix `optimize` passes; these win over any the code sets. */
+  /** helix `optimize` passes to override, e.g. `{ group: false }`; these win over any the code sets. */
   optimize?: Record<string, boolean>;
-  /** `debug.comments`: `# input.ts:<line>` above each command. */
+  /** `debug.comments`: `# <file>.ts:<line>` above each command. */
   comments?: boolean;
 }
 
 const H = helix as Record<string, any>;
 let framesIgnored = false;
 
-export async function compile(source: string, flags: BuildFlags = {}): Promise<CompileResult> {
+/**
+ * Bundles and runs `sources` (file name to TypeScript), returning the emitted
+ * `[path, contents]` files or a readable error. `main.ts` must leave a top-level `dp`.
+ */
+export async function compile(
+  sources: Record<string, string>,
+  flags: BuildFlags = {},
+): Promise<CompileResult> {
   try {
     await initEsbuild();
-    const stripped = source.replace(IMPORT_RE, "");
-    const { code, map } = await esbuild.transform(stripped, {
-      loader: "ts",
-      target: "es2020",
-      sourcemap: flags.comments ? "external" : false,
-    });
+    const { code, map } = await bundle(esbuild, sources, { sourcemap: flags.comments });
 
     // Fetch only the version profiles the code actually names.
-    const needed = VERSIONS.filter((v) =>
-      new RegExp(`\\b${v}\\b`).test(source),
+    const all = Object.values(sources).join("\n");
+    const needed = VERSIONS.filter((v) => new RegExp(`\\b${v}\\b`).test(all));
+    const profiles = Object.fromEntries(
+      await Promise.all(needed.map(async (v) => [v, await loadProfile(v)] as const)),
     );
-    const profiles = await Promise.all(needed.map(loadProfile));
 
-    // Inject every helix export as a function argument (so authoring code can
-    // reference `Datapack`, `Selector`, `buildDatapack`, … directly). Filter to
-    // legal, non-reserved identifiers: CJS interop adds `default`/`__esModule` to
-    // the namespace, and `default` is a reserved word - an invalid parameter name.
-    const helixKeys = Object.keys(helix).filter(
-      (k) =>
-        /^[A-Za-z_$][\w$]*$/.test(k) && k !== "default" && k !== "__esModule",
-    );
-    const helixVals = helixKeys.map((k) => H[k]);
+    // CJS interop adds `default`/`__esModule`; neither is a name the code means.
+    const api: Record<string, unknown> = { ...profiles };
+    for (const k of Object.keys(helix))
+      if (/^[A-Za-z_$][\w$]*$/.test(k) && k !== "default" && k !== "__esModule") api[k] = H[k];
 
     if (flags.comments) {
       // Every served script is helix or the runner; only the eval'd user code counts as author.
@@ -102,30 +88,35 @@ export async function compile(source: string, flags: BuildFlags = {}): Promise<C
       framesIgnored = true;
       // Hand the code a Datapack that turns comments on, since tracking must start at construction.
       const Base = H["Datapack"];
-      helixVals[helixKeys.indexOf("Datapack")] = class extends Base {
+      api.Datapack = class extends Base {
         constructor(name: string, version: unknown, target?: unknown, opts: any = {}) {
           super(name, version, target, { ...opts, debug: { ...opts.debug, comments: true } });
         }
       };
     }
 
-    const body =
-      code +
-      '\n;if (typeof dp === "undefined") throw new Error(' +
-      '"Your code must leave a top-level `const dp` (a built Datapack).");' +
-      // Playground toggles win over any `optimize` the code passed; all are read at build time.
-      "\ndp.optimize = { ...dp.optimize, ...__optimize };" +
-      "\nreturn [...buildDatapack(dp)];";
-
-    const runner = new Function(...helixKeys, ...needed, "__optimize", body) as (
-      ...args: unknown[]
-    ) => [string, string][];
-    const files = runner(...helixVals, ...profiles, flags.optimize ?? {});
-    return { ok: true, files: flags.comments ? mapSourceComments(files, map) : files };
-  } catch (err) {
-    return {
-      ok: false,
-      error: err instanceof Error ? err.message : String(err),
+    const require = (id: string) => {
+      if (id === "helix" || id === "helix/browser") return api;
+      throw new Error(`Only helix can be imported here, not "${id}".`);
     };
+    // helix's exports are also free names, so code without imports still runs.
+    const dp = evaluate(code, require, api) as any;
+    // Playground toggles win over any `optimize` the code passed; all are read at build time.
+    dp.optimize = { ...dp.optimize, ...flags.optimize };
+    const files = [...H["buildDatapack"](dp)] as [string, string][];
+    return { ok: true, files: flags.comments && map ? mapSourceComments(files, map) : files };
+  } catch (err) {
+    return { ok: false, error: errorText(err) };
   }
+}
+
+/** esbuild's errors carry file and line; others are just their message. */
+function errorText(err: unknown): string {
+  const errors = (err as { errors?: { text: string; location?: { file: string; line: number } }[] })?.errors;
+  // HelixBuildError has `errors` too, but no `text`; its message already lists them.
+  if (errors?.length && errors.every((e) => typeof e.text === "string"))
+    return errors
+      .map((e) => (e.location ? `${e.location.file.replace(/^pg:/, "")}:${e.location.line}: ` : "") + e.text)
+      .join("\n");
+  return err instanceof Error ? err.message : String(err);
 }

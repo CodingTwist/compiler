@@ -2,10 +2,12 @@ import { ASTNode, FunctionNode } from "../../ir/node";
 import { FunctionRef } from "../../function_ref";
 import { privateChild } from "../../private-fn";
 
+// Child-name counters per function, not per context: each `build()` call makes a new
+// context, and two builds of one function (two `dp.tick`s) must not reuse `exec_0`.
+const suffixCounters = new WeakMap<FunctionNode, Map<string, number>>();
+
 /** The core of `FunctionContext`: the function being built, and emit/call plumbing. */
 export class ContextBase {
-  private suffixCounters = new Map<string, number>();
-
   constructor(
     /** @internal Public so command augmentations can reach it. */
     public fn: FunctionNode,
@@ -38,8 +40,10 @@ export class ContextBase {
    * @internal
    */
   createChildFunction(suffix: string): FunctionNode {
-    const count = this.suffixCounters.get(suffix) ?? 0;
-    this.suffixCounters.set(suffix, count + 1);
+    let counters = suffixCounters.get(this.fn);
+    if (!counters) suffixCounters.set(this.fn, (counters = new Map()));
+    const count = counters.get(suffix) ?? 0;
+    counters.set(suffix, count + 1);
     const child = new FunctionNode(
       privateChild(this.fn.name, `${suffix}_${count}`, this.fn.root.layout),
     );

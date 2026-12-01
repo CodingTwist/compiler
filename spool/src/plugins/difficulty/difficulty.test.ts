@@ -13,8 +13,8 @@ describe("difficulty", () => {
     const files = buildDatapack(dp);
     const text = (path: string) => String(files.get(`data/test/${path}`));
     expect(text("function/load.mcfunction").match(/run difficulty/g)).toHaveLength(1);
-    // One-command level bodies are private, so they inline into the dispatch.
-    expect(text("function/zzzprivate/hit.mcfunction")).toContain("matches 3 run return run say hard");
-    expect(text("function/zzzprivate/hit.mcfunction")).toContain("matches 1 run return run say easy");
+    // One-command level bodies inline into the dispatch, which ends `go`, so it lands there.
+    expect(text("function/go.mcfunction")).toContain("matches 3 run return run say hard");
+    expect(text("function/go.mcfunction")).toContain("matches 1 run return run say easy");
   });
 });

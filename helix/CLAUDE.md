@@ -244,8 +244,11 @@ run`. Versions without `return run` (1.20.1) record the branch number in a local
   stops after the first branch. Public functions are never touched. Dropped names go in
   `dp.inlined` so a rebuild doesn't regenerate them.
   `single-call.ts` then splices a private function named exactly once, by a bare `function`
-  line, into that caller (whole body, line info and sources), skipping macro/`return` bodies and
-  callers that are `load`/`tick` tag members. Both skip `dp.keep(fn)` functions (`keptNames`);
+  line, into that caller (whole body, line info and sources), skipping macro bodies and callers
+  that are `load`/`tick` tag members. A `return` body is spliced only when its call is the
+  caller's last line and nothing reads the caller's result (`store`, `return run function`);
+  that runs first too, before the one-command pass, so an if/elif chain that ends a function
+  becomes that function's own lines instead of a `_chain` file behind a one-line wrapper. Both skip `dp.keep(fn)` functions (`keptNames`);
   `rules.ts` holds what they share.
 - **Line info** (`ir/line-info.ts`): every emitted line carries a `LineInfo` (its shareable
   leading clauses, its `Effect` on entities, the functions it calls, whether it `return`s),

@@ -6,13 +6,17 @@ import { dropFunction, keepsFile, referenceCounts } from "./rules";
  * Splices each private function named only once, by a bare `function <id>` line, into the
  * function holding that line, and drops it.
  *
- * Skipped: macro or `return` bodies (a `return` would end the caller), functions that must keep
- * their file, and calls from `load`/`tick` tag members, which stay a short list of named calls.
- * `otherFiles` are the pack's JSON outputs, which may name functions too.
+ * Skipped: macro bodies, `return` bodies unless the call is the caller's last line and nothing
+ * reads the caller's result (a `return` would end the caller early or change its value),
+ * functions that must keep their file, and calls from `load`/`tick` tag members, which stay a
+ * short list of named calls.
+ * `otherFiles` are the pack's JSON outputs, which may name functions too. `onlyReturning` splices
+ * just the `return` bodies.
  */
 export function inlineSingleCallFunctions(
   dp: Datapack,
   otherFiles: Iterable<string>,
+  { onlyReturning = false } = {},
 ): void {
   const call = `function ${dp.name}:`;
   /** The function a bare call line names, or undefined for any other line. */
@@ -24,6 +28,11 @@ export function inlineSingleCallFunctions(
   const refs = referenceCounts(dp, otherFiles);
   const keeps = keepsFile(dp);
   const entries = new Set([...dp.tags.values()].flatMap((names) => [...names]));
+  // Functions whose result something reads: a `return` spliced into them would change it.
+  const resultRead = new Set<string>();
+  const readRef = new RegExp(`(?:\\bstore\\b.*|return run function )${dp.name}:([\\w./-]+)`, "g");
+  for (const text of dp.files.values())
+    for (const m of text.matchAll(readRef)) resultRead.add(m[1]);
   const callerOf = new Map<string, string>();
   for (const [name, text] of dp.files)
     for (const line of text.split("\n")) {
@@ -43,7 +52,12 @@ export function inlineSingleCallFunctions(
     )
       continue;
     const lines = body ? body.split("\n") : [];
-    if (lines.some((l) => l.startsWith("$") || /\breturn\b/.test(l))) continue;
+    if (lines.some((l) => l.startsWith("$"))) continue;
+    if (lines.some((l) => /\breturn\b/.test(l))) {
+      const callerLines = dp.files.get(caller)!.split("\n");
+      const last = callerLines[callerLines.length - 1] === `${call}${name}`;
+      if (!last || resultRead.has(caller)) continue;
+    } else if (onlyReturning) continue;
     splice(dp, caller, name, `${call}${name}`, lines);
     // The bare calls that just moved now live in the caller.
     for (const line of lines) {

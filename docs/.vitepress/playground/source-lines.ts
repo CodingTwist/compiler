@@ -1,4 +1,5 @@
-// Maps helix's `# <loc>` debug comments from the eval'd code back to lines of the editor.
+// Maps helix's `# <loc>` debug comments from the eval'd bundle back to editor files and lines.
+import { sourceName } from "./bundle.mjs";
 
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
@@ -18,19 +19,21 @@ function vlq(seg: string): number[] {
   return out;
 }
 
-/** Per generated line (0-based): `[genCol, origLine]` pairs, both 0-based. */
-function decode(mappings: string): [number, number][][] {
+/** Per generated line (0-based): `[genCol, source, origLine]`, all 0-based. */
+function decode(mappings: string): [number, number, number][][] {
+  let source = 0;
   let origLine = 0;
   return mappings.split(";").map((line) => {
     let col = 0;
-    const segs: [number, number][] = [];
+    const segs: [number, number, number][] = [];
     for (const seg of line.split(",")) {
       if (!seg) continue;
       const f = vlq(seg);
       col += f[0];
       if (f.length >= 4) {
+        source += f[1];
         origLine += f[2];
-        segs.push([col, origLine]);
+        segs.push([col, source, origLine]);
       }
     }
     return segs;
@@ -48,21 +51,22 @@ function bodyOffset(): number {
   return offset;
 }
 
-/** Rewrites `# <anonymous>:L:C` comments in `files` to `# input.ts:<editor line>`. */
+/** Rewrites `# <anonymous>:L:C` comments in `files` to `# <file>.ts:<editor line>`. */
 export function mapSourceComments(files: [string, string][], mapJson: string): [string, string][] {
-  const lines = decode(JSON.parse(mapJson).mappings);
+  const map = JSON.parse(mapJson);
+  const lines = decode(map.mappings);
   const shift = bodyOffset();
   const toInput = (l: number, c: number) => {
     const segs = lines[l - 1 - shift] ?? [];
-    let orig = segs[0]?.[1];
-    for (const [col, line] of segs) if (col <= c - 1) orig = line;
-    return orig === undefined ? undefined : orig + 1;
+    let hit = segs[0];
+    for (const seg of segs) if (seg[0] <= c - 1) hit = seg;
+    return hit && `${sourceName(map.sources[hit[1]])}:${hit[2] + 1}`;
   };
   return files.map(([path, text]) => [
     path,
     text.replace(/^# (?:<anonymous>|Function):(\d+):(\d+)$/gm, (all, l, c) => {
-      const line = toInput(Number(l), Number(c));
-      return line ? `# input.ts:${line}` : all;
+      const loc = toInput(Number(l), Number(c));
+      return loc ? `# ${loc}` : all;
     }),
   ]);
 }

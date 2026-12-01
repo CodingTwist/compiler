@@ -41,21 +41,20 @@ describe("condition algebra", () => {
   });
 
   it("runs an or() body at most once", () => {
-    const { f, called } = build((ctx, { a, b }) =>
+    const { f } = build((ctx, { a, b }) =>
       ctx.if(or(a.equal(1), b.equal(2)), (c) => c.say("hi")),
     );
-    expect(f[0]).toMatch(/^function testpack:\S+_chain$/);
-    expect(called).toEqual([
+    expect(f).toEqual([
       "execute if score #a v matches 1 run return run say hi",
       "execute if score #b v matches 2 run return run say hi",
     ]);
   });
 
   it("pushes not() through and() with De Morgan", () => {
-    const { called } = build((ctx, { a, b }) =>
+    const { f } = build((ctx, { a, b }) =>
       ctx.if(not(and(a.equal(1), b.equal(2))), (c) => c.say("hi")),
     );
-    expect(called).toEqual([
+    expect(f).toEqual([
       "execute unless score #a v matches 1 run return run say hi",
       "execute unless score #b v matches 2 run return run say hi",
     ]);

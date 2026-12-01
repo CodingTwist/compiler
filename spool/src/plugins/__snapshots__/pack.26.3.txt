@@ -120,7 +120,7 @@ execute at @s anchored eyes positioned ^ ^ ^ run function test:zzzplugin/grapple
 execute if entity @e[tag=grapple._new,limit=1,type=minecraft:marker] run function test:zzzplugin/grapple/start/exec_1
 === zzzplugin/grapple/start/exec_0
 scoreboard players set #zzzplugin_grapple_web_steps raycast.work 100
-function test:zzzplugin/grapple/web
+return run function test:zzzplugin/grapple/web/return_0/while_0
 === zzzplugin/grapple/start/exec_1
 execute store result score #pos_x grapple.work run data get entity @s Pos[0] 10
 execute store result score #pos_y grapple.work run data get entity @s Pos[1] 10
@@ -154,8 +154,6 @@ scoreboard players set #sustain player_motion.internal.dummy 1
 function test:zzzplugin/player_motion/launch_local_xyz
 === zzzplugin/grapple/tick
 execute as @a[tag=grappling] at @s run function test:zzzplugin/grapple/drive
-=== zzzplugin/grapple/web
-return run function test:zzzplugin/grapple/web/return_0/while_0
 === zzzplugin/grapple/web/return_0/while_0
 execute if block ~ ~ ~ #minecraft:air if score #zzzplugin_grapple_web_steps raycast.work matches 1.. run return run function test:zzzplugin/grapple/web/return_0/while_0/pass_0
 return run function test:zzzplugin/grapple/web/return_0/while_0/else_0

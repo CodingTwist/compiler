@@ -3,11 +3,13 @@ import { ref, shallowRef, onMounted, onBeforeUnmount, computed, watch } from "vu
 import { useData } from "vitepress";
 import type { compile as CompileFn } from "../playground/run";
 import { VERSIONS, LATEST, versionLabel } from "../playground/versions";
+import { ENTRY } from "../playground/bundle.mjs";
 
-const props = withDefaults(defineProps<{ code?: string; height?: string }>(), {
-  code: "",
-  height: "640px",
-});
+// `files` (name to source) wins over `code`, which is just a main.ts.
+const props = withDefaults(
+  defineProps<{ code?: string; files?: Record<string, string>; height?: string }>(),
+  { code: "", height: "640px" },
+);
 
 const { isDark } = useData();
 
@@ -67,7 +69,76 @@ let output: any = null;
 let monacoNs: any = null;
 let compileFn: CompileFn | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
-let initial = "";
+let initial: Record<string, string> = {};
+
+// One Monaco model per input file, so TypeScript resolves imports between them.
+const models = new Map<string, any>();
+const names = ref<string[]>([]);
+const current = ref(ENTRY);
+const renaming = ref<string | null>(null);
+
+/** Focuses and selects an input when it appears, for renaming. */
+const vFocus = { mounted: (el: HTMLInputElement) => (el.focus(), el.select()) };
+
+const sources = () => Object.fromEntries([...models].map(([n, m]) => [n, m.getValue()]));
+
+/** A file name that's safe as a model URI and an import path: `a/b.ts`. */
+const validName = (n: string) => /^[\w-]+(\/[\w-]+)*\.ts$/.test(n);
+
+function addModel(name: string, text: string) {
+  const model = monacoNs.editor.createModel(text, "typescript", monacoNs.Uri.parse(`file:///${name}`));
+  model.onDidChangeContent(scheduleCompile);
+  models.set(name, model);
+}
+
+function loadFiles(files: Record<string, string>) {
+  for (const m of models.values()) m.dispose();
+  models.clear();
+  if (!(ENTRY in files)) files = { [ENTRY]: "", ...files };
+  // main.ts first, the rest as given.
+  for (const n of [ENTRY, ...Object.keys(files).filter((n) => n !== ENTRY)]) addModel(n, files[n]);
+  names.value = [...models.keys()];
+  open(ENTRY);
+}
+
+function open(name: string) {
+  current.value = name;
+  editor?.setModel(models.get(name));
+}
+
+function addFile() {
+  let i = 1;
+  while (models.has(`file${i}.ts`)) i++;
+  const name = `file${i}.ts`;
+  addModel(name, "");
+  names.value = [...models.keys()];
+  open(name);
+  renaming.value = name;
+}
+
+function renameFile(from: string, to: string) {
+  renaming.value = null;
+  to = to.trim();
+  if (!to.endsWith(".ts")) to += ".ts";
+  if (to === from || from === ENTRY) return;
+  if (!validName(to) || models.has(to)) return say(`can't name it ${to}`);
+  const old = models.get(from);
+  addModel(to, old.getValue());
+  models.delete(from);
+  old.dispose();
+  names.value = names.value.map((n) => (n === from ? to : n));
+  open(to);
+  scheduleCompile();
+}
+
+function removeFile(name: string) {
+  if (name === ENTRY) return;
+  models.get(name)?.dispose();
+  models.delete(name);
+  names.value = names.value.filter((n) => n !== name);
+  if (current.value === name) open(ENTRY);
+  scheduleCompile();
+}
 
 /** Output files grouped by folder, in emit order. */
 const groups = computed(() => {
@@ -100,7 +171,9 @@ function scheduleCompile() {
 
 async function run() {
   if (!compileFn || !editor) return;
-  const result = await compileFn(editor.getValue(), { optimize: { ...optimize.value }, comments: comments.value });
+  // Only unchecked passes are sent, so a pass the code itself turns off stays off.
+  const off = Object.fromEntries(Object.entries(optimize.value).filter(([, on]) => !on));
+  const result = await compileFn(sources(), { optimize: off, comments: comments.value });
   pending.value = false;
   if (result.ok) {
     error.value = null;
@@ -116,23 +189,21 @@ async function run() {
   }
 }
 
-// The version is a value in the code, so switching rewrites the identifier in the editor.
+// The version is a value in the code, so switching rewrites the identifier in every file.
 function changeVersion(next: string) {
   version.value = next;
-  if (!editor) return;
-  let src = editor.getValue();
-  for (const v of VERSIONS) src = src.replace(new RegExp(`\\b${v}\\b`, "g"), next);
-  editor.setValue(src);
+  for (const m of models.values()) {
+    let src = m.getValue();
+    for (const v of VERSIONS) src = src.replace(new RegExp(`\\b${v}\\b`, "g"), next);
+    if (src !== m.getValue()) m.setValue(src);
+  }
 }
 
 function reset() {
-  editor?.setValue(initial);
+  if (monacoNs) loadFiles({ ...initial });
 }
 
-function encodeShare(code: string): string {
-  const bin = String.fromCharCode(...new TextEncoder().encode(code));
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
+let encodeShare: ((files: Record<string, string>) => string) | null = null;
 
 function say(msg: string) {
   flash.value = msg;
@@ -140,8 +211,8 @@ function say(msg: string) {
 }
 
 async function share() {
-  if (!editor) return;
-  const url = `${location.origin}${location.pathname}#code=${encodeShare(editor.getValue())}`;
+  if (!encodeShare) return;
+  const url = `${location.origin}${location.pathname}#${encodeShare(sources())}`;
   history.replaceState(null, "", url);
   try {
     await navigator.clipboard.writeText(url);
@@ -162,20 +233,23 @@ const theme = () => (isDark.value ? "helix-dark" : "helix-light");
 watch(isDark, () => monacoNs?.editor.setTheme(theme()));
 watch(wrap, (on) => output?.updateOptions({ wordWrap: on ? "on" : "off" }));
 
-// Editor line behind each shown output line (1-based), from the stripped debug comments.
-let srcLines: (number | undefined)[] = [];
+/** An input file and 1-based line that an output line came from. */
+type Loc = { file: string; line: number };
+
+// Input location behind each shown output line, from the stripped debug comments.
+let srcLines: (Loc | undefined)[] = [];
 let labels: any = null;
 
-/** Splits `# input.ts:<n>` comments out of a file: the text to show and each line's source. */
+/** Splits `# <file>.ts:<n>` comments out of a file: the text to show and each line's source. */
 function stripComments(text: string) {
   const shown: string[] = [];
-  const src: (number | undefined)[] = [];
+  const src: (Loc | undefined)[] = [];
   const firsts: number[] = [];
-  let cur: number | undefined;
+  let cur: Loc | undefined;
   for (const line of text.split("\n")) {
-    const m = /^# input\.ts:(\d+)$/.exec(line);
+    const m = /^# ([\w/-]+\.ts):(\d+)$/.exec(line);
     if (m) {
-      cur = Number(m[1]);
+      cur = { file: m[1], line: Number(m[2]) };
       firsts.push(shown.length);
       continue;
     }
@@ -184,6 +258,9 @@ function stripComments(text: string) {
   }
   return { text: shown.join("\n"), src, firsts };
 }
+
+/** `line 4` in a one-file program, else `items.ts:4`. */
+const label = (l: Loc) => (names.value.length > 1 ? `${l.file}:${l.line}` : `line ${l.line}`);
 
 watch([activePath, activeContent], () => {
   if (!output || !monacoNs) return;
@@ -201,25 +278,27 @@ watch([activePath, activeContent], () => {
       range: new monacoNs.Range(i + 1, model.getLineMaxColumn(i + 1), i + 1, model.getLineMaxColumn(i + 1)),
       options: {
         showIfCollapsed: true,
-        after: { content: `line ${src[i]}`, inlineClassName: "pg-src-label" },
-        hoverMessage: { value: `From input.ts line ${src[i]}; click to jump` },
+        after: { content: label(src[i]!), inlineClassName: "pg-src-label" },
+        hoverMessage: { value: `From ${src[i]!.file} line ${src[i]!.line}; click to jump` },
       },
     })),
   );
 });
 
 onMounted(async () => {
-  const [{ setupMonaco }, runMod, { decodeShare }] = await Promise.all([
+  const [{ setupMonaco }, runMod, shareMod] = await Promise.all([
     import("../playground/monaco-setup"),
     import("../playground/run"),
     import("../playground/share"),
   ]);
   compileFn = runMod.compile;
+  encodeShare = shareMod.encodeShare;
   monacoNs = await setupMonaco();
 
-  // A `#code=…` link wins over the page's starter snippet.
-  initial = decodeShare(window.location.hash) ?? props.code;
-  const found = VERSIONS.find((v) => new RegExp(`\\b${v}\\b`).test(initial));
+  // A shared link wins over the page's starter files.
+  initial = shareMod.decodeShare(window.location.hash) ?? props.files ?? { [ENTRY]: props.code };
+  const all = Object.values(initial).join("\n");
+  const found = VERSIONS.find((v) => new RegExp(`\\b${v}\\b`).test(all));
   if (found) version.value = found;
 
   const shared = {
@@ -236,7 +315,8 @@ onMounted(async () => {
     overviewRulerLanes: 0,
     scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
   };
-  editor = monacoNs.editor.create(editorEl.value, { ...shared, value: initial, language: "typescript", tabSize: 2 });
+  editor = monacoNs.editor.create(editorEl.value, { ...shared, model: null, tabSize: 2 });
+  loadFiles({ ...initial });
   output = monacoNs.editor.create(outputEl.value, {
     ...shared,
     value: "",
@@ -246,13 +326,14 @@ onMounted(async () => {
     lineNumbersMinChars: 3,
     folding: false,
   });
-  editor.onDidChangeModelContent(scheduleCompile);
   labels = output.createDecorationsCollection();
   // Clicking a line that came from a debug comment's run jumps the editor to its source.
   output.onMouseDown((e: any) => {
     const ln = e.target.position?.lineNumber;
-    const lineNumber = ln && srcLines[ln - 1];
-    if (!lineNumber) return;
+    const loc = ln && srcLines[ln - 1];
+    if (!loc || !models.has(loc.file)) return;
+    open(loc.file);
+    const lineNumber = loc.line;
     editor.revealLineInCenter(lineNumber);
     editor.setSelection({ startLineNumber: lineNumber, startColumn: 1, endLineNumber: lineNumber, endColumn: editor.getModel().getLineMaxColumn(lineNumber) });
     editor.focus();
@@ -265,6 +346,7 @@ onBeforeUnmount(() => {
   if (timer) clearTimeout(timer);
   editor?.dispose();
   output?.dispose();
+  for (const m of models.values()) m.dispose();
 });
 </script>
 
@@ -287,7 +369,7 @@ onBeforeUnmount(() => {
             <div class="pg-flags-head">debug</div>
             <label title="Click a comment in the output to jump to its line">
               <input type="checkbox" v-model="comments" />
-              <span><code>comments</code><small>Label each command with its input.ts line; click one to jump there</small></span>
+              <span><code>comments</code><small>Label each command with its source line; click one to jump there</small></span>
             </label>
             <div class="pg-flags-head">optimize</div>
             <label v-for="[k, desc] in OPTIMIZE" :key="k" :title="desc">
@@ -307,7 +389,30 @@ onBeforeUnmount(() => {
 
     <div class="pg-body" ref="bodyEl" :style="bodyStyle">
       <section class="pg-pane">
-        <div class="pg-pane-head">input.ts</div>
+        <div class="pg-pane-head pg-tabs">
+          <span
+            v-for="n in names"
+            :key="n"
+            class="pg-tab"
+            :class="{ active: n === current }"
+            :title="n === ENTRY ? `${n}: must leave a top-level dp` : `${n}: double-click to rename`"
+            @click="open(n)"
+            @dblclick="n !== ENTRY && (renaming = n)"
+          >
+            <input
+              v-if="renaming === n"
+              class="pg-rename"
+              :value="n"
+              v-focus
+              @keydown.enter="renameFile(n, ($event.target as HTMLInputElement).value)"
+              @keydown.esc="renaming = null"
+              @blur="renameFile(n, ($event.target as HTMLInputElement).value)"
+            />
+            <template v-else>{{ n }}</template>
+            <button v-if="n !== ENTRY" class="pg-tab-x" title="Delete file" @click.stop="removeFile(n)">×</button>
+          </span>
+          <button class="pg-tab-add" title="New file" @click="addFile" :disabled="!ready">+</button>
+        </div>
         <div class="pg-monaco" ref="editorEl">
           <div v-if="!ready" class="pg-loading">loading editor…</div>
         </div>
@@ -565,6 +670,56 @@ onBeforeUnmount(() => {
   color: var(--vp-c-brand-1);
   border-left-color: var(--vp-c-brand-1);
   background: var(--vp-c-brand-soft);
+}
+.pg-tabs {
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pg-tab {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  padding: 0 12px;
+  border-right: 1px solid var(--vp-c-divider);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pg-tab:hover { color: var(--vp-c-text-1); background: var(--vp-c-default-soft); }
+.pg-tab.active {
+  color: var(--vp-c-brand-1);
+  border-bottom-color: var(--vp-c-brand-1);
+}
+.pg-tab-x {
+  width: 16px;
+  line-height: 16px;
+  border-radius: 4px;
+  color: var(--vp-c-text-3);
+  visibility: hidden;
+}
+.pg-tab:hover .pg-tab-x,
+.pg-tab.active .pg-tab-x { visibility: visible; }
+.pg-tab-x:hover { color: var(--vp-c-text-1); background: var(--vp-c-default-soft); }
+.pg-tab-add {
+  flex: none;
+  width: 32px;
+  height: 100%;
+  color: var(--vp-c-text-2);
+  font-size: 16px;
+}
+.pg-tab-add:hover { color: var(--vp-c-brand-1); }
+.pg-rename {
+  width: 12ch;
+  padding: 0 4px;
+  border: 1px solid var(--vp-c-brand-1);
+  border-radius: 4px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font: inherit;
 }
 .pg-empty {
   padding: 4px 12px;

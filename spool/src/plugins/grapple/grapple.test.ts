@@ -36,8 +36,8 @@ describe("dp.grapple (kit)", () => {
     ]) {
       expect(dp.files.has(f)).toBe(true);
     }
-    // The raycast marcher lives in the `raycast` plugin's own namespace now.
-    expect(dp.files.has("zzzplugin/grapple/web")).toBe(true);
+    // The web ray's loop is built by the `raycast` plugin; start runs it directly.
+    expect(dp.files.has("zzzplugin/grapple/web/return_0/while_0")).toBe(true);
     expect(dp.tags.get("tick")?.has("zzzplugin/grapple/tick")).toBe(true);
     expect(g.start.getName()).toBe("zzzplugin/grapple/start");
     expect(g.stop.getName()).toBe("zzzplugin/grapple/stop");
