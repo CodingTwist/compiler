@@ -38,7 +38,7 @@ see new types/behaviour - a stale dist silently hides breaking type changes.
 
 ## Commands
 
-- `npm run build` - `node scripts/versions.mjs sync && tsc && node scripts/copy-data.mjs`. It never
+- `npm run build` - `node scripts/versions.mjs sync && tsc && node scripts/copy-data.mjs` (tsc is TypeScript 7, the `typescript-7` alias; TS 5 stays only for TypeDoc). It never
   clears `dist/`: after a file becomes a folder (or is renamed), delete the old `.js`/`.d.ts` by
   hand or it shadows the new folder for consumers.
 - `npm test` / `npx vitest run` - vitest (`pretest` runs `versions.mjs sync` first)

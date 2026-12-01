@@ -11,10 +11,13 @@ import { dropFunction, keepsFile } from "./inline/rules";
  */
 export function dedupeFunctions(dp: Datapack, otherFiles: Iterable<string>): void {
   const json = [...otherFiles].join("\n");
+  // One scan up front; searching the whole JSON once per name made big packs slow.
+  const inJson = new Set(
+    Array.from(json.matchAll(new RegExp(`${dp.name}:([\\w./-]+)"`, "g")), (m) => m[1]),
+  );
   const tagged = new Set([...dp.tags.values()].flatMap((names) => [...names]));
   const keeps = keepsFile(dp);
-  const movable = (name: string) =>
-    !keeps(name) && !tagged.has(name) && !json.includes(`${dp.name}:${name}"`);
+  const movable = (name: string) => !keeps(name) && !tagged.has(name) && !inJson.has(name);
 
   for (;;) {
     const firstWith = new Map<string, string>();

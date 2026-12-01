@@ -18,9 +18,9 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "node node_modules/typescript-7/bin/tsc",
     "clean": "rm -rf dist",
-    "watch": "tsc -w",
+    "watch": "node node_modules/typescript-7/bin/tsc -w --preserveWatchOutput",
     "test": "vitest run",
     "test:watch": "vitest",
     "docs": "typedoc"
@@ -37,6 +37,7 @@
     "typedoc-plugin-markdown": "^4.3.0",
     "typedoc-vitepress-theme": "^1.1.3",
     "typescript": "^5.7.0",
+    "typescript-7": "npm:typescript@^7.0.2",
     "vitest": "^4.1.9"
   }
 }

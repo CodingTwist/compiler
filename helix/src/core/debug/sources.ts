@@ -52,6 +52,7 @@ export function ignoreSourceFrames(
   const root = dir.replace(/\\/g, "/").replace(/\/?$/, "/");
   if (!ignored.some((r) => r.root === root))
     ignored.push({ root, framework: !!opts.framework });
+  authorCache.clear();
 }
 
 /** Where `node` was pushed into `fn`, if tracking was on at the time. */
@@ -79,16 +80,26 @@ export function captureSource(fn: FunctionNode, node: ASTNode): void {
   if (byNode.has(node)) return; // the same call twice in one function: first site wins
 
   const limit = Error.stackTraceLimit;
+  // Capture cost grows with depth. Author frames sit 14-22 below this in a twine pack, so 24
+  // nearly always reaches one; the rare deeper call falls back to 50.
+  const loc = locAt(24) ?? locAt(50);
+  Error.stackTraceLimit = limit;
+  if (loc) byNode.set(node, loc);
+}
+
+/** The author location in a stack captured `depth` frames deep. */
+function locAt(depth: number): SourceLoc | null {
+  Error.stackTraceLimit = depth;
   const prepare = Error.prepareStackTrace;
-  Error.stackTraceLimit = 50; // twine's tick wiring runs deeper than the default 10
   Error.prepareStackTrace = (_, sites) => sites;
   const sites = new Error().stack as unknown;
   Error.prepareStackTrace = prepare;
   // Eval'd author code has no file name to key by, and engines without V8's CallSite API
   // return a string: those format the stack every time.
   const site = Array.isArray(sites)
-    ? (sites as NodeJS.CallSite[]).slice(1).find((c) => c.isEval() || isAuthor(c.getFileName()))
+    ? (sites as NodeJS.CallSite[]).slice(2).find((c) => c.isEval() || isAuthor(c.getFileName()))
     : undefined;
+  if (Array.isArray(sites) && !site) return null;
   const key =
     site && !site.isEval()
       ? `${site.getFileName()}:${site.getLineNumber()}:${site.getColumnNumber()}`
@@ -99,8 +110,7 @@ export function captureSource(fn: FunctionNode, node: ASTNode): void {
     loc = fromStack(new Error().stack ?? "");
     if (key !== undefined) bySite.set(key, loc);
   }
-  Error.stackTraceLimit = limit;
-  if (loc) byNode.set(node, loc);
+  return loc;
 }
 
 // Where each registered definition (predicate, tag, ...) was declared, for build errors.
@@ -157,10 +167,19 @@ export function plumbingIn(fn: FunctionNode): readonly PlumbingCall[] {
   return plumbing.get(fn) ?? [];
 }
 
+// Per file name; cleared when a library registers, since that changes the answer.
+const authorCache = new Map<string, boolean>();
+
 /** Whether a frame in file `name` counts as the author (vs. a library/runtime frame to skip). */
 function isAuthor(name: string | null | undefined): boolean {
-  if (!name || name.startsWith("node:") || name.includes("/node_modules/"))
-    return false;
+  if (!name) return false;
+  let hit = authorCache.get(name);
+  if (hit === undefined) authorCache.set(name, (hit = checkAuthor(name)));
+  return hit;
+}
+
+function checkAuthor(name: string): boolean {
+  if (name.startsWith("node:") || name.includes("/node_modules/")) return false;
   const file = name.replace(/^file:\/\//, "").replace(/\\/g, "/");
   if (TEST.test(file)) return true; // a test file is always the author
   const lib = ignored.find((r) => file.startsWith(r.root));
