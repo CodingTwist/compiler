@@ -38,7 +38,10 @@ onBeforeUnmount(() => {
   left: 0;
   right: 0;
   z-index: var(--vp-z-index-layout-top);
-  background-color: var(--vp-c-yellow-soft);
+  /* yellow-soft is translucent; layer it over the page bg so scrolled content cant show through. */
+  background:
+    linear-gradient(var(--vp-c-yellow-soft), var(--vp-c-yellow-soft)),
+    var(--vp-c-bg);
   color: var(--vp-c-text-1);
   border-bottom: 1px solid var(--vp-c-yellow-2);
   padding: 8px 24px;

@@ -88,7 +88,7 @@ function expand(src) {
     return (
       source +
       "\n\n" +
-      `<a class="try-it" href="/playground.html#${encodeShare(files)}">▶ Open in playground</a>` +
+      `<a class="try-it" href="/playground.html#${encodeShare(files)}">Open in playground</a>` +
       "\n\n" +
       "**Compiled output** - the real files helix emits for the code above:\n\n" +
       "::: code-group\n\n" +

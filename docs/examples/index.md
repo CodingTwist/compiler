@@ -1,7 +1,7 @@
 # Examples
 
 Whole features built with helix. Each page shows the source and the real compiled output, and
-"▶ Open in playground" loads it into the [playground](/playground) to edit.
+"Open in playground" loads it into the [playground](/playground) to edit.
 
 | Example | What it shows |
 | --- | --- |
