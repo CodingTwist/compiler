@@ -137,7 +137,10 @@ declare module "./context" {
   }
 }
 
-FunctionContext.prototype.storage = function (this: FunctionContext, id: Storage) {
+FunctionContext.prototype.storage = function (
+  this: FunctionContext,
+  id: Storage,
+) {
   return new NbtHolder(this, { kind: "storage", locator: id });
 };
 FunctionContext.prototype.entity = function (

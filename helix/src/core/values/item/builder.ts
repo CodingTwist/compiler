@@ -7,7 +7,11 @@ import { FireworkValue } from "../firework";
 import { ModelRef } from "../model";
 import { CommandValue, LoweredValue } from "../value";
 import { Nbt, NbtValue, type NbtInput } from "../nbt";
-import type { DataComponentType, Enchantment, MobEffect } from "../resource.generated";
+import type {
+  DataComponentType,
+  Enchantment,
+  MobEffect,
+} from "../resource.generated";
 import type { BlockValue } from "../block";
 import type { DAMAGE_TYPE_TAGS } from "../../../versions/data/ids";
 import type { ItemState } from "./state";
@@ -25,7 +29,10 @@ function normalizeBlockRef(ref: string): string {
 /** `next` merged over `old` when both are compounds, else `next`. */
 function mergeCompounds(old: unknown, next: NbtValue): NbtValue {
   if (!(old instanceof NbtValue) || !old.keys() || !next.keys()) return next;
-  return Nbt({ ...(old.value as Record<string, NbtInput>), ...(next.value as Record<string, NbtInput>) });
+  return Nbt({
+    ...(old.value as Record<string, NbtInput>),
+    ...(next.value as Record<string, NbtInput>),
+  });
 }
 
 /** A potion's colour and effects, for {@link ItemBuilder.potionContents}. */
@@ -122,7 +129,8 @@ export class ItemBuilder extends LoweredValue {
       else if (id === "enchantments") s.enchantments = [];
       else if (id === "lore") s.lore = [];
       else if (id === "can_place_on") s.canPlaceOn = [];
-      else if (id === "tooltip_display") (s.hiddenTooltips = []), (s.hideWholeTooltip = undefined);
+      else if (id === "tooltip_display")
+        ((s.hiddenTooltips = []), (s.hideWholeTooltip = undefined));
       else if (id === "container") s.container = undefined;
       else if (id === "written_book_content") s.writtenBook = undefined;
       else if (id === "consumable") s.consumable = undefined;
@@ -150,7 +158,9 @@ export class ItemBuilder extends LoweredValue {
    */
   canPlaceOn(...blocks: (BlockValue | string)[]): this {
     this.s.canPlaceOn.push(
-      ...blocks.map((b) => (typeof b === "string" ? normalizeBlockRef(b) : b.baseId())),
+      ...blocks.map((b) =>
+        typeof b === "string" ? normalizeBlockRef(b) : b.baseId(),
+      ),
     );
     return this;
   }
@@ -162,11 +172,16 @@ export class ItemBuilder extends LoweredValue {
    * partial match, or {@link matchByData}.
    */
   customData(value: NbtInput): this {
-    const old = this.s.extraComponents.find((c) => c.name === "custom_data")?.value;
+    const old = this.s.extraComponents.find(
+      (c) => c.name === "custom_data",
+    )?.value;
     const nbt = mergeCompounds(old, Nbt(value));
     // JSON as its SNBT text, which keeps number types: a JSON `2` reads as `2b` and never
     // matches the item's `2`.
-    return this.raw("custom_data", nbt, { key: "minecraft:custom_data", json: nbt });
+    return this.raw("custom_data", nbt, {
+      key: "minecraft:custom_data",
+      json: nbt,
+    });
   }
 
   /**
@@ -186,7 +201,10 @@ export class ItemBuilder extends LoweredValue {
         custom_effects: spec.effects.map((e) => ({ ...e, id: e.id.render() })),
       }),
     };
-    return this.raw("potion_contents", Nbt(json), { key: "minecraft:potion_contents", json });
+    return this.raw("potion_contents", Nbt(json), {
+      key: "minecraft:potion_contents",
+      json,
+    });
   }
 
   /** `minecraft:container`: what a placed chest, barrel or shulker box holds, by slot. */
@@ -218,7 +236,9 @@ export class ItemBuilder extends LoweredValue {
    * tag, e.g. `DAMAGE_TYPE_TAGS.IS_FIRE`. The `#` is optional.
    */
   damageResistant(
-    types: (typeof DAMAGE_TYPE_TAGS)[keyof typeof DAMAGE_TYPE_TAGS] | (string & {}),
+    types:
+      | (typeof DAMAGE_TYPE_TAGS)[keyof typeof DAMAGE_TYPE_TAGS]
+      | (string & {}),
   ): this {
     const tag = normalizeBlockRef(types.startsWith("#") ? types : `#${types}`);
     return this.raw("damage_resistant", Nbt({ types: tag }), {
@@ -235,7 +255,9 @@ export class ItemBuilder extends LoweredValue {
   hideTooltip(...components: (DataComponentType | string)[]): this {
     if (components.length === 0) this.s.hideWholeTooltip = true;
     this.s.hiddenTooltips.push(
-      ...components.map((c) => (typeof c === "string" ? normalizeId(c) : c.render())),
+      ...components.map((c) =>
+        typeof c === "string" ? normalizeId(c) : c.render(),
+      ),
     );
     return this;
   }
@@ -275,7 +297,10 @@ export class ItemBuilder extends LoweredValue {
    * Keys are camelCase; changed forms are written per version, and a component the target
    * lacks throws. Setting one again replaces it.
    */
-  set<K extends keyof ComponentValues>(id: K | `minecraft:${K}`, value: ComponentValues[K]): this {
+  set<K extends keyof ComponentValues>(
+    id: K | `minecraft:${K}`,
+    value: ComponentValues[K],
+  ): this {
     const bare = id.replace(/^minecraft:/, "");
     if (!(bare in COMPONENTS)) throw new Error(`no vanilla component ${id}`);
     this.s.vanilla = this.s.vanilla.filter((c) => c.id !== bare);
@@ -295,8 +320,15 @@ export class ItemBuilder extends LoweredValue {
     predicate?: { key: string; json: unknown },
   ): this {
     // A stack holds each component once, so setting one again replaces it.
-    this.s.extraComponents = this.s.extraComponents.filter((c) => c.name !== name);
-    this.s.extraComponents.push({ name, value: stackValue, key: predicate?.key, json: predicate?.json });
+    this.s.extraComponents = this.s.extraComponents.filter(
+      (c) => c.name !== name,
+    );
+    this.s.extraComponents.push({
+      name,
+      value: stackValue,
+      key: predicate?.key,
+      json: predicate?.json,
+    });
     return this;
   }
 
@@ -326,6 +358,8 @@ export class ItemBuilder extends LoweredValue {
 
   /** Predicate-only: the item has `enchantment` at any level. */
   hasEnchantment(enchantment: Enchantment): this {
-    return this.subPredicate("enchantments", [{ enchantments: enchantment.render() }]);
+    return this.subPredicate("enchantments", [
+      { enchantments: enchantment.render() },
+    ]);
   }
 }

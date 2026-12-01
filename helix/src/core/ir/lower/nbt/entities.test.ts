@@ -2,7 +2,13 @@ import { describe, it, expect } from "vitest";
 import { renderValue } from "../render";
 import { Block } from "../../../values/block";
 import { Item } from "../../../values/item";
-import { Blaze, Marker, Tnt, Villager, Zombie } from "../../../values/entities.generated";
+import {
+  Blaze,
+  Marker,
+  Tnt,
+  Villager,
+  Zombie,
+} from "../../../values/entities.generated";
 import { VillagerProfession } from "../../../values/resource.generated";
 import { Display } from "../../../values/display";
 import { Pos } from "../../../values/pos";
@@ -15,15 +21,23 @@ import { Color } from "../../../values/enums";
 describe("entity NBT schemas", () => {
   it("writes a styled name as a JSON string before 1.21.5 and a compound after", () => {
     const z = Zombie({ customName: text("It's Bob").color(Color.RED) });
-    expect(renderValue(z, v1_21_4)).toBe(`{CustomName:"{\\"text\\":\\"It's Bob\\",\\"color\\":\\"red\\"}"}`);
-    expect(renderValue(z, v26_2)).toBe(`{CustomName:{text:"It's Bob",color:"red"}}`);
+    expect(renderValue(z, v1_21_4)).toBe(
+      `{CustomName:"{\\"text\\":\\"It's Bob\\",\\"color\\":\\"red\\"}"}`,
+    );
+    expect(renderValue(z, v26_2)).toBe(
+      `{CustomName:{text:"It's Bob",color:"red"}}`,
+    );
   });
 
   it("writes book pages as JSON strings before 1.21.5", () => {
     const book = Item.WRITTEN_BOOK.writtenBook("T", "A", ["one"]);
-    expect(renderValue(book, v1_21_4)).toContain(`pages:["{\\"text\\":\\"one\\"}"]`);
+    expect(renderValue(book, v1_21_4)).toContain(
+      `pages:["{\\"text\\":\\"one\\"}"]`,
+    );
     expect(renderValue(book, v26_2)).toContain(`pages:[{text:"one"}]`);
-    expect(renderValue(Item.WRITTEN_BOOK.writtenBook("T", "A", [], 3), v1_21_4)).toContain("generation:3");
+    expect(
+      renderValue(Item.WRITTEN_BOOK.writtenBook("T", "A", [], 3), v1_21_4),
+    ).toContain("generation:3");
   });
 
   it("writes a renamed key in the target version's spelling", () => {
@@ -35,14 +49,20 @@ describe("entity NBT schemas", () => {
 
   it("drops a field the target version does not have", () => {
     const tnt = Tnt({ blockState: Block.SAND });
-    expect(renderValue(tnt, v1_21_4)).toBe(`{block_state:{Name:"minecraft:sand"}}`);
+    expect(renderValue(tnt, v1_21_4)).toBe(
+      `{block_state:{Name:"minecraft:sand"}}`,
+    );
     expect(renderValue(tnt, v1_20_1)).toBe("{}");
   });
 
   it("writes block states as {id, properties} from 26.3", () => {
     const tnt = Tnt({ blockState: Block.OAK_LOG.state({ axis: "x" }) });
-    expect(renderValue(tnt, v26_2)).toBe(`{block_state:{Name:"minecraft:oak_log",Properties:{axis:"x"}}}`);
-    expect(renderValue(tnt, v26_3)).toBe(`{block_state:{id:"minecraft:oak_log",properties:{axis:"x"}}}`);
+    expect(renderValue(tnt, v26_2)).toBe(
+      `{block_state:{Name:"minecraft:oak_log",Properties:{axis:"x"}}}`,
+    );
+    expect(renderValue(tnt, v26_3)).toBe(
+      `{block_state:{id:"minecraft:oak_log",properties:{axis:"x"}}}`,
+    );
   });
 
   it("writes its own id when nested as a passenger", () => {
@@ -55,13 +75,17 @@ describe("entity NBT schemas", () => {
     expect(renderValue(Tnt({ fallDistance: 3 }), v1_21_4)).toBe(
       "{FallDistance:3.0f}",
     );
-    expect(renderValue(Tnt({ fallDistance: 3 }), v26_2)).toBe("{fall_distance:3.0d}");
+    expect(renderValue(Tnt({ fallDistance: 3 }), v26_2)).toBe(
+      "{fall_distance:3.0d}",
+    );
   });
 
   it("keeps a nested compound typed one level down", () => {
     expect(
       renderValue(
-        Villager({ villagerData: { level: 2, profession: VillagerProfession.FARMER } }),
+        Villager({
+          villagerData: { level: 2, profession: VillagerProfession.FARMER },
+        }),
         v1_21_4,
       ),
     ).toBe(`{VillagerData:{level:2,profession:"minecraft:farmer"}}`);
@@ -73,9 +97,9 @@ describe("entity NBT schemas", () => {
       "{PersistenceRequired:1b}",
     );
     // ...and one with its own fields carries those too.
-    expect(renderValue(Zombie({ isBaby: true, canBreakDoors: true }), v1_21_4)).toBe(
-      "{IsBaby:1b,CanBreakDoors:1b}",
-    );
+    expect(
+      renderValue(Zombie({ isBaby: true, canBreakDoors: true }), v1_21_4),
+    ).toBe("{IsBaby:1b,CanBreakDoors:1b}");
   });
 
   it("takes an Item straight into an equipment slot", () => {
@@ -174,9 +198,7 @@ describe("entity NBT schemas", () => {
 
   it("Display.kill: one typed scan for the root, members killed as its passengers", () => {
     const dp = new Datapack("test", v1_21_4);
-    dp.public("f").build((ctx) =>
-      Display(Block.STONE).named("cog").kill(ctx),
-    );
+    dp.public("f").build((ctx) => Display(Block.STONE).named("cog").kill(ctx));
     dp.report();
     expect(dp.files.get("f")).toBe(
       "execute as @e[tag=cog_0,type=minecraft:block_display] run function test:zzzprivate/f/exec_0",

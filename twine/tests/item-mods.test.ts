@@ -10,15 +10,32 @@ import { BenchCarry, OnTap } from "../src/item/handlers";
 import { fitted } from "../src/item/pack";
 
 const compile = (root: new () => object) =>
-  buildDatapack(DatapackFactory.create(root as never, { name: "test", env: "dev", version: v26_3 }));
+  buildDatapack(
+    DatapackFactory.create(root as never, {
+      name: "test",
+      env: "dev",
+      version: v26_3,
+    }),
+  );
 
-@Upgrade({ name: "fire_core", look: "minecraft:blaze_powder", label: "Fire Core", lore: "Burns" })
+@Upgrade({
+  name: "fire_core",
+  look: "minecraft:blaze_powder",
+  label: "Fire Core",
+  lore: "Burns",
+})
 class FireCore {}
 
 @CustomItem({ name: "wand", item: Item.STICK, upgrades: { 2: FireCore } })
 class Wand {}
 
-const benchOpts = { title: "Wandsmith", filler: Item.STONE, base: 11, out: 15, strip: 24 };
+const benchOpts = {
+  title: "Wandsmith",
+  filler: Item.STONE,
+  base: 11,
+  out: 15,
+  strip: 24,
+};
 
 describe("Bench", () => {
   it("builds its menu, gives, and opens from an off-hand item tapped with @OnTap", () => {
@@ -28,7 +45,10 @@ describe("Bench", () => {
     class Wands {
       @OnTap(Wand)
       cast(ctx: FunctionContext) {
-        ctx.execute().ifItems(Selector.self(), Slot.MAINHAND, fitted(Wand, FireCore)).run((b) => b.say("fire"));
+        ctx
+          .execute()
+          .ifItems(Selector.self(), Slot.MAINHAND, fitted(Wand, FireCore))
+          .run((b) => b.say("fire"));
       }
     }
     @Module({ name: "root", imports: [Wands] })
@@ -37,7 +57,9 @@ describe("Bench", () => {
     const files = compile(Root);
     const names = [...files.keys()];
     // Imported only by `wands`, so its folder nests there.
-    expect(names).toContain("data/test/function/wands/wandsmith/give.mcfunction");
+    expect(names).toContain(
+      "data/test/function/wands/wandsmith/give.mcfunction",
+    );
     expect(names).toContain("data/test/function/wand/give_upgrades.mcfunction");
     expect(names.some((n) => n.endsWith("wands/flip.mcfunction"))).toBe(true);
     const all = [...files.values()].join("\n");
@@ -47,7 +69,12 @@ describe("Bench", () => {
   });
 
   it("lets a module add to the carried menu, built after its register", () => {
-    @Bench({ name: "wandsmith", for: Wand, ...benchOpts, carry: { background: "test:gui/edit.png" } })
+    @Bench({
+      name: "wandsmith",
+      for: Wand,
+      ...benchOpts,
+      carry: { background: "test:gui/edit.png" },
+    })
     class Wandsmith {}
     @Module({ name: "wands", imports: [Wand, Wandsmith] })
     class Wands {

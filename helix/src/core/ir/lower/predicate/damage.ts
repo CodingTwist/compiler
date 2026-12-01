@@ -38,12 +38,16 @@ export function renderDamageSource(
 }
 
 /** A damage trigger's `damage` body. */
-export function renderDamage(spec: DamageSpec, version: VersionProfile): PredicateJson {
+export function renderDamage(
+  spec: DamageSpec,
+  version: VersionProfile,
+): PredicateJson {
   const out: PredicateJson = {};
   if (spec.dealt !== undefined) out.dealt = bound(spec.dealt);
   if (spec.taken !== undefined) out.taken = bound(spec.taken);
   if (spec.blocked !== undefined) out.blocked = spec.blocked;
-  if (spec.sourceEntity) out.source_entity = renderEntitySpec(spec.sourceEntity, version);
+  if (spec.sourceEntity)
+    out.source_entity = renderEntitySpec(spec.sourceEntity, version);
   if (spec.type) out.type = renderDamageSource(spec.type, version);
   return out;
 }

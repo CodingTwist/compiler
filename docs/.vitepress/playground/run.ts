@@ -25,7 +25,9 @@ const profileCache = new Map<string, VersionProfile>();
 async function loadProfile(name: string): Promise<VersionProfile> {
   const cached = profileCache.get(name);
   if (cached) return cached;
-  const res = await fetch(`${BASE}versions/${VERSION_FILES[name as keyof typeof VERSION_FILES]}`);
+  const res = await fetch(
+    `${BASE}versions/${VERSION_FILES[name as keyof typeof VERSION_FILES]}`,
+  );
   if (!res.ok) throw new Error(`could not load version data for ${name}`);
   // Bracket access (not `helix.profileFromRaw`): helix's dist is CommonJS, and a
   // dotted read on a namespace import of a CJS module trips a Rollup
@@ -68,19 +70,24 @@ export async function compile(
 ): Promise<CompileResult> {
   try {
     await initEsbuild();
-    const { code, map } = await bundle(esbuild, sources, { sourcemap: flags.comments });
+    const { code, map } = await bundle(esbuild, sources, {
+      sourcemap: flags.comments,
+    });
 
     // Fetch only the version profiles the code actually names.
     const all = Object.values(sources).join("\n");
     const needed = VERSIONS.filter((v) => new RegExp(`\\b${v}\\b`).test(all));
     const profiles = Object.fromEntries(
-      await Promise.all(needed.map(async (v) => [v, await loadProfile(v)] as const)),
+      await Promise.all(
+        needed.map(async (v) => [v, await loadProfile(v)] as const),
+      ),
     );
 
     // CJS interop adds `default`/`__esModule`; neither is a name the code means.
     const api: Record<string, unknown> = { ...profiles };
     for (const k of Object.keys(helix))
-      if (/^[A-Za-z_$][\w$]*$/.test(k) && k !== "default" && k !== "__esModule") api[k] = H[k];
+      if (/^[A-Za-z_$][\w$]*$/.test(k) && k !== "default" && k !== "__esModule")
+        api[k] = H[k];
 
     if (flags.comments) {
       // Every served script is helix or the runner; only the eval'd user code counts as author.
@@ -89,8 +96,16 @@ export async function compile(
       // Hand the code a Datapack that turns comments on, since tracking must start at construction.
       const Base = H["Datapack"];
       api.Datapack = class extends Base {
-        constructor(name: string, version: unknown, target?: unknown, opts: any = {}) {
-          super(name, version, target, { ...opts, debug: { ...opts.debug, comments: true } });
+        constructor(
+          name: string,
+          version: unknown,
+          target?: unknown,
+          opts: any = {},
+        ) {
+          super(name, version, target, {
+            ...opts,
+            debug: { ...opts.debug, comments: true },
+          });
         }
       };
     }
@@ -104,7 +119,10 @@ export async function compile(
     // Playground toggles win over any `optimize` the code passed; all are read at build time.
     dp.optimize = { ...dp.optimize, ...flags.optimize };
     const files = [...H["buildDatapack"](dp)] as [string, string][];
-    return { ok: true, files: flags.comments && map ? mapSourceComments(files, map) : files };
+    return {
+      ok: true,
+      files: flags.comments && map ? mapSourceComments(files, map) : files,
+    };
   } catch (err) {
     return { ok: false, error: errorText(err) };
   }
@@ -112,11 +130,20 @@ export async function compile(
 
 /** esbuild's errors carry file and line; others are just their message. */
 function errorText(err: unknown): string {
-  const errors = (err as { errors?: { text: string; location?: { file: string; line: number } }[] })?.errors;
+  const errors = (
+    err as {
+      errors?: { text: string; location?: { file: string; line: number } }[];
+    }
+  )?.errors;
   // HelixBuildError has `errors` too, but no `text`; its message already lists them.
   if (errors?.length && errors.every((e) => typeof e.text === "string"))
     return errors
-      .map((e) => (e.location ? `${e.location.file.replace(/^pg:/, "")}:${e.location.line}: ` : "") + e.text)
+      .map(
+        (e) =>
+          (e.location
+            ? `${e.location.file.replace(/^pg:/, "")}:${e.location.line}: `
+            : "") + e.text,
+      )
       .join("\n");
   return err instanceof Error ? err.message : String(err);
 }

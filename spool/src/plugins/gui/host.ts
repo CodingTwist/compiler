@@ -1,4 +1,12 @@
-import { NbtPath, Objective, Pos, Relation, ScoreTarget, Selector, Storage } from "helix";
+import {
+  NbtPath,
+  Objective,
+  Pos,
+  Relation,
+  ScoreTarget,
+  Selector,
+  Storage,
+} from "helix";
 import type { FunctionContext, ItemSlot, ItemSlotRef, Score } from "helix";
 
 /**
@@ -41,13 +49,18 @@ export const barrelHost: GuiHost = {
   name: "barrel",
   slot: (slot) => here.slot(slot),
   remember: (ctx, path, changed) => {
-    const write = (b: FunctionContext) => b.entity(self()).set(OUT, b.block(here).at(path));
+    const write = (b: FunctionContext) =>
+      b.entity(self()).set(OUT, b.block(here).at(path));
     if (changed) ctx.execute().storeSuccessScore(changed).run(write);
     else write(ctx);
   },
   viewers: (ctx, body) => {
     viewer().assign(VIEW.score(self()));
-    ctx.execute().as(Selector.allPlayers()).ifScore(VIEW.score(self()), "=", viewer()).run(body);
+    ctx
+      .execute()
+      .as(Selector.allPlayers())
+      .ifScore(VIEW.score(self()), "=", viewer())
+      .run(body);
   },
 };
 
@@ -66,7 +79,10 @@ export const cartHost: GuiHost = {
     scratch.set(STAGED, ctx.entity(self()).at(path));
     const chain = ctx.execute();
     if (changed) chain.storeSuccessScore(changed);
-    chain.on(Relation.PASSENGERS).run((b) => b.entity(self()).set(OUT, b.storage(SCRATCH).at(STAGED)));
+    chain
+      .on(Relation.PASSENGERS)
+      .run((b) => b.entity(self()).set(OUT, b.storage(SCRATCH).at(STAGED)));
   },
-  viewers: (ctx, body) => ctx.execute().as(Selector.allPlayers().tag(HOLDER).limit(1)).run(body),
+  viewers: (ctx, body) =>
+    ctx.execute().as(Selector.allPlayers().tag(HOLDER).limit(1)).run(body),
 };

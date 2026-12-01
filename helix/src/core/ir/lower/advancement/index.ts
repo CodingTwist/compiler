@@ -9,9 +9,14 @@ import { criterionJson } from "./criterion";
 export { criterionJson };
 
 /** `display.icon`: the item id, plus its components when it has any. */
-function iconJson(icon: ItemValue, version: VersionProfile): Record<string, unknown> {
+function iconJson(
+  icon: ItemValue,
+  version: VersionProfile,
+): Record<string, unknown> {
   const components = componentsJson(icon.s, version);
-  return Object.keys(components).length ? { id: icon.baseId(), components } : { id: icon.baseId() };
+  return Object.keys(components).length
+    ? { id: icon.baseId(), components }
+    : { id: icon.baseId() };
 }
 
 /** The advancement file JSON for `def` on `version`. */

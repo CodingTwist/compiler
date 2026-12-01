@@ -8,12 +8,20 @@
  * through unchanged.
  */
 
-const BRIGADIER = new Set(["bool", "integer", "long", "float", "double", "string"]);
+const BRIGADIER = new Set([
+  "bool",
+  "integer",
+  "long",
+  "float",
+  "double",
+  "string",
+]);
 
 /** The old `parser` + `properties` for a 26.4+ `argument` object. */
 function oldArgument({ type, ...props }) {
   const name = type.replace(/^minecraft:/, "");
-  if (BRIGADIER.has(name)) return { parser: `brigadier:${name}`, properties: props };
+  if (BRIGADIER.has(name))
+    return { parser: `brigadier:${name}`, properties: props };
   if (type === "minecraft:entity") {
     const { single_result, players_only, ...rest } = props;
     return {
@@ -27,7 +35,10 @@ function oldArgument({ type, ...props }) {
   }
   if (type === "minecraft:score_holder") {
     const { multiple, ...rest } = props;
-    return { parser: type, properties: { ...rest, amount: multiple ? "multiple" : "single" } };
+    return {
+      parser: type,
+      properties: { ...rest, amount: multiple ? "multiple" : "single" },
+    };
   }
   return { parser: type, properties: props };
 }

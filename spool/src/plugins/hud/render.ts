@@ -16,14 +16,21 @@ export function buildTick(dp: Datapack, s: HudState): void {
   const draw = home.createFunction("draw").build((ctx) => {
     const self = Selector.self();
     // The empty root keeps its style off the parts after it.
-    const line = (extra: TellrawPart[] = []) => Component([text(""), ...s.parts.map((p) => p.render()), ...extra]);
+    const line = (extra: TellrawPart[] = []) =>
+      Component([text(""), ...s.parts.map((p) => p.render()), ...extra]);
     const left = s.msgTicks.score(self);
     ctx.tag().remove(self, SHOWN);
     ctx
       .if(Detect.score(left, Range.atLeast(1)), (c) => {
         // ponytail: one check per message while one is up; a function tree if there are ever hundreds.
         c.cases(
-          s.messages.map((m, i) => [Detect.score(s.msg.score(self), Range.exactly(i + 1)), (d: FunctionContext) => d.title().actionbar(self, line(m))] as const),
+          s.messages.map(
+            (m, i) =>
+              [
+                Detect.score(s.msg.score(self), Range.exactly(i + 1)),
+                (d: FunctionContext) => d.title().actionbar(self, line(m)),
+              ] as const,
+          ),
         );
         left.remove(1);
         c.tag().add(self, SHOWN);
@@ -31,5 +38,10 @@ export function buildTick(dp: Datapack, s: HudState): void {
       .else((c) => c.title().actionbar(self, line()));
     for (const p of s.parts) p.clear();
   });
-  home.createFunction("tick", "tick").build((ctx) => ctx.execute().as(Selector.allPlayers().tag(SHOWN)).run((b) => b.call(draw)));
+  home.createFunction("tick", "tick").build((ctx) =>
+    ctx
+      .execute()
+      .as(Selector.allPlayers().tag(SHOWN))
+      .run((b) => b.call(draw)),
+  );
 }

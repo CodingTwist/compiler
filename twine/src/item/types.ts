@@ -1,5 +1,17 @@
 import type { BuildEnv } from "../core/module.interface";
-import type { TextComponent, EnchantmentEffects, FunctionRef, Item, ItemClassRef, ItemLike, ItemModel, Model, ModelRef, RecipeDef, Selector } from "helix";
+import type {
+  TextComponent,
+  EnchantmentEffects,
+  FunctionRef,
+  Item,
+  ItemClassRef,
+  ItemLike,
+  ItemModel,
+  Model,
+  ModelRef,
+  RecipeDef,
+  Selector,
+} from "helix";
 import type { BenchCarry, ModParts, Mods } from "spool/plugins/mods";
 
 /** What every item declaration has. */
@@ -42,7 +54,10 @@ interface CustomItemCommon extends ItemDeclaration {
    * Crafting recipes between variants, by the variant made: `{ 2: { from: 1, with: [Item.IRON_INGOT] } }`
    * crafts variant 2 from variant 1 and an iron ingot. A craft from anything else is undone.
    */
-  variantRecipes?: Record<string | number, { from: string | number; with: ItemLike[] }>;
+  variantRecipes?: Record<
+    string | number,
+    { from: string | number; with: ItemLike[] }
+  >;
 }
 
 /** Vanilla's item rarities, lowest first. */

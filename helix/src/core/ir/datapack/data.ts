@@ -5,7 +5,12 @@ import { FunctionRef } from "../../function_ref";
 import { Predicate, PredicateRef } from "../../values/predicate";
 import { AdvancementDef, Trigger } from "../../values/advancement";
 import { Selector } from "../../frontend/nodes/selector";
-import { Advancement, Biome, Dialog, Enchantment } from "../../values/resource.generated";
+import {
+  Advancement,
+  Biome,
+  Dialog,
+  Enchantment,
+} from "../../values/resource.generated";
 import type { DialogDef } from "../../values/dialog";
 import type { EnchantmentDef } from "../../values/enchantment";
 import { BiomeDef } from "../../values/biome";
@@ -29,9 +34,14 @@ export function splitDefName(
 }
 
 /** Where a `registryFile` key (`<folder>/<name>`, name maybe namespaced) is written; `root` is `assets` for resource files. */
-export function registryFilePath(dp: { name: string }, key: string, root = "data"): string {
+export function registryFilePath(
+  dp: { name: string },
+  key: string,
+  root = "data",
+): string {
   const colon = key.indexOf(":");
-  const slash = colon === -1 ? key.lastIndexOf("/") : key.lastIndexOf("/", colon);
+  const slash =
+    colon === -1 ? key.lastIndexOf("/") : key.lastIndexOf("/", colon);
   const { namespace, path } = splitDefName(dp, key.slice(slash + 1));
   return `${root}/${namespace}/${key.slice(0, slash)}/${path}.json`;
 }

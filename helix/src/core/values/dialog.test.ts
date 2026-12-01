@@ -18,7 +18,9 @@ describe("dialogs", () => {
         title: text("Items"),
         body: { type: "item", item: Item.DIAMOND },
         columns: 3,
-        actions: [{ label: "Give", tooltip: "Gives it", action: click.function(give) }],
+        actions: [
+          { label: "Give", tooltip: "Gives it", action: click.function(give) },
+        ],
         exitAction: { label: "Back", action: click.dialog(home) },
       }),
     );
@@ -29,8 +31,17 @@ describe("dialogs", () => {
       title: { text: "Items" },
       body: { type: "item", item: { id: "minecraft:diamond" } },
       columns: 3,
-      actions: [{ label: { text: "Give" }, tooltip: { text: "Gives it" }, action: { type: "run_command", command: "function t:give" } }],
-      exit_action: { label: { text: "Back" }, action: { type: "show_dialog", dialog: "t:home" } },
+      actions: [
+        {
+          label: { text: "Give" },
+          tooltip: { text: "Gives it" },
+          action: { type: "run_command", command: "function t:give" },
+        },
+      ],
+      exit_action: {
+        label: { text: "Back" },
+        action: { type: "show_dialog", dialog: "t:home" },
+      },
     });
   });
 

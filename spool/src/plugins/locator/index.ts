@@ -8,7 +8,17 @@
  *
  * One per pack, moved and used within the same function, so callers can share it.
  */
-import { Datapack, Double, EntityAnchor, Marker, Nbt, NbtPath, Path, Pos, Selector } from "helix";
+import {
+  Datapack,
+  Double,
+  EntityAnchor,
+  Marker,
+  Nbt,
+  NbtPath,
+  Path,
+  Pos,
+  Selector,
+} from "helix";
 import type { FunctionContext, ScoreVec3 } from "helix";
 
 /** The handle {@link locator} returns. */
@@ -37,13 +47,22 @@ export function locator(dp: Datapack): Locator {
   if (existing) return existing;
   const storage = dp.storage("locator");
   // Indexed stores only write into a list that already exists.
-  dp.root.plugin("locator").createFunction("init", "load").build((ctx) =>
-    ctx.storage(storage).mergeAll(Nbt({ pos: [Double(0), Double(0), Double(0)] })),
-  );
+  dp.root
+    .plugin("locator")
+    .createFunction("init", "load")
+    .build((ctx) =>
+      ctx
+        .storage(storage)
+        .mergeAll(Nbt({ pos: [Double(0), Double(0), Double(0)] })),
+    );
   const selector = () => Selector.uuid(UUID);
   const loc: Locator = {
     selector,
-    ensure: (ctx) => ctx.execute().unlessEntity(selector()).run((b) => b.summon(Marker({ uuid: UUID_INTS }), Pos.here())),
+    ensure: (ctx) =>
+      ctx
+        .execute()
+        .unlessEntity(selector())
+        .run((b) => b.summon(Marker({ uuid: UUID_INTS }), Pos.here())),
     moveTo(ctx, point) {
       const scale = point.x.scale;
       point.components.forEach((score, axis) =>
@@ -52,9 +71,16 @@ export function locator(dp: Datapack): Locator {
           .storeResultStorage(storage, BUFFER.index(axis), "double", 1 / scale)
           .run((c) => score.get(c)),
       );
-      ctx.entity(selector()).set(Path.Entity.Pos, ctx.storage(storage).at(BUFFER));
+      ctx
+        .entity(selector())
+        .set(Path.Entity.Pos, ctx.storage(storage).at(BUFFER));
     },
-    toEyes: (ctx) => ctx.execute().anchored(EntityAnchor.EYES).positioned(Pos.local(0, 0, 0)).run((b) => b.teleport(selector(), Pos.here())),
+    toEyes: (ctx) =>
+      ctx
+        .execute()
+        .anchored(EntityAnchor.EYES)
+        .positioned(Pos.local(0, 0, 0))
+        .run((b) => b.teleport(selector(), Pos.here())),
     read: (ctx, into) => into.readEntity(selector(), Path.Entity.Pos, { ctx }),
   };
   locators.set(dp.root, loc);

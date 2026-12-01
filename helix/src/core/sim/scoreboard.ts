@@ -8,9 +8,10 @@ export function scoreboard(sim: Sim, t: string[], src: SimSource): number {
   if (t[1] === "objectives") return 0; // objectives aren't tracked: any name works
   const [verb, holder, objective] = [t[2], t[3], t[4]];
   // The game refuses to load a function with this, so it's a pack bug, not a failed command.
-  if ((verb === "add" || verb === "remove") && +t[5] < 0) throw new Error(`negative amount won't parse: ${t.join(" ")}`);
+  if ((verb === "add" || verb === "remove") && +t[5] < 0)
+    throw new Error(`negative amount won't parse: ${t.join(" ")}`);
   const targets = holders(sim, holder, src);
-  const int = (v: number) => (v | 0);
+  const int = (v: number) => v | 0;
   let last = 0;
   for (const h of targets) {
     const cur = sim.score(h, objective) ?? 0;
@@ -28,7 +29,9 @@ export function scoreboard(sim: Sim, t: string[], src: SimSource): number {
         sim.resetScore(h, objective);
         break;
       case "get":
-        return sim.score(h, objective) ?? fail(`no score ${objective} for ${holder}`);
+        return (
+          sim.score(h, objective) ?? fail(`no score ${objective} for ${holder}`)
+        );
       case "operation":
         for (const s of holders(sim, t[6], src)) {
           const a = sim.score(h, objective) ?? 0;

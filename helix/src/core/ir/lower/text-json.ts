@@ -20,7 +20,8 @@ import { renderValue } from "./render";
  * What rendering text needs: the version, and for selectors and command clicks the datapack.
  * Data files such as loot functions only have the version.
  */
-export type TextContext = Pick<CodegenContext, "version"> & Partial<Pick<CodegenContext, "datapack" | "dispatcher">>;
+export type TextContext = Pick<CodegenContext, "version"> &
+  Partial<Pick<CodegenContext, "datapack" | "dispatcher">>;
 
 /**
  * A text span as vanilla JSON, for tellraw, signs, books, item names and lore.
@@ -66,20 +67,32 @@ export function textJson(part: TellrawPart, ctx?: TextContext): any {
 
   // Style keys map 1:1 to text-component fields - spread them straight on.
   Object.assign(json, part.style);
-  if (part.style.shadow_color !== undefined && ctx !== undefined && !atLeast(ctx.version, "1.21.4"))
+  if (
+    part.style.shadow_color !== undefined &&
+    ctx !== undefined &&
+    !atLeast(ctx.version, "1.21.4")
+  )
     throw new Error("shadowColor needs 1.21.4 or later");
   // Before 1.21.5 the keys were camelCase and every payload sat under `value`/`contents`.
   const legacy = ctx !== undefined && !atLeast(ctx.version, "1.21.5");
   if (part.clickEvent) {
     const click = clickJson(part.clickEvent, ctx);
-    if (part.clickEvent.action === "show_dialog" && (ctx === undefined || !atLeast(ctx.version, "1.21.6")))
+    if (
+      part.clickEvent.action === "show_dialog" &&
+      (ctx === undefined || !atLeast(ctx.version, "1.21.6"))
+    )
       throw new Error("click.dialog needs 1.21.6 or later");
-    if (legacy) json.clickEvent = { action: click.action, value: String(click[CLICK_FIELD[part.clickEvent.action]]) };
+    if (legacy)
+      json.clickEvent = {
+        action: click.action,
+        value: String(click[CLICK_FIELD[part.clickEvent.action]]),
+      };
     else json.click_event = click;
   }
   if (part.hoverEvent) {
     const hover = hoverJson(part.hoverEvent, ctx);
-    if (legacy) json.hoverEvent = { action: hover.action, contents: hover.value };
+    if (legacy)
+      json.hoverEvent = { action: hover.action, contents: hover.value };
     else json.hover_event = hover;
   }
 
@@ -87,10 +100,7 @@ export function textJson(part: TellrawPart, ctx?: TextContext): any {
 }
 
 /** A `Component` as its JSON text, a single span or an array of them. */
-export function componentString(
-  c: ComponentValue,
-  ctx?: TextContext,
-): string {
+export function componentString(c: ComponentValue, ctx?: TextContext): string {
   const parts =
     c.value instanceof TellrawText
       ? c.value.parts
@@ -124,7 +134,10 @@ function clickJson(event: ClickEvent, ctx?: TextContext): any {
             c.dispatcher,
           );
         })();
-  return { action: event.action, [CLICK_FIELD[event.action]]: clickPayload(event, payload) };
+  return {
+    action: event.action,
+    [CLICK_FIELD[event.action]]: clickPayload(event, payload),
+  };
 }
 
 /** A page number is an int since 1.21.5; every other payload is a string. */
@@ -140,9 +153,16 @@ export function dialogActionJson(event: ClickEvent): unknown {
   const v = event.value;
   let payload: string;
   if (typeof v === "string") payload = v;
-  else if (v instanceof FunctionNode && v.namespace) payload = `function ${v.namespace}:${v.name}`;
-  else throw new Error("a dialog button can only run a function; use click.function");
-  return { type: event.action, [CLICK_FIELD[event.action]]: clickPayload(event, payload) };
+  else if (v instanceof FunctionNode && v.namespace)
+    payload = `function ${v.namespace}:${v.name}`;
+  else
+    throw new Error(
+      "a dialog button can only run a function; use click.function",
+    );
+  return {
+    type: event.action,
+    [CLICK_FIELD[event.action]]: clickPayload(event, payload),
+  };
 }
 
 function hoverJson(event: HoverEvent, ctx?: TextContext): any {
@@ -163,8 +183,12 @@ function needs(ctx: TextContext | undefined, what: string): TextContext {
 }
 
 /** Like {@link needs}, for parts that render a command: those need the whole datapack. */
-function codegen(ctx: TextContext | undefined, what: string): Required<TextContext> {
+function codegen(
+  ctx: TextContext | undefined,
+  what: string,
+): Required<TextContext> {
   const c = needs(ctx, what);
-  if (!c.datapack || !c.dispatcher) throw new Error(`${what} in text can only be rendered inside a function`);
+  if (!c.datapack || !c.dispatcher)
+    throw new Error(`${what} in text can only be rendered inside a function`);
   return c as Required<TextContext>;
 }

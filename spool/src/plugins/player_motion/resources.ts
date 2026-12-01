@@ -35,7 +35,10 @@ export function enchantmentJson(resetFn: string, v: VersionProfile): unknown {
   for (const [axis, direction] of axes) {
     for (let bit = 31; bit >= 0; bit--) {
       effects.push({
-        requirements: predicateJson(Predicate.scoreValue(STORE.score(ScoreTarget(`#${axis}.${bit}`)), 1), v),
+        requirements: predicateJson(
+          Predicate.scoreValue(STORE.score(ScoreTarget(`#${axis}.${bit}`)), 1),
+          v,
+        ),
         effect: {
           type: "minecraft:apply_impulse",
           direction,

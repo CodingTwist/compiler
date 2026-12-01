@@ -33,7 +33,8 @@ export function parseProvider(text: string): Node {
 /** Evaluates an int provider (`compute ... integer`). */
 export function evalInt(n: Node, src: ComputeSource): number {
   if (typeof n === "number") return n;
-  if (typeof n === "string") return evalInt(src.provider("context_int_provider", n), src);
+  if (typeof n === "string")
+    return evalInt(src.provider("context_int_provider", n), src);
   const i = (k: string) => evalInt(n[k] as Node, src);
   const all = () => (n.inputs as Node[]).map((x) => evalInt(x, src));
   switch (n.type) {
@@ -59,7 +60,9 @@ export function evalInt(n: Node, src: ComputeSource): number {
     case "floor_mod": {
       const [a, b] = [i("left"), i("right")];
       if (b === 0) fail("division by zero");
-      const q = n.type.startsWith("floor") ? Math.floor(a / b) : Math.trunc(a / b);
+      const q = n.type.startsWith("floor")
+        ? Math.floor(a / b)
+        : Math.trunc(a / b);
       return n.type.endsWith("div") ? exact(q) : a - q * b;
     }
     case "negate":
@@ -77,12 +80,23 @@ export function evalInt(n: Node, src: ComputeSource): number {
     }
     case "from_float": {
       const v = evalFloat(n.input as Node, src);
-      return Number.isFinite(v) ? exact(Math.trunc(v)) : fail(`not finite: ${v}`);
+      return Number.isFinite(v)
+        ? exact(Math.trunc(v))
+        : fail(`not finite: ${v}`);
     }
     case "score":
-      return read(n, (h, o) => src.score(h, o), (x) => evalInt(x, src));
+      return read(
+        n,
+        (h, o) => src.score(h, o),
+        (x) => evalInt(x, src),
+      );
     case "storage":
-      return read(n, (id, p) => src.storage(id!, p), (x) => evalInt(x, src), Math.trunc);
+      return read(
+        n,
+        (id, p) => src.storage(id!, p),
+        (x) => evalInt(x, src),
+        Math.trunc,
+      );
     default:
       throw new Error(`unsupported int provider ${n.type}`);
   }
@@ -91,7 +105,8 @@ export function evalInt(n: Node, src: ComputeSource): number {
 /** Evaluates a float provider; every step is rounded to a Java float. */
 export function evalFloat(n: Node, src: ComputeSource): number {
   if (typeof n === "number") return f32(n);
-  if (typeof n === "string") return evalFloat(src.provider("context_float_provider", n), src);
+  if (typeof n === "string")
+    return evalFloat(src.provider("context_float_provider", n), src);
   const x = (k: string) => evalFloat(n[k] as Node, src);
   const all = () => (n.inputs as Node[]).map((y) => evalFloat(y, src));
   switch (n.type) {
@@ -147,9 +162,21 @@ export function evalFloat(n: Node, src: ComputeSource): number {
     case "from_int":
       return f32(evalInt(n.input as Node, src));
     case "score":
-      return f32(read(n, (h, o) => src.score(h, o), (y) => evalFloat(y, src)));
+      return f32(
+        read(
+          n,
+          (h, o) => src.score(h, o),
+          (y) => evalFloat(y, src),
+        ),
+      );
     case "storage":
-      return f32(read(n, (id, p) => src.storage(id!, p), (y) => evalFloat(y, src)));
+      return f32(
+        read(
+          n,
+          (id, p) => src.storage(id!, p),
+          (y) => evalFloat(y, src),
+        ),
+      );
     default:
       throw new Error(`unsupported float provider ${n.type}`);
   }

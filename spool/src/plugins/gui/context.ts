@@ -47,7 +47,10 @@ export function guiState(dp: Datapack): GuiState {
 
 function createGuiState(g: Datapack): GuiState {
   // Per pack, since each pack resets it once read: shared, a second pack's GUIs never open.
-  const opened = new Objective(`${g.root.name}.gui.opened`, "minecraft.custom:minecraft.open_barrel");
+  const opened = new Objective(
+    `${g.root.name}.gui.opened`,
+    "minecraft.custom:minecraft.open_barrel",
+  );
   const work = new Objective("gui.work");
   g.createFunction("init", "load").build(() => {
     opened.init();
@@ -87,7 +90,11 @@ function createGuiState(g: Datapack): GuiState {
       for (let y = -5; y <= 5; y++)
         for (let z = -5; z <= 5; z++)
           if (x * x + y * y + z * z <= 38)
-            ctx.execute().positioned(Pos.rel(x, y, z)).ifBlock(Pos.here(), Block("minecraft:barrel")).run((b) => b.call(placed));
+            ctx
+              .execute()
+              .positioned(Pos.rel(x, y, z))
+              .ifBlock(Pos.here(), Block("minecraft:barrel"))
+              .run((b) => b.call(placed));
   });
 
   const tick = g.createFunction("tick", "tick").build((ctx) =>
@@ -97,13 +104,20 @@ function createGuiState(g: Datapack): GuiState {
       .at(Selector.self())
       .run((b) => b.call(open)),
   );
-  g.allow("poll-trigger", tick, "no advancement trigger fires when a container opens");
+  g.allow(
+    "poll-trigger",
+    tick,
+    "no advancement trigger fires when a container opens",
+  );
 
   const consumeOne = g.itemModifier(
     "consume_one",
     new ItemModifier().apply(LootFunction.setCount(-1, true)),
   );
-  const keepOne = g.itemModifier("keep_one", new ItemModifier().apply(LootFunction.setCount(1)));
+  const keepOne = g.itemModifier(
+    "keep_one",
+    new ItemModifier().apply(LootFunction.setCount(1)),
+  );
   const ejectors = new Map<GuiHost, Ejector>();
   const ejector = (host: GuiHost) => {
     let e = ejectors.get(host);

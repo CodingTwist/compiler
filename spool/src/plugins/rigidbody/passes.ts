@@ -8,7 +8,12 @@ import type { RigidTuning } from "./tuning";
  * Builds `fn`: sweeps over the hit contacts in slots `0..slots`, repeated while impulses still
  * change, at most `passes` times.
  */
-export function definePass(s: RigidState, fn: FunctionRef, slots: number, passes: number): void {
+export function definePass(
+  s: RigidState,
+  fn: FunctionRef,
+  slots: number,
+  passes: number,
+): void {
   const applied = s.count("applied");
   fn.build((ctx) => {
     applied.set(1);
@@ -16,7 +21,8 @@ export function definePass(s: RigidState, fn: FunctionRef, slots: number, passes
       applied.equal(1),
       (b) => {
         applied.set(0);
-        for (let i = 0; i < slots; i++) b.if(s.contact(i).hit.equal(1), (c) => c.call(s.fn.solve[i]));
+        for (let i = 0; i < slots; i++)
+          b.if(s.contact(i).hit.equal(1), (c) => c.call(s.fn.solve[i]));
       },
       { max: passes },
     );
@@ -29,7 +35,11 @@ export function definePass(s: RigidState, fn: FunctionRef, slots: number, passes
  * World normals are axis-aligned, so the push is the deepest contact per axis and sign;
  * pushing contact by contact would overshoot when four corners share a face.
  */
-export function resolvePenetration(s: RigidState, t: RigidTuning, ctx: FunctionContext): void {
+export function resolvePenetration(
+  s: RigidState,
+  t: RigidTuning,
+  ctx: FunctionContext,
+): void {
   const up = s.vector("push_pos");
   const down = s.vector("push_neg");
   up.components.forEach((sc) => sc.set(0));
@@ -44,14 +54,20 @@ export function resolvePenetration(s: RigidState, t: RigidTuning, ctx: FunctionC
       }),
     );
   }
-  math`${s.body.pos} + max(${up} - ${t.slop}, 0) - max(${down} - ${t.slop}, 0)`.into(s.body.pos);
+  math`${s.body.pos} + max(${up} - ${t.slop}, 0) - max(${down} - ${t.slop}, 0)`.into(
+    s.body.pos,
+  );
 }
 
 /**
  * Pushes this body and the other apart along the deepest body-body contact, split by inverse
  * mass. Only the deepest, for the same overshoot reason as {@link resolvePenetration}.
  */
-export function resolvePairPenetration(s: RigidState, t: RigidTuning, ctx: FunctionContext): void {
+export function resolvePairPenetration(
+  s: RigidState,
+  t: RigidTuning,
+  ctx: FunctionContext,
+): void {
   const depth = s.scalar("pp_d");
   const n = s.vector("pp_n");
   const oim = s.scalar("pp_oim");

@@ -21,7 +21,10 @@ export async function loadSymbols() {
   const { NodeJsExternals } = await import("@spyglassmc/core/lib/nodejs.js");
   // An empty pack: Spyglass needs a project root even when only its symbols are wanted.
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "helix-symbols-"));
-  fs.writeFileSync(path.join(root, "pack.mcmeta"), JSON.stringify({ pack: { pack_format: 1, description: "" } }));
+  fs.writeFileSync(
+    path.join(root, "pack.mcmeta"),
+    JSON.stringify({ pack: { pack_format: 1, description: "" } }),
+  );
   const cache = path.join(os.homedir(), ".cache", "helix-mcdoc");
   fs.mkdirSync(cache, { recursive: true });
   const quiet = { log() {}, warn() {}, error() {}, info() {} };
@@ -31,21 +34,34 @@ export async function loadSymbols() {
     projectRoots: [pathToFileURL(root) + "/"],
     externals: NodeJsExternals,
     initializers: [mcdoc.initialize, je.initialize],
-    defaultConfig: core.ConfigService.merge(core.VanillaConfig, { env: { gameVersion: "26.3" } }),
+    defaultConfig: core.ConfigService.merge(core.VanillaConfig, {
+      env: { gameVersion: "26.3" },
+    }),
   });
   try {
     await project.init();
     await project.ready();
     const g = project.symbols.global;
-    const types = Object.fromEntries(Object.entries(g["mcdoc"]).map(([k, s]) => [k, s.data?.typeDef ?? null]));
+    const types = Object.fromEntries(
+      Object.entries(g["mcdoc"]).map(([k, s]) => [k, s.data?.typeDef ?? null]),
+    );
     const dispatchers = Object.fromEntries(
       Object.entries(g["mcdoc/dispatcher"]).map(([k, s]) => [
         k,
-        Object.fromEntries(Object.entries(s.members ?? {}).map(([id, m]) => [id, m.data?.typeDef ?? null])),
+        Object.fromEntries(
+          Object.entries(s.members ?? {}).map(([id, m]) => [
+            id,
+            m.data?.typeDef ?? null,
+          ]),
+        ),
       ]),
     );
     // BigInts (long ranges) don't survive JSON; nothing generated needs their precision.
-    return JSON.parse(JSON.stringify({ types, dispatchers }, (_, x) => (typeof x === "bigint" ? Number(x) : x)));
+    return JSON.parse(
+      JSON.stringify({ types, dispatchers }, (_, x) =>
+        typeof x === "bigint" ? Number(x) : x,
+      ),
+    );
   } finally {
     await project.close?.();
     fs.rmSync(root, { recursive: true, force: true });

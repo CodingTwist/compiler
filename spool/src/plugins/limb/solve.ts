@@ -34,7 +34,16 @@ export function solve(s: LimbState, ctx: FunctionContext, i: number): void {
 }
 
 /** Moves `p` onto the sphere of radius `length` around `anchor`, along the line between them. */
-function pull(s: LimbState, ctx: FunctionContext, p: ScoreVec3, anchor: ScoreVec3, length: number): void {
+function pull(
+  s: LimbState,
+  ctx: FunctionContext,
+  p: ScoreVec3,
+  anchor: ScoreVec3,
+  length: number,
+): void {
   math`${p} - ${anchor}`.into(s.d, ctx);
-  math`${anchor} + ${s.d} * ${length} / (len(${s.d}) + ${EPSILON})`.into(p, ctx);
+  math`${anchor} + ${s.d} * ${length} / (len(${s.d}) + ${EPSILON})`.into(
+    p,
+    ctx,
+  );
 }

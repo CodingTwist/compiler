@@ -160,9 +160,9 @@ Temps are`#\_t<depth>`fake players on the destination's own objective - a **rese
 return run <body>` lines ending in the `else` body, so exactly one branch runs and no condition is
   checked after a body changed it. Bodies that fork or `return` stay function calls under `return
 run`. With 16+ branches that each test one score with disjoint ranges, `split.ts` makes the
-chain function a binary search over the ranges (halves in `<then>_split_<n>` functions, at most
-8 branches each, every one ending in the `else` line); `optimize.splitChains: false` keeps it
-flat. Versions without `return run` (1.20.1) record the branch number in a local: every
+  chain function a binary search over the ranges (halves in `<then>_split_<n>` functions, at most
+  8 branches each, every one ending in the `else` line); `optimize.splitChains: false` keeps it
+  flat. Versions without `return run` (1.20.1) record the branch number in a local: every
   condition sets it unless an earlier one did, then each body runs under its number.
 - **Locals** (`commands/local.ts`): `ctx.let(init?)` returns a Score `#<root fn>.<n>` on
   `helix.var`. Child bodies share their root's counter via `FunctionNode.root`, so any code that
@@ -183,9 +183,9 @@ flat. Versions without `return run` (1.20.1) record the branch number in a local
     the pass ending `execute <advance> if <cond> run return run function pass`.
   - **Pass + exit** (with `else`): the loop function is the if handler's branch lines, the pass
     recursing into it. Needs `return run`; throws on 1.20.1.
-  `advance` is resolved once into clauses, since a Detector may mutate its selectors.
+    `advance` is resolved once into clauses, since a Detector may mutate its selectors.
 - **Entity verbs** (`commands/summon.ts`, `frontend/nodes/selector/selector.ts`): `ctx.summon(e,
-  pos, body)` is `execute summon` plus a `data merge` of the NBT, so it throws on `passengers`.
+pos, body)` is `execute summon` plus a `data merge` of the NBT, so it throws on `passengers`.
   `sel.forEach`/`sel.on`/`sel.killWithPassengers` live on the `Selector` class, not in an augmenting
   file: an `export *` of a file augmenting `./selector` broke spool's own `Selector` augmentation.
   `killWithPassengers` recurses by emitting its own body node (`b.emit(c.fn)`).
@@ -308,7 +308,7 @@ flat. Versions without `return run` (1.20.1) record the branch number in a local
   `unsupported(what, since, version)` (`versions/registry.ts`): "X isn't supported until Minecraft
   Y". Ids helix writes into JSON (tag values, loot function and condition types) are checked with
   `checkRegistryId` against `profile.allRegistries`; `ID_SINCE`/`COMMAND_SINCE` in the generated
-  `ids.ts` name the first *supported* version with an id or command path.
+  `ids.ts` name the first _supported_ version with an id or command path.
 - **`src/core/codegen/codegen.ts`** - the **pure** build half: `buildDatapack` (plus
   `resource-pack.ts`'s `buildResourcePack` and `mcmeta.ts`'s `buildPackMcmeta`, all -> in-memory
   `Map<path, contents>`), `createHandlerMap()` (just

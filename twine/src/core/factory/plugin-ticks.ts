@@ -20,8 +20,13 @@ export function emitPluginTicks(
   for (const { name, ticks, users } of plugins) {
     // One line per path to each user; with several, a latch lets only the first one that is on through.
     const gates = users.flatMap(chainsOf);
-    const ran = gates.length > 1 ? dp.objective("twine.ran").score(ScoreTarget(`#${name}`)) : undefined;
-    const fn: FunctionRef = dp.root.group("twine").createFunction(`plugin/${name}`);
+    const ran =
+      gates.length > 1
+        ? dp.objective("twine.ran").score(ScoreTarget(`#${name}`))
+        : undefined;
+    const fn: FunctionRef = dp.root
+      .group("twine")
+      .createFunction(`plugin/${name}`);
     fn.build((c) => {
       ran?.set(1);
       for (const t of ticks) c.call(t);
@@ -35,7 +40,9 @@ export function emitPluginTicks(
       let run = ctx.execute();
       // Outermost first, as the tick tree nests them.
       for (const { score, blockedAt1 } of [...checks].reverse())
-        run = blockedAt1 ? run.unlessScoreMatches(score, one) : run.ifScoreMatches(score, one);
+        run = blockedAt1
+          ? run.unlessScoreMatches(score, one)
+          : run.ifScoreMatches(score, one);
       if (ran) run = run.unlessScoreMatches(ran, one);
       run.run((b) => b.call(fn));
     }

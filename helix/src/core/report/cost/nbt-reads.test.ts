@@ -73,7 +73,9 @@ describe("nbt read warnings", () => {
     const r = dp.report();
     expect(r.warnings).toEqual([]);
     expect(r.staleAllows).toEqual([]);
-    expect(r.nbtReads.find((n) => n.fn === "hot")!.allowed).toBe("landing check");
+    expect(r.nbtReads.find((n) => n.fn === "hot")!.allowed).toBe(
+      "landing check",
+    );
   });
 
   it("still warns on a callee reached another way without the allow", () => {

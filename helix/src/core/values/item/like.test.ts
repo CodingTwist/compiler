@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { Datapack, Item, RecipeDef, Selector, Slot, v26_3 } from "../../../index";
+import {
+  Datapack,
+  Item,
+  RecipeDef,
+  Selector,
+  Slot,
+  v26_3,
+} from "../../../index";
 import { asItem, provideItem } from "./like";
 
 class Ruby {}
@@ -11,12 +18,16 @@ describe("ItemLike", () => {
     dp.recipe("ruby", RecipeDef.shapeless([Item.DIAMOND], Ruby, 2));
     dp.public("f").build((ctx) => {
       ctx.playerGive(Selector.self(), Ruby, 3);
-      ctx.if(Selector.self().slot(Slot.MAINHAND).has(Ruby), (c) => c.clear(Selector.self(), Ruby));
+      ctx.if(Selector.self().slot(Slot.MAINHAND).has(Ruby), (c) =>
+        c.clear(Selector.self(), Ruby),
+      );
     });
     dp.report();
     const all = [...dp.files.values()].join("\n");
     expect(all).toMatch(/give @s minecraft:emerald\[custom_name=.*Ruby.*\] 3/);
-    expect(all).toMatch(/if items entity @s weapon\.mainhand minecraft:emerald\[custom_name=/);
+    expect(all).toMatch(
+      /if items entity @s weapon\.mainhand minecraft:emerald\[custom_name=/,
+    );
     expect(all).toMatch(/clear @s minecraft:emerald\[custom_name=/);
   });
 

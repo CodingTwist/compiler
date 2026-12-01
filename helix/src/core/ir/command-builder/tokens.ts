@@ -92,7 +92,8 @@ export function buildTokens(version: VersionProfile, tokens: Token[]): string {
     }
     if (tok.kind === "literal") {
       const child = node.children?.[tok.text];
-      if (!child || child.type !== "literal") unknownLiteral([...literals, tok.text], node, version);
+      if (!child || child.type !== "literal")
+        unknownLiteral([...literals, tok.text], node, version);
       node = child;
       literals.push(tok.text);
       parts.push(tok.text);

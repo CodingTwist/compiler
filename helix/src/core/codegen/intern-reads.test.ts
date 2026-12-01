@@ -10,7 +10,9 @@ import { Sim } from "../sim";
 function pack(internReads?: boolean) {
   const dp = new Datapack("p", v26_3, undefined, { optimize: { internReads } });
   const obj = dp.objective("x");
-  const [a, b, out] = ["#a", "#b", "#out"].map((n) => obj.score(ScoreTarget(n)));
+  const [a, b, out] = ["#a", "#b", "#out"].map((n) =>
+    obj.score(ScoreTarget(n)),
+  );
   dp.public("f").build(() => math`${a} * ${a} * 0.5 + ${b}`.into(out));
   return buildDatapack(dp);
 }
@@ -21,9 +23,15 @@ describe("internReads", () => {
     const line = files.get("data/p/function/f.mcfunction")!;
     expect(line.match(/"p:zzz\/0"/g)).toHaveLength(2);
     expect(line).toContain('"name":"#b"');
-    expect(JSON.parse(files.get("data/p/context_float_provider/zzz/0.json")!)).toEqual({
+    expect(
+      JSON.parse(files.get("data/p/context_float_provider/zzz/0.json")!),
+    ).toEqual({
       type: "from_int",
-      input: { type: "score", target: { type: "fixed", name: "#a" }, score: "x" },
+      input: {
+        type: "score",
+        target: { type: "fixed", name: "#a" },
+        score: "x",
+      },
     });
   });
 

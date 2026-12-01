@@ -6,9 +6,13 @@ import { dp, golem } from "../pack";
 let mc: Mc;
 beforeAll(async () => void (mc = await useServer(dp)), 300_000);
 
-const nod = () => mc.cmd(`execute as @e[tag=golem] at @s run function proof:${golem.gestures.nod.getName()}`);
+const nod = () =>
+  mc.cmd(
+    `execute as @e[tag=golem] at @s run function proof:${golem.gestures.nod.getName()}`,
+  );
 const wake = () => mc.fn("proof:wake");
-const cooldown = async () => mc.score((await mc.entity({ tag: "golem" })).uuid, "golem.nod");
+const cooldown = async () =>
+  mc.score((await mc.entity({ tag: "golem" })).uuid, "golem.nod");
 
 beforeEach(async () => {
   await mc.reset();
@@ -25,7 +29,9 @@ it("sleeps with no player near", async () => {
 it("stays awake to finish a gesture, then sleeps", async () => {
   await nod();
   await wake();
-  expect((await mc.entity({ tag: "golem" })).tags).toEqual(expect.arrayContaining(["golem.awake", "golem.finishing"]));
+  expect((await mc.entity({ tag: "golem" })).tags).toEqual(
+    expect.arrayContaining(["golem.awake", "golem.finishing"]),
+  );
 
   // Awake, so its clock runs down.
   const start = (await cooldown())!;

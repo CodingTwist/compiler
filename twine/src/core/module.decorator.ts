@@ -67,11 +67,20 @@ export function isConfiguredModule(ref: ModuleRef): ref is ConfiguredModule {
  * Such modules register before plain ones, so any module can read what they register.
  * @internal
  */
-export function setModuleFactory(target: ModuleClass, create: () => DatapackModule): void {
+export function setModuleFactory(
+  target: ModuleClass,
+  create: () => DatapackModule,
+): void {
   Reflect.defineMetadata(MODULE_FACTORY, create, target);
 }
 
 /** The factory set by {@link setModuleFactory}, if any. @internal */
-export function getModuleFactory(ref: ModuleRef): (() => DatapackModule) | undefined {
-  return isConfiguredModule(ref) ? undefined : (Reflect.getMetadata(MODULE_FACTORY, ref) as (() => DatapackModule) | undefined);
+export function getModuleFactory(
+  ref: ModuleRef,
+): (() => DatapackModule) | undefined {
+  return isConfiguredModule(ref)
+    ? undefined
+    : (Reflect.getMetadata(MODULE_FACTORY, ref) as
+        | (() => DatapackModule)
+        | undefined);
 }

@@ -12,7 +12,8 @@ import { installKit } from "../../kit";
 import { probe } from "./index";
 
 // Inlining off: these tests check the plugin's own functions by name.
-const pack = () => new Datapack("art", v1_21_4, undefined, { optimize: { inline: false } });
+const pack = () =>
+  new Datapack("art", v1_21_4, undefined, { optimize: { inline: false } });
 
 installKit([probe]);
 
@@ -43,8 +44,12 @@ describe("probe", () => {
 
   it("chains the cases and ends at the report", () => {
     const all = text(build(true));
-    expect(all).toContain("schedule function art:zzzprivate/probe/tnt_exists/check 40");
-    expect(all).toContain("schedule function art:zzzprivate/probe/second/setup 1");
+    expect(all).toContain(
+      "schedule function art:zzzprivate/probe/tnt_exists/check 40",
+    );
+    expect(all).toContain(
+      "schedule function art:zzzprivate/probe/second/setup 1",
+    );
     expect(all).toContain("schedule function art:zzzprivate/probe/report 1");
     expect(all).toContain("function art:zzzprivate/probe/tnt_exists/setup"); // probe/run entry
   });

@@ -12,7 +12,9 @@ export class HelixBuildError extends Error {
   constructor(readonly errors: readonly BuildProblem[]) {
     super(
       `${errors.length} build error${errors.length === 1 ? "" : "s"}:\n` +
-        errors.map((e) => `  ${e.message}${e.source ? `\n    ↳ ${e.source}` : ""}`).join("\n"),
+        errors
+          .map((e) => `  ${e.message}${e.source ? `\n    ↳ ${e.source}` : ""}`)
+          .join("\n"),
     );
     this.name = "HelixBuildError";
   }
@@ -40,15 +42,25 @@ export function collectErrors<T>(dp: object, build: () => T): T {
  * Runs `run`; inside {@link collectErrors}, a thrown error is recorded against `dp` (with
  * `source`) and the build goes on.
  */
-export function attempt<T>(dp: object, source: SourceLoc | undefined, run: () => T): T | undefined {
+export function attempt<T>(
+  dp: object,
+  source: SourceLoc | undefined,
+  run: () => T,
+): T | undefined {
   try {
     return run();
   } catch (err) {
     if (!collecting.has(dp)) throw err;
     // A nested build that already failed hands its own errors over.
-    const problems = err instanceof HelixBuildError
-      ? err.errors
-      : [{ message: err instanceof Error ? err.message : String(err), source }];
+    const problems =
+      err instanceof HelixBuildError
+        ? err.errors
+        : [
+            {
+              message: err instanceof Error ? err.message : String(err),
+              source,
+            },
+          ];
     let seen = byPack.get(dp);
     if (!seen) byPack.set(dp, (seen = new Map()));
     for (const p of problems) seen.set(`${p.message}\0${p.source ?? ""}`, p);

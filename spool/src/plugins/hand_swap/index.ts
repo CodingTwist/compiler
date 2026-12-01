@@ -28,10 +28,16 @@ export interface HandSwap {
   readonly tag: string;
 }
 
-export function handSwap<B = void>(dp: Datapack, name: string, opts: HandSwapOptions<B>): HandSwap {
+export function handSwap<B = void>(
+  dp: Datapack,
+  name: string,
+  opts: HandSwapOptions<B>,
+): HandSwap {
   const tag = `${name}.in_off`;
   const self = () => Selector.self();
-  const [main, off, cursor] = [Slot.MAINHAND, Slot.OFFHAND, Slot.CURSOR].map((s) => self().slot(s));
+  const [main, off, cursor] = [Slot.MAINHAND, Slot.OFFHAND, Slot.CURSOR].map(
+    (s) => self().slot(s),
+  );
 
   const flip = dp.createFunction("flip").build((ctx) => {
     const before = opts.beforeFlip?.(ctx) as B;

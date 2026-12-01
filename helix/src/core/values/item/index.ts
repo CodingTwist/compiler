@@ -6,7 +6,13 @@ export { ItemValue, ItemStackNbt, ItemPredicateArg, Item } from "./value";
 export { asItem, provideItem, type ItemClassRef, type ItemLike } from "./like";
 export type { ItemState } from "./state";
 export { ItemBuilder, type PotionContents } from "./builder";
-export { ConsumeEffect, ItemUseAnimation, type Consumable, type EffectInstance, type ConsumeSound } from "./consumable";
+export {
+  ConsumeEffect,
+  ItemUseAnimation,
+  type Consumable,
+  type EffectInstance,
+  type ConsumeSound,
+} from "./consumable";
 export type { TextComponent } from "./state";
 /** Typed vanilla item tag ids, e.g. `ITEM_TAGS.PLANKS`. */
 export { ITEM_TAGS } from "../../../versions/data/ids";

@@ -170,6 +170,9 @@ export const Display = Object.assign(
       rootTransform?: Transform,
       context?: ItemDisplayFields["itemDisplay"],
     ): DisplayValue =>
-      new DisplayValue({ kind: "item", item: asItem(item), context }, rootTransform),
+      new DisplayValue(
+        { kind: "item", item: asItem(item), context },
+        rootTransform,
+      ),
   },
 );

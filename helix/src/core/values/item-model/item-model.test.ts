@@ -33,7 +33,9 @@ describe("ItemModel union", () => {
   });
 
   it("rejects an item-definition ref, which names no model file", () => {
-    expect(() => ItemModel.model(new ModelRef("ns:sword"))).toThrow(/item definition/);
+    expect(() => ItemModel.model(new ModelRef("ns:sword"))).toThrow(
+      /item definition/,
+    );
   });
 
   it("composite nests sub-models", () => {

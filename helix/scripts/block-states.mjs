@@ -24,14 +24,20 @@ async function load(id) {
     fs.writeFileSync(file, JSON.stringify(json));
     return json;
   } catch (err) {
-    console.error(`  block states unavailable (${err.message}); .state() stays untyped`);
+    console.error(
+      `  block states unavailable (${err.message}); .state() stays untyped`,
+    );
     return {};
   }
 }
 
 /** A property's accepted values: its strings, plus the number or boolean they spell. */
 function valueType(values) {
-  if (values.length === 2 && values.includes("true") && values.includes("false"))
+  if (
+    values.length === 2 &&
+    values.includes("true") &&
+    values.includes("false")
+  )
     return 'boolean | "true" | "false"';
   return values
     .flatMap((v) => (/^\d+$/.test(v) ? [v, `"${v}"`] : [`"${v}"`]))
@@ -45,7 +51,10 @@ export async function writeBlockStates(id) {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([block, [props]]) => {
       const fields = Object.entries(props)
-        .map(([k, vs]) => `${/^\w+$/.test(k) ? k : JSON.stringify(k)}?: ${valueType(vs)}`)
+        .map(
+          ([k, vs]) =>
+            `${/^\w+$/.test(k) ? k : JSON.stringify(k)}?: ${valueType(vs)}`,
+        )
         .join("; ");
       return `  "minecraft:${block}": ${fields ? `{ ${fields} }` : "Record<string, never>"};`;
     });

@@ -10,7 +10,8 @@ export type Ingredient = ItemValue | IdValue;
 /** An {@link Ingredient}, or a class that stands for an item. */
 export type IngredientLike = Ingredient | ItemClassRef;
 
-const toIngredient = (ing: IngredientLike): Ingredient => (typeof ing === "function" ? asItem(ing) : ing);
+const toIngredient = (ing: IngredientLike): Ingredient =>
+  typeof ing === "function" ? asItem(ing) : ing;
 
 /** One recipe JSON field; ingredient fields are rendered per version by the IR. */
 export type RecipePart =
@@ -53,7 +54,12 @@ export class RecipeDef {
       type: json("minecraft:crafting_shaped"),
       ...(category ? { category: json(category) } : {}),
       pattern: json(pattern),
-      key: { kind: "key", key: Object.fromEntries(Object.entries(key).map(([k, v]) => [k, toIngredient(v)])) },
+      key: {
+        kind: "key",
+        key: Object.fromEntries(
+          Object.entries(key).map(([k, v]) => [k, toIngredient(v)]),
+        ),
+      },
       result: result(res, count),
     });
   }
@@ -94,7 +100,11 @@ export class RecipeDef {
   }
 
   /** `minecraft:stonecutting` - one ingredient to `count` of a result. */
-  static stonecutting(ing: IngredientLike, res: IngredientLike, count = 1): RecipeDef {
+  static stonecutting(
+    ing: IngredientLike,
+    res: IngredientLike,
+    count = 1,
+  ): RecipeDef {
     return new RecipeDef({
       type: json("minecraft:stonecutting"),
       ingredient: ingredient(ing),

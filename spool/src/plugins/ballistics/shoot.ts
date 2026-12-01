@@ -22,19 +22,27 @@ export interface ShootOptions {
  * Works out the motion from the look angles, since positions overflow a score far from 0 0 0.
  * Motion is kept in thousandths of a block. Needs 1.21.2+ for `rotate`.
  */
-export function shoot(ctx: FunctionContext, { shell, speed, onShot }: ShootOptions): void {
+export function shoot(
+  ctx: FunctionContext,
+  { shell, speed, onShot }: ShootOptions,
+): void {
   const tag = "ballistics.new_shot";
   // A function because selectors change in place.
   const shot = () => Selector.allEntities().tag(tag).limit(1);
   const self = Selector.self();
-  ctx.allow("repeated-selector", "finds the one new shot by tag, once per shot");
+  ctx.allow(
+    "repeated-selector",
+    "finds the one new shot by tag, once per shot",
+  );
 
   // Vanilla shoots from 0.1 below the eyes.
   ctx
     .execute()
     .anchored(EntityAnchor.EYES)
     .positioned(Pos.local(0, 0, 0))
-    .run((b) => b.summon(shell({ motion: [0, 0, 0], tags: [tag] }), Pos.rel(0, -0.1, 0)));
+    .run((b) =>
+      b.summon(shell({ motion: [0, 0, 0], tags: [tag] }), Pos.rel(0, -0.1, 0)),
+    );
 
   // The look is copied onto the projectile and read back from there: reading a player's NBT saves the whole player.
   ctx
@@ -56,7 +64,9 @@ export function shoot(ctx: FunctionContext, { shell, speed, onShot }: ShootOptio
   // facing it. Projectiles measure both angles the opposite way to players.
   yaw.storeEntity(shot(), Path.Entity.Rotation.index(0), "float", -1, ctx);
   pitch.storeEntity(shot(), Path.Entity.Rotation.index(1), "float", -1, ctx);
-  ctx.entity(shot()).set(Path.Projectile.Owner, ctx.entity(self).at(Path.Entity.UUID));
+  ctx
+    .entity(shot())
+    .set(Path.Projectile.Owner, ctx.entity(self).at(Path.Entity.UUID));
   onShot?.(shot(), ctx);
   ctx.tag().remove(shot(), tag);
 }

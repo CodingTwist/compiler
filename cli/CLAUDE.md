@@ -31,7 +31,6 @@ exception: a build that changes files `/reload` can't load (enchantments, damage
   `ERR_REQUIRE_CYCLE_MODULE` and a second namespaced `tsImport` breaks. `tsx` is a runtime dependency.
 - `loadPack` itself is a plain `import()`, so it only works under a TS-capable loader (the bin, vitest).
 
-
 ## Reports (`src/report/`)
 
 helix analyses (`dp.report()`, `dp.profileReport(dump)` return data); this package prints.

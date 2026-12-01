@@ -42,7 +42,10 @@ export function renderDistance(spec: DistanceSpec): PredicateJson {
 /** Active effects, keyed by effect id. */
 export function renderEffects(effects: readonly EffectSpec[]): PredicateJson {
   return Object.fromEntries(
-    effects.map(({ effect, ...e }) => [idStr(effect), fields(e, ["amplifier", "duration", "ambient", "visible"])]),
+    effects.map(({ effect, ...e }) => [
+      idStr(effect),
+      fields(e, ["amplifier", "duration", "ambient", "visible"]),
+    ]),
   );
 }
 

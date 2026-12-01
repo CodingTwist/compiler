@@ -1,8 +1,15 @@
 # If / elif / else
 
 ```ts
-ctx.if(s.greaterThan(20), (b) => { b.say("High"); b.say("Very") })
-  .elif(s.equal(4), (b) => { b.say("Medium"); b.say("Four") })
+ctx
+  .if(s.greaterThan(20), (b) => {
+    b.say("High");
+    b.say("Very");
+  })
+  .elif(s.equal(4), (b) => {
+    b.say("Medium");
+    b.say("Four");
+  })
   .else((b) => b.say("Low"));
 ```
 

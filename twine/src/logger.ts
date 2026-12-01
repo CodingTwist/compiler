@@ -81,8 +81,8 @@ export class Logger {
   registerCommands(dp: Datapack, path = "debug/log") {
     if (!this.objective) return;
     const set = (level: LogLevel) =>
-      dp
-        .root.public(`${path}/${level}`)
+      dp.root
+        .public(`${path}/${level}`)
         .build((ctx) => this.setLevel(ctx, level));
     set("debug");
     set("info");

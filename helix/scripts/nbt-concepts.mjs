@@ -11,8 +11,14 @@ const VALUES = path.join("src", "core", "values");
 /** registry (no namespace) -> { concept, file }, read off the files that declare each concept. */
 const CONCEPTS = new Map();
 /** Every concept type's name, so generated types can avoid them. */
-export const conceptNames = () => new Set([...CONCEPTS.values()].map((c) => c.concept));
-for (const file of ["resource.generated.ts", "sound.ts", "game-event.ts", "fluid.ts"]) {
+export const conceptNames = () =>
+  new Set([...CONCEPTS.values()].map((c) => c.concept));
+for (const file of [
+  "resource.generated.ts",
+  "sound.ts",
+  "game-event.ts",
+  "fluid.ts",
+]) {
   const src = fs.readFileSync(path.join(VALUES, file), "utf-8");
   for (const [, concept, registry] of src.matchAll(
     /export type (\w+) = ResourceId<"minecraft:([^"]+)">/g,
@@ -46,6 +52,9 @@ export function conceptImports() {
     byFile.set(file, [...(byFile.get(file) ?? []), concept]);
   return [...byFile]
     .sort()
-    .map(([file, cs]) => `import type { ${cs.sort().join(", ")} } from "${file}";\n`)
+    .map(
+      ([file, cs]) =>
+        `import type { ${cs.sort().join(", ")} } from "${file}";\n`,
+    )
     .join("");
 }

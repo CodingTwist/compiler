@@ -173,7 +173,10 @@ it("tellraw click event (1.21.5+ snake_case form)", () => {
       .onHover(hover.text(text("hello"))),
   ]);
   const { ctx } = createCommandTestEnv(v26_1_2);
-  new TellrawCommand().generate(new TellrawNode(new Selector("@a").build(), message), ctx);
+  new TellrawCommand().generate(
+    new TellrawNode(new Selector("@a").build(), message),
+    ctx,
+  );
   expect(ctx.lines[0]).toBe(
     'tellraw @a {"text":"Test","click_event":{"action":"run_command","command":"say hi"},"hover_event":{"action":"show_text","value":[{"text":"hello"}]}}',
   );
@@ -185,7 +188,10 @@ it("tellraw translate, keybind and font spans", () => {
     keybind("key.jump").font("minecraft:alt"),
   ]);
   const { ctx } = createCommandTestEnv();
-  new TellrawCommand().generate(new TellrawNode(new Selector("@a").build(), message), ctx);
+  new TellrawCommand().generate(
+    new TellrawNode(new Selector("@a").build(), message),
+    ctx,
+  );
   expect(ctx.lines[0]).toBe(
     'tellraw @a [{"translate":"block.minecraft.stone"},{"keybind":"key.jump","font":"minecraft:alt"}]',
   );

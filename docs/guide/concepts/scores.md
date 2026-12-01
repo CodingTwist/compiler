@@ -7,11 +7,11 @@ const game = dp.objective("game");
 const total = game.score(ScoreTarget("total"));
 ```
 
-| Method                                                                        | Emits                                   |
-| ----------------------------------------------------------------------------- | --------------------------------------- |
+| Method                                                                        | Emits                                     |
+| ----------------------------------------------------------------------------- | ----------------------------------------- |
 | `.set(n)` `.add(n)` `.remove(n)` `.reset()`                                   | `scoreboard players set/add/remove ... n` |
 | `.assign` `.plus` `.minus` `.times` `.divide` `.modulo` `.min` `.max` `.swap` | `scoreboard players operation ...`        |
-| `.equal` `.greaterThan` `.lessThan`                                           | nothing; returns a condition            |
+| `.equal` `.greaterThan` `.lessThan`                                           | nothing; returns a condition              |
 
 ## Change a score
 

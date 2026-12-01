@@ -6,13 +6,20 @@ import type { Enchantment } from "./resource.generated";
 import { asItem, type ItemLike } from "./item/like";
 import type { TextLike } from "./schema/shape";
 import { resolveItems } from "./schema/resolve";
-import { LOOT_FUNCTIONS, type LootFunctionArgs } from "./schema/vanilla.generated";
+import {
+  LOOT_FUNCTIONS,
+  type LootFunctionArgs,
+} from "./schema/vanilla.generated";
 
 /** A line of lore: plain text, one span, or spans run together. */
 export type LoreLine = TextLike;
 
 /** Which entity of a loot context a function reads from. */
-export type LootEntity = "this" | "attacker" | "direct_attacker" | "attacking_player";
+export type LootEntity =
+  | "this"
+  | "attacker"
+  | "direct_attacker"
+  | "attacking_player";
 
 /** A roll/count value: an exact int or an inclusive `{min,max}` range. */
 export type NumberProvider = number | { min: number; max: number };
@@ -40,16 +47,28 @@ export class LootFunction {
    */
   static of<K extends keyof LootFunctionArgs>(
     id: K | `minecraft:${K}`,
-    ...args: object extends LootFunctionArgs[K] ? [LootFunctionArgs[K]?] : [LootFunctionArgs[K]]
+    ...args: object extends LootFunctionArgs[K]
+      ? [LootFunctionArgs[K]?]
+      : [LootFunctionArgs[K]]
   ): LootFunction {
     const bare = id.replace(/^minecraft:/, "") as K;
-    if (!(bare in LOOT_FUNCTIONS)) throw new Error(`no vanilla loot function ${id}; use LootFunction.raw for others`);
-    return new LootFunction({ kind: "vanilla", id: bare, args: resolveItems(args[0] ?? {}) });
+    if (!(bare in LOOT_FUNCTIONS))
+      throw new Error(
+        `no vanilla loot function ${id}; use LootFunction.raw for others`,
+      );
+    return new LootFunction({
+      kind: "vanilla",
+      id: bare,
+      args: resolveItems(args[0] ?? {}),
+    });
   }
 
   /** A function by id with prebuilt JSON fields, for ones vanilla doesn't have. */
   static raw(fn: string, fields: Record<string, unknown> = {}): LootFunction {
-    return new LootFunction({ kind: "raw", json: { function: normalizeId(fn), ...fields } });
+    return new LootFunction({
+      kind: "raw",
+      json: { function: normalizeId(fn), ...fields },
+    });
   }
 
   /** `minecraft:set_count` - set (or, with `add`, increment) the stack size. */
@@ -66,7 +85,10 @@ export class LootFunction {
    * `minecraft:set_enchantments`: sets each enchantment to a level; level 0 removes it.
    * With `add`, levels add to the current ones.
    */
-  static setEnchantments(levels: [Enchantment, number][], add = false): LootFunction {
+  static setEnchantments(
+    levels: [Enchantment, number][],
+    add = false,
+  ): LootFunction {
     return LootFunction.of("set_enchantments", {
       enchantments: Object.fromEntries(levels.map(([e, l]) => [e.render(), l])),
       add: add || undefined,
@@ -92,7 +114,11 @@ export class LootFunction {
    * `minecraft:copy_custom_data` from storage `id`: copies each `[from, to]` path into the
    * stack's `custom_data`. The only way to write a runtime value onto a player's item.
    */
-  static copyCustomData(id: Id, paths: [from: NbtPath, to: NbtPath][], op: "replace" | "append" | "merge" = "replace"): LootFunction {
+  static copyCustomData(
+    id: Id,
+    paths: [from: NbtPath, to: NbtPath][],
+    op: "replace" | "append" | "merge" = "replace",
+  ): LootFunction {
     return LootFunction.of("copy_custom_data", {
       source: { type: "minecraft:storage", source: id.render() },
       ops: paths.map(([from, to]) => ({ source: from, target: to, op })),
@@ -100,7 +126,10 @@ export class LootFunction {
   }
 
   /** `minecraft:enchant_with_levels` - enchant as if at `levels` (optionally `treasure`). */
-  static enchantWithLevels(levels: NumberProvider, treasure = false): LootFunction {
+  static enchantWithLevels(
+    levels: NumberProvider,
+    treasure = false,
+  ): LootFunction {
     return new LootFunction({ kind: "enchant_with_levels", levels, treasure });
   }
 
@@ -110,8 +139,14 @@ export class LootFunction {
    */
   static setItem(like: ItemLike): LootFunction {
     const item = asItem(like);
-    if (hasStructuredData(item.s) || item.s.subPredicates.length || item.s.present.length)
-      throw new Error(`LootFunction.setItem sets only the item type; drop the components from ${item.baseId()} and add them with setComponents`);
+    if (
+      hasStructuredData(item.s) ||
+      item.s.subPredicates.length ||
+      item.s.present.length
+    )
+      throw new Error(
+        `LootFunction.setItem sets only the item type; drop the components from ${item.baseId()} and add them with setComponents`,
+      );
     return LootFunction.of("set_item", { item: item.baseId() });
   }
 

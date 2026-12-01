@@ -4,16 +4,19 @@
 to an item sets its `item_model` component.
 
 ```ts
-const shooterModel = dp.model("web_shooter", Model.item(dp.texture("item/web_shooter")));
+const shooterModel = dp.model(
+  "web_shooter",
+  Model.item(dp.texture("item/web_shooter")),
+);
 ```
 
-| Registrar                        | Emits (resource pack)                  | Returns    |
-| -------------------------------- | -------------------------------------- | ---------- |
-| `dp.model(name, def)`            | `models/item/<name>` + `items/<name>`  | `ModelRef` |
-| `dp.blockModel(name, def)`       | `models/block/<name>`                  | `ModelRef` |
-| `dp.blockState(block, def)`      | `blockstates/<block>`                  | -          |
-| `dp.itemDefinition(name, model)` | `items/<name>` (conditions, selects...)  | `ModelRef` |
-| `dp.addAssets(dir)`              | a directory copied as-is               | -          |
+| Registrar                        | Emits (resource pack)                   | Returns    |
+| -------------------------------- | --------------------------------------- | ---------- |
+| `dp.model(name, def)`            | `models/item/<name>` + `items/<name>`   | `ModelRef` |
+| `dp.blockModel(name, def)`       | `models/block/<name>`                   | `ModelRef` |
+| `dp.blockState(block, def)`      | `blockstates/<block>`                   | -          |
+| `dp.itemDefinition(name, model)` | `items/<name>` (conditions, selects...) | `ModelRef` |
+| `dp.addAssets(dir)`              | a directory copied as-is                | -          |
 
 `Model.item`, `Model.cubeAll` and `Model.cubeColumn` cover common shapes; `.parent`,
 `.texture` and `.raw(json)` cover the rest.
@@ -24,7 +27,10 @@ const shooterModel = dp.model("web_shooter", Model.item(dp.texture("item/web_sho
 import { Datapack, v26_2, Selector, Item, Model } from "helix";
 
 const dp = new Datapack("gear", v26_2);
-const shooterModel = dp.model("web_shooter", Model.item(dp.texture("item/web_shooter")));
+const shooterModel = dp.model(
+  "web_shooter",
+  Model.item(dp.texture("item/web_shooter")),
+);
 
 dp.createFunction("give_shooter").build((ctx) => {
   ctx.playerGive(

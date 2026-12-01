@@ -30,8 +30,8 @@ export function registerItemGiveCommands(
 ): void {
   if (!isDev()) return;
   for (const { name, item } of REGISTRY) {
-    dp.root.public(`${path}/${name}`).build((ctx: FunctionContext) =>
-      ctx.playerGive(ctx.self, item),
-    );
+    dp.root
+      .public(`${path}/${name}`)
+      .build((ctx: FunctionContext) => ctx.playerGive(ctx.self, item));
   }
 }

@@ -51,7 +51,13 @@ export interface CarryParts {
  * block is cave air), so it needs the resource pack. The title is its team's prefix, since a named
  * cart shows a nametag to anyone looking at it.
  */
-export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, opts: CarryOptions = {}): Item {
+export function buildCarry(
+  g: Datapack,
+  s: GuiState,
+  p: CarryParts,
+  item: Item,
+  opts: CarryOptions = {},
+): Item {
   hideCarts(g);
   const owner = ownerObjective(g);
   const mine = owner.score(Selector.self());
@@ -60,18 +66,37 @@ export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, 
   const next = owner.score(ScoreTarget("#next"));
   const sneak = owner.score(ScoreTarget("#sneak"));
   const cartTag = `gui.${p.id}.cart`;
-  const carts = () => Selector.allEntities().type(EntityType("minecraft:chest_minecart")).tag(cartTag);
+  const carts = () =>
+    Selector.allEntities()
+      .type(EntityType("minecraft:chest_minecart"))
+      .tag(cartTag);
 
-  const holders = Selector.allPlayers().predicate(holdingPredicate(g, item, { exact: true, slot: opts.slot }));
+  const holders = Selector.allPlayers().predicate(
+    holdingPredicate(g, item, { exact: true, slot: opts.slot }),
+  );
   if (opts.tag) holders.tag(opts.tag);
   const edit =
     opts.edit && p.showAt !== undefined
-      ? buildEdit(g, s, p.id, p.layout, p.showAt, item, opts.slot === "offhand" ? Slot.OFFHAND : Slot.MAINHAND, opts.edit, p.reconcile)
+      ? buildEdit(
+          g,
+          s,
+          p.id,
+          p.layout,
+          p.showAt,
+          item,
+          opts.slot === "offhand" ? Slot.OFFHAND : Slot.MAINHAND,
+          opts.edit,
+          p.reconcile,
+        )
       : undefined;
 
   // The marker keeps the player's look, so a sneak cart can tell its menu is still open.
   const keepLook = (ctx: FunctionContext) => {
-    if (opts.sneak) ctx.execute().on(Relation.PASSENGERS).run((b) => void b.rotate(Selector.self(), Pos.rel(0, 0)));
+    if (opts.sneak)
+      ctx
+        .execute()
+        .on(Relation.PASSENGERS)
+        .run((b) => void b.rotate(Selector.self(), Pos.rel(0, 0)));
   };
 
   // Run as the cart, already at the player's eyes and with their rotation.
@@ -96,7 +121,10 @@ export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, 
   // Run as a sneak cart at the player's eyes. Opening a menu makes the client stop sneaking but
   // freezes the player's look, so while the look the marker kept still matches, the cart stays put.
   const owned = g.createFunction("owned").build((ctx) => {
-    ctx.execute().ifScoreMatches(sneak, Range.exactly(1)).run((b) => b.returnRun((r) => r.call(carried)));
+    ctx
+      .execute()
+      .ifScoreMatches(sneak, Range.exactly(1))
+      .run((b) => b.returnRun((r) => r.call(carried)));
     ctx
       .execute()
       .on(Relation.PASSENGERS)
@@ -133,33 +161,58 @@ export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, 
       }),
       Pos.here(),
     );
-    ctx.execute().as(carts().tag(NEW).limit(1)).run((b) => {
-      mine.assign(me);
-      keepLook(b);
-      if (edit) b.call(edit.load);
-      b.tag().remove(Selector.self(), NEW);
-    });
+    ctx
+      .execute()
+      .as(carts().tag(NEW).limit(1))
+      .run((b) => {
+        mine.assign(me);
+        keepLook(b);
+        if (edit) b.call(edit.load);
+        b.tag().remove(Selector.self(), NEW);
+      });
   });
 
   // Run as the player.
   const carry = g.createFunction("carry").build((ctx) => {
     // Not `store result`: 26.3's `scoreboard players add` doesn't promise to return the new score.
-    ctx.execute().unlessScoreMatches(mine, Range.atLeast(1)).run((b) => {
-      next.add(1);
-      mine.assign(next);
-    });
+    ctx
+      .execute()
+      .unlessScoreMatches(mine, Range.atLeast(1))
+      .run((b) => {
+        next.add(1);
+        mine.assign(next);
+      });
     me.assign(mine);
     found.set(0);
     ctx.tag().add(Selector.self(), HOLDER);
     const eyes = () =>
-      ctx.execute().anchored(EntityAnchor.EYES).positioned(Pos.local(0, 0, 0)).positioned(Pos.rel(0, -HALF_HEIGHT, 0));
+      ctx
+        .execute()
+        .anchored(EntityAnchor.EYES)
+        .positioned(Pos.local(0, 0, 0))
+        .positioned(Pos.rel(0, -HALF_HEIGHT, 0));
     if (!opts.sneak) {
-      eyes().as(carts()).ifScore(mine, "=", me).run((b) => b.call(carried));
-      eyes().ifScoreMatches(found, Range.exactly(0)).run((b) => b.call(spawn));
+      eyes()
+        .as(carts())
+        .ifScore(mine, "=", me)
+        .run((b) => b.call(carried));
+      eyes()
+        .ifScoreMatches(found, Range.exactly(0))
+        .run((b) => b.call(spawn));
     } else {
-      ctx.execute().storeSuccessScore(sneak).ifEntity(Selector.self().predicate(sneakingPredicate(g))).done();
-      eyes().as(carts()).ifScore(mine, "=", me).run((b) => b.call(owned));
-      eyes().ifScoreMatches(found, Range.exactly(0)).ifScoreMatches(sneak, Range.exactly(1)).run((b) => b.call(spawn));
+      ctx
+        .execute()
+        .storeSuccessScore(sneak)
+        .ifEntity(Selector.self().predicate(sneakingPredicate(g)))
+        .done();
+      eyes()
+        .as(carts())
+        .ifScore(mine, "=", me)
+        .run((b) => b.call(owned));
+      eyes()
+        .ifScoreMatches(found, Range.exactly(0))
+        .ifScoreMatches(sneak, Range.exactly(1))
+        .run((b) => b.call(spawn));
     }
     ctx.tag().remove(Selector.self(), HOLDER);
   });
@@ -167,21 +220,44 @@ export function buildCarry(g: Datapack, s: GuiState, p: CarryParts, item: Item, 
   // Run as each cart, after every player had their turn: an unheld cart gives its sockets back.
   const eject = s.ejector(cartHost);
   const sweep = g.createFunction("sweep").build((ctx) => {
-    ctx.execute().ifEntity(Selector.self().tag(HELD)).run((b) => b.returnRun((r) => r.tag().remove(Selector.self(), HELD)));
+    ctx
+      .execute()
+      .ifEntity(Selector.self().tag(HELD))
+      .run((b) => b.returnRun((r) => r.tag().remove(Selector.self(), HELD)));
     // An editor's sockets live on the held item, so only items swapped in go back out.
     if (edit) edit.rescue(ctx);
     else
       for (const sock of p.layout.sockets)
-        ejectVia(ctx, eject, sock.at, cartHost.slot(Slot.container(sock.at)).has(Item.ANY));
+        ejectVia(
+          ctx,
+          eject,
+          sock.at,
+          cartHost.slot(Slot.container(sock.at)).has(Item.ANY),
+        );
     ctx.entity(Selector.self()).remove(NbtPath("Items"));
-    ctx.execute().on(Relation.PASSENGERS).run((b) => b.kill(Selector.self()));
+    ctx
+      .execute()
+      .on(Relation.PASSENGERS)
+      .run((b) => b.kill(Selector.self()));
     ctx.kill(Selector.self());
   });
 
   s.tick.build((ctx) => {
-    ctx.execute().as(holders).at(Selector.self()).run((b) => b.call(carry));
-    ctx.execute().as(carts()).at(Selector.self()).run((b) => b.call(sweep));
+    ctx
+      .execute()
+      .as(holders)
+      .at(Selector.self())
+      .run((b) => b.call(carry));
+    ctx
+      .execute()
+      .as(carts())
+      .at(Selector.self())
+      .run((b) => b.call(sweep));
   });
-  g.allow("poll-trigger", s.tick, "the cart has to follow its player every tick");
+  g.allow(
+    "poll-trigger",
+    s.tick,
+    "the cart has to follow its player every tick",
+  );
   return item;
 }

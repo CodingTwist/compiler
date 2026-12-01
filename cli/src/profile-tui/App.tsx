@@ -12,24 +12,30 @@ const CHROME = 3 + 2 + 5;
 /** Rows that fit between the header and the detail pane. */
 export const listHeight = (height: number) => Math.max(height - CHROME, 1);
 
-
 export interface AppProps {
   /** The dump on screen and the one before it, for the delta  column. */
   data: { now: Data; prev?: Data };
   status: string;
   state: ViewState;
   /** Called for keys the view can't do itself; returns a new status line, if any. */
-  onEffect: (effect: Exclude<Effect, undefined>, row: Row | undefined) => string | void;
+  onEffect: (
+    effect: Exclude<Effect, undefined>,
+    row: Row | undefined,
+  ) => string | void;
 }
 
 export function App({ data, status, state, onEffect }: AppProps) {
   const { exit } = useApp();
   const { stdout } = useStdout();
-  const [size, setSize] = useState({ width: stdout.columns ?? 100, height: stdout.rows ?? 30 });
+  const [size, setSize] = useState({
+    width: stdout.columns ?? 100,
+    height: stdout.rows ?? 30,
+  });
   const [, redraw] = useState(0);
   const [note, setNote] = useState<string>();
   useEffect(() => {
-    const resize = () => setSize({ width: stdout.columns ?? 100, height: stdout.rows ?? 30 });
+    const resize = () =>
+      setSize({ width: stdout.columns ?? 100, height: stdout.rows ?? 30 });
     stdout.on("resize", resize);
     return () => void stdout.off("resize", resize);
   }, [stdout]);
@@ -39,9 +45,31 @@ export function App({ data, status, state, onEffect }: AppProps) {
   const { now: d, prev } = data;
   const page = listHeight(size.height);
   useInput((input, key) => {
-    const name = key.upArrow ? "up" : key.downArrow ? "down" : key.leftArrow ? "left" : key.rightArrow ? "right"
-      : key.pageUp ? "pageup" : key.pageDown ? "pagedown" : key.home ? "home" : key.end ? "end"
-      : key.return ? "return" : key.escape ? "escape" : key.backspace || key.delete ? "backspace" : key.tab ? "tab" : input;
+    const name = key.upArrow
+      ? "up"
+      : key.downArrow
+        ? "down"
+        : key.leftArrow
+          ? "left"
+          : key.rightArrow
+            ? "right"
+            : key.pageUp
+              ? "pageup"
+              : key.pageDown
+                ? "pagedown"
+                : key.home
+                  ? "home"
+                  : key.end
+                    ? "end"
+                    : key.return
+                      ? "return"
+                      : key.escape
+                        ? "escape"
+                        : key.backspace || key.delete
+                          ? "backspace"
+                          : key.tab
+                            ? "tab"
+                            : input;
     const row = rowsOf(d, state)[here(state).sel];
     const effect = press(state, name, d, page);
     if (effect === "quit") return exit();
@@ -60,11 +88,28 @@ export function App({ data, status, state, onEffect }: AppProps) {
 
   return (
     <Box flexDirection="column" width={w} height={size.height}>
-      <Text bold>{fit(`helix profile  ${d.report.ticks} ticks over ${(d.report.wallNs / 1e9).toFixed(1)}s  (${d.report.mc})`, w)}</Text>
+      <Text bold>
+        {fit(
+          `helix profile  ${d.report.ticks} ticks over ${(d.report.wallNs / 1e9).toFixed(1)}s  (${d.report.mc})`,
+          w,
+        )}
+      </Text>
       <Text>
-        avg <Text color={heat(avg)}>{`${(avg / 1e6).toFixed(3)} ms ${share(avg)}`}</Text>
-        {prev ? <Text> ({delta(avg, prev.report.totalNs / Math.max(prev.report.ticks, 1))})</Text> : null}
-        {"   worst "}<Text color={heat(worst.ns)}>{`${(worst.ns / 1e6).toFixed(3)} ms ${share(worst.ns)}`}</Text> (tick #{worst.index})
+        avg{" "}
+        <Text
+          color={heat(avg)}
+        >{`${(avg / 1e6).toFixed(3)} ms ${share(avg)}`}</Text>
+        {prev ? (
+          <Text>
+            {" "}
+            ({delta(avg, prev.report.totalNs / Math.max(prev.report.ticks, 1))})
+          </Text>
+        ) : null}
+        {"   worst "}
+        <Text
+          color={heat(worst.ns)}
+        >{`${(worst.ns / 1e6).toFixed(3)} ms ${share(worst.ns)}`}</Text>{" "}
+        (tick #{worst.index})
       </Text>
       <Text dimColor>{fit(note ?? status, w)}</Text>
       <Crumbs d={d} state={state} width={w} />
@@ -74,9 +119,18 @@ export function App({ data, status, state, onEffect }: AppProps) {
           : `${"ms".padStart(9)} ${"self".padStart(8)} ${"tick".padStart(6)} ${"Δ ms".padStart(8)} ${"line".padStart(4)}`}
       </Text>
       <Box flexDirection="column" height={page}>
-        {rows.length ? null : <Text dimColor>  (nothing ran here)</Text>}
+        {rows.length ? null : <Text dimColor> (nothing ran here)</Text>}
         {rows.slice(screen.top, screen.top + page).map((r, i) => (
-          <RowLine key={r.key} d={d} r={r} screen={screen} was={was?.get(r.key)} width={w} on={screen.top + i === screen.sel} activity={activity} />
+          <RowLine
+            key={r.key}
+            d={d}
+            r={r}
+            screen={screen}
+            was={was?.get(r.key)}
+            width={w}
+            on={screen.top + i === screen.sel}
+            activity={activity}
+          />
         ))}
       </Box>
       <Detail d={d} r={sel} state={state} width={w} />

@@ -4,7 +4,11 @@ import { predicateJson } from "../predicate";
 import { AdvancementDef, Trigger } from "../../../values/advancement";
 import { Item } from "../../../values/item";
 import { Block } from "../../../values/block";
-import { Advancement, Dimension, FunctionId } from "../../../values/resource.generated";
+import {
+  Advancement,
+  Dimension,
+  FunctionId,
+} from "../../../values/resource.generated";
 import { Predicate } from "../../../values/predicate";
 import { v1_21_4, v26_3 } from "../../../../versions/profiles";
 import { advancementJson, criterionJson } from ".";
@@ -84,7 +88,9 @@ describe("Trigger location/entity/block helpers", () => {
       }),
       v1_21_4,
     );
-    expect(JSON.stringify(json.conditions?.location)).toContain('"block":"minecraft:stone_button"');
+    expect(JSON.stringify(json.conditions?.location)).toContain(
+      '"block":"minecraft:stone_button"',
+    );
     expect(JSON.stringify(json.conditions?.location)).toContain(
       '"dimension":"minecraft:the_end"',
     );
@@ -100,10 +106,15 @@ describe("Trigger location/entity/block helpers", () => {
 
   it("recipeCrafted names the recipe by version and matches ingredients", () => {
     const trap = Item.IRON_NUGGET.customData({ lv: 1 });
-    expect(criterionJson(Trigger.recipeCrafted("p:up", trap), v1_21_4)).toEqual({
-      trigger: "minecraft:recipe_crafted",
-      conditions: { recipe_id: "p:up", ingredients: [itemPredicate(trap, v1_21_4)] },
-    });
+    expect(criterionJson(Trigger.recipeCrafted("p:up", trap), v1_21_4)).toEqual(
+      {
+        trigger: "minecraft:recipe_crafted",
+        conditions: {
+          recipe_id: "p:up",
+          ingredients: [itemPredicate(trap, v1_21_4)],
+        },
+      },
+    );
     expect(criterionJson(Trigger.recipeCrafted("p:up"), v26_3)).toEqual({
       trigger: "minecraft:recipe_crafted",
       conditions: { recipes: "p:up" },
@@ -144,7 +155,11 @@ describe("Trigger location/entity/block helpers", () => {
     const item = Item.BARREL.customData({ gui: "bench" });
     expect(
       criterionJson(
-        Trigger.placedBlock(Block.STONE_BUTTON, { dimension: "minecraft:the_end" }, item),
+        Trigger.placedBlock(
+          Block.STONE_BUTTON,
+          { dimension: "minecraft:the_end" },
+          item,
+        ),
         v1_21_4,
       ),
     ).toEqual({
@@ -203,7 +218,10 @@ describe("AdvancementDef", () => {
       .criterion("t", Trigger.impossible())
       .parent(Advancement("p:root"))
       .reward(FunctionId("p:go"));
-    expect(advancementJson(def, v1_21_4)).toMatchObject({ parent: "p:root", rewards: { function: "p:go" } });
+    expect(advancementJson(def, v1_21_4)).toMatchObject({
+      parent: "p:root",
+      rewards: { function: "p:go" },
+    });
   });
 
   it("omits rewards when none is set", () => {
@@ -248,7 +266,9 @@ describe("AdvancementDef", () => {
     const def = new AdvancementDef()
       .criterion("t", Trigger.impossible())
       .display({ title: "T", description: "D", icon });
-    expect((advancementJson(def, v1_21_4).display as { icon: unknown }).icon).toEqual({
+    expect(
+      (advancementJson(def, v1_21_4).display as { icon: unknown }).icon,
+    ).toEqual({
       id: "minecraft:dragon_egg",
       components: { "minecraft:max_stack_size": 1 },
     });
@@ -279,7 +299,10 @@ describe("interaction and item triggers", () => {
       criterionJson(Trigger.itemDurabilityChanged(Item.IRON_HOE, 0), v1_21_4),
     ).toEqual({
       trigger: "minecraft:item_durability_changed",
-      conditions: { item: itemPredicate(Item.IRON_HOE, v1_21_4), durability: 0 },
+      conditions: {
+        item: itemPredicate(Item.IRON_HOE, v1_21_4),
+        durability: 0,
+      },
     });
   });
 
@@ -302,7 +325,12 @@ describe("interaction and item triggers", () => {
 
 describe("player and block-state triggers", () => {
   it("renders enter_block with its states as strings", () => {
-    expect(criterionJson(Trigger.enterBlock(Block.SPRUCE_DOOR.state({ open: true })), v1_21_4)).toEqual({
+    expect(
+      criterionJson(
+        Trigger.enterBlock(Block.SPRUCE_DOOR.state({ open: true })),
+        v1_21_4,
+      ),
+    ).toEqual({
       trigger: "minecraft:enter_block",
       conditions: { block: "minecraft:spruce_door", state: { open: "true" } },
     });
@@ -310,12 +338,19 @@ describe("player and block-state triggers", () => {
 
   it("renders playerMatches as a location trigger on the player", () => {
     const json = criterionJson(
-      Trigger.playerMatches({ typeSpecific: { type: "player", advancements: { "p:a": true } } }),
+      Trigger.playerMatches({
+        typeSpecific: { type: "player", advancements: { "p:a": true } },
+      }),
       v1_21_4,
     );
     expect(json.trigger).toBe("minecraft:location");
     expect(json.conditions).toEqual({
-      player: { type_specific: { type: "minecraft:player", advancements: { "p:a": true } } },
+      player: {
+        type_specific: {
+          type: "minecraft:player",
+          advancements: { "p:a": true },
+        },
+      },
     });
   });
 });

@@ -22,7 +22,9 @@ const DEG = Math.PI / 180;
 export function createLookRay(s: RaycastState): LookRay {
   const origin = s.vector("look_o").scaled(1000);
   const dir = s.vector("look_d").scaled(1000);
-  const [yaw, pitch] = ["yaw", "pitch"].map((n) => s.work.score(ScoreTarget(`#look_${n}`)).scaled(1000));
+  const [yaw, pitch] = ["yaw", "pitch"].map((n) =>
+    s.work.score(ScoreTarget(`#look_${n}`)).scaled(1000),
+  );
   const loc = locator(s.dp);
   return {
     origin,
@@ -33,9 +35,17 @@ export function createLookRay(s: RaycastState): LookRay {
       loc.toEyes(ctx);
       loc.read(ctx, origin);
       [yaw, pitch].forEach((angle, i) =>
-        ctx.execute().storeResultScore(angle).run((b) => b.entity(b.self).get(Path.Entity.Rotation.index(i), angle.scale)),
+        ctx
+          .execute()
+          .storeResultScore(angle)
+          .run((b) =>
+            b.entity(b.self).get(Path.Entity.Rotation.index(i), angle.scale),
+          ),
       );
-      math`vec(-sin(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}), -sin(${pitch} * ${DEG}), cos(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}))`.into(dir, ctx);
+      math`vec(-sin(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}), -sin(${pitch} * ${DEG}), cos(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}))`.into(
+        dir,
+        ctx,
+      );
     },
   };
 }

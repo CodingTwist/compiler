@@ -24,11 +24,19 @@ export function decodePng(png: Buffer): Rgba {
   if (!png.subarray(0, 8).equals(SIGNATURE)) throw new Error("not a PNG");
   const chunks = readChunks(png);
   const ihdr = chunks.get("IHDR")![0];
-  const h: Header = { width: ihdr.readUInt32BE(0), height: ihdr.readUInt32BE(4), depth: ihdr[8], type: ihdr[9] };
+  const h: Header = {
+    width: ihdr.readUInt32BE(0),
+    height: ihdr.readUInt32BE(4),
+    depth: ihdr[8],
+    type: ihdr[9],
+  };
   if (ihdr[12]) throw new Error("interlaced PNGs aren't supported");
   if (h.depth === 16) throw new Error("16-bit PNGs aren't supported");
 
-  const rows = unfilter(h, zlib.inflateSync(Buffer.concat(chunks.get("IDAT")!)));
+  const rows = unfilter(
+    h,
+    zlib.inflateSync(Buffer.concat(chunks.get("IDAT")!)),
+  );
   const palette = chunks.get("PLTE")?.[0];
   // Palette alphas, or for gray and RGB the one colour that is transparent.
   const alpha = chunks.get("tRNS")?.[0];
@@ -40,11 +48,29 @@ export function decodePng(png: Buffer): Rgba {
     for (let x = 0; x < h.width; x++) {
       const s = samples(row, x, h);
       let px: number[];
-      if (h.type === 3) px = [...palette!.subarray(s[0] * 3, s[0] * 3 + 3), alpha?.[s[0]] ?? 255];
+      if (h.type === 3)
+        px = [
+          ...palette!.subarray(s[0] * 3, s[0] * 3 + 3),
+          alpha?.[s[0]] ?? 255,
+        ];
       else if (h.type === 0 || h.type === 4) {
         const g = Math.round(s[0] * scale);
-        px = [g, g, g, s[1] ?? (alpha && s[0] === alpha.readUInt16BE(0) ? 0 : 255)];
-      } else px = [s[0], s[1], s[2], s[3] ?? (alpha && s.every((v, i) => v === alpha.readUInt16BE(i * 2)) ? 0 : 255)];
+        px = [
+          g,
+          g,
+          g,
+          s[1] ?? (alpha && s[0] === alpha.readUInt16BE(0) ? 0 : 255),
+        ];
+      } else
+        px = [
+          s[0],
+          s[1],
+          s[2],
+          s[3] ??
+            (alpha && s.every((v, i) => v === alpha.readUInt16BE(i * 2))
+              ? 0
+              : 255),
+        ];
       data.set(px, (y * h.width + x) * 4);
     }
   }
@@ -55,12 +81,21 @@ export function decodePng(png: Buffer): Rgba {
 export function encodePng(img: Rgba): Buffer {
   const stride = img.width * 4;
   const raw = Buffer.alloc((stride + 1) * img.height);
-  for (let y = 0; y < img.height; y++) raw.set(img.data.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
+  for (let y = 0; y < img.height; y++)
+    raw.set(
+      img.data.subarray(y * stride, (y + 1) * stride),
+      y * (stride + 1) + 1,
+    );
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(img.width, 0);
   ihdr.writeUInt32BE(img.height, 4);
   ihdr.set([8, 6], 8);
-  return Buffer.concat([SIGNATURE, chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
+  return Buffer.concat([
+    SIGNATURE,
+    chunk("IHDR", ihdr),
+    chunk("IDAT", zlib.deflateSync(raw)),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
 }
 
 /** Each chunk's bodies by kind, in file order. */
@@ -69,7 +104,10 @@ function readChunks(png: Buffer): Map<string, Buffer[]> {
   for (let at = 8; at < png.length; ) {
     const len = png.readUInt32BE(at);
     const kind = png.toString("latin1", at + 4, at + 8);
-    chunks.set(kind, [...(chunks.get(kind) ?? []), png.subarray(at + 8, at + 8 + len)]);
+    chunks.set(kind, [
+      ...(chunks.get(kind) ?? []),
+      png.subarray(at + 8, at + 8 + len),
+    ]);
     at += 12 + len;
   }
   return chunks;
@@ -96,19 +134,31 @@ function unfilter(h: Header, raw: Buffer): Uint8Array {
   return rows;
 }
 
-function predict(filter: number, left: number, up: number, upLeft: number): number {
+function predict(
+  filter: number,
+  left: number,
+  up: number,
+  upLeft: number,
+): number {
   switch (filter) {
-    case 0: return 0;
-    case 1: return left;
-    case 2: return up;
-    case 3: return (left + up) >> 1;
-    default: return paeth(left, up, upLeft);
+    case 0:
+      return 0;
+    case 1:
+      return left;
+    case 2:
+      return up;
+    case 3:
+      return (left + up) >> 1;
+    default:
+      return paeth(left, up, upLeft);
   }
 }
 
 function paeth(a: number, b: number, c: number): number {
   const p = a + b - c;
-  const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+  const pa = Math.abs(p - a),
+    pb = Math.abs(p - b),
+    pc = Math.abs(p - c);
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
 }
 

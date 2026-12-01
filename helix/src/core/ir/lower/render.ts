@@ -3,11 +3,7 @@ import type { VersionProfile } from "../../../versions/profile";
 import type { CodegenContext } from "../commandhandler";
 import { ItemPredicateArg, ItemStackNbt, ItemValue } from "../../values/item";
 import { setArgRenderer, setContextChecker } from "../command-builder/tokens";
-import {
-  ArgInput,
-  isCommandValue,
-  LoweredValue,
-} from "../../values/value";
+import { ArgInput, isCommandValue, LoweredValue } from "../../values/value";
 import { BlockValue } from "../../values/block";
 import { SlottedStack } from "../../values/block-entity-nbt";
 import { blockString } from "./block";

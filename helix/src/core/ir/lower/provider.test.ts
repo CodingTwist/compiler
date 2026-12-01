@@ -18,7 +18,9 @@ const D = (n: string) => dummy.score(ScoreTarget(n));
 
 function render(build: (ctx: any) => void, version = v26_3): string[] {
   // Interning would swap repeated reads for ids; these tests check the lowering itself.
-  const dp = new Datapack("t", version, undefined, { optimize: { internReads: false } });
+  const dp = new Datapack("t", version, undefined, {
+    optimize: { internReads: false },
+  });
   dp.public("fn").build(build);
   buildDatapack(dp);
   return dp.files.get("fn")!.split("\n");

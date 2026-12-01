@@ -82,7 +82,9 @@ export function buildLifecycle({
     const own = (name: string) => {
       const fn = group.getOrCreateFunction(name);
       if (fn.node.nodes.length > 0)
-        throw new Error(`Area "${meta.name}": \`${path}/${name}\` already exists; rename yours`);
+        throw new Error(
+          `Area "${meta.name}": \`${path}/${name}\` already exists; rename yours`,
+        );
       return fn;
     };
     const place = own("place");

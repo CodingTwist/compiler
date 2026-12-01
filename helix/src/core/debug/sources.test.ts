@@ -57,11 +57,17 @@ describe("debug source tracking", () => {
 
   it("works without V8's CallSite API (Firefox/Safari string stacks)", () => {
     const desc = Object.getOwnPropertyDescriptor(Error, "prepareStackTrace");
-    Object.defineProperty(Error, "prepareStackTrace", { get: () => undefined, set() {}, configurable: true });
+    Object.defineProperty(Error, "prepareStackTrace", {
+      get: () => undefined,
+      set() {},
+      configurable: true,
+    });
     try {
       const { dp, lines } = pack({ sources: true });
       buildDatapack(dp);
-      expect(dp.sourceMap.get("tick")![0]).toMatch(new RegExp(`sources\\.test\\.ts:${lines.a}:\\d+$`));
+      expect(dp.sourceMap.get("tick")![0]).toMatch(
+        new RegExp(`sources\\.test\\.ts:${lines.a}:\\d+$`),
+      );
     } finally {
       if (desc) Object.defineProperty(Error, "prepareStackTrace", desc);
       else delete (Error as { prepareStackTrace?: unknown }).prepareStackTrace;
@@ -69,8 +75,13 @@ describe("debug source tracking", () => {
   });
 
   it("tells apart lines of eval'd code, which has no CallSite file name", () => {
-    const dp = new Datapack("dbg", v1_21_4, undefined, { debug: { sources: true } });
-    new Function("dp", 'dp.tick((ctx) => {\n  ctx.say("a");\n  ctx.say("b");\n});')(dp);
+    const dp = new Datapack("dbg", v1_21_4, undefined, {
+      debug: { sources: true },
+    });
+    new Function(
+      "dp",
+      'dp.tick((ctx) => {\n  ctx.say("a");\n  ctx.say("b");\n});',
+    )(dp);
     buildDatapack(dp);
     const [a, b] = dp.sourceMap.get("tick")!;
     expect(a).toMatch(/:4:\d+$/);
@@ -88,7 +99,9 @@ describe("debug source tracking", () => {
   });
 
   it("comments: a grouped function restates the comment its first line had", () => {
-    const dp = new Datapack("dbg", v1_21_4, undefined, { debug: { comments: true } });
+    const dp = new Datapack("dbg", v1_21_4, undefined, {
+      debug: { comments: true },
+    });
     let a = 0;
     dp.createFunction("tick").build((ctx) => {
       a = here() + 1;
@@ -96,7 +109,9 @@ describe("debug source tracking", () => {
       Selector.allPlayers().forEach((p) => p.say("b"));
     });
     const files = buildDatapack(dp);
-    const group = [...files].find(([p]) => p.includes("group_0"))![1].split("\n");
+    const group = [...files]
+      .find(([p]) => p.includes("group_0"))![1]
+      .split("\n");
     expect(group[0]).toMatch(new RegExp(`^# .*sources\\.test\\.ts:${a}:`));
     expect(group[1]).toBe("say a");
   });
@@ -128,13 +143,18 @@ describe("debug source tracking", () => {
   });
 
   it("warns on a low-level call from author code, but not on the verb built from it", () => {
-    const dp = new Datapack("dbg", v1_21_4, undefined, { debug: { sources: true } });
+    const dp = new Datapack("dbg", v1_21_4, undefined, {
+      debug: { sources: true },
+    });
     const hand = Selector.self().slot(Slot.MAINHAND);
     let raw = 0;
     dp.createFunction("f").build((ctx) => {
       ctx.if(hand.has(Item.STICK), (c) => c.say("verb"));
       raw = here() + 1;
-      ctx.execute().ifItems(Selector.self(), Slot.MAINHAND, Item.STICK).run((c) => c.say("raw"));
+      ctx
+        .execute()
+        .ifItems(Selector.self(), Slot.MAINHAND, Item.STICK)
+        .run((c) => c.say("raw"));
     });
     const found = dp.report().lints.filter((l) => l.rule === "plumbing");
     expect(found).toHaveLength(1);
@@ -145,6 +165,7 @@ describe("debug source tracking", () => {
 
 it("authorFrame reads Firefox-style frames", () => {
   ignoreSourceFrames("http://pg.test/");
-  const stack = "push@http://pg.test/helix.js:1:2\nanonymous@http://pg.test/run.ts line 9 > Function:5:8";
+  const stack =
+    "push@http://pg.test/helix.js:1:2\nanonymous@http://pg.test/run.ts line 9 > Function:5:8";
   expect(authorFrame(stack)).toBe("Function:5:8");
 });

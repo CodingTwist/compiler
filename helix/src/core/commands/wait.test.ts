@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { Datapack, EntityType, Objective, ScoreTarget, Time } from "../../index";
+import {
+  Datapack,
+  EntityType,
+  Objective,
+  ScoreTarget,
+  Time,
+} from "../../index";
 import { v26_3 } from "../../versions/profiles";
 import { buildDatapack } from "../codegen/codegen";
 import { Sim } from "../sim";
@@ -7,8 +13,12 @@ import { Sim } from "../sim";
 const woke = new Objective("woke");
 const pack = () => {
   const dp = new Datapack("t", v26_3);
-  dp.public("f").build((ctx) => ctx.wait(Time(5), (c) => c.summon(EntityType.MARKER)));
-  dp.public("g").build((ctx) => ctx.wait(Time(3), () => void woke.score(ScoreTarget("#server")).add(1)));
+  dp.public("f").build((ctx) =>
+    ctx.wait(Time(5), (c) => c.summon(EntityType.MARKER)),
+  );
+  dp.public("g").build((ctx) =>
+    ctx.wait(Time(3), () => void woke.score(ScoreTarget("#server")).add(1)),
+  );
   return buildDatapack(dp);
 };
 
@@ -25,7 +35,10 @@ describe("ctx.wait", () => {
     sim.run("function t:f", { self: b, at: [10, 64, 0] });
     sim.run("function t:f", { self: c, at: [20, 64, 0] });
     sim.run("kill @s", { self: c });
-    const markers = () => sim.entities.filter((e) => e.type === "minecraft:marker").map((e) => (e.nbt.Pos as number[])[0]);
+    const markers = () =>
+      sim.entities
+        .filter((e) => e.type === "minecraft:marker")
+        .map((e) => (e.nbt.Pos as number[])[0]);
     for (let i = 0; i < 4; i++) sim.tick(); // t=6: a (due 5) woke, b (due 7) hasn't
     expect(markers()).toEqual([0]);
     sim.tick();

@@ -96,7 +96,12 @@ export const randomChanceWithBonus = (
   }
   // Before 1.21 only looting could scale a chance.
   if (id !== "minecraft:looting") {
-    unsupported(`Predicate randomChanceWithBonus for ${id}`, "1.21", v, "earlier versions only scale by looting");
+    unsupported(
+      `Predicate randomChanceWithBonus for ${id}`,
+      "1.21",
+      v,
+      "earlier versions only scale by looting",
+    );
   }
   return {
     ...conditionKey(v, "random_chance_with_looting"),

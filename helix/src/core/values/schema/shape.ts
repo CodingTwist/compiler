@@ -47,10 +47,15 @@ export type Shape =
       /** The key that picks the case, e.g. `type`. */
       readonly key: string;
       readonly f: readonly Field[];
-      readonly c: { readonly [id: string]: Gate & { readonly f: readonly Field[] } };
+      readonly c: {
+        readonly [id: string]: Gate & { readonly f: readonly Field[] };
+      };
       readonly rest?: Rest;
     }
-  | { readonly k: "union"; readonly a: readonly (Gate & { readonly s: Shape })[] }
+  | {
+      readonly k: "union";
+      readonly a: readonly (Gate & { readonly s: Shape })[];
+    }
   | {
       readonly k:
         | "text"

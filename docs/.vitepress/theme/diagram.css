@@ -1,10 +1,34 @@
 /* PlantUML's plain theme draws only #000 and #FFF, so swap those for theme variables. */
-.diagram { margin: 16px 0; overflow-x: auto; text-align: center; }
-.diagram svg { background: transparent !important; max-width: 100%; height: auto !important; }
-.diagram [fill="#000"] { fill: var(--vp-c-text-1); }
-.diagram [stroke="#000"] { stroke: var(--vp-c-text-2); }
-.diagram [fill="#FFF"], .diagram [fill="#FFFFFF"] { fill: var(--vp-c-bg-soft); }
-.diagram [stroke="#FFF"], .diagram [stroke="#FFFFFF"] { stroke: var(--vp-c-bg-soft); }
-.diagram polygon[fill="#000"] { fill: var(--vp-c-text-2); }
-.diagram [style*="stroke:#000"] { stroke: var(--vp-c-text-2) !important; }
-.diagram [style*="stroke:#FFF"] { stroke: var(--vp-c-bg-soft) !important; }
+.diagram {
+  margin: 16px 0;
+  overflow-x: auto;
+  text-align: center;
+}
+.diagram svg {
+  background: transparent !important;
+  max-width: 100%;
+  height: auto !important;
+}
+.diagram [fill="#000"] {
+  fill: var(--vp-c-text-1);
+}
+.diagram [stroke="#000"] {
+  stroke: var(--vp-c-text-2);
+}
+.diagram [fill="#FFF"],
+.diagram [fill="#FFFFFF"] {
+  fill: var(--vp-c-bg-soft);
+}
+.diagram [stroke="#FFF"],
+.diagram [stroke="#FFFFFF"] {
+  stroke: var(--vp-c-bg-soft);
+}
+.diagram polygon[fill="#000"] {
+  fill: var(--vp-c-text-2);
+}
+.diagram [style*="stroke:#000"] {
+  stroke: var(--vp-c-text-2) !important;
+}
+.diagram [style*="stroke:#FFF"] {
+  stroke: var(--vp-c-bg-soft) !important;
+}

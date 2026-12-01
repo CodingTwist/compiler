@@ -84,7 +84,12 @@ export class Objective {
 
   /** `scoreboard objectives remove`, into the ambient context or `ctx`. Clears every score. */
   remove(ctx?: FunctionContext): this {
-    this.emitIn(ctx, new ScoreboardNode(["objectives", "remove"], { objective: this.objective }));
+    this.emitIn(
+      ctx,
+      new ScoreboardNode(["objectives", "remove"], {
+        objective: this.objective,
+      }),
+    );
     return this;
   }
 
@@ -92,7 +97,10 @@ export class Objective {
   setDisplay(slot: string, ctx?: FunctionContext): this {
     this.emitIn(
       ctx,
-      new ScoreboardNode(["objectives", "setdisplay"], { slot, objective: this.objective }),
+      new ScoreboardNode(["objectives", "setdisplay"], {
+        slot,
+        objective: this.objective,
+      }),
     );
     return this;
   }

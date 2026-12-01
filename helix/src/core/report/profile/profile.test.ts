@@ -98,21 +98,50 @@ describe("profile report", () => {
   });
 
   it("splits the capture at each player change and mark, each with its own timings", () => {
-    const player = { name: "Sam", itemName: "", using: false, sneaking: false, sprinting: false };
-    const seg = (from: number, to: number, ns: number, frames = raw.frames) => ({ from, to, ns, calls: [], frames });
+    const player = {
+      name: "Sam",
+      itemName: "",
+      using: false,
+      sneaking: false,
+      sprinting: false,
+    };
+    const seg = (
+      from: number,
+      to: number,
+      ns: number,
+      frames = raw.frames,
+    ) => ({ from, to, ns, calls: [], frames });
     const report = dp.profileReport({
       ...raw,
       tickNs: [100, 100, 900, 700, 100],
       players: [
         { ...player, tick: 0, held: "" },
-        { ...player, tick: 2, held: "minecraft:crossbow", itemName: "Scoped", sneaking: true },
+        {
+          ...player,
+          tick: 2,
+          held: "minecraft:crossbow",
+          itemName: "Scoped",
+          sneaking: true,
+        },
       ],
       marks: [{ tick: 4, label: "put away" }],
       segments: [seg(0, 2, 200, []), seg(2, 4, 1600), seg(4, 5, 100, [])],
     });
-    expect(report.activity.map((s) => [s.from, s.to, s.avgNs, s.peakTick])).toEqual([[0, 2, 100, 0], [2, 4, 800, 2], [4, 5, 100, 4]]);
-    expect(report.activity[1].commands[0]).toMatchObject({ fn: "heavy", command: "say heavy" });
-    expect(report.activity[1].changes[0]).toMatchObject({ held: "minecraft:crossbow", sneaking: true });
+    expect(
+      report.activity.map((s) => [s.from, s.to, s.avgNs, s.peakTick]),
+    ).toEqual([
+      [0, 2, 100, 0],
+      [2, 4, 800, 2],
+      [4, 5, 100, 4],
+    ]);
+    expect(report.activity[1].commands[0]).toMatchObject({
+      fn: "heavy",
+      command: "say heavy",
+    });
+    expect(report.activity[1].changes[0]).toMatchObject({
+      held: "minecraft:crossbow",
+      sneaking: true,
+    });
   });
 
   it("rejects an unknown dump version", () => {

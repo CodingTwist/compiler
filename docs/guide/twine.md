@@ -17,12 +17,12 @@ const dp = DatapackFactory.create(RootModule, opts);
 `@Module({ name, area?, activeByDefault?, imports?, env? })` marks a class as a module.
 Modules not reachable through `imports` emit nothing.
 
-| Hook                                     | Runs                                       |
-| ---------------------------------------- | ------------------------------------------ |
-| `register(dp)`                           | once at build time                         |
-| `onLoad(ctx)`                            | on `load`                                  |
-| `onTick(ctx)`                            | each tick, while every parent area is on   |
-| `onActivate(ctx)` / `onDeactivate(ctx)`  | when an area turns on / off                |
+| Hook                                    | Runs                                     |
+| --------------------------------------- | ---------------------------------------- |
+| `register(dp)`                          | once at build time                       |
+| `onLoad(ctx)`                           | on `load`                                |
+| `onTick(ctx)`                           | each tick, while every parent area is on |
+| `onActivate(ctx)` / `onDeactivate(ctx)` | when an area turns on / off              |
 
 An `area: true` module skips its whole subtree's tick with one check while inactive.
 twine routes all tick work through one `minecraft:tick` entry.

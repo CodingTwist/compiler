@@ -6,12 +6,21 @@ describe("pack-declared symbols", () => {
     const declared = declaredSymbols(
       new Map([
         ["data/p/enchantment/fire_bolts.json", "{}"],
-        ["data/p/function/a/b.mcfunction", "scoreboard objectives add hp dummy"],
+        [
+          "data/p/function/a/b.mcfunction",
+          "scoreboard objectives add hp dummy",
+        ],
       ]),
     );
-    expect(isDeclaredByPack("Cannot find enchantment “p:fire_bolts”", declared)).toBe(true);
-    expect(isDeclaredByPack("Cannot find function “p:a/b”", declared)).toBe(true);
+    expect(
+      isDeclaredByPack("Cannot find enchantment “p:fire_bolts”", declared),
+    ).toBe(true);
+    expect(isDeclaredByPack("Cannot find function “p:a/b”", declared)).toBe(
+      true,
+    );
     expect(isDeclaredByPack("Cannot find objective “hp”", declared)).toBe(true);
-    expect(isDeclaredByPack("Cannot find enchantment “p:missing”", declared)).toBe(false);
+    expect(
+      isDeclaredByPack("Cannot find enchantment “p:missing”", declared),
+    ).toBe(false);
   });
 });

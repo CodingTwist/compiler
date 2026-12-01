@@ -66,7 +66,11 @@ export class Sim {
     this.time++;
     this.callTag("minecraft:tick");
     const due = this.scheduled.filter((s) => s.at <= this.time);
-    this.scheduled.splice(0, this.scheduled.length, ...this.scheduled.filter((s) => s.at > this.time));
+    this.scheduled.splice(
+      0,
+      this.scheduled.length,
+      ...this.scheduled.filter((s) => s.at > this.time),
+    );
     for (const s of due) this.chain(s.id, () => this.callCaught(s.id));
   }
 
@@ -79,7 +83,11 @@ export class Sim {
   /** Drops every queued run of `id`; returns how many there were. */
   unschedule(id: string): number {
     const before = this.scheduled.length;
-    this.scheduled.splice(0, before, ...this.scheduled.filter((s) => s.id !== id));
+    this.scheduled.splice(
+      0,
+      before,
+      ...this.scheduled.filter((s) => s.id !== id),
+    );
     return before - this.scheduled.length;
   }
 
@@ -125,7 +133,9 @@ export class Sim {
       return body();
     } catch (e) {
       if (!(e instanceof ChainLimit)) throw e;
-      this.errors.push(`chain limit: stopped after ${limit} commands (${root})`);
+      this.errors.push(
+        `chain limit: stopped after ${limit} commands (${root})`,
+      );
       return 0;
     } finally {
       this.quota = Infinity;
@@ -143,7 +153,9 @@ export class Sim {
     this.charge();
     const lines = body.split("\n");
     if (lines.some((l) => l.startsWith("$"))) {
-      const missing = [...body.matchAll(/\$\(([a-zA-Z0-9_]+)\)/g)].find(([, k]) => args?.[k] === undefined);
+      const missing = [...body.matchAll(/\$\(([a-zA-Z0-9_]+)\)/g)].find(
+        ([, k]) => args?.[k] === undefined,
+      );
       if (missing) {
         this.errors.push(`${id}: missing macro argument ${missing[1]}`);
         return 0;
@@ -151,7 +163,10 @@ export class Sim {
     }
     for (let line of lines) {
       if (!line.trim() || line.startsWith("#")) continue;
-      if (line.startsWith("$")) line = line.slice(1).replace(/\$\(([a-zA-Z0-9_]+)\)/g, (_, k) => String(args![k]));
+      if (line.startsWith("$"))
+        line = line
+          .slice(1)
+          .replace(/\$\(([a-zA-Z0-9_]+)\)/g, (_, k) => String(args![k]));
       try {
         runCommand(this, line, src);
       } catch (e) {
@@ -174,7 +189,12 @@ export class Sim {
 
   resetScore(holder: string, objective?: string): void {
     for (const key of this.scores.keys()) {
-      if (objective ? key === `${holder} ${objective}` : key.startsWith(`${holder} `)) this.scores.delete(key);
+      if (
+        objective
+          ? key === `${holder} ${objective}`
+          : key.startsWith(`${holder} `)
+      )
+        this.scores.delete(key);
     }
   }
 
@@ -188,7 +208,9 @@ export class Sim {
   /** Adds an entity. `Tags` and `UUID` in `nbt` become its tags and UUID. */
   summon(type: string, pos: V3, nbt: Compound = {}): SimEntity {
     const ints = nbt.UUID as number[] | undefined;
-    const uuid = ints ? uuidFromInts(ints) : canonicalUuid(`0-0-0-0-${(this.nextUuid++).toString(16)}`)!;
+    const uuid = ints
+      ? uuidFromInts(ints)
+      : canonicalUuid(`0-0-0-0-${(this.nextUuid++).toString(16)}`)!;
     const entity: SimEntity = {
       uuid,
       type: type.includes(":") ? type : `minecraft:${type}`,
@@ -207,26 +229,48 @@ export class Sim {
   /** Whether the block at `pos` is `id`, or in `#tag`. */
   blockIs(pos: V3, id: string): boolean {
     const [x, y, z] = pos.map(Math.floor);
-    const block = this.placed.get(`${x} ${y} ${z}`) ?? this.options.block?.(x, y, z) ?? "minecraft:air";
+    const block =
+      this.placed.get(`${x} ${y} ${z}`) ??
+      this.options.block?.(x, y, z) ??
+      "minecraft:air";
     return this.tagMembers("block", id).has(block);
   }
 
   /** Places `id` (block states dropped) at a block position. */
   setBlock(pos: V3, id: string): void {
     const name = id.split(/[[{]/)[0];
-    this.placed.set(pos.map(Math.floor).join(" "), name.includes(":") ? name : `minecraft:${name}`);
+    this.placed.set(
+      pos.map(Math.floor).join(" "),
+      name.includes(":") ? name : `minecraft:${name}`,
+    );
   }
 
-  private tagMembers(registry: string, id: string, seen = new Set<string>()): Set<string> {
-    if (!id.startsWith("#")) return new Set([id.includes(":") ? id : `minecraft:${id}`]);
-    const name = id.slice(1).includes(":") ? id.slice(1) : `minecraft:${id.slice(1)}`;
+  private tagMembers(
+    registry: string,
+    id: string,
+    seen = new Set<string>(),
+  ): Set<string> {
+    if (!id.startsWith("#"))
+      return new Set([id.includes(":") ? id : `minecraft:${id}`]);
+    const name = id.slice(1).includes(":")
+      ? id.slice(1)
+      : `minecraft:${id.slice(1)}`;
     const out = new Set<string>();
     if (seen.has(name)) return out;
     seen.add(name);
     const [ns, path] = name.split(":");
-    const json = this.file(ns, [`tags/${registry}`, `tags/${registry}s`], path, ".json");
-    const given = registry === "block" ? this.options.blockTags?.[name] : undefined;
-    if (!json && !given) throw new Error(`unknown ${registry} tag #${name}; pass block tags in SimOptions.blockTags`);
+    const json = this.file(
+      ns,
+      [`tags/${registry}`, `tags/${registry}s`],
+      path,
+      ".json",
+    );
+    const given =
+      registry === "block" ? this.options.blockTags?.[name] : undefined;
+    if (!json && !given)
+      throw new Error(
+        `unknown ${registry} tag #${name}; pass block tags in SimOptions.blockTags`,
+      );
     const values: unknown[] = json ? JSON.parse(json).values : given!;
     for (const v of values) {
       const member = typeof v === "string" ? v : (v as { id: string }).id;
@@ -237,14 +281,20 @@ export class Sim {
 
   private callTag(name: string): void {
     const [ns, path] = name.split(":");
-    if (!this.file(ns, ["tags/function", "tags/functions"], path, ".json")) return;
+    if (!this.file(ns, ["tags/function", "tags/functions"], path, ".json"))
+      return;
     // Like the game, each tag member is its own chain.
     for (const id of this.tagMembers("function", `#${name}`)) {
       this.chain(id, () => this.callCaught(id));
     }
   }
 
-  private file(ns: string, folders: string[], path: string, ext: string): string | undefined {
+  private file(
+    ns: string,
+    folders: string[],
+    path: string,
+    ext: string,
+  ): string | undefined {
     for (const folder of folders) {
       const body = this.files.get(`data/${ns}/${folder}/${path}${ext}`);
       if (body !== undefined) return body;

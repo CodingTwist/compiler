@@ -20,7 +20,9 @@ describe("latestProfile", () => {
 
   it("labels a dump with when it was written", () => {
     const ms = new Date(2026, 9, 18, 6, 55, 24).getTime();
-    expect(dumpTime(`/w/profile-${ms}.json`, ms + 3 * 60_000)).toBe("Sun 18 Oct 06:55:24 (3 min ago)");
+    expect(dumpTime(`/w/profile-${ms}.json`, ms + 3 * 60_000)).toBe(
+      "Sun 18 Oct 06:55:24 (3 min ago)",
+    );
     expect(dumpTime("/w/other.json")).toBe("other.json");
   });
 });

@@ -24,6 +24,9 @@ it("keeps compounding that fall", async () => {
   for (let k = 0; k < 5; k++) {
     expected = (expected - 0.08) * 0.98;
     await mc.tick(1);
-    expect((await mc.entity({ tag: "drop" })).motion[1]).toBeCloseTo(expected, 6);
+    expect((await mc.entity({ tag: "drop" })).motion[1]).toBeCloseTo(
+      expected,
+      6,
+    );
   }
 });

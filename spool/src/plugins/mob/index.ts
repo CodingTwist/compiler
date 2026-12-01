@@ -14,6 +14,12 @@
 export { defineMob, MobBuilder } from "./builder";
 export { Mob, type MobFn, type Relay } from "./emit";
 export type { Gesture } from "./gesture";
-export type { MobOptions, MobDifficulty, MobState, MobStates, MobTick } from "./types";
+export type {
+  MobOptions,
+  MobDifficulty,
+  MobState,
+  MobStates,
+  MobTick,
+} from "./types";
 export type { MobPreview } from "./preview/rig";
 export { writeMobPreview, type MobPreviewOpts } from "./preview";

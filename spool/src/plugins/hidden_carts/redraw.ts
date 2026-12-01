@@ -1,4 +1,13 @@
-import { Block, BLOCK_TAGS, BlockState, EntityType, Minecart, Range, Selector, Trigger } from "helix";
+import {
+  Block,
+  BLOCK_TAGS,
+  BlockState,
+  EntityType,
+  Minecart,
+  Range,
+  Selector,
+  Trigger,
+} from "helix";
 import type { Datapack, FunctionRef, ModelRef } from "helix";
 import { cartModel } from "./model";
 
@@ -9,11 +18,36 @@ const DRAWN = "hidden_carts.drawn";
 const CARTS = [
   { type: "minecraft:minecart", at: "north_up", offset: 6 },
   { type: "minecraft:chest_minecart", at: "south_up", offset: 8, chest: true },
-  { type: "minecraft:furnace_minecart", at: "east_up", offset: 6, block: "minecraft:block/furnace" },
-  { type: "minecraft:hopper_minecart", at: "west_up", offset: 1, block: "minecraft:block/hopper" },
-  { type: "minecraft:tnt_minecart", at: "up_north", offset: 6, block: "minecraft:block/tnt" },
-  { type: "minecraft:spawner_minecart", at: "up_south", offset: 6, block: "minecraft:block/spawner" },
-  { type: "minecraft:command_block_minecart", at: "up_east", offset: 6, block: "minecraft:block/command_block" },
+  {
+    type: "minecraft:furnace_minecart",
+    at: "east_up",
+    offset: 6,
+    block: "minecraft:block/furnace",
+  },
+  {
+    type: "minecraft:hopper_minecart",
+    at: "west_up",
+    offset: 1,
+    block: "minecraft:block/hopper",
+  },
+  {
+    type: "minecraft:tnt_minecart",
+    at: "up_north",
+    offset: 6,
+    block: "minecraft:block/tnt",
+  },
+  {
+    type: "minecraft:spawner_minecart",
+    at: "up_south",
+    offset: 6,
+    block: "minecraft:block/spawner",
+  },
+  {
+    type: "minecraft:command_block_minecart",
+    at: "up_east",
+    offset: 6,
+    block: "minecraft:block/command_block",
+  },
 ] as const;
 
 /** The jigsaw orientations left as vanilla draws them. */
@@ -37,32 +71,65 @@ export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
   const models = new Map<string, ModelRef>();
   for (const c of CARTS) {
     const name = `minecart_${c.offset}${"chest" in c ? "_chest" : ""}`;
-    if (!models.has(name)) models.set(name, dp.blockModel(name, cartModel(dp.name, c.offset, "chest" in c)));
+    if (!models.has(name))
+      models.set(
+        name,
+        dp.blockModel(name, cartModel(dp.name, c.offset, "chest" in c)),
+      );
     const body = models.get(name)!;
     const when = { orientation: c.at };
     state.part({ when, apply: { model: body.render() } });
     if ("block" in c) state.part({ when, apply: { model: c.block } });
   }
   for (const { at, ...turn } of VANILLA_JIGSAW)
-    state.part({ when: { orientation: at }, apply: { model: "minecraft:block/jigsaw", ...turn } });
+    state.part({
+      when: { orientation: at },
+      apply: { model: "minecraft:block/jigsaw", ...turn },
+    });
   dp.blockState("jigsaw", state);
 
   // One scan for every cart type; the type is only checked on a new cart.
-  const carts = dp.entityTypeTag("carts", CARTS.map((c) => EntityType(c.type)));
+  const carts = dp.entityTypeTag(
+    "carts",
+    CARTS.map((c) => EntityType(c.type)),
+  );
   const draw = dp.createFunction("draw").build((ctx) => {
     for (const c of CARTS)
       ctx
         .execute()
         .ifEntity(Selector.self().type(EntityType(c.type)))
-        .run((b) => b.entity(Selector.self()).mergeAll(Minecart({ displayState: Block("minecraft:jigsaw").state({ orientation: c.at }) })));
+        .run((b) =>
+          b
+            .entity(Selector.self())
+            .mergeAll(
+              Minecart({
+                displayState: Block("minecraft:jigsaw").state({
+                  orientation: c.at,
+                }),
+              }),
+            ),
+        );
     ctx.tag().add(Selector.self(), DRAWN);
   });
-  const fresh = () => Selector.allEntities().type(carts).notTag(DRAWN).notTag(hidden);
-  dp.event("placed", Trigger.itemUsedOnBlock({ block: Block.tag(BLOCK_TAGS.RAILS) }), (ctx) =>
-    ctx.execute().at(Selector.self()).as(fresh().distance(Range.atMost(8))).run((b) => b.call(draw)),
+  const fresh = () =>
+    Selector.allEntities().type(carts).notTag(DRAWN).notTag(hidden);
+  dp.event(
+    "placed",
+    Trigger.itemUsedOnBlock({ block: Block.tag(BLOCK_TAGS.RAILS) }),
+    (ctx) =>
+      ctx
+        .execute()
+        .at(Selector.self())
+        .as(fresh().distance(Range.atMost(8)))
+        .run((b) => b.call(draw)),
   );
   // ponytail: up to a second invisible for unplaced carts; a faster period if that shows.
   return dp.createFunction("tick", "tick").build((ctx) =>
-    ctx.if(dp.timing.phaseGate(dp, 20), (c) => c.execute().as(fresh()).run((b) => b.call(draw))),
+    ctx.if(dp.timing.phaseGate(dp, 20), (c) =>
+      c
+        .execute()
+        .as(fresh())
+        .run((b) => b.call(draw)),
+    ),
   );
 }

@@ -1,26 +1,31 @@
 import { Pos, Range } from "helix";
 import type { FunctionContext, FunctionRef } from "helix";
-import { byDifficulty as dispatchDifficulty, type Difficulty } from "../../difficulty";
+import {
+  byDifficulty as dispatchDifficulty,
+  type Difficulty,
+} from "../../difficulty";
 import type { MobParts } from "./parts";
 
 /** Emits `<mob>/summon` */
-export function registerSummon<S extends string>(
-  m: MobParts<S>,
-): void {
+export function registerSummon<S extends string>(m: MobParts<S>): void {
   const fresh = `${m.name}.new`;
   m.add(
     "summon",
     m.fn(
       "summon",
       (ctx) => {
-      // Summoned separately and mounted, so the same rig can ride any mob.
-      ctx.summon(m.def.nbt.tagged(m.name, fresh), Pos.rel(0, 0, 0));
-      // Just summoned here, so `..1` keeps the scans to nearby chunks.
-      const here = Range.atMost(1);
-      m.rig.summonOn(ctx, () => m.mobs.tag(fresh).distance(here).limit(1), onDifficultyFn(m));
-      m.verObj.score(m.mobs.tag(fresh).distance(here)).set(m.version);
-      m.onSummon?.(ctx, () => m.mobs.tag(fresh).distance(here));
-      ctx.tag().remove(m.mobs.tag(fresh).distance(here), fresh);
+        // Summoned separately and mounted, so the same rig can ride any mob.
+        ctx.summon(m.def.nbt.tagged(m.name, fresh), Pos.rel(0, 0, 0));
+        // Just summoned here, so `..1` keeps the scans to nearby chunks.
+        const here = Range.atMost(1);
+        m.rig.summonOn(
+          ctx,
+          () => m.mobs.tag(fresh).distance(here).limit(1),
+          onDifficultyFn(m),
+        );
+        m.verObj.score(m.mobs.tag(fresh).distance(here)).set(m.version);
+        m.onSummon?.(ctx, () => m.mobs.tag(fresh).distance(here));
+        ctx.tag().remove(m.mobs.tag(fresh).distance(here), fresh);
       },
       { public: true },
     ),

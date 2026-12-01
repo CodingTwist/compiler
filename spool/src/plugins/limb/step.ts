@@ -8,7 +8,7 @@ import {
   and,
   math,
   not,
-  Unit
+  Unit,
 } from "helix";
 import type { FunctionContext, FunctionRef, ScoreVec3 } from "helix";
 import type { LimbState } from "./state";

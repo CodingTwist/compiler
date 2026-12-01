@@ -20,13 +20,7 @@ export function tickOneBody<S extends string>(
   for (const g of m.def.gestures) {
     // The fall is emitted before the trigger, or a gesture started this tick would end immediately.
     if (!g.sequenced) {
-      m.poseMembers(
-        ctx,
-        ctx.self.tag(m.gestureTag(g)),
-        g,
-        undefined,
-        g.fall,
-      );
+      m.poseMembers(ctx, ctx.self.tag(m.gestureTag(g)), g, undefined, g.fall);
       ctx.tag().remove(ctx.self.tag(m.gestureTag(g)), m.gestureTag(g));
     }
     if (g.cooldown !== 0) {

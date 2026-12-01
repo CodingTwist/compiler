@@ -17,7 +17,10 @@ export interface ServerOptions {
 }
 
 /** Builds `dp`, starts the agent and waits for the bridge to accept a connection. */
-export async function server(dp: Datapack, opts: ServerOptions = {}): Promise<Mc> {
+export async function server(
+  dp: Datapack,
+  opts: ServerOptions = {},
+): Promise<Mc> {
   const pack = path.join(build.packs, dp.name);
   fs.rmSync(build.packs, { recursive: true, force: true });
   await dp.writeDatapack(pack);
@@ -40,7 +43,11 @@ export async function server(dp: Datapack, opts: ServerOptions = {}): Promise<Mc
         if (found) resolve(Number(found[1]));
       });
     proc.once("exit", () =>
-      reject(new Error(`the proof agent exited before the bridge opened:\n${log.slice(-20).join("\n")}`)),
+      reject(
+        new Error(
+          `the proof agent exited before the bridge opened:\n${log.slice(-20).join("\n")}`,
+        ),
+      ),
     );
   });
 

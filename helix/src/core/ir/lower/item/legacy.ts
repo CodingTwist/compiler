@@ -13,10 +13,9 @@ export function legacyNbt(s: ItemState, version: VersionProfile): string {
     unsupported("Item.consumable()", "1.21.2", version);
   if (s.itemName !== undefined)
     unsupported("Item.itemName()", "1.20.5", version);
-  if (s.vanilla.length > 0)
-    unsupported("Item.set()", "1.20.5", version);
+  if (s.vanilla.length > 0) unsupported("Item.set()", "1.20.5", version);
   if (s.writtenBook !== undefined) {
-unsupported("Item.writtenBook()", "1.20.5", version);
+    unsupported("Item.writtenBook()", "1.20.5", version);
   }
   const nbt: string[] = [];
   const display: string[] = [];

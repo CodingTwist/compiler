@@ -64,7 +64,11 @@ export async function validateDatapack(
   const fluids = Object.entries(je.dependency.Fluids).filter(([id]) =>
     dp.version.registries.fluids.has(`minecraft:${id}`),
   );
-  fs.writeFileSync(fluidsPath, JSON.stringify(Object.fromEntries(fluids)), "utf-8");
+  fs.writeFileSync(
+    fluidsPath,
+    JSON.stringify(Object.fromEntries(fluids)),
+    "utf-8",
+  );
 
   const rootUri = pathToFileURL(root).toString() + "/";
   const cacheUri = pathToFileURL(cacheDir).toString() + "/";

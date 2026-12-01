@@ -44,7 +44,10 @@ export async function profileTui(opts: {
 
   const state = rootState();
   let shown = load(file);
-  const onEffect = (effect: "quit" | "open" | "reload", row: Row | undefined): string | void => {
+  const onEffect = (
+    effect: "quit" | "open" | "reload",
+    row: Row | undefined,
+  ): string | void => {
     if (effect === "open")
       return open(root, row, (msg) => {
         shown.status = msg;
@@ -54,7 +57,14 @@ export async function profileTui(opts: {
     shown.status = `reloaded ${shown.status}`;
     draw();
   };
-  const app = () => <App data={shown.data} status={shown.status} state={state} onEffect={onEffect} />;
+  const app = () => (
+    <App
+      data={shown.data}
+      status={shown.status}
+      state={state}
+      onEffect={onEffect}
+    />
+  );
 
   // Alternate screen, so quitting gives the terminal back as it was.
   process.stdout.write("\x1b[?1049h");
@@ -84,15 +94,26 @@ export async function profileTui(opts: {
 }
 
 /** Opens the row's TS line in the editor; returns the status line. */
-function open(root: string, r: Row | undefined, failed: (msg: string) => void): string {
+function open(
+  root: string,
+  r: Row | undefined,
+  failed: (msg: string) => void,
+): string {
   const m = r?.source && /^(.*):(\d+):(\d+)$/.exec(r.source);
   if (!m) return "no TS line for this row (build with debug.sources)";
   // `@twine/src/x.ts` is under that package's folder, linked into node_modules.
   const pkg = /^@([^/]+)\/(.*)$/.exec(m[1]);
-  const abs = pkg ? path.join(root, "node_modules", pkg[1], pkg[2]) : path.resolve(root, m[1]);
+  const abs = pkg
+    ? path.join(root, "node_modules", pkg[1], pkg[2])
+    : path.resolve(root, m[1]);
   const editor = process.env.HELIX_EDITOR ?? "code";
-  spawn(editor, ["-g", `${abs}:${m[2]}:${m[3]}`], { detached: true, stdio: "ignore" })
-    .on("error", () => failed(`couldn't run ${editor} (set HELIX_EDITOR): ${abs}:${m[2]}`))
+  spawn(editor, ["-g", `${abs}:${m[2]}:${m[3]}`], {
+    detached: true,
+    stdio: "ignore",
+  })
+    .on("error", () =>
+      failed(`couldn't run ${editor} (set HELIX_EDITOR): ${abs}:${m[2]}`),
+    )
     .unref();
   return `opened ${abs}:${m[2]}`;
 }

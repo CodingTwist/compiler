@@ -20,11 +20,17 @@ describe("Component", () => {
   });
 
   it("renders a shadow colour as a signed ARGB int", () => {
-    expect(componentString(Component(text("hi").shadowColor(0xff000000)))).toBe('{"text":"hi","shadow_color":-16777216}');
+    expect(componentString(Component(text("hi").shadowColor(0xff000000)))).toBe(
+      '{"text":"hi","shadow_color":-16777216}',
+    );
   });
 
   it("rejects a shadow colour before 1.21.4", () => {
-    expect(() => componentString(Component(text("hi").shadowColor(0)), { version: v1_20_4 })).toThrow(/1.21.4/);
+    expect(() =>
+      componentString(Component(text("hi").shadowColor(0)), {
+        version: v1_20_4,
+      }),
+    ).toThrow(/1.21.4/);
   });
 });
 
@@ -32,18 +38,34 @@ describe("nbt components", () => {
   it("joins a list, parsed as text, with the given separator", () => {
     const dp = new Datapack("t", v26_3);
     dp.public("f").build((ctx) =>
-      ctx.tellraw(Selector.allPlayers(), ctx.storage(new Storage("t:out")).at(NbtPath("story[]")).interpret().separator(text(""))),
+      ctx.tellraw(
+        Selector.allPlayers(),
+        ctx
+          .storage(new Storage("t:out"))
+          .at(NbtPath("story[]"))
+          .interpret()
+          .separator(text("")),
+      ),
     );
     buildDatapack(dp);
-    expect(dp.files.get("f")).toBe('tellraw @a {"nbt":"story[]","storage":"t:out","interpret":true,"separator":{"text":""}}');
+    expect(dp.files.get("f")).toBe(
+      'tellraw @a {"nbt":"story[]","storage":"t:out","interpret":true,"separator":{"text":""}}',
+    );
   });
 });
 
 describe("click events", () => {
   it("opens a dialog on 1.21.6+", () => {
     const dp = new Datapack("t", v26_3);
-    dp.public("f").build((ctx) => ctx.tellraw(Selector.allPlayers(), text("[Reply]").onClick(click.dialog(Dialog("t:chat")))));
+    dp.public("f").build((ctx) =>
+      ctx.tellraw(
+        Selector.allPlayers(),
+        text("[Reply]").onClick(click.dialog(Dialog("t:chat"))),
+      ),
+    );
     buildDatapack(dp);
-    expect(dp.files.get("f")).toBe('tellraw @a {"text":"[Reply]","click_event":{"action":"show_dialog","dialog":"t:chat"}}');
+    expect(dp.files.get("f")).toBe(
+      'tellraw @a {"text":"[Reply]","click_event":{"action":"show_dialog","dialog":"t:chat"}}',
+    );
   });
 });

@@ -53,13 +53,19 @@ describe("loot tables", () => {
     dp.lootTable(
       "x",
       new LootTableDef("chest").pool(
-        new LootPool().rolls({ min: 1, max: 3 }).item(Item.DIAMOND.count(3)).item(Item.STICK.count(2).named("Rod")),
+        new LootPool()
+          .rolls({ min: 1, max: 3 })
+          .item(Item.DIAMOND.count(3))
+          .item(Item.STICK.count(2).named("Rod")),
       ),
     );
     const pool = emitted(dp, "data/testpack/loot_table/x.json").pools[0];
     expect(pool.rolls).toEqual({ type: "minecraft:uniform", min: 1, max: 3 });
     expect(pool.entries[0].functions).toBeUndefined();
-    expect(pool.entries[0].modifier).toMatchObject({ type: "minecraft:set_count", count: 3 });
+    expect(pool.entries[0].modifier).toMatchObject({
+      type: "minecraft:set_count",
+      count: 3,
+    });
     expect(pool.entries[1].modifier.type).toBe("minecraft:sequence");
     expect(pool.entries[1].modifier.functions).toHaveLength(2);
   });
@@ -123,23 +129,39 @@ describe("item modifiers", () => {
 
   it("emits set_item as the bare item id", () => {
     const dp = new Datapack("testpack", v26_3);
-    dp.itemModifier("swap", new ItemModifier().apply(LootFunction.setItem(Item.SPYGLASS)));
-    expect(emitted(dp, "data/testpack/item_modifier/swap.json")).toEqual({ type: "minecraft:set_item", item: "minecraft:spyglass" });
+    dp.itemModifier(
+      "swap",
+      new ItemModifier().apply(LootFunction.setItem(Item.SPYGLASS)),
+    );
+    expect(emitted(dp, "data/testpack/item_modifier/swap.json")).toEqual({
+      type: "minecraft:set_item",
+      item: "minecraft:spyglass",
+    });
   });
 
   it("rejects set_item with components, which it would drop", () => {
-    expect(() => LootFunction.setItem(Item.SPYGLASS.named("x"))).toThrow(/setComponents/);
+    expect(() => LootFunction.setItem(Item.SPYGLASS.named("x"))).toThrow(
+      /setComponents/,
+    );
   });
 
   it("keys each function by type from 26.3", () => {
     const dp = new Datapack("testpack", v26_3);
     dp.itemModifier("two", new ItemModifier().apply(LootFunction.setCount(2)));
-    expect(emitted(dp, "data/testpack/item_modifier/two.json")).toEqual({ type: "minecraft:set_count", count: 2 });
+    expect(emitted(dp, "data/testpack/item_modifier/two.json")).toEqual({
+      type: "minecraft:set_count",
+      count: 2,
+    });
   });
 
   it("wraps several functions in a sequence from 26.3", () => {
     const dp = new Datapack("testpack", v26_3);
-    dp.itemModifier("two", new ItemModifier().apply(LootFunction.setCount(2)).apply(LootFunction.setCustomData({ a: 1 })));
+    dp.itemModifier(
+      "two",
+      new ItemModifier()
+        .apply(LootFunction.setCount(2))
+        .apply(LootFunction.setCustomData({ a: 1 })),
+    );
     expect(emitted(dp, "data/testpack/item_modifier/two.json")).toEqual({
       type: "minecraft:sequence",
       functions: [
@@ -151,13 +173,20 @@ describe("item modifiers", () => {
 
   it("writes a removed component as !id in set_components", () => {
     const dp = new Datapack("testpack", v26_3);
-    const fresh = Item.STONE.set("enchantment_glint_override", true).remove(DataComponentType("enchantment_glint_override"));
-    dp.itemModifier("unglint", new ItemModifier().apply(LootFunction.setComponents(fresh)));
+    const fresh = Item.STONE.set("enchantment_glint_override", true).remove(
+      DataComponentType("enchantment_glint_override"),
+    );
+    dp.itemModifier(
+      "unglint",
+      new ItemModifier().apply(LootFunction.setComponents(fresh)),
+    );
     expect(emitted(dp, "data/testpack/item_modifier/unglint.json")).toEqual({
       type: "minecraft:set_components",
       components: { "!minecraft:enchantment_glint_override": {} },
     });
-    expect(renderValue(Item.STONE.remove(DataComponentType("lore")), v26_3)).toBe("minecraft:stone[!minecraft:lore]");
+    expect(
+      renderValue(Item.STONE.remove(DataComponentType("lore")), v26_3),
+    ).toBe("minecraft:stone[!minecraft:lore]");
   });
 
   it("emits set_enchantments and set_custom_data", () => {
@@ -165,17 +194,33 @@ describe("item modifiers", () => {
     dp.itemModifier(
       "mod",
       new ItemModifier()
-        .apply(LootFunction.setEnchantments([[Enchantment("testpack:scope"), 0]], true))
+        .apply(
+          LootFunction.setEnchantments(
+            [[Enchantment("testpack:scope"), 0]],
+            true,
+          ),
+        )
         .apply(LootFunction.setCustomData({ gui: { preview: 1 } })),
     );
     expect(emitted(dp, "data/testpack/item_modifier/mod.json")).toEqual([
-      { function: "minecraft:set_enchantments", enchantments: { "testpack:scope": 0 }, add: true },
+      {
+        function: "minecraft:set_enchantments",
+        enchantments: { "testpack:scope": 0 },
+        add: true,
+      },
       { function: "minecraft:set_custom_data", tag: "{gui:{preview:1}}" },
     ]);
   });
   it("emits copy_custom_data from storage", () => {
     const dp = new Datapack("testpack", v1_21_4);
-    dp.itemModifier("mag", new ItemModifier().apply(LootFunction.copyCustomData(Id("testpack:tmp"), [[NbtPath("it"), NbtPath("mag")]])));
+    dp.itemModifier(
+      "mag",
+      new ItemModifier().apply(
+        LootFunction.copyCustomData(Id("testpack:tmp"), [
+          [NbtPath("it"), NbtPath("mag")],
+        ]),
+      ),
+    );
     expect(emitted(dp, "data/testpack/item_modifier/mag.json")).toEqual({
       function: "minecraft:copy_custom_data",
       source: { type: "minecraft:storage", source: "testpack:tmp" },
@@ -185,10 +230,21 @@ describe("item modifiers", () => {
   it("emits set_lore with storage text resolved as this", () => {
     const dp = new Datapack("testpack", v1_21_4);
     const count = NbtRef.storage(new Storage("testpack:tmp"), NbtPath("n"));
-    dp.itemModifier("tip", new ItemModifier().apply(LootFunction.setLore(["Ammo", [text("Left: "), count]])));
+    dp.itemModifier(
+      "tip",
+      new ItemModifier().apply(
+        LootFunction.setLore(["Ammo", [text("Left: "), count]]),
+      ),
+    );
     expect(emitted(dp, "data/testpack/item_modifier/tip.json")).toEqual({
       function: "minecraft:set_lore",
-      lore: [{ text: "Ammo" }, { text: "", extra: [{ text: "Left: " }, { nbt: "n", storage: "testpack:tmp" }] }],
+      lore: [
+        { text: "Ammo" },
+        {
+          text: "",
+          extra: [{ text: "Left: " }, { nbt: "n", storage: "testpack:tmp" }],
+        },
+      ],
       mode: "replace_all",
       entity: "this",
     });
@@ -215,15 +271,17 @@ describe("recipes", () => {
 
   it("uses the legacy `{item}` ingredient/result shape + plural folder on pre-1.21", () => {
     const dp = new Datapack("testpack", v1_20_4);
-    dp.recipe(
-      "sticks",
-      RecipeDef.shapeless([Item.OAK_PLANKS], Item.STICK, 4),
-    );
+    dp.recipe("sticks", RecipeDef.shapeless([Item.OAK_PLANKS], Item.STICK, 4));
     const json = emitted(dp, "data/testpack/recipes/sticks.json");
     expect(json.ingredients[0]).toEqual({ item: "minecraft:oak_planks" });
     expect(json.result).toMatchObject({ item: "minecraft:stick", count: 4 });
-    dp.recipe("planks", RecipeDef.shapeless([Item.tag(ITEM_TAGS.PLANKS)], Item.STICK));
-    expect(emitted(dp, "data/testpack/recipes/planks.json").ingredients[0]).toEqual({ tag: "minecraft:planks" });
+    dp.recipe(
+      "planks",
+      RecipeDef.shapeless([Item.tag(ITEM_TAGS.PLANKS)], Item.STICK),
+    );
+    expect(
+      emitted(dp, "data/testpack/recipes/planks.json").ingredients[0],
+    ).toEqual({ tag: "minecraft:planks" });
   });
 });
 

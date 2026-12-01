@@ -63,4 +63,3 @@ export function toSnbt(value: NbtInput, version: VersionProfile): string {
     .map(([k, v]) => `${BARE_KEY.test(k) ? k : quote(k)}:${toSnbt(v, version)}`)
     .join(",")}}`;
 }
-

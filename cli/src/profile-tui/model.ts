@@ -1,6 +1,11 @@
 // Turns a dump into the TUI's rows: the pack's functions, the hottest commands, or one
 // function's lines with what each one calls folded in. Pure.
-import type { ProfileDump, ProfileDumpSpan, ProfileReport, ProfileSpanReport } from "helix";
+import type {
+  ProfileDump,
+  ProfileDumpSpan,
+  ProfileReport,
+  ProfileSpanReport,
+} from "helix";
 import { describeChanges } from "../report/profile.js";
 
 /** One row on screen. Times are per tick (or for the one worst tick). */
@@ -41,7 +46,10 @@ export interface ViewState {
 }
 
 /** The root screen: every function, per tick. */
-export const root = (): ViewState => ({ stack: [{ tab: "functions", span: "average", sel: 0, top: 0 }], order: "cost" });
+export const root = (): ViewState => ({
+  stack: [{ tab: "functions", span: "average", sel: 0, top: 0 }],
+  order: "cost",
+});
 
 /** A loaded dump and the report matched against the pack. */
 export interface Data {
@@ -57,8 +65,14 @@ export function spanOf(
   d: Data,
   span: Screen["span"],
 ): { raw: ProfileDumpSpan; rep: ProfileSpanReport; per: number } {
-  const stretch = typeof span === "number" ? d.report.activity[span] : undefined;
-  if (stretch) return { raw: d.dump.segments![span as number], rep: stretch, per: stretch.to - stretch.from };
+  const stretch =
+    typeof span === "number" ? d.report.activity[span] : undefined;
+  if (stretch)
+    return {
+      raw: d.dump.segments![span as number],
+      rep: stretch,
+      per: stretch.to - stretch.from,
+    };
   return span === "worst" && d.report.worstTick.index >= 0
     ? { raw: d.dump.worstTick, rep: d.report.worstTick, per: 1 }
     : { raw: d.dump, rep: d.report, per: Math.max(d.report.ticks, 1) };
@@ -120,13 +134,17 @@ function inside(
     into.set(key, (into.get(key) ?? 0) + f.selfNs);
   }
   const fn = id.startsWith(`${d.ns}:`) ? id.slice(d.ns.length + 1) : id;
-  const info = new Map(rep.commands.filter((c) => c.fn === fn).map((c) => [c.command, c]));
+  const info = new Map(
+    rep.commands.filter((c) => c.fn === fn).map((c) => [c.command, c]),
+  );
   const used = new Set<string>();
   const rows: Row[] = [];
   for (const [cmd, self] of own) {
     // The dump keeps function stacks, not which line called; a line naming the callee did.
     const child = [...kids.keys()].find(
-      (k) => !used.has(k) && new RegExp(`function ${escape(k)}(?![\\w/.:-])`).test(cmd),
+      (k) =>
+        !used.has(k) &&
+        new RegExp(`function ${escape(k)}(?![\\w/.:-])`).test(cmd),
     );
     if (child) used.add(child);
     const c = info.get(cmd);
@@ -144,7 +162,14 @@ function inside(
   // Called some other way (a tag, a macro line, a schedule).
   for (const [k, ns] of kids)
     if (!used.has(k))
-      rows.push({ key: `→${k}`, ns: ns / per, selfNs: 0, fn, text: `→ ${k}`, drill: k });
+      rows.push({
+        key: `→${k}`,
+        ns: ns / per,
+        selfNs: 0,
+        fn,
+        text: `→ ${k}`,
+        drill: k,
+      });
   return order === "line"
     ? rows.sort((a, b) => (a.line ?? 1e9) - (b.line ?? 1e9))
     : rows.sort((a, b) => b.ns - a.ns);

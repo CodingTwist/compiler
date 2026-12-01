@@ -17,7 +17,8 @@ export function internReads(dp: Datapack, files: Map<string, string>): void {
   const compute = (text: string) => text.includes("compute ");
   for (const text of dp.files.values()) {
     if (!compute(text)) continue;
-    for (const [read] of text.matchAll(READ)) counts.set(read, (counts.get(read) ?? 0) + 1);
+    for (const [read] of text.matchAll(READ))
+      counts.set(read, (counts.get(read) ?? 0) + 1);
   }
 
   const ids = new Map<string, string>();
@@ -25,13 +26,18 @@ export function internReads(dp: Datapack, files: Map<string, string>): void {
     if (n < 2) continue;
     const path = `zzz/${ids.size.toString(36)}`;
     ids.set(read, `"${dp.name}:${path}"`);
-    const registry = read.startsWith('{"type":"from_int"') ? "context_float_provider" : "context_int_provider";
+    const registry = read.startsWith('{"type":"from_int"')
+      ? "context_float_provider"
+      : "context_int_provider";
     files.set(`data/${dp.name}/${registry}/${path}.json`, read);
   }
   if (ids.size === 0) return;
 
   for (const [fn, text] of dp.files) {
     if (!compute(text)) continue;
-    dp.files.set(fn, text.replace(READ, (read) => ids.get(read) ?? read));
+    dp.files.set(
+      fn,
+      text.replace(READ, (read) => ids.get(read) ?? read),
+    );
   }
 }

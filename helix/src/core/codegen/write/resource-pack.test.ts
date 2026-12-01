@@ -18,7 +18,9 @@ describe("dp.postEffect", () => {
     await writeResourcePack(dp, path.join(tmp, "out"));
 
     dp.postEffect("rol");
-    await expect(writeResourcePack(dp, path.join(tmp, "out"))).rejects.toThrow("t:rol");
+    await expect(writeResourcePack(dp, path.join(tmp, "out"))).rejects.toThrow(
+      "t:rol",
+    );
     fs.rmSync(tmp, { recursive: true });
   });
 });
@@ -27,15 +29,22 @@ describe("dp.texture", () => {
   it("returns the id, and the write fails when its png is missing", async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "helix-rp-"));
     const assets = path.join(tmp, "assets");
-    fs.mkdirSync(path.join(assets, "t", "textures", "item"), { recursive: true });
-    fs.writeFileSync(path.join(assets, "t", "textures", "item", "wand.png"), "");
+    fs.mkdirSync(path.join(assets, "t", "textures", "item"), {
+      recursive: true,
+    });
+    fs.writeFileSync(
+      path.join(assets, "t", "textures", "item", "wand.png"),
+      "",
+    );
 
     const dp = new Datapack("t", v26_3).addAssets(assets);
     expect(dp.texture("item/wand").render()).toBe("t:item/wand");
     await writeResourcePack(dp, path.join(tmp, "out"));
 
     dp.texture("item/wnad");
-    await expect(writeResourcePack(dp, path.join(tmp, "out"))).rejects.toThrow("t:item/wnad");
+    await expect(writeResourcePack(dp, path.join(tmp, "out"))).rejects.toThrow(
+      "t:item/wnad",
+    );
     fs.rmSync(tmp, { recursive: true });
   });
 });

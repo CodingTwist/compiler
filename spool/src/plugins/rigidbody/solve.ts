@@ -7,7 +7,11 @@ import type { RigidTuning } from "./tuning";
 type Contact = ReturnType<RigidState["contact"]>;
 
 /** Velocity of the contact point on this body, relative to the other body's for a paired slot. */
-function relativeVelocity(s: RigidState, c: Contact, paired: boolean): MathExpr {
+function relativeVelocity(
+  s: RigidState,
+  c: Contact,
+  paired: boolean,
+): MathExpr {
   const own = math`${s.body.vel} + cross(${s.body.spin}, ${c.r})`;
   if (!paired) return own;
   const { vel, spin } = s.other;
@@ -20,7 +24,13 @@ function relativeVelocity(s: RigidState, c: Contact, paired: boolean): MathExpr 
  * A cube's inertia is the same about every axis, so this is `invMass + invInertia·|rxd|^2` for
  * each body - no contact-frame matrices needed.
  */
-function inverseMass(s: RigidState, c: Contact, dir: ScoreVec3, len: Score | number, paired: boolean): MathExpr {
+function inverseMass(
+  s: RigidState,
+  c: Contact,
+  dir: ScoreVec3,
+  len: Score | number,
+  paired: boolean,
+): MathExpr {
   const arm = s.vector("arm");
   const { invMass: im, invInertia: ii } = s.body;
   math`cross(${c.r}, ${dir}) / ${len}`.into(arm);
@@ -35,7 +45,12 @@ function inverseMass(s: RigidState, c: Contact, dir: ScoreVec3, len: Score | num
  * Readies a fresh contact for solving: lever arms, effective mass along the normal, bounce
  * target, and zeroed accumulated impulses. Run as the body, once the contact is found.
  */
-export function prepareContact(s: RigidState, t: RigidTuning, ctx: FunctionContext, i: number): void {
+export function prepareContact(
+  s: RigidState,
+  t: RigidTuning,
+  ctx: FunctionContext,
+  i: number,
+): void {
   const c = s.contact(i);
   const paired = isPaired(i);
   const o = s.other;
@@ -64,7 +79,9 @@ export function prepareContact(s: RigidState, t: RigidTuning, ctx: FunctionConte
 
   // Bounce only on real impacts, so resting contacts don't jitter.
   c.target.set(0);
-  ctx.if(vn.lessThan(-t.bounceBelow), () => math`-${vn} * ${t.restitution}`.into(c.target));
+  ctx.if(vn.lessThan(-t.bounceBelow), () =>
+    math`-${vn} * ${t.restitution}`.into(c.target),
+  );
   c.acc.set(0);
   c.friction.components.forEach((f) => f.set(0));
 }
@@ -100,13 +117,17 @@ export function defineSolve(s: RigidState, t: RigidTuning, i: number): void {
     math`${vp} - ${c.normal} * ${vn}`.into(vt);
     math`len(${vt})`.into(tl);
     ctx.if(tl.greaterThan(0), () => {
-      math`${c.friction} - ${vt} / (${inverseMass(s, c, vt, tl, paired)})`.into(c.friction);
+      math`${c.friction} - ${vt} / (${inverseMass(s, c, vt, tl, paired)})`.into(
+        c.friction,
+      );
     });
     const cap = s.scalar("f_cap");
     const fl = s.scalar("f_len");
     math`${c.acc} * ${t.friction}`.into(cap);
     math`len(${c.friction})`.into(fl);
-    ctx.if(fl.greaterThan(cap), () => math`${c.friction} * ${cap} / ${fl}`.into(c.friction));
+    ctx.if(fl.greaterThan(cap), () =>
+      math`${c.friction} * ${cap} / ${fl}`.into(c.friction),
+    );
 
     math`${c.normal} * (${c.acc} - ${old}) + ${c.friction} - ${prev}`.into(J);
     math`${vel} + ${J} * ${im}`.into(vel);

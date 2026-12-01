@@ -214,7 +214,12 @@ describe("dimension, heightmap and container clauses", () => {
     const [line] = render((ctx) =>
       ctx
         .execute()
-        .ifEntityData(Selector.self(), NbtPath('SelectedItem.components."minecraft:charged_projectiles"[{id:"minecraft:crossbow"}]'))
+        .ifEntityData(
+          Selector.self(),
+          NbtPath(
+            'SelectedItem.components."minecraft:charged_projectiles"[{id:"minecraft:crossbow"}]',
+          ),
+        )
         .run((b: any) => b.say("x")),
     );
     expect(line).toBe(

@@ -27,13 +27,22 @@ function sample(f: TriggerField): unknown {
     case "bound":
       return { min: 1 };
     case "bounds":
-      return Object.fromEntries((f.keys ?? []).map((k) => [k.replace(/_(\w)/g, (_, c: string) => c.toUpperCase()), 1]));
+      return Object.fromEntries(
+        (f.keys ?? []).map((k) => [
+          k.replace(/_(\w)/g, (_, c: string) => c.toUpperCase()),
+          1,
+        ]),
+      );
     case "distance":
       return { absolute: { max: 5 } };
     case "effects":
       return [{ effect: "minecraft:speed", amplifier: { min: 1 } }];
     case "damage":
-      return { dealt: { min: 1 }, sourceEntity: { type: "minecraft:zombie" }, type: { isDirect: true } };
+      return {
+        dealt: { min: 1 },
+        sourceEntity: { type: "minecraft:zombie" },
+        type: { isDirect: true },
+      };
     case "damageSource":
       return { isDirect: true };
     case "int":
@@ -53,8 +62,16 @@ export function everyTrigger(dp: Datapack): string[] {
   // proof runs the newest version, so whatever has no `until` exists there.
   for (const [id, schema] of Object.entries(TRIGGERS)) {
     if (schema.until) continue;
-    const conditions = Object.fromEntries(schema.fields.filter((f) => !f.until).map((f) => [f.name, sample(f)]));
-    dp.advancement(`triggers/${id}`, new AdvancementDef().criterion("t", Trigger.of(id as "tick", conditions as never)));
+    const conditions = Object.fromEntries(
+      schema.fields.filter((f) => !f.until).map((f) => [f.name, sample(f)]),
+    );
+    dp.advancement(
+      `triggers/${id}`,
+      new AdvancementDef().criterion(
+        "t",
+        Trigger.of(id as "tick", conditions as never),
+      ),
+    );
     names.push(`${dp.name}:triggers/${id}`);
   }
   return names;

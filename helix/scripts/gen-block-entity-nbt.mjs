@@ -25,7 +25,20 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fetchDataVersions, updateGateTable, ensureMcdoc, walk, matchBracket, parseBody, bare, gatesOf, mergeGates, idList, camel, pickModernArm } from "./mcdoc.mjs";
+import {
+  fetchDataVersions,
+  updateGateTable,
+  ensureMcdoc,
+  walk,
+  matchBracket,
+  parseBody,
+  bare,
+  gatesOf,
+  mergeGates,
+  idList,
+  camel,
+  pickModernArm,
+} from "./mcdoc.mjs";
 import { conceptFor, conceptImports } from "./nbt-concepts.mjs";
 
 const OUT = path.join("src", "core", "values", "block-entities.generated.ts");
@@ -137,7 +150,8 @@ function parseBlockToStructDispatch(text) {
     if (text.startsWith("minecraft:block_entity[", i)) continue; // handled elsewhere
     if (text[i] === "(") {
       const { body } = pickModernArm(text, i);
-      if (body && !body.startsWith("struct")) out.push({ blockIds, name: bare(body) });
+      if (body && !body.startsWith("struct"))
+        out.push({ blockIds, name: bare(body) });
       continue;
     }
     if (text.startsWith("struct", i)) continue; // no such case in the block dialect today
@@ -174,14 +188,14 @@ function encoderFor(type, key) {
   if (/^string\b/.test(t)) return { enc: undefined, ts: "string" };
   if (/^int\[\]/.test(t))
     return { enc: "IntArray", ts: "readonly number[]", uuid };
-  if (/^\[double\]/.test(t)) return { enc: "asDoubles", ts: "readonly number[]" };
+  if (/^\[double\]/.test(t))
+    return { enc: "asDoubles", ts: "readonly number[]" };
   if (/^\[float\]/.test(t)) return { enc: "asFloats", ts: "readonly number[]" };
   if (/^\[/.test(t)) return { enc: "asList", ts: "readonly NbtInput[]" };
   if (/text_component|\bText\b/.test(t) && /string/.test(t))
     return { enc: "asText", ts: "TextComponent" };
   return { enc: undefined, ts: "NbtInput" };
 }
-
 
 const pascal = (id) =>
   id
@@ -207,17 +221,29 @@ function fieldSource(f) {
 function renameSource(older, newer) {
   const parts = [`key: ${JSON.stringify(newer.key)}`];
   if (newer.enc) parts.push(`encode: ${newer.enc}`);
-  const was = [`key: ${JSON.stringify(older.key)}`, `until: ${JSON.stringify(newer.since)}`];
+  const was = [
+    `key: ${JSON.stringify(older.key)}`,
+    `until: ${JSON.stringify(newer.since)}`,
+  ];
   if (older.enc !== newer.enc) {
     // Without its own encoder the older key would fall back to the newer one's.
-    if (!older.enc) throw new Error(`rename ${older.key} -> ${newer.key}: unencoded older key`);
+    if (!older.enc)
+      throw new Error(
+        `rename ${older.key} -> ${newer.key}: unencoded older key`,
+      );
     was.push(`encode: ${older.enc}`);
   }
   parts.push(`was: { ${was.join(", ")} }`);
   return `field({ ${parts.join(", ")} })`;
 }
 
-function main(structDefs, typeDispatches, blockToType, blockToStruct, dataVersions) {
+function main(
+  structDefs,
+  typeDispatches,
+  blockToType,
+  blockToStruct,
+  dataVersions,
+) {
   const byName = new Map();
   for (const s of structDefs) if (!byName.has(s.name)) byName.set(s.name, s);
 
@@ -286,7 +312,9 @@ function main(structDefs, typeDispatches, blockToType, blockToStruct, dataVersio
   // support here to consume them; leaving them unfiltered just orphans exports and risks a
   // name collision with an unrelated entity schema (`Bee` the hive occupant vs. `Bee` the
   // mob).
-  const roots = new Set(typeDispatches.map((d) => d.name).filter((n) => byName.has(n)));
+  const roots = new Set(
+    typeDispatches.map((d) => d.name).filter((n) => byName.has(n)),
+  );
   for (const s of roots) visit(s);
 
   const chunks = [];
@@ -324,7 +352,8 @@ function main(structDefs, typeDispatches, blockToType, blockToStruct, dataVersio
       `/** @internal */\nexport const ${structConst(name)}: BlockEntityNbtSchema<${name}Fields> = {`,
       ...parents(s).map((p) => `  ...${structConst(p)},`),
       ...fields.map(
-        (f) => `  ${f.name}: ${f.rename ? renameSource(f, f.rename) : fieldSource(f)},`,
+        (f) =>
+          `  ${f.name}: ${f.rename ? renameSource(f, f.rename) : fieldSource(f)},`,
       ),
       "};",
     ].join("\n");

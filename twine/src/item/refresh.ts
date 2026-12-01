@@ -1,6 +1,16 @@
 // Brings players' copies of the pack's items up to date after the pack changes: their look,
 // name, lore and model are rewritten from the current definitions within a second.
-import { DataComponentType, Item, ItemModifier, LootFunction, Range, ScoreTarget, Selector, Slot, TICKS_PER_SECOND } from "helix";
+import {
+  DataComponentType,
+  Item,
+  ItemModifier,
+  LootFunction,
+  Range,
+  ScoreTarget,
+  Selector,
+  Slot,
+  TICKS_PER_SECOND,
+} from "helix";
 import type { Datapack, ItemSlot } from "helix";
 import { atLeast, renderValue } from "helix/internal";
 import { hashOf } from "spool";
@@ -30,11 +40,19 @@ const refreshOf = (dp: Datapack, item: Item): LootFunction => {
   filter.s.extraComponents.push(...data);
   const fix = [
     LootFunction.setItem(item.bare()),
-    LootFunction.setComponents(item.copy().without(DataComponentType.CUSTOM_DATA, DataComponentType.ENCHANTMENTS)),
-    ...data.map((c) => LootFunction.of("set_custom_data", { tag: c.value as never })),
+    LootFunction.setComponents(
+      item
+        .copy()
+        .without(DataComponentType.CUSTOM_DATA, DataComponentType.ENCHANTMENTS),
+    ),
+    ...data.map((c) =>
+      LootFunction.of("set_custom_data", { tag: c.value as never }),
+    ),
   ];
   // `modifier` became `on_pass` in 1.21.11.
-  const run = atLeast(dp.version, "1.21.11") ? { onPass: fix } : { modifier: fix };
+  const run = atLeast(dp.version, "1.21.11")
+    ? { onPass: fix }
+    : { modifier: fix };
   return LootFunction.of("filtered", { itemFilter: filter, ...run } as never);
 };
 
@@ -45,17 +63,26 @@ const refreshOf = (dp: Datapack, item: Item): LootFunction => {
  * next pack change; add an inventory_changed check if that matters. A component an item no
  * longer has stays on old stacks.
  */
-export function buildItemRefresh(dp: Datapack, parts: ReadonlyMap<unknown, ItemParts>): void {
+export function buildItemRefresh(
+  dp: Datapack,
+  parts: ReadonlyMap<unknown, ItemParts>,
+): void {
   const items: Item[] = [];
   for (const [cls, p] of parts) {
     const decl = declOf(cls)!;
     if (decl.kind !== "item" || decl.meta.vanilla) continue;
     // Base before variants, so a variant's own parts win where the base's filter matches it too.
-    items.push(p.item, ...Object.keys(decl.meta.variants ?? {}).map((k) => p.variant(k).item));
+    items.push(
+      p.item,
+      ...Object.keys(decl.meta.variants ?? {}).map((k) => p.variant(k).item),
+    );
   }
   if (!items.length) return;
   const build = hashOf(items.map((i) => renderValue(i, dp.version)).join("\n"));
-  const modifier = dp.itemModifier("twine/refresh_items", items.reduce((m, i) => m.apply(refreshOf(dp, i)), new ItemModifier()));
+  const modifier = dp.itemModifier(
+    "twine/refresh_items",
+    items.reduce((m, i) => m.apply(refreshOf(dp, i)), new ItemModifier()),
+  );
   const seen = dp.objective("twine.items").score(ScoreTarget(Selector.self()));
   const twine = dp.root.group("twine");
   const refresh = twine.createFunction("items/refresh").build((ctx) => {
@@ -65,7 +92,11 @@ export function buildItemRefresh(dp: Datapack, parts: ReadonlyMap<unknown, ItemP
   // Once a second is soon enough after a reload or join.
   twine.createFunction("items/check", "tick").build((ctx) =>
     ctx.if(dp.timing.phaseGate(dp, TICKS_PER_SECOND), (c) =>
-      c.execute().as(Selector.allPlayers()).unlessScoreMatches(seen, Range.exactly(build)).run((b) => b.call(refresh)),
+      c
+        .execute()
+        .as(Selector.allPlayers())
+        .unlessScoreMatches(seen, Range.exactly(build))
+        .run((b) => b.call(refresh)),
     ),
   );
 }

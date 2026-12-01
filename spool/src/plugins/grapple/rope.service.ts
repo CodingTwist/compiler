@@ -25,11 +25,16 @@ interface RopeDeps {
 /** Draws the visible rope as a line of particles from the hand to the anchor. */
 export function createRopeService(d: RopeDeps) {
   // A particle a block toward the anchor until the aim is reached; the cap stops it if the aim is slightly off.
-  d.fn.rope.build((ctx) =>
-    void ctx.while(not(Detect.entity(d.selectors.aimReached())), (c) => c.particle(ROPE_PARTICLE, Pos.here(), Pos(0, 0, 0), 0, 1), {
-      max: d.config.maxSteps,
-      advance: (e) => e.positioned(Pos.local(0, 0, 1)),
-    }),
+  d.fn.rope.build(
+    (ctx) =>
+      void ctx.while(
+        not(Detect.entity(d.selectors.aimReached())),
+        (c) => c.particle(ROPE_PARTICLE, Pos.here(), Pos(0, 0, 0), 0, 1),
+        {
+          max: d.config.maxSteps,
+          advance: (e) => e.positioned(Pos.local(0, 0, 1)),
+        },
+      ),
   );
 
   return {

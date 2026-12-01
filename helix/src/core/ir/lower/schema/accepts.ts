@@ -12,17 +12,24 @@ import { atLeast } from "../since";
 
 /** A plain `{...}` object, not a class instance or array. */
 export const isPlain = (x: unknown): x is Record<string, unknown> =>
-  x !== null && typeof x === "object" && Object.getPrototypeOf(x) === Object.prototype;
+  x !== null &&
+  typeof x === "object" &&
+  Object.getPrototypeOf(x) === Object.prototype;
 
 /** Whether `g` covers `v`. */
 export const active = (g: Gate, v: VersionProfile): boolean =>
   (!g.since || atLeast(v, g.since)) && (!g.until || !atLeast(v, g.until));
 
 const bare = (id: string) => id.replace(/^minecraft:/, "");
-const rendered = (x: unknown) => typeof x === "object" && x !== null && "render" in x && !(x instanceof Predicate);
+const rendered = (x: unknown) =>
+  typeof x === "object" &&
+  x !== null &&
+  "render" in x &&
+  !(x instanceof Predicate);
 
 /** The shape a `ref` names. */
-export const resolve = (s: Shape): Shape => (s.k === "ref" ? resolve(SHAPES[s.n]!) : s);
+export const resolve = (s: Shape): Shape =>
+  s.k === "ref" ? resolve(SHAPES[s.n]!) : s;
 
 /** Whether `x` fits `s` on `v`. Structs only fit when every key is one of theirs. */
 export function accepts(s: Shape, x: unknown, v: VersionProfile): boolean {
@@ -49,19 +56,29 @@ export function accepts(s: Shape, x: unknown, v: VersionProfile): boolean {
     case "ref":
       return accepts(resolve(s), x, v);
     case "struct":
-      return isPlain(x) && (!!s.rest || Object.keys(x).every((k) => s.f.some((f) => f.n === k)));
+      return (
+        isPlain(x) &&
+        (!!s.rest || Object.keys(x).every((k) => s.f.some((f) => f.n === k)))
+      );
     case "dispatch": {
       if (!isPlain(x)) return false;
       const id = x[s.key];
       const c = typeof id === "string" ? s.c[bare(id)] : s.c["%none"];
       if (!c) return false;
-      return !!s.rest || Object.keys(x).every((k) => s.f.some((f) => f.n === k) || c.f.some((f) => f.n === k));
+      return (
+        !!s.rest ||
+        Object.keys(x).every(
+          (k) => s.f.some((f) => f.n === k) || c.f.some((f) => f.n === k),
+        )
+      );
     }
     case "union":
       return s.a.some((a) => active(a, v) && accepts(a.s, x, v));
     case "text":
     case "textString":
-      return typeof x === "string" || x instanceof TellrawPart || Array.isArray(x);
+      return (
+        typeof x === "string" || x instanceof TellrawPart || Array.isArray(x)
+      );
     case "click":
       return x instanceof ClickEvent;
     case "itemPredicate":

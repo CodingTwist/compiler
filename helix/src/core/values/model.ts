@@ -17,7 +17,8 @@ export const DisplayContext = {
   FIXED: "fixed",
   ON_SHELF: "on_shelf",
 } as const;
-export type DisplayContext = (typeof DisplayContext)[keyof typeof DisplayContext];
+export type DisplayContext =
+  (typeof DisplayContext)[keyof typeof DisplayContext];
 
 /** A model's placement in one {@link DisplayContext}: degrees, pixels, and size multipliers. */
 export interface DisplayTransform {
@@ -113,15 +114,21 @@ export class Model {
       ...(this.parentId !== undefined
         ? { parent: normalizeId(this.parentId) }
         : {}),
-      ...(this.ambientOcclusionOn !== undefined ? { ambientocclusion: this.ambientOcclusionOn } : {}),
-      ...(this.guiLightMode !== undefined ? { gui_light: this.guiLightMode } : {}),
+      ...(this.ambientOcclusionOn !== undefined
+        ? { ambientocclusion: this.ambientOcclusionOn }
+        : {}),
+      ...(this.guiLightMode !== undefined
+        ? { gui_light: this.guiLightMode }
+        : {}),
       ...(Object.keys(this.textureMap).length
         ? { textures: this.textureMap }
         : {}),
       ...(Object.keys(this.displayMap).length
         ? { display: this.displayMap }
         : {}),
-      ...(this.elementList.length ? { elements: this.elementList.map((e) => renderElement(e, version)) } : {}),
+      ...(this.elementList.length
+        ? { elements: this.elementList.map((e) => renderElement(e, version)) }
+        : {}),
     };
   }
 }
@@ -151,6 +158,8 @@ export class ModelRef implements CommandValue {
 export function modelId(ref: ModelRef | string): string {
   if (typeof ref === "string") return ref;
   if (ref.model === undefined)
-    throw new Error(`ModelRef "${ref.id}" is an item definition, not a model; pass the ref from dp.model() or dp.blockModel()`);
+    throw new Error(
+      `ModelRef "${ref.id}" is an item definition, not a model; pass the ref from dp.model() or dp.blockModel()`,
+    );
   return ref.model;
 }

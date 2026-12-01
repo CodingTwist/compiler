@@ -36,7 +36,11 @@ export interface EnchantmentEffects {
   /** Item parameters. Experience from breaking a block. */
   readonly blockExperience?: Conditional<ValueEffect>[];
   /** Sounds while charging, one entry per level. */
-  readonly crossbowChargingSounds?: { start?: SoundRef; mid?: SoundRef; end?: SoundRef }[];
+  readonly crossbowChargingSounds?: {
+    start?: SoundRef;
+    mid?: SoundRef;
+    end?: SoundRef;
+  }[];
   /** Seconds to charge a crossbow. Read every tick, so a change lands mid-charge. */
   readonly crossbowChargeTime?: ValueEffect;
   /** Damage parameters. */
@@ -46,7 +50,9 @@ export interface EnchantmentEffects {
   /** Damage parameters. Each unit is 4% less damage, up to 80%. */
   readonly damageProtection?: Conditional<ValueEffect>[];
   /** Damage parameters. Chance (0 to 1) a victim's gear drops; `enchanted` is who has it. */
-  readonly equipmentDrops?: (Conditional<ValueEffect> & { enchanted: "attacker" | "victim" })[];
+  readonly equipmentDrops?: (Conditional<ValueEffect> & {
+    enchanted: "attacker" | "victim";
+  })[];
   /** Entity parameters on the fishing player. */
   readonly fishingLuckBonus?: Conditional<ValueEffect>[];
   /** Entity parameters on the fishing player. Seconds less to wait for a bite. */

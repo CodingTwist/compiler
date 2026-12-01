@@ -16,7 +16,10 @@ describe("generated verbs default their leading target to @s", () => {
         p.advancement().revokeEverything(Selector.allPlayers());
       });
     });
-    const out = [...buildDatapack(dp)].filter(([k]) => k.endsWith(".mcfunction")).map(([, v]) => v).join("\n");
+    const out = [...buildDatapack(dp)]
+      .filter(([k]) => k.endsWith(".mcfunction"))
+      .map(([, v]) => v)
+      .join("\n");
     expect(out).toContain("advancement grant @s everything");
     expect(out).toContain("advancement grant @s only t:a c");
     expect(out).toContain("advancement revoke @a everything");

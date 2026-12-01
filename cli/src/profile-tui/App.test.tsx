@@ -8,15 +8,31 @@ const tick = () => new Promise((r) => setTimeout(r, 20));
 
 describe("profile TUI screen", () => {
   it("lists functions per tick with the change since the previous dump", () => {
-    const { lastFrame } = render(<App data={{ now: data(6.6e6), prev: data(8.6e6) }} status="profile-1.json" state={root()} onEffect={() => {}} />);
-    const line = lastFrame()!.split("\n").find((l) => l.includes("▸ tick"))!;
+    const { lastFrame } = render(
+      <App
+        data={{ now: data(6.6e6), prev: data(8.6e6) }}
+        status="profile-1.json"
+        state={root()}
+        onEffect={() => {}}
+      />,
+    );
+    const line = lastFrame()!
+      .split("\n")
+      .find((l) => l.includes("▸ tick"))!;
     expect(line.startsWith(">")).toBe(true);
     expect(line).toContain("   0.067"); // (6.6 + 0.1) ms over 100 ticks
     expect(line).toContain("-0.020");
   });
 
   it("shows the stretch you are in and Esc to leave it", async () => {
-    const { lastFrame, stdin } = render(<App data={{ now: data(6.6e6, { stretches: true }) }} status="" state={root()} onEffect={() => {}} />);
+    const { lastFrame, stdin } = render(
+      <App
+        data={{ now: data(6.6e6, { stretches: true }) }}
+        status=""
+        state={root()}
+        onEffect={() => {}}
+      />,
+    );
     stdin.write("a");
     await tick();
     expect(lastFrame()).toMatch(/1\.000 +9\.000 .*Sam: crossbow, using/);
@@ -24,7 +40,9 @@ describe("profile TUI screen", () => {
     await tick();
     stdin.write("\r");
     await tick();
-    expect(lastFrame()).toContain("activity › ticks 40–99 Sam: crossbow, using");
+    expect(lastFrame()).toContain(
+      "activity › ticks 40–99 Sam: crossbow, using",
+    );
     expect(lastFrame()).toContain("esc back");
   });
 });

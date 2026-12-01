@@ -4,14 +4,17 @@
 later.
 
 ```ts
-ctx.pick([[3, (c) => c.say("common")], [1, (c) => c.say("rare")]]);
+ctx.pick([
+  [3, (c) => c.say("common")],
+  [1, (c) => c.say("rare")],
+]);
 ```
 
-| Call                       | Does                                              |
-| -------------------------- | ------------------------------------------------- |
-| `ctx.pick([[w, body], ...])` | runs one body, chance proportional to `w`         |
-| `ctx.wait(time, body)`     | runs `body` later, as and at the same entity      |
-| `dp.after(ctx, time, body)`| runs `body` later, as the server                  |
+| Call                         | Does                                         |
+| ---------------------------- | -------------------------------------------- |
+| `ctx.pick([[w, body], ...])` | runs one body, chance proportional to `w`    |
+| `ctx.wait(time, body)`       | runs `body` later, as and at the same entity |
+| `dp.after(ctx, time, body)`  | runs `body` later, as the server             |
 
 ## Delay per entity
 

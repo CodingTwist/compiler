@@ -1,4 +1,12 @@
-import type { Condition, FunctionContext, Item, ItemSlot, ModelRef, Selector, TellrawPart } from "helix";
+import type {
+  Condition,
+  FunctionContext,
+  Item,
+  ItemSlot,
+  ModelRef,
+  Selector,
+  TellrawPart,
+} from "helix";
 import type { GuiHost } from "./host";
 
 /** A slot the player puts items into; anything `accepts` doesn't match is pushed back out. */
@@ -64,7 +72,11 @@ export interface GuiSpec<K extends string> {
    * Writes the output slot from the sockets, run each tick while open. Leave it empty for no
    * result. Read and write slots through `host`, since the GUI may be a barrel or a minecart.
    */
-  preview?(ctx: FunctionContext, slots: Record<K, ItemSlot>, host: GuiHost): void;
+  preview?(
+    ctx: FunctionContext,
+    slots: Record<K, ItemSlot>,
+    host: GuiHost,
+  ): void;
   /** Runs after the result is taken and the sockets are used up. */
   onTake?(ctx: FunctionContext, host: GuiHost): void;
 }

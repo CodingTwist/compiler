@@ -8,7 +8,10 @@ import type { ItemParts } from "./types";
 import { RARITY_COLOR } from "./register";
 
 /** Builds `items` from every item in the build that isn't `menu: false`. */
-export function buildItemMenu(dp: Datapack, parts: ReadonlyMap<unknown, ItemParts>): void {
+export function buildItemMenu(
+  dp: Datapack,
+  parts: ReadonlyMap<unknown, ItemParts>,
+): void {
   const entries: MenuEntry[] = [];
   for (const [cls, p] of parts) {
     const meta = declOf(cls)!.meta;
@@ -21,7 +24,11 @@ export function buildItemMenu(dp: Datapack, parts: ReadonlyMap<unknown, ItemPart
         run: v.give,
         group: meta.group,
         tags: meta.tags,
-        ...(meta.rarity && { tooltip: text(titleCase(meta.rarity)).color(RARITY_COLOR[meta.rarity]) }),
+        ...(meta.rarity && {
+          tooltip: text(titleCase(meta.rarity)).color(
+            RARITY_COLOR[meta.rarity],
+          ),
+        }),
       });
   }
   buildMenu(dp, "items", "Items", entries);

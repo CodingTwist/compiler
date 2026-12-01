@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { Attribute, AttributeModifier, Datapack, Id, Selector } from "../../../index";
+import {
+  Attribute,
+  AttributeModifier,
+  Datapack,
+  Id,
+  Selector,
+} from "../../../index";
 import { v26_2 } from "../../../versions/profiles";
 import { buildDatapack } from "../../codegen/codegen";
 
@@ -17,16 +23,23 @@ const A = "attribute @s minecraft:movement_speed";
 
 describe("attribute", () => {
   it("apply removes the modifier before adding it", () => {
-    expect(build(() => void speed().apply(AttributeModifier.multiplyBase(Id("t:speed"), 0.2)))).toBe(
+    expect(
+      build(
+        () =>
+          void speed().apply(
+            AttributeModifier.multiplyBase(Id("t:speed"), 0.2),
+          ),
+      ),
+    ).toBe(
       `${A} modifier remove t:speed\n${A} modifier add t:speed 0.2 add_multiplied_base`,
     );
   });
 
   it("scale turns a multiplier into an add_multiplied_base amount", () => {
     expect(AttributeModifier.scale(Id("t:s"), 0.85).amount).toBe(-0.15);
-    expect(build(() => void speed().add(AttributeModifier.scale(Id("t:s"), 1.2)))).toBe(
-      `${A} modifier add t:s 0.2 add_multiplied_base`,
-    );
+    expect(
+      build(() => void speed().add(AttributeModifier.scale(Id("t:s"), 1.2))),
+    ).toBe(`${A} modifier add t:s 0.2 add_multiplied_base`);
   });
 
   it("renders each operation and the base and get verbs", () => {

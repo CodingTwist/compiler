@@ -2,12 +2,12 @@
 
 A timed round: a once-a-second countdown on the action bar, warnings near the end, and everyone's kill count at the finish.
 
-| Technique | Where |
-| --- | --- |
-| Self-scheduling clock | `clock.ts`: `second` schedules itself again while `#running` is 1 |
-| if / elif chain | `clock.ts`: round over, last 5 seconds, 10-second warning |
-| Fake-player scores | `pack.ts`: `#seconds` and `#running` belong to no player |
-| Criterion objective | `pack.ts`: `points` uses `playerKillCount`, so the game counts kills for you |
+| Technique             | Where                                                                        |
+| --------------------- | ---------------------------------------------------------------------------- |
+| Self-scheduling clock | `clock.ts`: `second` schedules itself again while `#running` is 1            |
+| if / elif chain       | `clock.ts`: round over, last 5 seconds, 10-second warning                    |
+| Fake-player scores    | `pack.ts`: `#seconds` and `#running` belong to no player                     |
+| Criterion objective   | `pack.ts`: `points` uses `playerKillCount`, so the game counts kills for you |
 
 ```ts compile
 import { text, Color } from "helix";
@@ -46,10 +46,16 @@ second.build((ctx) => {
 
   ctx
     .if(seconds.equal(0), (c) => c.call(endRound))
-    .elif(seconds.atMost(5), (c) => c.title().title(everyone, Component(seconds)))
-    .elif(seconds.equal(10), (c) => c.tellraw(everyone, text("10 seconds left!").color(Color.YELLOW)));
+    .elif(seconds.atMost(5), (c) =>
+      c.title().title(everyone, Component(seconds)),
+    )
+    .elif(seconds.equal(10), (c) =>
+      c.tellraw(everyone, text("10 seconds left!").color(Color.YELLOW)),
+    );
 
-  ctx.if(running.equal(1), (c) => c.schedule().functionReplace(second, Time.seconds(1)));
+  ctx.if(running.equal(1), (c) =>
+    c.schedule().functionReplace(second, Time.seconds(1)),
+  );
 });
 // @filename: end.ts
 import { Selector, text, Color, Component } from "helix";

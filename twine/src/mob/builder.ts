@@ -1,6 +1,9 @@
 import { TICKS_PER_SECOND } from "helix";
 import type { FunctionContext } from "helix";
-import { MobBuilder as SpoolMobBuilder, type MobState } from "spool/plugins/mob";
+import {
+  MobBuilder as SpoolMobBuilder,
+  type MobState,
+} from "spool/plugins/mob";
 import { every } from "../core/events";
 import { defineModule } from "../core/module.decorator";
 import type { DatapackModule } from "../core/module.interface";
@@ -18,7 +21,9 @@ import type { MobModuleOpts, MobModuleRef } from "./types";
  * `<name>/summon` summons the mob where it's run; see {@link MobModuleRef.summon}.
  */
 export class MobBuilder<S extends string = never> extends SpoolMobBuilder<S> {
-  override states<T extends string>(defs: Record<T, MobState<NoInfer<T>>>): MobBuilder<T> {
+  override states<T extends string>(
+    defs: Record<T, MobState<NoInfer<T>>>,
+  ): MobBuilder<T> {
     return super.states(defs) as unknown as MobBuilder<T>;
   }
 
@@ -51,7 +56,9 @@ export class MobBuilder<S extends string = never> extends SpoolMobBuilder<S> {
       module,
     );
     // Getters, because the functions don't exist until the module registers.
-    const forward = (key: "summon" | "spawn" | "onTickFn" | "gestures" | "states") => ({
+    const forward = (
+      key: "summon" | "spawn" | "onTickFn" | "gestures" | "states",
+    ) => ({
       get: () => mob[key],
       enumerable: true,
     });

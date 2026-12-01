@@ -9,13 +9,13 @@ import { quatFromTo } from "helix";
 const flat = quatFromTo([0, -1, 0], [0, 0, 1]); // point-down -> point forward
 ```
 
-| Function                          | Use it when                                         |
-| --------------------------------- | --------------------------------------------------- |
-| `quatFromTo(from, to)`            | you know where it points and where it should point  |
-| `quat(axis, degrees)`             | you want a turn about `"x"`, `"y"` or `"z"`         |
-| `mulQuat(a, b)`                   | you need two turns at once (`b` happens first)      |
-| `rotateVec(v, q)`                 | you want to check a pose by rotating a direction    |
-| `rotateAboutPivot(offset, pivot, q)` | you're turning one part of a multi-part model    |
+| Function                             | Use it when                                        |
+| ------------------------------------ | -------------------------------------------------- |
+| `quatFromTo(from, to)`               | you know where it points and where it should point |
+| `quat(axis, degrees)`                | you want a turn about `"x"`, `"y"` or `"z"`        |
+| `mulQuat(a, b)`                      | you need two turns at once (`b` happens first)     |
+| `rotateVec(v, q)`                    | you want to check a pose by rotating a direction   |
+| `rotateAboutPivot(offset, pivot, q)` | you're turning one part of a multi-part model      |
 
 `[0, 0, 0, 1]` is no rotation. Directions are model space: `+X` east, `+Y` up, `+Z` forward
 at yaw 0; they don't need to be unit length.
@@ -39,7 +39,15 @@ rotateVec([0, 1, 0], pose); // [1, 0, 0]
 is the one animations drive.
 
 ```ts compile
-import { Datapack, v26_2, Display, Item, quat, quatFromTo, mulQuat } from "helix";
+import {
+  Datapack,
+  v26_2,
+  Display,
+  Item,
+  quat,
+  quatFromTo,
+  mulQuat,
+} from "helix";
 
 const dp = new Datapack("blade", v26_2);
 

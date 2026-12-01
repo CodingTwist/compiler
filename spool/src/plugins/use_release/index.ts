@@ -26,14 +26,23 @@ export interface UseRelease {
   tick(ctx: FunctionContext, who?: () => Selector): void;
 }
 
-export function useRelease(dp: Datapack, name: string, opts: UseReleaseOptions): UseRelease {
+export function useRelease(
+  dp: Datapack,
+  name: string,
+  opts: UseReleaseOptions,
+): UseRelease {
   const using = `${name}.using`;
   // Set by every use tick; a tick without it means the player let go.
   const now = `${name}.using_now`;
   dp.event(`${name}_using`, Trigger.usingItem(opts.item), (ctx) => {
     // `using` comes on at the next tick, so only the first use tick lacks it.
     const press = opts.onPress;
-    if (press) ctx.execute().unlessEntity(Selector.self().tag(using)).unlessEntity(Selector.self().tag(now)).run((b) => press(b));
+    if (press)
+      ctx
+        .execute()
+        .unlessEntity(Selector.self().tag(using))
+        .unlessEntity(Selector.self().tag(now))
+        .run((b) => press(b));
     ctx.tag().add(Selector.self(), now);
   });
   const onRelease = opts.onRelease;
@@ -41,7 +50,10 @@ export function useRelease(dp: Datapack, name: string, opts: UseReleaseOptions):
     onRelease &&
     dp.createFunction(`${name}_release`).build((ctx) => {
       // At the player: the tick runs at world spawn, where anything summoned would sit in unticked chunks.
-      ctx.execute().at(Selector.self()).run((b) => onRelease(b));
+      ctx
+        .execute()
+        .at(Selector.self())
+        .run((b) => onRelease(b));
       ctx.tag().remove(Selector.self(), using);
     });
 
@@ -50,12 +62,19 @@ export function useRelease(dp: Datapack, name: string, opts: UseReleaseOptions):
     // A factory, since a Selector changes in place.
     tick: (ctx, who = Selector.allPlayers) => {
       const released = who().tag(using).notTag(now);
-      if (release) ctx.execute().as(released).run((b) => b.call(release));
+      if (release)
+        ctx
+          .execute()
+          .as(released)
+          .run((b) => b.call(release));
       else ctx.tag().remove(released, using);
-      ctx.execute().as(who().tag(now)).run((b) => {
-        b.tag().add(Selector.self(), using);
-        b.tag().remove(Selector.self(), now);
-      });
+      ctx
+        .execute()
+        .as(who().tag(now))
+        .run((b) => {
+          b.tag().add(Selector.self(), using);
+          b.tag().remove(Selector.self(), now);
+        });
     },
   };
 }

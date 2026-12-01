@@ -17,7 +17,9 @@ const vec = (n: string) => ScoreVec3.from((axis) => sc(`${n}_${axis}`));
 /** Build one function body and return its rendered command lines. */
 function emit(build: () => void, version: VersionProfile = v1_21_4): string[] {
   // Interning would swap repeated reads for ids; these tests check the lowering itself.
-  const dp = new Datapack("test", version, undefined, { optimize: { internReads: false } });
+  const dp = new Datapack("test", version, undefined, {
+    optimize: { internReads: false },
+  });
   dp.public("f").build(() => build());
   dp.report();
   return dp.files.get("f")!.split("\n").filter(Boolean);
@@ -36,7 +38,11 @@ describe("math`` sums", () => {
   it("flatten a long chain into one add, since deep nesting overflows the game's parser", () => {
     const terms = Array.from({ length: 300 }, (_, i) => sc(`p${i}`));
     const [line] = emit(
-      () => terms.slice(1).reduce((acc, t) => math`${acc} + ${t}`, math`${terms[0]}`).into(sc("sum")),
+      () =>
+        terms
+          .slice(1)
+          .reduce((acc, t) => math`${acc} + ${t}`, math`${terms[0]}`)
+          .into(sc("sum")),
       v26_3,
     );
     expect(line.match(/"type":"add"/g)).toHaveLength(1);
@@ -91,10 +97,7 @@ describe("math`` on /compute (26.3+)", () => {
   it("keeps a float subexpression in floats until the destination", () => {
     // `/` after a sqrt is real division, not floor_div, and `from_float`
     // truncates exactly once - at the outside.
-    const [line] = emit(
-      () => math`sqrt(${sc("a")}) / 2`.into(sc("d")),
-      v26_3,
-    );
+    const [line] = emit(() => math`sqrt(${sc("a")}) / 2`.into(sc("d")), v26_3);
     expect(line).toContain(
       'compute default integer {"type":"from_float","input":' +
         '{"type":"div","left":{"type":"sqrt","input":' +
@@ -121,14 +124,16 @@ describe("math`` on /compute (26.3+)", () => {
     expect(lines).toHaveLength(3);
     // x = a.y*b.z - a.z*b.y
     expect(lines[0]).toContain("store result score #c_x work");
-    expect(lines[0]).toMatch(/"name":"#a_y".*"name":"#b_z".*"name":"#a_z".*"name":"#b_y"/);
+    expect(lines[0]).toMatch(
+      /"name":"#a_y".*"name":"#b_z".*"name":"#a_z".*"name":"#b_y"/,
+    );
     expect(bad2(() => math`cross(${vec("a")}, ${sc("k")})`)).toContain(
       "vector on both sides",
     );
     const a = vec("a");
-    expect(bad2(() => emit(() => math`cross(${a}, ${vec("b")})`.into(a)))).toContain(
-      "reads its own destination",
-    );
+    expect(
+      bad2(() => emit(() => math`cross(${a}, ${vec("b")})`.into(a))),
+    ).toContain("reads its own destination");
   });
 
   it("lowers len(v) to one `length` node", () => {
@@ -161,10 +166,7 @@ describe("math`` on /compute (26.3+)", () => {
 
   it("makes a fractional literal float, so the coefficient survives", () => {
     // `* 0.5` used to emit `0.5` as an integer constant, which the server rejects.
-    const [line] = emit(
-      () => math`${sc("a")} * 0.5 + 1`.into(sc("d")),
-      v26_3,
-    );
+    const [line] = emit(() => math`${sc("a")} * 0.5 + 1`.into(sc("d")), v26_3);
     expect(line).toContain(
       'compute default integer {"type":"from_float","input":' +
         '{"type":"add","inputs":[{"type":"mul","inputs":' +
@@ -172,10 +174,7 @@ describe("math`` on /compute (26.3+)", () => {
     );
     expect(line).toContain("0.5");
     // A whole-number literal still never forces a crossing.
-    const [intOnly] = emit(
-      () => math`${sc("a")} * 2 + 1`.into(sc("d")),
-      v26_3,
-    );
+    const [intOnly] = emit(() => math`${sc("a")} * 2 + 1`.into(sc("d")), v26_3);
     expect(intOnly).not.toContain("from_int");
     expect(intOnly).not.toContain("from_float");
   });
@@ -219,17 +218,15 @@ describe("math`` on /compute (26.3+)", () => {
 
     const near = work.score(Selector.nearest());
     expect(
-      emit(
-        () => math`${near} * ${sc("b")} + ${sc("c")}`.into(sc("a")),
-        v26_3,
-      ),
+      emit(() => math`${near} * ${sc("b")} + ${sc("c")}`.into(sc("a")), v26_3),
     ).toEqual([
       "scoreboard players operation #a work = @p work",
       "scoreboard players operation #a work *= #b work",
       "scoreboard players operation #a work += #c work",
     ]);
-    expect(bad2(() => emit(() => math`sqrt(${near})`.into(sc("a")), v26_3)))
-      .toContain("sqrt()");
+    expect(
+      bad2(() => emit(() => math`sqrt(${near})`.into(sc("a")), v26_3)),
+    ).toContain("sqrt()");
   });
 
   it("hands a formula to a non-score destination as a provider", () => {

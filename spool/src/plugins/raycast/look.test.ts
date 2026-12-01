@@ -13,7 +13,9 @@ describe("dp.lookRay", () => {
     dp.public("look").build((ctx) => dp.lookRay().fill(ctx));
     dp.report();
     const lines = dp.files.get("look")!;
-    expect(lines).toContain("execute anchored eyes positioned ^ ^ ^ run teleport 6c6f63-0-0-0-1 ~ ~ ~");
+    expect(lines).toContain(
+      "execute anchored eyes positioned ^ ^ ^ run teleport 6c6f63-0-0-0-1 ~ ~ ~",
+    );
     expect(lines).toContain("data get entity 6c6f63-0-0-0-1 Pos[1] 1000");
     expect(lines).toContain("data get entity @s Rotation[1] 1000");
     expect(lines).toContain('"type":"sin"');

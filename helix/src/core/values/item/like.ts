@@ -25,6 +25,7 @@ export function provideItem(cls: ItemClassRef, resolve: () => ItemValue): void {
 export function asItem(x: ItemLike): ItemValue {
   if (x instanceof ItemValue) return x;
   const resolve = providers.get(x);
-  if (!resolve) throw new Error(`${x.name} isn't an item: decorate it with @CustomItem`);
+  if (!resolve)
+    throw new Error(`${x.name} isn't an item: decorate it with @CustomItem`);
   return resolve();
 }

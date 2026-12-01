@@ -10,9 +10,14 @@ beforeEach(() => mc.reset());
 const at: [number, number, number] = [4, 3, 5];
 const marker = async () => (await mc.entity({ tag: "gui.editor" })).uuid;
 /** Runs `cmd` at the barrel and returns its result. */
-const here = async (cmd: string) => (await mc.cmd(`execute at ${await marker()} run ${cmd}`)).result;
-const holds = (slot: number, item: string) => here(`execute if items block ~ ~ ~ container.${slot} ${item}`);
-const stored = () => here('data get block ~ ~ ~ Items[{Slot:10b}].components."minecraft:custom_data".cores');
+const here = async (cmd: string) =>
+  (await mc.cmd(`execute at ${await marker()} run ${cmd}`)).result;
+const holds = (slot: number, item: string) =>
+  here(`execute if items block ~ ~ ~ container.${slot} ${item}`);
+const stored = () =>
+  here(
+    'data get block ~ ~ ~ Items[{Slot:10b}].components."minecraft:custom_data".cores',
+  );
 
 async function open() {
   await mc.fn("proof:gui/edit_place", at);
@@ -27,7 +32,11 @@ it("loads the stick's nuggets, locks what it doesn't open, and saves each change
   expect(await holds(3, "minecraft:iron_nugget")).toBe(1);
   expect(await holds(4, "minecraft:barrier")).toBe(1);
   // The consumable component parsed on the real server.
-  expect(await here('data get block ~ ~ ~ Items[{Slot:10b}].components."minecraft:consumable".consume_seconds')).toBe(1_000_000);
+  expect(
+    await here(
+      'data get block ~ ~ ~ Items[{Slot:10b}].components."minecraft:consumable".consume_seconds',
+    ),
+  ).toBe(1_000_000);
 
   await here("item replace block ~ ~ ~ container.3 with minecraft:air");
   await mc.tick();
@@ -44,11 +53,15 @@ it("loads the stick's nuggets, locks what it doesn't open, and saves each change
 
 it("gives the stick back as the barrel closes, holding what was fitted", async () => {
   await open();
-  await mc.cmd(`execute as ${await marker()} at @s run function proof:zzzprivate/editor/close`);
+  await mc.cmd(
+    `execute as ${await marker()} at @s run function proof:zzzprivate/editor/close`,
+  );
   await mc.tick();
   const drops = await mc.entities({ type: "minecraft:item" });
   expect(drops).toHaveLength(1);
-  const cores = await mc.cmd(`data get entity ${drops[0].uuid} Item.components."minecraft:custom_data".cores`);
+  const cores = await mc.cmd(
+    `data get entity ${drops[0].uuid} Item.components."minecraft:custom_data".cores`,
+  );
   expect(cores.result).toBe(1);
   await mc.cmd(`kill ${drops[0].uuid}`);
 });
@@ -60,10 +73,23 @@ it("empties the dropped stick when the barrel breaks while open, so its nugget i
   const drops = await mc.entities({ type: "minecraft:item" });
   const sticks = [];
   for (const d of drops) {
-    if ((await mc.cmd(`execute if items entity ${d.uuid} contents minecraft:stick`)).result) sticks.push(d);
+    if (
+      (
+        await mc.cmd(
+          `execute if items entity ${d.uuid} contents minecraft:stick`,
+        )
+      ).result
+    )
+      sticks.push(d);
   }
   expect(sticks).toHaveLength(1);
-  expect((await mc.cmd(`data get entity ${sticks[0].uuid} Item.components."minecraft:custom_data".cores`)).result).toBe(0);
+  expect(
+    (
+      await mc.cmd(
+        `data get entity ${sticks[0].uuid} Item.components."minecraft:custom_data".cores`,
+      )
+    ).result,
+  ).toBe(0);
   const nuggets = drops.length - 1;
   expect(nuggets).toBeGreaterThanOrEqual(1);
   for (const d of drops) await mc.cmd(`kill ${d.uuid}`);

@@ -26,7 +26,10 @@ export class FunctionRef implements CommandValue {
 
   /** The function's id, e.g. `pack:zzzprivate/door/open`. */
   render(): string {
-    if (!this.node.namespace) throw new Error(`function ${this.node.name} wasn't made by a pack, so it has no id`);
+    if (!this.node.namespace)
+      throw new Error(
+        `function ${this.node.name} wasn't made by a pack, so it has no id`,
+      );
     return `${this.node.namespace}:${this.node.name}`;
   }
 }

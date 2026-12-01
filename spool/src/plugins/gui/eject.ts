@@ -16,22 +16,41 @@ const EJECTED = "gui.eject";
  * summoned without an item is removed as it loads.
  */
 export function buildEjector(g: Datapack, host: GuiHost): Ejector {
-  const ejected = () => Selector.allEntities().type(EntityType("minecraft:item")).tag(EJECTED).limit(1);
+  const ejected = () =>
+    Selector.allEntities()
+      .type(EntityType("minecraft:item"))
+      .tag(EJECTED)
+      .limit(1);
   const fn = g.macro(`eject_${host.name}`, (ctx, a: { slot: number }) => {
     ctx.summon(
-      ItemEntity({ item: Item.STONE.stackNbt(), tags: [EJECTED], pickupDelay: 0 }),
+      ItemEntity({
+        item: Item.STONE.stackNbt(),
+        tags: [EJECTED],
+        pickupDelay: 0,
+      }),
       Pos.rel(0, LIFT, 0),
     );
-    ejected().slot(Slot.CONTENTS).replace(host.slot(Slot.container(a.slot)), ctx);
+    ejected()
+      .slot(Slot.CONTENTS)
+      .replace(host.slot(Slot.container(a.slot)), ctx);
     ctx.tag().remove(ejected(), EJECTED);
   });
-  g.allow("repeated-selector", fn, "runs only when a slot needs fixing, and the tag picks one fresh item");
+  g.allow(
+    "repeated-selector",
+    fn,
+    "runs only when a slot needs fixing, and the tag picks one fresh item",
+  );
   g.allowNbtRead(fn, "runs only when a slot needs fixing");
   return fn;
 }
 
 /** Drops a copy of slot `n` above the host, if `when` holds. */
-export function ejectVia(ctx: FunctionContext, eject: Ejector, n: number, when?: Condition): void {
+export function ejectVia(
+  ctx: FunctionContext,
+  eject: Ejector,
+  n: number,
+  when?: Condition,
+): void {
   if (when) ctx.if(when, (c) => void c.invoke(eject, { slot: n }));
   else ctx.invoke(eject, { slot: n });
 }

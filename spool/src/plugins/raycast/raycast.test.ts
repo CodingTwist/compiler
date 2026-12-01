@@ -45,7 +45,9 @@ describe("dp.raycast (kit)", () => {
 
   it("passes through the `through` blocks instead of air", () => {
     const { dp } = build({ through: Block.tag("minecraft:replaceable") });
-    expect(dp.files.get(LOOP)).toContain("execute if block ~ ~ ~ #minecraft:replaceable if score");
+    expect(dp.files.get(LOOP)).toContain(
+      "execute if block ~ ~ ~ #minecraft:replaceable if score",
+    );
   });
 
   it("runs onHit unconditionally when no hitOn filter is set", () => {
@@ -71,7 +73,9 @@ describe("dp.raycast (kit)", () => {
 
   it("fire seeds the reach budget then calls the marcher", () => {
     const dp = new Datapack("test", v26_2);
-    const ref = dp.group("raycast").raycast({ name: "web", maxSteps: 60, onHit: () => {} });
+    const ref = dp
+      .group("raycast")
+      .raycast({ name: "web", maxSteps: 60, onHit: () => {} });
     const fn = dp.public("probe");
     fn.build((ctx) => ref.fire(ctx));
     dp.report();

@@ -1,10 +1,6 @@
 // Top of `Datapack`: writing the packs, reports and periodic hooks.
 import { buildDatapack } from "../../codegen/codegen";
-import {
-  analyzeCost,
-  CostReport,
-  type LintRule,
-} from "../../report/cost";
+import { analyzeCost, CostReport, type LintRule } from "../../report/cost";
 import {
   analyzeProfile,
   type ProfileReport,
@@ -32,7 +28,9 @@ export class Datapack extends DatapackEntry {
    * `pack.mcmeta` extras. The description defaults to the pack name.
    * @internal
    */
-  readonly packMeta: { description?: TextComponent; filter: PackFilter[] } = { filter: [] };
+  readonly packMeta: { description?: TextComponent; filter: PackFilter[] } = {
+    filter: [],
+  };
 
   /**
    * Writes the datapack to `outputPath`.

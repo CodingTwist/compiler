@@ -75,9 +75,7 @@ export function createInternals(dp: Datapack) {
   const fStoreRefVectors = dp.createFunction(
     "math/global/store_reference_vectors",
   );
-  const fConvertToLocal = dp.createFunction(
-    "math/global/convert_to_local",
-  );
+  const fConvertToLocal = dp.createFunction("math/global/convert_to_local");
   const fLaunchLocal = dp.public("launch_local_xyz");
   const fLaunchGlobal = dp.public("launch_global_xyz");
 

@@ -1,5 +1,21 @@
-import { and, Byte, Item, NbtPath, not, Range, ScoreTarget, Selector, Slot } from "helix";
-import type { Condition, Datapack, FunctionContext, FunctionRef, ItemSlot } from "helix";
+import {
+  and,
+  Byte,
+  Item,
+  NbtPath,
+  not,
+  Range,
+  ScoreTarget,
+  Selector,
+  Slot,
+} from "helix";
+import type {
+  Condition,
+  Datapack,
+  FunctionContext,
+  FunctionRef,
+  ItemSlot,
+} from "helix";
 import type { GuiState } from "./context";
 import { ejectVia } from "./eject";
 import type { GuiHost } from "./host";
@@ -20,10 +36,16 @@ const clickerChecks = new WeakMap<Item, FunctionRef>();
 function markClicker(dp: Datapack, button: Item, i: number): FunctionRef {
   let fn = clickerChecks.get(button);
   if (!fn)
-    clickerChecks.set(button, (fn = dp.createFunction(`clicker_${i}`).build((ctx) => {
-      for (const slot of [Slot.CURSOR, "container.*", Slot.OFFHAND] as const)
-        ctx.execute().ifItems(Selector.self(), slot, button).run((b) => void b.tag().add(Selector.self(), CLICKER));
-    })));
+    clickerChecks.set(
+      button,
+      (fn = dp.createFunction(`clicker_${i}`).build((ctx) => {
+        for (const slot of [Slot.CURSOR, "container.*", Slot.OFFHAND] as const)
+          ctx
+            .execute()
+            .ifItems(Selector.self(), slot, button)
+            .run((b) => void b.tag().add(Selector.self(), CLICKER));
+      })),
+    );
   return fn;
 }
 
@@ -63,7 +85,10 @@ export function buildReconcile<K extends string>(
     dp.createFunction(`press_${i}`).build((ctx) => {
       ejectVia(ctx, eject, btn.at);
       at(btn.at).replace(btn.button);
-      ctx.execute().as(near()).run((b) => b.call(markClicker(dp, btn.button, i)));
+      ctx
+        .execute()
+        .as(near())
+        .run((b) => b.call(markClicker(dp, btn.button, i)));
       ctx.clear(near(), btn.button);
       btn.onClick(ctx, host, clicker());
       ctx.tag().remove(Selector.allPlayers().tag(CLICKER), CLICKER);
@@ -74,7 +99,10 @@ export function buildReconcile<K extends string>(
   const locked = spec.locked;
   const locks = layout.sockets.map((sock, i) => {
     if (!sock.open) return undefined;
-    if (!locked) throw new Error(`gui: the socket at ${sock.at} has \`open\`, so the gui needs a \`locked\` item`);
+    if (!locked)
+      throw new Error(
+        `gui: the socket at ${sock.at} has \`open\`, so the gui needs a \`locked\` item`,
+      );
     return dp.createFunction(`lock_${i}`).build((ctx) => {
       ejectVia(ctx, eject, sock.at, at(sock.at).has(ANY()));
       at(sock.at).replace(locked);
@@ -117,14 +145,16 @@ export function buildReconcile<K extends string>(
 
   const out = layout.output;
   const result = out && at(out.at);
-  const take = out && dp.createFunction("take").build((ctx) => {
-    for (const sock of layout.sockets) at(sock.at).modify(s.consumeOne);
-    // A swap leaves the player's item here, and a half-take leaves the rest of the stack.
-    ejectVia(ctx, eject, out.at, result!.has(ANY()));
-    result!.replace(AIR());
-    spec.onTake?.(ctx, host);
-    ready.set(0);
-  });
+  const take =
+    out &&
+    dp.createFunction("take").build((ctx) => {
+      for (const sock of layout.sockets) at(sock.at).modify(s.consumeOne);
+      // A swap leaves the player's item here, and a half-take leaves the rest of the stack.
+      ejectVia(ctx, eject, out.at, result!.has(ANY()));
+      result!.replace(AIR());
+      spec.onTake?.(ctx, host);
+      ready.set(0);
+    });
 
   // The marker keeps a copy of the result it wrote; a copy that changes nothing means untouched.
   const slotNbt = out && NbtPath("Items").where({ Slot: Byte(out.at) });
@@ -143,17 +173,31 @@ export function buildReconcile<K extends string>(
 
   const run = (ctx: FunctionContext) => {
     // Fillers can't stack, so a short count means one was moved.
-    ctx.execute().storeResultScore(count).when(host.slot("container.*").has(spec.filler)).done();
+    ctx
+      .execute()
+      .storeResultScore(count)
+      .when(host.slot("container.*").has(spec.filler))
+      .done();
     ctx.if(not(count.equal(layout.fillers.length)), (c) => c.call(repair));
-    layout.buttons.forEach((btn, i) => ctx.if(at(btn.at).lacks(btn.button), (c) => c.call(presses[i])));
+    layout.buttons.forEach((btn, i) =>
+      ctx.if(at(btn.at).lacks(btn.button), (c) => c.call(presses[i])),
+    );
     for (const [i, sock] of layout.sockets.entries()) {
       const lock = locks[i];
       if (!lock || !sock.open || !locked) continue;
-      ctx.if(and(not(sock.open), at(sock.at).lacks(locked)), (c) => c.call(lock));
-      ctx.if(and(sock.open, at(sock.at).has(locked)), () => at(sock.at).replace(AIR()));
+      ctx.if(and(not(sock.open), at(sock.at).lacks(locked)), (c) =>
+        c.call(lock),
+      );
+      ctx.if(and(sock.open, at(sock.at).has(locked)), () =>
+        at(sock.at).replace(AIR()),
+      );
     }
     for (const [i, sock] of layout.sockets.entries()) {
-      const stray = and(at(sock.at).has(ANY()), at(sock.at).lacks(sock.accepts), ...(locked ? [at(sock.at).lacks(locked)] : []));
+      const stray = and(
+        at(sock.at).has(ANY()),
+        at(sock.at).lacks(sock.accepts),
+        ...(locked ? [at(sock.at).lacks(locked)] : []),
+      );
       ctx.if(stray, (c) => c.call(misplaced[i]));
     }
     // After every move, since a misplaced stack can land in a socket already checked.

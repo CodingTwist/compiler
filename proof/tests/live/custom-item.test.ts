@@ -11,7 +11,10 @@ async function burn(fn: string) {
   await mc.fn(`proof:${fn}`, [2, 2, 2]);
   await mc.tick(220);
   await mc.fn("proof:scrap/check", [2, 2, 2]);
-  return { scrap: await mc.score("#scrap", objective), smelted: await mc.score("#smelted", objective) };
+  return {
+    scrap: await mc.score("#scrap", objective),
+    smelted: await mc.score("#smelted", objective),
+  };
 }
 
 it("smelts ancient debris, so the furnace works", async () => {

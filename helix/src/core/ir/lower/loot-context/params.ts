@@ -28,7 +28,11 @@ export type LootParam =
   | "enchantment_active"
   | "additional_cost_component_allowed";
 
-type Target = EntityTarget | BlockEntityTarget | ItemStackTarget | CopyNameSource;
+type Target =
+  | EntityTarget
+  | BlockEntityTarget
+  | ItemStackTarget
+  | CopyNameSource;
 
 /** A context target name (`entity: "attacker"`, `source: "block_entity"`) -> the param it reads. */
 export const TARGETS: Readonly<Record<Target, LootParam>> = {
@@ -56,18 +60,28 @@ type Obj = Record<string, unknown>;
  */
 export type Rule = readonly LootParam[] | ((json: Obj) => readonly LootParam[]);
 
-const target = (field: string) => (o: Obj): LootParam[] => {
-  const t = o[field];
-  return typeof t === "string" && t in TARGETS ? [TARGETS[t as Target]] : [];
-};
+const target =
+  (field: string) =>
+  (o: Obj): LootParam[] => {
+    const t = o[field];
+    return typeof t === "string" && t in TARGETS ? [TARGETS[t as Target]] : [];
+  };
 
 const additionalCost = (o: Obj): LootParam[] =>
-  o.include_additional_cost_component ? ["additional_cost_component_allowed"] : [];
+  o.include_additional_cost_component
+    ? ["additional_cost_component_allowed"]
+    : [];
 
-type Provider = "enchantment_level" | "environment_attribute" | "context" | "score";
+type Provider =
+  | "enchantment_level"
+  | "environment_attribute"
+  | "context"
+  | "score";
 
 /** Params a loot function or provider needs. Missing ones fail the whole function at load. */
-export const ELEMENT_PARAMS: { readonly [K in keyof LootFunctionArgs]?: Rule } & {
+export const ELEMENT_PARAMS: {
+  readonly [K in keyof LootFunctionArgs]?: Rule;
+} & {
   readonly [K in Provider]: Rule;
 } = {
   // Loot functions.
@@ -91,7 +105,9 @@ export const ELEMENT_PARAMS: { readonly [K in keyof LootFunctionArgs]?: Rule } &
 };
 
 /** Params a loot condition needs. Missing ones make it constant false, never an error. */
-export const CONDITION_PARAMS: { readonly [K in keyof LootConditionArgs]?: Rule } = {
+export const CONDITION_PARAMS: {
+  readonly [K in keyof LootConditionArgs]?: Rule;
+} = {
   match_tool: ["tool"],
   damage_source_properties: ["damage_source", "origin"],
   enchantment_active_check: ["enchantment_active"],

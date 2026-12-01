@@ -26,10 +26,26 @@ export { PaperOps } from "./plugins/native";
 export type { PlayerMotion } from "./plugins/player_motion";
 
 // Types for `dp.raycast()` results. Doesn't install the plugin.
-export type { RaycastRef, RaycastOptions, Ray, LookRay } from "./plugins/raycast";
+export type {
+  RaycastRef,
+  RaycastOptions,
+  Ray,
+  LookRay,
+} from "./plugins/raycast";
 
 // Types for `dp.gui()` results. Doesn't install the plugin.
-export type { Gui, GuiHost, GuiSpec, GuiSlot, SocketSlot, ButtonSlot, OutputSlot, CarryOptions, CarryEdit, Held } from "./plugins/gui";
+export type {
+  Gui,
+  GuiHost,
+  GuiSpec,
+  GuiSlot,
+  SocketSlot,
+  ButtonSlot,
+  OutputSlot,
+  CarryOptions,
+  CarryEdit,
+  Held,
+} from "./plugins/gui";
 
 // Types for `dp.grapple()` results. Doesn't install the plugin.
 export type { Grapple, GrappleOptions } from "./plugins/grapple";
@@ -80,4 +96,8 @@ export type { Mob, MobBuilder, MobOptions, MobStates } from "./plugins/mob";
 export type { Difficulty } from "./plugins/difficulty";
 
 // Types for `sequence(dp, ...)` results; it needs no install.
-export type { Sequence, SequenceOpts, Step as SequenceStep } from "./plugins/sequence";
+export type {
+  Sequence,
+  SequenceOpts,
+  Step as SequenceStep,
+} from "./plugins/sequence";

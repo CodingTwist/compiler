@@ -4,19 +4,22 @@ A [`Predicate`](/api/helix/classes/Predicate) is a reusable condition file the g
 itself, cheaper than a large `nbt={...}` in a selector.
 
 ```ts
-const sneaking = dp.predicate("sneaking", Predicate.entity({ flags: { is_sneaking: true } }));
+const sneaking = dp.predicate(
+  "sneaking",
+  Predicate.entity({ flags: { is_sneaking: true } }),
+);
 ```
 
-| Builder                                                 | Checks                  |
-| ------------------------------------------------------- | ----------------------- |
-| `Predicate.entity({...})`                                 | entity state and NBT    |
-| `Predicate.scores({...})`                                 | scores                  |
-| `Predicate.holding(item, slot?)`                        | an equipment slot       |
-| `Predicate.matchTool(item)`                             | the tool (loot context) |
-| `Predicate.blockState` / `.location` / `.weather`       | world state             |
-| `Predicate.randomChance(p)`                             | a random roll           |
-| `.and` / `.or` / `.not`                                 | combinations            |
-| `Predicate.of(id, args)`                                | any vanilla condition   |
+| Builder                                           | Checks                  |
+| ------------------------------------------------- | ----------------------- |
+| `Predicate.entity({...})`                         | entity state and NBT    |
+| `Predicate.scores({...})`                         | scores                  |
+| `Predicate.holding(item, slot?)`                  | an equipment slot       |
+| `Predicate.matchTool(item)`                       | the tool (loot context) |
+| `Predicate.blockState` / `.location` / `.weather` | world state             |
+| `Predicate.randomChance(p)`                       | a random roll           |
+| `.and` / `.or` / `.not`                           | combinations            |
+| `Predicate.of(id, args)`                          | any vanilla condition   |
 
 ## Make and use one
 

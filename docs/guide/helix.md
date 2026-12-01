@@ -85,7 +85,14 @@ Biomes, loot tables, recipes, predicates and advancements each have a builder th
 the right JSON shape for the target version.
 
 ```ts compile
-import { Datapack, v26_2, BiomeDef, SoundEvent, SpawnCategory, EntityType } from "helix";
+import {
+  Datapack,
+  v26_2,
+  BiomeDef,
+  SoundEvent,
+  SpawnCategory,
+  EntityType,
+} from "helix";
 
 const dp = new Datapack("mypack", v26_2);
 
@@ -96,7 +103,11 @@ dp.biome(
     .downfall(0.4)
     .precipitation(true)
     .effects((e) => e.skyColor("#78a7ff").ambientSound(SoundEvent.AMBIENT_CAVE))
-    .spawn(SpawnCategory.CREATURE, EntityType.SHEEP, { weight: 12, min: 4, max: 4 }),
+    .spawn(SpawnCategory.CREATURE, EntityType.SHEEP, {
+      weight: 12,
+      min: 4,
+      max: 4,
+    }),
 );
 ```
 
@@ -110,11 +121,11 @@ folders, pack format and command syntax. Features the version lacks fail the bui
 
 ## Check the output
 
-| Tool                    | Does                                                  |
-| ----------------------- | ----------------------------------------------------- |
-| `helix report`          | worst-case commands per tick and `@e` scans           |
-| `validateDatapack(dp)`  | checks JSON against the vanilla schema                |
-| `dp.writeResourcePack`  | writes the [resource pack](/guide/concepts/models)    |
+| Tool                   | Does                                               |
+| ---------------------- | -------------------------------------------------- |
+| `helix report`         | worst-case commands per tick and `@e` scans        |
+| `validateDatapack(dp)` | checks JSON against the vanilla schema             |
+| `dp.writeResourcePack` | writes the [resource pack](/guide/concepts/models) |
 
 ## See also
 

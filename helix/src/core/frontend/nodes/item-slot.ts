@@ -5,14 +5,24 @@ import type { Selector } from "./selector/selector";
 import type { ItemSlot } from "../../values/enums";
 import { PosValue, type Pos } from "../../values/pos";
 import type { Enchantment } from "../../values/resource.generated";
-import { InlineItemModifier, ItemModifier, ItemModifierRef } from "../../values/item-modifier";
+import {
+  InlineItemModifier,
+  ItemModifier,
+  ItemModifierRef,
+} from "../../values/item-modifier";
 import { LootFunction } from "../../values/loot-function";
 import { asItem, type ItemLike } from "../../values/item/like";
 
 /** The explicit `ctx` if given, else the ambient one. */
-export function emitInto(ctx: FunctionContext | undefined, what: string): FunctionContext {
+export function emitInto(
+  ctx: FunctionContext | undefined,
+  what: string,
+): FunctionContext {
   const target = ctx ?? (currentContext() as FunctionContext | undefined);
-  if (!target) throw new Error(`${what}: no active function context - call it inside a build()/run()/if() callback, or pass ctx explicitly.`);
+  if (!target)
+    throw new Error(
+      `${what}: no active function context - call it inside a build()/run()/if() callback, or pass ctx explicitly.`,
+    );
   return target;
 }
 
@@ -32,18 +42,30 @@ export class ItemSlotRef {
   /** Holds when the slot has `item`. */
   has(item: ItemLike): Detector {
     const on = this.on;
-    return (b) => void (on instanceof PosValue ? b.ifItemsBlock(on, this.slot, item) : b.ifItems(on, this.slot, item));
+    return (b) =>
+      void (on instanceof PosValue
+        ? b.ifItemsBlock(on, this.slot, item)
+        : b.ifItems(on, this.slot, item));
   }
 
   /** Holds when the slot doesn't have `item`. */
   lacks(item: ItemLike): Detector {
     const on = this.on;
-    return (b) => void (on instanceof PosValue ? b.unlessItemsBlock(on, this.slot, item) : b.unlessItems(on, this.slot, item));
+    return (b) =>
+      void (on instanceof PosValue
+        ? b.unlessItemsBlock(on, this.slot, item)
+        : b.unlessItems(on, this.slot, item));
   }
 
   /** Runs `modifier` on the item. An unregistered {@link ItemModifier} is written into the command. */
-  modify(modifier: ItemModifierRef | ItemModifier, ctx?: FunctionContext): this {
-    const m = modifier instanceof ItemModifier ? new InlineItemModifier(modifier) : modifier;
+  modify(
+    modifier: ItemModifierRef | ItemModifier,
+    ctx?: FunctionContext,
+  ): this {
+    const m =
+      modifier instanceof ItemModifier
+        ? new InlineItemModifier(modifier)
+        : modifier;
     const item = emitInto(ctx, "slot").item();
     if (this.on instanceof PosValue) item.modifyBlock(this.on, this.slot, m);
     else item.modifyEntity(this.on, this.slot, m);
@@ -64,9 +86,15 @@ export class ItemSlotRef {
     if (source instanceof ItemSlotRef) {
       const [from, fromAt] = [source.on, source.slot];
       if (to instanceof PosValue)
-        from instanceof PosValue ? item.replaceBlockFromBlock(to, at, from, fromAt) : item.replaceBlockFromEntity(to, at, from, fromAt);
-      else from instanceof PosValue ? item.replaceEntityFromBlock(to, at, from, fromAt) : item.replaceEntityFromEntity(to, at, from, fromAt);
-    } else if (to instanceof PosValue) item.replaceBlockWith(to, at, asItem(source));
+        from instanceof PosValue
+          ? item.replaceBlockFromBlock(to, at, from, fromAt)
+          : item.replaceBlockFromEntity(to, at, from, fromAt);
+      else
+        from instanceof PosValue
+          ? item.replaceEntityFromBlock(to, at, from, fromAt)
+          : item.replaceEntityFromEntity(to, at, from, fromAt);
+    } else if (to instanceof PosValue)
+      item.replaceBlockWith(to, at, asItem(source));
     else item.replaceEntityWith(to, at, asItem(source));
     return this;
   }

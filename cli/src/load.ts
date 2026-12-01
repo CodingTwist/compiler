@@ -4,9 +4,21 @@ import fs from "fs";
 import path from "path";
 import { pathToFileURL } from "url";
 import { Datapack } from "helix";
-import type { BuildMode, DebugOptions, HelixConfig, OptimizeOptions, PackEntry, RuntimeTarget, VersionProfile } from "helix";
+import type {
+  BuildMode,
+  DebugOptions,
+  HelixConfig,
+  OptimizeOptions,
+  PackEntry,
+  RuntimeTarget,
+  VersionProfile,
+} from "helix";
 import { hasAssets } from "helix/internal";
-import { minecraftTarget, resolveOut, type MinecraftTarget } from "./minecraft.js";
+import {
+  minecraftTarget,
+  resolveOut,
+  type MinecraftTarget,
+} from "./minecraft.js";
 
 export const CONFIG_FILE = "helix.config.ts";
 
@@ -110,7 +122,12 @@ export async function loadPack(opts: {
  * Where `helix profile` looks for dumps: the minecraft world, else `config.world`, else
  * two above the datapack.
  */
-export function worldDir({ config, root, minecraft, packs }: LoadResult): string {
+export function worldDir({
+  config,
+  root,
+  minecraft,
+  packs,
+}: LoadResult): string {
   if (minecraft) return minecraft.world;
   return config.world
     ? path.resolve(root, config.world)

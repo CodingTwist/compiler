@@ -78,7 +78,9 @@ dp.public("compute_overflow").build((ctx) => {
   ctx
     .execute()
     .storeResultScore(s("#out"))
-    .run((c) => c.compute().defaultInteger(i.mul(i.score(s("#big")), i.score(s("#big")))));
+    .run((c) =>
+      c.compute().defaultInteger(i.mul(i.score(s("#big")), i.score(s("#big")))),
+    );
 });
 
 // A score read twice, so the build writes it as a registered provider and the line names it.
@@ -95,21 +97,36 @@ dp.public("chain/plain").build(() => {
   for (let k = 0; k < 20; k++) n.add(1);
 });
 dp.public("chain/guarded").build((ctx) => {
-  for (let k = 0; k < 20; k++) ctx.execute().ifScoreMatches(n, Range.atLeast(0)).run(() => n.add(1));
+  for (let k = 0; k < 20; k++)
+    ctx
+      .execute()
+      .ifScoreMatches(n, Range.atLeast(0))
+      .run(() => n.add(1));
 });
 dp.public("chain/nested").build((ctx) => {
   for (let k = 0; k < 5; k++) ctx.call(add5);
 });
 const forked = Selector.allEntities().type(EntityType.MARKER).tag("proof.fork");
 dp.public("chain/forked").build((ctx) => {
-  for (let k = 0; k < 5; k++) ctx.execute().as(forked).run(() => n.add(1));
+  for (let k = 0; k < 5; k++)
+    ctx
+      .execute()
+      .as(forked)
+      .run(() => n.add(1));
 });
 
 /** A spool GUI: a crossbow socket, a mod socket, an output and a button. */
 const here = Pos.here();
-const multishot = dp.itemModifier("gui_multishot", new ItemModifier().apply(LootFunction.setEnchantments([[Enchantment.MULTISHOT, 1]])));
+const multishot = dp.itemModifier(
+  "gui_multishot",
+  new ItemModifier().apply(
+    LootFunction.setEnchantments([[Enchantment.MULTISHOT, 1]]),
+  ),
+);
 export const modItem = Item.IRON_NUGGET.customData({ mod: "split" });
-const multishotCrossbow = Item.CROSSBOW.subPredicate("enchantments", [{ enchantments: "minecraft:multishot" }]);
+const multishotCrossbow = Item.CROSSBOW.subPredicate("enchantments", [
+  { enchantments: "minecraft:multishot" },
+]);
 const bench = dp.gui("bench", {
   title: "Bench",
   filler: Item.GRAY_STAINED_GLASS_PANE.hideTooltip(),
@@ -118,11 +135,17 @@ const bench = dp.gui("bench", {
     mod: { at: 2, accepts: modItem },
     out: { at: 15, output: true },
     // Marks the click with a block under the barrel, which the test reads back.
-    ping: { at: 24, button: Item.BARRIER, onClick: (ctx) => void ctx.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK) },
+    ping: {
+      at: 24,
+      button: Item.BARRIER,
+      onClick: (ctx) => void ctx.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK),
+    },
   },
   preview: (ctx, s, host) => {
     host.slot(s.out).replace(host.slot(s.base));
-    ctx.if(host.slot(s.mod).has(modItem), () => host.slot(s.out).modify(multishot));
+    ctx.if(host.slot(s.mod).has(modItem), () =>
+      host.slot(s.out).modify(multishot),
+    );
     // Marks whoever has it open, which the test reads back.
     host.viewers(ctx, (v) => v.tag().add(Selector.self(), "gui.viewing"));
   },
@@ -130,14 +153,32 @@ const bench = dp.gui("bench", {
 dp.public("gui/place").build((ctx) => bench.place(ctx));
 // What the empty placer leaves: a barrel whose only data is the item's custom data.
 dp.public("gui/place_empty").build(
-  (ctx) => void ctx.setblock(Pos.here(), Block("minecraft:barrel").data(Barrel({ components: Nbt({ "minecraft:custom_data": { gui: "bench" } }) }))),
+  (ctx) =>
+    void ctx.setblock(
+      Pos.here(),
+      Block("minecraft:barrel").data(
+        Barrel({
+          components: Nbt({ "minecraft:custom_data": { gui: "bench" } }),
+        }),
+      ),
+    ),
 );
-dp.public("gui/break").build((ctx) => void ctx.setblock(Pos.here(), Block.AIR).destroy());
-const unmultishot = dp.itemModifier("gui_unmultishot", new ItemModifier().apply(LootFunction.setEnchantments([[Enchantment.MULTISHOT, 0]])));
+dp.public("gui/break").build(
+  (ctx) => void ctx.setblock(Pos.here(), Block.AIR).destroy(),
+);
+const unmultishot = dp.itemModifier(
+  "gui_unmultishot",
+  new ItemModifier().apply(
+    LootFunction.setEnchantments([[Enchantment.MULTISHOT, 0]]),
+  ),
+);
 /** The lab crossbow's parts on the bench. Built while twine mounts, since its arrows are twine items. */
 function crossbow(): void {
   // The lab crossbow's magazine: arrow sockets at 6-8 and a pick button at 16. Nothing here saves arrows.
-  const mag = magazine(dp, { multishot: multishotCrossbow, saver: Item.CROSSBOW.customData({ proof_never: true }) });
+  const mag = magazine(dp, {
+    multishot: multishotCrossbow,
+    saver: Item.CROSSBOW.customData({ proof_never: true }),
+  });
   // The lab crossbow's Scope: a loaded scoped crossbow becomes a spyglass while sneaking. Enchantment `proof:mod_scope`.
   const mods = defineMods(dp, {
     base: Item.CROSSBOW,
@@ -150,13 +191,25 @@ function crossbow(): void {
         name: "Scope",
         lore: "Sneak, hold right-click to scope, let go to fire",
         effects: {
-          damage: [{ effect: ValueEffect.add(2), requirements: Predicate.entity({ type: "#minecraft:arrows", entityTags: { allOf: [FAST] } }, "direct_attacker") }],
+          damage: [
+            {
+              effect: ValueEffect.add(2),
+              requirements: Predicate.entity(
+                { type: "#minecraft:arrows", entityTags: { allOf: [FAST] } },
+                "direct_attacker",
+              ),
+            },
+          ],
         },
       },
     ],
   });
-  dp.createFunction("scope_tick", "tick").build(scope(dp, mods.get("scope"), mag, crossbowLooks(dp, mods)));
-  dp.public("gui/give_fire").build((ctx) => ctx.playerGive(Selector.nearest(), AMMO[1].item, 4));
+  dp.createFunction("scope_tick", "tick").build(
+    scope(dp, mods.get("scope"), mag, crossbowLooks(dp, mods)),
+  );
+  dp.public("gui/give_fire").build((ctx) =>
+    ctx.playerGive(Selector.nearest(), AMMO[1].item, 4),
+  );
   // An unloaded crossbow in the off hand opens the bench on itself: multishot shows as the mod.
   bench.carry(Item.CROSSBOW.chargedProjectiles(), {
     slot: "offhand",
@@ -164,23 +217,34 @@ function crossbow(): void {
       show: "base",
       slots: mag.slots,
       load: (ctx, host, held) => {
-        ctx.if(held.who.slot(held.slot).has(multishotCrossbow), () => host.slot(bench.slots.mod).replace(modItem));
+        ctx.if(held.who.slot(held.slot).has(multishotCrossbow), () =>
+          host.slot(bench.slots.mod).replace(modItem),
+        );
         mag.load(ctx, host, held);
       },
       save: (ctx, host, held) => {
         mag.save(ctx, host, held);
         const item = held.who.slot(held.slot);
         const mod = host.slot(bench.slots.mod);
-        ctx.if(and(item.lacks(multishotCrossbow), mod.has(modItem)), () => item.modify(multishot));
-        ctx.if(and(item.has(multishotCrossbow), mod.lacks(modItem)), () => item.modify(unmultishot));
+        ctx.if(and(item.lacks(multishotCrossbow), mod.has(modItem)), () =>
+          item.modify(multishot),
+        );
+        ctx.if(and(item.has(multishotCrossbow), mod.lacks(modItem)), () =>
+          item.modify(unmultishot),
+        );
       },
     },
   });
 }
-dp.public("gui/give_mod").build((ctx) => ctx.playerGive(Selector.self(), modItem));
+dp.public("gui/give_mod").build((ctx) =>
+  ctx.playerGive(Selector.self(), modItem),
+);
 // A sub-predicate in `execute if items`: marks the block below when slot 11 holds a multishot crossbow.
 dp.public("gui/mark_multishot").build((ctx) =>
-  ctx.execute().ifItemsBlock(here, "container.11", multishotCrossbow).run((b) => void b.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK)),
+  ctx
+    .execute()
+    .ifItemsBlock(here, "container.11", multishotCrossbow)
+    .run((b) => void b.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK)),
 );
 
 /**
@@ -188,15 +252,29 @@ dp.public("gui/mark_multishot").build((ctx) =>
  * opens when the stick's `slots` is at least 1, socket 4 at 2. The stick is consumable, as a
  * right-click wand is.
  */
-const EditStick = ItemData<{ slots?: number; cores?: StoredStack[] }>(Item.STICK);
+const EditStick = ItemData<{ slots?: number; cores?: StoredStack[] }>(
+  Item.STICK,
+);
 const editSlots = new Objective("proof.edit_slots");
 dp.createFunction("edit_init", "load").build(() => editSlots.init());
 const editStick = (cores: number[]) =>
-  Item.STICK
-    .maxStackSize(1)
-    .consumable({ consumeSeconds: 1e6, animation: ItemUseAnimation.NONE, sound: SoundEvent.INTENTIONALLY_EMPTY, hasConsumeParticles: false })
-    .customData({ slots: 1, cores: cores.map((n) => ({ Slot: Byte(n), id: "minecraft:iron_nugget", count: 1 })) });
-const opens = (n: number) => editSlots.score(Selector.self()).matches(Range.atLeast(n));
+  Item.STICK.maxStackSize(1)
+    .consumable({
+      consumeSeconds: 1e6,
+      animation: ItemUseAnimation.NONE,
+      sound: SoundEvent.INTENTIONALLY_EMPTY,
+      hasConsumeParticles: false,
+    })
+    .customData({
+      slots: 1,
+      cores: cores.map((n) => ({
+        Slot: Byte(n),
+        id: "minecraft:iron_nugget",
+        count: 1,
+      })),
+    });
+const opens = (n: number) =>
+  editSlots.score(Selector.self()).matches(Range.atLeast(n));
 const editor = dp.gui("editor", {
   title: "Editor",
   filler: Item.LIGHT_GRAY_STAINED_GLASS_PANE.hideTooltip(),
@@ -213,8 +291,17 @@ const editor = dp.gui("editor", {
         editSlots.score(Selector.self()).assign(d.slots.get());
         ctx.block(here).items().append(d.cores);
       }),
-    save: (ctx) => EditStick.in(here, Slot.container(10)).edit((d) => void d.cores.clear().append(ctx.block(here).items().where({ id: "minecraft:iron_nugget" }))),
-    unload: (_ctx, held) => EditStick.in(held.who, held.slot).write((d) => void d.cores.clear()),
+    save: (ctx) =>
+      EditStick.in(here, Slot.container(10)).edit(
+        (d) =>
+          void d.cores
+            .clear()
+            .append(
+              ctx.block(here).items().where({ id: "minecraft:iron_nugget" }),
+            ),
+      ),
+    unload: (_ctx, held) =>
+      EditStick.in(held.who, held.slot).write((d) => void d.cores.clear()),
     onLeave: () => void editSlots.score(Selector.self()).set(0),
   },
 });
@@ -227,7 +314,9 @@ dp.public("gui/edit_place").build((ctx) => {
   ctx.block(here).set(NbtPath("Items"), keep.at(NbtPath("items")));
   ctx.call(dp.functionRef("zzzplugin/gui/hit")!);
 });
-dp.public("gui/edit_put").build(() => void here.slot(Slot.container(10)).replace(editStick([3])));
+dp.public("gui/edit_put").build(
+  () => void here.slot(Slot.container(10)).replace(editStick([3])),
+);
 
 /** A twine module that counts its own ticks, so tests can switch it off and on in game. */
 export const counter = defineModule(
@@ -235,12 +324,20 @@ export const counter = defineModule(
   { onTick: () => s("#ticked").add(1) },
 );
 // Every arrow but the first (vanilla's) is a twine item, so a module; the parts register on the root pack.
-const crossbowModule = defineModule({ name: "crossbow", imports: AMMO.slice(1).map((a) => a.constructor as ModuleRef) }, { register: () => crossbow() });
-DatapackFactory.mount(dp, defineModule({ name: "app", imports: [counter, crossbowModule] }, {}));
+const crossbowModule = defineModule(
+  {
+    name: "crossbow",
+    imports: AMMO.slice(1).map((a) => a.constructor as ModuleRef),
+  },
+  { register: () => crossbow() },
+);
+DatapackFactory.mount(
+  dp,
+  defineModule({ name: "app", imports: [counter, crossbowModule] }, {}),
+);
 
 /** A custom item matched by its id, on a base vanilla can't smelt. */
-export const scrap = Item.RECOVERY_COMPASS
-  .model("minecraft:ancient_debris")
+export const scrap = Item.RECOVERY_COMPASS.model("minecraft:ancient_debris")
   .itemName("Scrap")
   .customData({ smithed: { id: "proof:scrap" } })
   .matchByData();
@@ -256,6 +353,12 @@ dp.public("scrap/smelt_debris").build(furnaceWith(Item.ANCIENT_DEBRIS));
 dp.public("scrap/check").build((ctx) => {
   s("#scrap").set(0);
   s("#smelted").set(0);
-  ctx.if(here.slot(Slot.container(0)).has(scrap), () => void s("#scrap").set(1));
-  ctx.if(here.slot(Slot.container(2)).has(Item.NETHERITE_SCRAP), () => void s("#smelted").set(1));
+  ctx.if(
+    here.slot(Slot.container(0)).has(scrap),
+    () => void s("#scrap").set(1),
+  );
+  ctx.if(
+    here.slot(Slot.container(2)).has(Item.NETHERITE_SCRAP),
+    () => void s("#smelted").set(1),
+  );
 });

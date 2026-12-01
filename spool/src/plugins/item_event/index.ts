@@ -17,10 +17,13 @@ export function itemEvent(
 ): FunctionRef {
   const busy = `${dp.name}.${name.replaceAll("/", ".")}.busy`;
   return dp.event(name, trigger, (ctx) =>
-    ctx.execute().unlessEntity(Selector.self().tag(busy)).run((b) => {
-      b.tag().add(Selector.self(), busy);
-      body(b);
-      b.tag().remove(Selector.self(), busy);
-    }),
+    ctx
+      .execute()
+      .unlessEntity(Selector.self().tag(busy))
+      .run((b) => {
+        b.tag().add(Selector.self(), busy);
+        body(b);
+        b.tag().remove(Selector.self(), busy);
+      }),
   ).fn;
 }

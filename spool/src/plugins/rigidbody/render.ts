@@ -20,7 +20,12 @@ export function render(s: RigidState, ctx: FunctionContext): void {
   pos.components.forEach((score, axis) =>
     ctx
       .execute()
-      .storeResultStorage(s.render, NbtPath(`frame.Pos[${axis}]`), "double", 1 / score.scale)
+      .storeResultStorage(
+        s.render,
+        NbtPath(`frame.Pos[${axis}]`),
+        "double",
+        1 / score.scale,
+      )
       .run((c) => score.get(c)),
   );
   // `left_rotation` is [x, y, z, w].
@@ -42,7 +47,11 @@ export function render(s: RigidState, ctx: FunctionContext): void {
  * Decays the recent-motion sum and puts the body to sleep once it has settled.
  * Needs three upward contacts too, or a cube balanced on an edge freezes mid-fall.
  */
-export function checkSleep(s: RigidState, sleepBelow: number, ctx: FunctionContext): void {
+export function checkSleep(
+  s: RigidState,
+  sleepBelow: number,
+  ctx: FunctionContext,
+): void {
   const { motion, vel, spin, sleeping, support } = s.body;
   support.assign(s.count("hits"));
   math`(${motion} * 9 + len2(${vel}) + len2(${spin})) / 10`.into(motion);

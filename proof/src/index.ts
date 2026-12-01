@@ -14,7 +14,12 @@
 //   expect((await mc.entity({ tag: "golem" })).health).toBeGreaterThan(0);
 export { classpath, type Classpath } from "./classpath";
 export { compile } from "./compile";
-export { parseReport, runTests, type Result, type RunOptions } from "./gametest";
+export {
+  parseReport,
+  runTests,
+  type Result,
+  type RunOptions,
+} from "./gametest";
 export { jarPath, serverJar } from "./jar";
 export { build, launch, type LaunchOptions } from "./launch";
 export * from "./live";

@@ -50,7 +50,10 @@ export class DisplayBuilder {
     transform: Transform = {},
     context?: ItemDisplayFields["itemDisplay"],
   ): this {
-    this.children.push({ content: { kind: "item", item: asItem(item), context }, transform });
+    this.children.push({
+      content: { kind: "item", item: asItem(item), context },
+      transform,
+    });
     return this;
   }
 
@@ -145,7 +148,10 @@ export class DisplayBuilder {
       ...m,
       transform: {
         ...m.transform,
-        translation: addVec3(m.transform.translation ?? [0, 0, 0], this.s.offset),
+        translation: addVec3(
+          m.transform.translation ?? [0, 0, 0],
+          this.s.offset,
+        ),
       },
     }));
   }

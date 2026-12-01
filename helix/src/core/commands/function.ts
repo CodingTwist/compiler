@@ -79,7 +79,11 @@ FunctionContext.prototype.invoke = function (
   into?: Score,
 ) {
   if (!Array.isArray(args))
-    return invokeMacro(this, fn as MacroFn, args as Record<string, unknown> | NbtRef);
+    return invokeMacro(
+      this,
+      fn as MacroFn,
+      args as Record<string, unknown> | NbtRef,
+    );
   return invokeFn(this, fn as CallableFn, args, into);
 };
 

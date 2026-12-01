@@ -1,12 +1,26 @@
 // Item events as decorated module methods. A handler is wired in its module's register, so the
 // module's area and switch gate it.
-import { Objective, Range, Selector, Trigger, holdingPredicate, usedStatCriteria } from "helix";
+import {
+  Objective,
+  Range,
+  Selector,
+  Trigger,
+  holdingPredicate,
+  usedStatCriteria,
+} from "helix";
 import type { Datapack, FunctionContext, ItemClassRef, ItemLike } from "helix";
 import type { ModuleRef } from "../core/module.interface";
 import { handSwap } from "spool/plugins/hand_swap";
 import type { BenchCarry as CarryOptions } from "spool/plugins/mods";
 import { buildBench, ensureItem } from "./register";
-import { addItemHandler, currentBuild, declOf, getItemHandlers, itemName, type ItemHandler } from "./state";
+import {
+  addItemHandler,
+  currentBuild,
+  declOf,
+  getItemHandlers,
+  itemName,
+  type ItemHandler,
+} from "./state";
 
 const handler =
   (kind: ItemHandler["kind"]) =>
@@ -37,14 +51,25 @@ export const OnTap = handler("tap");
 export const BenchCarry = handler("benchCarry");
 
 /** Wires `instance`'s item handlers into its module's group `dp`. Run after its `register`. @internal */
-export function wireItemHandlers(dp: Datapack, instance: object, ref: ModuleRef): void {
+export function wireItemHandlers(
+  dp: Datapack,
+  instance: object,
+  ref: ModuleRef,
+): void {
   for (const h of getItemHandlers(instance)) {
-    const method = (instance as Record<string | symbol, (...args: unknown[]) => unknown>)[h.key].bind(instance);
+    const method = (
+      instance as Record<string | symbol, (...args: unknown[]) => unknown>
+    )[h.key].bind(instance);
     const body = (ctx: FunctionContext) => void method(ctx);
     // A build-time item has no declaration, so it's named by its method.
     if (h.kind === "held" && !declOf(h.item)) {
       const fn = dp.createFunction(`${String(h.key)}_held`).build(body);
-      currentBuild().held.push({ ref, item: (h.item as () => ItemLike)(), exact: true, fn });
+      currentBuild().held.push({
+        ref,
+        item: (h.item as () => ItemLike)(),
+        exact: true,
+        fn,
+      });
       continue;
     }
     const cls = h.item as ItemClassRef;
@@ -55,12 +80,25 @@ export function wireItemHandlers(dp: Datapack, instance: object, ref: ModuleRef)
     const parts = ensureItem(cls);
     const name = itemName(cls);
     const item = parts.item;
-    if (h.kind === "use") dp.event(`${name}_use`, Trigger.usingItem(item), body);
-    if (h.kind === "attack") dp.event(`${name}_attack`, Trigger.playerHurtEntity(item), body);
-    if (h.kind === "held") currentBuild().held.push({ ref, item, fn: dp.createFunction(`${name}_held`).build(body) });
+    if (h.kind === "use")
+      dp.event(`${name}_use`, Trigger.usingItem(item), body);
+    if (h.kind === "attack")
+      dp.event(`${name}_attack`, Trigger.playerHurtEntity(item), body);
+    if (h.kind === "held")
+      currentBuild().held.push({
+        ref,
+        item,
+        fn: dp.createFunction(`${name}_held`).build(body),
+      });
     if (h.kind === "rightClick") {
       once(h, name);
-      rightClick(dp, name, holdingPredicate(dp, item), usedStatCriteria(item), body);
+      rightClick(
+        dp,
+        name,
+        holdingPredicate(dp, item),
+        usedStatCriteria(item),
+        body,
+      );
     }
     if (h.kind === "tap") {
       once(h, name);
@@ -73,7 +111,10 @@ export function wireItemHandlers(dp: Datapack, instance: object, ref: ModuleRef)
 function once(h: ItemHandler, name: string): void {
   const key = `${h.kind}:${name}`;
   const { wired } = currentBuild();
-  if (wired.has(key)) throw new Error(`${name} already has an @${h.kind === "tap" ? "OnTap" : "OnRightClick"} handler`);
+  if (wired.has(key))
+    throw new Error(
+      `${name} already has an @${h.kind === "tap" ? "OnTap" : "OnRightClick"} handler`,
+    );
   wired.add(key);
 }
 

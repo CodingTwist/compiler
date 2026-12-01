@@ -15,7 +15,11 @@ const SELF_TAG = "rb.self";
  * Checks the executing body against every other body near enough to touch. Run as the body,
  * after its world contacts are solved, so both kinds of contact are solved together.
  */
-export function collidePairs(s: RigidState, t: RigidTuning, ctx: FunctionContext): void {
+export function collidePairs(
+  s: RigidState,
+  t: RigidTuning,
+  ctx: FunctionContext,
+): void {
   const self = ctx.self;
   // Cubes can touch while their centres are up to a diagonal apart, plus a tick of movement.
   const reach = t.maxSize * Math.sqrt(3) + 0.5;
@@ -59,13 +63,20 @@ export function definePairs(s: RigidState, t: RigidTuning): void {
       mine.hit.set(0);
       theirs.hit.set(0);
       mine.point.assign(s.contact(j).point);
-      math`${o.pos} + ${sx} * ${o.axes[0]} + ${sy} * ${o.axes[1]} + ${sz} * ${o.axes[2]}`.into(theirs.point);
+      math`${o.pos} + ${sx} * ${o.axes[0]} + ${sy} * ${o.axes[1]} + ${sz} * ${o.axes[2]}`.into(
+        theirs.point,
+      );
     }
     findContacts(s, ctx);
 
     ctx.if(hits.greaterThan(0), (b) => {
-      const me = Selector.allEntities().type(EntityType.ITEM_DISPLAY).tag(SELF_TAG).limit(1);
-      b.execute().as(me).run((d) => d.call(s.fn.pairSolve));
+      const me = Selector.allEntities()
+        .type(EntityType.ITEM_DISPLAY)
+        .tag(SELF_TAG)
+        .limit(1);
+      b.execute()
+        .as(me)
+        .run((d) => d.call(s.fn.pairSolve));
       body.pos.assign(o.pos, b);
       body.vel.assign(o.vel, b);
       body.spin.assign(o.spin, b);

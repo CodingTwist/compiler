@@ -18,7 +18,10 @@ const expandHome = (p: string) =>
   p === "~" || p.startsWith("~/") ? path.join(os.homedir(), p.slice(1)) : p;
 
 /** The `.minecraft` folder from the config, or undefined when unset (e.g. in CI). */
-export function minecraftDir(config: HelixConfig, root: string): string | undefined {
+export function minecraftDir(
+  config: HelixConfig,
+  root: string,
+): string | undefined {
   const dir = config.minecraft?.dir;
   if (!dir) return undefined;
   const abs = path.resolve(root, expandHome(dir));
@@ -36,13 +39,16 @@ export function minecraftTarget(
 ): MinecraftTarget | undefined {
   const dir = minecraftDir(config, root);
   if (!dir) {
-    if (worldFlag) throw new Error("helix: --world needs minecraft.dir in the config");
+    if (worldFlag)
+      throw new Error("helix: --world needs minecraft.dir in the config");
     return undefined;
   }
   const name = worldFlag ?? config.minecraft?.world;
   const world = name && path.join(dir, "saves", name);
   if (!world || !fs.existsSync(world)) {
-    const known = listWorlds(dir).map((w) => w.name).join(", ");
+    const known = listWorlds(dir)
+      .map((w) => w.name)
+      .join(", ");
     throw new Error(
       `helix: ${name ? `no world "${name}"` : "no world set (minecraft.world or --world)"} - worlds: ${known}`,
     );
@@ -61,7 +67,8 @@ export function resolveOut(
   mc: MinecraftTarget | undefined,
   outFlag?: string,
 ): { datapack: string; resourcePack?: string; resourcePackIfAssets?: boolean } {
-  const rp = config.out?.resourcePack && path.resolve(root, config.out.resourcePack);
+  const rp =
+    config.out?.resourcePack && path.resolve(root, config.out.resourcePack);
   if (outFlag) return { datapack: path.resolve(outFlag), resourcePack: rp };
   if (mc)
     return {
@@ -105,9 +112,11 @@ export interface LogError {
 }
 
 const ENTRY = /^\[([\d:]+)\] \[[^\]]+\/(?:ERROR|WARN)\]: (.*)$/;
-const PACK_ERROR = /^(Failed to load function|Registry loading errors|Failed to load builder|Failed to load level data or datapacks)/;
+const PACK_ERROR =
+  /^(Failed to load function|Registry loading errors|Failed to load builder|Failed to load level data or datapacks)/;
 // The server's data reload ends with this; the client's own advancement sync logs it on the Render thread.
-const RELOAD = /^\[[\d:]+\] \[Worker-ResourceReload-\d+\/INFO\]: Loaded \d+ advancements/;
+const RELOAD =
+  /^\[[\d:]+\] \[Worker-ResourceReload-\d+\/INFO\]: Loaded \d+ advancements/;
 
 /**
  * Datapack errors in a `latest.log`, from the last data load only unless `all`.
@@ -131,11 +140,16 @@ export function parseLog(text: string, { all = false } = {}): LogError[] {
       const l = lines[j].trim();
       if (!l || l.startsWith("at ") || /^\.\.\. \d+ more$/.test(l)) continue;
       // `java.lang.X: msg` / `Caused by: X: msg` -> msg
-      const msg = l.replace(/^(Caused by: )?(([\w$]+\.)+[\w$]+(Exception|Error): )+/, "");
+      const msg = l.replace(
+        /^(Caused by: )?(([\w$]+\.)+[\w$]+(Exception|Error): )+/,
+        "",
+      );
       if (!body.includes(msg)) body.push(msg);
     }
     const fn = /^Failed to load function (\S+)/.exec(m[2])?.[1];
-    const parsed = /Whilst parsing command on line (\d+): (.*)$/.exec(body.join("\n"));
+    const parsed = /Whilst parsing command on line (\d+): (.*)$/.exec(
+      body.join("\n"),
+    );
     found.push({
       load: fn ? loads : loads + 1,
       time: m[1],

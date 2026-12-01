@@ -5,7 +5,11 @@ import { FunctionContext } from "../frontend";
 import { Block, Pos } from "../values";
 import { macroArg } from "../values/macro";
 import { Range } from "../ir/node";
-import { CodegenContext, Dispatcher, withMacroParams } from "../ir/commandhandler";
+import {
+  CodegenContext,
+  Dispatcher,
+  withMacroParams,
+} from "../ir/commandhandler";
 import { IfElseNode, IfHandler, ScoreRangeNode } from "./if";
 import { SetblockNode } from "./setblock";
 import { FunctionNode } from "../ir/node";
@@ -55,7 +59,9 @@ describe("function macros", () => {
     );
     const cond = new ScoreRangeNode("@s", new Objective("hp"), new Range(1, 1));
     const macro = { root: { macroParams: new Set(["pos"]) } };
-    withMacroParams(macro, () => new IfHandler().generate(new IfElseNode(cond, body), ctx));
+    withMacroParams(macro, () =>
+      new IfHandler().generate(new IfElseNode(cond, body), ctx),
+    );
     expect(ctx.lines[0]).toBe(
       "$execute if score @s hp matches 1 run setblock $(pos) minecraft:stone",
     );

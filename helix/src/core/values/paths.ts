@@ -8,14 +8,22 @@ import { NbtPath } from "./nbt";
 import { Slot } from "./enums";
 
 /** Equipment slots a player's NBT stores by name. */
-export type EquipmentSlot = (typeof Slot)["MAINHAND" | "OFFHAND" | "HEAD" | "CHEST" | "LEGS" | "FEET"];
+export type EquipmentSlot = (typeof Slot)[
+  | "MAINHAND"
+  | "OFFHAND"
+  | "HEAD"
+  | "CHEST"
+  | "LEGS"
+  | "FEET"];
 
 /**
  * A player's item in `slot` (1.21.5+): `SelectedItem` for the main hand, `equipment.<slot>` otherwise.
  * `Path.Player.held(Slot.OFFHAND).child("components")` reads the off-hand item's components.
  */
 const held = (slot: EquipmentSlot): NbtPath =>
-  slot === Slot.MAINHAND ? NbtPath("SelectedItem") : NbtPath(`equipment.${slot.split(".")[1]}`);
+  slot === Slot.MAINHAND
+    ? NbtPath("SelectedItem")
+    : NbtPath(`equipment.${slot.split(".")[1]}`);
 
 /** Wrap a `{ key: "snbtPath" }` map into one of typed {@link NbtPath} concepts. */
 const paths = <T extends Record<string, string>>(

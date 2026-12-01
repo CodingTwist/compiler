@@ -10,10 +10,17 @@ import { ContextInt as i } from "../values/context-provider";
 import { Sim } from ".";
 
 /** Builds a pack whose tick writes `#out` from `#a` and `#b`, runs one tick, and reads it back. */
-function tickOnce(version: VersionProfile, a: number, b: number, formula: (a: Score, b: Score) => ReturnType<typeof math>) {
+function tickOnce(
+  version: VersionProfile,
+  a: number,
+  b: number,
+  formula: (a: Score, b: Score) => ReturnType<typeof math>,
+) {
   const dp = new Datapack("test", version);
   const obj = dp.objective("x");
-  const [sa, sb, out] = ["#a", "#b", "#out"].map((n) => obj.score(ScoreTarget(n)));
+  const [sa, sb, out] = ["#a", "#b", "#out"].map((n) =>
+    obj.score(ScoreTarget(n)),
+  );
   dp.tick(() => formula(sa, sb).into(out));
   const sim = new Sim(buildDatapack(dp));
   sim.setScore("#a", "x", a);
@@ -27,7 +34,10 @@ describe("Sim", () => {
     // `f` costs 1 (the call) + 3 (say) = 4; `execute if ... run function t:f` adds 1 for the clause.
     const files = new Map([
       ["data/t/function/f.mcfunction", "say a\nsay b\nsay c"],
-      ["data/t/function/g.mcfunction", "function t:f\nexecute if score #x o matches 0.. run function t:f"],
+      [
+        "data/t/function/g.mcfunction",
+        "function t:f\nexecute if score #x o matches 0.. run function t:f",
+      ],
     ]);
     const sim = new Sim(files, { commandLimit: 10 });
     sim.setScore("#x", "o", 0);
@@ -39,7 +49,9 @@ describe("Sim", () => {
     tight.setScore("#x", "o", 0);
     tight.run("function t:g");
     expect(tight.said).toHaveLength(5);
-    expect(tight.errors).toEqual(["chain limit: stopped after 9 commands (function t:g)"]);
+    expect(tight.errors).toEqual([
+      "chain limit: stopped after 9 commands (function t:g)",
+    ]);
   });
 
   it("gives each scheduled function a fresh chain", () => {
@@ -69,8 +81,13 @@ describe("Sim", () => {
 
   it("reads ^ coordinates along the executing entity's rotation, from its eyes when anchored", () => {
     const sim = new Sim(buildDatapack(new Datapack("test", v26_3)));
-    const player = sim.summon("minecraft:player", [0, 70, 0], { Rotation: [90, 0] });
-    sim.run("execute at @s anchored eyes positioned ^1 ^ ^2 run summon minecraft:marker ~ ~ ~", { self: player });
+    const player = sim.summon("minecraft:player", [0, 70, 0], {
+      Rotation: [90, 0],
+    });
+    sim.run(
+      "execute at @s anchored eyes positioned ^1 ^ ^2 run summon minecraft:marker ~ ~ ~",
+      { self: player },
+    );
     const [x, y, z] = sim.entities[1].nbt.Pos as number[];
     // Yaw 90 faces -x, so left is +z.
     expect([x, y, z].map((v) => +v.toFixed(6))).toEqual([-2, 71.62, 1]);
@@ -78,15 +95,24 @@ describe("Sim", () => {
 
   it("fails a /compute with a bare whole number past int range, like the game's parser", () => {
     const sim = new Sim(buildDatapack(new Datapack("test", v26_3)));
-    sim.run('execute store result score #a x run compute default integer {"type":"from_float","input":{"type":"mul","inputs":[100000000000,0.5]}}');
+    sim.run(
+      'execute store result score #a x run compute default integer {"type":"from_float","input":{"type":"mul","inputs":[100000000000,0.5]}}',
+    );
     expect(sim.errors).toHaveLength(1);
-    sim.run('execute store result score #a x run compute default integer {"type":"from_float","input":{"type":"mul","inputs":[100000000.0,0.5]}}');
+    sim.run(
+      'execute store result score #a x run compute default integer {"type":"from_float","input":{"type":"mul","inputs":[100000000.0,0.5]}}',
+    );
     expect(sim.errors).toHaveLength(1);
     expect(sim.score("#a", "x")).toBe(50000000);
   });
 
   it("agrees on math`` between /compute and scoreboard operations", () => {
-    const cases: [number, number, (a: Score, b: Score) => ReturnType<typeof math>, number][] = [
+    const cases: [
+      number,
+      number,
+      (a: Score, b: Score) => ReturnType<typeof math>,
+      number,
+    ][] = [
       [7, -3, (a, b) => math`${a} * ${b} + 2`, -19],
       [-7, 2, (a, b) => math`${a} / ${b}`, -4],
       [-7, 2, (a, b) => math`${a} % ${b}`, 1],
@@ -100,38 +126,62 @@ describe("Sim", () => {
 
   it("fails a /compute that overflows an int, where scoreboard operations wrap", () => {
     const dp = new Datapack("test", v26_3);
-    const [a, out] = ["#a", "#out"].map((n) => dp.objective("x").score(ScoreTarget(n)));
+    const [a, out] = ["#a", "#out"].map((n) =>
+      dp.objective("x").score(ScoreTarget(n)),
+    );
     dp.tick((ctx) => {
       a.set(65536);
-      ctx.execute().storeResultScore(out).run((b) => b.compute().defaultInteger(i.mul(i.score(a), i.score(a))));
+      ctx
+        .execute()
+        .storeResultScore(out)
+        .run((b) => b.compute().defaultInteger(i.mul(i.score(a), i.score(a))));
     });
     const sim = new Sim(buildDatapack(dp));
     sim.tick();
     expect(sim.errors).toHaveLength(1);
     expect(sim.score("#out", "x")).toBe(0);
-    expect(tickOnce(v1_21_4, 65536, 65536, (x, y) => math`${x} * ${y}`).out).toBe(0);
+    expect(
+      tickOnce(v1_21_4, 65536, 65536, (x, y) => math`${x} * ${y}`).out,
+    ).toBe(0);
   });
 
   it("does /compute float maths in 32-bit floats", () => {
     // 16777217 isn't a float, so it rounds to 16777216 on the way in: 25165824, not 25165825.
-    expect(tickOnce(v26_3, 16777217, 0, (a) => math`${a} * 1.5`).out).toBe(25165824);
+    expect(tickOnce(v26_3, 16777217, 0, (a) => math`${a} * 1.5`).out).toBe(
+      25165824,
+    );
   });
 
   it("runs execute as/at, tags, selectors, stores and block tags", () => {
     const dp = new Datapack("test", v26_3);
     dp.tag("block", "solid", { values: ["minecraft:stone"] });
-    const sim = new Sim(buildDatapack(dp), { block: (_x, y) => (y < 64 ? "minecraft:stone" : "minecraft:air") });
-    sim.run('summon minecraft:marker 0.5 64 0.5 {data:{id:"minecraft:stone",n:2b},Tags:["a"]}');
+    const sim = new Sim(buildDatapack(dp), {
+      block: (_x, y) => (y < 64 ? "minecraft:stone" : "minecraft:air"),
+    });
+    sim.run(
+      'summon minecraft:marker 0.5 64 0.5 {data:{id:"minecraft:stone",n:2b},Tags:["a"]}',
+    );
     sim.run("summon minecraft:marker 5.5 70 0.5");
     sim.run("execute as @e[type=minecraft:marker,tag=!a] run tag @s add far");
-    sim.run("execute as @e[tag=a] at @s if block ~ ~-1 ~ #test:solid run scoreboard players set @s on_ground 1");
-    sim.run("execute as @e[tag=far] at @s store result score @s on_ground if block ~ ~-1 ~ #test:solid");
-    sim.run("execute positioned 0 64 0 as @e[distance=..2] store result storage test:s y double 0.5 run data get entity @s Pos[1] 10");
+    sim.run(
+      "execute as @e[tag=a] at @s if block ~ ~-1 ~ #test:solid run scoreboard players set @s on_ground 1",
+    );
+    sim.run(
+      "execute as @e[tag=far] at @s store result score @s on_ground if block ~ ~-1 ~ #test:solid",
+    );
+    sim.run(
+      "execute positioned 0 64 0 as @e[distance=..2] store result storage test:s y double 0.5 run data get entity @s Pos[1] 10",
+    );
     sim.run("execute as @e[tag=far] at @s run teleport @s ~ ~1 ~");
     sim.run("fill 4 69 0 6 69 0 minecraft:stone");
-    sim.run("execute align xz positioned ~0.5 ~ ~0.5 run summon minecraft:marker", { at: [-0.2, 1.7, 3.9] });
+    sim.run(
+      "execute align xz positioned ~0.5 ~ ~0.5 run summon minecraft:marker",
+      { at: [-0.2, 1.7, 3.9] },
+    );
     expect(sim.entities.at(-1)!.nbt.Pos).toEqual([-0.5, 1.7, 3.5]);
-    expect(sim.run("execute as @e[tag=far] at @s if block ~ ~-1.5 ~ #test:solid")).toBe(1);
+    expect(
+      sim.run("execute as @e[tag=far] at @s if block ~ ~-1.5 ~ #test:solid"),
+    ).toBe(1);
     const [near, far] = sim.entities;
     expect(far.nbt.Pos).toEqual([5.5, 71, 0.5]);
     expect(sim.score(near.uuid, "on_ground")).toBe(1);
@@ -144,7 +194,9 @@ describe("Sim", () => {
 
   it("runs the rest of an execute summon chain as the new entity", () => {
     const sim = new Sim(new Map());
-    sim.run('execute positioned 1 2 3 summon minecraft:marker run tag @s add fresh');
+    sim.run(
+      "execute positioned 1 2 3 summon minecraft:marker run tag @s add fresh",
+    );
     const [m] = sim.entities;
     expect(m.nbt.Pos).toEqual([1, 2, 3]);
     expect([...m.tags]).toEqual(["fresh"]);
@@ -154,7 +206,10 @@ describe("Sim", () => {
     const dp = new Datapack("test", v26_3);
     const files = new Map(buildDatapack(dp));
     files.set("data/test/function/f.mcfunction", "return 42\nsay unreachable");
-    files.set("data/test/function/g.mcfunction", "execute store result score #r x run function test:f");
+    files.set(
+      "data/test/function/g.mcfunction",
+      "execute store result score #r x run function test:f",
+    );
     const sim = new Sim(files);
     sim.run("function test:g");
     expect(sim.score("#r", "x")).toBe(42);
@@ -172,8 +227,12 @@ describe("Sim", () => {
   it("rolls uniform providers within their bounds", () => {
     const sim = new Sim(new Map());
     for (let n = 0; n < 50; n++) {
-      sim.run('execute store result score #i x run compute default integer {"type":"uniform","min":3,"max":5}');
-      sim.run('execute store result score #f x run compute default float {"type":"uniform","min":0.0,"max":1.0} 100');
+      sim.run(
+        'execute store result score #i x run compute default integer {"type":"uniform","min":3,"max":5}',
+      );
+      sim.run(
+        'execute store result score #f x run compute default float {"type":"uniform","min":0.0,"max":1.0} 100',
+      );
       expect(sim.score("#i", "x")).toBeGreaterThanOrEqual(3);
       expect(sim.score("#i", "x")).toBeLessThanOrEqual(5);
       expect(sim.score("#f", "x")).toBeGreaterThanOrEqual(0);
@@ -194,7 +253,14 @@ describe("Sim", () => {
   });
 
   it("fills macro lines from inline or stored arguments, and fails a call missing one", () => {
-    const sim = new Sim(new Map([["data/t/function/m.mcfunction", "$scoreboard players set #$(who) x $(n)"]]));
+    const sim = new Sim(
+      new Map([
+        [
+          "data/t/function/m.mcfunction",
+          "$scoreboard players set #$(who) x $(n)",
+        ],
+      ]),
+    );
     sim.run("function t:m {who:a,n:3}");
     sim.run("data modify storage t:s args set value {who:b,n:4}");
     sim.run("function t:m with storage t:s args");

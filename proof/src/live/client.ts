@@ -20,7 +20,9 @@ interface Reply {
 /** Connects to the agent's bridge on `port`. */
 export async function connect(port: number): Promise<Client> {
   const socket = await new Promise<net.Socket>((resolve, reject) => {
-    const s = net.createConnection({ port, host: "127.0.0.1" }, () => resolve(s));
+    const s = net.createConnection({ port, host: "127.0.0.1" }, () =>
+      resolve(s),
+    );
     s.once("error", reject);
   });
   socket.setNoDelay(true);
@@ -29,7 +31,11 @@ export async function connect(port: number): Promise<Client> {
   let buffer = "";
   socket.on("data", (chunk) => {
     buffer += chunk.toString("utf8");
-    for (let nl; (nl = buffer.indexOf("\n")) !== -1; buffer = buffer.slice(nl + 1)) {
+    for (
+      let nl;
+      (nl = buffer.indexOf("\n")) !== -1;
+      buffer = buffer.slice(nl + 1)
+    ) {
       const reply = JSON.parse(buffer.slice(0, nl)) as Reply;
       waiting.get(reply.id)?.(reply);
       waiting.delete(reply.id);
@@ -40,11 +46,14 @@ export async function connect(port: number): Promise<Client> {
   // The agent answers one request at a time, so they are queued rather than interleaved.
   let chain: Promise<unknown> = Promise.resolve();
   const settle = (e: Error) => {
-    for (const resolve of waiting.values()) resolve({ id: -1, ok: false, error: e.message });
+    for (const resolve of waiting.values())
+      resolve({ id: -1, ok: false, error: e.message });
     waiting.clear();
   };
   socket.on("error", settle);
-  socket.on("close", () => settle(new Error("the proof agent closed the link")));
+  socket.on("close", () =>
+    settle(new Error("the proof agent closed the link")),
+  );
 
   return {
     send(op, args = {}) {
@@ -54,7 +63,12 @@ export async function connect(port: number): Promise<Client> {
           // A reply is matched by id, so the envelope has to win over an argument of the same name.
           const line = JSON.stringify({ ...args, id: mine, op });
           const stall = setTimeout(
-            () => reject(new Error(`${op}: the proof agent did not answer in ${STALL / 1000}s`)),
+            () =>
+              reject(
+                new Error(
+                  `${op}: the proof agent did not answer in ${STALL / 1000}s`,
+                ),
+              ),
             STALL,
           );
           waiting.set(mine, (r) => {

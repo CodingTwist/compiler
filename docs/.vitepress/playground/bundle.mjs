@@ -33,9 +33,13 @@ export async function bundle(esbuild, files, { sourcemap = false } = {}) {
     setup(b) {
       b.onResolve({ filter: /.*/ }, (args) => {
         if (args.kind === "entry-point") return { path: ENTRY, namespace: NS };
-        if (!/^\.\.?\//.test(args.path)) return { path: args.path, external: true };
+        if (!/^\.\.?\//.test(args.path))
+          return { path: args.path, external: true };
         const path = resolveIn(files, args.importer, args.path);
-        if (!path) return { errors: [{ text: `No file ${args.path} (from ${args.importer})` }] };
+        if (!path)
+          return {
+            errors: [{ text: `No file ${args.path} (from ${args.importer})` }],
+          };
         return { path, namespace: NS };
       });
       b.onLoad({ filter: /.*/, namespace: NS }, (args) => ({
@@ -77,7 +81,10 @@ export function evaluate(code, require, globals = {}) {
     ...names.map((n) => globals[n]),
   );
   const dp = module.exports.__dp;
-  if (dp === undefined) throw new Error(`${ENTRY} must leave a top-level \`dp\` (a built Datapack).`);
+  if (dp === undefined)
+    throw new Error(
+      `${ENTRY} must leave a top-level \`dp\` (a built Datapack).`,
+    );
   return dp;
 }
 

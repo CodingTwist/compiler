@@ -26,7 +26,11 @@ describe("ctx.pick", () => {
       sim.run("function t:f");
     }
     vi.restoreAllMocks();
-    expect([sim.score("#a", "hits"), sim.score("#b", "hits"), sim.score("#after", "hits")]).toEqual([3, 1, 4]);
+    expect([
+      sim.score("#a", "hits"),
+      sim.score("#b", "hits"),
+      sim.score("#after", "hits"),
+    ]).toEqual([3, 1, 4]);
     expect(sim.errors).toEqual([]);
   });
 

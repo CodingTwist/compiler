@@ -10,7 +10,13 @@ import type { Datapack, ItemLike, RecipeRef } from "helix";
  *
  *   guardedRecipe(dp, "refined_scrap", [Scrap, Scrap, Scrap, Scrap], itemOf(RefinedScrap).item)
  */
-export function guardedRecipe(dp: Datapack, name: string, inputs: ItemLike[], output: ItemLike, count = 1): RecipeRef {
+export function guardedRecipe(
+  dp: Datapack,
+  name: string,
+  inputs: ItemLike[],
+  output: ItemLike,
+  count = 1,
+): RecipeRef {
   const items = inputs.map(asItem);
   const bases = items.map((i) => i.bare());
   const out = asItem(output);
@@ -40,6 +46,8 @@ export function guardedRecipe(dp: Datapack, name: string, inputs: ItemLike[], ou
     pending.score(ctx.self).add(1);
     ctx.schedule().functionAppend(check, Time(1));
   });
-  dp.event("crafted_ok", Trigger.recipeCrafted(recipe, ...items), (ctx) => ok.score(ctx.self).add(1));
+  dp.event("crafted_ok", Trigger.recipeCrafted(recipe, ...items), (ctx) =>
+    ok.score(ctx.self).add(1),
+  );
   return recipe;
 }

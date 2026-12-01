@@ -40,9 +40,7 @@ export function createAttachService(d: AttachDeps) {
       ctx
         .execute()
         .as(d.selectors.freshAnchor())
-        .run((a) =>
-          d.repo.id.score(a.self).assign(d.consts.nextId, a),
-        );
+        .run((a) => d.repo.id.score(a.self).assign(d.consts.nextId, a));
 
       // Tag the player, then clear the temporary summon tag. The swing service draws the
       // rope.

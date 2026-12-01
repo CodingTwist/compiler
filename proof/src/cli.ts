@@ -6,7 +6,9 @@ import { runTests } from "./gametest";
 
 /** The pack under test, anchored to the package: the CLI is meant to run from anywhere. */
 async function testPack(): Promise<Datapack> {
-  const mod = (await import(path.resolve(__dirname, "../tests/pack.ts"))) as { dp: Datapack };
+  const mod = (await import(path.resolve(__dirname, "../tests/pack.ts"))) as {
+    dp: Datapack;
+  };
   return mod.dp;
 }
 
@@ -20,11 +22,15 @@ export async function runCli(argv: string[]): Promise<void> {
     }
     const out = path.join(world, "datapacks", "proof");
     (await testPack()).writeDatapack(out);
-    console.log(`wrote ${out}\nin game: /reload, then /function proof:golem/summon`);
+    console.log(
+      `wrote ${out}\nin game: /reload, then /function proof:golem/summon`,
+    );
     return;
   }
   if (command !== "test") {
-    console.error("usage: proof test [filter] [--verbose] | proof install <world-folder>");
+    console.error(
+      "usage: proof test [filter] [--verbose] | proof install <world-folder>",
+    );
     process.exit(2);
   }
 

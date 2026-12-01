@@ -11,7 +11,8 @@ import { installKit } from "../../kit";
 import { clip } from ".";
 
 // Inlining off: these tests check the plugin's own functions by name.
-const pack = () => new Datapack("anim", v1_21_4, undefined, { optimize: { inline: false } });
+const pack = () =>
+  new Datapack("anim", v1_21_4, undefined, { optimize: { inline: false } });
 
 installKit([clip]); // installs dp.clip() / dp.cutscene()
 
@@ -46,9 +47,9 @@ describe("Clip: baked spin", () => {
         files.has(`data/anim/function/zzzprivate/cog/frame_${k}.mcfunction`),
       ).toBe(true),
     );
-    expect(files.has("data/anim/function/zzzprivate/cog/frame_4.mcfunction")).toBe(
-      false,
-    );
+    expect(
+      files.has("data/anim/function/zzzprivate/cog/frame_4.mcfunction"),
+    ).toBe(false);
   });
 
   it("frame_1 rotates +90° about Z: member offset [1,0,0] -> [0,1,0]", () => {
@@ -76,15 +77,25 @@ describe("Clip: slow spin keyframes", () => {
     const play = fn(files, "zzzprivate/cog/play");
     expect(play.trim().split("\n")).toHaveLength(4);
     expect(play).toContain("function anim:zzzprivate/cog/frame_27");
-    expect(play).toContain("schedule function anim:zzzprivate/cog/frame_55 28 append");
-    expect(fn(files, "zzzprivate/cog/frame_27")).toContain("interpolation_duration:28");
-    expect(files.has("data/anim/function/zzzprivate/cog/frame_1.mcfunction")).toBe(false);
+    expect(play).toContain(
+      "schedule function anim:zzzprivate/cog/frame_55 28 append",
+    );
+    expect(fn(files, "zzzprivate/cog/frame_27")).toContain(
+      "interpolation_duration:28",
+    );
+    expect(
+      files.has("data/anim/function/zzzprivate/cog/frame_1.mcfunction"),
+    ).toBe(false);
   });
 
   it("ends on a shorter tween when the duration isn't a whole number of strides", () => {
     const play = fn(files, "zzzprivate/cog/play");
-    expect(play).toContain("schedule function anim:zzzprivate/cog/frame_89_6t 84 append");
-    expect(fn(files, "zzzprivate/cog/frame_89_6t")).toContain("interpolation_duration:6");
+    expect(play).toContain(
+      "schedule function anim:zzzprivate/cog/frame_89_6t 84 append",
+    );
+    expect(fn(files, "zzzprivate/cog/frame_89_6t")).toContain(
+      "interpolation_duration:6",
+    );
   });
 });
 
@@ -98,14 +109,20 @@ describe("Clip: play / reverse fan-out", () => {
   it("play runs frame_0 now and schedules the rest one per tick (append)", () => {
     const play = fn(files, "zzzprivate/cog/play");
     expect(play).toContain("function anim:zzzprivate/cog/frame_0");
-    expect(play).toContain("schedule function anim:zzzprivate/cog/frame_1 1 append");
-    expect(play).toContain("schedule function anim:zzzprivate/cog/frame_3 3 append");
+    expect(play).toContain(
+      "schedule function anim:zzzprivate/cog/frame_1 1 append",
+    );
+    expect(play).toContain(
+      "schedule function anim:zzzprivate/cog/frame_3 3 append",
+    );
   });
 
   it("reverse winds back from the rest frame to frame_0", () => {
     const rev = fn(files, "zzzprivate/cog/reverse");
     expect(rev).toContain("function anim:zzzprivate/cog/frame_3"); // rest = (4-1) % 4
-    expect(rev).toContain("schedule function anim:zzzprivate/cog/frame_0 3 append"); // lands on 0
+    expect(rev).toContain(
+      "schedule function anim:zzzprivate/cog/frame_0 3 append",
+    ); // lands on 0
   });
 
   it("load calls play", () => {
@@ -126,9 +143,9 @@ describe("Clip: smooth move (native tween)", () => {
       "data merge entity @e[tag=door_0,limit=1,type=minecraft:block_display] {transformation:{left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0f,1.0f,1.0f],translation:[0.0f,-16.0f,0.0f]},start_interpolation:0,interpolation_duration:100}",
     );
     expect(play).toContain("translation:[0.0f,-15.0f,0.0f]");
-    expect(files.has("data/anim/function/zzzprivate/door/frame_0.mcfunction")).toBe(
-      false,
-    );
+    expect(
+      files.has("data/anim/function/zzzprivate/door/frame_0.mcfunction"),
+    ).toBe(false);
   });
 
   it("rejects mixing a tween with a spin in one clip", () => {
@@ -182,7 +199,8 @@ describe("Clip: continuous loop driver", () => {
 
 describe("Clip: generic NBT track + timeline events", () => {
   const dp = pack();
-  const scale = dp.clip(door())
+  const scale = dp
+    .clip(door())
     .nbt(
       Selector.allEntities().tag("door_0").limit(1),
       "transformation.scale",
@@ -232,9 +250,13 @@ describe("Clip: gliding tp track", () => {
     expect(fn(files, "zzzprivate/swoop/frame_0")).toContain(
       "execute as @e[tag=rig,limit=1] run teleport 0 64 0",
     );
-    expect(fn(files, "zzzprivate/swoop/frame_6")).toContain("{teleport_duration:4}");
+    expect(fn(files, "zzzprivate/swoop/frame_6")).toContain(
+      "{teleport_duration:4}",
+    );
     // The last keyframe has nothing ahead of it, so it lands immediately.
-    expect(fn(files, "zzzprivate/swoop/frame_10")).toContain("{teleport_duration:0}");
+    expect(fn(files, "zzzprivate/swoop/frame_10")).toContain(
+      "{teleport_duration:0}",
+    );
   });
 
   it("emits nothing on the ticks between keyframes", () => {

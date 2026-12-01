@@ -75,8 +75,18 @@ describe("control-flow child names", () => {
   it("keeps two builds of one function from sharing a child name", () => {
     const dp = new Datapack("p", v1_21_4);
     const a = dp.objective("a").score(Selector.self());
-    dp.tick(() => Selector.allPlayers().forEach(() => { a.add(1); a.add(2); }));
-    dp.tick(() => Selector.allPlayers().forEach(() => { a.add(3); a.add(4); }));
+    dp.tick(() =>
+      Selector.allPlayers().forEach(() => {
+        a.add(1);
+        a.add(2);
+      }),
+    );
+    dp.tick(() =>
+      Selector.allPlayers().forEach(() => {
+        a.add(3);
+        a.add(4);
+      }),
+    );
     dp.report();
     const out = [...dp.files.values()].join("\n");
     expect(out).toContain("scoreboard players add @s a 1");

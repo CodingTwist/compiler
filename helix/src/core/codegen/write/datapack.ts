@@ -90,7 +90,9 @@ function collectDatapackFiles(dp: Datapack): Map<string, Buffer> {
     for (const id of dp.templateIds) {
       const [ns, name] = id.split(":");
       if (ns === dp.name && !shipped.has(name))
-        throw new Error(`template: ${id} has no ${name}.nbt in any addStructures folder`);
+        throw new Error(
+          `template: ${id} has no ${name}.nbt in any addStructures folder`,
+        );
     }
   }
 

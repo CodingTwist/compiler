@@ -197,7 +197,7 @@ item that places the GUI, usable as a recipe result) and `place(ctx)`.
   in both. `host.viewers(ctx, body)` runs `body` as the GUI's players: for a barrel, everyone whose
   `gui.view` matches its marker's (set on open, reset on any other open); for a cart, its holder.
 - **Carry:** `gui.carry(item)` keeps a chest minecart (no gravity, invulnerable, `collisionRule
-  never` team, air display block) centred on the eyes of each player holding `item`, matched by a
+never` team, air display block) centred on the eyes of each player holding `item`, matched by a
   `gui.owner` id score. An entity whose box holds the eye is hit at distance 0, so every
   right-click opens it. A cart nobody held this tick ejects its sockets and is killed with its
   `Items` removed (so it drops nothing). It's hidden by `hidden_carts` (tag `HIDDEN`), which

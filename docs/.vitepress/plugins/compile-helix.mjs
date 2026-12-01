@@ -22,7 +22,10 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { ENTRY } from "../playground/bundle.mjs";
 
-const runner = join(dirname(fileURLToPath(import.meta.url)), "compile-runner.mjs");
+const runner = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "compile-runner.mjs",
+);
 
 function compile(files) {
   try {
@@ -68,34 +71,44 @@ const langFor = (path) => (path.endsWith(".json") ? "json" : "txt");
 const encodeShare = (files) =>
   "files=" + Buffer.from(JSON.stringify(files), "utf8").toString("base64url");
 
-const fence = (lang, title, body) => "```" + lang + (title ? ` [${title}]` : "") + "\n" + body + "\n```";
+const fence = (lang, title, body) =>
+  "```" + lang + (title ? ` [${title}]` : "") + "\n" + body + "\n```";
 
 function expand(src) {
-  return src.replace(/^```ts compile[^\n]*\n([\s\S]*?)\n```/gm, (_match, code) => {
-    const files = splitFiles(code);
-    const emitted = compile(files);
-    const names = Object.keys(files);
-    // main.ts first in the tabs, as in the playground.
-    const ordered = [ENTRY, ...names.filter((n) => n !== ENTRY)].filter((n) => n in files);
-    const source =
-      names.length === 1
-        ? fence("ts", "", files[ENTRY])
-        : "::: code-group\n\n" + ordered.map((n) => fence("ts", n, files[n])).join("\n\n") + "\n\n:::";
-    const panels = emitted
-      .map(([path, content]) => fence(langFor(path), path, content.replace(/\n+$/, "")))
-      .join("\n\n");
+  return src.replace(
+    /^```ts compile[^\n]*\n([\s\S]*?)\n```/gm,
+    (_match, code) => {
+      const files = splitFiles(code);
+      const emitted = compile(files);
+      const names = Object.keys(files);
+      // main.ts first in the tabs, as in the playground.
+      const ordered = [ENTRY, ...names.filter((n) => n !== ENTRY)].filter(
+        (n) => n in files,
+      );
+      const source =
+        names.length === 1
+          ? fence("ts", "", files[ENTRY])
+          : "::: code-group\n\n" +
+            ordered.map((n) => fence("ts", n, files[n])).join("\n\n") +
+            "\n\n:::";
+      const panels = emitted
+        .map(([path, content]) =>
+          fence(langFor(path), path, content.replace(/\n+$/, "")),
+        )
+        .join("\n\n");
 
-    return (
-      source +
-      "\n\n" +
-      `<a class="try-it" href="/playground.html#${encodeShare(files)}">Open in playground</a>` +
-      "\n\n" +
-      "**Compiled output** - the real files helix emits for the code above:\n\n" +
-      "::: code-group\n\n" +
-      panels +
-      "\n\n:::"
-    );
-  });
+      return (
+        source +
+        "\n\n" +
+        `<a class="try-it" href="/playground.html#${encodeShare(files)}">Open in playground</a>` +
+        "\n\n" +
+        "**Compiled output** - the real files helix emits for the code above:\n\n" +
+        "::: code-group\n\n" +
+        panels +
+        "\n\n:::"
+      );
+    },
+  );
 }
 
 export function compileHelix(md) {

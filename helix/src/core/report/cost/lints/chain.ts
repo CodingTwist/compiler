@@ -8,7 +8,21 @@ import type { AddLint } from "./types";
 /** The game's default `maxCommandChainLength`. */
 export const CHAIN_LIMIT = 65536;
 
-const CLAUSES = new Set(["as", "at", "if", "unless", "store", "positioned", "rotated", "facing", "align", "anchored", "in", "on", "summon"]);
+const CLAUSES = new Set([
+  "as",
+  "at",
+  "if",
+  "unless",
+  "store",
+  "positioned",
+  "rotated",
+  "facing",
+  "align",
+  "anchored",
+  "in",
+  "on",
+  "summon",
+]);
 
 /** One rendered line's own cost, the functions it runs, and whether it leaves the function. */
 interface LineCost {
@@ -28,7 +42,8 @@ function clauseCount(prefix: string): number {
   let n = 0;
   for (let i = 1; i < t.length; i++) {
     if (!CLAUSES.has(t[i])) continue;
-    if (t[i] === "as" && (t[i - 1] === "positioned" || t[i - 1] === "rotated")) continue;
+    if (t[i] === "as" && (t[i - 1] === "positioned" || t[i - 1] === "rotated"))
+      continue;
     n++;
   }
   return n;
@@ -46,7 +61,8 @@ function lineCost(line: string, ns: string): LineCost {
     const prefix = at < 0 ? s : s.slice(0, at);
     const n = clauseCount(prefix);
     calls = [...prefix.matchAll(fnRe)].map((m) => m[1]); // `if function`
-    if (at < 0) return { cost: Math.max(n, 1), calls, schedules: [], exit: "none" };
+    if (at < 0)
+      return { cost: Math.max(n, 1), calls, schedules: [], exit: "none" };
     cost += n;
     guarded = n > 0;
     s = s.slice(at + 5);
@@ -59,12 +75,19 @@ function lineCost(line: string, ns: string): LineCost {
   if (/^return\b/.test(s)) exits = true;
   const exit = exits ? (guarded ? "guarded" : "always") : "none";
   if (s.startsWith("schedule ")) {
-    const schedules = s.startsWith("schedule function ") ? [...s.matchAll(fnRe)].map((m) => m[1]) : [];
+    const schedules = s.startsWith("schedule function ")
+      ? [...s.matchAll(fnRe)].map((m) => m[1])
+      : [];
     return { cost: cost + 1, calls, schedules, exit };
   }
   // A `function` command costs only the call it makes, which the callee's cost counts.
   const own = s.startsWith("function ") ? 0 : 1;
-  return { cost: cost + own, calls: [...calls, ...[...s.matchAll(fnRe)].map((m) => m[1])], schedules: [], exit };
+  return {
+    cost: cost + own,
+    calls: [...calls, ...[...s.matchAll(fnRe)].map((m) => m[1])],
+    schedules: [],
+    exit,
+  };
 }
 
 /**
@@ -74,10 +97,16 @@ function lineCost(line: string, ns: string): LineCost {
  * A guarded `return run` is one branch, so a dispatch tree costs its heaviest path, not every
  * leaf. Recursion isn't counted.
  */
-export function chainLimit(dp: Datapack, addFor: (fn: string) => AddLint): void {
+export function chainLimit(
+  dp: Datapack,
+  addFor: (fn: string) => AddLint,
+): void {
   const lines = new Map<string, [string, number, LineCost][]>();
   for (const [fn, text] of dp.files)
-    lines.set(fn, indexedCommandLines(text).map(([l, i]) => [l, i, lineCost(l, dp.name)]));
+    lines.set(
+      fn,
+      indexedCommandLines(text).map(([l, i]) => [l, i, lineCost(l, dp.name)]),
+    );
 
   const memo = new Map<string, number>();
   const cost = (fn: string): number => {
@@ -103,7 +132,11 @@ export function chainLimit(dp: Datapack, addFor: (fn: string) => AddLint): void 
   };
 
   const called = new Set<string>();
-  const roots = new Set<string>([...(dp.tags.get("load") ?? []), ...(dp.tags.get("tick") ?? []), ...dp.publicNames]);
+  const roots = new Set<string>([
+    ...(dp.tags.get("load") ?? []),
+    ...(dp.tags.get("tick") ?? []),
+    ...dp.publicNames,
+  ]);
   for (const ls of lines.values())
     for (const [, , l] of ls) {
       l.calls.forEach((c) => called.add(c));
@@ -115,8 +148,12 @@ export function chainLimit(dp: Datapack, addFor: (fn: string) => AddLint): void 
     if (!lines.has(root)) continue;
     const total = cost(root);
     if (total <= CHAIN_LIMIT) continue;
-    const [line, i, heaviest] = lines.get(root)!.reduce((a, b) => (lineTotal(b) > lineTotal(a) ? b : a));
-    const via = heaviest.calls.length ? `, most of it in ${dp.name}:${heaviest.calls[0]}` : "";
+    const [line, i, heaviest] = lines
+      .get(root)!
+      .reduce((a, b) => (lineTotal(b) > lineTotal(a) ? b : a));
+    const via = heaviest.calls.length
+      ? `, most of it in ${dp.name}:${heaviest.calls[0]}`
+      : "";
     addFor(root)(
       "chain-limit",
       line,

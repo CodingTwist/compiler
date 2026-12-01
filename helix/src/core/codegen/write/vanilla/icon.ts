@@ -17,7 +17,10 @@ export function itemIcon(jar: Jar, item: string): string {
   if (!def) throw new Error(`vanilla has no item "${item}"`);
   const model = guiModel(JSON.parse(def.toString()).model);
   const icon = model && flatLayer0(jar, withNs(model));
-  if (!icon) throw new Error(`"${item}" has no flat icon (its model is ${model ?? "not a single model"}); name a texture instead`);
+  if (!icon)
+    throw new Error(
+      `"${item}" has no flat icon (its model is ${model ?? "not a single model"}); name a texture instead`,
+    );
   return icon;
 }
 
@@ -28,7 +31,10 @@ function flatLayer0(jar: Jar, model: string): string | undefined {
     if (FLAT.has(id)) return layer0 && withNs(layer0);
     const json = jar.read(jarPath(id, "models", "json"));
     if (!json) return undefined;
-    const m = JSON.parse(json.toString()) as { parent?: string; textures?: Record<string, string> };
+    const m = JSON.parse(json.toString()) as {
+      parent?: string;
+      textures?: Record<string, string>;
+    };
     layer0 ??= m.textures?.layer0;
     id = m.parent && withNs(m.parent);
   }
@@ -41,7 +47,9 @@ function guiModel(m: any): string | undefined {
     case "model":
       return m.model;
     case "select": {
-      const gui = m.property?.endsWith("display_context") && m.cases.find((c: any) => [c.when].flat().includes("gui"));
+      const gui =
+        m.property?.endsWith("display_context") &&
+        m.cases.find((c: any) => [c.when].flat().includes("gui"));
       return guiModel(gui ? gui.model : m.fallback);
     }
     case "condition":

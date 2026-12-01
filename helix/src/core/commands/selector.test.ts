@@ -24,7 +24,9 @@ describe("Selector rendering", () => {
   });
 
   it("renders notTeam() as a negated team", () => {
-    expect(Selector.allEntities().notTeam("ghost").toString()).toBe("@e[team=!ghost]");
+    expect(Selector.allEntities().notTeam("ghost").toString()).toBe(
+      "@e[team=!ghost]",
+    );
   });
 
   it("renders a volume box as x/y/z/dx/dy/dz", () => {
@@ -165,8 +167,12 @@ describe("advancements and quoted names", () => {
   });
 
   it("takes typed advancements", () => {
-    const sel = Selector.allPlayers().advancement(Advancement("p:a")).advancement(Advancement("p:c"), false);
-    expect(renderSelector(sel.build())).toBe("@a[advancements={p:a=true,p:c=false}]");
+    const sel = Selector.allPlayers()
+      .advancement(Advancement("p:a"))
+      .advancement(Advancement("p:c"), false);
+    expect(renderSelector(sel.build())).toBe(
+      "@a[advancements={p:a=true,p:c=false}]",
+    );
   });
 
   it("quotes a name with spaces or quotes", () => {

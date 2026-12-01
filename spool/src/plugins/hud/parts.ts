@@ -1,5 +1,11 @@
 import { Color, Detect, Range, Selector, math } from "helix";
-import type { Datapack, FunctionContext, Objective, Score, TellrawPart } from "helix";
+import type {
+  Datapack,
+  FunctionContext,
+  Objective,
+  Score,
+  TellrawPart,
+} from "helix";
 
 /** The tag on players with something to draw this tick. */
 export const SHOWN = "hud.on";
@@ -36,11 +42,23 @@ export interface MeterOptions {
 const shown = (ctx: FunctionContext) => ctx.tag().add(Selector.self(), SHOWN);
 
 /** Registers a meter's font and returns the part and the handle. */
-export function meterPart(dp: Datapack, name: string, opts: MeterOptions): [Part, Meter] {
+export function meterPart(
+  dp: Datapack,
+  name: string,
+  opts: MeterOptions,
+): [Part, Meter] {
   const obj = dp.objective(`hud.${name}`);
   const font = `${dp.root.name}:hud_${name}`;
   dp.root.resourceFile("font", `hud_${name}`, {
-    providers: [{ type: "bitmap", file: opts.texture, ascent: opts.ascent ?? 16, height: 16, chars: ["0123456789"] }],
+    providers: [
+      {
+        type: "bitmap",
+        file: opts.texture,
+        ascent: opts.ascent ?? 16,
+        height: 16,
+        chars: ["0123456789"],
+      },
+    ],
   });
   const frame = () => obj.score(Selector.self());
   const part: Part = {
@@ -52,12 +70,16 @@ export function meterPart(dp: Datapack, name: string, opts: MeterOptions): [Part
   const meter: Meter = {
     fill(ctx, value, max) {
       frame().set(1);
-      ctx.if(Detect.score(value, Range.atLeast(1)), (c) => math`1 + min(${value}, ${max}) * 8 / ${max}`.into(frame(), c));
+      ctx.if(Detect.score(value, Range.atLeast(1)), (c) =>
+        math`1 + min(${value}, ${max}) * 8 / ${max}`.into(frame(), c),
+      );
       shown(ctx);
     },
     cooldown(ctx, remaining, max) {
       frame().set(9);
-      ctx.if(Detect.score(remaining, Range.atLeast(1)), (c) => math`9 - min(${remaining}, ${max}) * 8 / ${max}`.into(frame(), c));
+      ctx.if(Detect.score(remaining, Range.atLeast(1)), (c) =>
+        math`9 - min(${remaining}, ${max}) * 8 / ${max}`.into(frame(), c),
+      );
       shown(ctx);
     },
   };

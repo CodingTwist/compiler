@@ -10,11 +10,11 @@ math`-${dot} + min((${distSq} - ${ropeLenSq}) / ${DIV}, ${MAX})`.into(coef);
 `${}` holes take a `Score`, `ScoreVec3`, number, another `math` expression, or a
 `ContextInt`/`ContextFloat` value. `.into(dest)` emits it.
 
-| Ops                                                                         | Versions                 |
-| --------------------------------------------------------------------------- | ------------------------ |
-| `+ - * / %`, unary `-`, `min` `max` `abs` `dot`/`·` `len2` `vec`            | all                      |
-| `sqrt` `sin` `cos` `pow` `avg` `round` `floor` `ceil` `len`, `0.5` literals | 26.3+                    |
-| `ContextInt`/`ContextFloat` holes (`uniform`, `storage`, `conditional`...)    | 26.3+                    |
+| Ops                                                                         | Versions |
+| --------------------------------------------------------------------------- | -------- |
+| `+ - * / %`, unary `-`, `min` `max` `abs` `dot`/`·` `len2` `vec`            | all      |
+| `sqrt` `sin` `cos` `pow` `avg` `round` `floor` `ceil` `len`, `0.5` literals | 26.3+    |
+| `ContextInt`/`ContextFloat` holes (`uniform`, `storage`, `conditional`...)  | 26.3+    |
 
 Using a 26.3+ op on an older target fails the build, naming the op and version.
 
@@ -93,7 +93,14 @@ tick.build((ctx) => {
 it's still one command.
 
 ```ts compile
-import { Datapack, v26_3, ScoreTarget, Selector, ContextFloat, math } from "helix";
+import {
+  Datapack,
+  v26_3,
+  ScoreTarget,
+  Selector,
+  ContextFloat,
+  math,
+} from "helix";
 
 const dp = new Datapack("ballistics-demo", v26_3);
 const shot = dp.objective("shot");
@@ -124,15 +131,17 @@ const cell = (name) => phys.score(ScoreTarget(name));
 const tick = dp.createFunction("tick");
 tick.build((ctx) => {
   const vel = new ScoreVec3(cell("vx"), cell("vy"), cell("vz"));
-  ctx.compute().entityFloat(Selector.self(), math`len(${vel}) * 0.05`.floatProvider);
+  ctx
+    .compute()
+    .entityFloat(Selector.self(), math`len(${vel}) * 0.05`.floatProvider);
 });
 ```
 
-| `ctx.compute()`                                   | Writes to               |
-| ------------------------------------------------- | ----------------------- |
-| `defaultFloat(p, scale?)` / `defaultInteger(p)`   | the context's objective |
-| `entityFloat(t, p, scale?)` / `entityInteger(t, p)` | entity data           |
-| `blockFloat(pos, p, scale?)` / `blockInteger(pos, p)` | block data          |
+| `ctx.compute()`                                       | Writes to               |
+| ----------------------------------------------------- | ----------------------- |
+| `defaultFloat(p, scale?)` / `defaultInteger(p)`       | the context's objective |
+| `entityFloat(t, p, scale?)` / `entityInteger(t, p)`   | entity data             |
+| `blockFloat(pos, p, scale?)` / `blockInteger(pos, p)` | block data              |
 
 `ctx.compute()` is 26.3+ only, and both provider getters are scalar-only.
 

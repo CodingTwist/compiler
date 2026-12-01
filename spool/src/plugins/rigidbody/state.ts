@@ -1,5 +1,12 @@
 // Objectives, per-body vectors, scratch slots and the function table the engine shares.
-import { EntityType, Objective, ScoreTarget, ScoreVec3, Selector, Unit } from "helix";
+import {
+  EntityType,
+  Objective,
+  ScoreTarget,
+  ScoreVec3,
+  Selector,
+  Unit,
+} from "helix";
 import type { Datapack, Score } from "helix";
 import { locator } from "../locator";
 
@@ -21,10 +28,12 @@ export type RigidState = ReturnType<typeof createState>;
 /** Creates the objectives, selectors, scratch slots and functions, up front so bodies can call each other. */
 export function createState(dp: Datapack) {
   const self = () => Selector.self();
-  const bodies = () => Selector.allEntities().type(EntityType.ITEM_DISPLAY).tag("rb.body");
+  const bodies = () =>
+    Selector.allEntities().type(EntityType.ITEM_DISPLAY).tag("rb.body");
 
   const obj = (name: string) => new Objective(`rb.${name}`);
-  const onSelf = (name: string, scale = 1) => obj(name).score(self()).scaled(scale);
+  const onSelf = (name: string, scale = 1) =>
+    obj(name).score(self()).scaled(scale);
   const selfVec = (name: string, scale: number) =>
     ScoreVec3.from((axis) => obj(`${name}${axis}`).score(self())).scaled(scale);
 
@@ -56,10 +65,13 @@ export function createState(dp: Datapack) {
 
   const work = new Objective("rb.work");
   /** A scratch number, in blocks unless `scale` says otherwise; counts and flags pass 1. */
-  const scalar = (name: string, scale: number = Unit.MM): Score => work.score(ScoreTarget(`#${name}`)).scaled(scale);
+  const scalar = (name: string, scale: number = Unit.MM): Score =>
+    work.score(ScoreTarget(`#${name}`)).scaled(scale);
   const count = (name: string): Score => scalar(name, 1);
   const vector = (name: string, scale: number = Unit.MM) =>
-    ScoreVec3.from((axis) => work.score(ScoreTarget(`#${name}_${axis}`))).scaled(scale);
+    ScoreVec3.from((axis) =>
+      work.score(ScoreTarget(`#${name}_${axis}`)),
+    ).scaled(scale);
 
   /**
    * Contact slot `i`: hit flag, world point and lever arm, unit normal, depth, inverse effective
@@ -105,9 +117,16 @@ export function createState(dp: Datapack) {
     ...[body.pos, body.vel, body.spin, body.qv].flatMap((v) =>
       v.components.map((s) => s.objective),
     ),
-    ...[body.qw, body.half, body.invMass, body.invInertia, body.sleeping, body.motion, body.support, body.ray].map(
-      (s) => s.objective,
-    ),
+    ...[
+      body.qw,
+      body.half,
+      body.invMass,
+      body.invInertia,
+      body.sleeping,
+      body.motion,
+      body.support,
+      body.ray,
+    ].map((s) => s.objective),
   ];
 
   const fn = {
@@ -121,10 +140,16 @@ export function createState(dp: Datapack) {
     pairPass: dp.createFunction("pair/pass"),
     ray: dp.createFunction("ray"),
     /** One per separating axis: the other body's 3 face axes, then this body's. */
-    pairAxes: Array.from({ length: 6 }, (_, m) => dp.createFunction(`pair/axis_${m}`)),
+    pairAxes: Array.from({ length: 6 }, (_, m) =>
+      dp.createFunction(`pair/axis_${m}`),
+    ),
     /** Builds world contacts; only world slots use it. */
-    detect: Array.from({ length: VERTICES }, (_, i) => dp.createFunction(`contact/detect_${i}`)),
-    solve: Array.from({ length: SLOTS }, (_, i) => dp.createFunction(`contact/solve_${i}`)),
+    detect: Array.from({ length: VERTICES }, (_, i) =>
+      dp.createFunction(`contact/detect_${i}`),
+    ),
+    solve: Array.from({ length: SLOTS }, (_, i) =>
+      dp.createFunction(`contact/solve_${i}`),
+    ),
   };
 
   return {

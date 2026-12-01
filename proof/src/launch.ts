@@ -44,7 +44,11 @@ export interface LaunchOptions {
 export async function launch(opts: LaunchOptions): Promise<ChildProcess> {
   const cp = await classpath(opts.version, build.server);
   compile(cp.value, [AGENT_SRC], build.agent);
-  compile([cp.value, build.agent].join(path.delimiter), [TEST_SRC], build.tests);
+  compile(
+    [cp.value, build.agent].join(path.delimiter),
+    [TEST_SRC],
+    build.tests,
+  );
 
   const args = [
     // Big packs need more: a 425 MB pack doesn't load in 2G.
@@ -52,7 +56,9 @@ export async function launch(opts: LaunchOptions): Promise<ChildProcess> {
     `-Dproof.classes=${path.resolve(build.tests)}`,
     `-Dproof.instances=${path.resolve(opts.data)}`,
     "-cp",
-    [cp.value, path.resolve(build.agent), path.resolve(build.tests)].join(path.delimiter),
+    [cp.value, path.resolve(build.agent), path.resolve(build.tests)].join(
+      path.delimiter,
+    ),
     "proof.Agent",
     "--universe",
     path.resolve(build.universe),

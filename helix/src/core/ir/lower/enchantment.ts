@@ -6,14 +6,21 @@ import { textJson } from "./item/text";
 import { checkGate, dataJson } from "./data-json";
 import { ingredientId } from "./recipe";
 
-const ids = (x: Ingredient | readonly Ingredient[]) => (Array.isArray(x) ? x.map(ingredientId) : ingredientId(x as Ingredient));
-const cost = (c: EnchantmentCost = { base: 1, perLevelAboveFirst: 0 }) => ({ base: c.base, per_level_above_first: c.perLevelAboveFirst });
+const ids = (x: Ingredient | readonly Ingredient[]) =>
+  Array.isArray(x) ? x.map(ingredientId) : ingredientId(x as Ingredient);
+const cost = (c: EnchantmentCost = { base: 1, perLevelAboveFirst: 0 }) => ({
+  base: c.base,
+  per_level_above_first: c.perLevelAboveFirst,
+});
 
 /** Components that aren't in every version enchantments are. */
 const SINCE = { postPiercingAttack: "1.21.11" } as const;
 
 /** The enchantment file for `def` on `v`. */
-export function enchantmentJson(def: EnchantmentDef, v: VersionProfile): unknown {
+export function enchantmentJson(
+  def: EnchantmentDef,
+  v: VersionProfile,
+): unknown {
   checkGate({ since: "1.21" }, "a data-driven enchantment", v);
   const effects: Record<string, unknown> = {};
   for (const [key, x] of Object.entries(def.effects ?? {})) {
@@ -23,11 +30,18 @@ export function enchantmentJson(def: EnchantmentDef, v: VersionProfile): unknown
     const id = `minecraft:${key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)}`;
     // Vanilla marks these with an empty object; damage immunity's effect is that dummy too.
     if (x === true) effects[id] = {};
-    else if (key === "damageImmunity") effects[id] = (dataJson(x, v) as object[]).map((c) => ({ ...c, effect: {} }));
+    else if (key === "damageImmunity")
+      effects[id] = (dataJson(x, v) as object[]).map((c) => ({
+        ...c,
+        effect: {},
+      }));
     else effects[id] = dataJson(x, v);
   }
   return {
-    description: typeof def.description === "string" ? def.description : textJson(def.description),
+    description:
+      typeof def.description === "string"
+        ? def.description
+        : textJson(def.description),
     ...(def.exclusiveSet && { exclusive_set: dataJson(def.exclusiveSet, v) }),
     supported_items: ids(def.supportedItems),
     ...(def.primaryItems && { primary_items: ids(def.primaryItems) }),

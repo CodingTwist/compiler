@@ -9,15 +9,22 @@ import { dropFunction, keepsFile } from "./inline/rules";
  * Repeats until nothing changes, since merging children can make their parents match. Functions
  * named in `otherFiles` (JSON) or a tag keep their file, as JSON can't be rewritten here.
  */
-export function dedupeFunctions(dp: Datapack, otherFiles: Iterable<string>): void {
+export function dedupeFunctions(
+  dp: Datapack,
+  otherFiles: Iterable<string>,
+): void {
   const json = [...otherFiles].join("\n");
   // One scan up front; searching the whole JSON once per name made big packs slow.
   const inJson = new Set(
-    Array.from(json.matchAll(new RegExp(`${dp.name}:([\\w./-]+)"`, "g")), (m) => m[1]),
+    Array.from(
+      json.matchAll(new RegExp(`${dp.name}:([\\w./-]+)"`, "g")),
+      (m) => m[1],
+    ),
   );
   const tagged = new Set([...dp.tags.values()].flatMap((names) => [...names]));
   const keeps = keepsFile(dp);
-  const movable = (name: string) => !keeps(name) && !tagged.has(name) && !inJson.has(name);
+  const movable = (name: string) =>
+    !keeps(name) && !tagged.has(name) && !inJson.has(name);
 
   for (;;) {
     const firstWith = new Map<string, string>();

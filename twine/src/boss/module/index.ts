@@ -55,9 +55,7 @@ export class BossModule extends BossAbilities implements DatapackModule {
       sm.go(ctx, this.opts.phases[0].label),
     );
 
-    this.cleanupFn = scope.fn("cleanup", (ctx) =>
-      this.cleanup(ctx),
-    );
+    this.cleanupFn = scope.fn("cleanup", (ctx) => this.cleanup(ctx));
     this.victoryFn = scope.fn("victory", (ctx) => {
       if (this.opts.victory) this.asParticipants(ctx, this.opts.victory);
       ctx.call(this.cleanupFn);

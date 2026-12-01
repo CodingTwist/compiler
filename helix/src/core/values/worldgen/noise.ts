@@ -14,5 +14,10 @@ export const Noise = {
   }): Noise => new JsonValue<"noise">(undefined, f, { since: "26.3" }),
   /** Before 26.3: one amplitude per octave, from `firstOctave` up. */
   legacy: (firstOctave: number, amplitudes: readonly number[]): Noise =>
-    new JsonValue<"noise">(undefined, { firstOctave, amplitudes }, { until: "26.3" }, { verbatim: true }),
+    new JsonValue<"noise">(
+      undefined,
+      { firstOctave, amplitudes },
+      { until: "26.3" },
+      { verbatim: true },
+    ),
 };

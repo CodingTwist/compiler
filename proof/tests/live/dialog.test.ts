@@ -4,27 +4,63 @@ import { Datapack, DialogDef, Item, click, text, v26_3 } from "helix";
 import { useServer, type Mc } from "../../src/live";
 
 const dp = new Datapack("proof", v26_3);
-const give = dp.public("dialog/give").build((ctx) => ctx.playerGive(ctx.self, Item.DIAMOND));
-const notice = dp.dialog("notice", DialogDef.of("notice", { title: "Notice", body: { type: "plain_message", contents: "Hi" } }));
+const give = dp
+  .public("dialog/give")
+  .build((ctx) => ctx.playerGive(ctx.self, Item.DIAMOND));
+const notice = dp.dialog(
+  "notice",
+  DialogDef.of("notice", {
+    title: "Notice",
+    body: { type: "plain_message", contents: "Hi" },
+  }),
+);
 const back = { label: "Back", action: click.dialog(notice) };
 const dialogs = [
   notice,
-  dp.dialog("confirmation", DialogDef.of("confirmation", { title: "Sure?", yes: { label: "Yes", action: click.function(give) }, no: back })),
+  dp.dialog(
+    "confirmation",
+    DialogDef.of("confirmation", {
+      title: "Sure?",
+      yes: { label: "Yes", action: click.function(give) },
+      no: back,
+    }),
+  ),
   dp.dialog(
     "multi_action",
     DialogDef.of("multi_action", {
       title: text("Items").bold(),
-      body: [{ type: "item", item: Item.DIAMOND.named("Gem"), description: { contents: "A gem" } }],
+      body: [
+        {
+          type: "item",
+          item: Item.DIAMOND.named("Gem"),
+          description: { contents: "A gem" },
+        },
+      ],
       columns: 3,
       exitAction: back,
       actions: [
-        { label: "Give", tooltip: text("Rare").color("aqua"), width: 100, action: click.function(give) },
+        {
+          label: "Give",
+          tooltip: text("Rare").color("aqua"),
+          width: 100,
+          action: click.function(give),
+        },
         { label: "Site", action: click.url("https://example.com") },
       ],
     }),
   ),
-  dp.dialog("server_links", DialogDef.of("server_links", { title: "Links", exitAction: back })),
-  dp.dialog("dialog_list", DialogDef.of("dialog_list", { title: "All", dialogs: [notice], exitAction: back })),
+  dp.dialog(
+    "server_links",
+    DialogDef.of("server_links", { title: "Links", exitAction: back }),
+  ),
+  dp.dialog(
+    "dialog_list",
+    DialogDef.of("dialog_list", {
+      title: "All",
+      dialogs: [notice],
+      exitAction: back,
+    }),
+  ),
 ].map((d) => d.render());
 
 let mc: Mc;
@@ -32,6 +68,7 @@ beforeAll(async () => void (mc = await useServer(dp)), 300_000);
 
 it("loads every dialog", async () => {
   const missing: string[] = [];
-  for (const id of dialogs) if (!(await mc.loaded("dialog", id))) missing.push(id);
+  for (const id of dialogs)
+    if (!(await mc.loaded("dialog", id))) missing.push(id);
   expect(missing).toEqual([]);
 });

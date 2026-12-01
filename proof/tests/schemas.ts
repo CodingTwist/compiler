@@ -1,16 +1,34 @@
 // One item modifier per vanilla loot function and one predicate per vanilla condition, every
 // field set, so the server's parser checks helix's generated loot schemas.
-import { Block, Item, ItemModifier, LootFunction, Predicate, Selector, type Datapack } from "helix";
-import { COMPONENTS, LOOT_CONDITIONS, LOOT_FUNCTIONS, SHAPES, type Field, type Gate, type Shape } from "helix/internal";
+import {
+  Block,
+  Item,
+  ItemModifier,
+  LootFunction,
+  Predicate,
+  Selector,
+  type Datapack,
+} from "helix";
+import {
+  COMPONENTS,
+  LOOT_CONDITIONS,
+  LOOT_FUNCTIONS,
+  SHAPES,
+  type Field,
+  type Gate,
+  type Shape,
+} from "helix/internal";
 
 /** The version proof runs. */
 const RUNS = [26, 3];
 const older = (v: string) => {
   const p = v.split(".").map(Number);
-  for (let i = 0; i < Math.max(p.length, RUNS.length); i++) if ((p[i] ?? 0) !== (RUNS[i] ?? 0)) return (p[i] ?? 0) < (RUNS[i] ?? 0);
+  for (let i = 0; i < Math.max(p.length, RUNS.length); i++)
+    if ((p[i] ?? 0) !== (RUNS[i] ?? 0)) return (p[i] ?? 0) < (RUNS[i] ?? 0);
   return true;
 };
-const live = (g: Gate) => (!g.since || older(g.since)) && !(g.until && older(g.until));
+const live = (g: Gate) =>
+  (!g.since || older(g.since)) && !(g.until && older(g.until));
 
 /** A real entry of each registry an id field names. */
 const IDS: Record<string, string> = {
@@ -117,7 +135,10 @@ function sample(s: Shape, at: string): unknown {
     case "dispatch": {
       for (const [id, c] of Object.entries(s.c)) {
         if (id === "%none" || !live(c)) continue;
-        const out = fields([...s.f, ...c.f].filter((f) => f.n !== s.key), at);
+        const out = fields(
+          [...s.f, ...c.f].filter((f) => f.n !== s.key),
+          at,
+        );
         if (out) return { [s.key]: id, ...out };
       }
       return undefined;
@@ -159,7 +180,10 @@ function sample(s: Shape, at: string): unknown {
 }
 
 /** Every live field set; `undefined` when a required one can't be made. */
-function fields(fs: readonly Field[], at: string): Record<string, unknown> | undefined {
+function fields(
+  fs: readonly Field[],
+  at: string,
+): Record<string, unknown> | undefined {
   const out: Record<string, unknown> = {};
   for (const f of fs) {
     if (!live(f)) continue;
@@ -171,7 +195,11 @@ function fields(fs: readonly Field[], at: string): Record<string, unknown> | und
 }
 
 /** Adds `functions/<id>` and `conditions/<id>` for every current one; returns what to look for. */
-export function everyLootSchema(dp: Datapack): { modifiers: string[]; predicates: string[]; skipped: string[] } {
+export function everyLootSchema(dp: Datapack): {
+  modifiers: string[];
+  predicates: string[];
+  skipped: string[];
+} {
   const modifiers: string[] = [];
   const predicates: string[] = [];
   const skipped: string[] = [];
@@ -180,7 +208,12 @@ export function everyLootSchema(dp: Datapack): { modifiers: string[]; predicates
     const args = sample(schema.s, id);
     if (args === undefined) skipped.push(`function ${id}`);
     else {
-      dp.itemModifier(`functions/${id}`, new ItemModifier().apply(LootFunction.of(id as "furnace_smelt", args as never)));
+      dp.itemModifier(
+        `functions/${id}`,
+        new ItemModifier().apply(
+          LootFunction.of(id as "furnace_smelt", args as never),
+        ),
+      );
       modifiers.push(`${dp.name}:functions/${id}`);
     }
   }
@@ -189,7 +222,10 @@ export function everyLootSchema(dp: Datapack): { modifiers: string[]; predicates
     const args = sample(schema.s, id);
     if (args === undefined) skipped.push(`condition ${id}`);
     else {
-      dp.predicate(`conditions/${id}`, Predicate.of(id as "weather_check", args as never));
+      dp.predicate(
+        `conditions/${id}`,
+        Predicate.of(id as "weather_check", args as never),
+      );
       predicates.push(`${dp.name}:conditions/${id}`);
     }
   }
@@ -200,7 +236,11 @@ export function everyLootSchema(dp: Datapack): { modifiers: string[]; predicates
  * Adds, per current component, `components/<id>`: an item modifier (its JSON form) and a
  * function giving the item (its SNBT form). Returns what to look for.
  */
-export function everyComponent(dp: Datapack): { modifiers: string[]; functions: string[]; skipped: string[] } {
+export function everyComponent(dp: Datapack): {
+  modifiers: string[];
+  functions: string[];
+  skipped: string[];
+} {
   const modifiers: string[] = [];
   const functions: string[] = [];
   const skipped: string[] = [];
@@ -213,8 +253,13 @@ export function everyComponent(dp: Datapack): { modifiers: string[]; functions: 
     }
     const item = () => Item.STICK.set(id as "max_damage", value as never);
     const name = `components/${id.replace("/", "_")}`;
-    dp.itemModifier(name, new ItemModifier().apply(LootFunction.setComponents(item())));
-    dp.public(name).build((ctx) => ctx.playerGive(Selector.allPlayers(), item()));
+    dp.itemModifier(
+      name,
+      new ItemModifier().apply(LootFunction.setComponents(item())),
+    );
+    dp.public(name).build((ctx) =>
+      ctx.playerGive(Selector.allPlayers(), item()),
+    );
     modifiers.push(`${dp.name}:${name}`);
     functions.push(`${dp.name}:${name}`);
   }

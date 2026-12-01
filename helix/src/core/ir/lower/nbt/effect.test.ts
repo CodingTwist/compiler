@@ -26,10 +26,13 @@ describe("Effect", () => {
 
   it("nests a hidden effect", () => {
     expect(
-      renderValue(Effect({
-        id: MobEffect.POISON,
-        hiddenEffect: { id: MobEffect.POISON },
-      }), v26_2),
+      renderValue(
+        Effect({
+          id: MobEffect.POISON,
+          hiddenEffect: { id: MobEffect.POISON },
+        }),
+        v26_2,
+      ),
     ).toBe('{id:"minecraft:poison",hidden_effect:{id:"minecraft:poison"}}');
   });
 });

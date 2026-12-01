@@ -31,7 +31,9 @@ export const DIFFICULTY_IDS: Record<Difficulty, number> = {
 
 /** The pack's difficulty level score, `#level twine.difficulty`. */
 // Named for twine, where it started, so existing worlds keep their level.
-export const DIFFICULTY: Score = new Objective("twine.difficulty").score(ScoreTarget("#level"));
+export const DIFFICULTY: Score = new Objective("twine.difficulty").score(
+  ScoreTarget("#level"),
+);
 
 /** Sets the pack's difficulty level, in the ambient function. */
 export const setDifficulty = (level: Difficulty): void => {
@@ -39,7 +41,9 @@ export const setDifficulty = (level: Difficulty): void => {
 };
 
 /** Types a difficulty config. Every level must be listed, so nothing falls back silently. */
-export const defineDifficulty = <T>(config: Record<Difficulty, T>): Record<Difficulty, T> => config;
+export const defineDifficulty = <T>(
+  config: Record<Difficulty, T>,
+): Record<Difficulty, T> => config;
 
 const seeded = new WeakSet<Datapack>();
 

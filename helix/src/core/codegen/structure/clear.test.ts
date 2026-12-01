@@ -8,8 +8,14 @@ import { COMPOUND, comp, INT, LIST, list, STRING, type Tag } from "./tags";
 
 const str = (v: string): Tag => ({ id: STRING, v });
 const int = (v: number): Tag => ({ id: INT, v });
-const cmp = (o: Record<string, Tag>): Tag => ({ id: COMPOUND, v: new Map(Object.entries(o)) });
-const ints = (a: number[]): Tag => ({ id: LIST, v: { elem: INT, items: a.map(int) } });
+const cmp = (o: Record<string, Tag>): Tag => ({
+  id: COMPOUND,
+  v: new Map(Object.entries(o)),
+});
+const ints = (a: number[]): Tag => ({
+  id: LIST,
+  v: { elem: INT, items: a.map(int) },
+});
 const cmps = (a: Tag[]): Tag => ({ id: LIST, v: { elem: COMPOUND, items: a } });
 
 /** One air cell + one stone cell, with the palette key spelling under test. */
@@ -17,7 +23,10 @@ function source(nameKey: "Name" | "id"): Buffer {
   const root = cmp({
     DataVersion: int(5021),
     size: ints([2, 1, 1]),
-    palette: cmps([cmp({ [nameKey]: str("minecraft:air") }), cmp({ [nameKey]: str("minecraft:stone") })]),
+    palette: cmps([
+      cmp({ [nameKey]: str("minecraft:air") }),
+      cmp({ [nameKey]: str("minecraft:stone") }),
+    ]),
     blocks: cmps([
       cmp({ pos: ints([0, 0, 0]), state: int(0) }),
       cmp({ pos: ints([1, 0, 0]), state: int(1) }),

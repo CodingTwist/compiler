@@ -39,10 +39,13 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
   update.build((ctx) => {
     s.locator.ensure(ctx);
     readBody(s, ctx);
-    ctx.execute().unlessEntity(ctx.self.tag(s.planted)).run((c) => {
-      plant(s, c);
-      c.tag().add(c.self, s.planted);
-    });
+    ctx
+      .execute()
+      .unlessEntity(ctx.self.tag(s.planted))
+      .run((c) => {
+        plant(s, c);
+        c.tag().add(c.self, s.planted);
+      });
     countSteps(s, ctx);
     opts.legs.forEach((_, i) => {
       step(s, ctx, i, probes[i]);
@@ -50,14 +53,25 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
       storeFrames(s, ctx, i);
     });
   });
-  dp.allow("nbt-read", update, "the body's Pos and yaw, once per poll for all legs");
+  dp.allow(
+    "nbt-read",
+    update,
+    "the body's Pos and yaw, once per poll for all legs",
+  );
 
   const summon = dp.createFunction("summon_bones");
   summon.build((ctx) => summonBones(s, ctx));
-  dp.allow("missing-type", summon, "the rig root's display kind comes from its model; once per body");
+  dp.allow(
+    "missing-type",
+    summon,
+    "the rig root's display kind comes from its model; once per body",
+  );
   const pose = dp.createFunction("pose");
   pose.build((ctx) => {
-    ctx.execute().unlessEntity(ctx.self.tag(s.boned)).run((b) => b.call(summon));
+    ctx
+      .execute()
+      .unlessEntity(ctx.self.tag(s.boned))
+      .run((b) => b.call(summon));
     poseBones(s, ctx);
   });
 

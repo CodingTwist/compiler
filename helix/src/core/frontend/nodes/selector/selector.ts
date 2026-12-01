@@ -112,7 +112,9 @@ export class Selector extends SelectorFilters {
   killWithPassengers(): void {
     this.asThis().run((c) => {
       // `c.fn` is this body's own function, so this recurses down the stack of riders.
-      c.execute().on("passengers").run((b) => b.emit(c.fn));
+      c.execute()
+        .on("passengers")
+        .run((b) => b.emit(c.fn));
       c.kill(c.self);
     });
   }

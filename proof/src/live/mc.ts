@@ -59,7 +59,15 @@ export interface Mc {
   /** Whether the server loaded advancement `name`; a file it couldn't parse is skipped. */
   advancement(name: string): Promise<boolean>;
   /** Whether `name` loaded as a registry entry or a function; one the server couldn't parse is missing. */
-  loaded(registry: "predicate" | "item_modifier" | "loot_table" | "dialog" | "function", name: string): Promise<boolean>;
+  loaded(
+    registry:
+      | "predicate"
+      | "item_modifier"
+      | "loot_table"
+      | "dialog"
+      | "function",
+    name: string,
+  ): Promise<boolean>;
   /** Ends the session and lets the server shut down. */
   stop(): Promise<void>;
 }
@@ -69,19 +77,25 @@ export function mc(client: Client): Mc {
   return {
     tick: async (n = 1) => void (await send("tick", { n })),
     cmd: (text) => send("cmd", { text }) as Promise<CommandResult>,
-    fn: async (id, pos = [0, 0, 0]) => void (await send("fn", { function: id, pos })),
-    entities: ({ type, tag } = {}) => send("entities", { type, tag }) as Promise<EntityView[]>,
+    fn: async (id, pos = [0, 0, 0]) =>
+      void (await send("fn", { function: id, pos })),
+    entities: ({ type, tag } = {}) =>
+      send("entities", { type, tag }) as Promise<EntityView[]>,
     async entity(filter = {}) {
       const found = await this.entities(filter);
       if (found.length !== 1)
-        throw new Error(`expected one entity matching ${JSON.stringify(filter)}, found ${found.length}`);
+        throw new Error(
+          `expected one entity matching ${JSON.stringify(filter)}, found ${found.length}`,
+        );
       return found[0];
     },
     block: (pos) => send("block", { pos }) as Promise<BlockView>,
-    score: (holder, objective) => send("score", { holder, objective }) as Promise<number | null>,
+    score: (holder, objective) =>
+      send("score", { holder, objective }) as Promise<number | null>,
     reset: () => send("reset") as Promise<number>,
     advancement: (name) => send("advancement", { name }) as Promise<boolean>,
-    loaded: (registry, name) => send("loaded", { registry, name }) as Promise<boolean>,
+    loaded: (registry, name) =>
+      send("loaded", { registry, name }) as Promise<boolean>,
     stop: async () => void (await send("stop")),
   };
 }

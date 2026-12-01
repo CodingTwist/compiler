@@ -30,7 +30,9 @@ export function analyzeProfile(dp: Datapack, raw: ProfileDump): ProfileReport {
       ns: raw.worstTick.ns,
       ...analyzeSpan(dp, raw.worstTick, cost.perFunction),
     },
-    activity: activityOf(raw, (span) => analyzeSpan(dp, span, cost.perFunction)),
+    activity: activityOf(raw, (span) =>
+      analyzeSpan(dp, span, cost.perFunction),
+    ),
   };
 }
 

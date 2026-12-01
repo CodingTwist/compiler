@@ -14,7 +14,12 @@ export function predicateJson(p: Predicate, v: VersionProfile): PredicateJson {
     case "vanilla":
       return {
         ...conditionKey(v, s.id),
-        ...schemaJson(LOOT_CONDITIONS[s.id], s.args, v, `condition minecraft:${s.id}`),
+        ...schemaJson(
+          LOOT_CONDITIONS[s.id],
+          s.args,
+          v,
+          `condition minecraft:${s.id}`,
+        ),
       } as PredicateJson;
     case "entity":
       return loot.entity(s.spec, s.who, v);

@@ -1,6 +1,18 @@
 // Casts rays at bodies in the helix simulator.
 import { describe, expect, it } from "vitest";
-import { Datapack, Item, Objective, ScoreTarget, ScoreVec3, Selector, Sim, buildDatapack, math, quat, v26_3 } from "helix";
+import {
+  Datapack,
+  Item,
+  Objective,
+  ScoreTarget,
+  ScoreVec3,
+  Selector,
+  Sim,
+  buildDatapack,
+  math,
+  quat,
+  v26_3,
+} from "helix";
 
 const work = new Objective("rb.work");
 import type { Quat } from "helix";
@@ -13,17 +25,29 @@ installKit([rigidbody]);
 function cast(bodies: { x: number; rotation?: Quat }[], range = 10) {
   const dp = new Datapack("test", v26_3);
   const rb = dp.rigidbody();
-  bodies.forEach((b, n) => dp.public(`spawn_${n}`).build((ctx) => rb.spawn(ctx, { item: Item.STONE, rotation: b.rotation })));
+  bodies.forEach((b, n) =>
+    dp
+      .public(`spawn_${n}`)
+      .build((ctx) =>
+        rb.spawn(ctx, { item: Item.STONE, rotation: b.rotation }),
+      ),
+  );
   dp.public("cast").build((ctx) => {
-    const vec = (n: string) => ScoreVec3.from((a) => work.score(ScoreTarget(`#${n}_${a}`))).scaled(1000);
+    const vec = (n: string) =>
+      ScoreVec3.from((a) => work.score(ScoreTarget(`#${n}_${a}`))).scaled(1000);
     const ray = { origin: vec("o"), dir: vec("d") };
     math`vec(-5, 70.5, 0.5)`.into(ray.origin);
     math`vec(1, 0, 0)`.into(ray.dir);
     rb.raycast(ctx, ray, range, (b) => b.tag().add(Selector.self(), "hit"));
   });
-  const sim = new Sim(buildDatapack(dp), { block: () => "minecraft:air", blockTags: { "minecraft:air": ["minecraft:air"] } });
+  const sim = new Sim(buildDatapack(dp), {
+    block: () => "minecraft:air",
+    blockTags: { "minecraft:air": ["minecraft:air"] },
+  });
   sim.load();
-  bodies.forEach((b, n) => sim.run(`execute positioned ${b.x} 70.5 0.5 run function test:spawn_${n}`));
+  bodies.forEach((b, n) =>
+    sim.run(`execute positioned ${b.x} 70.5 0.5 run function test:spawn_${n}`),
+  );
   sim.run("function test:cast");
   expect(sim.errors).toEqual([]);
   const x = sim.score("#ray_hit_x", "rb.work");
@@ -36,7 +60,10 @@ describe("rb.raycast", () => {
   });
 
   it("hits the corner of a cube turned 45°", () => {
-    expect(cast([{ x: 0.5, rotation: quat("y", 45) }]).x).toBeCloseTo(500 - 707, -1);
+    expect(cast([{ x: 0.5, rotation: quat("y", 45) }]).x).toBeCloseTo(
+      500 - 707,
+      -1,
+    );
   });
 
   it("picks the nearest body and ignores ones out of range", () => {

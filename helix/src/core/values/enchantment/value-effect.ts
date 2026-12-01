@@ -15,5 +15,6 @@ export const ValueEffect = {
   /** Runs each in order. */
   allOf: (effects: readonly ValueEffect[]) => make("all_of", { effects }),
   /** `base` to the power `exponent`. */
-  exponential: (base: LevelBased, exponent: LevelBased) => make("exponential", { base, exponent }, { since: "1.21.11" }),
+  exponential: (base: LevelBased, exponent: LevelBased) =>
+    make("exponential", { base, exponent }, { since: "1.21.11" }),
 };

@@ -11,11 +11,11 @@ them to any command that takes one.
 | `Pos.local(0, 0, 2)` | `^ ^ ^2` |
 | `Pos.here()`         | `~ ~ ~`  |
 
-| Block                        | Renders                           |
-| ---------------------------- | --------------------------------- |
+| Block                          | Renders                           |
+| ------------------------------ | --------------------------------- |
 | `Block.FURNACE.state({ ... })` | `minecraft:furnace[facing=north]` |
-| `Block.CHEST.data(nbt)`      | `minecraft:chest{...}`              |
-| `Block.tag(BLOCK_TAGS.LOGS)` | `#minecraft:logs`                 |
+| `Block.CHEST.data(nbt)`        | `minecraft:chest{...}`            |
+| `Block.tag(BLOCK_TAGS.LOGS)`   | `#minecraft:logs`                 |
 
 ## Place blocks
 
@@ -46,9 +46,18 @@ dp.createFunction("build_room").build((ctx) => {
   ctx.fill().hollow(Pos(0, 64, 0), Pos(6, 68, 6), Block.STONE_BRICKS);
   ctx.setblock(
     Pos(3, 65, 0),
-    Block.FURNACE.state({ facing: "north" }).data(Furnace({ customName: text("Forge") })),
+    Block.FURNACE.state({ facing: "north" }).data(
+      Furnace({ customName: text("Forge") }),
+    ),
   );
-  ctx.fill().replace(Pos(1, 65, 1), Pos(5, 67, 5), Block.TORCH, Block.tag(BLOCK_TAGS.AIR));
+  ctx
+    .fill()
+    .replace(
+      Pos(1, 65, 1),
+      Pos(5, 67, 5),
+      Block.TORCH,
+      Block.tag(BLOCK_TAGS.AIR),
+    );
 });
 ```
 

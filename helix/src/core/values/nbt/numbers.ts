@@ -46,4 +46,5 @@ export class NbtArray {
 }
 
 /** `[I;1,2,3]`: an int array, used for UUIDs and block positions. */
-export const IntArray = (values: readonly number[]): NbtArray => new NbtArray("I", values);
+export const IntArray = (values: readonly number[]): NbtArray =>
+  new NbtArray("I", values);

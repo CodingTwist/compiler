@@ -85,4 +85,8 @@ export function baseId(s: ItemState): string {
  *   item.named({ text: "Time Lantern", color: "aqua", italic: false })
  *   item.named([text("Time "), text("Lantern").color(Color.AQUA)])
  */
-export type TextComponent = string | TellrawPart | TellrawPart[] | Record<string, unknown>;
+export type TextComponent =
+  | string
+  | TellrawPart
+  | TellrawPart[]
+  | Record<string, unknown>;

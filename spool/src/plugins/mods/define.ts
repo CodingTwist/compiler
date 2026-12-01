@@ -1,4 +1,10 @@
-import { CONDITION_PROPERTIES, Item, ItemModel, ItemModifier, LootFunction } from "helix";
+import {
+  CONDITION_PROPERTIES,
+  Item,
+  ItemModel,
+  ItemModifier,
+  LootFunction,
+} from "helix";
 import type { Datapack, EnchantmentDef } from "helix";
 import { inertItem } from "../../inert";
 import type { ModDef, ModParts, Mods, ModSetSpec, ModsSpec } from "./types";
@@ -7,7 +13,11 @@ import type { ModDef, ModParts, Mods, ModSetSpec, ModsSpec } from "./types";
  * Registers one mod: its enchantment `name` (default the mod's id), its item, and the modifiers
  * that install and remove it. `supportedItems` is every item it fits, so one mod can go on several.
  */
-export function defineMod(dp: Datapack, def: ModDef, opts: { name?: string; supportedItems: EnchantmentDef["supportedItems"] }): ModParts {
+export function defineMod(
+  dp: Datapack,
+  def: ModDef,
+  opts: { name?: string; supportedItems: EnchantmentDef["supportedItems"] },
+): ModParts {
   const name = opts.name ?? def.id;
   const enchantment = dp.enchantment(name, {
     description: def.name,
@@ -16,8 +26,14 @@ export function defineMod(dp: Datapack, def: ModDef, opts: { name?: string; supp
     effects: def.effects ?? {},
   });
   // The custom_data key is what existing mod items in a world are matched by; keep it.
-  const item = inertItem(def.look).itemName(def.name).lore(def.lore).customData({ workbench_mod: def.id });
-  const set = (level: number) => new ItemModifier().apply(LootFunction.setEnchantments([[enchantment, level]]));
+  const item = inertItem(def.look)
+    .itemName(def.name)
+    .lore(def.lore)
+    .customData({ workbench_mod: def.id });
+  const set = (level: number) =>
+    new ItemModifier().apply(
+      LootFunction.setEnchantments([[enchantment, level]]),
+    );
   return {
     def,
     item,
@@ -35,8 +51,11 @@ export function modSet(spec: ModSetSpec): Mods {
     if (!m) throw new Error(`No mod "${id}"`);
     return m;
   };
-  const conflicts = (spec.conflicts ?? []).map(([a, b]) => [get(a), get(b)] as const);
-  const fitted = (m: ModParts) => spec.base.copy().hasEnchantment(m.enchantment);
+  const conflicts = (spec.conflicts ?? []).map(
+    ([a, b]) => [get(a), get(b)] as const,
+  );
+  const fitted = (m: ModParts) =>
+    spec.base.copy().hasEnchantment(m.enchantment);
 
   return {
     base: spec.base,
@@ -46,26 +65,45 @@ export function modSet(spec: ModSetSpec): Mods {
     slotOf: (m) => spec.slots.find((s) => s.part === m)!.at,
     fitted,
     stack: (...ids) => {
-      const pair = conflicts.find(([a, b]) => ids.includes(a.def.id) && ids.includes(b.def.id));
-      if (pair) throw new Error(`Mods "${pair[0].def.id}" and "${pair[1].def.id}" don't fit together`);
-      return ids.reduce((item, id) => item.enchant(get(id).enchantment, 1), spec.base.copy());
+      const pair = conflicts.find(
+        ([a, b]) => ids.includes(a.def.id) && ids.includes(b.def.id),
+      );
+      if (pair)
+        throw new Error(
+          `Mods "${pair[0].def.id}" and "${pair[1].def.id}" don't fit together`,
+        );
+      return ids.reduce(
+        (item, id) => item.enchant(get(id).enchantment, 1),
+        spec.base.copy(),
+      );
     },
     overlays: (model) =>
       all.map((m) =>
-        ItemModel.condition(CONDITION_PROPERTIES.COMPONENT, model(m), ItemModel.empty(), {
-          predicate: "minecraft:enchantments",
-          value: [{ enchantments: m.enchantment.render() }],
-        }),
+        ItemModel.condition(
+          CONDITION_PROPERTIES.COMPONENT,
+          model(m),
+          ItemModel.empty(),
+          {
+            predicate: "minecraft:enchantments",
+            value: [{ enchantments: m.enchantment.render() }],
+          },
+        ),
       ),
   };
 }
 
 /** Registers mods only `spec.base` takes, each named `<prefix>_<id>`, and returns them as its set. */
-export function defineMods<S extends string>(dp: Datapack, spec: ModsSpec<S>): Mods {
+export function defineMods<S extends string>(
+  dp: Datapack,
+  spec: ModsSpec<S>,
+): Mods {
   return modSet({
     base: spec.base,
     slots: spec.mods.map((def) => ({
-      part: defineMod(dp, def, { name: `${spec.prefix ?? "mod"}_${def.id}`, supportedItems: spec.base }),
+      part: defineMod(dp, def, {
+        name: `${spec.prefix ?? "mod"}_${def.id}`,
+        supportedItems: spec.base,
+      }),
       at: spec.sockets[def.socket],
     })),
     conflicts: spec.conflicts,

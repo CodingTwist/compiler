@@ -36,7 +36,9 @@ function fieldNbt(
   // A nested compound is resolved here so sibling fields can merge into it.
   return {
     [key]:
-      out instanceof NestedNbt ? renderFields(out.schema, out.fields, version) : out,
+      out instanceof NestedNbt
+        ? renderFields(out.schema, out.fields, version)
+        : out,
   };
 }
 

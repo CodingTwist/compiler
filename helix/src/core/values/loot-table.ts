@@ -35,7 +35,11 @@ export class LootPool {
    * automatically, before any `opts.functions`.
    */
   item(item: ItemLike, opts?: EntryOpts): this {
-    this.entriesList.push({ kind: "item", item: asItem(item), opts: opts ?? {} });
+    this.entriesList.push({
+      kind: "item",
+      item: asItem(item),
+      opts: opts ?? {},
+    });
     return this;
   }
 

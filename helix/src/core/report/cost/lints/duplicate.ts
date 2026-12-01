@@ -15,12 +15,18 @@ export function duplicateFunctions(
   addFor: (fn: string) => AddLint,
 ): void {
   const byBody = new Map<string, string[]>();
-  for (const [fn, text] of [...dp.files].sort(([a], [b]) => a.localeCompare(b))) {
-    const body = indexedCommandLines(text).map(([l]) => l).join("\n");
+  for (const [fn, text] of [...dp.files].sort(([a], [b]) =>
+    a.localeCompare(b),
+  )) {
+    const body = indexedCommandLines(text)
+      .map(([l]) => l)
+      .join("\n");
     if (body) byBody.set(body, [...(byBody.get(body) ?? []), fn]);
   }
   for (const [body, [kept, ...rest]] of byBody) {
-    const copies = rest.filter((fn) => isPrivate(fn) && !dp.publicNames.has(fn));
+    const copies = rest.filter(
+      (fn) => isPrivate(fn) && !dp.publicNames.has(fn),
+    );
     if (!copies.length) continue;
     const [fn] = copies;
     const more = copies.length > 1 ? ` (${copies.length} copies)` : "";

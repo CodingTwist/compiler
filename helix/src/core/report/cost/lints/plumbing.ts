@@ -7,6 +7,7 @@ import type { AddLint } from "./types";
 export function plumbing(dp: Datapack, addFor: (fn: string) => AddLint): void {
   for (const fn of dp.functions.values()) {
     if (fn.root !== fn) continue;
-    for (const { call, hint, source } of plumbingIn(fn)) addFor(fn.name)("plumbing", `.${call}(…)`, -1, hint, source);
+    for (const { call, hint, source } of plumbingIn(fn))
+      addFor(fn.name)("plumbing", `.${call}(…)`, -1, hint, source);
   }
 }

@@ -40,7 +40,11 @@ export class DatapackTags extends DatapackFunctions {
       if (spec.replace) existing.replace = true;
       return;
     }
-    const tag = { registry, values: [...spec.values], replace: spec.replace ?? false };
+    const tag = {
+      registry,
+      values: [...spec.values],
+      replace: spec.replace ?? false,
+    };
     this.registryTags.set(key, tag);
     noteDefSource(tag);
   }

@@ -2,7 +2,13 @@
 import type { ItemValue } from "./item";
 import { LootFunction } from "./loot-function";
 import { CONDITION_PROPERTIES, ItemModel } from "./item-model";
-import { NbtNum, NbtPath, plainSnbt, type NbtInput, type PlainNbt } from "./nbt";
+import {
+  NbtNum,
+  NbtPath,
+  plainSnbt,
+  type NbtInput,
+  type PlainNbt,
+} from "./nbt";
 import type { ItemSlot } from "./enums";
 import type { Selector } from "../frontend/nodes/selector";
 import type { Pos } from "./pos";
@@ -58,23 +64,42 @@ export class ItemDataSchema<T extends object> {
   }
 
   /** Draws `onTrue` when the stack's `custom_data` holds `match`, `onFalse` otherwise. */
-  model(match: DataMatch<T>, onTrue: ItemModel, onFalse: ItemModel = ItemModel.empty()): ItemModel {
-    return ItemModel.condition(CONDITION_PROPERTIES.COMPONENT, onTrue, onFalse, {
-      predicate: "minecraft:custom_data",
-      value: plainSnbt(match as PlainNbt),
-    });
+  model(
+    match: DataMatch<T>,
+    onTrue: ItemModel,
+    onFalse: ItemModel = ItemModel.empty(),
+  ): ItemModel {
+    return ItemModel.condition(
+      CONDITION_PROPERTIES.COMPONENT,
+      onTrue,
+      onFalse,
+      {
+        predicate: "minecraft:custom_data",
+        value: plainSnbt(match as PlainNbt),
+      },
+    );
   }
 
   /**
    * Draws `model(value)` for the value of `key` the stack holds, out of `values`.
    * The first value also draws for a stack without `key`, since a model condition can't see a missing key.
    */
-  switchModel<K extends keyof T & string>(key: K, values: readonly NonNullable<T[K]>[], model: (value: NonNullable<T[K]>) => ItemModel): ItemModel {
+  switchModel<K extends keyof T & string>(
+    key: K,
+    values: readonly NonNullable<T[K]>[],
+    model: (value: NonNullable<T[K]>) => ItemModel,
+  ): ItemModel {
     const [first, ...rest] = values;
-    if (first === undefined) throw new Error("ItemData.switchModel: needs at least one value");
-    return rest.reduceRight((fallback, v) => this.model({ [key]: v } as DataMatch<T>, model(v), fallback), model(first));
+    if (first === undefined)
+      throw new Error("ItemData.switchModel: needs at least one value");
+    return rest.reduceRight(
+      (fallback, v) =>
+        this.model({ [key]: v } as DataMatch<T>, model(v), fallback),
+      model(first),
+    );
   }
 }
 
 /** A typed `custom_data` schema on `item`. See {@link ItemDataSchema}. */
-export const ItemData = <T extends object>(item: ItemLike): ItemDataSchema<T> => new ItemDataSchema<T>(asItem(item));
+export const ItemData = <T extends object>(item: ItemLike): ItemDataSchema<T> =>
+  new ItemDataSchema<T>(asItem(item));

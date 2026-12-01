@@ -53,7 +53,8 @@ export function resolveLiteralPath(
   let node = root;
   path.forEach((literal, i) => {
     const child = node.children?.[literal];
-    if (!child || child.type !== "literal") unknownLiteral(path.slice(0, i + 1), node, version);
+    if (!child || child.type !== "literal")
+      unknownLiteral(path.slice(0, i + 1), node, version);
     node = child;
   });
   return node;

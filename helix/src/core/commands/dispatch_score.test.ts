@@ -76,7 +76,9 @@ describe("ctx.dispatchScore", () => {
 
   it("sorts disjoint cases written in any order before splitting", () => {
     const sim = lookup(16, (i) => Range.exactly(15 - i));
-    expect(sim.files.get("data/testpack/function/f.mcfunction")!.split("\n")).toHaveLength(2);
+    expect(
+      sim.files.get("data/testpack/function/f.mcfunction")!.split("\n"),
+    ).toHaveLength(2);
     sim.setScore("#s", "o", 3);
     sim.run("function testpack:f");
     expect(sim.said).toEqual(["v12"]);

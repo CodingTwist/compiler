@@ -15,7 +15,13 @@ import { loadSymbols } from "./mcdoc-symbols.mjs";
 import { createCompiler, gatesOf } from "./mcdoc-ts.mjs";
 import { conceptImports, conceptNames } from "./nbt-concepts.mjs";
 
-const OUT = path.join("src", "core", "values", "schema", "vanilla.generated.ts");
+const OUT = path.join(
+  "src",
+  "core",
+  "values",
+  "schema",
+  "vanilla.generated.ts",
+);
 
 const D = (ts, k) => ({ ts, shape: { k } });
 const P = "::java::data::advancement::predicate::";
@@ -30,8 +36,14 @@ const DOMAINS = {
   "::java::data::predicate::PredicateRef": D("Predicate", "condition"),
   "::java::data::loot::LootCondition": D("Predicate", "condition"),
   "::java::data::loot::condition::LootCondition": D("Predicate", "condition"),
-  "::java::data::predicate::PredicateListRef": D("readonly Predicate[]", "conditionList"),
-  "::java::data::item_modifier::ItemModifier": D("LootFunction | readonly LootFunction[]", "modifier"),
+  "::java::data::predicate::PredicateListRef": D(
+    "readonly Predicate[]",
+    "conditionList",
+  ),
+  "::java::data::item_modifier::ItemModifier": D(
+    "LootFunction | readonly LootFunction[]",
+    "modifier",
+  ),
   "::java::data::loot::LootFunction": D("LootFunction", "function"),
   "::java::data::loot::function::LootFunction": D("LootFunction", "function"),
   "::java::data::loot::LootPoolEntry": D("LootEntry", "entry"),
@@ -63,39 +75,94 @@ const SPREADS = {
 };
 
 /** Names helix's own imports take, so generated types never shadow them. */
-const RESERVED = new Set(["ClickEvent", "TextLike", "ItemLike", "Predicate", "LootFunction", "LootEntry", "BlockValue", "NbtInput", "NbtPath", "Shape", "Field", "Schema"]);
+const RESERVED = new Set([
+  "ClickEvent",
+  "TextLike",
+  "ItemLike",
+  "Predicate",
+  "LootFunction",
+  "LootEntry",
+  "BlockValue",
+  "NbtInput",
+  "NbtPath",
+  "Shape",
+  "Field",
+  "Schema",
+]);
 
 const ROOTS = [
-  { registry: "minecraft:loot_function", args: "LootFunctionArgs", table: "LOOT_FUNCTIONS", what: "loot function" },
-  { registry: "minecraft:loot_condition", args: "LootConditionArgs", table: "LOOT_CONDITIONS", what: "loot condition" },
-  { registry: "minecraft:data_component", args: "ComponentValues", table: "COMPONENTS", what: "item component", value: true },
-  { registry: "minecraft:dialog", args: "DialogArgs", table: "DIALOGS", what: "dialog" },
+  {
+    registry: "minecraft:loot_function",
+    args: "LootFunctionArgs",
+    table: "LOOT_FUNCTIONS",
+    what: "loot function",
+  },
+  {
+    registry: "minecraft:loot_condition",
+    args: "LootConditionArgs",
+    table: "LOOT_CONDITIONS",
+    what: "loot condition",
+  },
+  {
+    registry: "minecraft:data_component",
+    args: "ComponentValues",
+    table: "COMPONENTS",
+    what: "item component",
+    value: true,
+  },
+  {
+    registry: "minecraft:dialog",
+    args: "DialogArgs",
+    table: "DIALOGS",
+    what: "dialog",
+  },
 ];
 
 /** Components only the game sets (mcdoc's `PersistentDataComponent` excludes them): no stack can hold one. */
 function transientComponents(types) {
-  const id = types["::java::world::component::PersistentDataComponent"]?.attributes?.find((a) => a.name === "id");
-  return new Set(Object.values(id?.value?.values?.exclude?.values ?? {}).map((x) => x.value.value));
+  const id = types[
+    "::java::world::component::PersistentDataComponent"
+  ]?.attributes?.find((a) => a.name === "id");
+  return new Set(
+    Object.values(id?.value?.values?.exclude?.values ?? {}).map(
+      (x) => x.value.value,
+    ),
+  );
 }
 
 function main(symbols, dataVersions) {
-  const c = createCompiler(symbols, { domains: DOMAINS, spreads: SPREADS, reserved: new Set([...RESERVED, ...conceptNames()]) });
+  const c = createCompiler(symbols, {
+    domains: DOMAINS,
+    spreads: SPREADS,
+    reserved: new Set([...RESERVED, ...conceptNames()]),
+  });
   const lit = (x) => JSON.stringify(x);
   const sections = [];
   const transient = transientComponents(symbols.types);
-  if (!transient.size) throw new Error("gen-schemas: found no transient components; has PersistentDataComponent moved?");
+  if (!transient.size)
+    throw new Error(
+      "gen-schemas: found no transient components; has PersistentDataComponent moved?",
+    );
   for (const root of ROOTS) {
     const ifaces = [];
     const schemas = [];
-    for (const [id, member] of Object.entries(symbols.dispatchers[root.registry]).sort(([a], [b]) => a.localeCompare(b))) {
+    for (const [id, member] of Object.entries(
+      symbols.dispatchers[root.registry],
+    ).sort(([a], [b]) => a.localeCompare(b))) {
       if (id.startsWith("%") || (root.value && transient.has(id))) continue;
       const g = gatesOf(member);
       if (!g) continue;
       c.note(g);
       // A component's value can be any type; a function's or condition's arguments are a struct.
-      const { ts, shape } = root.value ? c.compile(member, new Map()) : c.compile(c.resolveStruct(member, new Map()).t, new Map());
-      const gate = [g.since && `${g.since}+`, g.until && `before ${g.until}`].filter(Boolean).join(", ");
-      ifaces.push(`  /** \`minecraft:${id}\`${gate ? ` (${gate}.)` : "."} */\n  ${JSON.stringify(id)}: ${ts};`);
+      const { ts, shape } = root.value
+        ? c.compile(member, new Map())
+        : c.compile(c.resolveStruct(member, new Map()).t, new Map());
+      const gate = [g.since && `${g.since}+`, g.until && `before ${g.until}`]
+        .filter(Boolean)
+        .join(", ");
+      ifaces.push(
+        `  /** \`minecraft:${id}\`${gate ? ` (${gate}.)` : "."} */\n  ${JSON.stringify(id)}: ${ts};`,
+      );
       schemas.push(`  ${JSON.stringify(id)}: ${lit({ ...g, s: shape })},`);
     }
     sections.push(
@@ -106,8 +173,12 @@ function main(symbols, dataVersions) {
     );
   }
 
-  const named = [...c.named.values()].sort((a, b) => a.name.localeCompare(b.name));
-  const types = named.map((n) => `/** mcdoc \`${n.path}\`. */\nexport type ${n.name} = ${n.ts};`).join("\n\n");
+  const named = [...c.named.values()].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+  const types = named
+    .map((n) => `/** mcdoc \`${n.path}\`. */\nexport type ${n.name} = ${n.ts};`)
+    .join("\n\n");
   const shapes = named.map((n) => `  ${n.name}: ${lit(n.shape)},`).join("\n");
 
   const header =

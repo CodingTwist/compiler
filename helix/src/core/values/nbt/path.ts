@@ -3,7 +3,13 @@ import { CommandValue } from "../value";
 import { NbtNum } from "./numbers";
 
 /** A value in a path filter or item-model match: primitives, typed numbers, lists and compounds. */
-export type PlainNbt = string | number | boolean | NbtNum | PlainNbt[] | { [key: string]: PlainNbt | undefined };
+export type PlainNbt =
+  | string
+  | number
+  | boolean
+  | NbtNum
+  | PlainNbt[]
+  | { [key: string]: PlainNbt | undefined };
 
 const BARE = /^[A-Za-z0-9_+-]+$/;
 const key = (k: string) => (BARE.test(k) ? k : JSON.stringify(k));
@@ -39,7 +45,9 @@ export class NbtPathValue implements CommandValue {
 
   /** Descend into a compound tag: `Path.Player.abilities.child("mayfly")`. Quotes keys like `minecraft:custom_data`. */
   child(name: string): NbtPathValue {
-    return new NbtPathValue(this.path ? `${this.path}.${key(name)}` : key(name));
+    return new NbtPathValue(
+      this.path ? `${this.path}.${key(name)}` : key(name),
+    );
   }
 
   /** The list elements that match `filter`: `NbtPath("Items").where({ Slot: Byte(3) })` -> `Items[{Slot:3b}]`. */

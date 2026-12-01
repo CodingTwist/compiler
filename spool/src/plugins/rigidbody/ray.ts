@@ -8,7 +8,10 @@ import { halfExtents } from "./world";
 /** No hit: further than any range, in blocks. */
 const MISS = 1e6;
 
-const rayOf = (s: RigidState): Ray => ({ origin: s.vector("ray_o"), dir: s.vector("ray_d") });
+const rayOf = (s: RigidState): Ray => ({
+  origin: s.vector("ray_o"),
+  dir: s.vector("ray_d"),
+});
 
 /**
  * Runs `onHit` as the nearest body the ray meets within `range` blocks, with the hit point
@@ -27,12 +30,19 @@ export function raycast(
   dir.assign(ray.dir, ctx);
   const best = s.scalar("ray_best");
   best.set(range);
-  ctx.execute().as(s.bodies()).run((b) => b.call(s.fn.ray));
-  ctx.execute().as(s.bodies()).ifScore(s.body.ray, "=", best).run((b) => {
-    const point = s.vector("ray_hit");
-    math`${origin} + ${dir} * ${best}`.into(point, b);
-    onHit(b, point);
-  });
+  ctx
+    .execute()
+    .as(s.bodies())
+    .run((b) => b.call(s.fn.ray));
+  ctx
+    .execute()
+    .as(s.bodies())
+    .ifScore(s.body.ray, "=", best)
+    .run((b) => {
+      const point = s.vector("ray_hit");
+      math`${origin} + ${dir} * ${best}`.into(point, b);
+      onHit(b, point);
+    });
 }
 
 /**
@@ -56,13 +66,20 @@ export function defineRay(s: RigidState): void {
       ctx.if(ld[k].equal(0), (b) => ld[k].set(0.001, b));
     }
     const slab = (k: number, near: boolean) => {
-      const [a, b] = [math`(-${half} - ${lo[k]}) / ${ld[k]}`, math`(${half} - ${lo[k]}) / ${ld[k]}`];
+      const [a, b] = [
+        math`(-${half} - ${lo[k]}) / ${ld[k]}`,
+        math`(${half} - ${lo[k]}) / ${ld[k]}`,
+      ];
       return near ? math`min(${a}, ${b})` : math`max(${a}, ${b})`;
     };
     const enter = s.scalar("ray_in");
     const exit = s.scalar("ray_out");
-    math`max(max(${slab(0, true)}, ${slab(1, true)}), ${slab(2, true)})`.into(enter);
-    math`min(min(${slab(0, false)}, ${slab(1, false)}), ${slab(2, false)})`.into(exit);
+    math`max(max(${slab(0, true)}, ${slab(1, true)}), ${slab(2, true)})`.into(
+      enter,
+    );
+    math`min(min(${slab(0, false)}, ${slab(1, false)}), ${slab(2, false)})`.into(
+      exit,
+    );
     ray.set(MISS);
     const best = s.scalar("ray_best");
     ctx.if(and(enter.lessThan(exit), exit.greaterThan(0)), (b) => {

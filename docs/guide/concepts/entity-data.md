@@ -38,7 +38,9 @@ Fields take value objects: an equipment slot takes an `Item`, `blockState` takes
 Pass a body as the third argument; it runs as and at the new entity.
 
 ```ts
-ctx.summon(Interaction({ tags: ["box"] }), Pos.rel(0, 1, 0), (c) => c.say("spawned"));
+ctx.summon(Interaction({ tags: ["box"] }), Pos.rel(0, 1, 0), (c) =>
+  c.say("spawned"),
+);
 ```
 
 ## Missing fields or entities

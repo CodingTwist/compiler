@@ -20,4 +20,13 @@
  */
 export { defineMod, defineMods, modSet } from "./define";
 export { modBench } from "./bench";
-export type { BenchCarry, BenchOptions, ModDef, ModParts, Mods, ModSetSpec, ModsSpec, SocketedModDef } from "./types";
+export type {
+  BenchCarry,
+  BenchOptions,
+  ModDef,
+  ModParts,
+  Mods,
+  ModSetSpec,
+  ModsSpec,
+  SocketedModDef,
+} from "./types";

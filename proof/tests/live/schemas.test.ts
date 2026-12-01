@@ -11,14 +11,16 @@ beforeAll(async () => void (mc = await useServer(dp)), 300_000);
 
 it("loads an item modifier for every loot function", async () => {
   const missing: string[] = [];
-  for (const name of lootSchemas.modifiers) if (!(await mc.loaded("item_modifier", name))) missing.push(name);
+  for (const name of lootSchemas.modifiers)
+    if (!(await mc.loaded("item_modifier", name))) missing.push(name);
   expect(lootSchemas.modifiers.length).toBeGreaterThan(40);
   expect(missing).toEqual([]);
 });
 
 it("loads a predicate for every loot condition", async () => {
   const missing: string[] = [];
-  for (const name of lootSchemas.predicates) if (!(await mc.loaded("predicate", name))) missing.push(name);
+  for (const name of lootSchemas.predicates)
+    if (!(await mc.loaded("predicate", name))) missing.push(name);
   expect(lootSchemas.predicates.length).toBeGreaterThan(15);
   expect(missing).toEqual([]);
 });
@@ -29,8 +31,10 @@ it("could sample every one", () => {
 
 it("loads every component, as JSON and as SNBT", async () => {
   const missing: string[] = [];
-  for (const name of components.modifiers) if (!(await mc.loaded("item_modifier", name))) missing.push(`json ${name}`);
-  for (const name of components.functions) if (!(await mc.loaded("function", name))) missing.push(`snbt ${name}`);
+  for (const name of components.modifiers)
+    if (!(await mc.loaded("item_modifier", name))) missing.push(`json ${name}`);
+  for (const name of components.functions)
+    if (!(await mc.loaded("function", name))) missing.push(`snbt ${name}`);
   expect(components.modifiers.length).toBeGreaterThan(100);
   expect(missing).toEqual([]);
   expect(components.skipped).toEqual([]);

@@ -16,7 +16,10 @@ export class DialogDef {
     readonly args: object,
   ) {}
 
-  static of<K extends keyof DialogArgs>(type: K | `minecraft:${K}`, args: DialogArgs[K]): DialogDef {
+  static of<K extends keyof DialogArgs>(
+    type: K | `minecraft:${K}`,
+    args: DialogArgs[K],
+  ): DialogDef {
     const bare = type.replace(/^minecraft:/, "") as K;
     if (!(bare in DIALOGS)) throw new Error(`no vanilla dialog type ${type}`);
     return new DialogDef(bare, resolveItems(args));

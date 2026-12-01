@@ -1,5 +1,11 @@
 // What each key does to the TUI's state. Pure, so tests can drive the real keys.
-import { here, rowsOf, type Data, type Screen, type ViewState } from "./model.js";
+import {
+  here,
+  rowsOf,
+  type Data,
+  type Screen,
+  type ViewState,
+} from "./model.js";
 
 /** A key, by name (`up`, `escape`, `return`, ...) or the character typed. */
 export type KeyName = string;
@@ -13,10 +19,17 @@ export type Effect = "quit" | "open" | "reload" | undefined;
  * Every move into something pushes a screen and every way back pops one, so Esc always undoes
  * the last Enter.
  */
-export function press(state: ViewState, key: KeyName, d: Data, page: number): Effect {
+export function press(
+  state: ViewState,
+  key: KeyName,
+  d: Data,
+  page: number,
+): Effect {
   const screen = here(state);
   const rows = rowsOf(d, state);
-  const tabs: Screen["tab"][] = d.report.activity.length ? ["functions", "commands", "activity"] : ["functions", "commands"];
+  const tabs: Screen["tab"][] = d.report.activity.length
+    ? ["functions", "commands", "activity"]
+    : ["functions", "commands"];
   // Switching tabs only makes sense on a list; inside a function it would hide where you are.
   const toTab = (tab: Screen["tab"]) => {
     if (screen.fn || !tabs.includes(tab)) return;
@@ -25,40 +38,85 @@ export function press(state: ViewState, key: KeyName, d: Data, page: number): Ef
   switch (key) {
     case "q":
       return "quit";
-    case "up": case "k": screen.sel--; break;
-    case "down": case "j": screen.sel++; break;
-    case "pageup": screen.sel -= page; break;
-    case "pagedown": screen.sel += page; break;
-    case "home": case "g": screen.sel = 0; break;
-    case "end": case "G": screen.sel = rows.length - 1; break;
-    case "return": case "right": case "l": {
+    case "up":
+    case "k":
+      screen.sel--;
+      break;
+    case "down":
+    case "j":
+      screen.sel++;
+      break;
+    case "pageup":
+      screen.sel -= page;
+      break;
+    case "pagedown":
+      screen.sel += page;
+      break;
+    case "home":
+    case "g":
+      screen.sel = 0;
+      break;
+    case "end":
+    case "G":
+      screen.sel = rows.length - 1;
+      break;
+    case "return":
+    case "right":
+    case "l": {
       const r = rows[screen.sel];
-      if (r?.stretch !== undefined) state.stack.push({ tab: "functions", span: r.stretch, sel: 0, top: 0 });
-      else if (r?.drill) state.stack.push({ ...screen, fn: r.drill, sel: 0, top: 0 });
+      if (r?.stretch !== undefined)
+        state.stack.push({ tab: "functions", span: r.stretch, sel: 0, top: 0 });
+      else if (r?.drill)
+        state.stack.push({ ...screen, fn: r.drill, sel: 0, top: 0 });
       else return "open";
       break;
     }
-    case "escape": case "left": case "h": case "backspace":
+    case "escape":
+    case "left":
+    case "h":
+    case "backspace":
       if (state.stack.length > 1) state.stack.pop();
       break;
-    case "o": return "open";
-    case "r": return "reload";
-    case "f": toTab("functions"); break;
-    case "c": toTab("commands"); break;
-    case "tab": toTab(tabs[(tabs.indexOf(screen.tab) + 1) % tabs.length]); break;
+    case "o":
+      return "open";
+    case "r":
+      return "reload";
+    case "f":
+      toTab("functions");
+      break;
+    case "c":
+      toTab("commands");
+      break;
+    case "tab":
+      toTab(tabs[(tabs.indexOf(screen.tab) + 1) % tabs.length]);
+      break;
     case "a":
       // The activity list is the root's, so it is always one place to come back to.
       if (!d.report.activity.length) break;
       state.stack.length = 1;
-      Object.assign(state.stack[0], { tab: "activity", span: "average", sel: 0, top: 0 });
+      Object.assign(state.stack[0], {
+        tab: "activity",
+        span: "average",
+        sel: 0,
+        top: 0,
+      });
       break;
-    case "s": state.order = state.order === "cost" ? "line" : "cost"; break;
+    case "s":
+      state.order = state.order === "cost" ? "line" : "cost";
+      break;
     case "w":
       screen.span = screen.span === "worst" ? "average" : "worst";
       break;
-    case "[": case "]":
+    case "[":
+    case "]":
       if (typeof screen.span === "number")
-        screen.span = Math.max(0, Math.min(screen.span + (key === "]" ? 1 : -1), d.report.activity.length - 1));
+        screen.span = Math.max(
+          0,
+          Math.min(
+            screen.span + (key === "]" ? 1 : -1),
+            d.report.activity.length - 1,
+          ),
+        );
       break;
   }
   const now = here(state);

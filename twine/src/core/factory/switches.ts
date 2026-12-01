@@ -25,7 +25,10 @@ export function buildSwitches(
   deactivateOf: Map<ModuleRef, FunctionRef>,
   forwards: Map<ModuleRef, ModuleRef>,
 ): void {
-  const made = new Map<ModuleRef, { disable: FunctionRef; enable: FunctionRef }>();
+  const made = new Map<
+    ModuleRef,
+    { disable: FunctionRef; enable: FunctionRef }
+  >();
   const gated = new Set(refs.filter((ref) => !forwards.has(ref)));
   const hooks = switchHooks(dp, graph, gated, switches);
   // Children first, so a forwarder's child already has its functions.
@@ -35,7 +38,9 @@ export function buildSwitches(
     const group = dp.root.group(path);
     const make = (name: string) => {
       if (dp.functionRef(group.functionName(name, { public: true })))
-        throw new Error(`Module "${meta.name}": \`${path}/${name}\` already exists; rename yours`);
+        throw new Error(
+          `Module "${meta.name}": \`${path}/${name}\` already exists; rename yours`,
+        );
       return group.public(name);
     };
     const target = forwards.get(ref);
@@ -51,7 +56,10 @@ export function buildSwitches(
     const deactivate = deactivateOf.get(ref);
     const disable = make("disable");
     disable.build((ctx) => {
-      ctx.execute().ifScoreMatches(off, Range.exactly(1)).run((b) => b.return_(0));
+      ctx
+        .execute()
+        .ifScoreMatches(off, Range.exactly(1))
+        .run((b) => b.return_(0));
       off.set(1);
       hooks(ctx, ref, "disable");
       if (deactivate)
@@ -62,7 +70,10 @@ export function buildSwitches(
     });
     const enable = make("enable");
     enable.build((ctx) => {
-      ctx.execute().unlessScoreMatches(off, Range.exactly(1)).run((b) => b.return_(0));
+      ctx
+        .execute()
+        .unlessScoreMatches(off, Range.exactly(1))
+        .run((b) => b.return_(0));
       off.set(0);
       hooks(ctx, ref, "enable");
     });
@@ -87,9 +98,14 @@ export function findForwarders(
     const { instance, meta, children } = graph.nodes.get(ref)!;
     const kids = children.filter((c) => on.has(c));
     const own =
-      meta.area || ownWork(ref) || instance.onTick || instance.onDisable || instance.onEnable ||
+      meta.area ||
+      ownWork(ref) ||
+      instance.onTick ||
+      instance.onDisable ||
+      instance.onEnable ||
       getEventHandlers(instance).length > 0;
-    if (own || kids.length !== 1 || graph.nodes.get(kids[0])!.meta.area) continue;
+    if (own || kids.length !== 1 || graph.nodes.get(kids[0])!.meta.area)
+      continue;
     forwards.set(ref, kids[0]);
   }
   return forwards;
@@ -111,7 +127,9 @@ export function gateRewards(
 ): void {
   const privateRoot = dp.root.functionName("x").slice(0, -1);
   // A manual area may be turned on by its own reward, so only triggered areas gate.
-  const checksOf = gateChecks(graph, switched, switches, flags, (meta) => Boolean(meta.trigger));
+  const checksOf = gateChecks(graph, switched, switches, flags, (meta) =>
+    Boolean(meta.trigger),
+  );
   for (const [ref, keys] of rewards) {
     const checks = checksOf(ref);
     if (!checks.length) continue;
@@ -119,7 +137,9 @@ export function gateRewards(
     for (const key of keys) {
       const def = advancementDefs(dp).get(key)!;
       const reward = dp.functionRef(def.rewardFn!.split(":")[1])!;
-      const advancement = Advancement(key.includes(":") ? key : `${dp.name}:${key}`);
+      const advancement = Advancement(
+        key.includes(":") ? key : `${dp.name}:${key}`,
+      );
       const path = key.replace(":", "/");
       const gate = dp.root
         .group("twine")
@@ -129,13 +149,16 @@ export function gateRewards(
       gate.build((ctx) => {
         for (const { score, blockedAt1 } of checks) {
           const ex = ctx.execute();
-          (blockedAt1 ? ex.ifScoreMatches(score, one) : ex.unlessScoreMatches(score, one)).run((b) =>
-            b.advancement().revokeOnly(b.self, advancement),
-          );
+          (blockedAt1
+            ? ex.ifScoreMatches(score, one)
+            : ex.unlessScoreMatches(score, one)
+          ).run((b) => b.advancement().revokeOnly(b.self, advancement));
         }
         let run = ctx.execute();
         for (const { score, blockedAt1 } of checks)
-          run = blockedAt1 ? run.unlessScoreMatches(score, one) : run.ifScoreMatches(score, one);
+          run = blockedAt1
+            ? run.unlessScoreMatches(score, one)
+            : run.ifScoreMatches(score, one);
         run.run((b) => b.call(reward));
       });
       def.reward(`${dp.name}:${gate.getName()}`);
@@ -178,14 +201,17 @@ export function gateChains(
 ): (ref: ModuleRef) => GateCheck[][] {
   const parents = new Map<ModuleRef, ModuleRef[]>();
   for (const [ref, node] of graph.nodes)
-    for (const child of node.children) parents.set(child, [...(parents.get(child) ?? []), ref]);
+    for (const child of node.children)
+      parents.set(child, [...(parents.get(child) ?? []), ref]);
   const chains = (ref: ModuleRef): GateCheck[][] => {
     const { meta } = graph.nodes.get(ref)!;
     // A disabled area is never active, so its active check covers its switch too.
     const own: GateCheck[] =
-      meta.area && areaGates(meta) ? [{ score: flags.score(meta.name), blockedAt1: false }]
-      : switched.has(ref) ? [{ score: switches.score(meta.name), blockedAt1: true }]
-      : [];
+      meta.area && areaGates(meta)
+        ? [{ score: flags.score(meta.name), blockedAt1: false }]
+        : switched.has(ref)
+          ? [{ score: switches.score(meta.name), blockedAt1: true }]
+          : [];
     const up = parents.get(ref);
     return up ? up.flatMap(chains).map((rest) => [...own, ...rest]) : [own];
   };

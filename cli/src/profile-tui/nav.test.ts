@@ -5,7 +5,11 @@ import { press } from "./nav.js";
 
 const keys = (d = data(6.6e6, { stretches: true })) => {
   const state = root();
-  return { state, d, go: (...ks: string[]) => ks.map((k) => press(state, k, d, 10)) };
+  return {
+    state,
+    d,
+    go: (...ks: string[]) => ks.map((k) => press(state, k, d, 10)),
+  };
 };
 
 describe("profile TUI navigation", () => {
@@ -29,14 +33,20 @@ describe("profile TUI navigation", () => {
   it("a goes back to the activity list from anywhere", () => {
     const { state, go } = keys();
     go("a", "down", "return", "return", "a");
-    expect(state.stack).toEqual([{ tab: "activity", span: "average", sel: 0, top: 0 }]);
+    expect(state.stack).toEqual([
+      { tab: "activity", span: "average", sel: 0, top: 0 },
+    ]);
   });
 
   it("inside a function, a line that calls another carries the callee's time and goes into it", () => {
     const { state, d, go } = keys(data(6.6e6));
     go("return");
     const [call] = rowsOf(d, state);
-    expect(call).toMatchObject({ text: "function demo:trap/tick", drill: "demo:trap/tick", line: 1 });
+    expect(call).toMatchObject({
+      text: "function demo:trap/tick",
+      drill: "demo:trap/tick",
+      line: 1,
+    });
     expect(call.ns).toBeCloseTo(6.7e4);
     expect(call.selfNs).toBeCloseTo(1e3);
     go("tab");

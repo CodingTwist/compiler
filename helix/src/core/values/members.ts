@@ -24,6 +24,11 @@ export function withMembers<
 }
 
 /** Adds `.tag(id)` to a resource factory, e.g. `EntityType.tag(ENTITY_TYPE_TAGS.UNDEAD)`; the `#` is optional. */
-export function withTag<F extends (id: string) => unknown>(factory: F): F & { tag(id: string): ReturnType<F> } {
-  return Object.assign(factory, { tag: (id: string) => factory(id.startsWith("#") ? id : `#${id}`) as ReturnType<F> });
+export function withTag<F extends (id: string) => unknown>(
+  factory: F,
+): F & { tag(id: string): ReturnType<F> } {
+  return Object.assign(factory, {
+    tag: (id: string) =>
+      factory(id.startsWith("#") ? id : `#${id}`) as ReturnType<F>,
+  });
 }

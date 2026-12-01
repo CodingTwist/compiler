@@ -4,7 +4,10 @@ A [`LootTableDef`](/api/helix/classes/LootTableDef) is a list of
 [`LootPool`](/api/helix/classes/LootPool)s with weighted entries.
 
 ```ts
-dp.lootTable("chests/reward", new LootTableDef("chest").pool(new LootPool().item(Item.DIAMOND)));
+dp.lootTable(
+  "chests/reward",
+  new LootTableDef("chest").pool(new LootPool().item(Item.DIAMOND)),
+);
 ```
 
 ## Make a table
@@ -37,7 +40,10 @@ typed from the game schema.
 
 ```ts
 LootFunction.of("set_name", { name: text("Boss Loot"), target: "item_name" });
-LootFunction.of("apply_bonus", { enchantment: Enchantment.FORTUNE, formula: "ore_drops" });
+LootFunction.of("apply_bonus", {
+  enchantment: Enchantment.FORTUNE,
+  formula: "ore_drops",
+});
 ```
 
 `LootFunction.raw(id, fields)` takes a non-vanilla function as JSON.

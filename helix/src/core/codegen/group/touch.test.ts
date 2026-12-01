@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { Block, Datapack, EntityType, Marker, Pos, Range, Selector } from "../../../index";
+import {
+  Block,
+  Datapack,
+  EntityType,
+  Marker,
+  Pos,
+  Range,
+  Selector,
+} from "../../../index";
 import type { FunctionContext } from "../../frontend/context";
 import { v1_21_4 } from "../../../versions/profiles";
 import { buildDatapack } from "../codegen";

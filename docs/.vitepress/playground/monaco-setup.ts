@@ -68,7 +68,25 @@ function registerMcfunction(): void {
   monaco.languages.register({ id: "mcfunction" });
   monaco.languages.setMonarchTokensProvider("mcfunction", {
     commands: COMMANDS,
-    subcommands: ["run", "as", "at", "if", "unless", "store", "positioned", "rotated", "facing", "anchored", "align", "in", "on", "summon", "matches", "result", "success"],
+    subcommands: [
+      "run",
+      "as",
+      "at",
+      "if",
+      "unless",
+      "store",
+      "positioned",
+      "rotated",
+      "facing",
+      "anchored",
+      "align",
+      "in",
+      "on",
+      "summon",
+      "matches",
+      "result",
+      "success",
+    ],
     tokenizer: {
       root: [
         [/#?[a-z0-9_.-]+:[a-z0-9_./-]+/, "type"],
@@ -79,7 +97,16 @@ function registerMcfunction(): void {
         [/'([^'\\]|\\.)*'/, "string"],
         [/[~^]-?[\d.]*/, "number"],
         [/-?\d+(\.\d+)?[bsldf]?\b/, "number"],
-        [/[a-z_]+/, { cases: { "@commands": "keyword", "@subcommands": "keyword.control", "@default": "" } }],
+        [
+          /[a-z_]+/,
+          {
+            cases: {
+              "@commands": "keyword",
+              "@subcommands": "keyword.control",
+              "@default": "",
+            },
+          },
+        ],
       ],
     },
   } as any);
@@ -91,12 +118,18 @@ function defineThemes(): void {
     base: "vs",
     inherit: true,
     rules: [],
-    colors: { "editor.background": "#ffffff", "editorGutter.background": "#ffffff" },
+    colors: {
+      "editor.background": "#ffffff",
+      "editorGutter.background": "#ffffff",
+    },
   });
   monaco.editor.defineTheme("helix-dark", {
     base: "vs-dark",
     inherit: true,
     rules: [],
-    colors: { "editor.background": "#1b1b1f", "editorGutter.background": "#1b1b1f" },
+    colors: {
+      "editor.background": "#1b1b1f",
+      "editorGutter.background": "#1b1b1f",
+    },
   });
 }

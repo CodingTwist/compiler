@@ -1,6 +1,15 @@
 // Moves the locator in the helix simulator.
 import { describe, expect, it } from "vitest";
-import { Datapack, Objective, ScoreTarget, ScoreVec3, Sim, buildDatapack, math, v26_3 } from "helix";
+import {
+  Datapack,
+  Objective,
+  ScoreTarget,
+  ScoreVec3,
+  Sim,
+  buildDatapack,
+  math,
+  v26_3,
+} from "helix";
 import { locator } from ".";
 
 describe("locator", () => {
@@ -8,7 +17,9 @@ describe("locator", () => {
     const dp = new Datapack("test", v26_3);
     const loc = locator(dp);
     expect(locator(dp)).toBe(loc);
-    const point = ScoreVec3.from((a) => new Objective("work").score(ScoreTarget(`#p_${a}`))).scaled(1000);
+    const point = ScoreVec3.from((a) =>
+      new Objective("work").score(ScoreTarget(`#p_${a}`)),
+    ).scaled(1000);
     dp.public("go").build((ctx) => {
       math`vec(1.25, 70.5, -3)`.into(point);
       loc.ensure(ctx);

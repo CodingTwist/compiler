@@ -2,9 +2,17 @@ import type { FunctionRef } from "../../function_ref";
 import type { Block } from "../block";
 import type { GameEvent } from "../game-event";
 import { jsonKind, type Gate, type JsonValue } from "../json-value";
-import { Particle, type DamageType, type EntityType, type MobEffect } from "../resource.generated";
+import {
+  Particle,
+  type DamageType,
+  type EntityType,
+  type MobEffect,
+} from "../resource.generated";
 import { SoundEvent } from "../sound";
-import { stateProvider, type BlockStateProvider } from "../worldgen/block-state-provider";
+import {
+  stateProvider,
+  type BlockStateProvider,
+} from "../worldgen/block-state-provider";
 import type { BlockPredicate } from "../worldgen/block-predicate";
 import type { FloatProvider } from "../worldgen/float-provider";
 import type { LevelBased } from "./level-based";
@@ -13,7 +21,9 @@ import type { LevelBased } from "./level-based";
 export type EntityEffect = JsonValue<"entity_effect">;
 
 /** A sound, optionally heard only within `range` blocks. */
-export type SoundRef = SoundEvent | { readonly soundId: SoundEvent; readonly range?: number };
+export type SoundRef =
+  | SoundEvent
+  | { readonly soundId: SoundEvent; readonly range?: number };
 
 type Xyz = readonly [number, number, number];
 
@@ -26,7 +36,8 @@ export const BlockInteraction = {
   /** Presses buttons and the like, breaking nothing. */
   TRIGGER: "trigger",
 } as const;
-export type BlockInteraction = (typeof BlockInteraction)[keyof typeof BlockInteraction];
+export type BlockInteraction =
+  (typeof BlockInteraction)[keyof typeof BlockInteraction];
 
 /** An explosion, such as the Wind Burst on a mace. Particles and sound default to a normal explosion's. */
 export interface Explosion {
@@ -46,7 +57,12 @@ export interface Explosion {
   readonly smallParticle?: Particle;
   readonly largeParticle?: Particle;
   /** 1.21.9+. Particles from the blocks it hits, picked by weight. */
-  readonly blockParticles?: readonly { weight: number; particle: Particle; scaling?: number; speed?: number }[];
+  readonly blockParticles?: readonly {
+    weight: number;
+    particle: Particle;
+    scaling?: number;
+    speed?: number;
+  }[];
   readonly sound?: SoundRef;
 }
 
@@ -73,7 +89,8 @@ export interface ReplaceBlock {
 
 const make = jsonKind<"entity_effect">();
 const since1_21_11: Gate = { since: "1.21.11" };
-const ids = <T extends { render(): string }>(x: T | readonly T[]) => (Array.isArray(x) ? x.map((t) => t.render()) : (x as T).render());
+const ids = <T extends { render(): string }>(x: T | readonly T[]) =>
+  Array.isArray(x) ? x.map((t) => t.render()) : (x as T).render();
 
 /**
  * Each of vanilla's entity effects. Pass them to an enchantment's `hitBlock`, `postAttack`,
@@ -83,20 +100,35 @@ export const EntityEffect = {
   /** Runs each in order. */
   allOf: (effects: readonly EntityEffect[]) => make("all_of", { effects }),
   /** One of `toApply`, picked at random, for a random duration (seconds) and amplifier in range. */
-  applyMobEffect: (f: { toApply: MobEffect | readonly MobEffect[]; minDuration: LevelBased; maxDuration: LevelBased; minAmplifier: LevelBased; maxAmplifier: LevelBased }) =>
-    make("apply_mob_effect", { ...f, toApply: ids(f.toApply) }),
+  applyMobEffect: (f: {
+    toApply: MobEffect | readonly MobEffect[];
+    minDuration: LevelBased;
+    maxDuration: LevelBased;
+    minAmplifier: LevelBased;
+    maxAmplifier: LevelBased;
+  }) => make("apply_mob_effect", { ...f, toApply: ids(f.toApply) }),
   /** Damage between `minDamage` and `maxDamage`. */
-  damageEntity: (f: { damageType: DamageType; minDamage: LevelBased; maxDamage: LevelBased }) => make("damage_entity", f),
+  damageEntity: (f: {
+    damageType: DamageType;
+    minDamage: LevelBased;
+    maxDamage: LevelBased;
+  }) => make("damage_entity", f),
   /** Damages the enchanted item; negative repairs it. Not in creative. */
-  changeItemDamage: (amount: LevelBased) => make("change_item_damage", { amount }, { since: "1.21.2" }),
+  changeItemDamage: (amount: LevelBased) =>
+    make("change_item_damage", { amount }, { since: "1.21.2" }),
   /** Damages the enchanted item, before 1.21.2 renamed it `changeItemDamage`. */
-  damageItem: (amount: LevelBased) => make("damage_item", { amount }, { until: "1.21.2" }),
+  damageItem: (amount: LevelBased) =>
+    make("damage_item", { amount }, { until: "1.21.2" }),
   explode: (x: Explosion) =>
     make(
       "explode",
       {
         ...x,
-        immuneBlocks: x.immuneBlocks && (Array.isArray(x.immuneBlocks) ? x.immuneBlocks.map((b) => b.baseId()) : (x.immuneBlocks as Block).baseId()),
+        immuneBlocks:
+          x.immuneBlocks &&
+          (Array.isArray(x.immuneBlocks)
+            ? x.immuneBlocks.map((b) => b.baseId())
+            : (x.immuneBlocks as Block).baseId()),
         smallParticle: x.smallParticle ?? Particle.EXPLOSION,
         largeParticle: x.largeParticle ?? Particle.EXPLOSION_EMITTER,
         sound: x.sound ?? SoundEvent.ENTITY_GENERIC_EXPLODE,
@@ -106,16 +138,25 @@ export const EntityEffect = {
   /** Sets it on fire for `duration` seconds. Flame uses 100. */
   ignite: (duration: LevelBased) => make("ignite", { duration }),
   /** One sound, or from 1.21.11 one picked at random from a list. */
-  playSound: (f: { sound: SoundRef | readonly SoundRef[]; volume: FloatProvider; pitch: FloatProvider }) =>
+  playSound: (f: {
+    sound: SoundRef | readonly SoundRef[];
+    volume: FloatProvider;
+    pitch: FloatProvider;
+  }) =>
     make("play_sound", f, Array.isArray(f.sound) ? { since: "1.21.11" } : {}),
-  replaceBlock: (f: ReplaceBlock) => make("replace_block", { ...f, blockState: stateProvider(f.blockState) }),
+  replaceBlock: (f: ReplaceBlock) =>
+    make("replace_block", { ...f, blockState: stateProvider(f.blockState) }),
   /** Places blocks in a cylinder `radius` wide and `height` tall. */
-  replaceDisk: (f: ReplaceBlock & { radius: LevelBased; height: LevelBased }) => make("replace_disk", { ...f, blockState: stateProvider(f.blockState) }),
+  replaceDisk: (f: ReplaceBlock & { radius: LevelBased; height: LevelBased }) =>
+    make("replace_disk", { ...f, blockState: stateProvider(f.blockState) }),
   /** Runs a function as it, at it. Fine for events; too costly to run every tick. */
   runFunction: (fn: FunctionRef) => make("run_function", { function: fn }),
   /** Sets block-state properties on the block at it, e.g. `{ lit: "true" }`. */
-  setBlockProperties: (f: { properties: Readonly<Record<string, string>>; offset?: Xyz; triggerGameEvent?: GameEvent }) =>
-    make("set_block_properties", f),
+  setBlockProperties: (f: {
+    properties: Readonly<Record<string, string>>;
+    offset?: Xyz;
+    triggerGameEvent?: GameEvent;
+  }) => make("set_block_properties", f),
   spawnParticles: (f: {
     particle: Particle;
     horizontalPosition: ParticlePosition;
@@ -125,9 +166,17 @@ export const EntityEffect = {
     speed?: number;
   }) => make("spawn_particles", f),
   /** Spawns an entity at it: one type, or one picked at random from a list or tag. */
-  summonEntity: (f: { entity: EntityType | readonly EntityType[]; joinTeam?: boolean }) => make("summon_entity", { ...f, entity: ids(f.entity) }),
+  summonEntity: (f: {
+    entity: EntityType | readonly EntityType[];
+    joinTeam?: boolean;
+  }) => make("summon_entity", { ...f, entity: ids(f.entity) }),
   /** Pushes it along `direction` (left, up, forward), scaled per world axis, times `magnitude`. */
-  applyImpulse: (f: { direction: Xyz; coordinateScale: Xyz; magnitude: LevelBased }) => make("apply_impulse", f, since1_21_11),
+  applyImpulse: (f: {
+    direction: Xyz;
+    coordinateScale: Xyz;
+    magnitude: LevelBased;
+  }) => make("apply_impulse", f, since1_21_11),
   /** Adds hunger exhaustion to a player. */
-  applyExhaustion: (amount: LevelBased) => make("apply_exhaustion", { amount }, since1_21_11),
+  applyExhaustion: (amount: LevelBased) =>
+    make("apply_exhaustion", { amount }, since1_21_11),
 };

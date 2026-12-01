@@ -8,11 +8,19 @@ import { halfExtents } from "./world";
 export type LocalPoint = readonly [number, number, number];
 
 /** Writes where `local` on the executing body is in the world. */
-export function pointOnBody(s: RigidState, ctx: FunctionContext, local: LocalPoint, into: ScoreVec3): void {
+export function pointOnBody(
+  s: RigidState,
+  ctx: FunctionContext,
+  local: LocalPoint,
+  into: ScoreVec3,
+): void {
   const h = [0, 1, 2].map((k) => s.vector(`h${k}`));
   halfExtents(s, h);
   const [x, y, z] = local;
-  math`${s.body.pos} + ${x} * ${h[0]} + ${y} * ${h[1]} + ${z} * ${h[2]}`.into(into, ctx);
+  math`${s.body.pos} + ${x} * ${h[0]} + ${y} * ${h[1]} + ${z} * ${h[2]}`.into(
+    into,
+    ctx,
+  );
 }
 
 /** Fastest the rope reels in its stretch (blocks/tick), so a sudden long stretch can't fling the body. */
@@ -53,11 +61,17 @@ export function spring(
     const arm = s.vector("spring_arm");
     const out = s.scalar("spring_out");
     math`${input.point} - ${pos}`.into(r, b);
-    math`(${vel} - vec(0, ${gravity}, 0) + cross(${spin}, ${r})) · ${d} / ${len} + min((${len} - ${o.rest}) * ${o.stiffness}, ${MAX_TAKE_UP})`.into(out, b);
+    math`(${vel} - vec(0, ${gravity}, 0) + cross(${spin}, ${r})) · ${d} / ${len} + min((${len} - ${o.rest}) * ${o.stiffness}, ${MAX_TAKE_UP})`.into(
+      out,
+      b,
+    );
     b.if(out.greaterThan(0), (c) => {
       // Same effective mass as a contact: a cube's inertia is equal about every axis.
       math`cross(${r}, ${d}) / ${len}`.into(arm, c);
-      math`-${d} * (${out} / (${len} * (${im} + ${ii} * len2(${arm}))))`.into(input.impulse, c);
+      math`-${d} * (${out} / (${len} * (${im} + ${ii} * len2(${arm}))))`.into(
+        input.impulse,
+        c,
+      );
       c.call(s.fn.impulse);
     });
   });

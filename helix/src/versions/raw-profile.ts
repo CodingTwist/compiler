@@ -43,8 +43,12 @@ export interface RawProfile {
 
 function itemUses(raw: RawProfile): Map<string, ItemUse[]> {
   const out = new Map<string, ItemUse[]>();
-  for (const [use, ids] of Object.entries(raw.itemUses ?? {}) as [ItemUse, string[]][]) {
-    for (const id of ids) out.set(`minecraft:${id}`, [...(out.get(`minecraft:${id}`) ?? []), use]);
+  for (const [use, ids] of Object.entries(raw.itemUses ?? {}) as [
+    ItemUse,
+    string[],
+  ][]) {
+    for (const id of ids)
+      out.set(`minecraft:${id}`, [...(out.get(`minecraft:${id}`) ?? []), use]);
   }
   return out;
 }

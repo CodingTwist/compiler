@@ -60,7 +60,10 @@ export function registerAndClaimTicks(
   };
   try {
     // Factory-built modules (items) first, so any module's register can read their parts.
-    const order = [...graph.order.filter(getModuleFactory), ...graph.order.filter((ref) => !getModuleFactory(ref))];
+    const order = [
+      ...graph.order.filter(getModuleFactory),
+      ...graph.order.filter((ref) => !getModuleFactory(ref)),
+    ];
     for (const ref of order) {
       const before = tagged();
       const advsBefore = advs();
@@ -70,7 +73,8 @@ export function registerAndClaimTicks(
       const { area } = graph.nodes.get(ref)!.meta;
       const group = dp.root.group(graph.paths.get(ref)!);
       // A plain root has no `<path>/tick` of its own, so there is nothing to clash with.
-      const moduleTickName = ref === graph.root && !area ? undefined : group.functionName("tick");
+      const moduleTickName =
+        ref === graph.root && !area ? undefined : group.functionName("tick");
       for (const fn of tagged()) {
         if (before.has(fn)) continue;
         if (!shared.some((p) => fn.startsWith(p))) {
@@ -83,7 +87,11 @@ export function registerAndClaimTicks(
       // ponytail: plugin rewards stay ungated; route them through their users if one needs it.
       const own = [...advs()].filter((key) => {
         const reward = advancementDefs(dp).get(key)!.rewardFn?.split(":")[1];
-        return !advsBefore.has(key) && reward && !shared.some((p) => reward.startsWith(p));
+        return (
+          !advsBefore.has(key) &&
+          reward &&
+          !shared.some((p) => reward.startsWith(p))
+        );
       });
       if (own.length) rewards.set(ref, own);
     }
@@ -97,7 +105,11 @@ export function registerAndClaimTicks(
     const ticks = added.filter((fn) => fn.startsWith(home));
     if (!ticks.length || !list.length) continue;
     for (const fn of ticks) dp.untag(fn, "tick");
-    plugins.push({ name, ticks: ticks.map((fn) => dp.functionRef(fn)!), users: list });
+    plugins.push({
+      name,
+      ticks: ticks.map((fn) => dp.functionRef(fn)!),
+      users: list,
+    });
   }
   return { owned, plugins, adopted, rewards };
 }

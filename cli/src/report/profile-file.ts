@@ -35,10 +35,24 @@ export function latestProfile(
 export function dumpTime(file: string, now = Date.now()): string {
   const ms = Number(/profile-(\d+)\.json$/.exec(file)?.[1]);
   if (!ms) return path.basename(file);
-  const at = new Date(ms).toLocaleString("en-GB", {
-    weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit",
-  }).replace(",", "");
+  const at = new Date(ms)
+    .toLocaleString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
+    .replace(",", "");
   const mins = Math.round((now - ms) / 60_000);
-  const ago = mins < 1 ? "just now" : mins < 60 ? `${mins} min ago` : mins < 1440 ? `${Math.round(mins / 60)} h ago` : `${Math.round(mins / 1440)} d ago`;
+  const ago =
+    mins < 1
+      ? "just now"
+      : mins < 60
+        ? `${mins} min ago`
+        : mins < 1440
+          ? `${Math.round(mins / 60)} h ago`
+          : `${Math.round(mins / 1440)} d ago`;
   return `${at} (${ago})`;
 }

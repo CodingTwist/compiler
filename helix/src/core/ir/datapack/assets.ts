@@ -70,7 +70,12 @@ export class DatapackAssets extends DatapackData {
     this.registerDef(this.models, "Model", name, def);
     // Register through `itemDefinition` so codegen has one source.
     const file = `${this.name}:item/${name}`;
-    const ref = this.itemDefinition(name, ItemModel.model(file), undefined, legacyModelData);
+    const ref = this.itemDefinition(
+      name,
+      ItemModel.model(file),
+      undefined,
+      legacyModelData,
+    );
     return new ModelRef(ref.id, legacyModelData, file);
   }
 
@@ -157,8 +162,13 @@ export class DatapackAssets extends DatapackData {
   itemOverride(item: string, model: ItemModel): void {
     const id = normalizeId(item);
     const existing = this.itemOverrides.get(id);
-    if (existing && JSON.stringify(existing.toJson()) !== JSON.stringify(model.toJson())) {
-      throw new Error(`Item override "${id}" already registered with a different model`);
+    if (
+      existing &&
+      JSON.stringify(existing.toJson()) !== JSON.stringify(model.toJson())
+    ) {
+      throw new Error(
+        `Item override "${id}" already registered with a different model`,
+      );
     }
     this.itemOverrides.set(id, model);
   }
@@ -252,11 +262,21 @@ export class DatapackAssets extends DatapackData {
    * Read from the client jar at `MC_CLIENT_JAR`, or one downloaded once into the cache, when the
    * resource pack is written. An item with no flat icon (most blocks) fails the write.
    */
-  vanillaTexture(name: string, from: VanillaTexture["from"], opts: { opacity?: number; fullWidth?: boolean } = {}): Texture {
-    const def: VanillaTexture = { from, opacity: opts.opacity ?? 1, ...(opts.fullWidth && { fullWidth: true }) };
+  vanillaTexture(
+    name: string,
+    from: VanillaTexture["from"],
+    opts: { opacity?: number; fullWidth?: boolean } = {},
+  ): Texture {
+    const def: VanillaTexture = {
+      from,
+      opacity: opts.opacity ?? 1,
+      ...(opts.fullWidth && { fullWidth: true }),
+    };
     const existing = this.vanillaTextures.get(name);
     if (existing && JSON.stringify(existing) !== JSON.stringify(def))
-      throw new Error(`Vanilla texture "${name}" already registered with a different source`);
+      throw new Error(
+        `Vanilla texture "${name}" already registered with a different source`,
+      );
     this.vanillaTextures.set(name, def);
     const { namespace, path } = splitDefName(this, name);
     return new Texture(`${namespace}:${path}`);

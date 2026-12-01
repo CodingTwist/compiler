@@ -17,7 +17,10 @@ const litValue = (v) => (v?.kind === "literal" ? v.value.value : undefined);
 
 /** A type's `since`/`until` gates, trimmed; null when no supported version has it. */
 export function gatesOf(t) {
-  return trim({ since: litValue(attr(t, "since")?.value), until: litValue(attr(t, "until")?.value) });
+  return trim({
+    since: litValue(attr(t, "since")?.value),
+    until: litValue(attr(t, "until")?.value),
+  });
 }
 
 const NUMERIC = new Set(["byte", "short", "int", "long", "float", "double"]);
@@ -30,19 +33,24 @@ const uniq = (xs) => [...new Set(xs)];
  * `{ "::java::util::text::Text": { ts: "TextLike", shape: { k: "text" } } }`.
  * `spreads` maps a spread struct's path to the fields it becomes instead.
  */
-export function createCompiler({ types, dispatchers }, { domains = {}, spreads = {}, reserved = new Set() } = {}) {
+export function createCompiler(
+  { types, dispatchers },
+  { domains = {}, spreads = {}, reserved = new Set() } = {},
+) {
   /** path -> { name, ts, shape, docs } for named mcdoc types, filled lazily. */
   const named = new Map();
   const names = new Set(reserved);
   const gateVersions = new Set();
   const note = (g) => {
-    for (const v of [g?.since, g?.until, g?.was?.until]) if (v) gateVersions.add(v);
+    for (const v of [g?.since, g?.until, g?.was?.until])
+      if (v) gateVersions.add(v);
   };
 
   function nameFor(path) {
     const parts = path.split("::").filter(Boolean);
     let name = parts.at(-1);
-    for (let i = parts.length - 2; names.has(name) && i >= 0; i--) name = pascal(parts[i]) + name;
+    for (let i = parts.length - 2; names.has(name) && i >= 0; i--)
+      name = pascal(parts[i]) + name;
     if (names.has(name)) throw new Error(`mcdoc-ts: can't name ${path}`);
     names.add(name);
     return name;
@@ -79,19 +87,34 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
       case "string":
         return stringType(t);
       case "literal":
-        return { ts: JSON.stringify(t.value.value), shape: typeof t.value.value === "string" ? { k: "lit", v: [t.value.value] } : { k: typeof t.value.value === "boolean" ? "bool" : "num" } };
+        return {
+          ts: JSON.stringify(t.value.value),
+          shape:
+            typeof t.value.value === "string"
+              ? { k: "lit", v: [t.value.value] }
+              : { k: typeof t.value.value === "boolean" ? "bool" : "num" },
+        };
       case "enum": {
         const values = t.values.filter((v) => gatesOf(v)).map((v) => v.value);
         const isNum = values.some((v) => typeof v === "number");
-        return { ts: values.map((v) => JSON.stringify(v)).join(" | ") || "never", shape: isNum ? { k: "num" } : { k: "lit", v: values } };
+        return {
+          ts: values.map((v) => JSON.stringify(v)).join(" | ") || "never",
+          shape: isNum ? { k: "num" } : { k: "lit", v: values },
+        };
       }
       case "list": {
         const item = compile(t.item, env);
-        return { ts: `readonly ${paren(item.ts)}[]`, shape: { k: "list", of: item.shape } };
+        return {
+          ts: `readonly ${paren(item.ts)}[]`,
+          shape: { k: "list", of: item.shape },
+        };
       }
       case "tuple": {
         const items = t.items.map((x) => compile(x, env));
-        return { ts: `readonly [${items.map((x) => x.ts).join(", ")}]`, shape: { k: "list", of: { k: "any" } } };
+        return {
+          ts: `readonly [${items.map((x) => x.ts).join(", ")}]`,
+          shape: { k: "list", of: { k: "any" } },
+        };
       }
       case "union":
         return union(t, env);
@@ -100,10 +123,14 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
       case "template":
         return compile(t.child, env);
       case "concrete": {
-        const tpl = t.child.kind === "reference" ? types[t.child.path] : t.child;
-        if (tpl?.kind !== "template") throw new Error(`mcdoc-ts: concrete of non-template ${t.child.path}`);
+        const tpl =
+          t.child.kind === "reference" ? types[t.child.path] : t.child;
+        if (tpl?.kind !== "template")
+          throw new Error(`mcdoc-ts: concrete of non-template ${t.child.path}`);
         const bound = new Map(env);
-        tpl.typeParams.forEach((p, i) => bound.set(p.path, compile(t.typeArgs[i], env)));
+        tpl.typeParams.forEach((p, i) =>
+          bound.set(p.path, compile(t.typeArgs[i], env)),
+        );
         return compile(tpl.child, bound);
       }
       case "dispatcher":
@@ -113,7 +140,11 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
         return { ts: "unknown", shape: { k: "any" } };
       default:
         if (NUMERIC.has(t.kind)) return { ts: "number", shape: { k: "num" } };
-        if (t.kind in ARRAYS) return { ts: "readonly number[]", shape: { k: "arr", t: ARRAYS[t.kind] } };
+        if (t.kind in ARRAYS)
+          return {
+            ts: "readonly number[]",
+            shape: { k: "arr", t: ARRAYS[t.kind] },
+          };
         throw new Error(`mcdoc-ts: no mapping for kind ${t.kind}`);
     }
   }
@@ -122,14 +153,26 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
     const id = attr(t, "id");
     if (id) {
       const v = id.value;
-      const registry = v?.kind === "literal" ? v.value.value : v?.kind === "tree" ? litValue(v.values.registry) : undefined;
-      const concept = registry && conceptFor(`#[id="${registry}"] string`, "string", "")?.ts;
-      return { ts: concept ? `string | ${concept}` : "string", shape: registry ? { k: "id", r: registry } : { k: "id" } };
+      const registry =
+        v?.kind === "literal"
+          ? v.value.value
+          : v?.kind === "tree"
+            ? litValue(v.values.registry)
+            : undefined;
+      const concept =
+        registry && conceptFor(`#[id="${registry}"] string`, "string", "")?.ts;
+      return {
+        ts: concept ? `string | ${concept}` : "string",
+        shape: registry ? { k: "id", r: registry } : { k: "id" },
+      };
     }
     // Text written as a JSON string, as components held it before 1.21.5.
-    if (attr(t, "text_component")) return { ts: "TextLike", shape: { k: "textString" } };
-    if (attr(t, "nbt_path")) return { ts: "string | NbtPath", shape: { k: "path" } };
-    if (attr(t, "nbt")) return { ts: "string | NbtInput", shape: { k: "snbt" } };
+    if (attr(t, "text_component"))
+      return { ts: "TextLike", shape: { k: "textString" } };
+    if (attr(t, "nbt_path"))
+      return { ts: "string | NbtPath", shape: { k: "path" } };
+    if (attr(t, "nbt"))
+      return { ts: "string | NbtInput", shape: { k: "snbt" } };
     return { ts: "string", shape: { k: "str" } };
   }
 
@@ -141,13 +184,20 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
       note(g);
       const c = compile(m, env);
       // A nested ungated union's arms join this one.
-      if (c.shape.k === "union" && !g.since && !g.until) arms.push(...c.shape.a.map((a, i) => ({ ...a, ts: c.armTs[i] })));
+      if (c.shape.k === "union" && !g.since && !g.until)
+        arms.push(...c.shape.a.map((a, i) => ({ ...a, ts: c.armTs[i] })));
       else arms.push({ s: c.shape, ts: c.ts, ...g });
     }
-    if (!arms.length) throw new Error("mcdoc-ts: union with no supported member");
+    if (!arms.length)
+      throw new Error("mcdoc-ts: union with no supported member");
     const ts = uniq(arms.map((a) => a.ts)).join(" | ");
-    if (arms.length === 1 && !arms[0].since && !arms[0].until) return { ts, shape: arms[0].s };
-    return { ts, shape: { k: "union", a: arms.map(({ ts: _, ...a }) => a) }, armTs: arms.map((a) => a.ts) };
+    if (arms.length === 1 && !arms[0].since && !arms[0].until)
+      return { ts, shape: arms[0].s };
+    return {
+      ts,
+      shape: { k: "union", a: arms.map(({ ts: _, ...a }) => a) },
+      armTs: arms.map((a) => a.ts),
+    };
   }
 
   /** A dispatcher used as a value: a static member, or (keyed on data) any. */
@@ -156,7 +206,9 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
     if (idx?.kind === "static") {
       const d = dispatchers[t.registry];
       // An empty `%fallback` falls back to `%unknown`.
-      const member = d?.[idx.value] ?? (idx.value === "%fallback" ? d?.["%unknown"] : undefined);
+      const member =
+        d?.[idx.value] ??
+        (idx.value === "%fallback" ? d?.["%unknown"] : undefined);
       if (!member) throw new Error(`mcdoc-ts: no ${t.registry}[${idx.value}]`);
       return compile(member, env);
     }
@@ -169,27 +221,45 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
     for (const f of t.fields) {
       const g = gatesOf(f);
       if (!g) continue;
-      const gate = { since: g.since ?? outer.since, until: g.until ?? outer.until };
+      const gate = {
+        since: g.since ?? outer.since,
+        until: g.until ?? outer.until,
+      };
       if (f.kind === "pair") {
         if (typeof f.key !== "string") {
           out.rest.push({ key: compile(f.key, env), of: compile(f.type, env) });
           continue;
         }
         const c = compile(f.type, env);
-        out.fields.push({ name: camel(f.key), key: f.key, o: !!f.optional, s: c.shape, ts: c.ts, docs: f.desc, ...clean(gate) });
+        out.fields.push({
+          name: camel(f.key),
+          key: f.key,
+          o: !!f.optional,
+          s: c.shape,
+          ts: c.ts,
+          docs: f.desc,
+          ...clean(gate),
+        });
         continue;
       }
       // A spread: a struct merged in, or a dispatcher keyed on a sibling field.
       const st = f.type;
       if (st.kind === "reference" && spreads[st.path]) {
-        out.fields.push(...spreads[st.path].map((x) => ({ ...x, ...clean(gate) })));
+        out.fields.push(
+          ...spreads[st.path].map((x) => ({ ...x, ...clean(gate) })),
+        );
         continue;
       }
       if (st.kind === "dispatcher") {
         const idx = st.parallelIndices?.[0];
-        if (idx?.kind !== "dynamic" || idx.accessor.length !== 1 || typeof idx.accessor[0] !== "string")
+        if (
+          idx?.kind !== "dynamic" ||
+          idx.accessor.length !== 1 ||
+          typeof idx.accessor[0] !== "string"
+        )
           throw new Error(`mcdoc-ts: unsupported spread of ${st.registry}`);
-        if (out.dispatch) throw new Error("mcdoc-ts: two dispatches in one struct");
+        if (out.dispatch)
+          throw new Error("mcdoc-ts: two dispatches in one struct");
         out.dispatch = { key: idx.accessor[0], registry: st.registry };
         continue;
       }
@@ -198,7 +268,8 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
       out.fields.push(...sub.fields);
       out.rest.push(...sub.rest);
       if (sub.dispatch) {
-        if (out.dispatch) throw new Error("mcdoc-ts: two dispatches in one struct");
+        if (out.dispatch)
+          throw new Error("mcdoc-ts: two dispatches in one struct");
         out.dispatch = sub.dispatch;
       }
     }
@@ -211,7 +282,8 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
   function resolveStruct(t, env) {
     if (t.kind === "struct") return { t, env };
     if (t.kind === "reference") {
-      if (env.has(t.path)) throw new Error(`mcdoc-ts: spread of a type parameter`);
+      if (env.has(t.path))
+        throw new Error(`mcdoc-ts: spread of a type parameter`);
       const def = types[t.path];
       if (!def) throw new Error(`mcdoc-ts: no type ${t.path}`);
       return resolveStruct(def, new Map());
@@ -220,7 +292,9 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
     if (t.kind === "concrete") {
       const tpl = t.child.kind === "reference" ? types[t.child.path] : t.child;
       const bound = new Map(env);
-      tpl.typeParams.forEach((p, i) => bound.set(p.path, compile(t.typeArgs[i], env)));
+      tpl.typeParams.forEach((p, i) =>
+        bound.set(p.path, compile(t.typeArgs[i], env)),
+      );
       return resolveStruct(tpl.child, bound);
     }
     throw new Error(`mcdoc-ts: can't spread a ${t.kind}`);
@@ -228,9 +302,17 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
 
   function struct(t, env) {
     const { fields, rest, dispatch } = fieldsOf(t, env);
-    const restShape = rest.length ? { key: rest[0].key.shape, of: rest.length > 1 ? { k: "any" } : rest[0].of.shape } : undefined;
-    const restTs = rest.length ? `{ readonly [key: string]: ${uniq(rest.map((r) => r.of.ts)).join(" | ")} }` : "";
-    const baseTs = [fieldsTs(fields), restTs].filter(Boolean).join(" & ") || "{}";
+    const restShape = rest.length
+      ? {
+          key: rest[0].key.shape,
+          of: rest.length > 1 ? { k: "any" } : rest[0].of.shape,
+        }
+      : undefined;
+    const restTs = rest.length
+      ? `{ readonly [key: string]: ${uniq(rest.map((r) => r.of.ts)).join(" | ")} }`
+      : "";
+    const baseTs =
+      [fieldsTs(fields), restTs].filter(Boolean).join(" & ") || "{}";
     if (!dispatch) {
       const shape = { k: "struct", f: fields.map(fieldShape) };
       if (restShape) shape.rest = restShape;
@@ -240,9 +322,15 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
     const keyField = fields.find((f) => f.key === dispatch.key);
     const cases = {};
     const caseTs = [];
-    for (const [id, member] of Object.entries(dispatchers[dispatch.registry] ?? {})) {
+    for (const [id, member] of Object.entries(
+      dispatchers[dispatch.registry] ?? {},
+    )) {
       // `%unknown` is any other id; an empty union is "no such case".
-      if (id === "%unknown" || (member.kind === "union" && !member.members.length)) continue;
+      if (
+        id === "%unknown" ||
+        (member.kind === "union" && !member.members.length)
+      )
+        continue;
       const g = gatesOf(member);
       if (!g) continue;
       note(g);
@@ -254,9 +342,17 @@ export function createCompiler({ types, dispatchers }, { domains = {}, spreads =
       const key = `${dispatch.key}${keyField?.o ? "?" : ""}: ${JSON.stringify(id)} | ${JSON.stringify(`minecraft:${id}`)}`;
       caseTs.push(`({ ${key} } & ${fieldsTs(sub.fields) || "{}"})`);
     }
-    const shape = { k: "dispatch", key: dispatch.key, f: fields.map(fieldShape), c: cases };
+    const shape = {
+      k: "dispatch",
+      key: dispatch.key,
+      f: fields.map(fieldShape),
+      c: cases,
+    };
     if (restShape) shape.rest = restShape;
-    return { ts: `(${caseTs.join(" | ")})${baseTs === "{}" ? "" : ` & ${baseTs}`}`, shape };
+    return {
+      ts: `(${caseTs.join(" | ")})${baseTs === "{}" ? "" : ` & ${baseTs}`}`,
+      shape,
+    };
   }
 
   return { compile, fieldsOf, resolveStruct, named, gateVersions, note };
@@ -274,9 +370,13 @@ export function fieldShape(f) {
 export function fieldsTs(fields, indent = "") {
   if (!fields.length) return "";
   const lines = fields.map((f) => {
-    const gate = [f.since && `${f.since}+`, f.until && `before ${f.until}`].filter(Boolean).join(", ");
+    const gate = [f.since && `${f.since}+`, f.until && `before ${f.until}`]
+      .filter(Boolean)
+      .join(", ");
     const docs = [f.docs, gate && `(${gate}.)`].filter(Boolean).join(" ");
-    const doc = docs ? `${indent}  /** ${docs.replace(/\s*\n\s*/g, " ").replace(/\*\//g, "* /")} */\n` : "";
+    const doc = docs
+      ? `${indent}  /** ${docs.replace(/\s*\n\s*/g, " ").replace(/\*\//g, "* /")} */\n`
+      : "";
     return `${doc}${indent}  readonly ${f.name}${f.o ? "?" : ""}: ${f.ts};`;
   });
   return `{\n${lines.join("\n")}\n${indent}}`;
@@ -290,7 +390,12 @@ function joinRenames(fields) {
   const out = [];
   for (const f of fields) {
     const starts = (p) => p.until && p.until === f.since;
-    const prior = out.find((p) => starts(p) && p.key === f.key) ?? (out.filter(starts).length === 1 && fields.filter((x) => x.since === f.since).length === 1 ? out.find(starts) : undefined);
+    const prior =
+      out.find((p) => starts(p) && p.key === f.key) ??
+      (out.filter(starts).length === 1 &&
+      fields.filter((x) => x.since === f.since).length === 1
+        ? out.find(starts)
+        : undefined);
     if (!prior) {
       out.push(f);
       continue;
@@ -302,7 +407,15 @@ function joinRenames(fields) {
       name: f.name,
       key: f.key,
       o: prior.o || f.o,
-      s: same ? f.s : { k: "union", a: [{ s: prior.s, until: at }, { s: f.s, since: at }] },
+      s: same
+        ? f.s
+        : {
+            k: "union",
+            a: [
+              { s: prior.s, until: at },
+              { s: f.s, since: at },
+            ],
+          },
       ts: same ? f.ts : uniq([prior.ts, f.ts]).join(" | "),
       docs: f.docs ?? prior.docs,
       until: f.until,
@@ -314,5 +427,6 @@ function joinRenames(fields) {
   return out;
 }
 
-const clean = (g) => Object.fromEntries(Object.entries(g).filter(([, x]) => x !== undefined));
+const clean = (g) =>
+  Object.fromEntries(Object.entries(g).filter(([, x]) => x !== undefined));
 const pascal = (s) => s.replace(/(^|_)(\w)/g, (_, __, c) => c.toUpperCase());

@@ -25,7 +25,11 @@ const YAW = NbtPath("Rotation[0]");
 const shared = new WeakMap<Datapack, Map<string, FunctionRef>>();
 
 /** The pack-wide `rig/<key>` function, built by `body` on first use. */
-function sharedFn(dp: Datapack, key: string, body: (ctx: FunctionContext) => void): FunctionRef {
+function sharedFn(
+  dp: Datapack,
+  key: string,
+  body: (ctx: FunctionContext) => void,
+): FunctionRef {
   let fns = shared.get(dp.root);
   if (!fns) shared.set(dp.root, (fns = new Map()));
   let ref = fns.get(key);
@@ -63,7 +67,9 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
   // Passengers first, since killing a vehicle only dismounts its riders.
   const killFn = () =>
     sharedFn(dp, "kill", (c) => {
-      c.execute().on(Relation.PASSENGERS).run((b) => b.kill(b.self));
+      c.execute()
+        .on(Relation.PASSENGERS)
+        .run((b) => b.kill(b.self));
       c.kill(c.self);
     });
 
@@ -72,10 +78,14 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
       const ref = fn("face_one", (c) => {
         if (byRotate) {
           // Facing a point straight ahead copies the yaw without reading NBT.
-          const turn = (b: FunctionContext) => b.rotate().facing(b.self, Pos.local(0, 0, 1));
+          const turn = (b: FunctionContext) =>
+            b.rotate().facing(b.self, Pos.local(0, 0, 1));
           turn(c);
           // Only its own members: other riders, like limb bones, keep their rotation.
-          c.execute().on(Relation.PASSENGERS).ifEntity(c.self.tag(group)).run(turn);
+          c.execute()
+            .on(Relation.PASSENGERS)
+            .ifEntity(c.self.tag(group))
+            .run(turn);
           return;
         }
         // The rig tags itself so it's still findable after `on vehicle` switches `@s`.
@@ -106,7 +116,11 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         .execute()
         .as(roots().tag(fresh).distance(Range.atMost(1)))
         .run((b) => b.ride().mount(b.self, vehicle()));
-      if (mounted) ctx.execute().as(vehicle()).run((b) => b.call(mounted));
+      if (mounted)
+        ctx
+          .execute()
+          .as(vehicle())
+          .run((b) => b.call(mounted));
       // Reached through the vehicle, since mounting may have moved it.
       ctx
         .execute()
@@ -118,14 +132,23 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
       const [host, old, cur] = [`${name}.host`, `${name}.old`, `${name}.cur`];
       const near = Range.atMost(4);
       const oldRoot = () => roots().tag(old).distance(near).limit(1);
-      const rootOf = (c: FunctionContext) => c.execute().on(Relation.PASSENGERS).ifEntity(c.self.tag(`${group}_0`));
+      const rootOf = (c: FunctionContext) =>
+        c
+          .execute()
+          .on(Relation.PASSENGERS)
+          .ifEntity(c.self.tag(`${group}_0`));
       ctx.tag().add(ctx.self, host);
       // Off first, since a mob seats one passenger.
       rootOf(ctx).run((b) => {
         b.tag().add(b.self, old);
         b.ride().dismount(b.self);
       });
-      this.summonOn(ctx, () => Selector.allEntities().tag(host).distance(Range.atMost(1)).limit(1), mounted);
+      this.summonOn(
+        ctx,
+        () =>
+          Selector.allEntities().tag(host).distance(Range.atMost(1)).limit(1),
+        mounted,
+      );
       rootOf(ctx).run((b) => b.tag().add(b.self, cur));
       ctx
         .execute()
@@ -136,7 +159,10 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
           b.ride().dismount(b.self);
           b.ride().mount(b.self, roots().tag(cur).limit(1));
         });
-      ctx.execute().as(oldRoot()).run((b) => b.call(killFn()));
+      ctx
+        .execute()
+        .as(oldRoot())
+        .run((b) => b.call(killFn()));
       rootOf(ctx).run((b) => b.tag().remove(b.self, cur));
       ctx.tag().remove(ctx.self, host);
     },
@@ -152,9 +178,16 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
     relayHits(ctx, relay) {
       // `on attacker` finds the hitter without reading NBT.
       const attacked = sharedFn(dp, "attacked", (c) =>
-        c.execute().on(Relation.ATTACKER).run((b) => b.return_(1)),
+        c
+          .execute()
+          .on(Relation.ATTACKER)
+          .run((b) => b.return_(1)),
       );
-      const key = `relay_hit/${relay.damage}_${relay.type?.render() ?? "generic"}`.replace(/\W/g, (ch) => (ch === "/" ? ch : "_"));
+      const key =
+        `relay_hit/${relay.damage}_${relay.type?.render() ?? "generic"}`.replace(
+          /\W/g,
+          (ch) => (ch === "/" ? ch : "_"),
+        );
       const hit = sharedFn(dp, key, (c) => {
         c.execute()
           .on(Relation.VEHICLE)
@@ -173,9 +206,15 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
     },
     markOrphans: (ctx) => ctx.tag().add(roots(), orphan),
     claim: (ctx) =>
-      ctx.execute().on(Relation.PASSENGERS).run((b) => b.tag().remove(b.self, orphan)),
+      ctx
+        .execute()
+        .on(Relation.PASSENGERS)
+        .run((b) => b.tag().remove(b.self, orphan)),
     sweep(ctx) {
-      ctx.execute().as(roots().tag(orphan)).run((b) => b.call(killFn()));
+      ctx
+        .execute()
+        .as(roots().tag(orphan))
+        .run((b) => b.call(killFn()));
     },
     pose(ctx, self, members, pose, duration) {
       for (const i of members) {
@@ -185,7 +224,13 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         chain.on(Relation.PASSENGERS);
         if (i !== 0) chain.on(Relation.PASSENGERS);
         chain.run((b) =>
-          b.data().merge().entity(b.self.tag(`${group}_${i}`), displayPose(pose(i), duration)),
+          b
+            .data()
+            .merge()
+            .entity(
+              b.self.tag(`${group}_${i}`),
+              displayPose(pose(i), duration),
+            ),
         );
       }
     },

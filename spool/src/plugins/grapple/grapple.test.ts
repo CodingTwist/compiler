@@ -45,7 +45,9 @@ describe("dp.grapple (kit)", () => {
 
   it("pulls in player_motion (its api functions are present)", () => {
     const { dp } = build();
-    expect(dp.files.has("zzzplugin/player_motion/launch_global_xyz")).toBe(true);
+    expect(dp.files.has("zzzplugin/player_motion/launch_global_xyz")).toBe(
+      true,
+    );
     expect(dp.files.has("zzzplugin/player_motion/launch/main")).toBe(true);
   });
 
@@ -164,13 +166,16 @@ describe("dp.grapple (kit)", () => {
     );
 
     // A capped ctx.while: enter if the aim isn't reached, then the pass calls itself a block on.
-    const aimed = "unless entity @e[distance=..0.6,tag=grapple._aim,limit=1,type=minecraft:marker]";
+    const aimed =
+      "unless entity @e[distance=..0.6,tag=grapple._aim,limit=1,type=minecraft:marker]";
     const rope = dp.files.get("zzzplugin/grapple/rope")!;
     expect(rope).toContain(`execute ${aimed} if score`);
     const pass = dp.files.get("zzzplugin/grapple/rope/while_0/pass_0")!;
     expect(pass).toContain("particle minecraft:electric_spark ~ ~ ~ 0 0 0 0 1");
     expect(pass).toContain(`execute positioned ^ ^ ^1 ${aimed} if score`);
-    expect(pass).toContain("run return run function test:zzzplugin/grapple/rope/while_0/pass_0");
+    expect(pass).toContain(
+      "run return run function test:zzzplugin/grapple/rope/while_0/pass_0",
+    );
   });
 
   it("constrain assigns the full radial cancel, a Baumgarte trim, and a tangential sustain into the launch input", () => {
@@ -291,7 +296,9 @@ describe("dp.grapple (kit)", () => {
     expect(drive).toContain(
       "scoreboard players set #sustain player_motion.internal.dummy 1",
     );
-    expect(drive).toContain("function test:zzzplugin/player_motion/launch_global_xyz");
+    expect(drive).toContain(
+      "function test:zzzplugin/player_motion/launch_global_xyz",
+    );
   });
 
   it("drive drives every grappling player; stop releases the tag and the player's anchor", () => {
@@ -353,7 +360,9 @@ describe("dp.grapple (kit)", () => {
       "scoreboard players operation $z player_motion.api.launch < #release_kick_max grapple.const",
     );
     // launched in the LOCAL frame (look direction), not global
-    expect(all).toContain("function test:zzzplugin/player_motion/launch_local_xyz");
+    expect(all).toContain(
+      "function test:zzzplugin/player_motion/launch_local_xyz",
+    );
   });
 
   it("init seeds the id counter only when unset", () => {

@@ -10,7 +10,13 @@ import type { ItemValue } from "../item";
 export type { FieldSpec, McVersion } from "../entity-nbt/fields";
 export { field } from "../entity-nbt/fields";
 /** @internal */
-export { asByte, asDoubles, asFloats, asList, asText } from "../entity-nbt/fields";
+export {
+  asByte,
+  asDoubles,
+  asFloats,
+  asList,
+  asText,
+} from "../entity-nbt/fields";
 
 /**
  * One item in a container's `Items` list. `slot` is optional so this also covers a partial
@@ -56,7 +62,8 @@ export interface SignTextInput {
 /** @internal */
 export const asSignText = (v: SignTextInput): NbtInput => {
   const out: Record<string, NbtInput> = { messages: v.messages.map(asText) };
-  if (v.filteredMessages) out.filtered_messages = v.filteredMessages.map(asText);
+  if (v.filteredMessages)
+    out.filtered_messages = v.filteredMessages.map(asText);
   if (v.color !== undefined) out.color = v.color;
   if (v.hasGlowingText !== undefined)
     out.has_glowing_text = Byte(v.hasGlowingText ? 1 : 0);

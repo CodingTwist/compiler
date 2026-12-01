@@ -43,25 +43,27 @@ export function createDebugService(d: DebugDeps) {
       const { yaw, pitch } = readFacing(ctx);
       const toPart = (p: string | TellrawPart): TellrawPart =>
         typeof p === "string" ? text(p) : p;
-      ctx.title().actionbar(
-        d.selectors.self(),
-        Component(
-          new TellrawText(
-            [
-              "grapple  dist²=",
-              scratch.distSq,
-              "  rope²=",
-              d.repo.ropeLenSqOf(),
-              "  dot=",
-              scratch.dot,
-              "  facing=",
-              yaw,
-              "/",
-              pitch,
-            ].map(toPart),
+      ctx
+        .title()
+        .actionbar(
+          d.selectors.self(),
+          Component(
+            new TellrawText(
+              [
+                "grapple  dist²=",
+                scratch.distSq,
+                "  rope²=",
+                d.repo.ropeLenSqOf(),
+                "  dot=",
+                scratch.dot,
+                "  facing=",
+                yaw,
+                "/",
+                pitch,
+              ].map(toPart),
+            ),
           ),
-        ),
-      );
+        );
     },
 
     /**

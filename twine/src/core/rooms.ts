@@ -11,7 +11,11 @@ export interface Room {
 }
 
 /** Numbers every `entrances` area from 1 within its group, in build order. */
-export function assignRooms(dp: Datapack, graph: Graph, areas: ModuleRef[]): Map<ModuleRef, Room> {
+export function assignRooms(
+  dp: Datapack,
+  graph: Graph,
+  areas: ModuleRef[],
+): Map<ModuleRef, Room> {
   const rooms = new Map<ModuleRef, Room>();
   const next = new Map<string, number>();
   for (const ref of areas) {
@@ -26,4 +30,5 @@ export function assignRooms(dp: Datapack, graph: Graph, areas: ModuleRef[]): Map
 }
 
 /** Every player in `room`. */
-export const membersOf = (room: Room) => Selector.allPlayers().score(room.objective, Range.exactly(room.id));
+export const membersOf = (room: Room) =>
+  Selector.allPlayers().score(room.objective, Range.exactly(room.id));

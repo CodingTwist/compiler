@@ -161,7 +161,11 @@ describe("ctx.cases", () => {
     const flag = dp.objective("flag").score("@s");
     dp.public("f").build((ctx) => {
       ctx
-        .cases([1, 2, 3].map((n) => [flag.equal(n), (c) => void c.say(`${n}`)] as const))
+        .cases(
+          [1, 2, 3].map(
+            (n) => [flag.equal(n), (c) => void c.say(`${n}`)] as const,
+          ),
+        )
         .else((c) => c.say("none"));
     });
     buildDatapack(dp);
@@ -175,6 +179,8 @@ describe("ctx.cases", () => {
 
   it("needs a case", () => {
     const dp = new Datapack("testpack", v1_21_4);
-    expect(() => dp.public("f").build((ctx) => void ctx.cases([]))).toThrow("at least one");
+    expect(() => dp.public("f").build((ctx) => void ctx.cases([]))).toThrow(
+      "at least one",
+    );
   });
 });

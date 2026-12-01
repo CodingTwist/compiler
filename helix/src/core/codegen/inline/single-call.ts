@@ -30,7 +30,10 @@ export function inlineSingleCallFunctions(
   const entries = new Set([...dp.tags.values()].flatMap((names) => [...names]));
   // Functions whose result something reads: a `return` spliced into them would change it.
   const resultRead = new Set<string>();
-  const readRef = new RegExp(`(?:\\bstore\\b.*|return run function )${dp.name}:([\\w./-]+)`, "g");
+  const readRef = new RegExp(
+    `(?:\\bstore\\b.*|return run function )${dp.name}:([\\w./-]+)`,
+    "g",
+  );
   for (const text of dp.files.values())
     for (const m of text.matchAll(readRef)) resultRead.add(m[1]);
   const callerOf = new Map<string, string>();

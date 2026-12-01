@@ -91,7 +91,9 @@ describe("ScoreVec3", () => {
       "execute store result score #p_z work run data get entity @p Pos[2] 100",
     );
     // `at` rides the same chain, and the three `at @s` reads are grouped into one call.
-    expect(out).toContain("execute at @s run function test:zzzprivate/f/group_0");
+    expect(out).toContain(
+      "execute at @s run function test:zzzprivate/f/group_0",
+    );
     expect(out).toContain(
       "execute store result score #q_y work run data get entity @p Pos[1] 100",
     );

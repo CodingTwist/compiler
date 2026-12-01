@@ -8,11 +8,11 @@ const game = dp.objective("game"); // dummy
 const home = dp.objective("home", "trigger");
 ```
 
-| Kind                        | Changed by                            |
-| --------------------------- | ------------------------------------- |
-| `"dummy"` (default)         | your commands only                    |
-| `"trigger"`                 | the player, via `/trigger`            |
-| `` `minecraft.${string}` `` | a vanilla statistic                   |
+| Kind                        | Changed by                 |
+| --------------------------- | -------------------------- |
+| `"dummy"` (default)         | your commands only         |
+| `"trigger"`                 | the player, via `/trigger` |
+| `` `minecraft.${string}` `` | a vanilla statistic        |
 
 Redeclaring a name with a different kind throws.
 

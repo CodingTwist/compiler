@@ -3,7 +3,12 @@ import "reflect-metadata";
 import type { Datapack, ItemClassRef, ItemLike } from "helix";
 import type { Graph } from "../core/graph";
 import type { HeldHandler } from "./held";
-import type { BenchMeta, CustomItemMeta, ItemParts, UpgradeMeta } from "./types";
+import type {
+  BenchMeta,
+  CustomItemMeta,
+  ItemParts,
+  UpgradeMeta,
+} from "./types";
 
 /** An item class's declaration, by decorator. */
 export type ItemDecl =
@@ -28,19 +33,26 @@ export function setItemDecl(cls: ItemClassRef, decl: ItemDecl): void {
 
 /** The declaration of `cls`, if it's an item class. */
 export function declOf(cls: unknown): ItemDecl | undefined {
-  return typeof cls === "function" ? (Reflect.getOwnMetadata(DECL, cls) as ItemDecl | undefined) : undefined;
+  return typeof cls === "function"
+    ? (Reflect.getOwnMetadata(DECL, cls) as ItemDecl | undefined)
+    : undefined;
 }
 
 /** `cls`'s name, for messages and paths. Throws if it isn't an item class. */
 export function itemName(cls: ItemClassRef): string {
   const decl = declOf(cls);
-  if (!decl) throw new Error(`${cls.name} isn't an item: decorate it with @CustomItem, @Upgrade or @Bench`);
+  if (!decl)
+    throw new Error(
+      `${cls.name} isn't an item: decorate it with @CustomItem, @Upgrade or @Bench`,
+    );
   return decl.meta.name;
 }
 
 export function addItemHandler(proto: object, handler: ItemHandler): void {
   // Own metadata only, so a subclass's handlers don't leak to its siblings.
-  const list: ItemHandler[] = Reflect.getOwnMetadata(HANDLERS, proto) ?? [...(Reflect.getMetadata(HANDLERS, proto) ?? [])];
+  const list: ItemHandler[] = Reflect.getOwnMetadata(HANDLERS, proto) ?? [
+    ...(Reflect.getMetadata(HANDLERS, proto) ?? []),
+  ];
   Reflect.defineMetadata(HANDLERS, [...list, handler], proto);
 }
 
@@ -71,6 +83,9 @@ export function startItemBuild(dp: Datapack, graph: Graph): void {
 
 /** The build being mounted. Throws outside one. */
 export function currentBuild(): Build {
-  if (!build) throw new Error("Items are only usable while a pack is built with DatapackFactory");
+  if (!build)
+    throw new Error(
+      "Items are only usable while a pack is built with DatapackFactory",
+    );
   return build;
 }

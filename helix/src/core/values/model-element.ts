@@ -40,16 +40,36 @@ export interface ModelElement {
 const AXES = ["x", "y", "z"] as const;
 
 /** Throws when `version` predates `from`, naming the field. */
-function need(version: VersionProfile, from: keyof typeof DV, what: string, until = false): void {
-  const ok = until ? version.dataVersion < DV[from] : version.dataVersion >= DV[from];
-  if (!ok) throw new Error(`Model element ${what} is ${until ? `before ${from} only` : `${from}+`}, but the pack targets ${version.id}`);
+function need(
+  version: VersionProfile,
+  from: keyof typeof DV,
+  what: string,
+  until = false,
+): void {
+  const ok = until
+    ? version.dataVersion < DV[from]
+    : version.dataVersion >= DV[from];
+  if (!ok)
+    throw new Error(
+      `Model element ${what} is ${until ? `before ${from} only` : `${from}+`}, but the pack targets ${version.id}`,
+    );
 }
 
-function renderRotation(r: ModelRotation, version?: VersionProfile): Record<string, unknown> {
+function renderRotation(
+  r: ModelRotation,
+  version?: VersionProfile,
+): Record<string, unknown> {
   const set = AXES.filter((a) => r[a] !== undefined);
-  const base = { origin: r.origin, ...(r.rescale !== undefined ? { rescale: r.rescale } : {}) };
-  if (!version || version.dataVersion >= DV["1.21.11"]) return { ...base, ...Object.fromEntries(set.map((a) => [a, r[a]])) };
-  if (set.length !== 1) throw new Error(`Model element rotation needs exactly one axis before 1.21.11, but the pack targets ${version.id}`);
+  const base = {
+    origin: r.origin,
+    ...(r.rescale !== undefined ? { rescale: r.rescale } : {}),
+  };
+  if (!version || version.dataVersion >= DV["1.21.11"])
+    return { ...base, ...Object.fromEntries(set.map((a) => [a, r[a]])) };
+  if (set.length !== 1)
+    throw new Error(
+      `Model element rotation needs exactly one axis before 1.21.11, but the pack targets ${version.id}`,
+    );
   return { ...base, axis: set[0], angle: r[set[0]] };
 }
 
@@ -57,7 +77,10 @@ function renderRotation(r: ModelRotation, version?: VersionProfile): Record<stri
  * An element's model JSON for `version`; the latest format when no version is given.
  * @internal
  */
-export function renderElement(e: ModelElement, version?: VersionProfile): Record<string, unknown> {
+export function renderElement(
+  e: ModelElement,
+  version?: VersionProfile,
+): Record<string, unknown> {
   if (version) {
     if (e.shade !== undefined) need(version, "26.3", "shade", true);
     if (e.shadeDirection !== undefined) need(version, "26.3", "shadeDirection");
@@ -69,7 +92,11 @@ export function renderElement(e: ModelElement, version?: VersionProfile): Record
     faces: e.faces,
     ...(e.rotation ? { rotation: renderRotation(e.rotation, version) } : {}),
     ...(e.shade !== undefined ? { shade: e.shade } : {}),
-    ...(e.shadeDirection !== undefined ? { shade_direction_override: e.shadeDirection } : {}),
-    ...(e.lightEmission !== undefined ? { light_emission: e.lightEmission } : {}),
+    ...(e.shadeDirection !== undefined
+      ? { shade_direction_override: e.shadeDirection }
+      : {}),
+    ...(e.lightEmission !== undefined
+      ? { light_emission: e.lightEmission }
+      : {}),
   };
 }

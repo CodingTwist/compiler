@@ -31,7 +31,12 @@ export function checkRegistryId(
 ): void {
   const ids = version.allRegistries.get(registry);
   if (!ids || !id.startsWith("minecraft:") || ids.has(id)) return;
-  unsupported(what, ID_SINCE[registry]?.[id.slice("minecraft:".length)], version, advice);
+  unsupported(
+    what,
+    ID_SINCE[registry]?.[id.slice("minecraft:".length)],
+    version,
+    advice,
+  );
 }
 
 /** Ensure an id has an explicit namespace (defaults to `minecraft:`). */
@@ -52,9 +57,12 @@ export function validateRegistryId(
   const normalized = normalizeId(id);
   if (!registry.has(normalized)) {
     // registryName is the mcmeta key for every caller (`item`, `block`).
-    const since = ID_SINCE[registryName]?.[normalized.slice("minecraft:".length)];
+    const since =
+      ID_SINCE[registryName]?.[normalized.slice("minecraft:".length)];
     if (since) unsupported(`${registryName} "${normalized}"`, since, version);
-    throw new Error(`Unknown ${registryName} "${normalized}" for Minecraft ${version.id}`);
+    throw new Error(
+      `Unknown ${registryName} "${normalized}" for Minecraft ${version.id}`,
+    );
   }
   return normalized;
 }

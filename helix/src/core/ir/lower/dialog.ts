@@ -9,5 +9,8 @@ import { schemaJson } from "./schema";
 export function dialogJson(def: DialogDef, v: VersionProfile): unknown {
   checkGate({ since: "1.21.6" }, "a dialog", v);
   const what = `dialog minecraft:${def.type}`;
-  return { type: `minecraft:${def.type}`, ...schemaJson(DIALOGS[def.type], def.args, v, what) };
+  return {
+    type: `minecraft:${def.type}`,
+    ...schemaJson(DIALOGS[def.type], def.args, v, what),
+  };
 }

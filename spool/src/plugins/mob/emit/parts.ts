@@ -1,7 +1,4 @@
-import {
-  EntityType,
-  Selector,
-} from "helix";
+import { EntityType, Selector } from "helix";
 import type {
   Datapack,
   FunctionContext,
@@ -98,6 +95,12 @@ export class MobParts<S extends string> {
     q: Quat | undefined,
     duration: number,
   ): void {
-    this.rig.pose(ctx, self, g.members, (i) => memberPose(this.def.model, g, i, q), duration);
+    this.rig.pose(
+      ctx,
+      self,
+      g.members,
+      (i) => memberPose(this.def.model, g, i, q),
+      duration,
+    );
   }
 }

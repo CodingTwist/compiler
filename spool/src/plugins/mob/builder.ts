@@ -52,7 +52,9 @@ export class MobBuilder<S extends string = never> {
   }
 
   /** The mob's states by name. Declare before gestures and `onTick` so state names are typed. */
-  states<T extends string>(defs: Record<T, MobState<NoInfer<T>>>): MobBuilder<T> {
+  states<T extends string>(
+    defs: Record<T, MobState<NoInfer<T>>>,
+  ): MobBuilder<T> {
     const self = this as unknown as MobBuilder<T>;
     self.stateDefs = new Map(Object.entries(defs) as [T, MobState<T>][]);
     return self;
@@ -79,7 +81,9 @@ export class MobBuilder<S extends string = never> {
       tickEvery,
       wakeRange: opts.wakeRange ?? 48,
       relay: this.relay,
-      gestures: [...this.gestureDefs].map(([g, def]) => resolveGesture(g, def, tickEvery)),
+      gestures: [...this.gestureDefs].map(([g, def]) =>
+        resolveGesture(g, def, tickEvery),
+      ),
       tick: this.tickBody,
       states: this.stateDefs,
       onDifficulty: this.difficultyBody,
@@ -88,6 +92,9 @@ export class MobBuilder<S extends string = never> {
 }
 
 /** Start a custom-mob definition from the mob it really is and the model it wears. */
-export function defineMob(nbt: IdentifiedEntityNbt, model: DisplayValue): MobBuilder {
+export function defineMob(
+  nbt: IdentifiedEntityNbt,
+  model: DisplayValue,
+): MobBuilder {
   return new MobBuilder(nbt, model);
 }

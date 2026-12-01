@@ -9,5 +9,6 @@ export const VerticalAnchor = {
   absolute: (y: number) => make(undefined, { absolute: y }),
   aboveBottom: (blocks: number) => make(undefined, { aboveBottom: blocks }),
   belowTop: (blocks: number) => make(undefined, { belowTop: blocks }),
-  relativeToSeaLevel: (blocks: number) => make(undefined, { relativeToSeaLevel: blocks }, { since: "26.3" }),
+  relativeToSeaLevel: (blocks: number) =>
+    make(undefined, { relativeToSeaLevel: blocks }, { since: "26.3" }),
 };

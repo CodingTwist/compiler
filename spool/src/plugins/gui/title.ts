@@ -14,7 +14,16 @@ const FONT = "spool_gui";
 interface Font {
   readonly id: string;
   /** Bitmap providers by `<file>@<ascent>`, each drawing one char. */
-  readonly bitmaps: Map<string, { type: "bitmap"; file: string; ascent: number; height: number; chars: [string] }>;
+  readonly bitmaps: Map<
+    string,
+    {
+      type: "bitmap";
+      file: string;
+      ascent: number;
+      height: number;
+      chars: [string];
+    }
+  >;
   /** Space chars by advance. */
   readonly spaces: Map<number, string>;
   next: number;
@@ -24,7 +33,16 @@ const fonts = new WeakMap<Datapack, Font>();
 
 function font(dp: Datapack): Font {
   let f = fonts.get(dp.root);
-  if (!f) fonts.set(dp.root, (f = { id: `${dp.root.name}:${FONT}`, bitmaps: new Map(), spaces: new Map(), next: 0xe000 }));
+  if (!f)
+    fonts.set(
+      dp.root,
+      (f = {
+        id: `${dp.root.name}:${FONT}`,
+        bitmaps: new Map(),
+        spaces: new Map(),
+        next: 0xe000,
+      }),
+    );
   return f;
 }
 
@@ -33,7 +51,11 @@ const nextChar = (f: Font) => String.fromCharCode(f.next++);
 function bitmap(f: Font, file: string, ascent: number, height: number): string {
   const key = `${file}@${ascent}`;
   let b = f.bitmaps.get(key);
-  if (!b) f.bitmaps.set(key, (b = { type: "bitmap", file, ascent, height, chars: [nextChar(f)] }));
+  if (!b)
+    f.bitmaps.set(
+      key,
+      (b = { type: "bitmap", file, ascent, height, chars: [nextChar(f)] }),
+    );
   return b.chars[0];
 }
 
@@ -45,7 +67,9 @@ function space(f: Font, advance: number): string {
 }
 
 /** Where a socket's ghost comes from in the vanilla jar, or undefined for none. */
-export function ghostSource(slot: SocketSlot): { item: string } | { texture: string } | undefined {
+export function ghostSource(
+  slot: SocketSlot,
+): { item: string } | { texture: string } | undefined {
   if (slot.ghost === false) return undefined;
   if (slot.ghost !== undefined) return { texture: slot.ghost };
   const item = slot.accepts.modelId() ?? slot.accepts.baseId();
@@ -53,7 +77,11 @@ export function ghostSource(slot: SocketSlot): { item: string } | { texture: str
 }
 
 /** Bakes a faded copy of the ghost into the pack, returning its font `file`. */
-function ghostFile(dp: Datapack, from: { item: string } | { texture: string }, opacity: number): string {
+function ghostFile(
+  dp: Datapack,
+  from: { item: string } | { texture: string },
+  opacity: number,
+): string {
   const id = "item" in from ? from.item : from.texture;
   const name = `${FONT}/${"item" in from ? "item" : "texture"}/${id.replace(":", "/")}_${Math.round(opacity * 100)}`;
   // Full width, or the glyph advances less than GHOST_ADVANCE and every later ghost drifts left.
@@ -97,10 +125,18 @@ export function menuTitle(
 
   dp.root.resourceFile("font", FONT, {
     providers: [
-      { type: "space", advances: Object.fromEntries([...f.spaces].map(([a, c]) => [c, a])) },
+      {
+        type: "space",
+        advances: Object.fromEntries([...f.spaces].map(([a, c]) => [c, a])),
+      },
       ...f.bitmaps.values(),
     ],
   });
   // White, or the title's default gray tints the art dark.
-  return [text(""), text(art).font(f.id).color(Color.WHITE), text(ghosts).font(f.id).color(Color.WHITE), part];
+  return [
+    text(""),
+    text(art).font(f.id).color(Color.WHITE),
+    text(ghosts).font(f.id).color(Color.WHITE),
+    part,
+  ];
 }

@@ -12,9 +12,14 @@ export const singleCondition = (version: VersionProfile): boolean =>
  * An advancement entity field (`player`, `entity`) matching `spec`.
  * Before 26.3 it takes the bare entity predicate; since, one condition.
  */
-export function entityField(spec: EntityPredicateSpec, version: VersionProfile): Record<string, unknown> {
+export function entityField(
+  spec: EntityPredicateSpec,
+  version: VersionProfile,
+): Record<string, unknown> {
   const json = predicateJson(Predicate.entity(spec, "this"), version);
-  return singleCondition(version) ? json : (json.predicate as Record<string, unknown>);
+  return singleCondition(version)
+    ? json
+    : (json.predicate as Record<string, unknown>);
 }
 
 /** An advancement condition-list field: a list before 26.3, one condition since. */

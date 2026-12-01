@@ -77,9 +77,18 @@ export class NbtView {
 
   private dataCheck(b: Parameters<Detector>[0], mode: "if" | "unless"): void {
     const { kind, locator } = this.target;
-    if (kind === "storage") void (mode === "if" ? b.ifStorageData(locator as Storage, this.path) : b.unlessStorageData(locator as Storage, this.path));
-    else if (kind === "entity") void (mode === "if" ? b.ifEntityData(locator as Selector, this.path) : b.unlessEntityData(locator as Selector, this.path));
-    else void (mode === "if" ? b.ifBlockData(locator as Pos, this.path) : b.unlessBlockData(locator as Pos, this.path));
+    if (kind === "storage")
+      void (mode === "if"
+        ? b.ifStorageData(locator as Storage, this.path)
+        : b.unlessStorageData(locator as Storage, this.path));
+    else if (kind === "entity")
+      void (mode === "if"
+        ? b.ifEntityData(locator as Selector, this.path)
+        : b.unlessEntityData(locator as Selector, this.path));
+    else
+      void (mode === "if"
+        ? b.ifBlockData(locator as Pos, this.path)
+        : b.unlessBlockData(locator as Pos, this.path));
   }
 
   /**
@@ -89,7 +98,11 @@ export class NbtView {
   set(value: ViewSource, type?: StoreNumType): this {
     if (value instanceof Score) {
       const t = type ?? (value.scale === 1 ? "int" : "double");
-      this.storeInto(emitInto(undefined, "NbtView").execute(), t, 1 / value.scale).run(() => void value.get());
+      this.storeInto(
+        emitInto(undefined, "NbtView").execute(),
+        t,
+        1 / value.scale,
+      ).run(() => void value.get());
       return this;
     }
     this.holder().set(this.path, source(value));
@@ -106,7 +119,9 @@ export class NbtView {
   get(): Score {
     const c = emitInto(undefined, "NbtView");
     const n = c.let();
-    c.execute().storeResultScore(n).run((b) => this.holder(b).get(this.path));
+    c.execute()
+      .storeResultScore(n)
+      .run((b) => this.holder(b).get(this.path));
     return n;
   }
 
@@ -124,16 +139,35 @@ export class NbtView {
   }
 
   /** `execute store result` into this value, as `type` times `factor`. */
-  protected storeInto(chain: ReturnType<FunctionContext["execute"]>, type: StoreNumType = "int", factor = 1) {
+  protected storeInto(
+    chain: ReturnType<FunctionContext["execute"]>,
+    type: StoreNumType = "int",
+    factor = 1,
+  ) {
     const { kind, locator } = this.target;
-    if (kind === "storage") return chain.storeResultStorage(locator as Storage, this.path, type, factor);
-    if (kind === "entity") return chain.storeResultEntity(locator as Selector, this.path, type, factor);
+    if (kind === "storage")
+      return chain.storeResultStorage(
+        locator as Storage,
+        this.path,
+        type,
+        factor,
+      );
+    if (kind === "entity")
+      return chain.storeResultEntity(
+        locator as Selector,
+        this.path,
+        type,
+        factor,
+      );
     return chain.storeResultBlock(locator as Pos, this.path, type, factor);
   }
 
   /** Runs `body` when the number is at most `n`. */
   protected whenAtMost(score: Score, n: number, body: () => void): void {
-    emitInto(undefined, "NbtView").execute().ifScoreMatches(score, Range.atMost(n)).run(() => body());
+    emitInto(undefined, "NbtView")
+      .execute()
+      .ifScoreMatches(score, Range.atMost(n))
+      .run(() => body());
   }
 }
 
@@ -142,11 +176,15 @@ export class NbtView {
  * Child fields are made with `Child`, the view's own class by default.
  * @internal
  */
-export function fields<V extends NbtView>(view: V, Child: FieldCtor = view.constructor as FieldCtor): V {
+export function fields<V extends NbtView>(
+  view: V,
+  Child: FieldCtor = view.constructor as FieldCtor,
+): V {
   return new Proxy(view, {
     get: (t, key, recv) => {
       // `then` must stay undefined, or awaiting a view would treat it as a promise.
-      if (typeof key !== "string" || key in t || key === "then") return Reflect.get(t, key, recv);
+      if (typeof key !== "string" || key in t || key === "then")
+        return Reflect.get(t, key, recv);
       return fields(new Child(t.target, t.path.child(key)), Child);
     },
   });
@@ -156,7 +194,9 @@ export function fields<V extends NbtView>(view: V, Child: FieldCtor = view.const
 export type FieldCtor = new (target: NbtTargetSpec, path: NbtPath) => NbtView;
 
 /** A copy source for `data modify`. */
-export function source(value: NbtInput | NbtView): Nbt | NbtRef | DataSourceSpec {
+export function source(
+  value: NbtInput | NbtView,
+): Nbt | NbtRef | DataSourceSpec {
   if (value instanceof NbtView) return value.ref();
   return value instanceof NbtValue ? value : Nbt(value);
 }

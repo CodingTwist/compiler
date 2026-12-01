@@ -56,7 +56,9 @@ describe("typeSpecific", () => {
     const food = {
       typeSpecific: { type: "player" as const, food: { level: { max: 6 } } },
     };
-    expect(() => renderEntitySpec(food, v1_21_4)).toThrow("food isn't supported until Minecraft 26.1");
+    expect(() => renderEntitySpec(food, v1_21_4)).toThrow(
+      "food isn't supported until Minecraft 26.1",
+    );
     expect(renderEntitySpec(food, v26_1_2)).toMatchObject({
       type_specific: { food: { level: { max: 6 } } },
     });

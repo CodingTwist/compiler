@@ -30,7 +30,11 @@ export function emitPresence(
     return;
   }
   if (trigger.kind === "entrances") {
-    ctx.whenEntity(membersOf(w.rooms.get(ref)!), (gone) => gone.call(deactivate), "unless");
+    ctx.whenEntity(
+      membersOf(w.rooms.get(ref)!),
+      (gone) => gone.call(deactivate),
+      "unless",
+    );
     return;
   }
   if (trigger.kind === "players") {

@@ -11,10 +11,7 @@ describe("Datapack.advancement registration", () => {
     const dp = new Datapack("mypack", v1_21_4);
     const ref = dp.advancement(
       "zzz/item/stick/on_use",
-      new AdvancementDef().criterion(
-        "trigger",
-        Trigger.usingItem(Item.STICK),
-      ),
+      new AdvancementDef().criterion("trigger", Trigger.usingItem(Item.STICK)),
     );
     expect(ref.render()).toBe("mypack:zzz/item/stick/on_use");
 
@@ -65,7 +62,10 @@ describe("Datapack.advancement registration", () => {
     const dp = new Datapack("mypack", v1_21_4);
     dp.event(
       "click",
-      { left: Trigger.of("minecraft:tick"), right: Trigger.of("minecraft:location") },
+      {
+        left: Trigger.of("minecraft:tick"),
+        right: Trigger.of("minecraft:location"),
+      },
       () => {},
     );
     const json = JSON.parse(

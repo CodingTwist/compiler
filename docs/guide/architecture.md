@@ -3,11 +3,11 @@
 helix is un-opinionated, twine is opinionated, and spool is the opt-in middle. Anything
 that feels like a shortcut or best practice rather than a primitive goes above helix.
 
-| Layer | Owns                                                               |
-| ----- | ------------------------------------------------------------------ |
-| helix | typed values, commands, codegen per version; no gameplay patterns  |
-| spool | opt-in plugins built only on helix's public API                    |
-| twine | how a pack is composed: modules, areas, lifecycle                  |
+| Layer | Owns                                                              |
+| ----- | ----------------------------------------------------------------- |
+| helix | typed values, commands, codegen per version; no gameplay patterns |
+| spool | opt-in plugins built only on helix's public API                   |
+| twine | how a pack is composed: modules, areas, lifecycle                 |
 
 ## How helix compiles
 

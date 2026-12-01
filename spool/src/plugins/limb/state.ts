@@ -16,11 +16,19 @@ export function createState(dp: Datapack, opts: LimbOptions) {
     objectives.push(o);
     return o;
   };
-  const onSelf = (short: string, scale: number) => obj(short).score(Selector.self()).scaled(scale);
-  const selfVec = (short: string) => ScoreVec3.from((a) => obj(`${short}${a}`).score(Selector.self())).scaled(Unit.MM);
+  const onSelf = (short: string, scale: number) =>
+    obj(short).score(Selector.self()).scaled(scale);
+  const selfVec = (short: string) =>
+    ScoreVec3.from((a) => obj(`${short}${a}`).score(Selector.self())).scaled(
+      Unit.MM,
+    );
   const work = obj("work");
-  const scalar = (short: string, scale: number = Unit.MM): Score => work.score(ScoreTarget(`#${short}`)).scaled(scale);
-  const vector = (short: string) => ScoreVec3.from((a) => work.score(ScoreTarget(`#${short}_${a}`))).scaled(Unit.MM);
+  const scalar = (short: string, scale: number = Unit.MM): Score =>
+    work.score(ScoreTarget(`#${short}`)).scaled(scale);
+  const vector = (short: string) =>
+    ScoreVec3.from((a) => work.score(ScoreTarget(`#${short}_${a}`))).scaled(
+      Unit.MM,
+    );
 
   const legs = opts.legs.map((_, i) => ({
     foot: selfVec(`l${i}f`),
@@ -46,7 +54,9 @@ export function createState(dp: Datapack, opts: LimbOptions) {
     d: vector("d"),
     w: scalar("w"),
     /** Joints from hip (0) to foot, in the same frame as {@link local}. */
-    joints: Array.from({ length: opts.bones.length + 1 }, (_, k) => vector(`j${k}`)),
+    joints: Array.from({ length: opts.bones.length + 1 }, (_, k) =>
+      vector(`j${k}`),
+    ),
     /** Legs of each group stepping this poll. */
     stepping: [scalar("g0", 1), scalar("g1", 1)],
     /** Polls each group waits after landing, on the body, so the other group gets the next step. */

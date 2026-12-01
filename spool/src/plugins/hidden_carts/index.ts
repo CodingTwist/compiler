@@ -25,13 +25,19 @@ export function hideCarts(dp: Datapack): void {
   if (done.has(dp.root)) return;
   done.add(dp.root);
   const minecart = { texture: "minecraft:entity/minecart/minecart" };
-  dp.root.vanillaTexture("minecraft:entity/minecart/minecart", minecart, { opacity: 0 });
+  dp.root.vanillaTexture("minecraft:entity/minecart/minecart", minecart, {
+    opacity: 0,
+  });
   // The redrawn body reads this copy, since the original is now blank.
   dp.root.vanillaTexture("block/minecart", minecart);
   // The chest is drawn from a block model, which can only use block-atlas textures.
   dp.root.resourceFile("atlases", "minecraft:blocks", {
-    sources: [{ type: "minecraft:single", resource: "minecraft:entity/chest/normal" }],
+    sources: [
+      { type: "minecraft:single", resource: "minecraft:entity/chest/normal" },
+    ],
   });
-  dp.root.resourceFile("lang", "en_us", { "entity.minecraft.chest_minecart": "" });
+  dp.root.resourceFile("lang", "en_us", {
+    "entity.minecraft.chest_minecart": "",
+  });
   redrawCarts(home, HIDDEN);
 }

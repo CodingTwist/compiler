@@ -83,7 +83,13 @@ export class ExecuteBuilder extends ExecuteShifts {
   /** Passes when that slot does not hold `item`. */
   unlessItems(sel: Selector, slot: ItemSlot, item: ItemLike): this {
     notePlumbing(this.ctx.fn, "unlessItems", USE_SLOT);
-    return this.push({ k: "items", mode: "unless", sel, slot, item: asItem(item) });
+    return this.push({
+      k: "items",
+      mode: "unless",
+      sel,
+      slot,
+      item: asItem(item),
+    });
   }
   /** `if block <pos> <block>` - true when the block at `pos` matches (id, state, or `#tag`). */
   ifBlock(pos: Pos, block: Block): this {
@@ -96,12 +102,24 @@ export class ExecuteBuilder extends ExecuteShifts {
   /** `if items block <pos> <slot> <item>`: tests a container's slots. */
   ifItemsBlock(pos: Pos, slot: ItemSlot, item: ItemLike): this {
     notePlumbing(this.ctx.fn, "ifItemsBlock", USE_SLOT);
-    return this.push({ k: "itemsBlock", mode: "if", pos, slot, item: asItem(item) });
+    return this.push({
+      k: "itemsBlock",
+      mode: "if",
+      pos,
+      slot,
+      item: asItem(item),
+    });
   }
   /** Passes when no container slot matching `slot` holds `item`. */
   unlessItemsBlock(pos: Pos, slot: ItemSlot, item: ItemLike): this {
     notePlumbing(this.ctx.fn, "unlessItemsBlock", USE_SLOT);
-    return this.push({ k: "itemsBlock", mode: "unless", pos, slot, item: asItem(item) });
+    return this.push({
+      k: "itemsBlock",
+      mode: "unless",
+      pos,
+      slot,
+      item: asItem(item),
+    });
   }
   /**
    * `if data entity <sel> <path>`: passes when `path` matches anything on the entity. Unlike
@@ -207,12 +225,36 @@ export class ExecuteBuilder extends ExecuteShifts {
     });
   }
   /** `store result block <pos> <path> <type> <scale>`: writes into a block entity's NBT. */
-  storeResultBlock(pos: Pos, path: NbtPath, type: StoreNumType, scale: number): this {
-    return this.push({ k: "storeBlock", mode: "result", pos, path, type, scale });
+  storeResultBlock(
+    pos: Pos,
+    path: NbtPath,
+    type: StoreNumType,
+    scale: number,
+  ): this {
+    return this.push({
+      k: "storeBlock",
+      mode: "result",
+      pos,
+      path,
+      type,
+      scale,
+    });
   }
   /** Like {@link storeResultBlock}, but stores 1 or 0 for success. */
-  storeSuccessBlock(pos: Pos, path: NbtPath, type: StoreNumType, scale: number): this {
-    return this.push({ k: "storeBlock", mode: "success", pos, path, type, scale });
+  storeSuccessBlock(
+    pos: Pos,
+    path: NbtPath,
+    type: StoreNumType,
+    scale: number,
+  ): this {
+    return this.push({
+      k: "storeBlock",
+      mode: "success",
+      pos,
+      path,
+      type,
+      scale,
+    });
   }
   /** Stores 1 or 0 for success in storage `id` at `path`. */
   storeSuccessStorage(
@@ -259,7 +301,11 @@ export class ExecuteBuilder extends ExecuteShifts {
 
   /** Ends the chain with `run return run <body>`: when the conditions hold, the function ends here. */
   returnRun(build: (ctx: FunctionContext) => void): void {
-    notePlumbing(this.ctx.fn, "returnRun", "for if/else use ctx.if(...).elif(...).else(...) or ctx.cases; an early exit can ctx.allow(\"plumbing\", why)");
+    notePlumbing(
+      this.ctx.fn,
+      "returnRun",
+      'for if/else use ctx.if(...).elif(...).else(...) or ctx.cases; an early exit can ctx.allow("plumbing", why)',
+    );
     this.run((c) => c.returnRun(build));
   }
 

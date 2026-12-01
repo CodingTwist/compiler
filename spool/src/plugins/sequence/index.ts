@@ -11,7 +11,13 @@
  * and at the entity), and reschedules itself while any entity is still running.
  */
 import { Selector, Time } from "helix";
-import type { Datapack, FunctionContext, FunctionRef, Objective, Range } from "helix";
+import type {
+  Datapack,
+  FunctionContext,
+  FunctionRef,
+  Objective,
+  Range,
+} from "helix";
 
 /** One step: runs when the entity's timer is in `at` (every tick if left out). */
 export interface Step {
@@ -56,7 +62,8 @@ export function sequence(
   opts: SequenceOpts,
   steps: Step[] | ((seq: Sequence) => Step[]),
 ): Sequence {
-  const running = () => (opts.tag ? opts.entities().tag(opts.tag) : opts.entities());
+  const running = () =>
+    opts.tag ? opts.entities().tag(opts.tag) : opts.entities();
   const fn = dp.getOrCreateFunction(path);
   const seq: Sequence = {
     fn,
@@ -71,11 +78,22 @@ export function sequence(
     },
   };
   fn.build((ctx) => {
-    ctx.execute().as(running()).run(() => opts.timer.score(ctx.self).add(1));
+    ctx
+      .execute()
+      .as(running())
+      .run(() => opts.timer.score(ctx.self).add(1));
     for (const step of typeof steps === "function" ? steps(seq) : steps) {
-      const who = step.who ? step.who() : step.only ? step.only(running()) : running();
+      const who = step.who
+        ? step.who()
+        : step.only
+          ? step.only(running())
+          : running();
       const chain = ctx.execute().as(who).at(ctx.self);
-      if (step.at) chain.ifScoreMatches(opts.timer.score(step.timerOf ? step.timerOf() : ctx.self), step.at);
+      if (step.at)
+        chain.ifScoreMatches(
+          opts.timer.score(step.timerOf ? step.timerOf() : ctx.self),
+          step.at,
+        );
       chain.run(step.run);
     }
     ctx

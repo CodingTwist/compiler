@@ -4,7 +4,10 @@ import { analyzeCost, type LintRule } from "..";
 import { v1_21_4 } from "../../../../versions/profiles";
 
 /** Chain-limit findings for hand-written rendered functions. */
-const chainLints = (files: Record<string, string>, allow?: [LintRule, string, string]) => {
+const chainLints = (
+  files: Record<string, string>,
+  allow?: [LintRule, string, string],
+) => {
   const dp = new Datapack("p", v1_21_4);
   dp.files = new Map(Object.entries(files));
   if (allow) dp.allow(...allow);
@@ -30,8 +33,14 @@ describe("chain-limit", () => {
   });
 
   it("counts a guarded return-run dispatch as its heaviest branch", () => {
-    const branches = Array.from({ length: 100 }, (_, i) => `execute if score #s o matches ${i} run return run function p:zzz/leaf`);
-    expect(chainLints({ root: branches.join("\n"), "zzz/leaf": leaf }).open).toEqual([]);
+    const branches = Array.from(
+      { length: 100 },
+      (_, i) =>
+        `execute if score #s o matches ${i} run return run function p:zzz/leaf`,
+    );
+    expect(
+      chainLints({ root: branches.join("\n"), "zzz/leaf": leaf }).open,
+    ).toEqual([]);
   });
 
   it("treats a scheduled function as its own chain", () => {
@@ -44,8 +53,15 @@ describe("chain-limit", () => {
   });
 
   it("is silenced by dp.allow", () => {
-    const files = { root: Array(70).fill("function p:zzz/leaf").join("\n"), "zzz/leaf": leaf };
-    const { open, allowed } = chainLints(files, ["chain-limit", "root", "guards never all pass"]);
+    const files = {
+      root: Array(70).fill("function p:zzz/leaf").join("\n"),
+      "zzz/leaf": leaf,
+    };
+    const { open, allowed } = chainLints(files, [
+      "chain-limit",
+      "root",
+      "guards never all pass",
+    ]);
     expect(open).toEqual([]);
     expect(allowed).toHaveLength(1);
   });

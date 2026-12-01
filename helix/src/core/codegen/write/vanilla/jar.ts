@@ -5,7 +5,8 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 
-const MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+const MANIFEST =
+  "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 
 /** A client jar's files by path, e.g. `assets/minecraft/items/arrow.json`. */
 export interface Jar {
@@ -18,7 +19,10 @@ export function openJar(file: string): Jar {
   return {
     read(entry) {
       try {
-        const out = execFileSync("unzip", ["-p", file, entry], { stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 26 });
+        const out = execFileSync("unzip", ["-p", file, entry], {
+          stdio: ["ignore", "pipe", "ignore"],
+          maxBuffer: 1 << 26,
+        });
         return out.length ? out : undefined;
       } catch {
         return undefined;
@@ -34,10 +38,17 @@ export async function clientJar(versionId: string): Promise<string> {
   const out = path.join(base, "helix", "client", versionId, "client.jar");
   if (fs.existsSync(out)) return out;
 
-  const manifest = (await getJson(MANIFEST)) as { versions: { id: string; url: string }[] };
+  const manifest = (await getJson(MANIFEST)) as {
+    versions: { id: string; url: string }[];
+  };
   const entry = manifest.versions.find((v) => v.id === versionId);
-  if (!entry) throw new Error(`no Minecraft version "${versionId}" in the Mojang manifest`);
-  const meta = (await getJson(entry.url)) as { downloads: { client: { url: string; sha1: string } } };
+  if (!entry)
+    throw new Error(
+      `no Minecraft version "${versionId}" in the Mojang manifest`,
+    );
+  const meta = (await getJson(entry.url)) as {
+    downloads: { client: { url: string; sha1: string } };
+  };
   const { url, sha1 } = meta.downloads.client;
   const body = Buffer.from(await (await fetch(url)).arrayBuffer());
   if (crypto.createHash("sha1").update(body).digest("hex") !== sha1)

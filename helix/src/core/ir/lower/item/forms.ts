@@ -23,17 +23,23 @@ export function itemStack(item: ItemValue, version: VersionProfile): string {
  * `item` as a command `item_predicate` argument (`execute if items`): the stack form plus
  * each sub-predicate as `type~snbt`.
  */
-export function itemPredicateArg(item: ItemValue, version: VersionProfile): string {
+export function itemPredicateArg(
+  item: ItemValue,
+  version: VersionProfile,
+): string {
   const s = predicateState(item.s);
-  if (!s.subPredicates.length && !s.present.length) return itemStack(item, version);
+  if (!s.subPredicates.length && !s.present.length)
+    return itemStack(item, version);
   if (version.dataVersion < COMPONENTS_DATA_VERSION) {
-unsupported("An item sub-predicate", "1.20.5", version);
+    unsupported("An item sub-predicate", "1.20.5", version);
   }
   const data = renderData(s, version);
   const parts = data ? [data.slice(1, -1)] : [];
   for (const type of s.present) parts.push(type.replace(/^minecraft:/, ""));
   for (const p of s.subPredicates) {
-    parts.push(`${p.type.replace(/^minecraft:/, "")}~${toSnbt(p.json as NbtInput, version)}`);
+    parts.push(
+      `${p.type.replace(/^minecraft:/, "")}~${toSnbt(p.json as NbtInput, version)}`,
+    );
   }
   return `${baseId(s)}[${parts.join(",")}]`;
 }
@@ -50,13 +56,26 @@ function predicateState(s: ItemState): ItemState {
   if (!s.matchByData) return s;
   const CUSTOM = "minecraft:custom_data";
   const own = s.extraComponents.find((c) => c.name === "custom_data")?.value;
-  const asked = s.subPredicates.filter((p) => p.type === CUSTOM).map((p) => p.json);
-  const parts = own instanceof NbtValue ? [own.keys() ? own.value : own, ...asked] : asked;
+  const asked = s.subPredicates
+    .filter((p) => p.type === CUSTOM)
+    .map((p) => p.json);
+  const parts =
+    own instanceof NbtValue ? [own.keys() ? own.value : own, ...asked] : asked;
   const compound = (x: unknown): x is Record<string, NbtInput> =>
-    typeof x === "object" && x !== null && !Array.isArray(x) && !(x instanceof NbtValue) && Object.getPrototypeOf(x) === Object.prototype;
+    typeof x === "object" &&
+    x !== null &&
+    !Array.isArray(x) &&
+    !(x instanceof NbtValue) &&
+    Object.getPrototypeOf(x) === Object.prototype;
   // Plain compounds fold into one test; anything else (raw SNBT) stays a test of its own.
-  const merged = Object.assign({}, ...parts.filter(compound)) as Record<string, NbtInput>;
-  const custom = [...(Object.keys(merged).length ? [Nbt(merged)] : []), ...parts.filter((x) => !compound(x))];
+  const merged = Object.assign({}, ...parts.filter(compound)) as Record<
+    string,
+    NbtInput
+  >;
+  const custom = [
+    ...(Object.keys(merged).length ? [Nbt(merged)] : []),
+    ...parts.filter((x) => !compound(x)),
+  ];
   return {
     id: s.id,
     count: s.count,
@@ -65,7 +84,10 @@ function predicateState(s: ItemState): ItemState {
     canPlaceOn: [],
     hiddenTooltips: [],
     extraComponents: [],
-    subPredicates: [...s.subPredicates.filter((p) => p.type !== CUSTOM), ...custom.map((json) => ({ type: CUSTOM, json }))],
+    subPredicates: [
+      ...s.subPredicates.filter((p) => p.type !== CUSTOM),
+      ...custom.map((json) => ({ type: CUSTOM, json })),
+    ],
     present: s.present,
     vanilla: [],
     removed: [],
@@ -98,15 +120,24 @@ export function toPredicate(
 ): Record<string, unknown> {
   const s = predicateState(state);
   if (state.removed.length)
-    throw new Error(`An item predicate can't test that a component is missing (${state.removed.join(", ")})`);
+    throw new Error(
+      `An item predicate can't test that a component is missing (${state.removed.join(", ")})`,
+    );
   if (s.present.length)
-    throw new Error(`An item predicate in JSON can't test that a component is present (${s.present.join(", ")}); use it in a command`);
+    throw new Error(
+      `An item predicate in JSON can't test that a component is present (${s.present.join(", ")}); use it in a command`,
+    );
   const id = baseId(s);
   // Before 1.20.5 `items` is a list and a tag goes in `tag`, without the `#`. Any item (`*`)
   // has no `items` at all.
-  const out: Record<string, unknown> = id === "*" ? {} : atLeast(version, "1.20.5")
-    ? { items: id }
-    : id.startsWith("#") ? { tag: id.slice(1) } : { items: [id] };
+  const out: Record<string, unknown> =
+    id === "*"
+      ? {}
+      : atLeast(version, "1.20.5")
+        ? { items: id }
+        : id.startsWith("#")
+          ? { tag: id.slice(1) }
+          : { items: [id] };
   if (s.count !== undefined) {
     out.count = { min: s.count, max: s.count };
   }
@@ -122,10 +153,12 @@ export function toPredicate(
   }
   if (s.subPredicates.length) {
     if (version.dataVersion < COMPONENTS_DATA_VERSION) {
-unsupported("An item sub-predicate", "1.20.5", version);
+      unsupported("An item sub-predicate", "1.20.5", version);
     }
     const predicates: Record<string, unknown> = {};
-    for (const p of s.subPredicates) predicates[p.type] = p.json instanceof NbtValue ? toSnbt(p.json, version) : p.json;
+    for (const p of s.subPredicates)
+      predicates[p.type] =
+        p.json instanceof NbtValue ? toSnbt(p.json, version) : p.json;
     out.predicates = predicates;
   }
   return out;
@@ -157,12 +190,17 @@ export function componentsJson(
  * Same definitions as `render` and `toPredicate`. `count`/`components` on 1.20.5+,
  * `Count`/`tag` before.
  */
-export function toStackNbt(s: ItemState, version: VersionProfile, match = false): string {
+export function toStackNbt(
+  s: ItemState,
+  version: VersionProfile,
+  match = false,
+): string {
   const modern = version.dataVersion >= COMPONENTS_DATA_VERSION;
   if (match && s.matchByData) s = matchState(s);
   const count = s.count ?? 1;
   const parts = [`id:"${baseId(s)}"`];
-  if (!match || s.count !== undefined) parts.push(modern ? `count:${count}` : `Count:${count}b`);
+  if (!match || s.count !== undefined)
+    parts.push(modern ? `count:${count}` : `Count:${count}b`);
 
   if (hasStructuredData(s)) {
     if (modern) {

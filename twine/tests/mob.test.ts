@@ -44,10 +44,14 @@ describe("defineMob", () => {
     const mob = defineMob(Husk({}), Display(Block.STONE)).toModule("sentinel");
     @Module({ name: "root", imports: [mob] })
     class Root {}
-    const files = buildDatapack(DatapackFactory.create(Root as never, { name: "test", env: "dev" }));
+    const files = buildDatapack(
+      DatapackFactory.create(Root as never, { name: "test", env: "dev" }),
+    );
     // The switch hooks are each called once, so they're inlined into the public switches.
     const fn = (name: string) =>
-      [...files].find(([path]) => path.endsWith(`/sentinel/${name}.mcfunction`))![1];
+      [...files].find(([path]) =>
+        path.endsWith(`/sentinel/${name}.mcfunction`),
+      )![1];
     expect(fn("disable")).toContain(
       "execute as @e[tag=sentinel,nbt={NoAI:1b},type=minecraft:husk] run tag @s add sentinel.no_ai",
     );
@@ -65,11 +69,18 @@ describe("defineMob", () => {
     class Keep {}
     @Module({ name: "root", imports: [Keep] })
     class Root {}
-    const files = buildDatapack(DatapackFactory.create(Root as never, { name: "test", env: "dev" }));
-    const fn = (name: string) => [...files].find(([path]) => path.endsWith(`/${name}.mcfunction`))![1];
-    expect(fn("keep/sentinel/summon")).toContain("function test:zzzprivate/keep/sentinel/freeze_new");
+    const files = buildDatapack(
+      DatapackFactory.create(Root as never, { name: "test", env: "dev" }),
+    );
+    const fn = (name: string) =>
+      [...files].find(([path]) => path.endsWith(`/${name}.mcfunction`))![1];
+    expect(fn("keep/sentinel/summon")).toContain(
+      "function test:zzzprivate/keep/sentinel/freeze_new",
+    );
     const freeze = fn("keep/sentinel/freeze_new");
-    expect(freeze).toContain("execute unless score #sentinel off matches 1 unless score #keep off matches 1");
+    expect(freeze).toContain(
+      "execute unless score #sentinel off matches 1 unless score #keep off matches 1",
+    );
     expect(freeze).toContain(
       "execute as @e[distance=..1,tag=sentinel,tag=sentinel.new,type=minecraft:husk] run data merge entity @s {NoAI:1b}",
     );
@@ -121,7 +132,11 @@ describe("defineMob", () => {
       "execute on vehicle on vehicle run damage @s 4\ndata remove entity @s attack",
     );
     // Only the once-off freeze on disable reads NBT.
-    expect(all.split("\n").filter((l) => l.includes("nbt=") && !l.includes("sentinel.no_ai"))).toEqual([]);
+    expect(
+      all
+        .split("\n")
+        .filter((l) => l.includes("nbt=") && !l.includes("sentinel.no_ai")),
+    ).toEqual([]);
     // Exactly the rig's own vehicle, and yaw only - a copied pitch tilts the model.
     expect(all).toContain(
       "execute on passengers if entity @s[tag=sentinel_rig_0] run function test:zzzprivate/sentinel/face_one",
@@ -595,7 +610,9 @@ describe("difficulty", () => {
   it("builds a byDifficulty body once per level, in its own function", () => {
     const all = scaled();
     // The dispatch returns, so it only joins a caller it ends: here all of on_tick.
-    expect(all).toContain("execute if score #level twine.difficulty matches 3 run return run damage @p 12");
+    expect(all).toContain(
+      "execute if score #level twine.difficulty matches 3 run return run damage @p 12",
+    );
     expect(all).toContain("damage @p 4");
     expect(all).toContain("damage @p 12");
   });

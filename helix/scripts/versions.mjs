@@ -47,13 +47,14 @@ async function fetchVersion(id) {
   if (!meta) throw new Error(`Version "${id}" not found in mcmeta versions`);
 
   const summary = (file) => `${RAW}/${id}-summary/${file}/data.min.json`;
-  const [registries, commands, components, recipes, itemTags] = await Promise.all([
-    fetchJson(summary("registries")),
-    fetchJson(summary("commands")),
-    fetchJson(summary("item_components")).catch(() => ({})), // none before 1.20.5
-    fetchJson(summary("data/recipe")),
-    fetchJson(summary("data/tag/item")),
-  ]);
+  const [registries, commands, components, recipes, itemTags] =
+    await Promise.all([
+      fetchJson(summary("registries")),
+      fetchJson(summary("commands")),
+      fetchJson(summary("item_components")).catch(() => ({})), // none before 1.20.5
+      fetchJson(summary("data/recipe")),
+      fetchJson(summary("data/tag/item")),
+    ]);
 
   const data = {
     id,
@@ -93,13 +94,19 @@ function itemUses(registries, components, recipes, itemTags) {
     seen.add(name);
     return (itemTags[name]?.values ?? []).flatMap((v) => {
       const ref = typeof v === "string" ? v : v.id;
-      return ref.startsWith("#") ? tagItems(bare(ref.slice(1)), seen) : [bare(ref)];
+      return ref.startsWith("#")
+        ? tagItems(bare(ref.slice(1)), seen)
+        : [bare(ref)];
     });
   };
   const craft = new Set();
   // Ingredients are ids, `#tags`, `{item}`/`{tag}` objects (before 1.21.2) or lists of them.
   const ingredient = (x) => {
-    if (typeof x === "string") for (const i of x.startsWith("#") ? tagItems(bare(x.slice(1))) : [bare(x)]) craft.add(i);
+    if (typeof x === "string")
+      for (const i of x.startsWith("#")
+        ? tagItems(bare(x.slice(1)))
+        : [bare(x)])
+        craft.add(i);
     else if (Array.isArray(x)) x.forEach(ingredient);
     else if (x && typeof x === "object") {
       if (x.item) ingredient(x.item);
@@ -107,7 +114,14 @@ function itemUses(registries, components, recipes, itemTags) {
     }
   };
   for (const r of Object.values(recipes)) {
-    for (const field of ["ingredient", "ingredients", "template", "base", "addition"]) ingredient(r[field]);
+    for (const field of [
+      "ingredient",
+      "ingredients",
+      "template",
+      "base",
+      "addition",
+    ])
+      ingredient(r[field]);
     Object.values(r.key ?? {}).forEach(ingredient);
   }
   return { place, eat, craft: [...craft].sort() };
@@ -115,7 +129,9 @@ function itemUses(registries, components, recipes, itemTags) {
 
 async function sync(force) {
   for (const id of readManifest()) {
-    const present = fs.existsSync(dataFile(id)) && "itemUses" in JSON.parse(fs.readFileSync(dataFile(id), "utf-8"));
+    const present =
+      fs.existsSync(dataFile(id)) &&
+      "itemUses" in JSON.parse(fs.readFileSync(dataFile(id), "utf-8"));
     if (!force && present) {
       console.error(`skip ${id} (data present)`);
       continue;
@@ -174,7 +190,8 @@ function writeIds() {
   );
 
   // Every supported version's ids for `key`.
-  const union = (key) => new Set(present.flatMap((p) => p.registries[key] ?? []));
+  const union = (key) =>
+    new Set(present.flatMap((p) => p.registries[key] ?? []));
 
   // A `{ MEMBER_KEY: "minecraft:id" }` const body from a list of bare ids.
   // Dedupe member keys (distinct ids can't collide, but guard anyway).
@@ -198,10 +215,7 @@ function writeIds() {
   const blocks = [];
   for (const registry of CONCEPT_REGISTRIES) {
     const regKey = registry.replace(/^minecraft:/, "");
-    const body = constBody([
-      ...(BUILT_IN[regKey] ?? []),
-      ...union(regKey),
-    ]);
+    const body = constBody([...(BUILT_IN[regKey] ?? []), ...union(regKey)]);
     blocks.push(`export const ${idsConstName(registry)} = {${body}} as const;`);
   }
   // Tag namespaces (`BLOCK_TAGS.AIR = "minecraft:air"`), from the same summary's
@@ -217,11 +231,14 @@ function writeIds() {
   // The first supported version holding each id the oldest one lacks, for "isn't supported
   // until X" errors. Only registries helix writes ids from (concepts, tags, `*_type`), since
   // assets, recipes and the like would make this huge.
-  const checked = new Set(CONCEPT_REGISTRIES.map((r) => r.replace(/^minecraft:/, "")));
+  const checked = new Set(
+    CONCEPT_REGISTRIES.map((r) => r.replace(/^minecraft:/, "")),
+  );
   const byAge = [...present].sort((a, b) => a.dataVersion - b.dataVersion);
   const since = {};
   for (const key of new Set(byAge.flatMap((p) => Object.keys(p.registries)))) {
-    if (!(checked.has(key) || key.startsWith("tag/") || key.endsWith("_type"))) continue;
+    if (!(checked.has(key) || key.startsWith("tag/") || key.endsWith("_type")))
+      continue;
     const oldest = new Set(byAge[0].registries[key] ?? []);
     for (const p of byAge.slice(1)) {
       for (const id of p.registries[key] ?? []) {
@@ -248,7 +265,8 @@ function writeIds() {
   const commandSince = {};
   for (const p of byAge.slice(1)) {
     for (const key of literalPaths(p.commands)) {
-      if (!oldestCommands.has(key) && !commandSince[key]) commandSince[key] = p.id;
+      if (!oldestCommands.has(key) && !commandSince[key])
+        commandSince[key] = p.id;
     }
   }
   blocks.push(

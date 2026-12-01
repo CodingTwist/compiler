@@ -29,7 +29,10 @@ export interface RunOptions {
 }
 
 /** Builds `dp`, runs the Java tests against it and returns what the report says. */
-export async function runTests(dp: Datapack, opts: RunOptions = {}): Promise<Result[]> {
+export async function runTests(
+  dp: Datapack,
+  opts: RunOptions = {},
+): Promise<Result[]> {
   const pack = path.join(build.packs, dp.name);
   fs.rmSync(build.packs, { recursive: true, force: true });
   fs.rmSync(build.report, { force: true });
@@ -53,7 +56,9 @@ export async function runTests(dp: Datapack, opts: RunOptions = {}): Promise<Res
   await new Promise((resolve) => proc.once("exit", resolve));
 
   if (!fs.existsSync(build.report))
-    throw new Error(`the test server wrote no report:\n${log.slice(-20).join("\n")}`);
+    throw new Error(
+      `the test server wrote no report:\n${log.slice(-20).join("\n")}`,
+    );
   return parseReport(fs.readFileSync(build.report, "utf8"));
 }
 
@@ -78,6 +83,7 @@ function pick(body: string, tag: "failure" | "skipped"): Partial<Result> {
 }
 
 const decode = (s: string) =>
-  s.replace(/&(lt|gt|amp|quot|apos);/g, (_, e) =>
-    ({ lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" })[e as "lt"],
+  s.replace(
+    /&(lt|gt|amp|quot|apos);/g,
+    (_, e) => ({ lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" })[e as "lt"],
   );

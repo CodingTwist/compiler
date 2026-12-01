@@ -45,7 +45,14 @@ export class StackView extends NbtView {
   put(item: ItemLike, n = 1): this {
     emitInto(undefined, "StackView")
       .if(this.exists(), () => this.count.add(n))
-      .else(() => this.list.append(new SlottedStack({ slot: this.at, item: asItem(item).copy().count(n) })));
+      .else(() =>
+        this.list.append(
+          new SlottedStack({
+            slot: this.at,
+            item: asItem(item).copy().count(n),
+          }),
+        ),
+      );
     return this;
   }
 }

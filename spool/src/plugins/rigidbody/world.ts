@@ -24,7 +24,9 @@ export function collideWorld(s: RigidState, ctx: FunctionContext): void {
     const c = s.contact(i);
     const [sx, sy, sz] = [i & 1, i & 2, i & 4].map((b) => (b ? 1 : -1));
     c.hit.set(0);
-    math`${pos} + ${sx} * ${h[0]} + ${sy} * ${h[1]} + ${sz} * ${h[2]}`.into(c.point);
+    math`${pos} + ${sx} * ${h[0]} + ${sy} * ${h[1]} + ${sz} * ${h[2]}`.into(
+      c.point,
+    );
     s.locator.moveTo(ctx, c.point);
     ctx
       .execute()
@@ -38,9 +40,15 @@ export function collideWorld(s: RigidState, ctx: FunctionContext): void {
 export function halfExtents(s: RigidState, [h0, h1, h2]: ScoreVec3[]): void {
   const { half, qw: w } = s.body;
   const { x: i, y: j, z: k } = s.body.qv;
-  math`vec(1 - 2 * (${j} * ${j} + ${k} * ${k}), 2 * (${i} * ${j} + ${k} * ${w}), 2 * (${i} * ${k} - ${j} * ${w})) * ${half}`.into(h0);
-  math`vec(2 * (${i} * ${j} - ${k} * ${w}), 1 - 2 * (${i} * ${i} + ${k} * ${k}), 2 * (${j} * ${k} + ${i} * ${w})) * ${half}`.into(h1);
-  math`vec(2 * (${i} * ${k} + ${j} * ${w}), 2 * (${j} * ${k} - ${i} * ${w}), 1 - 2 * (${i} * ${i} + ${j} * ${j})) * ${half}`.into(h2);
+  math`vec(1 - 2 * (${j} * ${j} + ${k} * ${k}), 2 * (${i} * ${j} + ${k} * ${w}), 2 * (${i} * ${k} - ${j} * ${w})) * ${half}`.into(
+    h0,
+  );
+  math`vec(2 * (${i} * ${j} - ${k} * ${w}), 1 - 2 * (${i} * ${i} + ${k} * ${k}), 2 * (${j} * ${k} + ${i} * ${w})) * ${half}`.into(
+    h1,
+  );
+  math`vec(2 * (${i} * ${k} + ${j} * ${w}), 2 * (${j} * ${k} - ${i} * ${w}), 1 - 2 * (${i} * ${i} + ${j} * ${j})) * ${half}`.into(
+    h2,
+  );
 }
 
 /** The six block faces: probe offset to the neighbour, and normal axis/sign. */
@@ -68,7 +76,9 @@ export function defineDetect(s: RigidState, t: RigidTuning, i: number): void {
     const depth = s.scalar("face_d");
     const best = c.depth;
     // Distance from the block's low corner, 0 to 1.
-    math`${c.point} - vec(floor(${c.point.x}), floor(${c.point.y}), floor(${c.point.z}))`.into(frac);
+    math`${c.point} - vec(floor(${c.point.x}), floor(${c.point.y}), floor(${c.point.z}))`.into(
+      frac,
+    );
     best.set(NONE);
 
     // Each face's pick is built once, since both passes below try every face.
@@ -80,7 +90,9 @@ export function defineDetect(s: RigidState, t: RigidTuning, i: number): void {
         else depth.assign(along);
         d.if(depth.lessThan(best), (e) => {
           best.assign(depth, e);
-          c.normal.components.forEach((n, axis) => n.set(axis === f.axis ? f.sign : 0, e));
+          c.normal.components.forEach((n, axis) =>
+            n.set(axis === f.axis ? f.sign : 0, e),
+          );
         });
       });
       return ref;
@@ -88,8 +100,14 @@ export function defineDetect(s: RigidState, t: RigidTuning, i: number): void {
     const tryFaces = (b: FunctionContext, movingIn: boolean) => {
       FACES.forEach((f, fi) => {
         const v = s.body.vel.components[f.axis];
-        b.if(and(Detect.block(Pos.rel(...f.off), open), ...(movingIn ? [f.sign > 0 ? v.lessThan(0) : v.greaterThan(0)] : [])), (d) =>
-          d.call(pick[fi]),
+        b.if(
+          and(
+            Detect.block(Pos.rel(...f.off), open),
+            ...(movingIn
+              ? [f.sign > 0 ? v.lessThan(0) : v.greaterThan(0)]
+              : []),
+          ),
+          (d) => d.call(pick[fi]),
         );
       });
     };

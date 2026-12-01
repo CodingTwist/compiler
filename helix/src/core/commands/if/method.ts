@@ -26,7 +26,9 @@ declare module "../../frontend/context" {
      * Runs the body of the first case whose condition holds; chain `.else(...)` for when none
      * does. `ctx.if` with an `elif` per case after the first.
      */
-    cases(cases: readonly (readonly [Condition, (ctx: FunctionContext) => void])[]): IfBuilder;
+    cases(
+      cases: readonly (readonly [Condition, (ctx: FunctionContext) => void])[],
+    ): IfBuilder;
   }
 }
 
@@ -55,9 +57,7 @@ FunctionContext.prototype.if = function (
 ): IfBuilder {
   // A fully-composed child context over `fn`, carrying this context's version.
   const newChild = (fn: FunctionNode): FunctionContext =>
-    new (this.constructor as new (
-      fn: FunctionNode,
-    ) => FunctionContext)(fn);
+    new (this.constructor as new (fn: FunctionNode) => FunctionContext)(fn);
 
   const thenBody = this.createChildFunction("if");
   runInContext(newChild(thenBody), thenFn);
@@ -90,5 +90,8 @@ FunctionContext.prototype.cases = function (
 ): IfBuilder {
   const [first, ...rest] = cases;
   if (!first) throw new Error("cases: needs at least one case");
-  return rest.reduce((b, [cond, fn]) => b.elif(cond, fn), this.if(first[0], first[1]));
+  return rest.reduce(
+    (b, [cond, fn]) => b.elif(cond, fn),
+    this.if(first[0], first[1]),
+  );
 };

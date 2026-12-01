@@ -130,9 +130,7 @@ describe("@On", () => {
         ctx.say("c");
       }
       register(dp: Datapack) {
-        dp.public("reset").build((ctx) =>
-          rearmEvents(ctx, dp, "puzzle", this),
-        );
+        dp.public("reset").build((ctx) => rearmEvents(ctx, dp, "puzzle", this));
       }
     }
     @Module({ name: "root", imports: [Puzzle] })
@@ -197,9 +195,9 @@ describe("handler groups", () => {
     }
     const group = new Rearming("g", "x");
     // The key check runs before ctx or dp are touched.
-    expect(() => group.tryRearm({} as FunctionContext, {} as Datapack, ["hti"])).toThrow(
-      'rearm: no handler "hti" in group "g"',
-    );
+    expect(() =>
+      group.tryRearm({} as FunctionContext, {} as Datapack, ["hti"]),
+    ).toThrow('rearm: no handler "hti" in group "g"');
   });
 
   it("names a keyless `own` handler's body by its own string, in the group's folder", () => {

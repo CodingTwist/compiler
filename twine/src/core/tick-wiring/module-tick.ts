@@ -81,7 +81,9 @@ function emitHandlerOf(
   // An own body is created once, and every guard calls it.
   let own: FunctionRef | undefined;
   if (handler.opts.own) {
-    const group = w.dp.root.group(handler.group ?? w.graph.paths.get(node.ref)!);
+    const group = w.dp.root.group(
+      handler.group ?? w.graph.paths.get(node.ref)!,
+    );
     const name = ownName(handler, meta.name);
     own = instance.defineFunction
       ? instance.defineFunction(group, name, body0)

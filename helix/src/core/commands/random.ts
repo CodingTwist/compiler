@@ -46,7 +46,12 @@ declare module "../frontend/context" {
      * Rolls once and dispatches on the roll in a child function, so a case's `return` ends only
      * the pick. Weights are positive integers. Needs `random` (1.20.3+).
      */
-    pick(cases: readonly (readonly [weight: number, body: FunctionRef | ((ctx: FunctionContext) => void)])[]): void;
+    pick(
+      cases: readonly (readonly [
+        weight: number,
+        body: FunctionRef | ((ctx: FunctionContext) => void),
+      ])[],
+    ): void;
   }
 }
 
@@ -65,8 +70,16 @@ FunctionContext.prototype.pick = function (this: FunctionContext, cases) {
   const total = cases.reduce((n, [w]) => n + w, 0);
   this.execute().run((c) => {
     const roll = c.let();
-    c.execute().storeResultScore(roll).run((b) => b.emit(b.random(0, total - 1)));
+    c.execute()
+      .storeResultScore(roll)
+      .run((b) => b.emit(b.random(0, total - 1)));
     let at = 0;
-    c.dispatchScore(roll, cases.map(([w, body]) => ({ range: new Range(at, (at += w) - 1), fn: body })));
+    c.dispatchScore(
+      roll,
+      cases.map(([w, body]) => ({
+        range: new Range(at, (at += w) - 1),
+        fn: body,
+      })),
+    );
   });
 };

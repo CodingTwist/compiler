@@ -2,17 +2,35 @@
 
 A parkour course with two checkpoints, falling back to the last one reached, a tick timer, a personal best and a clickable "run again".
 
-| Technique | Where |
-| --- | --- |
+| Technique         | Where                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
 | enter_block event | `main.ts`: one `Trigger.enterBlock` event for every plate, then position checks pick which plate |
-| Ordered progress | `main.ts`: a checkpoint only counts if the one before it is set, so you can't skip ahead |
+| Ordered progress  | `main.ts`: a checkpoint only counts if the one before it is set, so you can't skip ahead         |
 | Trigger objective | `finish.ts`: the chat button runs `trigger pk_restart`, which non-ops can use; tick reacts to it |
-| Unset scores | `finish.ts`: the best-time check uses `atLeast(1)` because an unset score fails every test |
+| Unset scores      | `finish.ts`: the best-time check uses `atLeast(1)` because an unset score fails every test       |
 
 ```ts compile
-import { Selector, Range, Trigger, Detect, Block, Pos, text, Color, Component, and } from "helix";
+import {
+  Selector,
+  Range,
+  Trigger,
+  Detect,
+  Block,
+  Pos,
+  text,
+  Color,
+  Component,
+  and,
+} from "helix";
 import { START, CHECKPOINT_1, CHECKPOINT_2, FINISH } from "./course";
-import { dp, checkpointObj, restartObj, checkpoint, timer, restart } from "./pack";
+import {
+  dp,
+  checkpointObj,
+  restartObj,
+  checkpoint,
+  timer,
+  restart,
+} from "./pack";
 import { start, respawn } from "./runs";
 import { finish } from "./finish";
 
@@ -22,36 +40,54 @@ function standingOn(pos: Pos) {
 }
 
 // Every plate fires this; check which one it was and stop at the first match.
-dp.event("plate", Trigger.enterBlock(Block.HEAVY_WEIGHTED_PRESSURE_PLATE), (ctx) => {
-  ctx
-    .if(standingOn(START), (c) => c.call(start))
-    .elif(and(standingOn(CHECKPOINT_1), checkpoint.equal(0)), (c) => {
-      checkpoint.set(1);
-      c.title().actionbar(Selector.self(), Component(text("Checkpoint 1").color(Color.YELLOW)));
-    })
-    .elif(and(standingOn(CHECKPOINT_2), checkpoint.equal(1)), (c) => {
-      checkpoint.set(2);
-      c.title().actionbar(Selector.self(), Component(text("Checkpoint 2").color(Color.YELLOW)));
-    })
-    .elif(and(standingOn(FINISH), checkpoint.equal(2)), (c) => c.call(finish));
-});
+dp.event(
+  "plate",
+  Trigger.enterBlock(Block.HEAVY_WEIGHTED_PRESSURE_PLATE),
+  (ctx) => {
+    ctx
+      .if(standingOn(START), (c) => c.call(start))
+      .elif(and(standingOn(CHECKPOINT_1), checkpoint.equal(0)), (c) => {
+        checkpoint.set(1);
+        c.title().actionbar(
+          Selector.self(),
+          Component(text("Checkpoint 1").color(Color.YELLOW)),
+        );
+      })
+      .elif(and(standingOn(CHECKPOINT_2), checkpoint.equal(1)), (c) => {
+        checkpoint.set(2);
+        c.title().actionbar(
+          Selector.self(),
+          Component(text("Checkpoint 2").color(Color.YELLOW)),
+        );
+      })
+      .elif(and(standingOn(FINISH), checkpoint.equal(2)), (c) =>
+        c.call(finish),
+      );
+  },
+);
 
 // Players on the course: count up the timer, and respawn anyone who fell.
 dp.tick(() => {
-  Selector.allPlayers().score(checkpointObj, Range.atLeast(0)).forEach((p) => {
-    timer.add(1);
-    // y=-64 up to y=58 counts as fallen.
-    p.if(Detect.entity(Selector.self().yBand(-64, 122)), (c) => c.call(respawn));
-  });
+  Selector.allPlayers()
+    .score(checkpointObj, Range.atLeast(0))
+    .forEach((p) => {
+      timer.add(1);
+      // y=-64 up to y=58 counts as fallen.
+      p.if(Detect.entity(Selector.self().yBand(-64, 122)), (c) =>
+        c.call(respawn),
+      );
+    });
 });
 
 // Players who clicked "Run again".
 dp.tick(() => {
-  Selector.allPlayers().score(restartObj, Range.atLeast(1)).forEach((p) => {
-    restart.set(0);
-    p.teleport(Selector.self(), START);
-    p.call(start);
-  });
+  Selector.allPlayers()
+    .score(restartObj, Range.atLeast(1))
+    .forEach((p) => {
+      restart.set(0);
+      p.teleport(Selector.self(), START);
+      p.call(start);
+    });
 });
 // @filename: course.ts
 import { Pos } from "helix";
@@ -88,7 +124,9 @@ export const respawn = dp.createFunction("respawn").build((ctx) => {
   ctx
     .if(checkpoint.equal(0), (c) => c.teleport(Selector.self(), START))
     .elif(checkpoint.equal(1), (c) => c.teleport(Selector.self(), CHECKPOINT_1))
-    .elif(checkpoint.equal(2), (c) => c.teleport(Selector.self(), CHECKPOINT_2));
+    .elif(checkpoint.equal(2), (c) =>
+      c.teleport(Selector.self(), CHECKPOINT_2),
+    );
 });
 // @filename: finish.ts
 import { Selector, triggerCmd, text, Color, click, hover } from "helix";

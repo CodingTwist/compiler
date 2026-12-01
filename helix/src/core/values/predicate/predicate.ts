@@ -17,7 +17,10 @@ import {
 } from "./types";
 import { asItem, type ItemLike } from "../item/like";
 import { resolveItems } from "../schema/resolve";
-import { LOOT_CONDITIONS, type LootConditionArgs } from "../schema/vanilla.generated";
+import {
+  LOOT_CONDITIONS,
+  type LootConditionArgs,
+} from "../schema/vanilla.generated";
 
 /** One predicate condition; the IR turns it into condition JSON per version. */
 export type PredicateSpec =
@@ -38,7 +41,11 @@ export type PredicateSpec =
   | { kind: "match_tool"; item: ItemValue }
   | { kind: "killed_by_player"; inverse?: boolean }
   | { kind: "survives_explosion" }
-  | { kind: "table_bonus"; enchantment: string | Enchantment; chances: number[] }
+  | {
+      kind: "table_bonus";
+      enchantment: string | Enchantment;
+      chances: number[];
+    }
   | { kind: "damage_source"; spec: DamageSourceSpec }
   | { kind: "enchantment_active"; active: boolean }
   | {
@@ -72,11 +79,18 @@ export class Predicate {
    */
   static of<K extends keyof LootConditionArgs>(
     id: K | `minecraft:${K}`,
-    ...args: object extends LootConditionArgs[K] ? [LootConditionArgs[K]?] : [LootConditionArgs[K]]
+    ...args: object extends LootConditionArgs[K]
+      ? [LootConditionArgs[K]?]
+      : [LootConditionArgs[K]]
   ): Predicate {
     const bare = id.replace(/^minecraft:/, "") as K;
-    if (!(bare in LOOT_CONDITIONS)) throw new Error(`no vanilla condition ${id}`);
-    return new Predicate({ kind: "vanilla", id: bare, args: resolveItems(args[0] ?? {}) });
+    if (!(bare in LOOT_CONDITIONS))
+      throw new Error(`no vanilla condition ${id}`);
+    return new Predicate({
+      kind: "vanilla",
+      id: bare,
+      args: resolveItems(args[0] ?? {}),
+    });
   }
 
   // ---- entities ------------------------------------------------------------
@@ -125,11 +139,18 @@ export class Predicate {
   static scoreValue(score: Score, range: ScoreBound): Predicate {
     const name = score.target.target;
     if (typeof name !== "string")
-      throw new Error("Predicate.scoreValue needs a fake-player score like #x, not a selector");
+      throw new Error(
+        "Predicate.scoreValue needs a fake-player score like #x, not a selector",
+      );
     // The range is compared raw, so a scaled score would silently test the wrong units.
     if (score.scale !== 1)
       throw new Error("Predicate.scoreValue doesn't support scaled scores");
-    return new Predicate({ kind: "score_value", name, objective: score.objective.getName(), range });
+    return new Predicate({
+      kind: "score_value",
+      name,
+      objective: score.objective.getName(),
+      range,
+    });
   }
 
   /** `block_state_property` - the block being checked plus optional blockstate values. */
@@ -193,7 +214,10 @@ export class Predicate {
   }
 
   /** `table_bonus` - the chance for each level of `enchantment` on the tool, level 0 first. */
-  static tableBonus(enchantment: string | Enchantment, chances: number[]): Predicate {
+  static tableBonus(
+    enchantment: string | Enchantment,
+    chances: number[],
+  ): Predicate {
     return new Predicate({ kind: "table_bonus", enchantment, chances });
   }
 

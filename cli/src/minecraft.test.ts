@@ -14,29 +14,53 @@ function instance(): string {
   return dir;
 }
 
-const config = (c: Partial<HelixConfig>): HelixConfig => ({ name: "demo", entry: "x.ts", ...c });
+const config = (c: Partial<HelixConfig>): HelixConfig => ({
+  name: "demo",
+  entry: "x.ts",
+  ...c,
+});
 
 describe("output paths", () => {
   it("--out beats minecraft.dir, which beats out, and --world beats minecraft.world", () => {
     const dir = instance();
-    const c = config({ minecraft: { dir, world: "Test" }, out: { datapack: "build" } });
+    const c = config({
+      minecraft: { dir, world: "Test" },
+      out: { datapack: "build" },
+    });
     const mc = minecraftTarget(c, "/root");
-    expect(resolveOut(c, "/root", mc).datapack).toBe(path.join(dir, "saves/Test/datapacks/demo"));
-    expect(resolveOut(c, "/root", mc).resourcePack).toBe(path.join(dir, "resourcepacks/demo"));
-    expect(resolveOut(c, "/root", mc, "/ci/pack.zip").datapack).toBe("/ci/pack.zip");
-    expect(minecraftTarget(c, "/root", "Other")?.world).toBe(path.join(dir, "saves/Other"));
+    expect(resolveOut(c, "/root", mc).datapack).toBe(
+      path.join(dir, "saves/Test/datapacks/demo"),
+    );
+    expect(resolveOut(c, "/root", mc).resourcePack).toBe(
+      path.join(dir, "resourcepacks/demo"),
+    );
+    expect(resolveOut(c, "/root", mc, "/ci/pack.zip").datapack).toBe(
+      "/ci/pack.zip",
+    );
+    expect(minecraftTarget(c, "/root", "Other")?.world).toBe(
+      path.join(dir, "saves/Other"),
+    );
 
-    const ci = config({ minecraft: { dir: undefined, world: "Test" }, out: { datapack: "build" } });
-    expect(resolveOut(ci, "/root", minecraftTarget(ci, "/root")).datapack).toBe("/root/build");
-    expect(resolveOut(config({}), "/root", undefined).datapack).toBe("/root/out/demo");
+    const ci = config({
+      minecraft: { dir: undefined, world: "Test" },
+      out: { datapack: "build" },
+    });
+    expect(resolveOut(ci, "/root", minecraftTarget(ci, "/root")).datapack).toBe(
+      "/root/build",
+    );
+    expect(resolveOut(config({}), "/root", undefined).datapack).toBe(
+      "/root/out/demo",
+    );
   });
 
   it("fails loudly on a missing dir or world", () => {
-    expect(() => minecraftTarget(config({ minecraft: { dir: "/nope" } }), "/")).toThrow(/no saves/);
+    expect(() =>
+      minecraftTarget(config({ minecraft: { dir: "/nope" } }), "/"),
+    ).toThrow(/no saves/);
     const dir = instance();
-    expect(() => minecraftTarget(config({ minecraft: { dir, world: "Gone" } }), "/")).toThrow(
-      /no world "Gone" - worlds: (Test, Other|Other, Test)/,
-    );
+    expect(() =>
+      minecraftTarget(config({ minecraft: { dir, world: "Gone" } }), "/"),
+    ).toThrow(/no world "Gone" - worlds: (Test, Other|Other, Test)/);
   });
 });
 
@@ -72,10 +96,17 @@ describe("parseLog", () => {
           "Expected whitespace to end one argument, but found trailing data at position 179: ...5__object_<--[HERE]",
       },
     ]);
-    expect(parseLog(LOG, { all: true })[0]).toMatchObject({ fn: "demo:old/thing", line: 2 });
+    expect(parseLog(LOG, { all: true })[0]).toMatchObject({
+      fn: "demo:old/thing",
+      line: 2,
+    });
   });
 
   it("a clean reload hides older errors", () => {
-    expect(parseLog(`${LOG}\n[04:00:00] [Worker-ResourceReload-80/INFO]: Loaded 1879 advancements`)).toEqual([]);
+    expect(
+      parseLog(
+        `${LOG}\n[04:00:00] [Worker-ResourceReload-80/INFO]: Loaded 1879 advancements`,
+      ),
+    ).toEqual([]);
   });
 });

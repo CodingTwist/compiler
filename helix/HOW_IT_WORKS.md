@@ -50,10 +50,10 @@ keeps each command (its builder, node and handler) in one file.
 
 Commands come in two kinds:
 
-| Kind | Where | Node | Handler |
-| ---- | ----- | ---- | ------- |
-| Generated, 1:1 with vanilla (`fill`, `effect`, `tp`, ...) | `scripts/gen-commands.mjs` -> `commands/*.ts` | a plain `TreeCommandNode` | the one shared `TreeCommandHandler` |
-| Sugar (`say`, `tellraw`, `if`, `while`, score ops, `execute`, ...) | hand-written in `commands/` | its own node class | its own handler |
+| Kind                                                               | Where                                         | Node                      | Handler                             |
+| ------------------------------------------------------------------ | --------------------------------------------- | ------------------------- | ----------------------------------- |
+| Generated, 1:1 with vanilla (`fill`, `effect`, `tp`, ...)          | `scripts/gen-commands.mjs` -> `commands/*.ts` | a plain `TreeCommandNode` | the one shared `TreeCommandHandler` |
+| Sugar (`say`, `tellraw`, `if`, `while`, score ops, `execute`, ...) | hand-written in `commands/`                   | its own node class        | its own handler                     |
 
 Arguments are typed values (`Selector`, `Pos`, `Block`, `Item`, `Nbt`, `Score`) from
 `src/core/values/` and `src/core/frontend/nodes/`. They are plain data and never read the
@@ -119,8 +119,15 @@ sees them all at once. Version gates throw through `unsupported(what, since, ver
 ## 4. Worked example: if / elif / else
 
 ```ts
-ctx.if(s.greaterThan(20), (b) => { b.say("High"); b.say("Very") })
-  .elif(s.equal(4), (b) => { b.say("Medium"); b.say("Four") })
+ctx
+  .if(s.greaterThan(20), (b) => {
+    b.say("High");
+    b.say("Very");
+  })
+  .elif(s.equal(4), (b) => {
+    b.say("Medium");
+    b.say("Four");
+  })
   .else((b) => b.say("Low"));
 ```
 
@@ -145,13 +152,13 @@ becomes a pass and exit pair.
 These run on the rendered functions, in this order. Each can be turned off with
 `optimize: { <name>: false }` on the `Datapack` or in `helix.config.ts`.
 
-| Pass | Folder | Does |
-| ---- | ------ | ---- |
-| `inline` | `codegen/inline/` | Splices private functions with one command, or with exactly one caller, into their callers |
-| `group` | `codegen/group/` | Moves 3+ consecutive lines sharing an `execute` prefix into one call, only when nothing in the run can change what the prefix selects |
-| `dedupe` | `codegen/dedupe.ts` | Private functions with identical text share one file |
-| `inferTypes` | `codegen/infer-types.ts` | Adds `type=` to `@e` when its tags only ever belong to one entity type |
-| `internReads` | `codegen/intern-reads.ts` | Score reads used 2+ times in `/compute` go in one shared provider file |
+| Pass          | Folder                    | Does                                                                                                                                  |
+| ------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `inline`      | `codegen/inline/`         | Splices private functions with one command, or with exactly one caller, into their callers                                            |
+| `group`       | `codegen/group/`          | Moves 3+ consecutive lines sharing an `execute` prefix into one call, only when nothing in the run can change what the prefix selects |
+| `dedupe`      | `codegen/dedupe.ts`       | Private functions with identical text share one file                                                                                  |
+| `inferTypes`  | `codegen/infer-types.ts`  | Adds `type=` to `@e` when its tags only ever belong to one entity type                                                                |
+| `internReads` | `codegen/intern-reads.ts` | Score reads used 2+ times in `/compute` go in one shared provider file                                                                |
 
 Public functions, `load`/`tick` tag members, functions named from JSON or tags, and
 `dp.keep(fn)` functions are never removed.
@@ -165,20 +172,20 @@ produces. `dp.writeResourcePack(path)` does the same for the separate `assets/` 
 
 ## Where the code lives
 
-| Stage | Path (`helix/src/`) |
-| ----- | ------------------- |
-| Version profiles and data | `versions/` |
-| Pack registry | `core/ir/datapack/` |
-| Author API (`FunctionContext`, `Selector`, `text`, ...) | `core/frontend/` |
-| Typed values | `core/values/` |
-| Command nodes, builders and handlers | `core/commands/<cmd>.ts` |
-| Node base classes | `core/ir/node.ts` |
-| Dispatch and line rendering | `core/ir/commandhandler.ts`, `core/ir/generate.ts` |
-| Per-version rendering | `core/ir/lower/` |
-| Build and passes | `core/codegen/` |
-| Disk write | `core/codegen/write/` |
-| Cost report, simulator, debug sources | `core/report/`, `core/sim/`, `core/debug/` |
-| Entry points | `index.ts` (Node), `browser.ts` (`helix/browser`), `public-api.ts` (shared) |
+| Stage                                                   | Path (`helix/src/`)                                                         |
+| ------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Version profiles and data                               | `versions/`                                                                 |
+| Pack registry                                           | `core/ir/datapack/`                                                         |
+| Author API (`FunctionContext`, `Selector`, `text`, ...) | `core/frontend/`                                                            |
+| Typed values                                            | `core/values/`                                                              |
+| Command nodes, builders and handlers                    | `core/commands/<cmd>.ts`                                                    |
+| Node base classes                                       | `core/ir/node.ts`                                                           |
+| Dispatch and line rendering                             | `core/ir/commandhandler.ts`, `core/ir/generate.ts`                          |
+| Per-version rendering                                   | `core/ir/lower/`                                                            |
+| Build and passes                                        | `core/codegen/`                                                             |
+| Disk write                                              | `core/codegen/write/`                                                       |
+| Cost report, simulator, debug sources                   | `core/report/`, `core/sim/`, `core/debug/`                                  |
+| Entry points                                            | `index.ts` (Node), `browser.ts` (`helix/browser`), `public-api.ts` (shared) |
 
 ## Gotchas when changing the compiler
 

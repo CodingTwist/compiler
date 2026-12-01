@@ -48,7 +48,8 @@ const readsSelector = (e: ExprNode, version: VersionProfile): boolean =>
   some(
     e,
     (n) =>
-      n.kind === "score" && unreadableHolder(renderValue(n.score.target, version)),
+      n.kind === "score" &&
+      unreadableHolder(renderValue(n.score.target, version)),
   );
 
 export class ScoreExprCommand extends CommandHandler<ScoreExprNode> {
@@ -60,7 +61,9 @@ export class ScoreExprCommand extends CommandHandler<ScoreExprNode> {
     // `toScoreOps` throws for compute-only ops, so it's only called when the chain is allowed.
     const forced = !hasCompute(version) || readsSelector(expr, version);
     const chain =
-      forced || !needsCompute(expr) ? toScoreOps(dest, expr, version) : undefined;
+      forced || !needsCompute(expr)
+        ? toScoreOps(dest, expr, version)
+        : undefined;
     if (chain && (forced || chain.length <= MAX_CHAIN)) {
       for (const n of chain) ctx.dispatcher.dispatch(n, ctx);
       return;

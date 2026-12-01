@@ -365,7 +365,11 @@ const PARSERS = {
   "minecraft:loot_modifier": R("LootModifier", "minecraft:loot_modifier"),
   "minecraft:loot_predicate": R("LootPredicate", "minecraft:predicate"),
   // A FunctionRef renders as its id, so commands take one directly.
-  "minecraft:function": { ...R("FunctionId", "minecraft:function"), type: "FunctionId | FunctionRef", ref: true },
+  "minecraft:function": {
+    ...R("FunctionId", "minecraft:function"),
+    type: "FunctionId | FunctionRef",
+    ref: true,
+  },
   "minecraft:dialog": R("Dialog", "minecraft:dialog"),
   "minecraft:heightmap": R("Heightmap", "minecraft:heightmap"),
 
@@ -662,7 +666,9 @@ function hasPath(node, segs, i = 0) {
 
 /** "Not in 1.20.1, 1.20.4." for a path some supported version lacks, else "". */
 function availability(segs) {
-  const missing = VERSION_TREES.filter((v) => !hasPath(v.root, segs)).map((v) => v.id);
+  const missing = VERSION_TREES.filter((v) => !hasPath(v.root, segs)).map(
+    (v) => v.id,
+  );
   return missing.length ? `Not in ${missing.join(", ")}.` : "";
 }
 
@@ -670,7 +676,11 @@ function availability(segs) {
 const syntax = (segs, forceOptional) =>
   segs
     .map((s) =>
-      s.kind === "lit" ? s.value : forceOptional || s.optional ? `[${s.name}]` : `<${s.name}>`,
+      s.kind === "lit"
+        ? s.value
+        : forceOptional || s.optional
+          ? `[${s.name}]`
+          : `<${s.name}>`,
     )
     .join(" ");
 
@@ -678,7 +688,11 @@ const syntax = (segs, forceOptional) =>
 const doc = (pad, lines) =>
   lines.length === 1
     ? `${pad}/** ${lines[0]} */`
-    : [`${pad}/**`, ...lines.map((l) => (l ? `${pad} * ${l}` : `${pad} *`)), `${pad} */`].join("\n");
+    : [
+        `${pad}/**`,
+        ...lines.map((l) => (l ? `${pad} * ${l}` : `${pad} *`)),
+        `${pad} */`,
+      ].join("\n");
 
 function renderMethod(cmd, group, forceOptional) {
   const name = camel(group.litSuffix);
@@ -701,9 +715,15 @@ function renderMethod(cmd, group, forceOptional) {
       .slice(1)
       .map((t) => `${t.id}${t.optional ? "?" : ""}: ${t.type}`)
       .join(", ");
-    const tuple = typed.map((t) => `${t.type}${t.optional ? "?" : ""}`).join(", ");
+    const tuple = typed
+      .map((t) => `${t.type}${t.optional ? "?" : ""}`)
+      .join(", ");
     lines.push(
-      doc("  ", [summary, "", `Leave out \`${typed[0].id}\` to target \`@s\`.`]),
+      doc("  ", [
+        summary,
+        "",
+        `Leave out \`${typed[0].id}\` to target \`@s\`.`,
+      ]),
       `  ${name}(${rest}): this;`,
       `  ${name}(${params}): this;`,
       `  ${name}(...args: unknown[]): this {`,
@@ -833,9 +853,13 @@ declare module "../frontend/context" {
   interface FunctionContext {
 ${doc("    ", [
   COMMAND_SUMMARIES[cmd] ?? `\`${cmd}\``,
-  ...(emptyGroup ? ["", `\`${syntax(entry.segments, otherGroups.length > 0)}\``] : []),
+  ...(emptyGroup
+    ? ["", `\`${syntax(entry.segments, otherGroups.length > 0)}\``]
+    : []),
   ...(subcommands.length ? ["", `Then one of ${subcommands.join(", ")}.`] : []),
-  ...(availability([{ kind: "lit", value: cmd }]) ? ["", availability([{ kind: "lit", value: cmd }])] : []),
+  ...(availability([{ kind: "lit", value: cmd }])
+    ? ["", availability([{ kind: "lit", value: cmd }])]
+    : []),
 ])}
     ${methodName}(${entry.ifaceParams}): ${Cmd}Builder;
   }

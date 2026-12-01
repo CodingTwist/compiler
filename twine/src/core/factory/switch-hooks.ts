@@ -22,11 +22,13 @@ export function switchHooks(
   switches: ModuleSwitches,
 ): (ctx: FunctionContext, ref: ModuleRef, dir: SwitchDir) => void {
   const one = Range.exactly(1);
-  const off = (ref: ModuleRef) => switches.score(graph.nodes.get(ref)!.meta.name);
+  const off = (ref: ModuleRef) =>
+    switches.score(graph.nodes.get(ref)!.meta.name);
   const parent = new Map<ModuleRef, ModuleRef>();
   // ponytail: a shared import follows its first parent's chain only, like gateRewards.
   for (const [ref, node] of graph.nodes)
-    for (const child of node.children) if (!parent.has(child)) parent.set(child, ref);
+    for (const child of node.children)
+      if (!parent.has(child)) parent.set(child, ref);
 
   const made = new Map<string, FunctionRef | undefined>();
   const hookFn = (ref: ModuleRef, dir: SwitchDir): FunctionRef | undefined => {
@@ -45,7 +47,10 @@ export function switchHooks(
         own?.call(instance, ctx);
         for (const { c, fn: kid } of kids) {
           if (gated.has(c))
-            ctx.execute().unlessScoreMatches(off(c), one).run((b) => b.call(kid));
+            ctx
+              .execute()
+              .unlessScoreMatches(off(c), one)
+              .run((b) => b.call(kid));
           else ctx.call(kid);
         }
       });
@@ -58,7 +63,8 @@ export function switchHooks(
     const fn = hookFn(ref, dir);
     if (!fn) return;
     const above: Score[] = [];
-    for (let at = parent.get(ref); at; at = parent.get(at)) if (gated.has(at)) above.push(off(at));
+    for (let at = parent.get(ref); at; at = parent.get(at))
+      if (gated.has(at)) above.push(off(at));
     if (!above.length) return ctx.call(fn);
     let ex = ctx.execute();
     for (const s of above) ex = ex.unlessScoreMatches(s, one);

@@ -33,7 +33,10 @@ function partJson(p: RecipePart, v: VersionProfile): unknown {
       );
     case "result": {
       const key = v.dataVersion >= RECIPE_FLAT_DATA_VERSION ? "id" : "item";
-      const out: Record<string, unknown> = { [key]: ingredientId(p.ing), count: p.count };
+      const out: Record<string, unknown> = {
+        [key]: ingredientId(p.ing),
+        count: p.count,
+      };
       // A result built from a typed item keeps its components (1.20.5+).
       if (p.ing instanceof ItemValue) {
         const components = componentsJson(p.ing.s, v);

@@ -16,14 +16,14 @@ Prefer `ctx.if`, `sel.forEach` and the other [helpers](/guide/concepts/helpers).
 | `.anchored(EntityAnchor.EYES)`                | `anchored`                     |
 | `.in(dim)` / `.align(axes)`                   | `in` / `align`                 |
 
-| Guard (each has an `unless...` twin) | Clause                        |
-| ---------------------------------- | ----------------------------- |
-| `.ifEntity(sel)`                   | `if entity`                   |
-| `.ifBlock(pos, block)`             | `if block`                    |
-| `.ifScoreMatches(score, range)`    | `if score ... matches`          |
-| `.ifScore(a, op, b)`               | `if score ... <op> ...`           |
-| `.ifPredicate(ref)`                | `if predicate`                |
-| `.ifItems(sel, slot, item)`        | `if items entity`             |
+| Guard (each has an `unless...` twin) | Clause                  |
+| ------------------------------------ | ----------------------- |
+| `.ifEntity(sel)`                     | `if entity`             |
+| `.ifBlock(pos, block)`               | `if block`              |
+| `.ifScoreMatches(score, range)`      | `if score ... matches`  |
+| `.ifScore(a, op, b)`                 | `if score ... <op> ...` |
+| `.ifPredicate(ref)`                  | `if predicate`          |
+| `.ifItems(sel, slot, item)`          | `if items entity`       |
 
 | Store                                                    | Clause                        |
 | -------------------------------------------------------- | ----------------------------- |

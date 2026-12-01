@@ -15,7 +15,19 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fetchDataVersions, updateGateTable, ensureMcdoc, walk, matchBracket, parseBody, bare, gatesOf, mergeGates, idList, camel } from "./mcdoc.mjs";
+import {
+  fetchDataVersions,
+  updateGateTable,
+  ensureMcdoc,
+  walk,
+  matchBracket,
+  parseBody,
+  bare,
+  gatesOf,
+  mergeGates,
+  idList,
+  camel,
+} from "./mcdoc.mjs";
 import { conceptFor, conceptImports } from "./nbt-concepts.mjs";
 
 const OUT = path.join("src", "core", "values", "entities.generated.ts");
@@ -54,7 +66,6 @@ const EXTRA_DISPATCH = {
   EntityBase: ["fishing_bobber", "lightning_bolt"],
   ProjectileBase: ["wind_charge"],
 };
-
 
 /** Every `struct X {}` and `dispatch minecraft:entity[...] to ...` in the tree. */
 function parseFile(text) {
@@ -133,7 +144,6 @@ function encoderFor(type, key) {
   return { enc: undefined, ts: "NbtInput" };
 }
 
-
 const pascal = (id) =>
   id
     .replace(/^minecraft:/, "")
@@ -158,10 +168,16 @@ function fieldSource(f) {
 function renameSource(older, newer) {
   const parts = [`key: ${JSON.stringify(newer.key)}`];
   if (newer.enc) parts.push(`encode: ${newer.enc}`);
-  const was = [`key: ${JSON.stringify(older.key)}`, `until: ${JSON.stringify(newer.since)}`];
+  const was = [
+    `key: ${JSON.stringify(older.key)}`,
+    `until: ${JSON.stringify(newer.since)}`,
+  ];
   if (older.enc !== newer.enc) {
     // Without its own encoder the older key would fall back to the newer one's.
-    if (!older.enc) throw new Error(`rename ${older.key} -> ${newer.key}: unencoded older key`);
+    if (!older.enc)
+      throw new Error(
+        `rename ${older.key} -> ${newer.key}: unencoded older key`,
+      );
     was.push(`encode: ${older.enc}`);
   }
   parts.push(`was: { ${was.join(", ")} }`);
@@ -333,10 +349,12 @@ function main(structs, dataVersions) {
     const schema = [
       `/** @internal */\nexport const ${structConst(name)}: EntityNbtSchema<${name}Fields> = {`,
       ...parents(s).map((p) => `  ...${structConst(tsName(p))},`),
-      ...fields.map(ungated).map(
-        (f) =>
-          `  ${f.name}: ${f.rename ? renameSource(f, f.rename) : fieldSource(f)},`,
-      ),
+      ...fields
+        .map(ungated)
+        .map(
+          (f) =>
+            `  ${f.name}: ${f.rename ? renameSource(f, f.rename) : fieldSource(f)},`,
+        ),
       "};",
     ].join("\n");
 

@@ -10,10 +10,10 @@ straight against the vanilla server jar and reads live objects - `Entity.getDelt
 
 ## Two modes
 
-| Mode         | The test is...                          | Run it with           |
-| ------------ | ------------------------------------- | --------------------- |
-| **live**     | TypeScript (`tests/live/*.test.ts`)   | `npm test`            |
-| **gametest** | Java (`agent/tests/proof/*.java`)     | `npm run test:mc`     |
+| Mode         | The test is...                      | Run it with       |
+| ------------ | ----------------------------------- | ----------------- |
+| **live**     | TypeScript (`tests/live/*.test.ts`) | `npm test`        |
+| **gametest** | Java (`agent/tests/proof/*.java`)   | `npm run test:mc` |
 
 Same JVM, same code path. The agent registers every `@Test` method as a test function, plus one
 extra (`proof_live:session`) that opens a socket and serves the TypeScript API from inside a
@@ -22,9 +22,9 @@ running test.
 ### Live
 
 ```ts
-const mc = await useServer(dp);              // boots once per process, ~5s
+const mc = await useServer(dp); // boots once per process, ~5s
 await mc.fn(`proof:${golem.summon.getName()}`, [2, 2, 2]);
-await mc.tick(20);                           // exactly 20 ticks
+await mc.tick(20); // exactly 20 ticks
 const g = await mc.entity({ tag: "golem" });
 expect(g.health).toBeGreaterThan(0);
 expect(g.passengers).toHaveLength(1);
@@ -58,7 +58,7 @@ and helix emits no test JSON.
 - **The server thread is parked between `mc.tick()` calls.** The session test blocks inside a
   `runAtTickTime` callback, so every read sees a settled world and one released permit is
   exactly one tick. Don't reach for `tick freeze` / `tick step`.
-- `GameTestHelper.onEachTick` eagerly schedules a runnable for *every* tick up to the timeout,
+- `GameTestHelper.onEachTick` eagerly schedules a runnable for _every_ tick up to the timeout,
   so it OOMs on a large `max_ticks`. Self-reschedule with `runAtTickTime(getTick() + 1, ...)`.
 - `succeedOnTickWhen(n, ...)` **fails** a condition that was already true before tick `n`. To
   assert state at a tick, use `runAtTickTime(n, ...)` then `succeed()` (the `at` helper in

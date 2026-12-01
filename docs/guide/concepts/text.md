@@ -7,12 +7,12 @@ them.
 ctx.tellraw(Selector.allPlayers(), [text("Hi ").color(Color.GOLD), "there"]);
 ```
 
-| Method                                                 | Effect                          |
-| ------------------------------------------------------ | ------------------------------- |
-| `.color(Color.GOLD)`                                   | colour, or a `"#ff8800"` hex    |
-| `.bold()` / `.italic()`                                | on (pass `false` to force off)  |
-| `.underlined()` / `.strikethrough()` / `.obfuscated()` | other styles                    |
-| `.onClick(event)` / `.onHover(event)`                  | click action / tooltip          |
+| Method                                                 | Effect                         |
+| ------------------------------------------------------ | ------------------------------ |
+| `.color(Color.GOLD)`                                   | colour, or a `"#ff8800"` hex   |
+| `.bold()` / `.italic()`                                | on (pass `false` to force off) |
+| `.underlined()` / `.strikethrough()` / `.obfuscated()` | other styles                   |
+| `.onClick(event)` / `.onHover(event)`                  | click action / tooltip         |
 
 ## Style a message
 
@@ -31,13 +31,13 @@ dp.createFunction("banner").build((ctx) => {
 
 ## Add click and hover
 
-| Helper                 | Action                            |
-| ---------------------- | --------------------------------- |
-| `click.command(node)`  | run a command (a helix command)   |
-| `click.suggest(text)`  | pre-fill the chat box             |
-| `click.url(url)`       | open a URL                        |
-| `click.copy(text)`     | copy to clipboard                 |
-| `hover.text(parts)`    | tooltip                           |
+| Helper                | Action                          |
+| --------------------- | ------------------------------- |
+| `click.command(node)` | run a command (a helix command) |
+| `click.suggest(text)` | pre-fill the chat box           |
+| `click.url(url)`      | open a URL                      |
+| `click.copy(text)`    | copy to clipboard               |
+| `hover.text(parts)`   | tooltip                         |
 
 ```ts compile
 import { Datapack, v26_2, Selector, text, Color, click, hover } from "helix";
@@ -49,7 +49,9 @@ dp.createFunction("menu").build((ctx) => {
     text("[ Teleport to spawn ]")
       .color(Color.GREEN)
       .onClick(click.suggest("/tp @s 0 100 0"))
-      .onHover(hover.text(text("Fills the command in for you").color(Color.GRAY))),
+      .onHover(
+        hover.text(text("Fills the command in for you").color(Color.GRAY)),
+      ),
   ]);
 });
 ```

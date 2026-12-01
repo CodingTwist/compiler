@@ -46,7 +46,11 @@ export class ScoreVec3<S extends number = number> extends ScoreVec3Ops<S> {
 
   /** This vector holding `scale` units per real unit; see {@link Score.scaled}. */
   scaled<K extends number>(scale: K): ScoreVec3<K> {
-    return new ScoreVec3(this.x.scaled(scale), this.y.scaled(scale), this.z.scaled(scale));
+    return new ScoreVec3(
+      this.x.scaled(scale),
+      this.y.scaled(scale),
+      this.z.scaled(scale),
+    );
   }
 
   /**
@@ -126,7 +130,9 @@ function split(
   opts: ScoreVec3NbtOptions | undefined,
   fallback: number,
 ): [number, ScoreVec3NbtOptions] {
-  return typeof scaleOrOpts === "number" ? [scaleOrOpts, opts ?? {}] : [fallback, scaleOrOpts ?? {}];
+  return typeof scaleOrOpts === "number"
+    ? [scaleOrOpts, opts ?? {}]
+    : [fallback, scaleOrOpts ?? {}];
 }
 
 /**

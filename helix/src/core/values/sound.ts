@@ -26,6 +26,9 @@ export const SoundEvent = Object.assign(
      * Same as `INTENTIONALLY_EMPTY`: written as that sound where the game has it, and as a
      * left-out field from 26.4, where a missing sound plays nothing.
      */
-    SILENT: new ResourceId("minecraft:intentionally_empty", "minecraft:sound_event") as SoundEvent,
+    SILENT: new ResourceId(
+      "minecraft:intentionally_empty",
+      "minecraft:sound_event",
+    ) as SoundEvent,
   },
 );

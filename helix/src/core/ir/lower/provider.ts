@@ -49,8 +49,15 @@ export function providerText(p: ProviderBase, v: VersionProfile): string {
 }
 
 function toText(x: unknown): string {
-  if (typeof x === "number" && Number.isInteger(x) && (x | 0) !== x && Math.abs(x) < 1e21) return `${x}.0`;
-  if (typeof x === "number" && Number.isFinite(x) && !Number.isInteger(x)) return float32Text(x);
+  if (
+    typeof x === "number" &&
+    Number.isInteger(x) &&
+    (x | 0) !== x &&
+    Math.abs(x) < 1e21
+  )
+    return `${x}.0`;
+  if (typeof x === "number" && Number.isFinite(x) && !Number.isInteger(x))
+    return float32Text(x);
   if (Array.isArray(x)) return `[${x.map(toText).join(",")}]`;
   if (x !== null && typeof x === "object") {
     const fields = Object.entries(x).filter(([, f]) => f !== undefined);
@@ -65,7 +72,8 @@ export function float32Text(x: number): string {
   const f = Math.fround(x);
   for (let digits = 1; ; digits++) {
     const s = +f.toPrecision(digits);
-    if (Math.fround(s) === f) return Number.isInteger(s) && Math.abs(s) < 1e21 ? `${s}.0` : `${s}`;
+    if (Math.fround(s) === f)
+      return Number.isInteger(s) && Math.abs(s) < 1e21 ? `${s}.0` : `${s}`;
   }
 }
 

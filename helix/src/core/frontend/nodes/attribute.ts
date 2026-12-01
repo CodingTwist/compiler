@@ -67,7 +67,8 @@ export class AttributeRef {
       b.modifierAddAddValue(this.target, this.attribute, id, amount);
     else if (mod.operation === "add_multiplied_base")
       b.modifierAddAddMultipliedBase(this.target, this.attribute, id, amount);
-    else b.modifierAddAddMultipliedTotal(this.target, this.attribute, id, amount);
+    else
+      b.modifierAddAddMultipliedTotal(this.target, this.attribute, id, amount);
     return this;
   }
 
@@ -82,12 +83,18 @@ export class AttributeRef {
 
   /** `attribute ... modifier remove`. */
   remove(mod: AttributeModifier | Id, ctx?: FunctionContext): this {
-    emitInto(ctx).attribute().modifierRemove(this.target, this.attribute, idOf(mod));
+    emitInto(ctx)
+      .attribute()
+      .modifierRemove(this.target, this.attribute, idOf(mod));
     return this;
   }
 
   /** `attribute ... modifier value get`: the modifier's amount as the command's result, times `scale`. */
-  getModifier(mod: AttributeModifier | Id, scale?: number, ctx?: FunctionContext): this {
+  getModifier(
+    mod: AttributeModifier | Id,
+    scale?: number,
+    ctx?: FunctionContext,
+  ): this {
     emitInto(ctx)
       .attribute()
       .modifierValueGet(this.target, this.attribute, idOf(mod), scale);

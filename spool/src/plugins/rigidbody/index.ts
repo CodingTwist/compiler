@@ -19,10 +19,21 @@ import { defineSolve } from "./solve";
 import { definePass, resolvePenetration } from "./passes";
 import { collidePairs, definePairs } from "./pairs";
 import { checkSleep, render, RENDER_INIT } from "./render";
-import { defineImpulse, freeze, spawnBody, thaw, type SpawnOptions } from "./body";
+import {
+  defineImpulse,
+  freeze,
+  spawnBody,
+  thaw,
+  type SpawnOptions,
+} from "./body";
 import { defineRay, raycast } from "./ray";
 import type { Ray } from "../raycast";
-import { pointOnBody, spring, type LocalPoint, type SpringOptions } from "./spring";
+import {
+  pointOnBody,
+  spring,
+  type LocalPoint,
+  type SpringOptions,
+} from "./spring";
 
 export type { RigidTuning } from "./tuning";
 export type { SpawnOptions } from "./body";
@@ -53,7 +64,12 @@ export interface RigidBodies {
   /** Writes where `local` on the executing body is in the world. */
   pointOnBody(ctx: FunctionContext, local: LocalPoint, into: ScoreVec3): void;
   /** Runs `onHit` as the nearest body `ray` meets within `range` blocks, with the hit point. */
-  raycast(ctx: FunctionContext, ray: Ray, range: number, onHit: (ctx: FunctionContext, point: ScoreVec3) => void): void;
+  raycast(
+    ctx: FunctionContext,
+    ray: Ray,
+    range: number,
+    onHit: (ctx: FunctionContext, point: ScoreVec3) => void,
+  ): void;
   /** `@e[tag=rb.body]`. */
   bodies(): Selector;
   /** The executing body's state scores, for game code (position, velocity, ...). */
@@ -68,7 +84,15 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
   const input = { point: s.vector("in_p"), impulse: s.vector("in_j") };
 
   dp.tag("block", PASSTHROUGH, {
-    values: [...(opts.passthrough ?? ["#minecraft:air", "minecraft:water", "minecraft:lava", "minecraft:light", "minecraft:structure_void"])],
+    values: [
+      ...(opts.passthrough ?? [
+        "#minecraft:air",
+        "minecraft:water",
+        "minecraft:lava",
+        "minecraft:light",
+        "minecraft:structure_void",
+      ]),
+    ],
   });
 
   s.fn.init.build((ctx) => {
@@ -100,7 +124,11 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
   });
 
   // No command moves an entity to score coordinates or sets a display's rotation.
-  dp.allow("nbt-write", s.fn.step, "locator move and render merge: one entity write each, no command form");
+  dp.allow(
+    "nbt-write",
+    s.fn.step,
+    "locator move and render merge: one entity write each, no command form",
+  );
 
   for (let i = 0; i < VERTICES; i++) defineDetect(s, t, i);
   for (let i = 0; i < SLOTS; i++) defineSolve(s, t, i);
@@ -140,7 +168,10 @@ declare module "helix" {
 export const rigidbody: KitPlugin = {
   name: "rigidbody",
   install() {
-    Datapack.prototype.rigidbody = function (this: Datapack, opts: RigidOptions = {}) {
+    Datapack.prototype.rigidbody = function (
+      this: Datapack,
+      opts: RigidOptions = {},
+    ) {
       // Asked for on every call, not just the first, so the pack sees each use.
       const home = this.root.plugin("rigidbody");
       const existing = installed.get(this.root);

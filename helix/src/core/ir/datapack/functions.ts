@@ -20,7 +20,11 @@ export class DatapackFunctions extends DatapackCore {
    * Declares a scoreboard objective, created at load. `kind` is its criterion (default
    * `dummy`); asking again for the same name returns the same objective.
    */
-  objective(name: string, kind: ObjectiveKind = "dummy", displayName?: Component) {
+  objective(
+    name: string,
+    kind: ObjectiveKind = "dummy",
+    displayName?: Component,
+  ) {
     const existing = this.objectives.get(name);
 
     if (existing) {
@@ -96,7 +100,11 @@ export class DatapackFunctions extends DatapackCore {
       const result = body(ctx, ...params);
       if (!result) return;
       if (!supportsCommand(this.version, ["return", "run"])) {
-        unsupported(`dp.fn("${id}") returning a score (it needs \`return run\`)`, COMMAND_SINCE["return run"], this.version);
+        unsupported(
+          `dp.fn("${id}") returning a score (it needs \`return run\`)`,
+          COMMAND_SINCE["return run"],
+          this.version,
+        );
       }
       returns = true;
       ctx.returnRun(() => void result.get());

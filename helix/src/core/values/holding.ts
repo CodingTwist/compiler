@@ -41,7 +41,9 @@ export function holdingPredicateName(
 ): string {
   const item = asItem(like);
   // The slot is in the name, so a mainhand and an offhand check of one item don't share a file.
-  const base = slugify(item.baseId()) + (opts.slot && opts.slot !== "mainhand" ? `_${opts.slot}` : "");
+  const base =
+    slugify(item.baseId()) +
+    (opts.slot && opts.slot !== "mainhand" ? `_${opts.slot}` : "");
   // A matchByData item is told apart by its data, so it can't share the base id's file.
   return opts.exact || item.s.matchByData
     ? `zzz/holding/${base}_${shortHash(JSON.stringify(item.s))}`

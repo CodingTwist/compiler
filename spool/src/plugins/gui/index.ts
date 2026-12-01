@@ -27,7 +27,24 @@
  * barrel is gone, the display turns the dropped barrel back into the placer and clears the spilled
  * filler.
  */
-import { Barrel, Block, Datapack, EntityAnchor, Float, Item, ItemDisplay, Marker, Nbt, Pos, Selector, Slot, EntityType, Range, ScoreTarget, Trigger } from "helix";
+import {
+  Barrel,
+  Block,
+  Datapack,
+  EntityAnchor,
+  Float,
+  Item,
+  ItemDisplay,
+  Marker,
+  Nbt,
+  Pos,
+  Selector,
+  Slot,
+  EntityType,
+  Range,
+  ScoreTarget,
+  Trigger,
+} from "helix";
 import type { ItemSlot } from "helix";
 import type { KitPlugin } from "../../plugin";
 import { buildBarrelEdit } from "./barrel-edit";
@@ -42,20 +59,39 @@ import type { Gui, GuiSpec } from "./types";
 const NEXT_VIEW = VIEW.score(ScoreTarget("#next"));
 
 export type { GuiHost } from "./host";
-export type { Gui, GuiSpec, GuiSlot, SocketSlot, ButtonSlot, OutputSlot, CarryOptions, CarryEdit, BarrelEdit, Held } from "./types";
+export type {
+  Gui,
+  GuiSpec,
+  GuiSlot,
+  SocketSlot,
+  ButtonSlot,
+  OutputSlot,
+  CarryOptions,
+  CarryEdit,
+  BarrelEdit,
+  Held,
+} from "./types";
 
 /**
  * The item that places gui `name` built in `dp`: what `dp.gui(name, spec).placer` is. For handing
  * a gui out before it's built.
  */
-export function guiPlacer(dp: Datapack, name: string, spec: Pick<GuiSpec<string>, "title" | "look">): Item {
+export function guiPlacer(
+  dp: Datapack,
+  name: string,
+  spec: Pick<GuiSpec<string>, "title" | "look">,
+): Item {
   const id = dp.group(name).path.replace(/\//g, ".");
   const placer = Item.BARREL.itemName(spec.title).customData({ gui: id });
   if (spec.look) placer.model(spec.look);
   return placer;
 }
 
-function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K>): Gui<K> {
+function defineGui<K extends string>(
+  dp: Datapack,
+  name: string,
+  spec: GuiSpec<K>,
+): Gui<K> {
   const s = guiState(dp);
   const layout = resolveLayout(name, spec);
   const g = dp.group(name);
@@ -65,18 +101,32 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
   // Marked as this GUI's so `clear` never takes a player's own items, and unstackable so
   // one can't be merged onto another without the filler count noticing.
   spec.filler.customData({ gui: id }).maxStackSize(1);
-  for (const b of layout.buttons) b.button.customData({ gui: id }).maxStackSize(1);
+  for (const b of layout.buttons)
+    b.button.customData({ gui: id }).maxStackSize(1);
   spec.locked?.customData({ gui: id, locked: true }).maxStackSize(1);
 
   const slots = Object.fromEntries(
-    Object.entries<{ at: number }>(spec.slots).map(([k, v]) => [k, Slot.container(v.at)]),
+    Object.entries<{ at: number }>(spec.slots).map(([k, v]) => [
+      k,
+      Slot.container(v.at),
+    ]),
   ) as Record<K, ItemSlot>;
 
-  const markers = () => Selector.allEntities().type(EntityType("minecraft:marker")).tag(tag);
+  const markers = () =>
+    Selector.allEntities().type(EntityType("minecraft:marker")).tag(tag);
 
   const reconcile = buildReconcile(g, s, layout, spec, slots, barrelHost);
-  if (spec.edit && layout.output) throw new Error(`gui "${name}": an edit barrel has no output slot`);
-  const edit = spec.edit && buildBarrelEdit(g, s, layout, spec.edit, (spec.slots[spec.edit.show] as { at: number }).at);
+  if (spec.edit && layout.output)
+    throw new Error(`gui "${name}": an edit barrel has no output slot`);
+  const edit =
+    spec.edit &&
+    buildBarrelEdit(
+      g,
+      s,
+      layout,
+      spec.edit,
+      (spec.slots[spec.edit.show] as { at: number }).at,
+    );
   const close = g.createFunction("close").build((ctx) => {
     reconcile.close(ctx);
     edit?.close(ctx);
@@ -87,16 +137,32 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
     // Closed or broken: the marker's job is done.
     ctx
       .execute()
-      .unlessBlock(Pos.here(), Block("minecraft:barrel").state({ open: "true" }))
+      .unlessBlock(
+        Pos.here(),
+        Block("minecraft:barrel").state({ open: "true" }),
+      )
       .run((b) => b.returnRun((r) => r.call(close)));
     reconcile.run(ctx);
     edit?.run(ctx);
   });
-  g.allowNbtRead(tick, "reads the output slot only while a player has the GUI open");
-  s.tick.build((ctx) => ctx.execute().as(markers()).at(Selector.self()).run((b) => b.call(tick)));
+  g.allowNbtRead(
+    tick,
+    "reads the output slot only while a player has the GUI open",
+  );
+  s.tick.build((ctx) =>
+    ctx
+      .execute()
+      .as(markers())
+      .at(Selector.self())
+      .run((b) => b.call(tick)),
+  );
 
   // Filler that gets past `broken` (into a hopper, say) is cleared when a player picks it up.
-  const locked = [spec.filler, ...layout.buttons.map((b) => b.button), ...(spec.locked ? [spec.locked] : [])];
+  const locked = [
+    spec.filler,
+    ...layout.buttons.map((b) => b.button),
+    ...(spec.locked ? [spec.locked] : []),
+  ];
   g.event("stray", Trigger.inventoryChanged(...locked), (ctx) => {
     for (const item of locked) ctx.clear(Selector.self(), item);
   });
@@ -109,7 +175,8 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
 
   // ponytail: lit by the block above, since inside the barrel it renders black; dark if that block is solid.
   const skinTag = `${tag}.skin`;
-  const skins = () => Selector.allEntities().type(EntityType.ITEM_DISPLAY).tag(skinTag);
+  const skins = () =>
+    Selector.allEntities().type(EntityType.ITEM_DISPLAY).tag(skinTag);
   const skin = ItemDisplay({
     ...(spec.look && { item: Item.BARREL.model(spec.look).stackNbt() }),
     itemDisplay: "none",
@@ -121,18 +188,34 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
       scale: [1.002, 1.002, 1.002].map(Float),
     }),
   });
-  const toItems = (c: Record<number, Item>) => Object.entries(c).map(([slot, item]) => ({ slot: Number(slot), item }));
+  const toItems = (c: Record<number, Item>) =>
+    Object.entries(c).map(([slot, item]) => ({ slot: Number(slot), item }));
   const items = toItems(contents);
-  const unfilled = Block("minecraft:barrel").data(Barrel({ components: Nbt({ "minecraft:custom_data": { gui: id } }) }));
+  const unfilled = Block("minecraft:barrel").data(
+    Barrel({ components: Nbt({ "minecraft:custom_data": { gui: id } }) }),
+  );
   const anchor = g.createFunction("anchor").build((ctx) => {
     // Only when empty, so a player's own items are never wiped.
     ctx
       .execute()
       .ifBlock(Pos.here(), unfilled)
       .unlessItemsBlock(Pos.here(), "container.*", Item.ANY)
-      .run((b) => b.data().merge().block(Pos.here(), Barrel({ customName: title, items })));
-    const ours = () => ctx.execute().ifItemsBlock(Pos.here(), Slot.container(layout.idSlot), spec.filler);
-    ours().run((b) => b.data().merge().block(Pos.here(), Barrel({ customName: title })));
+      .run((b) =>
+        b
+          .data()
+          .merge()
+          .block(Pos.here(), Barrel({ customName: title, items })),
+      );
+    const ours = () =>
+      ctx
+        .execute()
+        .ifItemsBlock(Pos.here(), Slot.container(layout.idSlot), spec.filler);
+    ours().run((b) =>
+      b
+        .data()
+        .merge()
+        .block(Pos.here(), Barrel({ customName: title })),
+    );
     ours()
       .align("xyz")
       .positioned(Pos.rel(0.5, 1.5, 0.5))
@@ -141,8 +224,19 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
   });
   s.placed.build((ctx) => ctx.call(anchor));
   // Only for this GUI's placer, so placing anything else costs nothing.
-  g.event("place", Trigger.placedBlock(Block("minecraft:barrel"), undefined, Item.BARREL.customData({ gui: id })), (ctx) =>
-    ctx.execute().anchored(EntityAnchor.EYES).positioned(Pos.local(0, 0, 0)).run((b) => b.call(s.scan)),
+  g.event(
+    "place",
+    Trigger.placedBlock(
+      Block("minecraft:barrel"),
+      undefined,
+      Item.BARREL.customData({ gui: id }),
+    ),
+    (ctx) =>
+      ctx
+        .execute()
+        .anchored(EntityAnchor.EYES)
+        .positioned(Pos.local(0, 0, 0))
+        .run((b) => b.call(s.scan)),
   );
   // Opening one too, so barrels placed before the display existed get one.
   // Before the marker check, so a bench opened before it was filled gets its marker now.
@@ -159,7 +253,11 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
   // Links the opener to this barrel's marker, so the GUI can reach whoever has it open.
   s.hit.build((ctx) => {
     const marker = () => markers().distance(Range.atMost(0.1)).limit(1);
-    const centre = () => ctx.execute().align("xyz").positioned(Pos.rel(0.5, 0.5, 0.5));
+    const centre = () =>
+      ctx
+        .execute()
+        .align("xyz")
+        .positioned(Pos.rel(0.5, 0.5, 0.5));
     centre()
       .as(marker())
       .unlessScoreMatches(VIEW.score(Selector.self()), Range.atLeast(1))
@@ -167,19 +265,34 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
         NEXT_VIEW.add(1);
         VIEW.score(Selector.self()).assign(NEXT_VIEW);
       });
-    centre().run(() => VIEW.score(Selector.self()).assign(VIEW.score(marker())));
+    centre().run(() =>
+      VIEW.score(Selector.self()).assign(VIEW.score(marker())),
+    );
   });
 
   // Runs as each item near a broken barrel: its own drop keeps only its name, so it becomes the placer.
   const spilled = g.createFunction("spilled").build((ctx) => {
-    ctx.execute().ifItems(Selector.self(), Slot.CONTENTS, Item.BARREL.named(title)).run((b) =>
-      b.item().replaceEntityWith(Selector.self(), Slot.CONTENTS, placer),
-    );
-    for (const item of locked) ctx.execute().ifItems(Selector.self(), Slot.CONTENTS, item).run((b) => b.kill(Selector.self()));
+    ctx
+      .execute()
+      .ifItems(Selector.self(), Slot.CONTENTS, Item.BARREL.named(title))
+      .run((b) =>
+        b.item().replaceEntityWith(Selector.self(), Slot.CONTENTS, placer),
+      );
+    for (const item of locked)
+      ctx
+        .execute()
+        .ifItems(Selector.self(), Slot.CONTENTS, item)
+        .run((b) => b.kill(Selector.self()));
   });
   const broken = g.createFunction("broken").build((ctx) => {
-    const near = Selector.allEntities().type(EntityType.ITEM).distance(Range.atMost(1.5));
-    ctx.execute().positioned(Pos.rel(0, -1, 0)).as(near).run((b) => b.call(spilled));
+    const near = Selector.allEntities()
+      .type(EntityType.ITEM)
+      .distance(Range.atMost(1.5));
+    ctx
+      .execute()
+      .positioned(Pos.rel(0, -1, 0))
+      .as(near)
+      .run((b) => b.call(spilled));
     ctx.kill(Selector.self());
   });
   s.tick.build((ctx) =>
@@ -190,25 +303,55 @@ function defineGui<K extends string>(dp: Datapack, name: string, spec: GuiSpec<K
       .unlessBlock(Pos.rel(0, -1, 0), Block("minecraft:barrel"))
       .run((b) => b.call(broken)),
   );
-  const block = Block("minecraft:barrel").data(Barrel({ customName: title, items }));
+  const block = Block("minecraft:barrel").data(
+    Barrel({ customName: title, items }),
+  );
   return {
     placer,
     slots,
     place: (ctx) => void ctx.setblock(Pos.here(), block),
     carry: (item, opts) => {
       const cart = g.group("cart");
-      const showAt = opts?.edit && (spec.slots[opts.edit.show] as { at: number }).at;
+      const showAt =
+        opts?.edit && (spec.slots[opts.edit.show] as { at: number }).at;
       const extra = Object.values(opts?.edit?.slots ?? {});
-      for (const slot of extra) if ("button" in slot) slot.button.customData({ gui: id }).maxStackSize(1);
-      const cartLayout = showAt === undefined ? layout : editLayout(layout, showAt, extra);
-      const cartSpec = showAt === undefined ? spec : { ...spec, preview: undefined };
-      const reconcile = buildReconcile(cart, s, cartLayout, cartSpec, slots, cartHost);
-      const cartItems = showAt === undefined ? items : toItems(placerContents(cartLayout, spec.filler));
+      for (const slot of extra)
+        if ("button" in slot)
+          slot.button.customData({ gui: id }).maxStackSize(1);
+      const cartLayout =
+        showAt === undefined ? layout : editLayout(layout, showAt, extra);
+      const cartSpec =
+        showAt === undefined ? spec : { ...spec, preview: undefined };
+      const reconcile = buildReconcile(
+        cart,
+        s,
+        cartLayout,
+        cartSpec,
+        slots,
+        cartHost,
+      );
+      const cartItems =
+        showAt === undefined
+          ? items
+          : toItems(placerContents(cartLayout, spec.filler));
       const cartTitle = menuTitle(dp, cartLayout, opts?.title ?? spec.title, {
         background: opts?.background ?? spec.background,
         ghostOpacity: spec.ghostOpacity,
       });
-      return buildCarry(cart, s, { id, title: cartTitle, items: cartItems, layout: cartLayout, reconcile: reconcile.run, showAt }, item, opts);
+      return buildCarry(
+        cart,
+        s,
+        {
+          id,
+          title: cartTitle,
+          items: cartItems,
+          layout: cartLayout,
+          reconcile: reconcile.run,
+          showAt,
+        },
+        item,
+        opts,
+      );
     },
   };
 }

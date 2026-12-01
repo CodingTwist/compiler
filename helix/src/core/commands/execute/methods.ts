@@ -100,7 +100,11 @@ FunctionContext.prototype.whenItems = function (
   build: (ctx: FunctionContext) => void,
   mode: Cond = "if",
 ): void {
-  notePlumbing(this.fn, "whenItems", "use ctx.if(target.slot(slot).has(item), build)");
+  notePlumbing(
+    this.fn,
+    "whenItems",
+    "use ctx.if(target.slot(slot).has(item), build)",
+  );
   const chain = this.execute();
   (mode === "if" ? chain.ifItems : chain.unlessItems).call(
     chain,
@@ -119,7 +123,9 @@ FunctionContext.prototype.dispatchScore = function (
   const branch = (range: Range, build: (ctx: FunctionContext) => void) =>
     this.execute().ifScoreMatches(score, range).returnRun(build);
   // Overlapping cases rely on first-match order, so only disjoint ones split; they can go in any order.
-  const sorted = [...cases].sort((a, b) => (a.range.min ?? -Infinity) - (b.range.min ?? -Infinity));
+  const sorted = [...cases].sort(
+    (a, b) => (a.range.min ?? -Infinity) - (b.range.min ?? -Infinity),
+  );
   if (cases.length <= DISPATCH_LEAF || !disjoint(sorted)) {
     for (const { range, fn } of cases)
       branch(range, (x) => (typeof fn === "function" ? fn(x) : x.call(fn)));
@@ -137,6 +143,8 @@ function disjoint(cases: readonly DispatchCase[]): boolean {
   return cases.every(({ range }, i) => {
     const next = cases[i + 1]?.range;
     if (!next) return true;
-    return range.max !== undefined && next.min !== undefined && range.max < next.min;
+    return (
+      range.max !== undefined && next.min !== undefined && range.max < next.min
+    );
   });
 }

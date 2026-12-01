@@ -12,9 +12,15 @@ describe("difficulty", () => {
     dp.public("go").build((ctx) => ctx.call(fn));
     const files = buildDatapack(dp);
     const text = (path: string) => String(files.get(`data/test/${path}`));
-    expect(text("function/load.mcfunction").match(/run difficulty/g)).toHaveLength(1);
+    expect(
+      text("function/load.mcfunction").match(/run difficulty/g),
+    ).toHaveLength(1);
     // One-command level bodies inline into the dispatch, which ends `go`, so it lands there.
-    expect(text("function/go.mcfunction")).toContain("matches 3 run return run say hard");
-    expect(text("function/go.mcfunction")).toContain("matches 1 run return run say easy");
+    expect(text("function/go.mcfunction")).toContain(
+      "matches 3 run return run say hard",
+    );
+    expect(text("function/go.mcfunction")).toContain(
+      "matches 1 run return run say easy",
+    );
   });
 });

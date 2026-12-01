@@ -6,10 +6,15 @@ import { dp, objective } from "../pack";
 
 let mc: Mc;
 beforeAll(async () => void (mc = await useServer(dp)), 300_000);
-afterAll(async () => void (await mc?.cmd("gamerule max_command_sequence_length 65536")));
+afterAll(
+  async () =>
+    void (await mc?.cmd("gamerule max_command_sequence_length 65536")),
+);
 
 it("reads a score through a registered provider id, as inline", async () => {
-  expect(buildDatapack(dp).get("data/proof/function/compute_interned.mcfunction")).toMatch(/"proof:zzz\/\w+"/);
+  expect(
+    buildDatapack(dp).get("data/proof/function/compute_interned.mcfunction"),
+  ).toMatch(/"proof:zzz\/\w+"/);
   await mc.cmd(`scoreboard players set #r ${objective} 6`);
   await mc.cmd(`scoreboard players set #q ${objective} 4`);
   await mc.cmd("function proof:compute_interned");
@@ -30,7 +35,9 @@ async function stopsAt(fn: string, limit: number) {
 
   const sim = new Sim(buildDatapack(dp), { commandLimit: limit });
   sim.setScore("#n", objective, 0);
-  if (fn === "chain/forked") for (let k = 0; k < 3; k++) sim.summon("marker", [0, 0, 0], { Tags: ["proof.fork"] });
+  if (fn === "chain/forked")
+    for (let k = 0; k < 3; k++)
+      sim.summon("marker", [0, 0, 0], { Tags: ["proof.fork"] });
   sim.run(`function proof:${fn}`);
   return { game, sim: sim.score("#n", objective) };
 }
@@ -42,9 +49,13 @@ for (const [fn, limit] of [
   ["chain/forked", 13],
 ] as const) {
   it(`stops ${fn} where the game does`, async () => {
-    if (fn === "chain/forked") await mc.cmd("summon marker ~ ~ ~ {Tags:[proof.fork]}"), await mc.cmd("summon marker ~ ~ ~ {Tags:[proof.fork]}"), await mc.cmd("summon marker ~ ~ ~ {Tags:[proof.fork]}");
+    if (fn === "chain/forked")
+      (await mc.cmd("summon marker ~ ~ ~ {Tags:[proof.fork]}"),
+        await mc.cmd("summon marker ~ ~ ~ {Tags:[proof.fork]}"),
+        await mc.cmd("summon marker ~ ~ ~ {Tags:[proof.fork]}"));
     const { game, sim } = await stopsAt(fn, limit);
-    if (fn === "chain/forked") await mc.cmd("kill @e[type=marker,tag=proof.fork]");
+    if (fn === "chain/forked")
+      await mc.cmd("kill @e[type=marker,tag=proof.fork]");
     expect(game).toBeGreaterThan(0);
     expect(sim).toBe(game);
   });

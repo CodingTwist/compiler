@@ -10,15 +10,15 @@ which is why the playground can run helix in a browser.
 
 ## Where the code lives
 
-| Stage         | Folder (`helix/src/core/`)                  |
-| ------------- | ------------------------------------------- |
-| Fluent API    | `frontend/`                                 |
-| Nodes + handlers | `commands/<cmd>.ts`, base classes in `ir/node.ts` |
-| Dispatch      | `ir/commandhandler.ts`, `ir/generate.ts`    |
-| Values        | `values/`                                   |
-| Per-version rendering | `ir/lower/`                         |
-| Build + passes | `codegen/`                                 |
-| Disk write    | `codegen/write/`                            |
+| Stage                 | Folder (`helix/src/core/`)                        |
+| --------------------- | ------------------------------------------------- |
+| Fluent API            | `frontend/`                                       |
+| Nodes + handlers      | `commands/<cmd>.ts`, base classes in `ir/node.ts` |
+| Dispatch              | `ir/commandhandler.ts`, `ir/generate.ts`          |
+| Values                | `values/`                                         |
+| Per-version rendering | `ir/lower/`                                       |
+| Build + passes        | `codegen/`                                        |
+| Disk write            | `codegen/write/`                                  |
 
 Diagrams of each stage are in `helix/diagrams/` (PlantUML).
 

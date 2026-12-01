@@ -167,14 +167,26 @@ function publish(root: string, report: ReportJson): void {
         severity,
       );
     else
-      push(configFile, 0, 0, f.source ? `${message}\n(from ${f.source})` : message, code, severity);
+      push(
+        configFile,
+        0,
+        0,
+        f.source ? `${message}\n(from ${f.source})` : message,
+        code,
+        severity,
+      );
   };
 
   const multi = report.packs.length > 1;
   for (const pack of report.packs) {
     const target = multi ? `${pack.target}: ` : "";
     for (const e of pack.errors ?? [])
-      place(e, `${target}${e.message}`, "build-error", vscode.DiagnosticSeverity.Error);
+      place(
+        e,
+        `${target}${e.message}`,
+        "build-error",
+        vscode.DiagnosticSeverity.Error,
+      );
     for (const l of pack.lints)
       place(l, `${target}${l.hint}${details(l)}`, l.rule ?? "lint");
     for (const w of pack.warnings) {

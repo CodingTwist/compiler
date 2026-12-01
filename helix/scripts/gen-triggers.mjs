@@ -22,7 +22,13 @@ import {
 } from "./mcdoc.mjs";
 import { conceptFor, conceptImports } from "./nbt-concepts.mjs";
 
-const OUT = path.join("src", "core", "values", "advancement", "triggers.generated.ts");
+const OUT = path.join(
+  "src",
+  "core",
+  "values",
+  "advancement",
+  "triggers.generated.ts",
+);
 
 // --- parse -------------------------------------------------------------------------
 
@@ -51,7 +57,12 @@ function arms(inner) {
     }
     const body = inner.slice(i, j).trim();
     i = j + 1;
-    if (body) out.push({ gates: gatesOf(attrs), deprecated: attrs.some((a) => a.startsWith("deprecated")), body });
+    if (body)
+      out.push({
+        gates: gatesOf(attrs),
+        deprecated: attrs.some((a) => a.startsWith("deprecated")),
+        body,
+      });
   }
   return out;
 }
@@ -66,11 +77,16 @@ function parse(text) {
   const structs = new Map();
   for (const m of text.matchAll(/^struct\s+(\w+)\s*\{/gm)) {
     const open = m.index + m[0].length - 1;
-    structs.set(m[1], parseBody(text.slice(open + 1, matchBracket(text, open))));
+    structs.set(
+      m[1],
+      parseBody(text.slice(open + 1, matchBracket(text, open))),
+    );
   }
   // `type X = AllOptional<...>` / `ParitalRequired<...>` (sic): the trigger condition types.
   const types = new Map();
-  for (const m of text.matchAll(/^type\s+(\w+)\s*=\s*(AllOptional|ParitalRequired)<\s*/gm)) {
+  for (const m of text.matchAll(
+    /^type\s+(\w+)\s*=\s*(AllOptional|ParitalRequired)<\s*/gm,
+  )) {
     const at = m.index + m[0].length;
     let body;
     if (text.startsWith("struct", at)) {
@@ -116,37 +132,66 @@ function entriesOf(body, structs) {
 function flatten(entries, structs, outer = {}) {
   return entries.flatMap((e) => {
     const g = mergeGates(outer, e);
-    if (e.kind === "spread") return flatten(structs.get(e.name) ?? [], structs, g);
+    if (e.kind === "spread")
+      return flatten(structs.get(e.name) ?? [], structs, g);
     return [{ ...e, since: g.since, until: g.until }];
   });
 }
 
 // --- mcdoc type -> kind ------------------------------------------------------------
 
-const LIST_REFS = { BlockListRef: "block", RecipeListRef: "recipe", LootTableListRef: "loot_table" };
+const LIST_REFS = {
+  BlockListRef: "block",
+  RecipeListRef: "recipe",
+  LootTableListRef: "loot_table",
+};
 
 /** `{ kind, ts, list?, keys? }`: how the IR lowers the field, and its author-facing type. */
 function kindOf(type, key) {
   const t = type.replace(/\s+/g, " ").trim();
-  const plain = t.replace(/#\[[^\]]*\]/g, "").replace(/\s+/g, " ").trim();
+  const plain = t
+    .replace(/#\[[^\]]*\]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   const id = (registry, list) => {
     const c = conceptFor(`#[id="${registry}"] string`, "string", key)?.ts;
-    const ts = c ? (list ? `IdList<${c}>` : `string | ${c}`) : list ? "IdList" : "string";
+    const ts = c
+      ? list
+        ? `IdList<${c}>`
+        : `string | ${c}`
+      : list
+        ? "IdList"
+        : "string";
     return { kind: "id", ts, ...(list && { list: true }) };
   };
-  if (plain === "AdvancementEntityPredicate") return { kind: "entity", ts: "EntityPredicateSpec | Predicate" };
-  if (plain === "[AdvancementEntityPredicate]") return { kind: "entities", ts: "readonly (EntityPredicateSpec | Predicate)[]" };
-  if (plain === "AdvancementLocationPredicate") return { kind: "location", ts: "LocationSpec | Predicate" };
-  if (plain === "LocationPredicate") return { kind: "position", ts: "LocationSpec" };
+  if (plain === "AdvancementEntityPredicate")
+    return { kind: "entity", ts: "EntityPredicateSpec | Predicate" };
+  if (plain === "[AdvancementEntityPredicate]")
+    return {
+      kind: "entities",
+      ts: "readonly (EntityPredicateSpec | Predicate)[]",
+    };
+  if (plain === "AdvancementLocationPredicate")
+    return { kind: "location", ts: "LocationSpec | Predicate" };
+  if (plain === "LocationPredicate")
+    return { kind: "position", ts: "LocationSpec" };
   if (plain === "ItemPredicate") return { kind: "item", ts: "ItemLike" };
-  if (/^\[ItemPredicate\]/.test(plain)) return { kind: "items", ts: "readonly ItemLike[]" };
+  if (/^\[ItemPredicate\]/.test(plain))
+    return { kind: "items", ts: "readonly ItemLike[]" };
   if (/^MinMaxBounds<\w+>$/.test(plain)) return { kind: "bound", ts: "Bound" };
-  if (plain === "DistancePredicate") return { kind: "distance", ts: "DistanceSpec" };
-  if (plain === "EntityEffectsPredicate") return { kind: "effects", ts: "readonly EffectSpec[]" };
+  if (plain === "DistancePredicate")
+    return { kind: "distance", ts: "DistanceSpec" };
+  if (plain === "EntityEffectsPredicate")
+    return { kind: "effects", ts: "readonly EffectSpec[]" };
   if (plain === "DamagePredicate") return { kind: "damage", ts: "DamageSpec" };
-  if (plain === "DamageSourcePredicate") return { kind: "damageSource", ts: "DamageSourceSpec" };
+  if (plain === "DamageSourcePredicate")
+    return { kind: "damageSource", ts: "DamageSourceSpec" };
   if (/^int\b/.test(plain)) return { kind: "int", ts: "number" };
-  if (/PotionsPredicate/.test(plain)) return { kind: "potion", ts: `IdList<${conceptFor('#[id="potion"] string', "string", key).ts}>` };
+  if (/PotionsPredicate/.test(plain))
+    return {
+      kind: "potion",
+      ts: `IdList<${conceptFor('#[id="potion"] string', "string", key).ts}>`,
+    };
   if (LIST_REFS[plain]) return id(LIST_REFS[plain], true);
   const reg = /#\[id="([^"]+)"\]\s*string$/.exec(t);
   if (reg) return id(reg[1], false);
@@ -154,13 +199,23 @@ function kindOf(type, key) {
   if (plain.startsWith("struct")) {
     const open = type.indexOf("{");
     const inner = parseBody(type.slice(open + 1, matchBracket(type, open)));
-    if (inner.every((f) => f.kind === "field" && /^MinMaxBounds</.test(f.type.trim()))) {
+    if (
+      inner.every(
+        (f) => f.kind === "field" && /^MinMaxBounds</.test(f.type.trim()),
+      )
+    ) {
       const keys = inner.map((f) => f.key);
-      const ts = inner.map((f) => `${docBlock(f.docs, "      ")}      ${camel(f.key)}?: Bound;`).join("\n");
+      const ts = inner
+        .map(
+          (f) => `${docBlock(f.docs, "      ")}      ${camel(f.key)}?: Bound;`,
+        )
+        .join("\n");
       return { kind: "bounds", ts: `{\n${ts}\n    }`, keys };
     }
   }
-  throw new Error(`gen-triggers: no kind for \`${key}: ${t}\`; add one to kindOf`);
+  throw new Error(
+    `gen-triggers: no kind for \`${key}: ${t}\`; add one to kindOf`,
+  );
 }
 
 // --- build -------------------------------------------------------------------------
@@ -168,22 +223,37 @@ function kindOf(type, key) {
 /** One trigger's fields, with renames merged and the block + state pair folded into one. */
 function fieldsOf(raw) {
   const fields = [];
-  const states = raw.find((f) => f.key === "state" && /block_states/.test(f.type));
+  const states = raw.find(
+    (f) => f.key === "state" && /block_states/.test(f.type),
+  );
   for (const f of raw) {
     if (f === states) continue;
     const g = trim(f);
     if (!g) continue;
-    const isBlock = /#\[id="block"\]\s*string$|^BlockListRef$/.test(f.type.trim());
-    const k = isBlock ? { kind: "block", ts: "BlockValue" } : kindOf(f.type, f.key);
+    const isBlock = /#\[id="block"\]\s*string$|^BlockListRef$/.test(
+      f.type.trim(),
+    );
+    const k = isBlock
+      ? { kind: "block", ts: "BlockValue" }
+      : kindOf(f.type, f.key);
     if (isBlock && /ListRef/.test(f.type)) k.list = true;
-    const field = { name: camel(f.key), key: f.key, required: !f.optional, docs: f.docs, ...k, ...g };
+    const field = {
+      name: camel(f.key),
+      key: f.key,
+      required: !f.optional,
+      docs: f.docs,
+      ...k,
+      ...g,
+    };
     if (isBlock && states) {
       field.name = "block";
       const sg = trim(states);
       if (sg?.since) field.stateSince = sg.since;
     }
     // A key renamed at a version (`recipe_id` until 26.3, `recipes` since): one field.
-    const prior = fields.find((p) => p.until && p.until === g.since && p.kind === field.kind);
+    const prior = fields.find(
+      (p) => p.until && p.until === g.since && p.kind === field.kind,
+    );
     if (prior) {
       Object.assign(prior, {
         name: field.name,
@@ -203,13 +273,17 @@ function fieldsOf(raw) {
 
 const docBlock = (docs, indent) =>
   docs.length
-    ? `${indent}/** ${docs.join(" ").replace(/\s*\\\s*/g, " ").replace(/\*\//g, "* /")} */\n`
+    ? `${indent}/** ${docs
+        .join(" ")
+        .replace(/\s*\\\s*/g, " ")
+        .replace(/\*\//g, "* /")} */\n`
     : "";
 
 function main({ structs, types, dispatches }, dataVersions) {
   const gateVersions = new Set();
   const note = (g) => {
-    for (const v of [g.since, g.until, g.was?.until, g.stateSince]) if (v) gateVersions.add(v);
+    for (const v of [g.since, g.until, g.was?.until, g.stateSince])
+      if (v) gateVersions.add(v);
   };
   const triggers = [];
   for (const d of dispatches) {
@@ -227,20 +301,33 @@ function main({ structs, types, dispatches }, dataVersions) {
   const conds = triggers.map((t) => {
     const body = t.fields
       .map((f) => {
-        const gate = [f.since && `${f.since}+`, f.until && `before ${f.until}`].filter(Boolean).join(", ");
+        const gate = [f.since && `${f.since}+`, f.until && `before ${f.until}`]
+          .filter(Boolean)
+          .join(", ");
         const docs = [...f.docs, ...(gate ? [`(${gate}.)`] : [])];
         return `${docBlock(docs, "    ")}    ${f.name}${f.required ? "" : "?"}: ${f.ts};`;
       })
       .join("\n");
-    const gate = [t.gate.since && `${t.gate.since}+`, t.gate.until && `before ${t.gate.until}`].filter(Boolean).join(", ");
-    const docs = [`\`minecraft:${t.id}\`${t.docs.length ? `: ${t.docs.join(" ")}` : "."}`, ...(gate ? [`(${gate}.)`] : [])];
+    const gate = [
+      t.gate.since && `${t.gate.since}+`,
+      t.gate.until && `before ${t.gate.until}`,
+    ]
+      .filter(Boolean)
+      .join(", ");
+    const docs = [
+      `\`minecraft:${t.id}\`${t.docs.length ? `: ${t.docs.join(" ")}` : "."}`,
+      ...(gate ? [`(${gate}.)`] : []),
+    ];
     return `${docBlock(docs, "  ")}  ${t.id}: {${body ? `\n${body}\n  ` : ""}};`;
   });
 
   const lit = (o) =>
     `{ ${Object.entries(o)
       .filter(([, x]) => x !== undefined && x !== false)
-      .map(([k, x]) => `${k}: ${typeof x === "object" ? (Array.isArray(x) ? JSON.stringify(x) : lit(x)) : JSON.stringify(x)}`)
+      .map(
+        ([k, x]) =>
+          `${k}: ${typeof x === "object" ? (Array.isArray(x) ? JSON.stringify(x) : lit(x)) : JSON.stringify(x)}`,
+      )
       .join(", ")} }`;
   const schema = triggers.map((t) => {
     const fields = t.fields.map(
@@ -272,5 +359,8 @@ function main({ structs, types, dispatches }, dataVersions) {
 }
 
 const root = await ensureMcdoc();
-const text = fs.readFileSync(path.join(root, "java", "data", "advancement", "trigger.mcdoc"), "utf-8");
+const text = fs.readFileSync(
+  path.join(root, "java", "data", "advancement", "trigger.mcdoc"),
+  "utf-8",
+);
 main(parse(text), await fetchDataVersions());

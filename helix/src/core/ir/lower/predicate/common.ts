@@ -19,7 +19,7 @@ export function since(
   what: string,
 ): void {
   if (version.dataVersion < DV[from]) {
-unsupported(`Predicate ${what}`, from, version);
+    unsupported(`Predicate ${what}`, from, version);
   }
 }
 
@@ -32,7 +32,12 @@ export function conditionKey(
   version: VersionProfile,
   id: string,
 ): PredicateJson {
-  checkRegistryId(version, "loot_condition_type", `minecraft:${id}`, `Predicate condition minecraft:${id}`);
+  checkRegistryId(
+    version,
+    "loot_condition_type",
+    `minecraft:${id}`,
+    `Predicate condition minecraft:${id}`,
+  );
   return version.dataVersion >= CONDITION_TYPE_DATA_VERSION
     ? { type: `minecraft:${id}` }
     : { condition: `minecraft:${id}` };

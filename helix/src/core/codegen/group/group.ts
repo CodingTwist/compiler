@@ -41,7 +41,11 @@ export function groupExecutePrefixes(dp: Datapack): void {
       const source = body[0].source;
       // The comment above the run stays in the caller, so the child restates it.
       if (dp.debug.comments && source)
-        body.unshift({ text: `# ${source}`, source: undefined, info: COMMENT_LINE });
+        body.unshift({
+          text: `# ${source}`,
+          source: undefined,
+          info: COMMENT_LINE,
+        });
       const clauses = part.shared.map((c) => c.text);
       let child: string;
       do child = privateChild(name, `group_${n++}`, dp.layout);
@@ -71,10 +75,7 @@ export function groupExecutePrefixes(dp: Datapack): void {
       queue.push(child);
       const callText = underClauses(clauses, functionCall(dp, child));
       const info = chainLine(part.shared, callLine(child));
-      return [
-        ...part.lines.slice(0, lead),
-        { text: callText, source, info },
-      ];
+      return [...part.lines.slice(0, lead), { text: callText, source, info }];
     };
 
     const out: Line[] = [];

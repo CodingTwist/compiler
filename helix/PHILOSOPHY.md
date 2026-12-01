@@ -37,15 +37,15 @@ of the same shape.
 
 **Reuse the existing value/builder types; do not invent parallel ones:**
 
-| Concept                                | Type                                                | Location                                                                                                                              |
-| -------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Selector                               | `Selector`                                          | [src/core/frontend/nodes/selector/](src/core/frontend/nodes/selector/)                                                                |
-| Resource location (generic)            | `Id` / `IdValue`                                    | [src/core/values/id.ts](src/core/values/id.ts)                                                                                        |
+| Concept                                  | Type                                                  | Location                                                                                                                              |
+| ---------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Selector                                 | `Selector`                                            | [src/core/frontend/nodes/selector/](src/core/frontend/nodes/selector/)                                                                |
+| Resource location (generic)              | `Id` / `IdValue`                                      | [src/core/values/id.ts](src/core/values/id.ts)                                                                                        |
 | Registry entry (biome, enchantment, ...) | `Biome`, `Enchantment`, ... - branded `ResourceId<R>` | [src/core/values/resource.ts](src/core/values/resource.ts) + generated [resource.generated.ts](src/core/values/resource.generated.ts) |
-| NBT + NBT path                         | `Nbt` / `NbtPath`                                   | [src/core/values/nbt/](src/core/values/nbt/)                                                                                          |
-| Position                               | `Pos`                                               | [src/core/values/pos.ts](src/core/values/pos.ts)                                                                                      |
-| Block                                  | `Block`                                             | [src/core/values/block.ts](src/core/values/block.ts)                                                                                  |
-| Item                                   | `Item`                                              | [src/core/values/item/](src/core/values/item/)                                                                                        |
+| NBT + NBT path                           | `Nbt` / `NbtPath`                                     | [src/core/values/nbt/](src/core/values/nbt/)                                                                                          |
+| Position                                 | `Pos`                                                 | [src/core/values/pos.ts](src/core/values/pos.ts)                                                                                      |
+| Block                                    | `Block`                                               | [src/core/values/block.ts](src/core/values/block.ts)                                                                                  |
+| Item                                     | `Item`                                                | [src/core/values/item/](src/core/values/item/)                                                                                        |
 
 **Don't flatten distinct concepts to a generic type either.** A `biome` argument is
 `Biome`, not `Id`; an `enchantment` is `Enchantment`. The Brigadier tree records the

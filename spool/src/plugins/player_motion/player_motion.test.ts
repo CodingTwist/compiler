@@ -12,7 +12,9 @@ type EnchEffect = {
 
 function build() {
   // Inlining off: these tests check the plugin's own functions by name.
-  const dp = new Datapack("test", v26_2, undefined, { optimize: { inline: false } });
+  const dp = new Datapack("test", v26_2, undefined, {
+    optimize: { inline: false },
+  });
   const pm = dp.playerMotion();
   dp.report(); // populate dp.files
   return { dp, pm };
@@ -101,9 +103,15 @@ describe("dp.playerMotion (kit)", () => {
     expect(g).toContain(
       "execute if predicate test:internal/large_global run return fail",
     );
-    expect(g).toContain("function test:zzzplugin/player_motion/math/global/convert_to_local");
+    expect(g).toContain(
+      "function test:zzzplugin/player_motion/math/global/convert_to_local",
+    );
     expect(
-      g.trimEnd().endsWith("return run function test:zzzplugin/player_motion/launch/main"),
+      g
+        .trimEnd()
+        .endsWith(
+          "return run function test:zzzplugin/player_motion/launch/main",
+        ),
     ).toBe(true);
   });
 
@@ -138,9 +146,11 @@ describe("dp.playerMotion (kit)", () => {
     expect(leap).toContain(
       "scoreboard players set $z player_motion.api.launch 20000",
     );
-    expect(leap.trimEnd().endsWith("function test:zzzplugin/player_motion/launch_global_xyz")).toBe(
-      true,
-    );
+    expect(
+      leap
+        .trimEnd()
+        .endsWith("function test:zzzplugin/player_motion/launch_global_xyz"),
+    ).toBe(true);
   });
 
   it("launch/main gates the gamemode-swap trigger behind a read-and-clear #sustain flag", () => {

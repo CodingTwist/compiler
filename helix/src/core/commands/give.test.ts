@@ -38,9 +38,9 @@ describe("PlayerGiveCommand - registry validation", () => {
   });
 
   it("throws naming the version for an unknown item id", () => {
-    expect(() => give(v1_21_4, { id: Item.of("minecraft:not_a_real_item") })).toThrow(
-      /minecraft:not_a_real_item.*1\.21\.4/,
-    );
+    expect(() =>
+      give(v1_21_4, { id: Item.of("minecraft:not_a_real_item") }),
+    ).toThrow(/minecraft:not_a_real_item.*1\.21\.4/);
   });
 });
 
@@ -78,7 +78,9 @@ describe("playerGive", () => {
     const { Item } = await import("../values/item");
     const dp = new Datapack("testpack", v1_21_4);
     const arrow = Item.ARROW;
-    dp.createFunction("give").build((ctx) => ctx.playerGive(Selector.self(), arrow, 16));
+    dp.createFunction("give").build((ctx) =>
+      ctx.playerGive(Selector.self(), arrow, 16),
+    );
     expect(arrow.getCount()).toBeUndefined();
   });
 });

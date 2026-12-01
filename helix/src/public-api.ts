@@ -80,4 +80,9 @@ export type {
 } from "./versions/profile";
 export { profileFromRaw, type RawProfile } from "./versions/raw-profile";
 // Runs a built pack's commands without the game, for tests.
-export { Sim, type SimOptions, type SimEntity, type SimSource } from "./core/sim";
+export {
+  Sim,
+  type SimOptions,
+  type SimEntity,
+  type SimSource,
+} from "./core/sim";

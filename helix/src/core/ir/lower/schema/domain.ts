@@ -7,7 +7,11 @@ import type { LootFunction } from "../../../values/loot-function";
 import type { LootEntry } from "../../../values/loot-table";
 import type { NbtInput } from "../../../values/nbt";
 import type { Predicate } from "../../../values/predicate/predicate";
-import type { DamageSourceSpec, EntityPredicateSpec, LocationSpec } from "../../../values/predicate/types";
+import type {
+  DamageSourceSpec,
+  EntityPredicateSpec,
+  LocationSpec,
+} from "../../../values/predicate/types";
 import type { Shape, TextLike } from "../../../values/schema/shape";
 import { blockPredicate } from "../block";
 import { stackJson } from "../item/components";
@@ -26,12 +30,20 @@ import { atLeast } from "../since";
 export function textLikeJson(t: TextLike, v: VersionProfile): unknown {
   const ctx = { version: v };
   if (typeof t === "string") return { text: t };
-  if (Array.isArray(t)) return { text: "", extra: (t as readonly TellrawPart[]).map((p) => textJson(p, ctx)) };
+  if (Array.isArray(t))
+    return {
+      text: "",
+      extra: (t as readonly TellrawPart[]).map((p) => textJson(p, ctx)),
+    };
   return textJson(t as TellrawPart, ctx);
 }
 
 /** `x` as JSON for a domain kind; `undefined` when `s` isn't one. */
-export function domainJson(s: Shape, x: unknown, v: VersionProfile): { json: unknown } | undefined {
+export function domainJson(
+  s: Shape,
+  x: unknown,
+  v: VersionProfile,
+): { json: unknown } | undefined {
   switch (s.k) {
     case "text":
       return { json: textLikeJson(x as TextLike, v) };
@@ -59,11 +71,19 @@ export function domainJson(s: Shape, x: unknown, v: VersionProfile): { json: unk
       return { json: (x as Predicate[]).map((p) => predicateJson(p, v)) };
     case "conditions":
       // One condition from 26.3; a list of them before.
-      return { json: atLeast(v, "26.3") ? predicateJson(x as Predicate, v) : [predicateJson(x as Predicate, v)] };
+      return {
+        json: atLeast(v, "26.3")
+          ? predicateJson(x as Predicate, v)
+          : [predicateJson(x as Predicate, v)],
+      };
     case "function":
       return { json: lootFunctionJson(x as LootFunction, v) };
     case "modifier":
-      return { json: Array.isArray(x) ? (x as LootFunction[]).map((f) => lootFunctionJson(f, v)) : lootFunctionJson(x as LootFunction, v) };
+      return {
+        json: Array.isArray(x)
+          ? (x as LootFunction[]).map((f) => lootFunctionJson(f, v))
+          : lootFunctionJson(x as LootFunction, v),
+      };
     case "entry":
       return { json: entryJson(x as LootEntry, v) };
     case "snbt":

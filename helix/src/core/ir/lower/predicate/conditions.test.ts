@@ -43,7 +43,9 @@ describe("loot and world conditions", () => {
         is_direct: false,
       },
     });
-    expect(() => predicateJson(p, v1_20_1)).toThrow("isDirect isn't supported until Minecraft 1.21");
+    expect(() => predicateJson(p, v1_20_1)).toThrow(
+      "isDirect isn't supported until Minecraft 1.21",
+    );
     expect((predicateJson(p, v26_3) as any).predicate.tags[0].id).toBe(
       "#minecraft:is_fire",
     );

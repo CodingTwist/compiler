@@ -28,22 +28,37 @@ describe("wiki lints", () => {
     expect(found.map((l) => l.fn)).toEqual(["zzz/a"]);
     expect(found[0].hint).toContain("p:pub (2 copies)");
     expect(
-      lintsOf(
-        { "zzz/a": "say x", "zzz/b": "say x" },
-        ["duplicate-function", "zzz/b", "kept apart on purpose"],
-      ).lints,
+      lintsOf({ "zzz/a": "say x", "zzz/b": "say x" }, [
+        "duplicate-function",
+        "zzz/b",
+        "kept apart on purpose",
+      ]).lints,
     ).toEqual([]);
   });
 
   it("hand-rolled-loop: a guarded call to itself, not a passenger walk", () => {
     expect(
       rules({
-        "zzz/ray": "particle minecraft:flame ~ ~ ~\nexecute if score #n s matches 1.. positioned ^ ^ ^1 run return run function p:zzz/ray",
+        "zzz/ray":
+          "particle minecraft:flame ~ ~ ~\nexecute if score #n s matches 1.. positioned ^ ^ ^1 run return run function p:zzz/ray",
       }),
     ).toEqual(["hand-rolled-loop"]);
-    expect(rules({ "zzz/kill": "execute on passengers run function p:zzz/kill\nkill @s" })).toEqual([]);
-    expect(rules({ "zzz/a": "execute if score #n s matches 1 run function p:zzz/ab" })).toEqual([]);
-    expect(rules({ "zzz/while_0/pass_0": "execute if score #n s matches 1 run return run function p:zzz/while_0/pass_0" })).toEqual([]);
+    expect(
+      rules({
+        "zzz/kill": "execute on passengers run function p:zzz/kill\nkill @s",
+      }),
+    ).toEqual([]);
+    expect(
+      rules({
+        "zzz/a": "execute if score #n s matches 1 run function p:zzz/ab",
+      }),
+    ).toEqual([]);
+    expect(
+      rules({
+        "zzz/while_0/pass_0":
+          "execute if score #n s matches 1 run return run function p:zzz/while_0/pass_0",
+      }),
+    ).toEqual([]);
   });
 
   it("vacuous-execute: only with no subcommands", () => {
@@ -402,7 +417,10 @@ describe("wiki lints", () => {
     const r = lintsOf(files, ["missing-type", "hot", "tags span types"]);
     expect(r.lints).toEqual([]);
     expect(r.allowedLints.map((l) => l.fn)).toEqual(["child", "hot"]);
-    expect(r.allowedLints.map((l) => l.allowed)).toEqual(["tags span types", "tags span types"]);
+    expect(r.allowedLints.map((l) => l.allowed)).toEqual([
+      "tags span types",
+      "tags span types",
+    ]);
     expect(lintsOf(files, ["nbt-write", "hot", "x"]).lints).toHaveLength(2);
   });
 });
@@ -417,16 +435,30 @@ describe("leaky-item", () => {
   it("flags pack data on a base vanilla uses", () => {
     const [l] = leaky("give @s minecraft:iron_nugget[custom_data={trap:1}]");
     expect(l.hint).toContain("vanilla recipes");
-    expect(leaky("execute as @a run give @s minecraft:ancient_debris[custom_data={a:1}]")[0].hint).toContain("places");
+    expect(
+      leaky(
+        "execute as @a run give @s minecraft:ancient_debris[custom_data={a:1}]",
+      )[0].hint,
+    ).toContain("places");
   });
 
   it("warns once per base", () => {
-    expect(leaky("give @s minecraft:iron_nugget[custom_data={a:1}]\ngive @s minecraft:iron_nugget[custom_data={b:1}]")).toHaveLength(1);
+    expect(
+      leaky(
+        "give @s minecraft:iron_nugget[custom_data={a:1}]\ngive @s minecraft:iron_nugget[custom_data={b:1}]",
+      ),
+    ).toHaveLength(1);
   });
 
   it("leaves plain stacks and inert bases alone", () => {
     expect(leaky("give @s minecraft:iron_nugget 3")).toEqual([]);
-    expect(leaky("give @s minecraft:recovery_compass[custom_data={a:1}]")).toEqual([]);
-    expect(leaky("item replace block ~ ~ ~ container.0 with minecraft:barrier[custom_data={gui:1}]")).toEqual([]);
+    expect(
+      leaky("give @s minecraft:recovery_compass[custom_data={a:1}]"),
+    ).toEqual([]);
+    expect(
+      leaky(
+        "item replace block ~ ~ ~ container.0 with minecraft:barrier[custom_data={gui:1}]",
+      ),
+    ).toEqual([]);
   });
 });

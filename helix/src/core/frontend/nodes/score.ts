@@ -18,7 +18,10 @@ import type { NbtPath } from "../../values/nbt";
 import type { StoreNumType } from "../../commands/execute";
 
 /** A scoreboard slot; `S` is its {@link Score.scale}, so hovers and mismatched ops show the units. */
-export class Score<S extends number = number> extends TellrawPart implements ExpressionNode {
+export class Score<S extends number = number>
+  extends TellrawPart
+  implements ExpressionNode
+{
   type: string = "score";
 
   constructor(
@@ -117,9 +120,21 @@ export class Score<S extends number = number> extends TellrawPart implements Exp
     const raw = input * this.scale;
     const v = Math.abs(raw - Math.round(raw)) < 1e-9 ? Math.round(raw) : raw;
     if (op === "=" && !Number.isInteger(v))
-      throw new Error(`Score: ${input} isn't a whole unit at scale ${this.scale}, so it can never be equal - compare a range instead.`);
-    const min = op === ">" ? Math.floor(v) + 1 : op === "=" || op === ">=" ? Math.ceil(v) : undefined;
-    const max = op === "<" ? Math.ceil(v) - 1 : op === "=" || op === "<=" ? Math.floor(v) : undefined;
+      throw new Error(
+        `Score: ${input} isn't a whole unit at scale ${this.scale}, so it can never be equal - compare a range instead.`,
+      );
+    const min =
+      op === ">"
+        ? Math.floor(v) + 1
+        : op === "=" || op === ">="
+          ? Math.ceil(v)
+          : undefined;
+    const max =
+      op === "<"
+        ? Math.ceil(v) - 1
+        : op === "=" || op === "<="
+          ? Math.floor(v)
+          : undefined;
     return new ScoreRangeNode(this.target, this.objective, new Range(min, max));
   }
 

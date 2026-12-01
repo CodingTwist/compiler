@@ -12,7 +12,8 @@ export function textObj(value: TextComponent): Record<string, unknown> {
   // No codegen context here, so a span referencing a selector/score/NBT throws by design.
   if (value instanceof TellrawPart) return tellrawJson(value);
   // An empty root, so no part's style carries on to the next.
-  if (Array.isArray(value)) return { text: "", extra: value.map((p) => tellrawJson(p)) };
+  if (Array.isArray(value))
+    return { text: "", extra: value.map((p) => tellrawJson(p)) };
   return value;
 }
 
@@ -26,8 +27,13 @@ export function textSnbt(value: TextComponent): string {
  * Text in a data component: an SNBT compound from 1.21.5, a quoted JSON string before.
  * Quoting it on 1.21.5+ shows the raw JSON in game and breaks `match_tool`.
  */
-export function textCompound(value: TextComponent, version: VersionProfile): string {
-  return atLeast(version, "1.21.5") ? JSON.stringify(textObj(value)) : textSnbt(value);
+export function textCompound(
+  value: TextComponent,
+  version: VersionProfile,
+): string {
+  return atLeast(version, "1.21.5")
+    ? JSON.stringify(textObj(value))
+    : textSnbt(value);
 }
 
 /** JSON text component - the predicate form of the above. */

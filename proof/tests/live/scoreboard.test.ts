@@ -12,10 +12,16 @@ beforeAll(async () => void (mc = await useServer(dp)), 300_000);
 const set = (holder: string, value: number) =>
   mc.cmd(`scoreboard players set ${holder} ${objective} ${value}`);
 
-async function operate(a: number, op: string, b: number): Promise<number | null> {
+async function operate(
+  a: number,
+  op: string,
+  b: number,
+): Promise<number | null> {
   await set("#a", a);
   await set("#b", b);
-  await mc.cmd(`scoreboard players operation #a ${objective} ${op} #b ${objective}`);
+  await mc.cmd(
+    `scoreboard players operation #a ${objective} ${op} #b ${objective}`,
+  );
   return mc.score("#a", objective);
 }
 

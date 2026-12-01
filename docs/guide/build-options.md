@@ -15,19 +15,19 @@ export default defineConfig({
 });
 ```
 
-| Option                 | Default   | Does                                                            |
-| ---------------------- | --------- | --------------------------------------------------------------- |
-| `debug.sources`        | off       | Maps each command to the TS line that emitted it                |
-| `debug.comments`       | off       | Also writes `# <file>:<line>` above commands. Implies `sources` |
-| `optimize.inline`      | on        | Folds one-command private functions, and ones called from a single plain `function` line, into their callers |
-| `optimize.unroll`      | on        | Writes fixed-count loops out in place when the copies are small |
-| `optimize.group`       | on        | Moves lines sharing an `execute` prefix into one call           |
-| `optimize.reorderForks`| on        | Lets grouping run a forked prefix whole per entity              |
-| `optimize.inferTypes`  | on        | Adds `type=` to selectors whose tags only one entity type gets  |
-| `optimize.internReads` | on        | Interns `/compute` score reads used more than once              |
-| `optimize.dedupe`      | on        | Merges private functions with identical bodies into one file    |
-| `optimize.splitChains` | on        | Searches an if/elif chain of 16+ branches on one score by range |
-| `layout`               | `"split"` | Private functions under `zzzprivate/`, or `"beside"` their owner |
+| Option                  | Default   | Does                                                                                                         |
+| ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------ |
+| `debug.sources`         | off       | Maps each command to the TS line that emitted it                                                             |
+| `debug.comments`        | off       | Also writes `# <file>:<line>` above commands. Implies `sources`                                              |
+| `optimize.inline`       | on        | Folds one-command private functions, and ones called from a single plain `function` line, into their callers |
+| `optimize.unroll`       | on        | Writes fixed-count loops out in place when the copies are small                                              |
+| `optimize.group`        | on        | Moves lines sharing an `execute` prefix into one call                                                        |
+| `optimize.reorderForks` | on        | Lets grouping run a forked prefix whole per entity                                                           |
+| `optimize.inferTypes`   | on        | Adds `type=` to selectors whose tags only one entity type gets                                               |
+| `optimize.internReads`  | on        | Interns `/compute` score reads used more than once                                                           |
+| `optimize.dedupe`       | on        | Merges private functions with identical bodies into one file                                                 |
+| `optimize.splitChains`  | on        | Searches an if/elif chain of 16+ branches on one score by range                                              |
+| `layout`                | `"split"` | Private functions under `zzzprivate/`, or `"beside"` their owner                                             |
 
 ::: tip
 `dp.keep(fn)` keeps one function out of inlining, so it stays a file you can find by name in

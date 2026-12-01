@@ -13,11 +13,21 @@ const WHAT: Record<ItemUse, string> = {
  *
  * Only `give`, since items set into slots are often menu parts no player keeps.
  */
-export function leakyItem({ line, i, add }: LineCheck, version: VersionProfile, seen: Set<string>): void {
-  const stack = /(?:^|\brun )give \S+ ([a-z0-9_.-]+:[a-z0-9_./-]+)\[([^\]]*)/.exec(line);
+export function leakyItem(
+  { line, i, add }: LineCheck,
+  version: VersionProfile,
+  seen: Set<string>,
+): void {
+  const stack =
+    /(?:^|\brun )give \S+ ([a-z0-9_.-]+:[a-z0-9_./-]+)\[([^\]]*)/.exec(line);
   if (!stack || !/\bcustom_data=/.test(stack[2])) return;
   const uses = version.itemUses.get(stack[1]);
   if (!uses?.length || seen.has(stack[1])) return;
   seen.add(stack[1]);
-  add("leaky-item", line, i, `${stack[1]} ${uses.map((u) => WHAT[u]).join(", ")}; use a base with no vanilla uses`);
+  add(
+    "leaky-item",
+    line,
+    i,
+    `${stack[1]} ${uses.map((u) => WHAT[u]).join(", ")}; use a base with no vanilla uses`,
+  );
 }

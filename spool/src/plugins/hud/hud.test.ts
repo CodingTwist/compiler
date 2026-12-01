@@ -1,6 +1,13 @@
 // Draws and clears the HUD in the helix simulator.
 import { describe, expect, it } from "vitest";
-import { Component, Datapack, Selector, Sim, buildDatapack, v26_3 } from "helix";
+import {
+  Component,
+  Datapack,
+  Selector,
+  Sim,
+  buildDatapack,
+  v26_3,
+} from "helix";
 import { hud } from ".";
 
 describe("hud", () => {
@@ -14,7 +21,9 @@ describe("hud", () => {
       value.score(ctx.self).set(50);
       fuel.fill(ctx, value.score(ctx.self), 100);
     });
-    dp.public("say").build((ctx) => h.flash(ctx, Selector.self(), Component("hi"), 2));
+    dp.public("say").build((ctx) =>
+      h.flash(ctx, Selector.self(), Component("hi"), 2),
+    );
     const files = buildDatapack(dp);
     const sim = new Sim(files);
     sim.load();

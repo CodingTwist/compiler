@@ -31,7 +31,10 @@ export class DatapackEntry extends DatapackAssets {
     fn: FunctionRef | ((ctx: FunctionContext) => void),
     append = false,
   ): FunctionRef {
-    const ref = fn instanceof FunctionRef ? fn : this.functionAt(ctx.createChildFunction("after").name).build(fn);
+    const ref =
+      fn instanceof FunctionRef
+        ? fn
+        : this.functionAt(ctx.createChildFunction("after").name).build(fn);
     const schedule = ctx.schedule();
     if (append) schedule.functionAppend(ref, time);
     else schedule.function_(ref, time);
@@ -76,7 +79,8 @@ export class DatapackEntry extends DatapackAssets {
 
     if ([...this.functions.values()].some((fn) => fn.locals > 0))
       this.objective(LOCALS_OBJECTIVE);
-    for (const fn of this.functions.values()) for (const name of fn.objectives) this.objective(name);
+    for (const fn of this.functions.values())
+      for (const name of fn.objectives) this.objective(name);
 
     // Rebuild from the current objectives each time, since more may be added between
     // codegen calls.

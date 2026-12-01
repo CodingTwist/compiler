@@ -1,6 +1,16 @@
 // Pulls a body with a spring in the helix simulator.
 import { describe, expect, it } from "vitest";
-import { Datapack, Item, Objective, ScoreTarget, ScoreVec3, Sim, buildDatapack, math, v26_3 } from "helix";
+import {
+  Datapack,
+  Item,
+  Objective,
+  ScoreTarget,
+  ScoreVec3,
+  Sim,
+  buildDatapack,
+  math,
+  v26_3,
+} from "helix";
 import { installKit } from "../../kit";
 import { rigidbody } from ".";
 
@@ -11,15 +21,30 @@ function pull(rest: number) {
   const dp = new Datapack("test", v26_3);
   const rb = dp.rigidbody();
   const work = new Objective("rb.work");
-  const anchor = ScoreVec3.from((a) => work.score(ScoreTarget(`#anchor_${a}`))).scaled(1000);
+  const anchor = ScoreVec3.from((a) =>
+    work.score(ScoreTarget(`#anchor_${a}`)),
+  ).scaled(1000);
   const restScore = work.score(ScoreTarget("#rest")).scaled(1000);
   dp.public("spawn").build((ctx) => rb.spawn(ctx, { item: Item.STONE }));
   dp.public("pull").build((ctx) => {
     math`vec(0.5, 80, 0.5)`.into(anchor);
     restScore.set(rest);
-    ctx.execute().as(rb.bodies()).run((b) => rb.spring(b, { anchor, rest: restScore, stiffness: 0.1, attach: [0, 1, 0] }));
+    ctx
+      .execute()
+      .as(rb.bodies())
+      .run((b) =>
+        rb.spring(b, {
+          anchor,
+          rest: restScore,
+          stiffness: 0.1,
+          attach: [0, 1, 0],
+        }),
+      );
   });
-  const sim = new Sim(buildDatapack(dp), { block: () => "minecraft:air", blockTags: { "minecraft:air": ["minecraft:air"] } });
+  const sim = new Sim(buildDatapack(dp), {
+    block: () => "minecraft:air",
+    blockTags: { "minecraft:air": ["minecraft:air"] },
+  });
   sim.load();
   sim.run("execute positioned 0.5 70.5 0.5 run function test:spawn");
   sim.run("function test:pull");

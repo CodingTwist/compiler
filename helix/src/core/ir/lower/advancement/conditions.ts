@@ -14,7 +14,10 @@ import type {
   LocationSpec,
 } from "../../../values/predicate/types";
 import type { TriggerField } from "../../../values/advancement/schema";
-import { TRIGGERS, type TriggerConditions } from "../../../values/advancement/triggers.generated";
+import {
+  TRIGGERS,
+  type TriggerConditions,
+} from "../../../values/advancement/triggers.generated";
 import { checkGate } from "../data-json";
 import { itemPredicate } from "../item/forms";
 import { bound, idList, idStr } from "../predicate/common";
@@ -24,20 +27,32 @@ import { renderLocation } from "../predicate/location";
 import { atLeast } from "../since";
 import { conditionField, entityField } from "./fields";
 
-const camel = (k: string) => k.replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
+const camel = (k: string) =>
+  k.replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
 
 const entity = (x: EntityPredicateSpec | Predicate, v: VersionProfile) =>
   x instanceof Predicate ? conditionField(x, v) : entityField(x, v);
 
 /** One field as JSON under `key`; a block writes its `state` beside it. */
-function fieldJson(f: TriggerField, x: unknown, key: string, single: boolean, v: VersionProfile): Record<string, unknown> {
+function fieldJson(
+  f: TriggerField,
+  x: unknown,
+  key: string,
+  single: boolean,
+  v: VersionProfile,
+): Record<string, unknown> {
   switch (f.kind) {
     case "entity":
       return { [key]: entity(x as EntityPredicateSpec | Predicate, v) };
     case "entities":
-      return { [key]: (x as (EntityPredicateSpec | Predicate)[]).map((e) => entity(e, v)) };
+      return {
+        [key]: (x as (EntityPredicateSpec | Predicate)[]).map((e) =>
+          entity(e, v),
+        ),
+      };
     case "location": {
-      const p = x instanceof Predicate ? x : Predicate.location(x as LocationSpec);
+      const p =
+        x instanceof Predicate ? x : Predicate.location(x as LocationSpec);
       return { [key]: conditionField(p, v) };
     }
     case "position":
@@ -51,7 +66,8 @@ function fieldJson(f: TriggerField, x: unknown, key: string, single: boolean, v:
     case "bounds": {
       const b = x as Record<string, Bound | undefined>;
       const out: Record<string, unknown> = {};
-      for (const k of f.keys ?? []) if (b[camel(k)] !== undefined) out[k] = bound(b[camel(k)]!);
+      for (const k of f.keys ?? [])
+        if (b[camel(k)] !== undefined) out[k] = bound(b[camel(k)]!);
       return { [key]: out };
     }
     case "distance":
@@ -74,19 +90,30 @@ function fieldJson(f: TriggerField, x: unknown, key: string, single: boolean, v:
     case "block": {
       const block = x as BlockValue;
       const states = Object.entries(block.states);
-      if (states.length && f.stateSince) checkGate({ since: f.stateSince }, `${key} states`, v);
+      if (states.length && f.stateSince)
+        checkGate({ since: f.stateSince }, `${key} states`, v);
       return {
         [key]: block.baseId(),
-        ...(states.length ? { state: Object.fromEntries(states.map(([k, s]) => [k, String(s)])) } : {}),
+        ...(states.length
+          ? {
+              state: Object.fromEntries(states.map(([k, s]) => [k, String(s)])),
+            }
+          : {}),
       };
     }
   }
 }
 
 /** One id, or (where the key takes them) a list or tag. */
-function idsJson(x: IdList, key: string, single: boolean, v: VersionProfile): string | string[] {
+function idsJson(
+  x: IdList,
+  key: string,
+  single: boolean,
+  v: VersionProfile,
+): string | string[] {
   if (!single) return idList(x, v, key);
-  if (Array.isArray(x)) throw new Error(`${key} takes one id on ${v.id}, not a list`);
+  if (Array.isArray(x))
+    throw new Error(`${key} takes one id on ${v.id}, not a list`);
   return idStr(x);
 }
 
@@ -104,7 +131,10 @@ export function conditionsJson(
     if (x === undefined) continue;
     checkGate(f, `minecraft:${id} condition ${f.name}`, v);
     const old = f.was !== undefined && !atLeast(v, f.was.until);
-    Object.assign(out, fieldJson(f, x, old ? f.was!.key : f.key, old || !f.list, v));
+    Object.assign(
+      out,
+      fieldJson(f, x, old ? f.was!.key : f.key, old || !f.list, v),
+    );
   }
   return out;
 }

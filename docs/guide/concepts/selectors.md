@@ -16,18 +16,18 @@ const it = Selector.allPlayers().tag("it").limit(1);
 | `Selector.random()`      | `@r`      |
 | `Selector.uuid(id)`      | UUID/name |
 
-| Filter                                    | Selector arg                          |
-| ----------------------------------------- | ------------------------------------- |
-| `.tag(name)`                              | `tag=` (repeatable)                   |
-| `.limit(n)` / `.sort(order)`              | `limit=` / `sort=`                    |
-| `.distance(range)`                        | `distance=`                           |
-| `.score(objective, range)`                | `scores={...}`                          |
-| `.gamemode(mode)`                         | `gamemode=`                           |
-| `.team(name)` / `.name(name)`             | `team=` / `name=`                     |
-| `.nbt(nbt)`                               | `nbt={...}`                             |
-| `.predicate(ref)`                         | `predicate=` (repeatable)             |
-| `.volume(from, to)`                       | `x/y/z` + `dx/dy/dz`                  |
-| `.xRotation(range)` / `.yRotation(range)` | `x_rotation=` / `y_rotation=`         |
+| Filter                                    | Selector arg                  |
+| ----------------------------------------- | ----------------------------- |
+| `.tag(name)`                              | `tag=` (repeatable)           |
+| `.limit(n)` / `.sort(order)`              | `limit=` / `sort=`            |
+| `.distance(range)`                        | `distance=`                   |
+| `.score(objective, range)`                | `scores={...}`                |
+| `.gamemode(mode)`                         | `gamemode=`                   |
+| `.team(name)` / `.name(name)`             | `team=` / `name=`             |
+| `.nbt(nbt)`                               | `nbt={...}`                   |
+| `.predicate(ref)`                         | `predicate=` (repeatable)     |
+| `.volume(from, to)`                       | `x/y/z` + `dx/dy/dz`          |
+| `.xRotation(range)` / `.yRotation(range)` | `x_rotation=` / `y_rotation=` |
 
 ## Filter targets
 

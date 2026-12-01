@@ -107,7 +107,8 @@ export type Item = ItemValue;
 export const Item = withMembers(
   {
     /** An item tag, e.g. `Item.tag(ITEM_TAGS.PLANKS)`. */
-    tag: (id: string): ItemValue => new ItemValue(id.startsWith("#") ? id : `#${id}`),
+    tag: (id: string): ItemValue =>
+      new ItemValue(id.startsWith("#") ? id : `#${id}`),
     /** An item by id, for modded items or ids read from data; use `Item.X` for vanilla ones. */
     of: (id: string): ItemValue => new ItemValue(id),
   },

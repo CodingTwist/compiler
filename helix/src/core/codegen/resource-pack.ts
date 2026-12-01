@@ -60,7 +60,10 @@ export function buildResourcePack(dp: Datapack): Map<string, string> {
 
   // Raw resource files (sounds.json, fonts, atlases, ...) verbatim.
   for (const [relPath, json] of dp.resourceFileDefs) {
-    files.set(registryFilePath(dp, relPath, "assets"), JSON.stringify(json, null, 2));
+    files.set(
+      registryFilePath(dp, relPath, "assets"),
+      JSON.stringify(json, null, 2),
+    );
   }
 
   return files;

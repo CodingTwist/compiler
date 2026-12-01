@@ -17,7 +17,10 @@ export class ListView<E> extends NbtView {
   /** Element `i`; negative counts from the end. */
   override index(i: number): FieldView<E> {
     // A plain view, so `append(list.index(0))` adds one element, not every element of it.
-    return fields(new NbtView(this.target, this.path.index(i)), this.constructor as FieldCtor) as unknown as FieldView<E>;
+    return fields(
+      new NbtView(this.target, this.path.index(i)),
+      this.constructor as FieldCtor,
+    ) as unknown as FieldView<E>;
   }
 
   /**
@@ -29,8 +32,15 @@ export class ListView<E> extends NbtView {
   forEach(body: (ctx: FunctionContext, el: FieldView<E>) => void): void {
     const c = emitInto(undefined, "ListView.forEach");
     const root = c.fn.root;
-    const Ctor = this.constructor as new (...a: ConstructorParameters<typeof NbtView>) => ListView<E>;
-    const copy = fields(new Ctor({ kind: "storage", locator: EACH }, NbtPath("").child(`${root.name.replace(/\W/g, "_")}_${root.scratch++}`)));
+    const Ctor = this.constructor as new (
+      ...a: ConstructorParameters<typeof NbtView>
+    ) => ListView<E>;
+    const copy = fields(
+      new Ctor(
+        { kind: "storage", locator: EACH },
+        NbtPath("").child(`${root.name.replace(/\W/g, "_")}_${root.scratch++}`),
+      ),
+    );
     copy.set(this);
     const head = copy.index(0) as NbtView;
     c.while(head.exists(), (b) => {

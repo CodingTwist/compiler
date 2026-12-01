@@ -54,11 +54,15 @@ export class Mob<S extends string = string> {
   }
   /** Each gesture's raise function, by name - call it *as* the mob. */
   get gestures(): Record<string, FunctionRef> {
-    return Object.fromEntries(this.m.def.gestures.map((g) => [g.name, this.fnRef(g.name)]));
+    return Object.fromEntries(
+      this.m.def.gestures.map((g) => [g.name, this.fnRef(g.name)]),
+    );
   }
   /** Each state's enter function, by name - call it *as* the mob. */
   get states(): Record<string, FunctionRef> {
-    return Object.fromEntries([...this.m.def.states.keys()].map((s) => [s, this.fnRef(`enter/${s}`)]));
+    return Object.fromEntries(
+      [...this.m.def.states.keys()].map((s) => [s, this.fnRef(`enter/${s}`)]),
+    );
   }
 
   /** The model and gesture timelines as plain data - what `writeMobPreview` renders. */
@@ -99,7 +103,11 @@ export class Mob<S extends string = string> {
 
     m.awakeObj = dp.objective(`${m.name}.awake`);
     m.verObj = dp.objective("mob.ver");
-    m.version = hashOf([m.def.nbt.entity, m.def.nbt, model.toNbt()].map((x) => renderValue(x as never, dp.version)).join("\n"));
+    m.version = hashOf(
+      [m.def.nbt.entity, m.def.nbt, model.toNbt()]
+        .map((x) => renderValue(x as never, dp.version))
+        .join("\n"),
+    );
     registerSummon(m);
     for (const g of gestures) registerGesture(m, dp, g);
     if (m.def.tick) {
@@ -143,7 +151,10 @@ export class Mob<S extends string = string> {
       .execute()
       .as(who().nbt(MobNbt({ noAI: true })))
       .run((b) => b.tag().add(b.self, this.noAiTag));
-    ctx.execute().as(who()).run((b) => b.entity(b.self).mergeAll(MobNbt({ noAI: true })));
+    ctx
+      .execute()
+      .as(who())
+      .run((b) => b.entity(b.self).mergeAll(MobNbt({ noAI: true })));
   }
 
   /** Gives back the AI {@link freeze} took. */
@@ -153,7 +164,10 @@ export class Mob<S extends string = string> {
       .execute()
       .as(m.mobs.notTag(this.noAiTag))
       .run((b) => b.entity(b.self).mergeAll(MobNbt({ noAI: false })));
-    ctx.execute().as(m.mobs).run((b) => b.tag().remove(b.self, this.noAiTag));
+    ctx
+      .execute()
+      .as(m.mobs)
+      .run((b) => b.tag().remove(b.self, this.noAiTag));
   }
 
   private get noAiTag(): string {

@@ -23,7 +23,8 @@ export class WaitHandler extends CommandHandler<WaitNode> {
   type = "wait";
 
   generate(node: WaitNode, ctx: CodegenContext): void {
-    for (const fn of node.fns) generateFunction(fn, ctx.datapack, ctx.dispatcher);
+    for (const fn of node.fns)
+      generateFunction(fn, ctx.datapack, ctx.dispatcher);
   }
 }
 
@@ -63,7 +64,9 @@ FunctionContext.prototype.wait = function (
 
   const wake = fn("wake", (c) => {
     const now = c.let();
-    c.execute().storeResultScore(now).run((b) => void b.time().queryGametime());
+    c.execute()
+      .storeResultScore(now)
+      .run((b) => void b.time().queryGametime());
     c.execute()
       .as(Selector.allEntities().tag(name))
       .ifScore(due, "<=", now)
@@ -77,11 +80,16 @@ FunctionContext.prototype.wait = function (
   const schedule = (f: FunctionNode) => (c: FunctionContext) =>
     void c.schedule().functionAppend(FunctionId(`${ns}:${f.name}`), time);
 
-  this.if((b) => void b.ifEntity(Selector.self()), (c) => {
-    c.execute().storeResultScore(due).run((b) => void b.time().queryGametime());
-    due.add(time.ticks, c);
-    c.tag().add(Selector.self(), name);
-    schedule(wake)(c);
-  }).else(schedule(plain));
+  this.if(
+    (b) => void b.ifEntity(Selector.self()),
+    (c) => {
+      c.execute()
+        .storeResultScore(due)
+        .run((b) => void b.time().queryGametime());
+      due.add(time.ticks, c);
+      c.tag().add(Selector.self(), name);
+      schedule(wake)(c);
+    },
+  ).else(schedule(plain));
   this.emit(new WaitNode([wake, plain]));
 };

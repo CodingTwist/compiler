@@ -1,4 +1,19 @@
-import { and, Block, Byte, Detect, EntityType, Item, ItemEntity, NbtPath, Pos, Range, ScoreTarget, Selector, Slot, Sort } from "helix";
+import {
+  and,
+  Block,
+  Byte,
+  Detect,
+  EntityType,
+  Item,
+  ItemEntity,
+  NbtPath,
+  Pos,
+  Range,
+  ScoreTarget,
+  Selector,
+  Slot,
+  Sort,
+} from "helix";
 import type { Datapack, FunctionContext } from "helix";
 import type { GuiState } from "./context";
 import { barrelHost, VIEW } from "./host";
@@ -21,7 +36,13 @@ export interface BarrelEditParts {
 }
 
 /** Builds the editor half of a barrel GUI whose `edit.show` socket is at `showAt`. */
-export function buildBarrelEdit(g: Datapack, s: GuiState, layout: Layout, edit: BarrelEdit<string>, showAt: number): BarrelEditParts {
+export function buildBarrelEdit(
+  g: Datapack,
+  s: GuiState,
+  layout: Layout,
+  edit: BarrelEdit<string>,
+  showAt: number,
+): BarrelEditParts {
   const host = barrelHost;
   const at = (n: number) => host.slot(Slot.container(n));
   const show = at(showAt);
@@ -53,25 +74,50 @@ export function buildBarrelEdit(g: Datapack, s: GuiState, layout: Layout, edit: 
   });
 
   const viewer = VIEW.score(ScoreTarget("#viewer"));
-  const given = () => Selector.allEntities().type(EntityType.ITEM).tag(GIVEN).limit(1);
+  const given = () =>
+    Selector.allEntities().type(EntityType.ITEM).tag(GIVEN).limit(1);
   // Dropped on the barrel, then moved to the nearest player who had it open, if any is left.
   const giveBack = g.createFunction("give_back").build((ctx) => {
     ctx.call(save);
-    ctx.summon(ItemEntity({ item: Item.STONE.stackNbt(), tags: [GIVEN], pickupDelay: 0 }), Pos.rel(0, 0.6, 0));
+    ctx.summon(
+      ItemEntity({
+        item: Item.STONE.stackNbt(),
+        tags: [GIVEN],
+        pickupDelay: 0,
+      }),
+      Pos.rel(0, 0.6, 0),
+    );
     viewer.assign(VIEW.score(Selector.self()));
-    ctx.execute().as(Selector.allPlayers().distance(Range.atMost(8))).ifScore(VIEW.score(Selector.self()), "=", viewer).run((b) => void b.tag().add(Selector.self(), CLOSER));
-    ctx.execute().as(given()).run((b) => {
-      Selector.self().slot(Slot.CONTENTS).replace(show);
-      b.execute().at(Selector.allPlayers().tag(CLOSER).sort(Sort.NEAREST).limit(1)).run((c) => void c.teleport(Selector.self(), Pos.here()));
-      b.tag().remove(Selector.self(), GIVEN);
-    });
+    ctx
+      .execute()
+      .as(Selector.allPlayers().distance(Range.atMost(8)))
+      .ifScore(VIEW.score(Selector.self()), "=", viewer)
+      .run((b) => void b.tag().add(Selector.self(), CLOSER));
+    ctx
+      .execute()
+      .as(given())
+      .run((b) => {
+        Selector.self().slot(Slot.CONTENTS).replace(show);
+        b.execute()
+          .at(Selector.allPlayers().tag(CLOSER).sort(Sort.NEAREST).limit(1))
+          .run((c) => void c.teleport(Selector.self(), Pos.here()));
+        b.tag().remove(Selector.self(), GIVEN);
+      });
     show.replace(AIR());
     ctx.tag().remove(Selector.allPlayers().tag(CLOSER), CLOSER);
   });
   // Broken while open: the item and its sockets spill together, so the dropped item lets go of what it stored.
   const spilled = g.createFunction("spilled_edit").build((ctx) => {
-    const near = Selector.allEntities().type(EntityType.ITEM).distance(Range.atMost(1.5));
-    ctx.execute().as(near).ifItems(Selector.self(), Slot.CONTENTS, accepts).run((b) => edit.unload(b, { who: Selector.self(), slot: Slot.CONTENTS }));
+    const near = Selector.allEntities()
+      .type(EntityType.ITEM)
+      .distance(Range.atMost(1.5));
+    ctx
+      .execute()
+      .as(near)
+      .ifItems(Selector.self(), Slot.CONTENTS, accepts)
+      .run((b) =>
+        edit.unload(b, { who: Selector.self(), slot: Slot.CONTENTS }),
+      );
   });
 
   return {
@@ -88,7 +134,13 @@ export function buildBarrelEdit(g: Datapack, s: GuiState, layout: Layout, edit: 
     },
     close: (ctx) => {
       // Gone, not just closed: checked before the give back, which also empties the slot.
-      ctx.if(and(Detect.notBlock(Pos.here(), Block("minecraft:barrel")), held.equal(1)), (c) => c.call(spilled));
+      ctx.if(
+        and(
+          Detect.notBlock(Pos.here(), Block("minecraft:barrel")),
+          held.equal(1),
+        ),
+        (c) => c.call(spilled),
+      );
       ctx.if(show.has(accepts), (c) => c.call(giveBack));
       ctx.if(held.equal(1), (c) => {
         clear();

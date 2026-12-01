@@ -7,7 +7,11 @@ import { COMMAND_SINCE } from "../../versions/data/ids";
  * Throws for a literal `path` (its last entry the unknown one) the version's command tree
  * lacks, naming the first supported version that has it.
  */
-export function unknownLiteral(path: string[], node: BrigadierNode, version: VersionProfile): never {
+export function unknownLiteral(
+  path: string[],
+  node: BrigadierNode,
+  version: VersionProfile,
+): never {
   const where = path.length === 1 ? "command" : "sub-command";
   const since = COMMAND_SINCE[path.join(" ")];
   const what = `The ${where} "${path.join(" ")}"`;
@@ -72,7 +76,8 @@ export function validateCommand(
     if (hasArgumentChild(node)) return;
 
     // No argument is allowed here, so a literal was expected.
-    if (literalChildren(node).length > 0) unknownLiteral(tokens.slice(0, i + 1), node, version);
+    if (literalChildren(node).length > 0)
+      unknownLiteral(tokens.slice(0, i + 1), node, version);
 
     // Executable leaf with trailing tokens we can't account for: stop safely.
     return;

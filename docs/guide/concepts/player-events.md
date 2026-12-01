@@ -4,7 +4,9 @@ A hidden advancement with a [`Trigger`](/api/helix/classes/Trigger) runs a funct
 player does something: uses an item, hurts a mob, places a block.
 
 ```ts
-new AdvancementDef().criterion("used", Trigger.usingItem(wand)).reward("wand:wand/on_use");
+new AdvancementDef()
+  .criterion("used", Trigger.usingItem(wand))
+  .reward("wand:wand/on_use");
 ```
 
 ::: tip
@@ -17,14 +19,24 @@ player does.
 The reward function revokes the advancement so it fires again next time.
 
 ```ts compile
-import { Datapack, v26_2, Selector, Item, Enchantment, AdvancementDef, Trigger } from "helix";
+import {
+  Datapack,
+  v26_2,
+  Selector,
+  Item,
+  Enchantment,
+  AdvancementDef,
+  Trigger,
+} from "helix";
 
 const dp = new Datapack("wand", v26_2);
 const wand = Item.STICK.named("Wand").enchant(Enchantment.KNOCKBACK, 1);
 
 const wandAdv = dp.advancement(
   "wand/on_use",
-  new AdvancementDef().criterion("used", Trigger.usingItem(wand)).reward("wand:wand/on_use"),
+  new AdvancementDef()
+    .criterion("used", Trigger.usingItem(wand))
+    .reward("wand:wand/on_use"),
 );
 
 dp.createFunction("wand/on_use").build((ctx) => {
@@ -39,7 +51,10 @@ dp.createFunction("wand/on_use").build((ctx) => {
 
 ```ts
 Trigger.of("bred_animals", { child: { type: EntityType.MULE } });
-Trigger.of("fishing_rod_hooked", { rod: Item.FISHING_ROD, entity: { type: EntityType.COD } });
+Trigger.of("fishing_rod_hooked", {
+  rod: Item.FISHING_ROD,
+  entity: { type: EntityType.COD },
+});
 ```
 
 `Trigger.raw(id, conditions)` takes a non-vanilla trigger as JSON.

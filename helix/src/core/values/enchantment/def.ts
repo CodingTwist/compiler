@@ -4,7 +4,18 @@ import type { Enchantment } from "../resource.generated";
 import type { EnchantmentEffects } from "./components";
 
 /** Where the enchanted item must be for its effects to apply. `saddle` is 1.21.5+. */
-export type EnchantmentSlot = "any" | "hand" | "mainhand" | "offhand" | "armor" | "head" | "chest" | "legs" | "feet" | "body" | "saddle";
+export type EnchantmentSlot =
+  | "any"
+  | "hand"
+  | "mainhand"
+  | "offhand"
+  | "armor"
+  | "head"
+  | "chest"
+  | "legs"
+  | "feet"
+  | "body"
+  | "saddle";
 
 /** An enchanting cost: `base` at level 1, plus `perLevelAboveFirst` for each level above. */
 export interface EnchantmentCost {

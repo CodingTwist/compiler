@@ -30,13 +30,17 @@ class Caller {
 @Module({ name: "root", imports: [Caller, Owner] })
 class Root {}
 
-const files = buildDatapack(DatapackFactory.create(Root as never, { name: "t" }));
+const files = buildDatapack(
+  DatapackFactory.create(Root as never, { name: "t" }),
+);
 
 describe("moduleFn", () => {
   it("names the function after its owner and shares it with callers", () => {
     const load = files.get("data/t/functions/load.mcfunction")!;
     expect(load).toContain("say ding"); // the private one-liner, inlined
     expect(load).toContain("function t:owner/menu");
-    expect(files.get("data/t/functions/owner/menu.mcfunction")).toBe("say menu");
+    expect(files.get("data/t/functions/owner/menu.mcfunction")).toBe(
+      "say menu",
+    );
   });
 });

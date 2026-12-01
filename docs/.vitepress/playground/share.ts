@@ -6,7 +6,9 @@ import { ENTRY } from "./bundle.mjs";
 
 const fromB64 = (s: string) =>
   new TextDecoder().decode(
-    Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)),
+    Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) =>
+      c.charCodeAt(0),
+    ),
   );
 
 const toB64 = (s: string) =>
@@ -27,4 +29,5 @@ export function decodeShare(hash: string): Record<string, string> | null {
 }
 
 /** A `files=...` hash payload for `files`. */
-export const encodeShare = (files: Record<string, string>) => `files=${toB64(JSON.stringify(files))}`;
+export const encodeShare = (files: Record<string, string>) =>
+  `files=${toB64(JSON.stringify(files))}`;

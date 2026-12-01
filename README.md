@@ -27,7 +27,7 @@ the public API of the one below**:
 
 | Package                    | Layer         | One line                                                                                   |
 | -------------------------- | ------------- | ------------------------------------------------------------------------------------------ |
-| [`helix`](helix/CLAUDE.md) | core compiler | AST -> IR -> `.mcfunction` + tag JSON, version-profile aware. **Mechanism, never policy.**   |
+| [`helix`](helix/CLAUDE.md) | core compiler | AST -> IR -> `.mcfunction` + tag JSON, version-profile aware. **Mechanism, never policy.** |
 | [`spool`](spool/CLAUDE.md) | conveniences  | Opt-in `KitPlugin`s composed from helix's public API. Nothing on by default.               |
 | [`twine`](twine/CLAUDE.md) | framework     | The opinionated layer: NestJS-style module / area / lifecycle composition of a whole pack. |
 

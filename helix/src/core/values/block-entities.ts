@@ -1,6 +1,9 @@
 import type { NbtValue } from "./nbt";
 import { BlockEntityNbtValue } from "./block-entity-nbt";
-import { BLOCK_ENTITY_FACTORY_NAMES, BLOCK_ID_TO_BLOCK_ENTITY_TYPE } from "./block-entities.generated";
+import {
+  BLOCK_ENTITY_FACTORY_NAMES,
+  BLOCK_ID_TO_BLOCK_ENTITY_TYPE,
+} from "./block-entities.generated";
 
 /** The raw-NBT warning for block entities. Schemas are generated into `block-entities.generated.ts`. */
 
@@ -27,14 +30,19 @@ function callSite(): string {
  * version changes. Not an error.
  * @internal
  */
-export function warnRawBlockEntityNbt(nbt: string | NbtValue, blockId?: string): void {
+export function warnRawBlockEntityNbt(
+  nbt: string | NbtValue,
+  blockId?: string,
+): void {
   if (nbt instanceof BlockEntityNbtValue) return;
-  const type = blockId !== undefined ? BLOCK_ID_TO_BLOCK_ENTITY_TYPE[blockId] : undefined;
+  const type =
+    blockId !== undefined ? BLOCK_ID_TO_BLOCK_ENTITY_TYPE[blockId] : undefined;
   if (blockId !== undefined && type === undefined) return; // no typed factory exists for this block
   const site = callSite();
   if (warnedSites.has(site)) return;
   warnedSites.add(site);
-  const factory = type !== undefined ? BLOCK_ENTITY_FACTORY_NAMES[type] : undefined;
+  const factory =
+    type !== undefined ? BLOCK_ENTITY_FACTORY_NAMES[type] : undefined;
   console.warn(
     `helix: raw Nbt${blockId !== undefined ? ` for ${blockId}` : ""} at ${site} - its keys ` +
       `are frozen to one version. ` +

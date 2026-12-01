@@ -5,7 +5,10 @@ import { Nbt } from "../../../values/nbt";
 import { PredicateRef } from "../../../values/predicate";
 import { Id } from "../../../values/id";
 import { Gamemode, Sort } from "../../../values/enums";
-import type { Advancement, EntityType } from "../../../values/resource.generated";
+import type {
+  Advancement,
+  EntityType,
+} from "../../../values/resource.generated";
 import { Objective } from "../objective";
 import type { SelectorVolume } from "./types";
 

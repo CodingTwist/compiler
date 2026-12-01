@@ -30,10 +30,7 @@ export const STAT_TRIGGERS: [RegExp, string][] = [
     /^(minecraft\.)?custom:(minecraft\.)?damage_taken$/,
     "entity_hurt_player (Trigger.entityHurtPlayer)",
   ],
-  [
-    /^(minecraft\.)?crafted:/,
-    "recipe_crafted (Trigger.recipeCrafted)",
-  ],
+  [/^(minecraft\.)?crafted:/, "recipe_crafted (Trigger.recipeCrafted)"],
   [/^(minecraft\.)?picked_up:/, "inventory_changed (Trigger.inventoryChanged)"],
   [
     /^(minecraft\.)?custom:(minecraft\.)?enchant_item$/,

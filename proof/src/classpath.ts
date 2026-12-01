@@ -18,12 +18,16 @@ export interface Classpath {
 }
 
 /** Unpacks `versionId`'s bundler jar into `dir` (once) and returns the classpath it forms. */
-export async function classpath(versionId: string, dir: string): Promise<Classpath> {
+export async function classpath(
+  versionId: string,
+  dir: string,
+): Promise<Classpath> {
   const jar = await serverJar(versionId);
   const root = path.resolve(dir);
   const stamp = path.join(root, ".unpacked");
 
-  if (!fs.existsSync(stamp) || fs.readFileSync(stamp, "utf8") !== jar) unpack(jar, root, stamp);
+  if (!fs.existsSync(stamp) || fs.readFileSync(stamp, "utf8") !== jar)
+    unpack(jar, root, stamp);
 
   // classpath-joined already ends with the server jar itself, so it is the whole classpath.
   const jars = read(root, "classpath-joined")

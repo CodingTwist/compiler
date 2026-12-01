@@ -22,10 +22,7 @@ export function writeMobPreview(
 ): void {
   const data = mob.preview();
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(
-    file,
-    page(mob.name, data, textures(data, opts.clientJar)),
-  );
+  writeFileSync(file, page(mob.name, data, textures(data, opts.clientJar)));
 }
 
 function textures(data: MobPreview, jar?: string): Record<string, string> {

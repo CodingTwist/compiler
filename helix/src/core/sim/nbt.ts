@@ -57,7 +57,9 @@ export function parseSnbt(src: string): Tag {
     if (quoted) return text;
     if (text === "true") return 1;
     if (text === "false") return 0;
-    const num = text.match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)[bslfd]?$/i);
+    const num = text.match(
+      /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)[bslfd]?$/i,
+    );
     return num ? +num[1] : text;
   };
   return value();
@@ -73,7 +75,9 @@ type Segment = string | number | { match: Compound };
 export function parsePath(path: string): Segment[] {
   if (path === "{}") return [];
   const out: Segment[] = [];
-  for (const m of path.matchAll(/"([^"]*)"|\[(-?\d+)\]|\[(\{[^\]]*\})\]|([^.[\]"]+)/g)) {
+  for (const m of path.matchAll(
+    /"([^"]*)"|\[(-?\d+)\]|\[(\{[^\]]*\})\]|([^.[\]"]+)/g,
+  )) {
     if (m[3] !== undefined) out.push({ match: parseSnbt(m[3]) as Compound });
     else out.push(m[2] !== undefined ? +m[2] : (m[1] ?? m[4]));
   }
@@ -82,15 +86,26 @@ export function parsePath(path: string): Segment[] {
 
 /** Whether `t` holds everything in `match`, as a path filter checks. */
 function matches(t: Tag, match: Tag): boolean {
-  if (isCompound(match)) return isCompound(t) && Object.entries(match).every(([k, v]) => t[k] !== undefined && matches(t[k], v));
+  if (isCompound(match))
+    return (
+      isCompound(t) &&
+      Object.entries(match).every(
+        ([k, v]) => t[k] !== undefined && matches(t[k], v),
+      )
+    );
   return t === match;
 }
 
 /** The child of `cur` that `seg` names, or undefined. A filter picks the first match. */
 function step(cur: Tag | undefined, seg: Segment): Tag | undefined {
   if (cur === undefined || typeof cur !== "object") return undefined;
-  if (typeof seg === "object") return Array.isArray(cur) ? cur.find((t) => matches(t, seg.match)) : undefined;
-  return typeof seg === "number" && Array.isArray(cur) ? cur.at(seg) : (cur as Compound)[seg];
+  if (typeof seg === "object")
+    return Array.isArray(cur)
+      ? cur.find((t) => matches(t, seg.match))
+      : undefined;
+  return typeof seg === "number" && Array.isArray(cur)
+    ? cur.at(seg)
+    : (cur as Compound)[seg];
 }
 
 /** Reads the tag at `path`, or undefined when any step is missing. */
@@ -117,7 +132,8 @@ export function setPath(root: Compound, path: string, value: Tag): void {
   }
   const last = segs.at(-1)!;
   if (typeof last === "object") return;
-  if (typeof last === "number" && Array.isArray(cur)) cur[last < 0 ? cur.length + last : last] = value;
+  if (typeof last === "number" && Array.isArray(cur))
+    cur[last < 0 ? cur.length + last : last] = value;
   else (cur as Compound)[last] = value;
 }
 

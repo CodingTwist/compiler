@@ -21,9 +21,9 @@ describe("SelectorFilters", () => {
   });
 
   it("negates a predicate with notPredicate", () => {
-    expect(Selector.self().notPredicate(new PredicateRef("p:held")).toString()).toBe(
-      "@s[predicate=!p:held]",
-    );
+    expect(
+      Selector.self().notPredicate(new PredicateRef("p:held")).toString(),
+    ).toBe("@s[predicate=!p:held]");
   });
 
   it("rejects combining a volume/span with a yBand, since both set y/dy", () => {

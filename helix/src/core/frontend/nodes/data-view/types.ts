@@ -23,13 +23,19 @@ export type FieldView<V> = V extends readonly StoredStack[]
         : NbtView;
 
 /** Typed views over each field of `T`, so a wrong key fails to compile. */
-export type DataView<T> = { readonly [K in keyof T & string]-?: FieldView<NonNullable<T[K]>> };
+export type DataView<T> = {
+  readonly [K in keyof T & string]-?: FieldView<NonNullable<T[K]>>;
+};
 
 /**
  * Views over the fields of the compound at `root`. Each top-level key read is added to `touched`.
  * @internal
  */
-export function dataView<T>(target: NbtTargetSpec, root: NbtPath, touched?: Set<string>): DataView<T> {
+export function dataView<T>(
+  target: NbtTargetSpec,
+  root: NbtPath,
+  touched?: Set<string>,
+): DataView<T> {
   return new Proxy({} as DataView<T>, {
     get: (_, key) => {
       if (typeof key !== "string") return undefined;
@@ -46,4 +52,5 @@ export function dataView<T>(target: NbtTargetSpec, root: NbtPath, touched?: Set<
  *   const game = StorageData<{ round: number; boss: { hp: number } }>(dp.storage("game"));
  *   game.boss.hp.set(count);
  */
-export const StorageData = <T extends object>(id: Storage): DataView<T> => dataView<T>({ kind: "storage", locator: id }, NbtPath(""));
+export const StorageData = <T extends object>(id: Storage): DataView<T> =>
+  dataView<T>({ kind: "storage", locator: id }, NbtPath(""));

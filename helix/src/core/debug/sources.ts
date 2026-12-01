@@ -66,7 +66,8 @@ export function sourceOf(
 const TEST = /\.test\.[cm]?[jt]s$/;
 const FRAME = /\(?(?:file:\/\/)?([^\s()]+):(\d+):(\d+)\)?$/;
 /** Matches one stack line, V8 (`at f (file:1:2)`) or Firefox/Safari (`f@file:1:2`). */
-const frame = (line: string) => FRAME.exec(line.trim().replace(/^[^\s@()]*@/, ""));
+const frame = (line: string) =>
+  FRAME.exec(line.trim().replace(/^[^\s@()]*@/, ""));
 
 // Cache of source-mapped locations per call site. Formatting stacks is expensive, so each
 // site is formatted once.
@@ -97,7 +98,9 @@ function locAt(depth: number): SourceLoc | null {
   // Eval'd author code has no file name to key by, and engines without V8's CallSite API
   // return a string: those format the stack every time.
   const site = Array.isArray(sites)
-    ? (sites as NodeJS.CallSite[]).slice(2).find((c) => c.isEval() || isAuthor(c.getFileName()))
+    ? (sites as NodeJS.CallSite[])
+        .slice(2)
+        .find((c) => c.isEval() || isAuthor(c.getFileName()))
     : undefined;
   if (Array.isArray(sites) && !site) return null;
   const key =
@@ -150,7 +153,11 @@ const plumbing = new WeakMap<FunctionNode, PlumbingCall[]>();
  * Records that the caller of a low-level helix method is author code, with a `hint` naming the
  * verb to use instead. Calls from helix and the libraries on it are skipped: they're the verbs.
  */
-export function notePlumbing(fn: FunctionNode, call: string, hint: string): void {
+export function notePlumbing(
+  fn: FunctionNode,
+  call: string,
+  hint: string,
+): void {
   if (!enabled) return;
   // Error, notePlumbing, the helix method, its caller.
   const m = frame((new Error().stack ?? "").split("\n")[3] ?? "");

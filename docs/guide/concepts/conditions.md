@@ -6,14 +6,14 @@
 ctx.if(hp.atMost(4), (c) => c.say("low")).else((c) => c.say("ok"));
 ```
 
-| Condition                                                                  | Checks                        |
-| -------------------------------------------------------------------------- | ----------------------------- |
-| `score.equal(n)` `.greaterThan` `.lessThan` `.atLeast` `.atMost` `.matches(range)` | a score against a number |
-| `a.greaterThan(b)` (both scores)                                           | two scores                    |
-| `Detect.entity(sel)` / `Detect.noEntity(sel)`                              | an entity exists / doesn't    |
-| `Detect.block(pos, block)`                                                 | a block at a position         |
-| `Detect.predicate(ref)`                                                    | a [predicate](./predicates)   |
-| `and(a, b)` `or(a, b)` `not(a)`                                            | combinations                  |
+| Condition                                                                          | Checks                      |
+| ---------------------------------------------------------------------------------- | --------------------------- |
+| `score.equal(n)` `.greaterThan` `.lessThan` `.atLeast` `.atMost` `.matches(range)` | a score against a number    |
+| `a.greaterThan(b)` (both scores)                                                   | two scores                  |
+| `Detect.entity(sel)` / `Detect.noEntity(sel)`                                      | an entity exists / doesn't  |
+| `Detect.block(pos, block)`                                                         | a block at a position       |
+| `Detect.predicate(ref)`                                                            | a [predicate](./predicates) |
+| `and(a, b)` `or(a, b)` `not(a)`                                                    | combinations                |
 
 ## Branch
 
@@ -27,7 +27,9 @@ const hp = dp.objective("hp").score(Selector.self());
 const shield = dp.objective("shield").score(Selector.self());
 
 dp.createFunction("tick").build((ctx) => {
-  const nobodyNear = Detect.noEntity(Selector.allPlayers().distance(new Range(undefined, 8)));
+  const nobodyNear = Detect.noEntity(
+    Selector.allPlayers().distance(new Range(undefined, 8)),
+  );
 
   ctx
     .if(and(hp.atMost(4), nobodyNear), (c) => c.say("fleeing"))

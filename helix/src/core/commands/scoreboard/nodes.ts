@@ -60,11 +60,14 @@ export const scoreLitNode = (
   value: number,
 ): ScoreboardNode => {
   const flip = verb !== "set" && value < 0;
-  return new ScoreboardNode(["players", flip ? (verb === "add" ? "remove" : "add") : verb], {
-    targets: score.target,
-    objective: score.objective.getName(),
-    score: flip ? -value : value,
-  });
+  return new ScoreboardNode(
+    ["players", flip ? (verb === "add" ? "remove" : "add") : verb],
+    {
+      targets: score.target,
+      objective: score.objective.getName(),
+      score: flip ? -value : value,
+    },
+  );
 };
 
 /**

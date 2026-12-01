@@ -11,10 +11,15 @@ export function buildPackMcmeta(
 ): { pack: Record<string, unknown>; filter?: { block: unknown[] } } {
   const { description, filter } = dp.packMeta;
   // Only the default carries the credit; an author-set description is left as written.
-  const desc = description === undefined ? `${dp.name}\nCreated using Helix` : textJson(description);
+  const desc =
+    description === undefined
+      ? `${dp.name}\nCreated using Helix`
+      : textJson(description);
   const pack =
     spec.kind === "scalar"
       ? { pack_format: spec.value, description: desc }
       : { description: desc, min_format: spec.min, max_format: spec.max };
-  return filter.length && spec === dp.version.pack ? { pack, filter: { block: filter } } : { pack };
+  return filter.length && spec === dp.version.pack
+    ? { pack, filter: { block: filter } }
+    : { pack };
 }

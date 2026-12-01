@@ -18,7 +18,14 @@ const SCRATCH = new Storage("helix:item_data");
 const ROOT = NbtPath("data");
 let editing = false;
 
-const EQUIPMENT: readonly string[] = [Slot.MAINHAND, Slot.OFFHAND, Slot.HEAD, Slot.CHEST, Slot.LEGS, Slot.FEET];
+const EQUIPMENT: readonly string[] = [
+  Slot.MAINHAND,
+  Slot.OFFHAND,
+  Slot.HEAD,
+  Slot.CHEST,
+  Slot.LEGS,
+  Slot.FEET,
+];
 
 /**
  * An item in an entity's or container block's slot, with its `custom_data` typed by `T`. From `ItemData(...).in(who, slot)`.
@@ -55,9 +62,20 @@ export class HeldData<T extends object> extends ItemSlotRef {
   ): void {
     const ctx = emitInto(undefined, "HeldData.switch");
     const [first, ...rest] = values;
-    if (first === undefined) throw new Error("HeldData.switch: needs at least one value");
+    if (first === undefined)
+      throw new Error("HeldData.switch: needs at least one value");
     if (!rest.length) return body(first, ctx);
-    ctx.cases(rest.map((v) => [this.is({ [key]: v } as DataMatch<T>), (c: FunctionContext) => body(v, c)] as const)).else((c) => body(first, c));
+    ctx
+      .cases(
+        rest.map(
+          (v) =>
+            [
+              this.is({ [key]: v } as DataMatch<T>),
+              (c: FunctionContext) => body(v, c),
+            ] as const,
+        ),
+      )
+      .else((c) => body(first, c));
   }
 
   /** Merges `data` into the item's `custom_data`. */
@@ -67,13 +85,25 @@ export class HeldData<T extends object> extends ItemSlotRef {
 
   /** The item's `type` component, read from the player's NBT. */
   component(type: DataComponentType): NbtView {
-    const target = this.who instanceof PosValue ? { kind: "block" as const, locator: this.who } : { kind: "entity" as const, locator: this.who };
-    return new NbtView(target, this.itemPath().child("components").child(type.render()));
+    const target =
+      this.who instanceof PosValue
+        ? { kind: "block" as const, locator: this.who }
+        : { kind: "entity" as const, locator: this.who };
+    return new NbtView(
+      target,
+      this.itemPath().child("components").child(type.render()),
+    );
   }
 
   /** Prints the item's `type` component, `custom_data` by default, in `to`'s chat, for debugging. */
-  show(to: Selector, type: DataComponentType = DataComponentType.CUSTOM_DATA): void {
-    emitInto(undefined, "HeldData.show").tellraw(to, this.component(type).ref());
+  show(
+    to: Selector,
+    type: DataComponentType = DataComponentType.CUSTOM_DATA,
+  ): void {
+    emitInto(undefined, "HeldData.show").tellraw(
+      to,
+      this.component(type).ref(),
+    );
   }
 
   /** Reads the item's data for `body`, without writing it back. */
@@ -101,7 +131,10 @@ export class HeldData<T extends object> extends ItemSlotRef {
   }
 
   private writeBack(body: (data: DataView<T>) => void): void {
-    if (editing) throw new Error("HeldData.edit: edits can't nest; finish one before starting another");
+    if (editing)
+      throw new Error(
+        "HeldData.edit: edits can't nest; finish one before starting another",
+      );
     const touched = new Set<string>();
     editing = true;
     try {
@@ -109,16 +142,28 @@ export class HeldData<T extends object> extends ItemSlotRef {
     } finally {
       editing = false;
     }
-    if (touched.size) this.apply(LootFunction.copyCustomData(SCRATCH, [...touched].map((k) => [ROOT.child(k), NbtPath("").child(k)])));
+    if (touched.size)
+      this.apply(
+        LootFunction.copyCustomData(
+          SCRATCH,
+          [...touched].map((k) => [ROOT.child(k), NbtPath("").child(k)]),
+        ),
+      );
   }
 
   private itemPath(): NbtPath {
     if (this.who instanceof PosValue) {
       const n = /^container\.(\d+)$/.exec(this.slot)?.[1];
-      if (n === undefined) throw new Error(`HeldData: can't read the item in a block's ${this.slot}; only container.<n> has a known path`);
+      if (n === undefined)
+        throw new Error(
+          `HeldData: can't read the item in a block's ${this.slot}; only container.<n> has a known path`,
+        );
       return NbtPath("Items").where({ Slot: Byte(Number(n)) });
     }
-    if (!EQUIPMENT.includes(this.slot)) throw new Error(`HeldData: can't read the item in ${this.slot}; only a player's equipment slots have a known path`);
+    if (!EQUIPMENT.includes(this.slot))
+      throw new Error(
+        `HeldData: can't read the item in ${this.slot}; only a player's equipment slots have a known path`,
+      );
     return Path.Player.held(this.slot as EquipmentSlot);
   }
 
@@ -127,7 +172,13 @@ export class HeldData<T extends object> extends ItemSlotRef {
     const scratch = emitInto(undefined, "HeldData").storage(SCRATCH);
     scratch.remove(ROOT);
     const ctx = emitInto(undefined, "HeldData");
-    const holder = this.who instanceof PosValue ? ctx.block(this.who) : ctx.entity(this.who);
-    scratch.set(ROOT, holder.at(this.itemPath().child("components").child("minecraft:custom_data")));
+    const holder =
+      this.who instanceof PosValue ? ctx.block(this.who) : ctx.entity(this.who);
+    scratch.set(
+      ROOT,
+      holder.at(
+        this.itemPath().child("components").child("minecraft:custom_data"),
+      ),
+    );
   }
 }

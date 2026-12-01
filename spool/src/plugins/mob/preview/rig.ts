@@ -35,9 +35,7 @@ export function mobPreview(
   const members = model.members().map(({ content, transform }) => ({
     kind: content.kind,
     id:
-      content.kind === "item"
-        ? content.item.baseId()
-        : content.block.baseId(),
+      content.kind === "item" ? content.item.baseId() : content.block.baseId(),
     transform,
   }));
   return {

@@ -14,14 +14,20 @@ describe("ItemValue.canPlaceOn", () => {
   });
 
   it("lists several blocks under a single predicate", () => {
-    const button = Item.STONE_BUTTON.canPlaceOn("minecraft:stone", "minecraft:dirt");
+    const button = Item.STONE_BUTTON.canPlaceOn(
+      "minecraft:stone",
+      "minecraft:dirt",
+    );
     expect(renderValue(button, v26_1_2)).toBe(
       'minecraft:stone_button[can_place_on={blocks:["minecraft:stone","minecraft:dirt"]}]',
     );
   });
 
   it("gives a tag its own predicate, since a block list can't hold tags", () => {
-    const button = Item.STONE_BUTTON.canPlaceOn("minecraft:stone", "#minecraft:planks");
+    const button = Item.STONE_BUTTON.canPlaceOn(
+      "minecraft:stone",
+      "#minecraft:planks",
+    );
     expect(renderValue(button, v26_1_2)).toBe(
       'minecraft:stone_button[can_place_on=[{blocks:"minecraft:stone"},{blocks:"#minecraft:planks"}]]',
     );

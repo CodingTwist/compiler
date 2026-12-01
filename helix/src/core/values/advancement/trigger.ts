@@ -15,8 +15,17 @@ export type CriterionJson = {
 
 /** What a {@link Trigger} listens for; the IR turns it into criterion JSON per version. */
 export type TriggerSpec =
-  | { kind: "vanilla"; id: keyof TriggerConditions; conditions: Record<string, unknown> }
-  | { kind: "placed_block"; block: BlockValue; at?: LocationSpec; item?: ItemValue }
+  | {
+      kind: "vanilla";
+      id: keyof TriggerConditions;
+      conditions: Record<string, unknown>;
+    }
+  | {
+      kind: "placed_block";
+      block: BlockValue;
+      at?: LocationSpec;
+      item?: ItemValue;
+    }
   | { kind: "item_used_on_block"; at: LocationSpec; item?: ItemValue }
   | { kind: "raw"; trigger: string; conditions?: Record<string, unknown> };
 
@@ -42,7 +51,9 @@ export class Trigger {
     item: ItemLike,
     slot: "mainhand" | "offhand" = "mainhand",
   ): Trigger {
-    return Trigger.of("player_hurt_entity", { player: Predicate.holding(asItem(item), slot) });
+    return Trigger.of("player_hurt_entity", {
+      player: Predicate.holding(asItem(item), slot),
+    });
   }
 
   /**
@@ -101,7 +112,12 @@ export class Trigger {
     at?: LocationSpec,
     item?: ItemLike,
   ): Trigger {
-    return new Trigger({ kind: "placed_block", block, at, item: item && asItem(item) });
+    return new Trigger({
+      kind: "placed_block",
+      block,
+      at,
+      item: item && asItem(item),
+    });
   }
 
   /**
@@ -117,7 +133,9 @@ export class Trigger {
    * matching `spec`, including an `interaction` entity.
    */
   static playerInteractedWithEntity(spec: EntityPredicateSpec): Trigger {
-    return Trigger.of("player_interacted_with_entity", { entity: Predicate.entity(spec, "this") });
+    return Trigger.of("player_interacted_with_entity", {
+      entity: Predicate.entity(spec, "this"),
+    });
   }
 
   /**
@@ -125,7 +143,11 @@ export class Trigger {
    * optionally only with `item`.
    */
   static itemUsedOnBlock(at: LocationSpec, item?: ItemLike): Trigger {
-    return new Trigger({ kind: "item_used_on_block", at, item: item && asItem(item) });
+    return new Trigger({
+      kind: "item_used_on_block",
+      at,
+      item: item && asItem(item),
+    });
   }
 
   /** `minecraft:default_block_use`: fires when the player uses (right-clicks) a block at `at`. */
@@ -150,7 +172,10 @@ export class Trigger {
    * `minecraft:recipe_crafted`: fires when the player takes `recipe`'s result, or only when
    * the grid held every one of `ingredients`. Ingredients match components; the recipe can't.
    */
-  static recipeCrafted(recipe: string | Recipe | RecipeRef, ...ingredients: ItemLike[]): Trigger {
+  static recipeCrafted(
+    recipe: string | Recipe | RecipeRef,
+    ...ingredients: ItemLike[]
+  ): Trigger {
     return Trigger.of("recipe_crafted", {
       recipes: typeof recipe === "string" ? recipe : recipe.render(),
       ingredients: ingredients.length ? ingredients : undefined,
@@ -173,21 +198,36 @@ export class Trigger {
    */
   static of<K extends keyof TriggerConditions>(
     id: K | `minecraft:${K}`,
-    ...conditions: object extends TriggerConditions[K] ? [TriggerConditions[K]?] : [TriggerConditions[K]]
+    ...conditions: object extends TriggerConditions[K]
+      ? [TriggerConditions[K]?]
+      : [TriggerConditions[K]]
   ): Trigger {
     const bare = id.replace(/^minecraft:/, "") as K;
     const schema = TRIGGERS[bare];
-    if (!schema) throw new Error(`Trigger.of: no vanilla trigger "${id}"; use Trigger.raw for others`);
+    if (!schema)
+      throw new Error(
+        `Trigger.of: no vanilla trigger "${id}"; use Trigger.raw for others`,
+      );
     const given = (conditions[0] ?? {}) as Record<string, unknown>;
     // Item stand-ins resolve here, at the boundary.
     const out: Record<string, unknown> = {};
     for (const f of schema.fields) {
       const x = given[f.name];
       if (x === undefined) continue;
-      out[f.name] = f.kind === "item" ? asItem(x as ItemLike) : f.kind === "items" ? (x as ItemLike[]).map(asItem) : x;
+      out[f.name] =
+        f.kind === "item"
+          ? asItem(x as ItemLike)
+          : f.kind === "items"
+            ? (x as ItemLike[]).map(asItem)
+            : x;
     }
-    const unknown = Object.keys(given).filter((k) => given[k] !== undefined && !(k in out));
-    if (unknown.length) throw new Error(`Trigger.of("${bare}"): no condition ${unknown.join(", ")}`);
+    const unknown = Object.keys(given).filter(
+      (k) => given[k] !== undefined && !(k in out),
+    );
+    if (unknown.length)
+      throw new Error(
+        `Trigger.of("${bare}"): no condition ${unknown.join(", ")}`,
+      );
     return new Trigger({ kind: "vanilla", id: bare, conditions: out });
   }
 

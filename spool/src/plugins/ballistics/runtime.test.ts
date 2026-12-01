@@ -107,7 +107,9 @@ describe("runtime ballistics", () => {
       .flatMap(([, body]) => body.split("\n"))
       .filter((l) => l.length > 0);
     // `at @s` first, so `@p` is the *thrower's* nearest player. The reads share one `at`.
-    expect(lines).toContain("execute at @s run function art:zzzprivate/throw/group_0");
+    expect(lines).toContain(
+      "execute at @s run function art:zzzprivate/throw/group_0",
+    );
     expect(lines).toContain(
       "execute store result score #vx ballistics run data get entity @p Pos[0] 100",
     );
@@ -130,13 +132,17 @@ describe("runtime ballistics", () => {
     // Emitted once, however many shots ask for it.
     expect(files.filter(([p]) => p.includes("track_targets"))).toHaveLength(1);
     expect(
-      lines.filter((l) => l.includes("run function art:zzzplugin/ballistics/track_targets")),
+      lines.filter((l) =>
+        l.includes("run function art:zzzplugin/ballistics/track_targets"),
+      ),
     ).toHaveLength(1);
     // Only players under fire are diffed, and firing is what enrols them.
     expect(lines).toContain(
       "execute as @a[tag=ballistics.tracked] run function art:zzzplugin/ballistics/track_targets",
     );
-    expect(lines).toContain("execute as @p run function art:zzzplugin/ballistics/track_enroll");
+    expect(lines).toContain(
+      "execute as @p run function art:zzzplugin/ballistics/track_enroll",
+    );
     expect(lines).toContain("tag @s add ballistics.tracked");
     // Enrolling reseeds the previous position, so the first diff isn't against stale data.
     expect(lines).toContain(

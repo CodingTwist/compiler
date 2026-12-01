@@ -1,5 +1,9 @@
 import type { Dimension } from "helix";
-import { getModuleFactory, getModuleMetadata, isConfiguredModule } from "./module.decorator";
+import {
+  getModuleFactory,
+  getModuleMetadata,
+  isConfiguredModule,
+} from "./module.decorator";
 import { getEventHandlers } from "./events";
 import type {
   DatapackModule,
@@ -32,7 +36,10 @@ function resolve(ref: ModuleRef): {
 } {
   return isConfiguredModule(ref)
     ? { instance: ref.instance, meta: ref.metadata }
-    : { instance: getModuleFactory(ref)?.() ?? new ref(), meta: getModuleMetadata(ref) };
+    : {
+        instance: getModuleFactory(ref)?.() ?? new ref(),
+        meta: getModuleMetadata(ref),
+      };
 }
 
 /**
@@ -78,16 +85,24 @@ export function buildGraph(
  * A module imported by several parents stays at the top: its switch turns it off everywhere, so a
  * path under one parent would look local. The root is never a segment.
  */
-function modulePaths(root: ModuleRef, nodes: Map<ModuleRef, Node>, order: ModuleRef[]): Map<ModuleRef, string> {
+function modulePaths(
+  root: ModuleRef,
+  nodes: Map<ModuleRef, Node>,
+  order: ModuleRef[],
+): Map<ModuleRef, string> {
   const parents = new Map<ModuleRef, ModuleRef[]>();
   for (const [ref, node] of nodes)
-    for (const child of node.children) parents.set(child, [...(parents.get(child) ?? []), ref]);
+    for (const child of node.children)
+      parents.set(child, [...(parents.get(child) ?? []), ref]);
   const paths = new Map<ModuleRef, string>();
   // Reversed children-first order puts every parent before its children.
   for (const ref of [...order].reverse()) {
     const name = nodes.get(ref)!.meta.name;
     const up = parents.get(ref) ?? [];
-    paths.set(ref, up.length === 1 && up[0] !== root ? `${paths.get(up[0])}/${name}` : name);
+    paths.set(
+      ref,
+      up.length === 1 && up[0] !== root ? `${paths.get(up[0])}/${name}` : name,
+    );
   }
   return paths;
 }

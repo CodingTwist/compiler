@@ -15,7 +15,10 @@ export function itemOf(item: ItemClassRef): ItemParts {
 }
 
 /** `item` with these upgrades installed, as its bench leaves it: `withUpgrades(CrossbowItem, Scope)`. */
-export function withUpgrades(item: ItemClassRef, ...upgrades: ItemClassRef[]): Item {
+export function withUpgrades(
+  item: ItemClassRef,
+  ...upgrades: ItemClassRef[]
+): Item {
   return modsOf(item).stack(...upgrades.map(itemName));
 }
 

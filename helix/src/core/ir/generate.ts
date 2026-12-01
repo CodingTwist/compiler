@@ -36,7 +36,8 @@ function dispatchAll(
 function commit(fn: FunctionNode, dp: Datapack, ctx: CodegenContext): void {
   // Validate every line for the target version, except native plugin calls.
   ctx.lines.forEach((line, i) => {
-    if (!ctx.externalLines.has(i)) attempt(dp, ctx.sources[i], () => validateCommand(line, dp.version));
+    if (!ctx.externalLines.has(i))
+      attempt(dp, ctx.sources[i], () => validateCommand(line, dp.version));
   });
   const { sources, comments } = dp.debug;
   let text = ctx.lines;
@@ -140,7 +141,11 @@ export function generateRunTarget(
 }
 
 /** Renders `fn`'s nodes into a fresh context without storing them, for callers that pick the form. */
-export function renderLines(fn: FunctionNode, dp: Datapack, dispatcher: Dispatcher): CodegenContext {
+export function renderLines(
+  fn: FunctionNode,
+  dp: Datapack,
+  dispatcher: Dispatcher,
+): CodegenContext {
   const ctx = new CodegenContext(dp, dispatcher);
   withMacroParams(fn, () => dispatchAll(dp, fn, ctx, dispatcher), true);
   return ctx;

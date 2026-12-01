@@ -4,13 +4,7 @@ import { PredicateRef } from "../predicate";
 import { Id } from "../id";
 import { NbtPath } from "../nbt";
 import type { Score } from "../../frontend/nodes/score";
-import {
-  fields,
-  lit,
-  op,
-  type ProviderBase,
-  type ProviderNode,
-} from "./types";
+import { fields, lit, op, type ProviderBase, type ProviderNode } from "./types";
 
 /** The ops both languages share, built once and specialised by `wrap`. */
 export function sharedOps<P extends ProviderBase, R extends number | P>(
@@ -19,7 +13,12 @@ export function sharedOps<P extends ProviderBase, R extends number | P>(
   const agg =
     (type: string) =>
     (...inputs: R[]): P =>
-      wrap(fields({ type: lit(type), inputs: { kind: "operands", value: inputs } }));
+      wrap(
+        fields({
+          type: lit(type),
+          inputs: { kind: "operands", value: inputs },
+        }),
+      );
   const bin =
     (type: string) =>
     (left: R, right: R): P =>
@@ -55,7 +54,9 @@ export function sharedOps<P extends ProviderBase, R extends number | P>(
 
     /** `base ** exponent`. */
     pow: (base: R, exponent: R): P =>
-      wrap(fields({ type: lit("pow"), base: op(base), exponent: op(exponent) })),
+      wrap(
+        fields({ type: lit("pow"), base: op(base), exponent: op(exponent) }),
+      ),
 
     /** A uniform random draw in `[min, max]` - a real roll, evaluated by the game. */
     uniform: (min: R, max: R): P =>
@@ -96,9 +97,7 @@ export function sharedOps<P extends ProviderBase, R extends number | P>(
       wrap(
         fields({
           type: lit("storage"),
-          storage: lit(
-            storage.render(),
-          ),
+          storage: lit(storage.render()),
           path: lit(typeof path === "string" ? path : path.render()),
           fallback: fallback === undefined ? undefined : op(fallback),
         }),

@@ -107,7 +107,10 @@ export default defineConfig({
           text: "Values",
           items: [
             { text: "Selectors", link: "/guide/concepts/selectors" },
-            { text: "Positions & blocks", link: "/guide/concepts/positions-and-blocks" },
+            {
+              text: "Positions & blocks",
+              link: "/guide/concepts/positions-and-blocks",
+            },
             { text: "Items", link: "/guide/concepts/items" },
             { text: "NBT", link: "/guide/concepts/nbt" },
             { text: "Entity data", link: "/guide/concepts/entity-data" },
@@ -121,7 +124,10 @@ export default defineConfig({
             { text: "Scores", link: "/guide/concepts/scores" },
             { text: "Score vectors", link: "/guide/concepts/score-vectors" },
             { text: "Fixed-point numbers", link: "/guide/concepts/fixed" },
-            { text: "Math and /compute", link: "/guide/concepts/math-and-compute" },
+            {
+              text: "Math and /compute",
+              link: "/guide/concepts/math-and-compute",
+            },
           ],
         },
         {
@@ -131,7 +137,10 @@ export default defineConfig({
             { text: "Locals", link: "/guide/concepts/locals" },
             { text: "Loops", link: "/guide/concepts/loops" },
             { text: "Functions & macros", link: "/guide/concepts/functions" },
-            { text: "Random & delays", link: "/guide/concepts/random-and-delays" },
+            {
+              text: "Random & delays",
+              link: "/guide/concepts/random-and-delays",
+            },
             { text: "Helpers", link: "/guide/concepts/helpers" },
             { text: "Execute chains", link: "/guide/concepts/execute" },
           ],
@@ -173,7 +182,10 @@ export default defineConfig({
             {
               text: "Backend",
               items: [
-                { text: "Commands and handlers", link: "/guide/internals/handlers" },
+                {
+                  text: "Commands and handlers",
+                  link: "/guide/internals/handlers",
+                },
                 { text: "Lowering", link: "/guide/internals/versions" },
                 { text: "Line info", link: "/guide/internals/line-info" },
                 { text: "If / elif / else", link: "/guide/internals/if-else" },
@@ -191,7 +203,10 @@ export default defineConfig({
             { text: "Overview", link: "/examples/" },
             { text: "Minigame round timer", link: "/examples/round-timer" },
             { text: "Smite wand", link: "/examples/magic-wand" },
-            { text: "Parkour checkpoints", link: "/examples/parkour-checkpoints" },
+            {
+              text: "Parkour checkpoints",
+              link: "/examples/parkour-checkpoints",
+            },
             { text: "Supply drop", link: "/examples/loot-chest" },
             {
               text: "Spool plugin: player motion",
@@ -210,7 +225,12 @@ export default defineConfig({
     },
   },
   vite: {
-    plugins: [helixDev(fileURLToPath(new URL("../../helix/dist", import.meta.url)), nodeStub)],
+    plugins: [
+      helixDev(
+        fileURLToPath(new URL("../../helix/dist", import.meta.url)),
+        nodeStub,
+      ),
+    ],
     resolve: {
       alias: [
         { find: /^(node:)?fs$/, replacement: nodeStub },

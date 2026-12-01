@@ -50,5 +50,7 @@ export function zipFiles(files: [string, string][]): Blob {
   end.setUint16(10, files.length, true);
   end.setUint32(12, size, true);
   end.setUint32(16, offset, true);
-  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], {
+    type: "application/zip",
+  });
 }

@@ -8,7 +8,8 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 
-const MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+const MANIFEST =
+  "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 
 /** Where a version's jar is cached. Ids match Mojang's manifest verbatim. */
 export function jarPath(versionId: string): string {
@@ -24,17 +25,26 @@ export async function serverJar(versionId: string): Promise<string> {
   const out = jarPath(versionId);
   if (fs.existsSync(out)) return out;
 
-  const manifest = (await getJson(MANIFEST)) as { versions: { id: string; url: string }[] };
+  const manifest = (await getJson(MANIFEST)) as {
+    versions: { id: string; url: string }[];
+  };
   const entry = manifest.versions.find((v) => v.id === versionId);
-  if (!entry) throw new Error(`no Minecraft version "${versionId}" in the Mojang manifest`);
+  if (!entry)
+    throw new Error(
+      `no Minecraft version "${versionId}" in the Mojang manifest`,
+    );
 
-  const meta = (await getJson(entry.url)) as { downloads?: { server?: { url: string; sha1: string } } };
+  const meta = (await getJson(entry.url)) as {
+    downloads?: { server?: { url: string; sha1: string } };
+  };
   const server = meta.downloads?.server;
-  if (!server) throw new Error(`Minecraft ${versionId} ships no dedicated server jar`);
+  if (!server)
+    throw new Error(`Minecraft ${versionId} ships no dedicated server jar`);
 
   const body = Buffer.from(await (await fetch(server.url)).arrayBuffer());
   const sha1 = crypto.createHash("sha1").update(body).digest("hex");
-  if (sha1 !== server.sha1) throw new Error(`server jar for ${versionId} failed its sha1 check`);
+  if (sha1 !== server.sha1)
+    throw new Error(`server jar for ${versionId} failed its sha1 check`);
 
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, body);

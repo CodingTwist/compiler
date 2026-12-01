@@ -43,7 +43,8 @@ function exact(e: ExprNode, k: number): ExprNode | undefined {
     case "op": {
       if (e.op === "mul") {
         // Unitless integer factors, like `v * 2 * 3`, around at most one scaled value.
-        const isInt = (x: ExprNode) => x.kind === "lit" && Number.isInteger(x.value);
+        const isInt = (x: ExprNode) =>
+          x.kind === "lit" && Number.isInteger(x.value);
         const factors = e.args.filter(isInt);
         const rest = e.args.filter((x) => !isInt(x));
         if (!factors.length || rest.length > 1) return undefined;

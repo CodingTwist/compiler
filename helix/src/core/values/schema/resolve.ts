@@ -10,7 +10,13 @@ import { asItem, type ItemClassRef } from "../item/like";
 export function resolveItems<T>(x: T): T {
   if (typeof x === "function") return asItem(x as unknown as ItemClassRef) as T;
   if (Array.isArray(x)) return x.map(resolveItems) as T;
-  if (x !== null && typeof x === "object" && Object.getPrototypeOf(x) === Object.prototype)
-    return Object.fromEntries(Object.entries(x).map(([k, e]) => [k, resolveItems(e)])) as T;
+  if (
+    x !== null &&
+    typeof x === "object" &&
+    Object.getPrototypeOf(x) === Object.prototype
+  )
+    return Object.fromEntries(
+      Object.entries(x).map(([k, e]) => [k, resolveItems(e)]),
+    ) as T;
   return x;
 }

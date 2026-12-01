@@ -14,18 +14,14 @@ export function registerGesture<S extends string>(
   if (g.fireAfter) {
     m.add(
       `${g.name}_hit`,
-      m.fn(`${g.name}_hit`, (ctx) =>
-        g.onFire?.(ctx, dp, m.handle),
-      ),
+      m.fn(`${g.name}_hit`, (ctx) => g.onFire?.(ctx, dp, m.handle)),
     );
   }
   if (g.onRecover) {
     const body = g.onRecover;
     m.add(
       `${g.name}_recover`,
-      m.fn(`${g.name}_recover`, (ctx) =>
-        body(ctx, dp, m.handle),
-      ),
+      m.fn(`${g.name}_recover`, (ctx) => body(ctx, dp, m.handle)),
     );
   }
   m.add(

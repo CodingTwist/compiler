@@ -4,7 +4,13 @@ import fs from "fs";
 import path from "path";
 import { parseArgs } from "util";
 import type { ProfileDump, RuntimeTarget, VersionProfile } from "helix";
-import { authorFrame, HelixBuildError, RUNTIME_TARGETS, versionProfiles, type BuildProblem } from "helix/internal";
+import {
+  authorFrame,
+  HelixBuildError,
+  RUNTIME_TARGETS,
+  versionProfiles,
+  type BuildProblem,
+} from "helix/internal";
 import { formatCostReport } from "./report/cost.js";
 import { formatProfileReport } from "./report/profile.js";
 import { dumpTime, latestProfile, PROFILE_DIR } from "./report/profile-file.js";
@@ -155,7 +161,12 @@ export async function runCli(argv: string[]): Promise<number> {
       };
     } catch (err) {
       // The pack's own code threw while loading.
-      result = { root: process.cwd(), packs: [{ target: target ?? "vanilla", errors: errorsOf(err), ...empty }] };
+      result = {
+        root: process.cwd(),
+        packs: [
+          { target: target ?? "vanilla", errors: errorsOf(err), ...empty },
+        ],
+      };
     } finally {
       console.log = out;
     }
@@ -239,10 +250,16 @@ async function profile(
   if (!plain && process.stdout.isTTY && process.stdin.isTTY) {
     const { profileTui } = await import("./profile-tui/index.js");
     // ponytail: first target only; the report is per pack, and targets share functions.
-    return profileTui({ dp: loaded.packs[0].dp, root: loaded.root, worldDir: world, file: dumpFile });
+    return profileTui({
+      dp: loaded.packs[0].dp,
+      root: loaded.root,
+      worldDir: world,
+      file: dumpFile,
+    });
   }
   console.log(`${found.file}  ${dumpTime(found.file)}`);
-  for (const { dp } of loaded.packs) console.log(formatProfileReport(dp.profileReport(found.dump), { color }));
+  for (const { dp } of loaded.packs)
+    console.log(formatProfileReport(dp.profileReport(found.dump), { color }));
   return 0;
 }
 
@@ -263,8 +280,11 @@ function worlds({ config, minecraft }: LoadResult): number {
     return 1;
   }
   for (const w of listWorlds(minecraft.dir)) {
-    const mark = path.join(minecraft.dir, "saves", w.name) === minecraft.world ? "*" : " ";
-    const installed = w.datapacks.includes(config.name) ? `${config.name} installed, ` : "";
+    const mark =
+      path.join(minecraft.dir, "saves", w.name) === minecraft.world ? "*" : " ";
+    const installed = w.datapacks.includes(config.name)
+      ? `${config.name} installed, `
+      : "";
     console.log(`${mark} ${w.name}  (${installed}played ${ago(w.playedMs)})`);
   }
   return 0;
@@ -289,7 +309,8 @@ function log({ config, minecraft, packs }: LoadResult, all?: boolean): number {
     return 1;
   }
   const color = !!process.stdout.isTTY && !process.env.NO_COLOR;
-  const paint = (code: string) => (s: string) => (color ? `\x1b[${code}m${s}\x1b[0m` : s);
+  const paint = (code: string) => (s: string) =>
+    color ? `\x1b[${code}m${s}\x1b[0m` : s;
   const [red, cyan, dim, green] = ["31", "36", "2", "32"].map(paint);
   const errors = parseLog(fs.readFileSync(file, "utf8"), { all });
   if (!errors.length) {
@@ -300,7 +321,9 @@ function log({ config, minecraft, packs }: LoadResult, all?: boolean): number {
   const pack = packs[0].out.datapack;
   let sources: Record<string, Record<string, string>> = {};
   try {
-    sources = JSON.parse(fs.readFileSync(path.join(pack, "helix-sources.json"), "utf8"));
+    sources = JSON.parse(
+      fs.readFileSync(path.join(pack, "helix-sources.json"), "utf8"),
+    );
   } catch {
     // Built without debug sources: errors show without a TS line.
   }

@@ -1,5 +1,11 @@
 // Renders a profile as a terminal summary or as folded stacks for a flame graph.
-import type { ProfileDumpSpan, ProfilePlayerState, ProfileReport, ProfileSpanReport, ProfileStretch } from "helix";
+import type {
+  ProfileDumpSpan,
+  ProfilePlayerState,
+  ProfileReport,
+  ProfileSpanReport,
+  ProfileStretch,
+} from "helix";
 
 /**
  * Folded-stack flame graph input (`a;b;command selfNs` per line), for speedscope or
@@ -59,7 +65,11 @@ export function formatProfileReport(
     `  static worst case: ${report.worstCaseCommandsPerTick} commands/tick`,
   );
   if (report.activity.length) {
-    out.push("", bold("  what happened"), paint("2")(`    ${"avg ms".padStart(7)} ${"peak".padStart(7)}`));
+    out.push(
+      "",
+      bold("  what happened"),
+      paint("2")(`    ${"avg ms".padStart(7)} ${"peak".padStart(7)}`),
+    );
     pushActivity(out, paint, report.activity, top * 2);
   }
   out.push("", bold("  average tick"));
@@ -79,28 +89,48 @@ export const heat = (paint: Paint, ns: number, s: string) =>
   paint(ns >= 0.1 * TICK_NS ? "31" : ns >= 0.02 * TICK_NS ? "33" : "32")(s);
 
 /** Prints each stretch's average and peak tick, what changed at its start, and its hottest function. */
-function pushActivity(out: string[], paint: Paint, stretches: ProfileStretch[], top: number): void {
+function pushActivity(
+  out: string[],
+  paint: Paint,
+  stretches: ProfileStretch[],
+  top: number,
+): void {
   const dim = paint("2");
   const ms = (ns: number) => (ns / 1e6).toFixed(3);
   for (const s of stretches.slice(0, top)) {
     const avg = heat(paint, s.avgNs, ms(s.avgNs).padStart(7));
     const peak = heat(paint, s.peakNs, ms(s.peakNs).padStart(7));
     const hot = s.commands[0] ? dim(`  hottest ${s.commands[0].fn}`) : "";
-    out.push(`    ${avg} ${peak}  ${dim(`ticks ${s.from}–${s.to - 1}`.padEnd(16))} ${describeChanges(s) || dim("(start)")}${hot}`);
+    out.push(
+      `    ${avg} ${peak}  ${dim(`ticks ${s.from}–${s.to - 1}`.padEnd(16))} ${describeChanges(s) || dim("(start)")}${hot}`,
+    );
   }
-  if (stretches.length > top) out.push(dim(`    … ${stretches.length - top} more`));
+  if (stretches.length > top)
+    out.push(dim(`    … ${stretches.length - top} more`));
 }
 
 /** What changed at a stretch's start, e.g. `Sam: crossbow, sneaking; mark "swap"`. */
 export const describeChanges = (s: ProfileStretch) =>
-  s.changes.map((c) => ("label" in c ? `mark "${c.label}"` : `${c.name}: ${playerState(c)}`)).join("; ");
+  s.changes
+    .map((c) =>
+      "label" in c ? `mark "${c.label}"` : `${c.name}: ${playerState(c)}`,
+    )
+    .join("; ");
 
 /** `crossbow "Scoped", sneaking`; the name only shows when it isn't the item's default. */
 function playerState(p: ProfilePlayerState): string {
   const id = p.held.replace(/^minecraft:/, "");
   const plain = id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  const held = !id ? "empty hand" : p.itemName && p.itemName !== plain ? `${id} "${p.itemName}"` : id;
-  const doing = [p.using && "using", p.sneaking && "sneaking", p.sprinting && "sprinting"].filter(Boolean);
+  const held = !id
+    ? "empty hand"
+    : p.itemName && p.itemName !== plain
+      ? `${id} "${p.itemName}"`
+      : id;
+  const doing = [
+    p.using && "using",
+    p.sneaking && "sneaking",
+    p.sprinting && "sprinting",
+  ].filter(Boolean);
   return [held, ...doing].join(", ");
 }
 

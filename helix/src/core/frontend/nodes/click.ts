@@ -28,7 +28,9 @@ export const click = {
   url: (url: string): ClickEvent => new ClickEvent("open_url", url),
   copy: (text: string): ClickEvent => new ClickEvent("copy_to_clipboard", text),
   /** Opens `dialog` for the player who clicks; 1.21.6+. */
-  dialog: (dialog: Dialog): ClickEvent => new ClickEvent("show_dialog", dialog.render()),
+  dialog: (dialog: Dialog): ClickEvent =>
+    new ClickEvent("show_dialog", dialog.render()),
   /** Turns a written book to `page`, counting from 1. */
-  page: (page: number): ClickEvent => new ClickEvent("change_page", String(page)),
+  page: (page: number): ClickEvent =>
+    new ClickEvent("change_page", String(page)),
 };

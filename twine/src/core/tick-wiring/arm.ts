@@ -106,7 +106,10 @@ function armEntrances(
     w.dp.event(name, trigger, (ctx) => {
       const chain = ctx.execute();
       for (const gate of gates) chain.ifScoreMatches(gate, Range.exactly(1));
-      chain.unlessScoreMatches(room.objective.score(ctx.self), Range.exactly(room.id));
+      chain.unlessScoreMatches(
+        room.objective.score(ctx.self),
+        Range.exactly(room.id),
+      );
       if (zone.shape === "sphere") {
         chain
           .positioned(Pos(...zone.center))

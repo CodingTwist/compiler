@@ -19,26 +19,26 @@ who depends on what), then follow the flow below.
 | file                    | role           | holds                                                                                                                                                  |
 | ----------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `index.ts`              | plugin entry   | the `KitPlugin`, `dp.grapple()` augmentation, `deps: [player_motion, raycast]` - nothing else                                                          |
-| `grapple.module.ts`     | **module**     | `defineGrapple` -> builds every provider once, then the services on top, then wires init + the controller. The dependency graph, spelled out            |
+| `grapple.module.ts`     | **module**     | `defineGrapple` -> builds every provider once, then the services on top, then wires init + the controller. The dependency graph, spelled out           |
 | `grapple.controller.ts` | **controller** | the three "routes": `grapple/start` (public), `grapple/tick` (tick-tagged loop), `grapple/stop` (public) - each thin, delegating its body to a service |
 
 **Providers (what used to be the `context.ts` god-object, split by concern)**
 
-| file                  | role           | holds                                                                                                                                                            |
-| --------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| file                  | role           | holds                                                                                                                                                             |
+| --------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `config.ts`           | config         | resolved `GrappleOptions` -> reach-in-steps, anchor block filter, marker type + NBT                                                                               |
-| `selectors.ts`        | selectors      | every `@s`/`@e[...]` query, named (`grappling()`, `freshAnchor()`, `aimTarget()`...)                                                                                 |
-| `scratch.ts`          | scratch        | the `grapple.work` per-tick working memory: `scalar`/`vector` factories + `swingScratch`                                                                         |
-| `constants.ts`        | constants      | the `grapple.const` seeded scalars (`negOne`, `fracScale`, `baumDiv`...) + the `seeds` table init writes                                                           |
+| `selectors.ts`        | selectors      | every `@s`/`@e[...]` query, named (`grappling()`, `freshAnchor()`, `aimTarget()`...)                                                                              |
+| `scratch.ts`          | scratch        | the `grapple.work` per-tick working memory: `scalar`/`vector` factories + `swingScratch`                                                                          |
+| `constants.ts`        | constants      | the `grapple.const` seeded scalars (`negOne`, `fracScale`, `baumDiv`...) + the `seeds` table init writes                                                          |
 | `state.repository.ts` | **repository** | the persistent per-player scoreboard row (anchor/prev/vel/rope^2/id), as `self`-bound `ScoreVec3` views, and the sole owner of the `Pos[]` NBT layout (`readPos`) |
-| `functions.ts`        | wiring         | the `FunctionRef` table, created up front so any body can call any other                                                                                         |
+| `functions.ts`        | wiring         | the `FunctionRef` table, created up front so any body can call any other                                                                                          |
 
 **Services (the behaviours) + the physics library**
 
 | file                 | role        | holds                                                                                                                                                                                           |
 | -------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `physics/`           | **library** | the pure swing math - `ScoreVec3` algebra + the `Fixed` constraint solver (SENSE / CONSTRAIN / RELEASE). Reads the repo + scratch; no selectors-beyond-`self`, no particles, no function wiring |
-| `anchor.service.ts`  | service     | the raycast's on-hit payload: summon the marker, read its Pos -> anchor scores                                                                                                                   |
+| `anchor.service.ts`  | service     | the raycast's on-hit payload: summon the marker, read its Pos -> anchor scores                                                                                                                  |
 | `attach.service.ts`  | service     | `latch` - on a placed anchor: fix the rope length, stamp the shared id, tag `grappling`, zero gravity                                                                                           |
 | `swing.service.ts`   | service     | builds `grapple/drive` + `grapple/constrain`; `driveAll` fans the tick over every grappler                                                                                                      |
 | `rope.service.ts`    | service     | builds `grapple/rope` (particle marcher); `draw` aims + fires it each tick                                                                                                                      |
@@ -108,13 +108,13 @@ squared lengths - a uniform-scale vector type would misfit).
 
 ## State (scoreboard objectives)
 
-| objective                                         | holds                                                                                                                                                                                            |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `grapple.work`                                    | all per-tick scratch (`#pos_*`, `#vel_*`, `#to_anchor_*`, `#dist_sq`, `#dot`, `#coef`, `#frac`, the rope step counter...). The **ray** step counter lives on `raycast.work` (the raycast plugin's) |
-| `grapple.const`                                   | seeded-once constants (`#neg_one`, `#frac_scale`, `#baum_div`, `#sustain_div`, `#radial_damp_div`, `#impulse_*`, `#next_id`)                                                                     |
-| `grapple.anchor_{x,y,z}` * `grapple.prev_{x,y,z}` | per-player anchor position and last-tick position (decimetres)                                                                                                                                   |
-| `grapple.rope_len_sq`                             | per-player fixed swing radius^2 (the constraint gates on it)                                                                                                                                      |
-| `grapple.id`                                      | a shared id stamped on a player **and** their anchor, so `stop`/the rope can name exactly that anchor by scoreboard compare (no macros, multiplayer-safe)                                        |
+| objective                                          | holds                                                                                                                                                                                              |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `grapple.work`                                     | all per-tick scratch (`#pos_*`, `#vel_*`, `#to_anchor_*`, `#dist_sq`, `#dot`, `#coef`, `#frac`, the rope step counter...). The **ray** step counter lives on `raycast.work` (the raycast plugin's) |
+| `grapple.const`                                    | seeded-once constants (`#neg_one`, `#frac_scale`, `#baum_div`, `#sustain_div`, `#radial_damp_div`, `#impulse_*`, `#next_id`)                                                                       |
+| `grapple.anchor_{x,y,z}` \* `grapple.prev_{x,y,z}` | per-player anchor position and last-tick position (decimetres)                                                                                                                                     |
+| `grapple.rope_len_sq`                              | per-player fixed swing radius^2 (the constraint gates on it)                                                                                                                                       |
+| `grapple.id`                                       | a shared id stamped on a player **and** their anchor, so `stop`/the rope can name exactly that anchor by scoreboard compare (no macros, multiplayer-safe)                                          |
 
 ## Adding to it
 

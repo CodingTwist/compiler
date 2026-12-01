@@ -10,9 +10,12 @@ export function ownerObjective(dp: Datapack): Objective {
   if (!owner) {
     owners.set(dp.root, (owner = new Objective("gui.owner")));
     const o = owner;
-    dp.root.plugin("gui").createFunction("carry_init", "load").build((ctx) => {
-      o.init();
-    });
+    dp.root
+      .plugin("gui")
+      .createFunction("carry_init", "load")
+      .build((ctx) => {
+        o.init();
+      });
   }
   return owner;
 }
@@ -20,6 +23,13 @@ export function ownerObjective(dp: Datapack): Objective {
 /** The pack's one `is_sneaking` predicate. */
 export function sneakingPredicate(dp: Datapack): PredicateRef {
   let ref = sneakings.get(dp.root);
-  if (!ref) sneakings.set(dp.root, (ref = dp.root.predicate("zzz/sneaking", Predicate.entity({ flags: { is_sneaking: true } }))));
+  if (!ref)
+    sneakings.set(
+      dp.root,
+      (ref = dp.root.predicate(
+        "zzz/sneaking",
+        Predicate.entity({ flags: { is_sneaking: true } }),
+      )),
+    );
   return ref;
 }

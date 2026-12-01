@@ -34,7 +34,9 @@ function build(dp: Datapack): Map<string, string> {
   const dispatcher = new Dispatcher(createHandlerMap());
   // A def that fails to render is recorded against the line that registered it.
   const emit = (def: object, path: string, json: () => unknown) =>
-    attempt(dp, defSource(def), () => files.set(path, JSON.stringify(json(), null, 2)));
+    attempt(dp, defSource(def), () =>
+      files.set(path, JSON.stringify(json(), null, 2)),
+    );
 
   // Emit any deferred authoring (e.g. animated displays) before codegen.
   dp.runFinalizers();
@@ -57,27 +59,39 @@ function build(dp: Datapack): Map<string, string> {
 
   // Emit registered predicate JSON files (version-aware folder + values).
   for (const [name, predicate] of dp.predicateDefs) {
-    emit(predicate, defPath(dp, dp.version.paths.predicate, name), () => predicateJson(predicate, dp.version));
+    emit(predicate, defPath(dp, dp.version.paths.predicate, name), () =>
+      predicateJson(predicate, dp.version),
+    );
   }
 
   // Emit registered advancement JSON files (version-aware folder + values).
   for (const [name, advancement] of dp.advancementDefs) {
-    emit(advancement, defPath(dp, dp.version.paths.advancement, name), () => advancementJson(advancement, dp.version));
+    emit(advancement, defPath(dp, dp.version.paths.advancement, name), () =>
+      advancementJson(advancement, dp.version),
+    );
   }
 
   // Emit registered loot tables, item modifiers and recipes (version-aware folders).
   for (const [name, table] of dp.lootTableDefs) {
-    emit(table, defPath(dp, dp.version.paths.lootTable, name), () => lootTableJson(table, dp.version));
+    emit(table, defPath(dp, dp.version.paths.lootTable, name), () =>
+      lootTableJson(table, dp.version),
+    );
   }
   for (const [name, modifier] of dp.itemModifierDefs) {
-    emit(modifier, defPath(dp, dp.version.paths.itemModifier, name), () => itemModifierJson(modifier, dp.version));
+    emit(modifier, defPath(dp, dp.version.paths.itemModifier, name), () =>
+      itemModifierJson(modifier, dp.version),
+    );
   }
   for (const [name, recipe] of dp.recipeDefs) {
-    emit(recipe, defPath(dp, dp.version.paths.recipe, name), () => recipeJson(recipe, dp.version));
+    emit(recipe, defPath(dp, dp.version.paths.recipe, name), () =>
+      recipeJson(recipe, dp.version),
+    );
   }
 
   for (const [name, def] of dp.enchantmentDefs) {
-    emit(def, defPath(dp, "enchantment", name), () => enchantmentJson(def, dp.version));
+    emit(def, defPath(dp, "enchantment", name), () =>
+      enchantmentJson(def, dp.version),
+    );
   }
   for (const [name, def] of dp.dialogDefs) {
     emit(def, defPath(dp, "dialog", name), () => dialogJson(def, dp.version));
@@ -86,7 +100,11 @@ function build(dp: Datapack): Map<string, string> {
   // Emit biomes. A namespaced name overrides another pack's biome (usually vanilla's).
   for (const [name, biome] of dp.biomeDefs) {
     const { namespace, path } = splitDefName(dp, name);
-    emit(biome, `data/${namespace}/${dp.version.paths.worldgen}/biome/${path}.json`, () => biomeJson(biome, dp.version));
+    emit(
+      biome,
+      `data/${namespace}/${dp.version.paths.worldgen}/biome/${path}.json`,
+      () => biomeJson(biome, dp.version),
+    );
   }
 
   // Emit registry tags. The folder is plural before 1.21 (`tags/blocks`), singular after.
@@ -99,7 +117,12 @@ function build(dp: Datapack): Map<string, string> {
     emit(tag, defPath(dp, `tags/${folder}`, name), () => {
       for (const v of tag.values) {
         const isTag = v.startsWith("#");
-        checkRegistryId(dp.version, isTag ? `tag/${tag.registry}` : tag.registry, isTag ? v.slice(1) : v, `"${v}" in tag ${key}`);
+        checkRegistryId(
+          dp.version,
+          isTag ? `tag/${tag.registry}` : tag.registry,
+          isTag ? v.slice(1) : v,
+          `"${v}" in tag ${key}`,
+        );
       }
       return { replace: tag.replace, values: tag.values };
     });
@@ -114,8 +137,7 @@ function build(dp: Datapack): Map<string, string> {
   if (hasErrors(dp)) return new Map();
 
   // JSON may name functions, so inline once it's all rendered. Function files go first.
-  if (dp.optimize.inline !== false)
-    inlineFunctions(dp, files.values());
+  if (dp.optimize.inline !== false) inlineFunctions(dp, files.values());
   if (dp.optimize.group !== false) groupExecutePrefixes(dp);
   if (dp.optimize.dedupe !== false) dedupeFunctions(dp, files.values());
   if (dp.optimize.inferTypes !== false) inferSelectorTypes(dp);

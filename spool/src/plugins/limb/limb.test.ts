@@ -11,23 +11,46 @@ const MOUNT_Y = 0.5;
 
 function world(legs: Leg[], yaw = 0) {
   const dp = new Datapack("test", v26_3);
-  limb(dp.group("spider"), { name: "spider", legs, bones: BONES, block: Block.BLACK_CONCRETE, mountY: MOUNT_Y });
+  limb(dp.group("spider"), {
+    name: "spider",
+    legs,
+    bones: BONES,
+    block: Block.BLACK_CONCRETE,
+    mountY: MOUNT_Y,
+  });
   const sim = new Sim(buildDatapack(dp), {
-    block: (x, y, z) => (y < FLOOR || (y === FLOOR && x === 1 && z === 6) ? "minecraft:stone" : "minecraft:air"),
+    block: (x, y, z) =>
+      y < FLOOR || (y === FLOOR && x === 1 && z === 6)
+        ? "minecraft:stone"
+        : "minecraft:air",
     blockTags: { "minecraft:air": ["minecraft:air"] },
   });
   sim.load();
   sim.run(`summon marker 0.5 ${FLOOR} 0.5 {Rotation:[${yaw}f,0f]}`);
   const body = sim.entities.at(-1)!.uuid;
-  const poll = () => sim.run(`execute as ${body} at @s run function test:zzzprivate/spider/update`);
-  const moveTo = (x: number, z: number) => sim.run(`tp ${body} ${x} ${FLOOR} ${z}`);
+  const poll = () =>
+    sim.run(
+      `execute as ${body} at @s run function test:zzzprivate/spider/update`,
+    );
+  const moveTo = (x: number, z: number) =>
+    sim.run(`tp ${body} ${x} ${FLOOR} ${z}`);
   const score = (o: string, who = body) => sim.score(who, o) ?? 0;
-  const foot = (i: number) => ["x", "y", "z"].map((a) => score(`spider.l${i}f${a}`) / 1000);
-  const joint = (k: number) => ["x", "y", "z"].map((a) => score("spider.work", `#j${k}_${a}`) / 1000);
-  return { sim, poll, moveTo, foot, joint, clock: (i: number) => score(`spider.l${i}c`) };
+  const foot = (i: number) =>
+    ["x", "y", "z"].map((a) => score(`spider.l${i}f${a}`) / 1000);
+  const joint = (k: number) =>
+    ["x", "y", "z"].map((a) => score("spider.work", `#j${k}_${a}`) / 1000);
+  return {
+    sim,
+    poll,
+    moveTo,
+    foot,
+    joint,
+    clock: (i: number) => score(`spider.l${i}c`),
+  };
 }
 
-const dist = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i]));
+const dist = (a: number[], b: number[]) =>
+  Math.hypot(...a.map((v, i) => v - b[i]));
 
 describe("limb (emitted commands, interpreted)", () => {
   it("plants the foot at rest and reaches it from the hip with bone lengths kept", () => {
@@ -39,22 +62,39 @@ describe("limb (emitted commands, interpreted)", () => {
     expect(dist(w.joint(0), [0.3, 0.4 - MOUNT_Y, 0])).toBeLessThan(0.001);
     const end = [1.4, -MOUNT_Y, 0.6];
     expect(dist(w.joint(2), end)).toBeLessThan(0.05);
-    BONES.forEach((len, k) => expect(Math.abs(dist(w.joint(k), w.joint(k + 1)) - len)).toBeLessThan(0.02));
+    BONES.forEach((len, k) =>
+      expect(Math.abs(dist(w.joint(k), w.joint(k + 1)) - len)).toBeLessThan(
+        0.02,
+      ),
+    );
     // Knee up, above the straight line from hip to foot.
     expect(w.joint(1)[1]).toBeGreaterThan(0);
     // Each frame starts at its joint and turns +z along its bone.
-    const frames = w.sim.storage("test:spider/frames") as Record<string, { transformation: { translation: number[]; left_rotation: number[] } }>;
+    const frames = w.sim.storage("test:spider/frames") as Record<
+      string,
+      { transformation: { translation: number[]; left_rotation: number[] } }
+    >;
     BONES.forEach((len, k) => {
-      const { translation, left_rotation: [x, y, z, s] } = frames[`b0_${k}`].transformation;
+      const {
+        translation,
+        left_rotation: [x, y, z, s],
+      } = frames[`b0_${k}`].transformation;
       expect(dist(translation, w.joint(k))).toBeLessThan(0.001);
-      const zAxis = [2 * (x * z + y * s), 2 * (y * z - x * s), 1 - 2 * (x * x + y * y)];
+      const zAxis = [
+        2 * (x * z + y * s),
+        2 * (y * z - x * s),
+        1 - 2 * (x * x + y * y),
+      ];
       const along = w.joint(k + 1).map((v, a) => (v - w.joint(k)[a]) / len);
       expect(dist(zAxis, along)).toBeLessThan(0.02);
     });
   });
 
   it("solves on world axes, so the bones need no yaw", () => {
-    const w = world([{ hip: [0.3, 0.4, 0], rest: [1.4, 0, 0.6], group: 0 }], 90);
+    const w = world(
+      [{ hip: [0.3, 0.4, 0], rest: [1.4, 0, 0.6], group: 0 }],
+      90,
+    );
     w.poll();
     expect(w.sim.errors).toEqual([]);
     // Yaw 90 faces -x: left is +z.

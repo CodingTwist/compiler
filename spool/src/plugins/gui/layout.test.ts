@@ -27,7 +27,11 @@ describe("editLayout", () => {
   });
 
   it("throws when a carried slot is taken", () => {
-    expect(() => editLayout(layout, 10, [{ at: 10, accepts: Item.ARROW }])).toThrow("taken");
-    expect(() => editLayout(layout, 10, [{ at: layout.idSlot, accepts: Item.ARROW }])).toThrow("taken");
+    expect(() =>
+      editLayout(layout, 10, [{ at: 10, accepts: Item.ARROW }]),
+    ).toThrow("taken");
+    expect(() =>
+      editLayout(layout, 10, [{ at: layout.idSlot, accepts: Item.ARROW }]),
+    ).toThrow("taken");
   });
 });

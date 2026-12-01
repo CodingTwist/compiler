@@ -8,7 +8,8 @@ beforeAll(async () => void (mc = await useServer(dp)), 300_000);
 
 it("loads an advancement for every trigger", async () => {
   const missing: string[] = [];
-  for (const name of triggerAdvancements) if (!(await mc.advancement(name))) missing.push(name);
+  for (const name of triggerAdvancements)
+    if (!(await mc.advancement(name))) missing.push(name);
   expect(triggerAdvancements.length).toBeGreaterThan(50);
   expect(missing).toEqual([]);
 });

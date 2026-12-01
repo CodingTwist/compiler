@@ -1,6 +1,9 @@
 // Lowers NBT-shaped values (text, block states, effect ids, ...) to plain NBT for a version.
 import type { VersionProfile } from "../../../../versions/profile";
-import { BlockEntityNbtValue, PotDecorations } from "../../../values/block-entity-nbt";
+import {
+  BlockEntityNbtValue,
+  PotDecorations,
+} from "../../../values/block-entity-nbt";
 import { EffectIdNbt } from "../../../values/effect";
 import { LEGACY_EFFECT_IDS } from "./effect-ids";
 import {
@@ -23,7 +26,8 @@ export function lowerNbt(x: unknown, v: VersionProfile): NbtInput | undefined {
     if (x.withId && x.entity) out.id = x.entity;
     return out;
   }
-  if (x instanceof BlockEntityNbtValue) return renderFields(x.schema, x.fields, v);
+  if (x instanceof BlockEntityNbtValue)
+    return renderFields(x.schema, x.fields, v);
   if (x instanceof NbtValue) return x.value;
   if (x instanceof NestedNbt) return renderFields(x.schema, x.fields, v);
   if (x instanceof NbtText)

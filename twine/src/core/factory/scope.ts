@@ -29,7 +29,8 @@ export function scopeFor(
     whenOff(fnName, body) {
       return this.fn(fnName, (ctx) => {
         let none = ctx.execute();
-        for (const off of offs) none = none.unlessScoreMatches(off, Range.exactly(1));
+        for (const off of offs)
+          none = none.unlessScoreMatches(off, Range.exactly(1));
         none.run((b) => b.return_(0));
         body(ctx);
       });

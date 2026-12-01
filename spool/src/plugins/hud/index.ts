@@ -16,7 +16,14 @@
  */
 import { Component, Datapack, Selector, text } from "helix";
 import type { FunctionContext, TellrawPart } from "helix";
-import { SHOWN, meterPart, numberPart, type HudNumber, type Meter, type MeterOptions } from "./parts";
+import {
+  SHOWN,
+  meterPart,
+  numberPart,
+  type HudNumber,
+  type Meter,
+  type MeterOptions,
+} from "./parts";
 import { buildTick, type HudState } from "./render";
 
 export type { HudNumber, Meter, MeterOptions } from "./parts";
@@ -30,7 +37,12 @@ export interface Hud {
   /** Adds `spaces` 4px spaces at the end of the line. */
   gap(spaces: number): void;
   /** Shows `message` to `who` for `ticks` (default 2s), replacing any message they had. */
-  flash(ctx: FunctionContext, who: Selector, message: Component | string, ticks?: number): void;
+  flash(
+    ctx: FunctionContext,
+    who: Selector,
+    message: Component | string,
+    ticks?: number,
+  ): void;
 }
 
 const huds = new WeakMap<Datapack, Hud>();
@@ -39,7 +51,12 @@ const huds = new WeakMap<Datapack, Hud>();
 export function hud(dp: Datapack): Hud {
   const existing = huds.get(dp.root);
   if (existing) return existing;
-  const s: HudState = { parts: [], messages: [], msg: dp.objective("hud.msg"), msgTicks: dp.objective("hud.msg_t") };
+  const s: HudState = {
+    parts: [],
+    messages: [],
+    msg: dp.objective("hud.msg"),
+    msgTicks: dp.objective("hud.msg_t"),
+  };
   // Built last, so flash calls from any function body are counted.
   dp.root.onFinalize(() => buildTick(dp, s));
   const h: Hud = {

@@ -4,7 +4,10 @@ An [`Item`](/api/helix/type-aliases/Item) is defined once and works in `give`, p
 and loot tables for every version.
 
 ```ts
-const excalibur = Item.DIAMOND_SWORD.named("Excalibur").enchant(Enchantment.SHARPNESS, 5);
+const excalibur = Item.DIAMOND_SWORD.named("Excalibur").enchant(
+  Enchantment.SHARPNESS,
+  5,
+);
 ```
 
 | Method                | Sets                                              |
@@ -27,7 +30,11 @@ import { Datapack, v26_2, Selector, Item, Enchantment } from "helix";
 const dp = new Datapack("loot", v26_2);
 
 dp.createFunction("grant").build((ctx) => {
-  const excalibur = Item.DIAMOND_SWORD.named({ text: "Excalibur", color: "aqua", italic: false })
+  const excalibur = Item.DIAMOND_SWORD.named({
+    text: "Excalibur",
+    color: "aqua",
+    italic: false,
+  })
     .enchant(Enchantment.SHARPNESS, 5)
     .lore("Pulled from the stone");
 

@@ -58,20 +58,39 @@ describe("formatProfileReport", () => {
   });
 
   it("emits folded stacks for flame-graph viewers", () => {
-    expect(toFoldedStacks(raw).split("\n")).toContain("prof:tick;prof:heavy;say heavy 9000");
+    expect(toFoldedStacks(raw).split("\n")).toContain(
+      "prof:tick;prof:heavy;say heavy 9000",
+    );
     expect(toFoldedStacks(raw)).toContain("other:thing;say, not ours 300");
   });
 
   it("prints each stretch with what changed and its hottest function", () => {
-    const player = { name: "Sam", itemName: "", using: false, sneaking: false, sprinting: false };
-    const seg = (from: number, to: number, ns: number, frames = raw.frames) => ({ from, to, ns, calls: [], frames });
+    const player = {
+      name: "Sam",
+      itemName: "",
+      using: false,
+      sneaking: false,
+      sprinting: false,
+    };
+    const seg = (
+      from: number,
+      to: number,
+      ns: number,
+      frames = raw.frames,
+    ) => ({ from, to, ns, calls: [], frames });
     const text = formatProfileReport(
       dp.profileReport({
         ...raw,
         tickNs: [100, 100, 900, 700, 100],
         players: [
           { ...player, tick: 0, held: "" },
-          { ...player, tick: 2, held: "minecraft:crossbow", itemName: "Scoped", sneaking: true },
+          {
+            ...player,
+            tick: 2,
+            held: "minecraft:crossbow",
+            itemName: "Scoped",
+            sneaking: true,
+          },
         ],
         marks: [{ tick: 4, label: "put away" }],
         segments: [seg(0, 2, 200, []), seg(2, 4, 1600), seg(4, 5, 100, [])],

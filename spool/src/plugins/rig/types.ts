@@ -1,5 +1,12 @@
 // The rig plugin's public types: options and the handle.
-import type { DamageType, DisplayValue, FunctionContext, FunctionRef, Selector, Transform } from "helix";
+import type {
+  DamageType,
+  DisplayValue,
+  FunctionContext,
+  FunctionRef,
+  Selector,
+  Transform,
+} from "helix";
 
 /** Creates and builds a function. */
 export type RigFn = (
@@ -25,7 +32,11 @@ export interface Rig {
   /** Every rig's root member: the entity that actually rides. A new selector on each read. */
   readonly roots: Selector;
   /** Summons the model here and mounts it on `vehicle`, then runs `mounted` as the vehicle. */
-  summonOn(ctx: FunctionContext, vehicle: () => Selector, mounted?: FunctionRef): void;
+  summonOn(
+    ctx: FunctionContext,
+    vehicle: () => Selector,
+    mounted?: FunctionRef,
+  ): void;
   /**
    * Swaps the executing vehicle's model for a fresh one here, then runs `mounted` as the vehicle.
    *

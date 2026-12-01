@@ -1,5 +1,10 @@
 import type { Relay } from "../../rig";
-import type { DisplayValue, FunctionContext, FunctionRef, IdentifiedEntityNbt } from "helix";
+import type {
+  DisplayValue,
+  FunctionContext,
+  FunctionRef,
+  IdentifiedEntityNbt,
+} from "helix";
 import type { MobDifficulty, MobState, MobTick } from "../types";
 import type { ResolvedGesture } from "../gesture";
 
@@ -11,8 +16,6 @@ export type MobFn = (
   body: (ctx: FunctionContext) => void,
   opts?: { public?: boolean },
 ) => FunctionRef;
-
-
 
 /** Everything a {@link MobBuilder} collected, handed to the {@link Mob} it builds. */
 export interface MobDef<S extends string> {

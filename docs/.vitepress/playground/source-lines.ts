@@ -52,7 +52,10 @@ function bodyOffset(): number {
 }
 
 /** Rewrites `# <anonymous>:L:C` comments in `files` to `# <file>.ts:<editor line>`. */
-export function mapSourceComments(files: [string, string][], mapJson: string): [string, string][] {
+export function mapSourceComments(
+  files: [string, string][],
+  mapJson: string,
+): [string, string][] {
   const map = JSON.parse(mapJson);
   const lines = decode(map.mappings);
   const shift = bodyOffset();
