@@ -10,10 +10,12 @@ import {
   SoundEvent,
   SoundSource,
 } from "helix";
-import type { Condition, Datapack, FunctionContext } from "helix";
+import type { Datapack, FunctionContext, ItemSlot } from "helix";
 import { hud } from "../hud";
-import type { Gui, GuiHost, GuiSlot, SocketSlot } from "../gui";
-import type { BenchOptions, ModParts, Mods } from "./types";
+import type { Gui, GuiHost, GuiSlot, Held, SocketSlot } from "../gui";
+import type { BenchCarry, BenchOptions, ModParts, Mods } from "./types";
+
+type Pair = readonly [ModParts, ModParts];
 
 /**
  * A workbench that fits mods: placed, the base item goes in `base`, mods in their sockets, and the
@@ -26,129 +28,152 @@ export function modBench(
   mods: Mods,
   opts: BenchOptions,
 ): Gui<string> {
-  const base = mods.base;
-  const socketOf = (m: ModParts) => Slot.container(mods.slotOf(m));
-  const pairs = mods.conflicts;
-  const AIR = () => Item.AIR;
-  // Each pair's two mods both sitting in their sockets.
-  const bothIn = (host: GuiHost, a: ModParts, b: ModParts): Condition =>
-    and(host.slot(socketOf(a)).has(a.item), host.slot(socketOf(b)).has(b.item));
-  const clash = (a: ModParts, b: ModParts) =>
-    Component(`The ${a.def.name} and ${b.def.name} don't fit together`);
-
-  const slots: Record<string, GuiSlot> = {};
-  for (const m of mods.all) {
-    const slot: SocketSlot = {
-      at: mods.slotOf(m),
-      accepts: m.item,
-      single: true,
-      ...(m.def.ghost !== undefined && { ghost: m.def.ghost }),
-    };
-    slots[m.def.id] = slot;
-  }
-  slots.base = { at: opts.base, accepts: base.copy() };
-  slots.out = { at: opts.out, output: true };
-  slots.strip = {
-    at: opts.strip,
-    button: Item.BARRIER.itemName("Remove mods"),
-    onClick: (ctx: FunctionContext, host: GuiHost, clicker: Selector) => {
-      // Nobody clicked if the button was dropped out, and the mods would go nowhere.
-      for (const m of mods.all) {
-        const socket = host.slot(socketOf(m));
-        ctx.if(and(Detect.entity(clicker), socket.has(m.item)), (b) => {
-          b.playerGive(clicker, m.item);
-          socket.replace(AIR());
-        });
-      }
-    },
-  };
-
   const bench = dp.gui(opts.name ?? "bench", {
     title: opts.title,
     background: opts.background,
     look: opts.look,
     filler: opts.filler,
-    slots,
-    preview: (ctx, s, host) => {
-      const [base, out] = [host.slot(s.base), host.slot(s.out)];
+    slots: benchSlots(mods, opts),
+    preview: (ctx, s, host) => preview(dp, mods, ctx, host, s),
+  });
+  if (opts.carry) carryEditor(dp, mods, bench, opts.carry);
+  return bench;
+}
+
+/** Each mod's socket in `host`, and checks on what's in them. */
+function sockets(mods: Mods, host: GuiHost) {
+  const at = (m: ModParts) => host.slot(Slot.container(mods.slotOf(m)));
+  const filled = (m: ModParts) => at(m).has(m.item);
+  const clashing = ([a, b]: Pair) => and(filled(a), filled(b));
+  return { at, filled, clashing };
+}
+
+/** The message shown when a clashing pair are both in. */
+const clash = ([a, b]: Pair) =>
+  Component(`The ${a.def.name} and ${b.def.name} don't fit together`);
+
+/** One socket per mod, then the base, output and strip button. */
+function benchSlots(mods: Mods, opts: BenchOptions): Record<string, GuiSlot> {
+  const socketSlots = mods.all.map((m): [string, SocketSlot] => [
+    m.def.id,
+    {
+      at: mods.slotOf(m),
+      accepts: m.item,
+      single: true,
+      ...(m.def.ghost !== undefined && { ghost: m.def.ghost }),
+    },
+  ]);
+  return {
+    ...Object.fromEntries(socketSlots),
+    base: { at: opts.base, accepts: mods.base.copy() },
+    out: { at: opts.out, output: true },
+    strip: {
+      at: opts.strip,
+      button: Item.BARRIER.itemName("Remove mods"),
+      onClick: (ctx: FunctionContext, host: GuiHost, clicker: Selector) => {
+        const sock = sockets(mods, host);
+        // Nobody clicked if the button was dropped out, and the mods would go nowhere.
+        for (const m of mods.all)
+          ctx.if(and(Detect.entity(clicker), sock.filled(m)), (b) => {
+            b.playerGive(clicker, m.item);
+            sock.at(m).replace(Item.AIR);
+          });
+      },
+    },
+  };
+}
+
+/** Unpacks a modded base item into the sockets, then shows the base with the socketed mods in `out`. */
+function preview(
+  dp: Datapack,
+  mods: Mods,
+  ctx: FunctionContext,
+  host: GuiHost,
+  s: Record<string, ItemSlot>,
+): void {
+  const sock = sockets(mods, host);
+  const base = host.slot(s.base);
+  const out = host.slot(s.out);
+  for (const m of mods.all)
+    ctx.if(base.has(mods.fitted(m)), (b) => {
       // A mod whose socket is already full drops on the bench instead.
-      for (const m of mods.all) {
-        const socket = host.slot(s[m.def.id]);
-        ctx.if(base.has(mods.fitted(m)), (b) => {
-          b.if(
-            socket.has(Item.ANY),
-            (c) =>
-              void c.summon(
-                ItemEntity({ item: m.item.stackNbt(), pickupDelay: 0 }),
-                Pos.rel(0, 0.6, 0),
-              ),
-          );
-          b.if(socket.lacks(Item.ANY), () => socket.replace(m.item));
-          base.modify(m.remove);
-        });
-      }
-      out.replace(base);
-      for (const m of mods.all)
-        ctx.if(host.slot(s[m.def.id]).has(m.item), () => out.modify(m.install));
-      for (const [a, b] of pairs)
-        ctx.if(bothIn(host, a, b), (c) => {
-          out.replace(AIR());
-          host.viewers(c, (v) =>
-            hud(dp).flash(v, Selector.self(), clash(a, b)),
-          );
-        });
+      b.if(sock.at(m).has(Item.ANY), (c) => {
+        c.summon(
+          ItemEntity({ item: m.item.stackNbt(), pickupDelay: 0 }),
+          Pos.rel(0, 0.6, 0),
+        );
+      });
+      b.if(sock.at(m).lacks(Item.ANY), () => sock.at(m).replace(m.item));
+      base.modify(m.remove);
+    });
+  out.replace(base);
+  for (const m of mods.all) ctx.if(sock.filled(m), () => out.modify(m.install));
+  for (const pair of mods.conflicts)
+    ctx.if(sock.clashing(pair), (c) => {
+      out.replace(Item.AIR);
+      host.viewers(c, (v) => hud(dp).flash(v, Selector.self(), clash(pair)));
+    });
+}
+
+/** Lets the held base item open the bench as an editor for itself. */
+function carryEditor(
+  dp: Datapack,
+  mods: Mods,
+  bench: Gui<string>,
+  carry: BenchCarry,
+): void {
+  bench.carry(carry.item ?? mods.base.copy(), {
+    slot: carry.slot ?? "offhand",
+    background: carry.background,
+    tag: carry.tag,
+    edit: {
+      show: "base",
+      slots: carry.slots,
+      load: (ctx, host, held) => {
+        const item = held.who.slot(held.slot);
+        const sock = sockets(mods, host);
+        for (const m of mods.all)
+          ctx.if(item.has(mods.fitted(m)), () => sock.at(m).replace(m.item));
+        carry.load?.(ctx, host, held);
+      },
+      save: (ctx, host, held) => {
+        carry.save?.(ctx, host, held);
+        writeBack(dp, mods, ctx, host, held);
+      },
     },
   });
+}
 
-  const carry = opts.carry;
-  if (carry)
-    bench.carry(carry.item ?? base.copy(), {
-      slot: carry.slot ?? "offhand",
-      background: carry.background,
-      tag: carry.tag,
-      edit: {
-        show: "base",
-        slots: carry.slots,
-        load: (ctx, host, held) => {
-          const item = held.who.slot(held.slot);
-          for (const m of mods.all)
-            ctx.if(item.has(mods.fitted(m)), () =>
-              host.slot(socketOf(m)).replace(m.item),
-            );
-          carry.load?.(ctx, host, held);
-        },
-        save: (ctx, host, held) => {
-          carry.save?.(ctx, host, held);
-          const item = held.who.slot(held.slot);
-          // Of a clashing pair, the one just put in goes back.
-          for (const [a, b] of pairs) {
-            const bounce = (m: ModParts) => (c: FunctionContext) => {
-              c.playerGive(held.who, m.item);
-              host.slot(socketOf(m)).replace(AIR());
-              hud(dp).flash(c, held.who, clash(a, b));
-              c.playsound(SoundEvent.ENTITY_VILLAGER_NO, {
-                source: SoundSource.PLAYER,
-                to: held.who,
-              });
-            };
-            ctx.if(
-              and(bothIn(host, a, b), item.has(mods.fitted(a))),
-              bounce(b),
-            );
-            ctx.if(bothIn(host, a, b), bounce(a));
-          }
-          // Install what's in a socket and not on the item; remove what's on it and not in its socket.
-          for (const m of mods.all) {
-            const socket = host.slot(socketOf(m));
-            ctx.if(and(item.lacks(mods.fitted(m)), socket.has(m.item)), () =>
-              item.modify(m.install),
-            );
-            ctx.if(and(item.has(mods.fitted(m)), socket.lacks(m.item)), () =>
-              item.modify(m.remove),
-            );
-          }
-        },
-      },
+/** Writes the sockets back to the held item, first sending back the newer mod of a clashing pair. */
+function writeBack(
+  dp: Datapack,
+  mods: Mods,
+  ctx: FunctionContext,
+  host: GuiHost,
+  held: Held,
+): void {
+  const item = held.who.slot(held.slot);
+  const sock = sockets(mods, host);
+  const bounce = (m: ModParts, pair: Pair) => (c: FunctionContext) => {
+    c.playerGive(held.who, m.item);
+    sock.at(m).replace(Item.AIR);
+    hud(dp).flash(c, held.who, clash(pair));
+    c.playsound(SoundEvent.ENTITY_VILLAGER_NO, {
+      source: SoundSource.PLAYER,
+      to: held.who,
     });
-  return bench;
+  };
+  for (const pair of mods.conflicts) {
+    const [a, b] = pair;
+    ctx.if(and(sock.clashing(pair), item.has(mods.fitted(a))), bounce(b, pair));
+    ctx.if(sock.clashing(pair), bounce(a, pair));
+  }
+  for (const m of mods.all) {
+    ctx.if(and(item.lacks(mods.fitted(m)), sock.filled(m)), () =>
+      item.modify(m.install),
+    );
+    ctx.if(and(item.has(mods.fitted(m)), sock.at(m).lacks(m.item)), () =>
+      item.modify(m.remove),
+    );
+  }
 }
