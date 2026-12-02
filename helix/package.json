@@ -1,6 +1,6 @@
 {
   "name": "@helix-mc/helix",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "TypeScript compiler for Minecraft datapacks: typed values and commands to .mcfunction, per game version",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -66,12 +66,10 @@
     "vitest": "^4.0.18",
     "@spyglassmc/core": "^0.4.50",
     "@spyglassmc/java-edition": "^0.3.63",
-    "@spyglassmc/mcdoc": "^0.3.54",
-    "@helix-mc/data": "file:../data"
+    "@spyglassmc/mcdoc": "^0.3.54"
   },
   "dependencies": {
-    "jsep": "^1.4.0",
-    "@helix-mc/data": "0.1.0"
+    "jsep": "^1.4.0"
   },
   "repository": {
     "type": "git",

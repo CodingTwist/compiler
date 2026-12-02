@@ -39,10 +39,9 @@ augmentation) and a `file:../<pkg>` devDependency (the local link). They consume
 - Build downward-up: helix first, then spool, then twine.
 - On a minor version bump (0.1 -> 0.2), bump the peer ranges too, or the local link stops
   satisfying them.
-- `npm pack` / `npm publish` run `prepack` (clean + build). The Minecraft version JSON is its
-  own package, [`data/`](data/README.md) (`@helix-mc/data`), which helix pins at an exact
-  version; publish it first when the data changes. Check a release with `npm pack` of all of
-  them and an install of the tarballs into an empty folder.
+- `npm pack` / `npm publish` run `prepack` (clean + build). helix's tarball includes the
+  Minecraft version JSON (fetched at build, gitignored), so users need no network step. Check
+  a release with `npm pack` and an install of the tarballs into an empty folder.
 
 ## Conventions shared across every package
 

@@ -38,7 +38,7 @@ see new types/behaviour - a stale dist silently hides breaking type changes.
 
 ## Commands
 
-- `npm run build` - `node scripts/versions.mjs sync && tsc && node scripts/copy-data.mjs` (copy-data only copies example structures) (tsc is TypeScript 7, the `typescript-7` alias; TS 5 stays only for TypeDoc). It never
+- `npm run build` - `node scripts/versions.mjs sync && tsc && node scripts/copy-data.mjs` (tsc is TypeScript 7, the `typescript-7` alias; TS 5 stays only for TypeDoc). It never
   clears `dist/`: after a file becomes a folder (or is renamed), delete the old `.js`/`.d.ts` by
   hand or it shadows the new folder for consumers.
 - `npm test` / `npx vitest run` - vitest (`pretest` runs `versions.mjs sync` first)
@@ -506,13 +506,11 @@ rebuild the handler map per version.
 
 ## Version data pipeline (important)
 
-- `scripts/versions.mjs sync` fetches Mojang-derived data from misode/mcmeta into the sibling
-  `@helix-mc/data` package (`../data/versions/*.json`, found through helix's `file:` devDependency
-  link) - **gitignored, published to npm only.** helix depends on it at an exact version and
-  `load.ts` reads it with `require.resolve`, so users get the data from `npm install`, with no
-  network step. `sync` runs before every build and test, and skips versions already present (so a
-  normal build needs no network). After the data changes, bump and publish `data/`, then bump
-  the pin in helix's `dependencies`.
+- `scripts/versions.mjs sync` fetches Mojang-derived data from misode/mcmeta into
+  `src/versions/data/*.json` - **gitignored, but shipped in the npm package** (`copy-data.mjs`
+  copies it into `dist`), so users get it from `npm install` with no network step. `sync` runs
+  before every build and test, and skips versions already present (so a normal build needs no
+  network).
 - 26.4 changed the command tree's shape (`argument: {type, ...}` instead of `parser`/`properties`,
   `brigadier:*` renamed `minecraft:*`, entity/score_holder options renamed). `fetchVersion` runs
   `scripts/normalize-commands.mjs` so every tree is stored in the old shape; a new

@@ -23,7 +23,7 @@ predicates, advancements, loot tables, recipes, biomes and so on. It is pinned t
 `VersionProfile` (`src/versions/`).
 
 A profile is built from Mojang data (via misode/mcmeta) fetched by `scripts/versions.mjs sync`
-into the `@helix-mc/data` package (`../data/versions/`, gitignored, published to npm). It carries:
+into `src/versions/data/` (gitignored, shipped in the npm package). It carries:
 
 - the pack format and folder names (`function` vs `functions`, singular vs plural tag folders)
 - every registry (blocks, items, effects, ...) for id checks
