@@ -38,7 +38,7 @@ see new types/behaviour - a stale dist silently hides breaking type changes.
 
 ## Commands
 
-- `npm run build` - `node scripts/versions.mjs sync && tsc && node scripts/copy-data.mjs` (tsc is TypeScript 7, the `typescript-7` alias; TS 5 stays only for TypeDoc). It never
+- `npm run build` - `node scripts/versions.mjs sync && tsc && node scripts/copy-data.mjs` (copy-data only copies example structures) (tsc is TypeScript 7, the `typescript-7` alias; TS 5 stays only for TypeDoc). It never
   clears `dist/`: after a file becomes a folder (or is renamed), delete the old `.js`/`.d.ts` by
   hand or it shadows the new folder for consumers.
 - `npm test` / `npx vitest run` - vitest (`pretest` runs `versions.mjs sync` first)
@@ -468,7 +468,7 @@ cross-checks the typed builders).
   **misode's [vanilla-mcdoc](https://github.com/SpyglassMC/vanilla-mcdoc)** schemas. Version-awareness
   is real: `env.gameVersion` picks folder conventions (`loot_table` vs `loot_tables`), registry-set
   membership (from the mcmeta summary), and `#[since]`/`#[until]` field gating.
-- These three packages are **`optionalDependencies`, loaded via lazy `import()`** - the core compiler
+- These three packages are **optional `peerDependencies`, loaded via lazy `import()`** (not `optionalDependencies`, which npm installs by default and which pulled vulnerable `decompress` into every install) - the core compiler
   and all consumers never load Spyglass unless `validateDatapack` is actually called. It throws an
   install hint if they're absent.
 - First run per version fetches vanilla-mcdoc + the mcmeta summary into `~/.cache/helix-mcdoc`
@@ -506,9 +506,13 @@ rebuild the handler map per version.
 
 ## Version data pipeline (important)
 
-- `scripts/versions.mjs sync` fetches Mojang-derived data from misode/mcmeta into
-  `src/versions/data/*.json` - **gitignored, NOT committed/shipped.** `sync` runs before every build
-  and test, and skips versions already present (so a normal build needs no network).
+- `scripts/versions.mjs sync` fetches Mojang-derived data from misode/mcmeta into the sibling
+  `@helix-mc/data` package (`../data/versions/*.json`, found through helix's `file:` devDependency
+  link) - **gitignored, published to npm only.** helix depends on it at an exact version and
+  `load.ts` reads it with `require.resolve`, so users get the data from `npm install`, with no
+  network step. `sync` runs before every build and test, and skips versions already present (so a
+  normal build needs no network). After the data changes, bump and publish `data/`, then bump
+  the pin in helix's `dependencies`.
 - 26.4 changed the command tree's shape (`argument: {type, ...}` instead of `parser`/`properties`,
   `brigadier:*` renamed `minecraft:*`, entity/score_holder options renamed). `fetchVersion` runs
   `scripts/normalize-commands.mjs` so every tree is stored in the old shape; a new
@@ -521,10 +525,6 @@ rebuild the handler map per version.
   constant false and the element behind it is skipped, which the check mirrors. `contexts.ts`
   (from the jar's `--reports` `loot_context_requirements.json`, not in mcmeta) and `params.ts`
   (each type's `getRequiredParams` in the jar) must be refreshed on each Minecraft update.
-- **`helix data [--force]`** is the consumer-facing wrapper: `versions.mjs sync` + `copy-data.mjs`,
-  run from the helix package root. The bin handles it _before_ importing `dist` (importing helix
-  eagerly loads every profile, which throws while data is missing). The npm `files` list excludes
-  `dist/versions/data` and ships just the scripts it needs.
 - It also writes `src/versions/data/block-states.ts` (`scripts/block-states.mjs`): each block's
   state properties as a type, so `Block.X.state({...})` is checked. The mcmeta block summary is
   cached in `scripts/.cache/`; offline with no cache it writes an empty map and `.state()` stays

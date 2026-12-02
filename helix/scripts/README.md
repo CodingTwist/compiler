@@ -4,13 +4,13 @@
 
 Minecraft version data - the registry id lists and the Brigadier command tree -
 is **not committed** to this repo. It's Mojang-derived game data (via
-[misode/mcmeta](https://github.com/misode/mcmeta)), so it's fetched at build time
-instead of being checked in or shipped.
+[misode/mcmeta](https://github.com/misode/mcmeta)), fetched into the sibling
+`@helix-mc/data` package and published to npm from there.
 
 - `scripts/supported-versions.json` - the list of supported version ids
   (committed; this is our config, not game data).
 - `src/versions/<id>.ts` - a 2-line module exporting `v<id>` (committed).
-- `src/versions/data/<id>.json` - the raw mcmeta data, **gitignored**. Fetched
+- `../data/versions/<id>.json` - the raw mcmeta data, **gitignored**. Fetched
   on demand, parsed at load time by `src/versions/load.ts`.
 
 ## versions.mjs
@@ -43,9 +43,8 @@ use ids like `26.2`.)
   from mcmeta's item components, recipes and item tags. The `leaky-item` report lint reads it.
   `sync` re-fetches data saved before this field existed.
 
-> The build (`... && tsc && node scripts/copy-data.mjs`) copies the fetched
-> `src/versions/data/*.json` into `dist`, since `tsc` does not copy non-`.ts`
-> assets.
+> After the data changes, publish `data/` with a bumped version and pin it in
+> helix's `dependencies`. The data package's `prepack` runs `sync` first.
 
 ## gen-commands.mjs
 

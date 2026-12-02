@@ -5,7 +5,6 @@ Reads `helix.config.ts` from the current folder.
 
 ```sh
 npm i -D @helix-mc/cli
-npx helix data       # download Minecraft version data (once per install)
 npx helix build      # write the datapack
 npx helix dev        # rebuild on change
 npx helix report     # cost report and lints (--strict fails on warnings)

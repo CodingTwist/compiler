@@ -6,7 +6,6 @@ NBT and commands in TypeScript; get `.mcfunction` and JSON for the Minecraft ver
 ```sh
 npm i @helix-mc/helix
 npm i -D @helix-mc/cli
-npx helix data   # downloads Minecraft version data (not shipped in the package)
 ```
 
 ```ts

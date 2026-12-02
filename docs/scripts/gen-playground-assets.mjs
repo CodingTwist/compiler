@@ -1,8 +1,7 @@
-// Prepares the two static assets the in-browser playground fetches at runtime,
-// both derived from helix's BUILT dist (so `npm --prefix ../helix run build`
-// must have run first):
+// Prepares the two static assets the in-browser playground fetches at runtime
+// (helix must be built first: `npm --prefix ../helix run build`):
 //
-//   public/versions/<id>.json  - the raw mcmeta version data. The playground
+//   public/versions/<id>.json  - the version data from @helix-mc/data. The playground
 //       feeds these to `profileFromRaw` to build a VersionProfile in the browser
 //       (helix's Node build reads them from disk at import time; the browser
 //       can't, so we serve them and fetch on demand).
@@ -22,6 +21,7 @@ import {
   statSync,
 } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -53,7 +53,10 @@ function ensureDistBuilt() {
 ensureDistBuilt();
 
 // 1. Version data JSON -> public/versions/
-const dataDir = join(helixDist, "versions", "data");
+const dataDir = join(
+  dirname(createRequire(join(helixDist, "..", "package.json")).resolve("@helix-mc/data/package.json")),
+  "versions",
+);
 const versionsOut = join(publicDir, "versions");
 mkdirSync(versionsOut, { recursive: true });
 let versionCount = 0;

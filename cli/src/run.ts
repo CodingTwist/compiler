@@ -50,7 +50,6 @@ const USAGE = `usage: helix <command> [options]
   worlds                  list the minecraft.dir instance's worlds (* = the one built into)
   log [--all]             datapack load errors from the game's latest.log, with TS lines;
                           only the last /reload unless --all
-  data [--force]          download the Minecraft version data (not shipped; needs network)
   versions                list known Minecraft versions (for --version)
 
   --out <path>            write the datapack here instead (CI); .zip zips

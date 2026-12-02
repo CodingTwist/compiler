@@ -21,15 +21,8 @@
   },
   "files": [
     "dist",
-    "!dist/versions/data/*.json",
     "!dist/.tsbuildinfo",
-    "!dist/**/*.map",
-    "scripts/versions.mjs",
-    "scripts/concept-registries.mjs",
-    "scripts/block-states.mjs",
-    "scripts/normalize-commands.mjs",
-    "scripts/copy-data.mjs",
-    "scripts/supported-versions.json"
+    "!dist/**/*.map"
   ],
   "scripts": {
     "build": "node scripts/versions.mjs sync && node node_modules/typescript-7/bin/tsc && node scripts/copy-data.mjs",
@@ -70,15 +63,15 @@
     "typescript": "^5.9.3",
     "typescript-7": "npm:typescript@^7.0.2",
     "typescript-eslint": "^8.52.0",
-    "vitest": "^4.0.18"
-  },
-  "optionalDependencies": {
+    "vitest": "^4.0.18",
     "@spyglassmc/core": "^0.4.50",
     "@spyglassmc/java-edition": "^0.3.63",
-    "@spyglassmc/mcdoc": "^0.3.54"
+    "@spyglassmc/mcdoc": "^0.3.54",
+    "@helix-mc/data": "file:../data"
   },
   "dependencies": {
-    "jsep": "^1.4.0"
+    "jsep": "^1.4.0",
+    "@helix-mc/data": "0.1.0"
   },
   "repository": {
     "type": "git",
@@ -87,5 +80,21 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "peerDependencies": {
+    "@spyglassmc/core": "^0.4.50",
+    "@spyglassmc/java-edition": "^0.3.63",
+    "@spyglassmc/mcdoc": "^0.3.54"
+  },
+  "peerDependenciesMeta": {
+    "@spyglassmc/core": {
+      "optional": true
+    },
+    "@spyglassmc/java-edition": {
+      "optional": true
+    },
+    "@spyglassmc/mcdoc": {
+      "optional": true
+    }
   }
 }
