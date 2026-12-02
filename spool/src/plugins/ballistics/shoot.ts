@@ -34,8 +34,7 @@ export function shoot(
   { shell, speed, onShot }: ShootOptions,
 ): void {
   const tag = "ballistics.new_shot";
-  // A function because selectors change in place.
-  const shot = () => Selector.allEntities().tag(tag).limit(1);
+  const shot = Selector.allEntities().tag(tag).limit(1);
   const self = Selector.self();
   ctx.allow(
     "repeated-selector",
@@ -55,20 +54,20 @@ export function shoot(
   ctx
     .execute()
     .rotatedAs(self)
-    .run((b) => void b.rotate(shot(), Pos.rel(0, 0)));
-  const yaw = shot().rotation.yaw.get(1000);
-  const pitch = shot().rotation.pitch.get(1000);
+    .run((b) => void shot.rotation.set(Pos.rel(0, 0)));
+  const yaw = shot.rotation.yaw.get(1000);
+  const pitch = shot.rotation.pitch.get(1000);
   const motion = ScoreVec3.from(() => ctx.let()).scaled(1000);
   math`vec(-sin(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}) * ${speed}, -sin(${pitch} * ${DEG}) * ${speed}, cos(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}) * ${speed})`.into(
     motion,
     ctx,
   );
-  shot().motion.set(motion);
+  shot.motion.set(motion);
   // A projectile only turns toward its motion a fifth of the way each tick, so it must start
   // facing it. Projectiles measure both angles the opposite way to players.
-  shot().rotation.yaw.set(yaw, { scale: -1 });
-  shot().rotation.pitch.set(pitch, { scale: -1 });
-  shot().data.set(Path.Projectile.Owner, self.data.at(Path.Entity.UUID));
-  onShot?.(shot(), ctx);
-  shot().tags.remove(tag);
+  shot.rotation.yaw.set(yaw, { scale: -1 });
+  shot.rotation.pitch.set(pitch, { scale: -1 });
+  shot.data.set(Path.Projectile.Owner, self.data.at(Path.Entity.UUID));
+  onShot?.(shot.copy(), ctx);
+  shot.tags.remove(tag);
 }

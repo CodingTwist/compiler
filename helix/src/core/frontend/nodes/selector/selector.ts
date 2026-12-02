@@ -170,7 +170,7 @@ export class Selector extends SelectorFilters {
     return this.data.vec3(Path.Entity.Motion, "double");
   }
 
-  /** This entity's facing (`Rotation`), in degrees. Players' can be read but not written. */
+  /** This entity's facing (`Rotation`), in degrees. Turn players with `set(Pos)` or `face`. */
   get rotation(): RotationView {
     return this.data.rotation(Path.Entity.Rotation);
   }
@@ -207,10 +207,7 @@ export class Selector extends SelectorFilters {
     emitInto(ctx, "showDialog").dialog().show(this, dialog);
   }
 
-  /**
-   * A separate copy with the same filters.
-   * @internal For detectors, since filter builders change a selector in place.
-   */
+  /** A separate copy with the same filters, since filter builders change a selector in place. */
   copy(): Selector {
     const c = Object.assign(new Selector(this.base), this);
     c.scores = new Map(this.scores);

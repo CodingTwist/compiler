@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { Datapack, EntityType, Selector } from "../../../../index";
+import {
+  Datapack,
+  EntityAnchor,
+  EntityType,
+  Pos,
+  Selector,
+} from "../../../../index";
 import { v26_3 } from "../../../../versions/profiles";
 import { buildDatapack } from "../../../codegen/codegen";
 import { StorageData } from ".";
@@ -82,5 +88,19 @@ describe("entity vector views", () => {
     expect(() => lines(() => bag.a.set(bag.b, { scale: 2 }))).toThrow(
       /number type/,
     );
+  });
+
+  it("turns an entity with rotate, players included", () => {
+    expect(
+      lines(() => {
+        marker().rotation.set(Pos.rel(0, 0));
+        self().rotation.face(Pos(0, 64, 0));
+        self().rotation.face(marker(), EntityAnchor.EYES);
+      }),
+    ).toEqual([
+      "rotate @e[limit=1,type=minecraft:marker] ~ ~",
+      "rotate @s facing 0 64 0",
+      "rotate @s facing entity @e[limit=1,type=minecraft:marker] eyes",
+    ]);
   });
 });

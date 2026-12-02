@@ -83,7 +83,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         if (byRotate) {
           // Facing a point straight ahead copies the yaw without reading NBT.
           const turn = (b: FunctionContext) =>
-            b.rotate().facing(b.self, Pos.local(0, 0, 1));
+            b.self.rotation.face(Pos.local(0, 0, 1));
           turn(c);
           // Only its own members: other riders, like limb bones, keep their rotation.
           c.execute()

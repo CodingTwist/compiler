@@ -96,7 +96,7 @@ export function buildCarry(
       ctx
         .execute()
         .on(Relation.PASSENGERS)
-        .run((b) => void b.rotate(Selector.self(), Pos.rel(0, 0)));
+        .run((b) => void Selector.self().rotation.set(Pos.rel(0, 0)));
   };
 
   // Run as the cart, already at the player's eyes and with their rotation.

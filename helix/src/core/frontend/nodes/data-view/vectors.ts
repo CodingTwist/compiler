@@ -4,6 +4,12 @@ import type { NbtPath } from "../../../values/nbt";
 import { ScoreVec3 } from "../score_vec3";
 import { emitInto } from "../item-slot";
 import { NbtView, type ScaledSet } from "./view";
+import type { Selector } from "../selector/selector";
+import { argPart, litPart, single } from "../../../commands/base";
+import { TreeCommandNode, type CommandPart } from "../../../ir/node";
+import { Effect } from "../../../ir/line-info";
+import { PosValue, type Pos } from "../../../values/pos";
+import type { EntityAnchor } from "../../../values/enums";
 
 /** A 3-number NBT list such as `Pos` or `Motion`, with a view per axis. */
 export class Vec3View {
@@ -67,7 +73,10 @@ export class RotationView {
   /** The whole pair, for exact copies and checks. */
   readonly list: NbtView;
 
-  constructor(target: NbtTargetSpec, path: NbtPath) {
+  constructor(
+    private readonly target: NbtTargetSpec,
+    path: NbtPath,
+  ) {
     this.list = new NbtView(target, path, "float");
   }
 
@@ -81,9 +90,51 @@ export class RotationView {
     return this.list.index(1);
   }
 
-  /** Copies `src` exactly. */
-  set(src: RotationView): this {
-    this.list.set(src.list);
+  /**
+   * Copies `src` exactly, or turns the entity to a rotation with `rotate`, which works on
+   * players too.
+   *
+   *   shot().rotation.set(Pos.rel(0, 0))   // the executing rotation
+   */
+  set(src: RotationView | Pos): this {
+    if (src instanceof RotationView) this.list.set(src.list);
+    else this.rotate([argPart(src)]);
     return this;
+  }
+
+  /**
+   * Turns the entity to face a position, or another entity's `anchor` (feet by default).
+   *
+   *   ctx.self.rotation.face(prey(), EntityAnchor.EYES)
+   */
+  face(at: Pos | Selector, anchor?: EntityAnchor): this {
+    if (at instanceof PosValue) this.rotate([litPart("facing"), argPart(at)]);
+    else {
+      const parts = [
+        litPart("facing"),
+        litPart("entity"),
+        argPart(single(at, "rotation.face")),
+      ];
+      if (anchor !== undefined) parts.push(argPart(anchor));
+      this.rotate(parts);
+    }
+    return this;
+  }
+
+  private rotate(rest: CommandPart[]): void {
+    const node = new TreeCommandNode("rotate", { effect: Effect.MOVES });
+    node.parts = [
+      litPart("rotate"),
+      argPart(single(this.entity(), "rotation")),
+      ...rest,
+    ];
+    emitInto(undefined, "rotation").emit(node);
+  }
+
+  /** The entity this rotation belongs to. */
+  private entity(): Selector {
+    if (this.target.kind !== "entity")
+      throw new Error("rotation: only an entity can be turned");
+    return this.target.locator as Selector;
   }
 }

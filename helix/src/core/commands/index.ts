@@ -54,7 +54,6 @@ export * from "./posteffect";
 export * from "./reload";
 export * from "./return";
 export * from "./ride";
-export * from "./rotate";
 export * from "./schedule";
 export * from "./setblock";
 export * from "./setworldspawn";
