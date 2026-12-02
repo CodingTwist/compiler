@@ -296,10 +296,10 @@ describe("item handlers", () => {
     expect(route).toContain("say look");
   });
 
-  it("sweeps holders in the module's tick, and right-clicks via the used:<item> statistic", () => {
+  it("sweeps holders in the module's tick, and right-clicks via using_item once per press", () => {
     @CustomItem({
       name: "web_shooter",
-      item: Item.CARROT_ON_A_STICK.named("Web Shooter"),
+      item: Item.STICK.named("Web Shooter"),
     })
     class WebShooter {}
     @Module({ name: "grapple", imports: [WebShooter, FrostWand] })
@@ -322,12 +322,26 @@ describe("item handlers", () => {
       "as @a if items entity @s weapon.mainhand #test:twine/held",
     );
     expect(file("zzzprivate/grapple/web_shooter_rc_load.mcfunction")).toBe(
-      "scoreboard objectives add rc_web_shooter minecraft.used:minecraft.carrot_on_a_stick",
+      "scoreboard objectives add rc_web_shooter dummy",
     );
-    expect(tick).toContain(
-      "as @a[scores={rc_web_shooter=1..}] at @s run function test:zzzprivate/grapple/web_shooter_rc_tick/exec_0",
-    );
+    expect(all).toContain('"trigger": "minecraft:using_item"');
+    expect(all).toContain("consumable={consume_seconds:1000000.0f,animation:\"none\"");
+    expect(all).toContain("time query gametime");
+    expect(tick).not.toContain("rc_web_shooter");
     expect(all).toContain("click");
+  });
+
+  it("rejects @OnRightClick on a carrot on a stick", () => {
+    @CustomItem({ name: "old", item: Item.CARROT_ON_A_STICK.named("Old") })
+    class Old {}
+    @Module({ name: "m", imports: [Old] })
+    class M {
+      @OnRightClick(Old)
+      fire(ctx: FunctionContext) {
+        ctx.say("x");
+      }
+    }
+    expect(() => compile(M)).toThrow(/declare it with `look`/);
   });
 
   it("allows one @OnTap per item", () => {

@@ -40,10 +40,14 @@ export class BossFight extends BossParts {
             .execute()
             .positioned(Pos(...zone.center))
             .run((at) =>
-              Selector.allPlayers().distance(Range.atMost(zone.radius)).tags.add(tag),
+              Selector.allPlayers()
+                .distance(Range.atMost(zone.radius))
+                .tags.add(tag),
             );
         } else {
-          Selector.allPlayers().volume(zone.from as Vec3, zone.to as Vec3).tags.add(tag);
+          Selector.allPlayers()
+            .volume(zone.from as Vec3, zone.to as Vec3)
+            .tags.add(tag);
         }
       }
     }
@@ -57,7 +61,7 @@ export class BossFight extends BossParts {
    * Latches are scores that survive /reload, so without re-arming they'd block the next fight.
    */
   protected cleanup(ctx: FunctionContext): void {
-    ctx.kill(this.allBosses);
+    this.allBosses.kill();
     if (this.opts.bar) ctx.bossbar().remove(this.barId);
     this.score("live").set(0);
     for (const phase of this.opts.phases) {

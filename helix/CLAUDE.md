@@ -580,11 +580,12 @@ rebuild the handler map per version.
   (`damage`). Use a name that can't be read as a filter; the filters that clashed are
   `inGamemode`/`onTeam`. Checks (`has`/`is`) build on a `sel.copy()`, since filters change a selector in
   place. A check with no selector filter uses an inline `Predicate` in `ifPredicate` (1.20.5+);
-  a predicate sees only the executor, so those are `@s`-only (`effects.has`). If there's nothing to read back (kill, playsound, summon), it stays `ctx.<cmd>()`, except
-  messages to players, which are plain methods: `sel.sendMessage` (`tellraw`), `sendActionbar`,
-  `sendTitle`, `showDialog`. Players-only verbs build through `Selector.buildPlayers`, which refuses
+  a predicate sees only the executor, so those are `@s`-only (`effects.has`). If there's nothing to read back (summon, particle), it stays `ctx.<cmd>()`, except verbs aimed at
+  the selector, which are plain methods: `sel.kill()`, `sel.playSound` (`ctx.playsound` stays for
+  every player in range and refuses a `to` option), `sel.sendMessage` (`tellraw`), `sendActionbar`,
+  `sendTitle`, `showDialog`. Verbs take an optional `ctx` but emit into the ambient one, so don't pass it. Players-only verbs build through `Selector.buildPlayers`, which refuses
   `@e`/`@n` without `type=player`. A handle file builds its `TreeCommandNode` itself when the old
-  generated command is gone (`tag`, `effect`, `gamemode`, `recipe`, `experience`, `rotate`, `teleport`, `ride`, `damage` are in `HAND_WRITTEN_ELSEWHERE`), or calls
+  generated command is gone (`tag`, `effect`, `gamemode`, `recipe`, `experience`, `rotate`, `teleport`, `ride`, `damage`, `kill` are in `HAND_WRITTEN_ELSEWHERE`), or calls
   `ctx.<cmd>()` when that command still has other verbs (`advancement`, `team`, `title`, `dialog`, `loot`).
   Handles on `Selector` are real class methods, not
   augmentations: once helix augments `Selector` itself, TS stops merging consumers'

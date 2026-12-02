@@ -68,15 +68,6 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
   const orphan = `${name}.orphan`;
   const byRotate = atLeast(dp.version, "1.21.2");
 
-  // Passengers first, since killing a vehicle only dismounts its riders.
-  const killFn = () =>
-    sharedFn(dp, "kill", (c) => {
-      c.execute()
-        .on(Relation.PASSENGERS)
-        .run((b) => b.kill(b.self));
-      c.kill(c.self);
-    });
-
   const faceOne = () =>
     once("face_one", () => {
       const ref = fn("face_one", (c) => {
@@ -163,10 +154,8 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
           b.self.vehicle.clear();
           b.self.vehicle.set(roots().tag(cur).limit(1));
         });
-      ctx
-        .execute()
-        .as(oldRoot())
-        .run((b) => b.call(killFn()));
+      // Recursive, since hitboxes ride members that ride the root.
+      oldRoot().killWithPassengers();
       rootOf(ctx).run((b) => b.self.tags.remove(cur));
       ctx.self.tags.remove(host);
     },
@@ -215,10 +204,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         .on(Relation.PASSENGERS)
         .run((b) => b.self.tags.remove(orphan)),
     sweep(ctx) {
-      ctx
-        .execute()
-        .as(roots().tag(orphan))
-        .run((b) => b.call(killFn()));
+      roots().tag(orphan).killWithPassengers();
     },
     pose(ctx, self, members, pose, duration) {
       for (const i of members) {

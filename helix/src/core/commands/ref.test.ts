@@ -46,7 +46,7 @@ describe("ctx.ref", () => {
     dp.public("f").build((ctx) =>
       ctx.ref(
         Selector.self().type(EntityType.HUSK),
-        (c, mob) => void c.kill(mob()),
+        (c, mob) => void mob().kill(),
       ),
     );
     expect(output(dp)).toContain(

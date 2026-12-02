@@ -43,7 +43,6 @@ export * from "./fillbiome";
 export * from "./forceload";
 export * from "./gamerule";
 export * from "./item";
-export * from "./kill";
 export * from "./locate";
 export * from "./loot";
 export * from "./particle";

@@ -130,7 +130,7 @@ function defineGui<K extends string>(
   const close = g.createFunction("close").build((ctx) => {
     reconcile.close(ctx);
     edit?.close(ctx);
-    ctx.kill(Selector.self());
+    Selector.self().kill();
   });
   g.allowNbtRead(close, "runs once as the barrel closes");
   const tick = g.createFunction("tick").build((ctx) => {
@@ -272,7 +272,7 @@ function defineGui<K extends string>(
       ctx
         .execute()
         .ifItems(Selector.self(), Slot.CONTENTS, item)
-        .run((b) => b.kill(Selector.self()));
+        .run((b) => Selector.self().kill());
   });
   const broken = g.createFunction("broken").build((ctx) => {
     const near = Selector.allEntities()
@@ -283,7 +283,7 @@ function defineGui<K extends string>(
       .positioned(Pos.rel(0, -1, 0))
       .as(near)
       .run((b) => b.call(spilled));
-    ctx.kill(Selector.self());
+    Selector.self().kill();
   });
   s.tick.build((ctx) =>
     ctx

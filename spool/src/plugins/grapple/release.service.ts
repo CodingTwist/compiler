@@ -57,7 +57,7 @@ export function createReleaseService(d: ReleaseDeps) {
         .execute()
         .as(d.selectors.anchors())
         .ifScore(d.repo.id.score(ctx.self), "=", stopId)
-        .run((b) => b.kill(b.self));
+        .run((b) => b.self.kill());
     },
   };
 }

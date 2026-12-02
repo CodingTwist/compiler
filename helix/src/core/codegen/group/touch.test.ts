@@ -38,7 +38,7 @@ test("a fork folds when its lines never change what it picks", () => {
       .as(camps())
       .at(Selector.self())
       .run((b) => {
-        b.kill(markers().distance(Range.atMost(1)));
+        markers().distance(Range.atMost(1)).kill();
         b.summon(Marker({ tags: ["memory"] }), Pos(0, 0, 0));
         Selector.self().tags.add("seen");
       });
@@ -88,7 +88,7 @@ test("a narrowed line that ends up alone keeps its own selector", () => {
     c.execute()
       .as(camps())
       .at(Selector.self())
-      .run((b) => b.kill(Selector.allEntities()));
+      .run((b) => Selector.allEntities().kill());
     c.execute()
       .as(camps("warp"))
       .at(Selector.self())

@@ -236,8 +236,8 @@ export function buildCarry(
     ctx
       .execute()
       .on(Relation.PASSENGERS)
-      .run((b) => b.kill(Selector.self()));
-    ctx.kill(Selector.self());
+      .run((b) => Selector.self().kill());
+    Selector.self().kill();
   });
 
   s.tick.build((ctx) => {

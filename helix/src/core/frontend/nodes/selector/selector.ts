@@ -33,6 +33,11 @@ import type { Relation } from "../../../values/enums";
 import type { Component } from "../../../values/component";
 import type { Dialog, Time } from "../../../values";
 import { emitInto } from "../item-slot";
+import { emitPlaySound, type SoundOptions } from "../sound";
+import type { SoundEvent } from "../../../values/sound";
+import { TreeCommandNode } from "../../../ir/node";
+import { Effect } from "../../../ir/line-info";
+import { argPart, litPart } from "../../../commands/base";
 
 /**
  * A typed entity selector, e.g. `Selector.allEntities().type(EntityType.ZOMBIE).tag("boss")`.
@@ -213,6 +218,11 @@ export class Selector extends SelectorFilters {
     c.title().title(this, title);
   }
 
+  /** `playsound`: plays `sound` to these players; options left out take their defaults. */
+  playSound(sound: SoundEvent, options: SoundOptions, ctx?: FunctionContext): void {
+    emitPlaySound(emitInto(ctx, "playSound"), sound, this, options);
+  }
+
   /** `dialog show`: opens `dialog` for these players. */
   showDialog(dialog: Dialog, ctx?: FunctionContext): void {
     this.buildPlayers("showDialog");
@@ -261,6 +271,13 @@ export class Selector extends SelectorFilters {
     this.asThis().on(relation).run(body);
   }
 
+  /** `kill`: kills the matched entities. Their riders are only dismounted; see {@link killWithPassengers}. */
+  kill(ctx?: FunctionContext): void {
+    const node = new TreeCommandNode("kill", { effect: Effect.MOVES });
+    node.parts = [litPart("kill"), argPart(this)];
+    emitInto(ctx, "kill").emit(node);
+  }
+
   /** Kills the matched entities and everything riding them, since a killed vehicle only drops its passengers. */
   killWithPassengers(): void {
     this.asThis().run((c) => {
@@ -268,7 +285,7 @@ export class Selector extends SelectorFilters {
       c.execute()
         .on("passengers")
         .run((b) => b.emit(c.fn));
-      c.kill(c.self);
+      c.self.kill();
     });
   }
 

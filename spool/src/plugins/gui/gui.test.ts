@@ -277,7 +277,7 @@ describe("dp.gui", () => {
       at: 24,
       button: Item.BARRIER,
       onClick: (ctx: FunctionContext, _h: GuiHost, who: Selector) =>
-        void ctx.kill(who),
+        void who.kill(),
     };
     dp.gui("bench", spec({ slots: { ...spec().slots, strip } }));
     dp.report();

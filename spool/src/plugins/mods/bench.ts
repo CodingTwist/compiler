@@ -158,9 +158,8 @@ function writeBack(
     held.who.inventory.give(m.item);
     sock.at(m).replace(Item.AIR);
     hud(dp).flash(c, held.who, clash(pair));
-    c.playsound(SoundEvent.ENTITY_VILLAGER_NO, {
+    held.who.playSound(SoundEvent.ENTITY_VILLAGER_NO, {
       source: SoundSource.PLAYER,
-      to: held.who,
     });
   };
   for (const pair of mods.conflicts) {

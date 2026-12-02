@@ -43,7 +43,7 @@ const HAND_WRITTEN_ELSEWHERE = new Set([
   "execute",
   "scoreboard",
   // Selector handles: sel.tags, sel.effects, sel.gamemode, sel.recipes, sel.xp, sel.rotation,
-  // sel.pos, sel.vehicle, sel.health.
+  // sel.pos, sel.vehicle, sel.health, sel.kill.
   "tag",
   "effect",
   "gamemode",
@@ -53,6 +53,7 @@ const HAND_WRITTEN_ELSEWHERE = new Set([
   "teleport",
   "ride",
   "damage",
+  "kill",
 ]);
 
 // Server-console commands: legal in a function, but nothing a datapack can

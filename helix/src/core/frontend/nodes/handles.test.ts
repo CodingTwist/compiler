@@ -16,6 +16,8 @@ import {
   DamageType,
   Nbt,
   NbtPath,
+  SoundEvent,
+  SoundSource,
   v26_3,
 } from "../../../index";
 
@@ -180,5 +182,26 @@ describe("selector handles", () => {
     });
     expect(text).toContain('data merge block ~ ~ ~ {CustomName:"x"}');
     expect(text).toContain("data modify entity @s Air set value 5");
+  });
+
+  it("kills and plays sounds to chosen players", () => {
+    const text = out(() => {
+      Selector.allEntities().type(EntityType.ZOMBIE).kill();
+      Selector.self().playSound(SoundEvent.UI_BUTTON_CLICK, {
+        source: SoundSource.MASTER,
+        pitch: 2,
+      });
+    });
+    expect(text).toContain("kill @e[type=minecraft:zombie]");
+    expect(text).toContain(
+      "playsound minecraft:ui.button.click master @s ~ ~ ~ 1 2",
+    );
+    expect(() =>
+      out(() =>
+        Selector.allEntities().playSound(SoundEvent.UI_BUTTON_CLICK, {
+          source: SoundSource.MASTER,
+        }),
+      ),
+    ).toThrow("only players");
   });
 });

@@ -4,6 +4,7 @@ import {
   Color,
   Item,
   ItemModel,
+  ItemUseAnimation,
   Model,
   Selector,
   asItem,
@@ -54,7 +55,7 @@ export function ensureItem(cls: ItemClassRef): ItemParts {
       ? registerUpgrade(dp, cls, decl.meta)
       : decl.kind === "bench"
         ? registerBench(dp, cls, decl.meta)
-        : registerItem(dp, decl.meta);
+        : registerItem(dp, cls, decl.meta);
   build.parts.set(cls, parts);
   return parts;
 }
@@ -98,7 +99,23 @@ const withRarity = (item: Item, rarity: Rarity): Item =>
       .italic(false),
   );
 
-function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
+/** True if some module in the build has an item handler of `kind` for `cls`. */
+const hasHandler = (cls: ItemClassRef, kind: string) =>
+  [...currentBuild().graph.nodes.values()].some((n) =>
+    getItemHandlers(n.instance).some((h) => h.kind === kind && h.item === cls),
+  );
+
+/** Base items whose own `use` ignores `consumable`, so `@OnRightClick` can't fire on them. */
+const STICK_ITEMS = new Set([
+  "minecraft:carrot_on_a_stick",
+  "minecraft:warped_fungus_on_a_stick",
+]);
+
+function registerItem(
+  dp: Datapack,
+  cls: ItemClassRef,
+  meta: CustomItemMeta,
+): ItemParts {
   const model =
     meta.model instanceof Model
       ? dp.model(meta.name, meta.model)
@@ -111,6 +128,18 @@ function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
       .customData({ smithed: { id: `${currentBuild().dp.name}:${meta.name}` } })
       .matchByData();
   if (model) item.model(model);
+  if (hasHandler(cls, "rightClick")) {
+    if (STICK_ITEMS.has(item.baseId()))
+      throw new Error(
+        `${meta.name}: @OnRightClick needs an item vanilla doesn't use itself; declare it with \`look\` instead of a ${item.baseId()}`,
+      );
+    // Held in use but never finished, so `using_item` fires with no animation, sound or eating.
+    item.consumable({
+      consumeSeconds: 1e6,
+      animation: ItemUseAnimation.NONE,
+      hasConsumeParticles: false,
+    });
+  }
   // Each matches on its whole custom_data, so variants with different data stay apart.
   const variants = new Map<string, VariantParts>(
     Object.entries(meta.variants ?? {}).map(([key, make]) => {

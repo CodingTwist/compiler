@@ -71,8 +71,8 @@ describe("cost report", () => {
     const dp = new Datapack("testpack", v1_21_4);
     dp.tick((ctx) => {
       ctx.say("x"); // benign
-      ctx.kill(Selector.allEntities()); // unbounded scan: bare @e
-      ctx.kill(Selector.allEntities().tag("registered").limit(1)); // narrowed - not flagged
+      Selector.allEntities().kill(); // unbounded scan: bare @e
+      Selector.allEntities().tag("registered").limit(1).kill(); // narrowed - not flagged
     });
 
     const report = dp.report();

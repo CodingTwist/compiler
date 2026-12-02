@@ -2,6 +2,7 @@
 import type { FunctionContext } from "../../frontend/context";
 // Only used inside methods, so this value import doesn't trip the frontend/values cycle.
 import { Selector } from "../../frontend/nodes/selector";
+import { emitInto } from "../../frontend/nodes/item-slot";
 import { BlockValue } from "../block";
 import type { IdentifiedEntityNbt } from "../entity-nbt";
 import type { ItemDisplayFields } from "../entities.generated";
@@ -107,15 +108,15 @@ export class DisplayValue extends DisplayBuilder {
   }
 
   /** Remove every member of the group: one typed scan for the root, the rest ride it. */
-  kill(ctx: FunctionContext): void {
-    ctx
+  kill(ctx?: FunctionContext): void {
+    emitInto(ctx, "kill")
       .execute()
       .as(this.rootSelector())
       .run((c) => {
         c.execute()
           .on(Relation.PASSENGERS)
-          .run((p) => p.kill(p.self));
-        c.kill(c.self);
+          .run((p) => p.self.kill());
+        c.self.kill();
       });
   }
 
@@ -123,13 +124,13 @@ export class DisplayValue extends DisplayBuilder {
    * Removes every member, riding or not, with one typed `kill` per entity type in the group.
    * For cleanup after a crash or `/reload`, when members may have come off the root.
    */
-  killAll(ctx: FunctionContext): void {
+  killAll(ctx?: FunctionContext): void {
     const types = [...new Set(this.members().map((m) => m.content.kind))].map(
       entityFor,
     );
     if (this.s.hitbox) types.push(EntityType.INTERACTION);
     for (const type of types)
-      ctx.kill(Selector.allEntities().type(type).tag(this.getName()));
+      Selector.allEntities().type(type).tag(this.getName()).kill(ctx);
   }
 
   /**

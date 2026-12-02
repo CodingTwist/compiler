@@ -41,7 +41,9 @@ describe("rig", () => {
     expect(text("sweep")).toContain(
       "tag @e[tag=cart_rig_0,type=minecraft:block_display] add cart.orphan",
     );
-    expect(text("zzzplugin/rig/kill")).toContain("on passengers run kill @s");
+    expect([...files.values()].join("\n")).toMatch(
+      /execute on passengers run function (test:\S+)\nkill @s/,
+    );
   });
 
   it("shares helpers between rigs", () => {
@@ -58,7 +60,6 @@ describe("rig", () => {
       k.includes("/rig/"),
     );
     expect(names.filter((k) => k.includes("relay_hit"))).toHaveLength(1);
-    expect(names.filter((k) => k.endsWith("/kill.mcfunction"))).toHaveLength(1);
   });
 
   it("keeps a relay per damage type", () => {

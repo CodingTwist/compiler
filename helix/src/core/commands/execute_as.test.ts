@@ -25,7 +25,7 @@ function nodeOf(build: (ctx: FunctionContext) => void): ASTNode {
 describe("ExecuteAsHandler - as @s folding", () => {
   it("folds `as <sel> run kill @s` into `kill <sel>`", () => {
     const { dispatcher, ctx } = env();
-    const inner = nodeOf((c) => c.kill(Selector.self()));
+    const inner = nodeOf((c) => Selector.self().kill(c));
     const sel = Selector.allEntities().tag("hider").build();
     dispatcher.dispatch(new ExecuteAsNode(sel, inner), ctx);
     expect(ctx.lines).toEqual(["kill @e[tag=hider]"]);
@@ -52,7 +52,7 @@ describe("ExecuteAsHandler - as @s folding", () => {
 
   it("does NOT fold when @s carries its own predicate block", () => {
     const { dispatcher, ctx } = env();
-    const inner = nodeOf((c) => c.kill(Selector.self().tag("dead")));
+    const inner = nodeOf((c) => Selector.self().tag("dead").kill(c));
     const sel = Selector.allEntities().tag("mob").build();
     dispatcher.dispatch(new ExecuteAsNode(sel, inner), ctx);
     expect(ctx.lines[0]).toBe("execute as @e[tag=mob] run kill @s[tag=dead]");

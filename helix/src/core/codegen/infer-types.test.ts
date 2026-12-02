@@ -31,7 +31,7 @@ const camp = (...tags: string[]) => {
 };
 const typed = (type: EntityType, tag: string) =>
   Selector.allEntities().type(type).tag(tag);
-const kill = (s: Selector) => (c: FunctionContext) => c.kill(s);
+const kill = (s: Selector) => (c: FunctionContext) => s.kill();
 
 test("an untyped tag selector takes the only type the pack pairs with that tag", () => {
   expect(
@@ -50,7 +50,7 @@ test("a summon counts as evidence", () => {
 test("a tag seen with two types is left alone", () => {
   expect(
     build(kill(camp("camp")), (c) => {
-      c.kill(typed(EntityType.INTERACTION, "camp"));
+      typed(EntityType.INTERACTION, "camp").kill();
       c.summon(Marker({ tags: ["camp"] }), Pos(0, 0, 0));
     }),
   ).toBe("kill @e[tag=camp]");
@@ -59,7 +59,7 @@ test("a tag seen with two types is left alone", () => {
 test("tagging an untyped selector makes the tag unsure", () => {
   expect(
     build(kill(camp("camp")), (c) => {
-      c.kill(typed(EntityType.INTERACTION, "camp"));
+      typed(EntityType.INTERACTION, "camp").kill();
       Selector.self().tags.add("camp");
     }),
   ).toBe("kill @e[tag=camp]");
@@ -67,8 +67,8 @@ test("tagging an untyped selector makes the tag unsure", () => {
 
 test("one resolved tag is enough, but two that disagree are not", () => {
   const g = (c: FunctionContext) => {
-    c.kill(typed(EntityType.INTERACTION, "a"));
-    c.kill(typed(EntityType.MARKER, "c"));
+    typed(EntityType.INTERACTION, "a").kill();
+    typed(EntityType.MARKER, "c").kill();
   };
   expect(build(kill(camp("a", "b")), g)).toBe(
     "kill @e[tag=a,tag=b,type=minecraft:interaction]",

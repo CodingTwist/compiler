@@ -1,12 +1,14 @@
 // Hand-refined (see HAND_REFINED in scripts/gen-commands.mjs) -- not regenerated.
 //
 //   ctx.playsound(SoundEvent.ITEM_CROSSBOW_SHOOT, { source: SoundSource.HOSTILE, volume: 1.2 });
+//   ctx.self.playSound(SoundEvent.UI_BUTTON_CLICK, { source: SoundSource.MASTER });
 import { CommandPart, TreeCommandNode } from "../ir/node";
 import { Effect } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
 import { CommandBuilder, litPart, argPart } from "./base";
-import { Pos, SoundEvent, SoundSource } from "../values";
+import { Pos, SoundEvent } from "../values";
 import { Selector } from "../frontend/nodes/selector";
+import { emitPlaySound, type SoundOptions } from "../frontend/nodes/sound";
 
 /** `playsound` */
 export class PlaysoundBuilder extends CommandBuilder<TreeCommandNode> {
@@ -198,24 +200,14 @@ export class PlaysoundBuilder extends CommandBuilder<TreeCommandNode> {
   }
 }
 
-/** Named arguments for `ctx.playsound(sound, options)`. */
-export interface SoundOptions {
-  source: SoundSource;
-  /** Who hears it. Default every player in range. */
-  to?: Selector;
-  /** Where it plays. Default `~ ~ ~`. */
-  at?: Pos;
-  /** Default 1. Above 1 it carries further (16 blocks per 1), not louder. */
-  volume?: number;
-  /** 0.5 (low) to 2 (high); lower values play as 0.5. Default 1. */
-  pitch?: number;
-  /** Volume for players out of range. Default 0. */
-  minVolume?: number;
-}
+export type { SoundOptions } from "../frontend/nodes/sound";
 
 declare module "../frontend/context" {
   interface FunctionContext {
-    /** Plays `sound`; options left out take their defaults. */
+    /**
+     * Plays `sound` to every player in range; options left out take their defaults. For
+     * chosen players use `sel.playSound`.
+     */
     playsound(sound: SoundEvent, options: SoundOptions): void;
     /** `playsound` - `ctx.playsound()...` */
     playsound(sound?: SoundEvent): PlaysoundBuilder;
@@ -227,6 +219,15 @@ FunctionContext.prototype.playsound = function (
   sound?: SoundEvent,
   options?: SoundOptions,
 ) {
+  if (sound !== undefined && options !== undefined) {
+    // An options object built elsewhere slips past the type check.
+    if ("to" in options)
+      throw new Error(
+        "ctx.playsound: no `to` option; use sel.playSound(sound, options) for chosen players",
+      );
+    emitPlaySound(this, sound, Selector.allPlayers(), options);
+    return;
+  }
   const node = new TreeCommandNode("playsound", {
     effect: Effect.NONE,
     placed: true,
@@ -234,25 +235,6 @@ FunctionContext.prototype.playsound = function (
   this.emit(node);
   const parts: CommandPart[] = [litPart("playsound")];
   if (sound !== undefined) parts.push(argPart(sound));
-  if (options !== undefined) {
-    const {
-      source,
-      to = Selector.allPlayers(),
-      at = Pos.here(),
-      volume,
-      pitch,
-      minVolume,
-    } = options;
-    parts.push(litPart(source), argPart(to), argPart(at));
-    // Each trailing argument needs the ones before it.
-    if (volume !== undefined || pitch !== undefined || minVolume !== undefined)
-      parts.push(argPart(volume ?? 1));
-    if (pitch !== undefined || minVolume !== undefined)
-      parts.push(argPart(pitch ?? 1));
-    if (minVolume !== undefined) parts.push(argPart(minVolume));
-    node.parts = parts;
-    return;
-  }
   node.parts = parts;
   return new PlaysoundBuilder(node);
 } as FunctionContext["playsound"];

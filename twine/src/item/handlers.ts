@@ -2,11 +2,7 @@
 // module's area and switch gate it.
 import {
   Objective,
-  Range,
-  Selector,
   Trigger,
-  holdingPredicate,
-  usedStatCriteria,
 } from "@helix-mc/helix";
 import type { Datapack, FunctionContext, ItemClassRef, ItemLike } from "@helix-mc/helix";
 import type { ModuleRef } from "../core/module.interface";
@@ -32,7 +28,12 @@ const handler =
 export const OnUse = handler("use");
 /** Runs the method as the player when they damage an entity holding `item`. */
 export const OnAttack = handler("attack");
-/** Runs the method as and at the holder on right-click, via the `used:<item>` statistic. One per item. */
+/**
+ * Runs the method as the player on each right-click with `item`, once per press. One per item.
+ *
+ * Gives the item a `consumable` that never finishes, so the base can't be a carrot or warped
+ * fungus on a stick: declare it with `look`.
+ */
 export const OnRightClick = handler("rightClick");
 /**
  * Runs the method every tick as and at each player holding `item` in the main hand, from twine's one
@@ -92,13 +93,7 @@ export function wireItemHandlers(
       });
     if (h.kind === "rightClick") {
       once(h, name);
-      rightClick(
-        dp,
-        name,
-        holdingPredicate(dp, item),
-        usedStatCriteria(item),
-        body,
-      );
+      rightClick(dp, name, item, body);
     }
     if (h.kind === "tap") {
       once(h, name);
@@ -119,31 +114,30 @@ function once(h: ItemHandler, name: string): void {
 }
 
 /**
- * Wires right-click detection with the `used:<item>` statistic (the carrot-on-a-stick trick).
+ * Wires right-click detection with `minecraft:using_item`, which fires every tick the button is held.
  *
- * Each tick, resets every player whose count went up and runs the body for those holding the
- * item, so plain items don't fire. One `@a` scan, and the reset comes first so a `return` in the
- * body can't skip it.
+ * Only a press's first tick runs the body: the player's last use tick is stored, and a gap
+ * means a new press. The last tick is saved before the body so a `return` in it can't skip it.
  */
 function rightClick(
   dp: Datapack,
   name: string,
-  holder: ReturnType<typeof holdingPredicate>,
-  criteria: ReturnType<typeof usedStatCriteria>,
+  item: ItemLike,
   body: (ctx: FunctionContext) => void,
 ): void {
-  const rc = new Objective(`rc_${name}`, criteria);
-  dp.createFunction(`${name}_rc_load`, "load").build(() => rc.init());
-  dp.createFunction(`${name}_rc_tick`, "tick").build((ctx) => {
+  const last = new Objective(`rc_${name}`);
+  dp.createFunction(`${name}_rc_load`, "load").build(() => last.init());
+  dp.event(`${name}_rc`, Trigger.usingItem(item), (ctx) => {
+    const now = ctx.let();
     ctx
       .execute()
-      .as(Selector.allPlayers().score(rc, Range.atLeast(1)))
-      .at(ctx.self)
-      .run((b) => {
-        rc.score(b.self).set(0);
-        b.execute()
-          .ifPredicate(holder)
-          .run((h) => body(h));
-      });
+      .storeResultScore(now)
+      .run((b) => void b.time().queryGametime());
+    const mine = last.score(ctx.self);
+    // Also sets an unset score, so a player's first press counts.
+    mine.add(1);
+    const next = ctx.let(mine);
+    mine.assign(now);
+    ctx.if(next.lessThan(now), (b) => body(b));
   });
 }

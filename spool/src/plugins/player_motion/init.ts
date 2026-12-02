@@ -37,7 +37,7 @@ export function defineInit(I: PlayerMotionInternals): void {
     ctx.forceload().remove(Pos(0, 0));
     ctx.forceload().add(Pos(0, 0));
 
-    ctx.kill(marker());
+    marker().kill();
     ctx.summon(
       Marker({
         uuid: [-725781337, 1317161479, -2007965756, -660627921],
