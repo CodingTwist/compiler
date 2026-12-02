@@ -15,6 +15,16 @@ import type { StoreNumType } from "../../../commands/execute";
 /** What a view can be set to: a value, another view, or a score. */
 export type ViewSource = NbtInput | NbtView | Score;
 
+/** How a number is scaled when one view or score is stored into another. */
+export interface ScaledSet {
+  /** Unitless factor on the source value. Default 1. */
+  scale?: number;
+  /** Steps per unit when reading a view; it passes through an int, so |value × precision| must fit one. Default 1000. */
+  precision?: number;
+  /** NBT number type to store as. Defaults to the view's own type. */
+  type?: StoreNumType;
+}
+
 /**
  * One value in NBT (a storage, entity or block, at a path). Verbs emit into the ambient
  * context; checks are detectors for `ctx.if`.
@@ -23,11 +33,18 @@ export class NbtView {
   constructor(
     readonly target: NbtTargetSpec,
     readonly path: NbtPath,
+    /** The NBT number type at this path, when known. Lets scaled sets pick it. */
+    readonly num?: StoreNumType,
   ) {}
 
   /** The holder the view lives in, in `ctx`. */
   protected holder(ctx?: FunctionContext): NbtHolder {
     return new NbtHolder(emitInto(ctx, "NbtView"), this.target);
+  }
+
+  /** `data get` of this value times `scale`, as the command's result. @internal */
+  emitGet(ctx: FunctionContext, scale?: number): void {
+    this.holder(ctx).get(this.path, scale);
   }
 
   /** The field `key` of this compound. */
@@ -37,12 +54,12 @@ export class NbtView {
 
   /** Element `i` of this list; negative counts from the end. */
   index(i: number): NbtView {
-    return new NbtView(this.target, this.path.index(i));
+    return new NbtView(this.target, this.path.index(i), this.num);
   }
 
   /** Every element of this list. */
   all(): NbtView {
-    return new NbtView(this.target, this.path.all());
+    return new NbtView(this.target, this.path.all(), this.num);
   }
 
   /** Adds `value` to the end of this list; a view matching several values adds them all. */
@@ -88,17 +105,37 @@ export class NbtView {
   }
 
   /**
-   * Sets the value. A score is stored in real units, as `type`: an int by default, or a double
-   * for a scaled score.
+   * Sets the value. A score is stored in real units, as `type`: the view's own number type,
+   * else an int, or a double for a scaled score.
+   *
+   * With options, the source (a score or another number view) is scaled:
+   *
+   *   marker.pos.x.set(self.pos.x, { scale: -1 });
+   *   self.motion.y.set(speed, { scale: 0.5 });
    */
-  set(value: ViewSource, type?: StoreNumType): this {
+  set(value: ViewSource, type?: StoreNumType): this;
+  set(value: NbtView | Score, opts: ScaledSet): this;
+  set(value: ViewSource, opt?: StoreNumType | ScaledSet): this {
+    const opts = typeof opt === "object" ? opt : undefined;
+    const type = typeof opt === "string" ? opt : opts?.type;
+    const c = emitInto(undefined, "NbtView");
     if (value instanceof Score) {
-      const t = type ?? (value.scale === 1 ? "int" : "double");
-      this.storeInto(
-        emitInto(undefined, "NbtView").execute(),
-        t,
-        1 / value.scale,
-      ).run(() => void value.get());
+      const t = type ?? this.num ?? (value.scale === 1 ? "int" : "double");
+      this.storeInto(c.execute(), t, (opts?.scale ?? 1) / value.scale).run(
+        () => void value.get(),
+      );
+      return this;
+    }
+    if (opts && value instanceof NbtView) {
+      const t = type ?? this.num ?? value.num;
+      if (t === undefined)
+        throw new Error(
+          "NbtView.set: no known number type to store as; pass { type }",
+        );
+      const precision = opts.precision ?? 1000;
+      this.storeInto(c.execute(), t, (opts.scale ?? 1) / precision).run((b) =>
+        value.emitGet(b, precision),
+      );
       return this;
     }
     this.holder().set(this.path, source(value));
@@ -111,14 +148,16 @@ export class NbtView {
     return this;
   }
 
-  /** The value as a number, in a new local score; 0 if it's missing. */
-  get(): Score {
+  /**
+   * The value as a number, in a new local score holding `scale` units per real unit; 0 if
+   * it's missing.
+   *
+   *   const y = prey().pos.y.get(Unit.MM);
+   */
+  get<K extends number = 1>(scale?: K): Score<K> {
     const c = emitInto(undefined, "NbtView");
-    const n = c.let();
-    c.execute()
-      .storeResultScore(n)
-      .run((b) => this.holder(b).get(this.path));
-    return n;
+    const n = c.let().scaled((scale ?? 1) as K);
+    return n.set(this);
   }
 
   /** Adds `n` to a number. */

@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { Datapack, EntityType, Selector } from "../../../../index";
+import { v26_3 } from "../../../../versions/profiles";
+import { buildDatapack } from "../../../codegen/codegen";
+import { StorageData } from ".";
+import { Storage } from "../../../values/storage";
+
+/** The lines of a built public function `f`. */
+function lines(body: Parameters<ReturnType<Datapack["public"]>["build"]>[0]) {
+  const dp = new Datapack("t", v26_3, undefined, {
+    optimize: { inline: false },
+  });
+  dp.public("f").build(body);
+  return buildDatapack(dp)
+    .get("data/t/function/f.mcfunction")!
+    .trim()
+    .split("\n");
+}
+const marker = () => Selector.allEntities().type(EntityType.MARKER).limit(1);
+const self = () => Selector.self();
+
+describe("entity vector views", () => {
+  it("copies a view negated, picking the number type", () => {
+    expect(
+      lines(() => {
+        marker().pos.x.set(self().pos.x, { scale: -1 });
+        marker().rotation.pitch.set(self().rotation.pitch, { scale: -1 });
+      }),
+    ).toEqual([
+      "execute store result entity @e[limit=1,type=minecraft:marker] Pos[0] double -0.001 run data get entity @s Pos[0] 1000",
+      "execute store result entity @e[limit=1,type=minecraft:marker] Rotation[1] float -0.001 run data get entity @s Rotation[1] 1000",
+    ]);
+  });
+
+  it("takes a custom precision", () => {
+    expect(
+      lines(() =>
+        marker().motion.y.set(self().motion.y, { scale: 2, precision: 100 }),
+      ),
+    ).toEqual([
+      "execute store result entity @e[limit=1,type=minecraft:marker] Motion[1] double 0.02 run data get entity @s Motion[1] 100",
+    ]);
+  });
+
+  it("stores a scaled score into motion", () => {
+    expect(
+      lines((c) => {
+        const s = c.let().scaled(1000);
+        self().motion.at(0).set(s, { scale: 0.5 });
+      }).at(-1),
+    ).toMatch(
+      /^execute store result entity @s Motion\[0\] double 0\.0005 run scoreboard players get /,
+    );
+  });
+
+  it("reads a view into a new score, or into an existing one", () => {
+    expect(lines(() => void self().pos.y.get(1000)).at(-1)).toMatch(
+      /^execute store result score \S+ helix\.var run data get entity @s Pos\[1\] 1000$/,
+    );
+    expect(
+      lines((c) => void c.let().scaled(100).set(self().rotation.yaw)).at(-1),
+    ).toMatch(/run data get entity @s Rotation\[0\] 100$/);
+  });
+
+  it("reads a whole vector into new scores", () => {
+    const out = lines(() => void self().pos.get(1000));
+    expect(out.map((l) => l.replace(/^.* run /, ""))).toEqual([
+      "data get entity @s Pos[0] 1000",
+      "data get entity @s Pos[1] 1000",
+      "data get entity @s Pos[2] 1000",
+    ]);
+  });
+
+  it("copies exactly without options", () => {
+    expect(lines(() => marker().pos.set(self().pos))).toEqual([
+      "data modify entity @e[limit=1,type=minecraft:marker] Pos set from entity @s Pos",
+    ]);
+  });
+
+  it("needs a type for an untyped view", () => {
+    const bag = StorageData<{ a: number; b: number }>(new Storage("t:bag"));
+    expect(() => lines(() => bag.a.set(bag.b, { scale: 2 }))).toThrow(
+      /number type/,
+    );
+  });
+});

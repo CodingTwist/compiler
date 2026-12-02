@@ -10,6 +10,8 @@ import { Nbt, NbtPath } from "../../values";
 import type { FunctionContext } from "../context";
 import { NbtRef } from "./nbt_ref";
 import { ItemListView } from "./data-view/items";
+import { RotationView, Vec3View } from "./data-view/vectors";
+import type { StoreNumType } from "../../commands/execute";
 import { emitInto } from "./item-slot";
 
 const opt = (x: NbtPath | undefined): ArgInput | undefined =>
@@ -44,6 +46,16 @@ export class NbtHolder {
   /** The item list at `path` (default `Items`), e.g. a container's contents. */
   items(path: NbtPath = NbtPath("Items")): ItemListView {
     return new ItemListView(this.target, path);
+  }
+
+  /** The 3-number list at `path` (like `Pos`), stored as `num`. */
+  vec3(path: NbtPath, num: StoreNumType): Vec3View {
+    return new Vec3View(this.target, path, num);
+  }
+
+  /** The yaw/pitch pair at `path` (like `Rotation`), stored as floats. */
+  rotation(path: NbtPath): RotationView {
+    return new RotationView(this.target, path);
   }
 
   /** `data get` - read a value (optionally scaled). */

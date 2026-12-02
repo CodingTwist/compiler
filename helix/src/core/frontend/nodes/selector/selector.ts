@@ -18,6 +18,8 @@ import { TeamRef } from "../team";
 import { RecipesRef } from "../recipes";
 import { XpRef } from "../xp";
 import { NbtHolder } from "../nbt-holder";
+import type { RotationView, Vec3View } from "../data-view/vectors";
+import { Path } from "../../../values/paths";
 import {
   TellrawNode,
   toTellrawText,
@@ -156,6 +158,21 @@ export class Selector extends SelectorFilters {
   /** This entity's NBT, read and written with `data`. */
   get data(): NbtHolder {
     return new NbtHolder(undefined, { kind: "entity", locator: this });
+  }
+
+  /** This entity's position (`Pos`), in blocks. Players' can be read but not written. */
+  get pos(): Vec3View {
+    return this.data.vec3(Path.Entity.Pos, "double");
+  }
+
+  /** This entity's velocity (`Motion`), in blocks per tick. Players' can be read but not written. */
+  get motion(): Vec3View {
+    return this.data.vec3(Path.Entity.Motion, "double");
+  }
+
+  /** This entity's facing (`Rotation`), in degrees. Players' can be read but not written. */
+  get rotation(): RotationView {
+    return this.data.rotation(Path.Entity.Rotation);
   }
 
   /** `title actionbar`: shows `text` above these players' hotbar. */

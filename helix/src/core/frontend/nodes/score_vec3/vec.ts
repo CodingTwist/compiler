@@ -5,6 +5,7 @@ import { currentContext } from "../../context/ambient";
 import type { FunctionContext } from "../../context";
 import type { Selector } from "../selector";
 import type { NbtPath } from "../../../values/nbt";
+import type { Vec3View } from "../data-view/vectors";
 // Type-only, to avoid the import cycle (see CLAUDE.md).
 import type { StoreNumType } from "../../../commands/execute";
 import { ScoreVec3Ops } from "./ops";
@@ -72,6 +73,23 @@ export class ScoreVec3<S extends number = number> extends ScoreVec3Ops<S> {
       chain
         .storeResultScore(score)
         .run((c) => who.data.get(path.index(axis), scale));
+    });
+    return this;
+  }
+
+  /**
+   * Reads a 3-number view into this vector, at its scale:
+   *
+   *   vec.set(ctx.self.pos)
+   */
+  set(src: Vec3View, opts: ScoreVec3NbtOptions = {}): this {
+    const ctx = emitInto(opts.ctx);
+    this.components.forEach((score, axis) => {
+      const chain = ctx.execute();
+      if (opts.at) chain.at(opts.at);
+      chain
+        .storeResultScore(score)
+        .run((c) => src.at(axis).emitGet(c, score.scale));
     });
     return this;
   }

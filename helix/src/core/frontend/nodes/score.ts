@@ -14,6 +14,7 @@ import { FunctionContext } from "../context";
 import { ScoreTarget } from "../../values/score_target";
 import type { Selector } from "./selector";
 import type { NbtPath } from "../../values/nbt";
+import type { NbtView } from "./data-view/view";
 // Type-only, to avoid the import cycle (see CLAUDE.md).
 import type { StoreNumType } from "../../commands/execute";
 
@@ -148,8 +149,20 @@ export class Score<S extends number = number>
     return target;
   }
 
-  /** `scoreboard players set <this> <value>`. */
-  set(value: number, ctx?: FunctionContext): this {
+  /**
+   * `scoreboard players set <this> <value>`, or, given a number view, reads it in at this
+   * slot's scale.
+   */
+  set(value: number | NbtView, ctx?: FunctionContext): this {
+    if (typeof value !== "number") {
+      (this.emitter(ctx) as FunctionContext)
+        .execute()
+        .storeResultScore(this)
+        .run((c) =>
+          value.emitGet(c, this.scale === 1 ? undefined : this.scale),
+        );
+      return this;
+    }
     const stored = this.stored(value);
     this.emitter(ctx).emit(scoreLitNode("set", this, stored));
     return this;
