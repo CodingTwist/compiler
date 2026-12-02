@@ -69,11 +69,11 @@ export function sequence(
     fn,
     running,
     start(ctx, who = ctx.self) {
-      if (opts.tag) ctx.tag().add(who, opts.tag);
+      if (opts.tag) who.tags.add(opts.tag);
       ctx.schedule().functionReplace(fn, Time(1));
     },
     finish(ctx) {
-      if (opts.tag) ctx.tag().remove(ctx.self, opts.tag);
+      if (opts.tag) ctx.self.tags.remove(opts.tag);
       opts.timer.score(ctx.self).reset();
     },
   };

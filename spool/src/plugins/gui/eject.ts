@@ -33,7 +33,7 @@ export function buildEjector(g: Datapack, host: GuiHost): Ejector {
     ejected()
       .slot(Slot.CONTENTS)
       .replace(host.slot(Slot.container(a.slot)), ctx);
-    ctx.tag().remove(ejected(), EJECTED);
+    ejected().tags.remove(EJECTED);
   });
   g.allow(
     "repeated-selector",

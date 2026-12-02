@@ -1,4 +1,4 @@
-import { Item, Enchantment, Range, SoundEvent, math } from "@helix-mc/helix";
+import { Gamemode, Item, Slot, Enchantment, Range, SoundEvent, math } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 
 /**
@@ -31,7 +31,7 @@ export function defineLaunch(I: PlayerMotionInternals): void {
       slot: "saddle",
       equipSound: SoundEvent.SILENT,
     }).enchant(Enchantment(`${ns}:internal/apply_impulse`), 1);
-    ctx.item().replaceEntityWith(self(), "saddle", saddle);
+    self().slot(Slot.SADDLE).replace(saddle);
 
     ctx.call(fStoreX);
     ctx.call(fStoreY);
@@ -47,26 +47,26 @@ export function defineLaunch(I: PlayerMotionInternals): void {
     // Trigger location_changed by a gamemode swap, then restore the gamemode.
     ctx
       .execute()
-      .ifEntity(self().gamemode("survival"))
+      .ifEntity(self().inGamemode(Gamemode.SURVIVAL))
       .run((b) => gamemodeScore("#mode").set(2));
     ctx
       .execute()
-      .ifEntity(self().gamemode("adventure"))
+      .ifEntity(self().inGamemode(Gamemode.ADVENTURE))
       .run((b) => gamemodeScore("#mode").set(3));
     ctx
       .execute()
       .ifScoreMatches(gamemodeScore("#mode"), new Range(2, 3))
-      .run((b) => b.gamemode("spectator"));
+      .run((b) => self().gamemode.set(Gamemode.SPECTATOR));
     ctx
       .execute()
       .ifScoreMatches(gamemodeScore("#mode"), new Range(2, 2))
       .storeSuccessScore(gamemodeScore("#mode"))
-      .run((b) => b.returnRun((r) => r.gamemode("survival")));
+      .run((b) => b.returnRun((r) => self().gamemode.set(Gamemode.SURVIVAL)));
     ctx
       .execute()
       .ifScoreMatches(gamemodeScore("#mode"), new Range(3, 3))
       .storeSuccessScore(gamemodeScore("#mode"))
-      .run((b) => b.returnRun((r) => r.gamemode("adventure")));
+      .run((b) => b.returnRun((r) => self().gamemode.set(Gamemode.ADVENTURE)));
 
     // Creative players: pick spectator or (when falling) adventure for the swap.
     gamemodeScore("#falling").set(0);
@@ -74,18 +74,18 @@ export function defineLaunch(I: PlayerMotionInternals): void {
       .execute()
       .ifPredicate(fallingCreative)
       .storeSuccessScore(gamemodeScore("#falling"))
-      .run((b) => b.gamemode("adventure"));
+      .run((b) => self().gamemode.set(Gamemode.ADVENTURE));
     ctx
       .execute()
       .ifScoreMatches(gamemodeScore("#falling"), new Range(0, 0))
-      .run((b) => b.gamemode("spectator"));
+      .run((b) => self().gamemode.set(Gamemode.SPECTATOR));
 
-    ctx.returnRun((r) => r.gamemode("creative"));
+    ctx.returnRun((r) => self().gamemode.set(Gamemode.CREATIVE));
   });
 
   // --- launch/reset ------------------------------------------------
   fReset.build((ctx) => {
-    ctx.item().replaceEntityWith(self(), "saddle", Item.AIR);
+    self().slot(Slot.SADDLE).replace(Item.AIR);
   });
 
   // --- launch/use_previous (reuse cached local vector) -------------

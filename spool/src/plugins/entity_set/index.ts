@@ -13,12 +13,12 @@ export class EntitySet {
 
   /** Mark `who` (default `@s`) as a member - call where the entity is summoned. */
   add(ctx: FunctionContext, who: Selector = ctx.self): void {
-    ctx.tag().add(who, this.name);
+    who.tags.add(this.name);
   }
 
   /** Drop `who` (default `@s`) from the set. */
   remove(ctx: FunctionContext, who: Selector = ctx.self): void {
-    ctx.tag().remove(who, this.name);
+    who.tags.remove(this.name);
   }
 
   /** A selector over members only: a bounded `@e[tag=name]`, not a full sweep. */

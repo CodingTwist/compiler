@@ -40,7 +40,7 @@ test("a fork folds when its lines never change what it picks", () => {
       .run((b) => {
         b.kill(markers().distance(Range.atMost(1)));
         b.summon(Marker({ tags: ["memory"] }), Pos(0, 0, 0));
-        b.tag().add(Selector.self(), "seen");
+        Selector.self().tags.add("seen");
       });
     // Narrowed to `if entity @s[tag=warp]` so it can join.
     c.execute()
@@ -70,7 +70,7 @@ test("a line that changes the picked tag splits the fold", () => {
     c.execute()
       .as(camps())
       .at(Selector.self())
-      .run((b) => b.tag().remove(Selector.allEntities(), "camp"));
+      .run((b) => Selector.allEntities().tags.remove("camp"));
     c.execute()
       .as(camps())
       .at(Selector.self())
@@ -104,7 +104,7 @@ test("@s checks share their common tags, as or if entity", () => {
     c.execute()
       .as(Selector.self().tag("spawn"))
       .ifEntity(markers().limit(1))
-      .run((b) => b.tag().add(Selector.self(), "burn"));
+      .run((b) => Selector.self().tags.add("burn"));
     c.execute()
       .as(Selector.self().tag("spawn").tag("burn"))
       .run((b) => b.say("burn"));

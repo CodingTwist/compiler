@@ -23,13 +23,13 @@ export function createDebugService(d: DebugDeps) {
       .execute()
       .storeResultScore(yaw)
       .run((b) =>
-        b.entity(d.selectors.self()).get(Path.Entity.Rotation.index(0), 100),
+        d.selectors.self().data.get(Path.Entity.Rotation.index(0), 100),
       );
     ctx
       .execute()
       .storeResultScore(pitch)
       .run((b) =>
-        b.entity(d.selectors.self()).get(Path.Entity.Rotation.index(1), 100),
+        d.selectors.self().data.get(Path.Entity.Rotation.index(1), 100),
       );
     return { yaw, pitch };
   }
@@ -43,11 +43,7 @@ export function createDebugService(d: DebugDeps) {
       const { yaw, pitch } = readFacing(ctx);
       const toPart = (p: string | TellrawPart): TellrawPart =>
         typeof p === "string" ? text(p) : p;
-      ctx
-        .title()
-        .actionbar(
-          d.selectors.self(),
-          Component(
+      d.selectors.self().sendActionbar(Component(
             new TellrawText(
               [
                 "grapple  dist²=",
@@ -62,8 +58,7 @@ export function createDebugService(d: DebugDeps) {
                 pitch,
               ].map(toPart),
             ),
-          ),
-        );
+          ));
     },
 
     /**

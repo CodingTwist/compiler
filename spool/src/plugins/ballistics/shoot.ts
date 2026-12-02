@@ -64,9 +64,8 @@ export function shoot(
   // facing it. Projectiles measure both angles the opposite way to players.
   yaw.storeEntity(shot(), Path.Entity.Rotation.index(0), "float", -1, ctx);
   pitch.storeEntity(shot(), Path.Entity.Rotation.index(1), "float", -1, ctx);
-  ctx
-    .entity(shot())
-    .set(Path.Projectile.Owner, ctx.entity(self).at(Path.Entity.UUID));
+  shot().data
+    .set(Path.Projectile.Owner, self.data.at(Path.Entity.UUID));
   onShot?.(shot(), ctx);
-  ctx.tag().remove(shot(), tag);
+  shot().tags.remove(tag);
 }

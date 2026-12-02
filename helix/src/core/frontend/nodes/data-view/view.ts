@@ -1,6 +1,6 @@
 import { Storage } from "../../../values/storage";
 import type { FunctionContext } from "../../context";
-import type { NbtHolder } from "../../data";
+import { NbtHolder } from "../nbt-holder";
 import type { Detector } from "../../detect";
 import type { DataSourceSpec, NbtTargetSpec } from "../../../commands/data_op";
 import { Range } from "../../../ir/node";
@@ -27,11 +27,7 @@ export class NbtView {
 
   /** The holder the view lives in, in `ctx`. */
   protected holder(ctx?: FunctionContext): NbtHolder {
-    const c = emitInto(ctx, "NbtView");
-    const { kind, locator } = this.target;
-    if (kind === "storage") return c.storage(locator as Storage);
-    if (kind === "entity") return c.entity(locator as Selector);
-    return c.block(locator as Pos);
+    return new NbtHolder(emitInto(ctx, "NbtView"), this.target);
   }
 
   /** The field `key` of this compound. */

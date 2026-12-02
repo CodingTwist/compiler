@@ -39,7 +39,7 @@ export function createLookRay(s: RaycastState): LookRay {
           .execute()
           .storeResultScore(angle)
           .run((b) =>
-            b.entity(b.self).get(Path.Entity.Rotation.index(i), angle.scale),
+            b.self.data.get(Path.Entity.Rotation.index(i), angle.scale),
           ),
       );
       math`vec(-sin(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}), -sin(${pitch} * ${DEG}), cos(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}))`.into(

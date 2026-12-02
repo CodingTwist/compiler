@@ -24,7 +24,7 @@ export function readBody(s: LimbState, ctx: FunctionContext): void {
   ctx
     .execute()
     .storeResultScore(s.yaw)
-    .run((c) => c.entity(c.self).get(NbtPath("Rotation[0]"), Unit.MM));
+    .run((c) => c.self.data.get(NbtPath("Rotation[0]"), Unit.MM));
   math`sin(${s.yaw} * ${Math.PI / 180})`.into(s.sin, ctx);
   math`cos(${s.yaw} * ${Math.PI / 180})`.into(s.cos, ctx);
 }

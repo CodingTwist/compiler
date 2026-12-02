@@ -40,7 +40,7 @@ export function render(s: RigidState, ctx: FunctionContext): void {
       )
       .run((c) => score.get(c)),
   );
-  ctx.entity(s.self()).merge(NbtPath("{}"), ctx.storage(s.render).at(FRAME));
+  s.self().data.merge(NbtPath("{}"), ctx.storage(s.render).at(FRAME));
 }
 
 /**

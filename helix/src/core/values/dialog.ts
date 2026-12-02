@@ -1,4 +1,4 @@
-// A vanilla dialog screen, registered with `dp.dialog` and shown with `ctx.dialog().show`.
+// A vanilla dialog screen, registered with `dp.dialog` and shown with `sel.showDialog`.
 import { resolveItems } from "./schema/resolve";
 import { DIALOGS, type DialogArgs } from "./schema/vanilla.generated";
 

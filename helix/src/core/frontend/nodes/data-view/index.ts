@@ -3,7 +3,7 @@
 //
 //   const bow = Crossbow.in(Selector.self(), Slot.MAINHAND);
 //   bow.edit((data) => data.mag.slot(7).take(1));
-//   ctx.entity(cart).items().append(data.mag);
+//   cart.data.items().append(data.mag);
 export { NbtView, type ViewSource } from "./view";
 export { ItemListView, StackView, type StoredStack } from "./items";
 export { ListView } from "./list";

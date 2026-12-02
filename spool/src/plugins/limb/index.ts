@@ -44,7 +44,7 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
       .unlessEntity(ctx.self.tag(s.planted))
       .run((c) => {
         plant(s, c);
-        c.tag().add(c.self, s.planted);
+        c.self.tags.add(s.planted);
       });
     countSteps(s, ctx);
     opts.legs.forEach((_, i) => {

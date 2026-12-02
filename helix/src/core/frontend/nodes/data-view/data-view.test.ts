@@ -85,7 +85,7 @@ describe("item lists", () => {
 
   it("appends every stack of another list", () => {
     const out = text(
-      pack((ctx) => void ctx.entity(Selector.self()).items().append(bag().mag)),
+      pack((ctx) => void Selector.self().data.items().append(bag().mag)),
     );
     expect(out).toBe(
       "data modify entity @s Items append from storage t:bag mag[]",

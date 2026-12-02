@@ -38,7 +38,7 @@ function cast(bodies: { x: number; rotation?: Quat }[], range = 10) {
     const ray = { origin: vec("o"), dir: vec("d") };
     math`vec(-5, 70.5, 0.5)`.into(ray.origin);
     math`vec(1, 0, 0)`.into(ray.dir);
-    rb.raycast(ctx, ray, range, (b) => b.tag().add(Selector.self(), "hit"));
+    rb.raycast(ctx, ray, range, (b) => Selector.self().tags.add("hit"));
   });
   const sim = new Sim(buildDatapack(dp), {
     block: () => "minecraft:air",

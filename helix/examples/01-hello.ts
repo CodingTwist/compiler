@@ -20,6 +20,6 @@ export default definePack((dp) => {
           ]),
         ),
     ]);
-    ctx.tag().add(newcomers, "greeted");
+    newcomers.tags.add("greeted");
   });
 });

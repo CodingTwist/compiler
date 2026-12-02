@@ -29,7 +29,7 @@ export function registerGesture<S extends string>(
     m.fn(
       g.name,
       (ctx) => {
-        ctx.tag().add(ctx.self, m.gestureTag(g));
+        ctx.self.tags.add(m.gestureTag(g));
         if (g.cooldown !== 0) m.cooldown(g).set(g.cooldown);
         m.poseMembers(ctx, undefined, g, g.steps[0], g.rise);
         if (!g.fireAfter) g.onFire?.(ctx, dp, m.handle);
@@ -87,7 +87,7 @@ function clockGesture<S extends string>(
           key,
           m.internal(`${g.name}_step_${steps.size + 1}`, (c) => {
             m.poseMembers(c, undefined, g, w.q, w.duration);
-            if (last) c.tag().remove(c.self, m.gestureTag(g));
+            if (last) c.self.tags.remove(m.gestureTag(g));
           }),
         );
       return { range: Range.exactly(g.cooldown - w.poll), fn: steps.get(key)! };

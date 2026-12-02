@@ -25,7 +25,7 @@ export function registerSummon<S extends string>(m: MobParts<S>): void {
         );
         m.verObj.score(m.mobs.tag(fresh).distance(here)).set(m.version);
         m.onSummon?.(ctx, () => m.mobs.tag(fresh).distance(here));
-        ctx.tag().remove(m.mobs.tag(fresh).distance(here), fresh);
+        m.mobs.tag(fresh).distance(here).tags.remove(fresh);
       },
       { public: true },
     ),

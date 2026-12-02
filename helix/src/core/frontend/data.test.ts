@@ -17,7 +17,7 @@ describe("data facade (code-first NBT holders)", () => {
     const out = render((ctx) => {
       ctx.storage(new Storage("example:state")).get("players");
       ctx.storage(new Storage("example:state")).get("players", 100);
-      ctx.entity(Selector.self()).get("Health");
+      Selector.self().data.get("Health");
       ctx.block({ render: () => "~ ~ ~" } as never).get();
       ctx.block({ render: () => "1 2 3" } as never).remove("Items[0]");
       ctx.storage(new Storage("example:state")).mergeAll(Nbt({ wins: 0 }));
@@ -35,7 +35,7 @@ describe("data facade (code-first NBT holders)", () => {
   it("renders modify with value, from and string-slice sources", () => {
     const out = render((ctx) => {
       const state = ctx.storage(new Storage("example:state"));
-      const self = ctx.entity(Selector.self());
+      const self = Selector.self().data;
       state.set("wins", Nbt(0));
       state.merge("players", self.at("SelectedItem"));
       state.append("log", self.at("CustomName").slice(0, 10));

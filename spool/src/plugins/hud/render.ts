@@ -19,7 +19,7 @@ export function buildTick(dp: Datapack, s: HudState): void {
     const line = (extra: TellrawPart[] = []) =>
       Component([text(""), ...s.parts.map((p) => p.render()), ...extra]);
     const left = s.msgTicks.score(self);
-    ctx.tag().remove(self, SHOWN);
+    self.tags.remove(SHOWN);
     ctx
       .if(Detect.score(left, Range.atLeast(1)), (c) => {
         // ponytail: one check per message while one is up; a function tree if there are ever hundreds.
@@ -28,14 +28,14 @@ export function buildTick(dp: Datapack, s: HudState): void {
             (m, i) =>
               [
                 Detect.score(s.msg.score(self), Range.exactly(i + 1)),
-                (d: FunctionContext) => d.title().actionbar(self, line(m)),
+                (d: FunctionContext) => self.sendActionbar(line(m)),
               ] as const,
           ),
         );
         left.remove(1);
-        c.tag().add(self, SHOWN);
+        self.tags.add(SHOWN);
       })
-      .else((c) => c.title().actionbar(self, line()));
+      .else((c) => self.sendActionbar(line()));
     for (const p of s.parts) p.clear();
   });
   home.createFunction("tick", "tick").build((ctx) =>

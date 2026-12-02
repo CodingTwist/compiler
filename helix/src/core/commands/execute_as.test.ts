@@ -33,7 +33,7 @@ describe("ExecuteAsHandler - as @s folding", () => {
 
   it("folds `as <sel> run tag @s add x` into `tag <sel> add x`", () => {
     const { dispatcher, ctx } = env();
-    const inner = nodeOf((c) => c.tag().add(Selector.self(), "frozen"));
+    const inner = nodeOf((c) => Selector.self().tags.add("frozen", c));
     const sel = Selector.allEntities().tag("mob").build();
     dispatcher.dispatch(new ExecuteAsNode(sel, inner), ctx);
     expect(ctx.lines).toEqual(["tag @e[tag=mob] add frozen"]);

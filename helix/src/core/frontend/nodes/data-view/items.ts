@@ -61,7 +61,7 @@ export class StackView extends NbtView {
  * A list of item stacks keyed by `Slot`: a container's `Items`, or a copy kept in item or
  * storage data.
  *
- *   ctx.entity(cart).items().append(bow.mag)    // every stack in the bow's list
+ *   cart.data.items().append(bow.mag)    // every stack in the bow's list
  */
 export class ItemListView extends ListView<StoredStack> {
   /** The stack at `at`. */

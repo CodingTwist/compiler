@@ -57,8 +57,8 @@ export function handSwap<B = void>(
       cursor.lacks(Item.ANY),
     );
     ctx.if(fresh, (c) => c.call(flip));
-    ctx.if(off.has(opts.item), (c) => c.tag().add(self(), tag));
-    ctx.if(off.lacks(opts.item), (c) => c.tag().remove(self(), tag));
+    ctx.if(off.has(opts.item), (c) => self().tags.add(tag));
+    ctx.if(off.lacks(opts.item), (c) => self().tags.remove(tag));
     opts.onChange?.(ctx);
   });
   return { tag };

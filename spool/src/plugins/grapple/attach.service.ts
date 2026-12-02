@@ -44,7 +44,7 @@ export function createAttachService(d: AttachDeps) {
 
       // Tag the player, then clear the temporary summon tag. The swing service draws the
       // rope.
-      ctx.tag().add(d.selectors.self(), "grappling");
+      d.selectors.self().tags.add("grappling");
       // Zero gravity while swinging (removed in `stop`). See `tuning.ts`.
       if (ZERO_GRAVITY) {
         ctx
@@ -56,7 +56,7 @@ export function createAttachService(d: AttachDeps) {
             -1,
           );
       }
-      ctx.tag().remove(d.selectors.freshAnchor(), "grapple._new");
+      d.selectors.freshAnchor().tags.remove("grapple._new");
 
       if (DEBUG) {
         d.selectors

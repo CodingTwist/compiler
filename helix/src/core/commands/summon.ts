@@ -88,7 +88,7 @@ function summonWith(
   const chain = ctx.execute();
   if (pos) chain.positioned(pos);
   chain.summon(type).run((c) => {
-    if (nbt) c.entity(c.self).mergeAll(nbt);
+    if (nbt) c.self.data.mergeAll(nbt);
     body(c);
   });
 }

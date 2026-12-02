@@ -81,7 +81,7 @@ export interface Phase extends PhaseOpts {
  *       .ability("slam", { cooldown: 60, weight: 3, body: (ctx) => ... })
  *     .phase("two", { at: 50, bar: { color: "red", name: Component("Enraged") } })
  *       .ability("beam", { cooldown: 40, body: (ctx) => ... })
- *     .onVictory((ctx) => ctx.loot().giveLoot(Selector.self(), reward));
+ *     .onVictory(() => Selector.allPlayers().sendMessage("Victory!"));
  *
  *   @Module({ name: "keep", imports: [king.toModule("bone_king")] })
  *

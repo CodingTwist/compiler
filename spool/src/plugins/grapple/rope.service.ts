@@ -50,7 +50,7 @@ export function createRopeService(d: RopeDeps) {
         .execute()
         .as(d.selectors.anchors())
         .ifScore(d.repo.id.score(ctx.self), "=", ropeId)
-        .run((b) => b.tag().add(b.self, "grapple._aim"));
+        .run((b) => b.self.tags.add("grapple._aim"));
 
       // Start at the hand (`^-0.4 ^-0.4 ^1`) so particles don't cover the first-person
       // view.
@@ -60,7 +60,7 @@ export function createRopeService(d: RopeDeps) {
         .positioned(Pos.local(-0.4, -0.4, 1))
         .facingEntity(d.selectors.aimTarget(), EntityAnchor.FEET)
         .run((b) => b.call(d.fn.rope));
-      ctx.tag().remove(d.selectors.aimTarget(), "grapple._aim");
+      d.selectors.aimTarget().tags.remove("grapple._aim");
     },
   };
 }

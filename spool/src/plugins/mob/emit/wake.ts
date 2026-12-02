@@ -17,8 +17,8 @@ export function wakeBody<S extends string>(
   if (m.stateClockObj) clocks.push(m.stateClockObj);
   const finish = clocks.length
     ? m.internal("wake_finish", (c) => {
-        c.tag().add(self, m.finishingTag);
-        c.tag().add(self, m.awakeTag);
+        self.tags.add(m.finishingTag);
+        self.tags.add(m.awakeTag);
       })
     : undefined;
   // Mark-and-sweep orphaned rigs: live mobs clear their rig's mark, and anything still marked is removed.
@@ -32,8 +32,8 @@ export function wakeBody<S extends string>(
   });
   // One scan to reset every mob (and claim its rig), then one per player for the ones near it.
   const one = m.internal("wake_one", (c) => {
-    c.tag().remove(self, m.awakeTag);
-    c.tag().remove(self, m.finishingTag);
+    self.tags.remove(m.awakeTag);
+    self.tags.remove(m.finishingTag);
     c.execute()
       .unlessScoreMatches(m.verObj.score(self), Range.exactly(m.version))
       .at(self)
@@ -47,8 +47,8 @@ export function wakeBody<S extends string>(
     }
   });
   const near = m.internal("wake_near", (c) => {
-    c.tag().add(self, m.awakeTag);
-    c.tag().remove(self, m.finishingTag);
+    self.tags.add(m.awakeTag);
+    self.tags.remove(m.finishingTag);
   });
   ctx
     .execute()

@@ -103,7 +103,7 @@ export function buildCarry(
   const carried = g.createFunction("carried").build((ctx) => {
     ctx.teleport(Selector.self(), Pos.here());
     keepLook(ctx);
-    ctx.tag().add(Selector.self(), HELD);
+    Selector.self().tags.add(HELD);
     found.set(1);
     if (edit) ctx.call(edit.sync);
     else p.reconcile(ctx);
@@ -112,7 +112,7 @@ export function buildCarry(
 
   // Run as the cart while its menu may be open: leave it where the player opened it.
   const kept = g.createFunction("kept").build((ctx) => {
-    ctx.tag().add(Selector.self(), HELD);
+    Selector.self().tags.add(HELD);
     if (edit) ctx.call(edit.sync);
     else p.reconcile(ctx);
   });
@@ -168,7 +168,7 @@ export function buildCarry(
         mine.assign(me);
         keepLook(b);
         if (edit) b.call(edit.load);
-        b.tag().remove(Selector.self(), NEW);
+        Selector.self().tags.remove(NEW);
       });
   });
 
@@ -184,7 +184,7 @@ export function buildCarry(
       });
     me.assign(mine);
     found.set(0);
-    ctx.tag().add(Selector.self(), HOLDER);
+    Selector.self().tags.add(HOLDER);
     const eyes = () =>
       ctx
         .execute()
@@ -214,7 +214,7 @@ export function buildCarry(
         .ifScoreMatches(sneak, Range.exactly(1))
         .run((b) => b.call(spawn));
     }
-    ctx.tag().remove(Selector.self(), HOLDER);
+    Selector.self().tags.remove(HOLDER);
   });
 
   // Run as each cart, after every player had their turn: an unheld cart gives its sockets back.
@@ -223,7 +223,7 @@ export function buildCarry(
     ctx
       .execute()
       .ifEntity(Selector.self().tag(HELD))
-      .run((b) => b.returnRun((r) => r.tag().remove(Selector.self(), HELD)));
+      .run((b) => b.returnRun((r) => Selector.self().tags.remove(HELD)));
     // An editor's sockets live on the held item, so only items swapped in go back out.
     if (edit) edit.rescue(ctx);
     else
@@ -234,7 +234,7 @@ export function buildCarry(
           sock.at,
           cartHost.slot(Slot.container(sock.at)).has(Item.ANY),
         );
-    ctx.entity(Selector.self()).remove(NbtPath("Items"));
+    Selector.self().data.remove(NbtPath("Items"));
     ctx
       .execute()
       .on(Relation.PASSENGERS)

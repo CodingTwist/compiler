@@ -60,7 +60,7 @@ test("tagging an untyped selector makes the tag unsure", () => {
   expect(
     build(kill(camp("camp")), (c) => {
       c.kill(typed(EntityType.INTERACTION, "camp"));
-      c.tag().add(Selector.self(), "camp");
+      Selector.self().tags.add("camp");
     }),
   ).toBe("kill @e[tag=camp]");
 });

@@ -109,7 +109,7 @@ export function summonBones(s: LimbState, ctx: FunctionContext): void {
   ctx
     .execute()
     .on(Relation.PASSENGERS)
-    .run((b) => b.tag().add(b.self, root));
+    .run((b) => b.self.tags.add(root));
   s.opts.legs.forEach((_, i) =>
     bones.forEach((length, k) =>
       ctx.summon(
@@ -145,13 +145,13 @@ export function summonBones(s: LimbState, ctx: FunctionContext): void {
         b.self,
         Selector.allEntities().tag(root).distance(seat).limit(1),
       );
-      b.tag().remove(b.self, fresh);
+      b.self.tags.remove(fresh);
     });
   ctx
     .execute()
     .on(Relation.PASSENGERS)
-    .run((b) => b.tag().remove(b.self, root));
-  ctx.tag().add(ctx.self, s.boned);
+    .run((b) => b.self.tags.remove(root));
+  ctx.self.tags.add(s.boned);
 }
 
 /** Merges each bone's frame onto it. As the body: bones ride its rig root. */
@@ -165,8 +165,7 @@ export function poseBones(s: LimbState, ctx: FunctionContext): void {
         .ifEntity(ctx.self.tag(s.boneTag(i, k)))
         // ponytail: one passenger scan per bone; one dispatch per passenger if legs get many bones.
         .run((b) =>
-          b
-            .entity(b.self)
+          b.self.data
             .merge(
               NbtPath("{}"),
               b.storage(s.frames).at(NbtPath(s.boneKey(i, k))),

@@ -52,7 +52,7 @@ export type DataOp =
     };
 
 /**
- * The node behind `ctx.storage(...)`, `ctx.entity(...)` and `ctx.block(...)`; renders to a
+ * The node behind `ctx.storage(...)`, `sel.data` and `ctx.block(...)`; renders to a
  * `data` command.
  */
 export class DataOpNode extends ASTNode {

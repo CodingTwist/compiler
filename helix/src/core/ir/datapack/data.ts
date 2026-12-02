@@ -123,7 +123,7 @@ export class DatapackData extends DatapackTags {
     if (Object.keys(criteria).length > 1) def.anyOf();
     const advancement = this.advancement(path, def);
     fn.build((ctx) => {
-      ctx.advancement().revokeOnly(ctx.self, advancement);
+      ctx.self.advancements.revoke(advancement);
       body(ctx);
     });
     return { advancement, fn };
@@ -185,7 +185,7 @@ export class DatapackData extends DatapackTags {
     return this.enchantments;
   }
 
-  /** Registers a {@link DialogDef} and returns its id for `ctx.dialog().show` or `click.dialog`. 1.21.6+. */
+  /** Registers a {@link DialogDef} and returns its id for `sel.showDialog` or `click.dialog`. 1.21.6+. */
   dialog(name: string, def: DialogDef): Dialog {
     this.registerDef(this.dialogs, "Dialog", name, def);
     return Dialog(this.defId(name));

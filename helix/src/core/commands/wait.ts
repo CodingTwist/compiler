@@ -72,7 +72,7 @@ FunctionContext.prototype.wait = function (
       .ifScore(due, "<=", now)
       .at(Selector.self())
       .run((b) => {
-        b.tag().remove(Selector.self(), name);
+        Selector.self().tags.remove(name, b);
         body(b);
       });
   });
@@ -87,7 +87,7 @@ FunctionContext.prototype.wait = function (
         .storeResultScore(due)
         .run((b) => void b.time().queryGametime());
       due.add(time.ticks, c);
-      c.tag().add(Selector.self(), name);
+      Selector.self().tags.add(name, c);
       schedule(wake)(c);
     },
   ).else(schedule(plain));

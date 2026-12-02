@@ -53,13 +53,13 @@ test("repeated `at @s` lines become one call", () => {
       .at(self())
       .as(aim())
       .run((b) => {
-        b.tag().add(self(), "tracked");
+        self().tags.add("tracked");
         b.say("enrolled");
       });
     c.execute()
       .at(self())
       .storeResultScore(holder)
-      .run((b) => b.entity(aim()).get(Path.Entity.Pos.index(0), 100));
+      .run((b) => aim().data.get(Path.Entity.Pos.index(0), 100));
     c.execute()
       .at(self())
       .run((b) => b.say("c"));
@@ -91,7 +91,7 @@ test("a single-entity scan groups at two lines when every line but the last chan
       .run(() => holder.add(1));
     c.execute()
       .as(aim())
-      .run((b) => b.tag().remove(self(), "aim"));
+      .run((b) => self().tags.remove("aim"));
   });
   expect(Object.fromEntries(files)).toMatchInlineSnapshot(`
     {
@@ -106,7 +106,7 @@ test("a fork groups when every line only touches `@s`", () => {
   const files = build((c) => {
     c.execute()
       .on(Relation.PASSENGERS)
-      .run((b) => b.tag().add(self().tag("rig"), "posed"));
+      .run((b) => self().tag("rig").tags.add("posed"));
     c.execute()
       .on(Relation.PASSENGERS)
       .run((b) =>
@@ -115,10 +115,10 @@ test("a fork groups when every line only touches `@s`", () => {
     // `tag @e` reaches past `@s`, so it can't join.
     c.execute()
       .on(Relation.PASSENGERS)
-      .run((b) => b.tag().add(Selector.allEntities(), "x"));
+      .run((b) => Selector.allEntities().tags.add("x"));
     c.execute()
       .on(Relation.PASSENGERS)
-      .run((b) => b.tag().add(self(), "y"));
+      .run((b) => self().tags.add("y"));
   }, ordered());
   expect(Object.fromEntries(files)).toMatchInlineSnapshot(`
     {
@@ -212,7 +212,7 @@ test("lines that could change what the prefix picks are left apart", () => {
     tag: (c) => {
       c.execute()
         .as(aim())
-        .run((b) => b.tag().remove(Selector.allEntities(), "aim"));
+        .run((b) => Selector.allEntities().tags.remove("aim"));
       c.execute()
         .as(aim())
         .run((b) => b.say("b"));

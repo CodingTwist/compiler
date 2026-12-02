@@ -43,7 +43,7 @@ export function useRelease(
         .unlessEntity(Selector.self().tag(using))
         .unlessEntity(Selector.self().tag(now))
         .run((b) => press(b));
-    ctx.tag().add(Selector.self(), now);
+    Selector.self().tags.add(now);
   });
   const onRelease = opts.onRelease;
   const release =
@@ -54,7 +54,7 @@ export function useRelease(
         .execute()
         .at(Selector.self())
         .run((b) => onRelease(b));
-      ctx.tag().remove(Selector.self(), using);
+      Selector.self().tags.remove(using);
     });
 
   return {
@@ -67,13 +67,13 @@ export function useRelease(
           .execute()
           .as(released)
           .run((b) => b.call(release));
-      else ctx.tag().remove(released, using);
+      else released.tags.remove(using);
       ctx
         .execute()
         .as(who().tag(now))
         .run((b) => {
-          b.tag().add(Selector.self(), using);
-          b.tag().remove(Selector.self(), now);
+          Selector.self().tags.add(using);
+          Selector.self().tags.remove(now);
         });
     },
   };

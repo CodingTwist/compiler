@@ -276,7 +276,7 @@ function defineGui<K extends string>(
       .execute()
       .ifItems(Selector.self(), Slot.CONTENTS, Item.BARREL.named(title))
       .run((b) =>
-        b.item().replaceEntityWith(Selector.self(), Slot.CONTENTS, placer),
+        Selector.self().slot(Slot.CONTENTS).replace(placer),
       );
     for (const item of locked)
       ctx

@@ -136,7 +136,7 @@ describe("macro calls with NBT", () => {
   it("reads args from an entity", () => {
     expect(
       lines((ctx, dp) =>
-        ctx.invoke(place(dp), ctx.entity(Selector.nearest().limit(1)).at()),
+        ctx.invoke(place(dp), Selector.nearest().limit(1).data.at()),
       ),
     ).toEqual(["function p:place with entity @p[limit=1]"]);
   });

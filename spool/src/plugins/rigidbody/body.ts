@@ -71,7 +71,7 @@ export function spawnBody(
       body.invMass.set(o.invMass ?? 0.8, b);
       body.invInertia.set(o.invInertia ?? 0.2, b);
       wake(s, b);
-      b.tag().remove(b.self, "rb.new");
+      b.self.tags.remove("rb.new");
     });
 }
 

@@ -23,8 +23,8 @@ describe("Selector rendering", () => {
     expect(sel.toString()).toBe("@e[tag=body,tag=!self]");
   });
 
-  it("renders notTeam() as a negated team", () => {
-    expect(Selector.allEntities().notTeam("ghost").toString()).toBe(
+  it("renders notOnTeam() as a negated team", () => {
+    expect(Selector.allEntities().notOnTeam("ghost").toString()).toBe(
       "@e[team=!ghost]",
     );
   });
@@ -156,16 +156,6 @@ describe("SelectorNode queries", () => {
 });
 
 describe("advancements and quoted names", () => {
-  it("renders advancements={...} with namespaced ids", () => {
-    const sel = Selector.allPlayers().advancements({
-      "p:a/b": true,
-      "p:c": false,
-    });
-    expect(renderSelector(sel.build())).toBe(
-      "@a[advancements={p:a/b=true,p:c=false}]",
-    );
-  });
-
   it("takes typed advancements", () => {
     const sel = Selector.allPlayers()
       .advancement(Advancement("p:a"))

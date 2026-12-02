@@ -170,7 +170,7 @@ export class HeldData<T extends object> extends ItemSlotRef {
     scratch.remove(ROOT);
     const ctx = emitInto(undefined, "HeldData");
     const holder =
-      this.who instanceof PosValue ? ctx.block(this.who) : ctx.entity(this.who);
+      this.who instanceof PosValue ? ctx.block(this.who) : this.who.data;
     scratch.set(
       ROOT,
       holder.at(

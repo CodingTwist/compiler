@@ -25,3 +25,4 @@ helix/scripts/.cache/*
 proof/.build/
 proof/logs/
 brag-output/*
+.claude/target-handles-todo.md

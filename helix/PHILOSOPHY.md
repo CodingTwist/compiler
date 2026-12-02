@@ -153,7 +153,7 @@ this list - new code must comply.**
       The IR score nodes (`score_set/add/remove`, `score_range`/`score_compare`,
       `store_score`, `score_set_score`) carry `ScoreTarget` through to codegen and
       render via `renderArg(x, version)`.
-- [x] [src/core/commands/give.ts](src/core/commands/give.ts) - `playerGive`'s
+- [x] [src/core/frontend/nodes/inventory.ts](src/core/frontend/nodes/inventory.ts) - `inventory.give`'s
       `item: ItemSpec | string` is now `ItemSpec | Item`; `ItemSpec.id` is an `Item`
       and `enchantments` keys on the branded `Enchantment` resource type (reusing the
       existing registry type rather than minting a parallel `EnchantmentId`). Item id

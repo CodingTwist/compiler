@@ -151,7 +151,7 @@ export function defineRuntimeShot(
         ctx,
       },
     );
-    ctx.tag().remove(shotSelector(), shotTag);
+    shotSelector().tags.remove(shotTag);
     ctx.return_(1);
   });
   return shotFn;

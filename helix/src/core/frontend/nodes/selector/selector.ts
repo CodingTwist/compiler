@@ -10,6 +10,12 @@ import { ItemSlotRef } from "../item-slot";
 import { AttributeRef } from "../attribute";
 import { PostEffectsRef } from "../post-effects";
 import { InventoryRef } from "../inventory";
+import { TagsRef } from "../tags";
+import { EffectsRef } from "../effects";
+import { GamemodeRef } from "../gamemode";
+import { AdvancementsRef } from "../advancements";
+import { TeamRef } from "../team";
+import { NbtHolder } from "../nbt-holder";
 import {
   TellrawNode,
   toTellrawText,
@@ -18,6 +24,8 @@ import {
 import type { ItemSlot } from "../../../values/enums";
 import type { Attribute } from "../../../values/resource.generated";
 import type { Relation } from "../../../values/enums";
+import type { Component } from "../../../values/component";
+import type { Dialog } from "../../../values";
 import { emitInto } from "../item-slot";
 
 /**
@@ -55,7 +63,7 @@ export class Selector extends SelectorFilters {
     return new SelectorNode(
       this.base,
       this.scores,
-      this.tags,
+      this.tagFilters,
       this.limitValue,
       this.sortValue,
       this.teamValue,
@@ -106,6 +114,75 @@ export class Selector extends SelectorFilters {
   /** These players' inventories. See {@link InventoryRef}. */
   get inventory(): InventoryRef {
     return new InventoryRef(this);
+  }
+
+  /** These entities' scoreboard tags. See {@link TagsRef}. */
+  get tags(): TagsRef {
+    return new TagsRef(this);
+  }
+
+  /** These entities' status effects. See {@link EffectsRef}. */
+  get effects(): EffectsRef {
+    return new EffectsRef(this);
+  }
+
+  /** These players' game mode. See {@link GamemodeRef}. */
+  get gamemode(): GamemodeRef {
+    return new GamemodeRef(this);
+  }
+
+  /** These players' advancements. See {@link AdvancementsRef}. */
+  get advancements(): AdvancementsRef {
+    return new AdvancementsRef(this);
+  }
+
+  /** These entities' team. See {@link TeamRef}. */
+  get team(): TeamRef {
+    return new TeamRef(this);
+  }
+
+  /** This entity's NBT, read and written with `data`. */
+  get data(): NbtHolder {
+    return new NbtHolder(undefined, { kind: "entity", locator: this });
+  }
+
+  /** `title actionbar`: shows `text` above these players' hotbar. */
+  sendActionbar(text: Component, ctx?: FunctionContext): void {
+    this.buildPlayers("sendActionbar");
+    emitInto(ctx, "sendActionbar").title().actionbar(this, text);
+  }
+
+  /** `title`: shows `title` (and `subtitle` under it) on these players' screens. */
+  sendTitle(
+    title: Component,
+    subtitle?: Component,
+    ctx?: FunctionContext,
+  ): void {
+    this.buildPlayers("sendTitle");
+    const c = emitInto(ctx, "sendTitle");
+    // The subtitle only shows if it's set before the title.
+    if (subtitle !== undefined) c.title().subtitle(this, subtitle);
+    c.title().title(this, title);
+  }
+
+  /** `dialog show`: opens `dialog` for these players. */
+  showDialog(dialog: Dialog, ctx?: FunctionContext): void {
+    this.buildPlayers("showDialog");
+    emitInto(ctx, "showDialog").dialog().show(this, dialog);
+  }
+
+  /**
+   * A separate copy with the same filters.
+   * @internal For detectors, since filter builders change a selector in place.
+   */
+  copy(): Selector {
+    const c = Object.assign(new Selector(this.base), this);
+    c.scores = new Map(this.scores);
+    c.tagFilters = [...this.tagFilters];
+    c.predicateIds = [...this.predicateIds];
+    c.notGamemodes = [...this.notGamemodes];
+    c.advancementMap = new Map(this.advancementMap);
+    return c;
   }
 
   /** `tellraw`: sends `text` to these players' chat. */

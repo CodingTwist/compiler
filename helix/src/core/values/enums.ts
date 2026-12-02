@@ -167,6 +167,8 @@ export const Slot = {
   CHEST: "armor.chest",
   LEGS: "armor.legs",
   FEET: "armor.feet",
+  /** `saddle` - a saddled mob's saddle. */
+  SADDLE: "saddle",
   /** `contents` - the one item an item display, item frame or dropped item holds. */
   CONTENTS: "contents",
   /** `player.cursor` - the item a player is carrying with the mouse in an open screen. */

@@ -48,7 +48,7 @@ Behaviour goes in a module as a handler, gated by that module's area:
 export class CourtyardArea {
   @OnUse(FrostWand)
   glow(ctx: FunctionContext) {
-    ctx.effect().give(ctx.self, MobEffect.GLOWING, 5);
+    ctx.self.effects.give(MobEffect.GLOWING, 5);
   }
 }
 ```

@@ -1,0 +1,121 @@
+// `NbtHolder`: the NBT of a storage, entity or block, read and written with `data`.
+import {
+  DataOpNode,
+  DataSourceSpec,
+  ModifyAction,
+  NbtTargetSpec,
+} from "../../commands/data_op";
+import type { ArgInput } from "../../values/value";
+import { Nbt, NbtPath } from "../../values";
+import type { FunctionContext } from "../context";
+import { NbtRef } from "./nbt_ref";
+import { ItemListView } from "./data-view/items";
+import { emitInto } from "./item-slot";
+
+const opt = (x: NbtPath | undefined): ArgInput | undefined =>
+  x !== undefined ? x : undefined;
+
+/** A copy/modify source: a literal value, or a reference to other NBT. */
+export type DataSource = Nbt | NbtRef | DataSourceSpec;
+
+export function toSource(s: DataSource): DataSourceSpec {
+  if (s instanceof NbtRef)
+    return { via: "from", target: s.target, path: s.path };
+  if (typeof s === "object" && s !== null && "via" in s) return s;
+  return { via: "value", value: s };
+}
+
+/**
+ * A storage, entity or block. Each verb emits a `data` command into the function it came
+ * from.
+ */
+export class NbtHolder {
+  /** Without `ctx`, verbs emit into the ambient context. */
+  constructor(
+    private readonly ctx: FunctionContext | undefined,
+    private readonly target: NbtTargetSpec,
+  ) {}
+
+  /** A reference into this holder, for use as a copy source. */
+  at(path?: NbtPath): NbtRef {
+    return new NbtRef(this.target, opt(path));
+  }
+
+  /** The item list at `path` (default `Items`), e.g. a container's contents. */
+  items(path: NbtPath = NbtPath("Items")): ItemListView {
+    return new ItemListView(this.target, path);
+  }
+
+  /** `data get` - read a value (optionally scaled). */
+  get(path?: NbtPath, scale?: number): void {
+    emitInto(this.ctx, "data").emit(
+      new DataOpNode({
+        op: "get",
+        target: this.target,
+        path: opt(path),
+        scale,
+      }),
+    );
+  }
+
+  /** `data remove` - delete the value at a path. */
+  remove(path: NbtPath): void {
+    emitInto(this.ctx, "data").emit(
+      new DataOpNode({
+        op: "remove",
+        target: this.target,
+        path: path,
+      }),
+    );
+  }
+
+  /** `data merge` - merge a compound into the whole holder. */
+  mergeAll(value: Nbt): void {
+    emitInto(this.ctx, "data").emit(
+      new DataOpNode({
+        op: "mergeAll",
+        target: this.target,
+        value: value,
+      }),
+    );
+  }
+
+  /** `data modify ... set` */
+  set(path: NbtPath, source: DataSource): void {
+    this.modify("set", path, source);
+  }
+  /** `data modify ... merge` */
+  merge(path: NbtPath, source: DataSource): void {
+    this.modify("merge", path, source);
+  }
+  /** `data modify ... append` */
+  append(path: NbtPath, source: DataSource): void {
+    this.modify("append", path, source);
+  }
+  /** `data modify ... prepend` */
+  prepend(path: NbtPath, source: DataSource): void {
+    this.modify("prepend", path, source);
+  }
+  /** `data modify ... insert <index>` */
+  insert(index: number, path: NbtPath, source: DataSource): void {
+    this.modify("insert", path, source, index);
+  }
+
+  private modify(
+    action: ModifyAction,
+    path: NbtPath,
+    source: DataSource,
+    index?: number,
+  ): void {
+    emitInto(this.ctx, "data").emit(
+      new DataOpNode({
+        op: "modify",
+        action,
+        index,
+        target: this.target,
+        path: path,
+        source: toSource(source),
+      }),
+    );
+  }
+}

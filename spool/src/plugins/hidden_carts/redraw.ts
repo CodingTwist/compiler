@@ -99,8 +99,7 @@ export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
         .execute()
         .ifEntity(Selector.self().type(EntityType(c.type)))
         .run((b) =>
-          b
-            .entity(Selector.self())
+          Selector.self().data
             .mergeAll(
               Minecart({
                 displayState: Block("minecraft:jigsaw").state({
@@ -109,7 +108,7 @@ export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
               }),
             ),
         );
-    ctx.tag().add(Selector.self(), DRAWN);
+    Selector.self().tags.add(DRAWN);
   });
   const fresh = () =>
     Selector.allEntities().type(carts).notTag(DRAWN).notTag(hidden);

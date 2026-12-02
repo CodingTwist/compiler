@@ -21,9 +21,9 @@ export function itemEvent(
       .execute()
       .unlessEntity(Selector.self().tag(busy))
       .run((b) => {
-        b.tag().add(Selector.self(), busy);
+        Selector.self().tags.add(busy);
         body(b);
-        b.tag().remove(Selector.self(), busy);
+        Selector.self().tags.remove(busy);
       }),
   ).fn;
 }

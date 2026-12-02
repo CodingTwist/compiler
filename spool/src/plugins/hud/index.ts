@@ -8,7 +8,7 @@
  *   // as a player, each tick it should show:
  *   fuel.fill(ctx, fuelScore, 100);
  *   secs.seconds(ctx, cooldownTicks);
- *   // instead of ctx.title().actionbar(who, msg):
+ *   // instead of who.sendActionbar(msg):
  *   h.flash(ctx, who, Component("Magazine empty"));
  *
  * Meters and numbers show only on the tick they're set, so nothing needs hiding. Parts draw in
@@ -78,7 +78,7 @@ export function hud(dp: Datapack): Hud {
       s.messages.push(partsOf(message));
       s.msg.score(who).set(s.messages.length);
       s.msgTicks.score(who).set(ticks);
-      ctx.tag().add(who, SHOWN);
+      who.tags.add(SHOWN);
     },
   };
   huds.set(dp.root, h);

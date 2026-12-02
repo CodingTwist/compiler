@@ -31,7 +31,7 @@ describe("entity verbs", () => {
   it("summons and runs the body as the new entity", () => {
     const files = build((ctx) =>
       ctx.summon(Interaction({ tags: ["box"] }), Pos.rel(0, 1, 0), (c) =>
-        c.tag().add(c.self, "set"),
+        c.self.tags.add("set"),
       ),
     );
     const sim = new Sim(files);

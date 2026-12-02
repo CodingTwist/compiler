@@ -96,9 +96,9 @@ export function buildEdit(
   const copy = (ctx: FunctionContext) =>
     ctx
       .storage(SNAP)
-      .set(snap, ctx.entity(Selector.self()).at(NbtPath("Items")));
+      .set(snap, Selector.self().data.at(NbtPath("Items")));
   const keep = (ctx: FunctionContext) =>
-    ctx.entity(Selector.self()).set(items, ctx.storage(SNAP).at(snap));
+    Selector.self().data.set(items, ctx.storage(SNAP).at(snap));
   const snapshot = (ctx: FunctionContext) => {
     copy(ctx);
     ctx

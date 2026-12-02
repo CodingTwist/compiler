@@ -235,7 +235,7 @@ pos, body)` is `execute summon` plus a `data merge` of the NBT, so it throws on 
   build, but a function called from an edit body at runtime can still clobber it. `StorageData<T>(id)`
   is the same view over storage. Compound fields are typed views of their own (`fields()` in
   `view.ts` proxies unknown keys to `child`), and other array fields are `ListView<E>`s with
-  typed `index` and `forEach` (walks a copy in `helix:each`, through `ctx.while`). `held.show(to, type?)` tellraws the item's `custom_data` (or another component) for debugging. `StoredStack[]` fields and `ctx.entity(e).items()` are
+  typed `index` and `forEach` (walks a copy in `helix:each`, through `ctx.while`). `held.show(to, type?)` tellraws the item's `custom_data` (or another component) for debugging. `StoredStack[]` fields and `e.data.items()` are
   `ItemListView`s (`slot(at).take/put`, `append`); any view takes `index`/`all`/`where`/`append`, on storage, entity or block NBT. `ctx.cases([[cond, body], ...])` is `if` + `elif`s.
   `held.switch(key, values, body)` / `schema.switchModel(key, values, model)` branch on one key; the
   first value is the fallback, since neither an item check nor a model condition sees a missing key.
@@ -574,10 +574,16 @@ rebuild the handler map per version.
 
 - **Target handles hang off the target.** If something can be both checked and changed, it's a
   noun handle on the `Selector` (or `Pos`): `ctx.self.slot(Slot.MAINHAND)`, `.attribute(attr)`,
-  `.postEffects`, `.inventory`. Use a name that can't be read as a filter. If there's nothing to read back
-  (kill, tp, title, playsound, summon), it stays `ctx.<cmd>()`, except a message to players, which is
-  the plain method `sel.sendMessage(text)` (`tellraw`). Players-only verbs build through
-  `Selector.buildPlayers`, which refuses `@e`/`@n` without `type=player`. Planned next: `effects`. Handles on `Selector` are real class methods, not
+  `.postEffects`, `.inventory`, `.tags`, `.effects`, `.gamemode`, `.advancements`, `.team`, `.data`
+  (entity NBT). Use a name that can't be read as a filter; the filters that clashed are
+  `inGamemode`/`onTeam`. Checks (`has`/`is`) build on a `sel.copy()`, since filters change a selector in
+  place. If there's nothing to read back (kill, tp, playsound, summon), it stays `ctx.<cmd>()`, except
+  messages to players, which are plain methods: `sel.sendMessage` (`tellraw`), `sendActionbar`,
+  `sendTitle`, `showDialog`. Players-only verbs build through `Selector.buildPlayers`, which refuses
+  `@e`/`@n` without `type=player`. A handle file builds its `TreeCommandNode` itself when the old
+  generated command is gone (`tag`, `effect`, `gamemode` are in `HAND_WRITTEN_ELSEWHERE`), or calls
+  `ctx.<cmd>()` when that command still has other verbs (`advancement`, `team`, `title`, `dialog`).
+  Handles on `Selector` are real class methods, not
   augmentations: once helix augments `Selector` itself, TS stops merging consumers'
   `declare module "@helix-mc/helix"` additions (spool's `holding`) through the named re-export, and the
   handle files would form an import cycle. `Pos.slot` is an augmentation (values can't import

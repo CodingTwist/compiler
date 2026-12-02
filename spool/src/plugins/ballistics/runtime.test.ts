@@ -214,7 +214,7 @@ it("a shellFunction callback places the shell and is given the shot's spec", () 
     ticks: 20,
     shellFunction: (ctx, spec) => {
       seen = spec;
-      ctx.tag().add(Selector.allEntities().tag("ammo").limit(1), spec.tags![0]);
+      Selector.allEntities().tag("ammo").limit(1).tags.add(spec.tags![0]);
     },
   });
   expect(seen).toEqual({ motion: [0, 0, 0], fuse: 20, tags: ["art.shot"] });

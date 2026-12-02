@@ -14,7 +14,7 @@ export class BossFight extends BossParts {
     ctx
       .execute()
       .storeResultScore(hp)
-      .run((b) => b.entity(this.boss).get(Path.Entity.Health, 100));
+      .run((b) => this.boss.data.get(Path.Entity.Health, 100));
     math`${hp} / ${this.score("max")}`.into(hp, ctx);
     if (this.opts.bar) {
       ctx
@@ -30,9 +30,9 @@ export class BossFight extends BossParts {
    */
   protected trackParticipants(ctx: FunctionContext): void {
     const tag = `${this.name}.p`;
-    ctx.tag().remove(this.participants, tag);
+    this.participants.tags.remove(tag);
     if (this.trigger.kind === "players") {
-      ctx.tag().add(this.trigger.selector, tag);
+      this.trigger.selector.tags.add(tag);
     } else {
       for (const zone of triggerZones(this.trigger)) {
         if (zone.shape === "sphere") {
@@ -40,20 +40,10 @@ export class BossFight extends BossParts {
             .execute()
             .positioned(Pos(...zone.center))
             .run((at) =>
-              at
-                .tag()
-                .add(
-                  Selector.allPlayers().distance(Range.atMost(zone.radius)),
-                  tag,
-                ),
+              Selector.allPlayers().distance(Range.atMost(zone.radius)).tags.add(tag),
             );
         } else {
-          ctx
-            .tag()
-            .add(
-              Selector.allPlayers().volume(zone.from as Vec3, zone.to as Vec3),
-              tag,
-            );
+          Selector.allPlayers().volume(zone.from as Vec3, zone.to as Vec3).tags.add(tag);
         }
       }
     }
@@ -73,7 +63,7 @@ export class BossFight extends BossParts {
     for (const phase of this.opts.phases) {
       for (const a of phase.abilities) this.cooldown(phase, a).set(0);
     }
-    ctx.tag().remove(this.participants, `${this.name}.p`);
+    this.participants.tags.remove(`${this.name}.p`);
     rearmEvents(ctx, this.dp, this.name, this);
   }
 }

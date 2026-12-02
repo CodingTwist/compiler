@@ -26,7 +26,7 @@ export default definePack({ version: v26_3 }, (dp) => {
       .run((ctx) => {
         pos.readEntity(Selector.self(), Path.Entity.Pos);
         vel.y.set(0.5);
-        ctx.tag().remove(Selector.self(), "fresh");
+        Selector.self().tags.remove("fresh");
       });
   });
 

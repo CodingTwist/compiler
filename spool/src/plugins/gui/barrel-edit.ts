@@ -92,7 +92,7 @@ export function buildBarrelEdit(
       .execute()
       .as(Selector.allPlayers().distance(Range.atMost(8)))
       .ifScore(VIEW.score(Selector.self()), "=", viewer)
-      .run((b) => void b.tag().add(Selector.self(), CLOSER));
+      .run((b) => void Selector.self().tags.add(CLOSER));
     ctx
       .execute()
       .as(given())
@@ -101,10 +101,10 @@ export function buildBarrelEdit(
         b.execute()
           .at(Selector.allPlayers().tag(CLOSER).sort(Sort.NEAREST).limit(1))
           .run((c) => void c.teleport(Selector.self(), Pos.here()));
-        b.tag().remove(Selector.self(), GIVEN);
+        Selector.self().tags.remove(GIVEN);
       });
     show.replace(AIR());
-    ctx.tag().remove(Selector.allPlayers().tag(CLOSER), CLOSER);
+    Selector.allPlayers().tag(CLOSER).tags.remove(CLOSER);
   });
   // Broken while open: the item and its sockets spill together, so the dropped item lets go of what it stored.
   const spilled = g.createFunction("spilled_edit").build((ctx) => {
@@ -126,7 +126,7 @@ export function buildBarrelEdit(
       // An empty slot copies nothing, so it reads as unchanged; it's a change if something was there.
       ctx.if(show.lacks(ANY()), (c) => {
         changed.assign(held);
-        c.entity(Selector.self()).remove(NbtPath("data.out"));
+        Selector.self().data.remove(NbtPath("data.out"));
       });
       ctx.if(and(changed.equal(1), held.equal(1)), (c) => c.call(leave));
       ctx.if(and(changed.equal(1), show.has(accepts)), (c) => c.call(arrive));

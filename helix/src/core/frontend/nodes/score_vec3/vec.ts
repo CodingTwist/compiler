@@ -71,7 +71,7 @@ export class ScoreVec3<S extends number = number> extends ScoreVec3Ops<S> {
       if (opts.at) chain.at(opts.at);
       chain
         .storeResultScore(score)
-        .run((c) => c.entity(who).get(path.index(axis), scale));
+        .run((c) => who.data.get(path.index(axis), scale));
     });
     return this;
   }

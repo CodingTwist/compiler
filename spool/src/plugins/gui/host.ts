@@ -50,7 +50,7 @@ export const barrelHost: GuiHost = {
   slot: (slot) => here.slot(slot),
   remember: (ctx, path, changed) => {
     const write = (b: FunctionContext) =>
-      b.entity(self()).set(OUT, b.block(here).at(path));
+      self().data.set(OUT, b.block(here).at(path));
     if (changed) ctx.execute().storeSuccessScore(changed).run(write);
     else write(ctx);
   },
@@ -76,12 +76,12 @@ export const cartHost: GuiHost = {
   remember: (ctx, path, changed) => {
     const scratch = ctx.storage(SCRATCH);
     scratch.remove(STAGED);
-    scratch.set(STAGED, ctx.entity(self()).at(path));
+    scratch.set(STAGED, self().data.at(path));
     const chain = ctx.execute();
     if (changed) chain.storeSuccessScore(changed);
     chain
       .on(Relation.PASSENGERS)
-      .run((b) => b.entity(self()).set(OUT, b.storage(SCRATCH).at(STAGED)));
+      .run((b) => self().data.set(OUT, b.storage(SCRATCH).at(STAGED)));
   },
   viewers: (ctx, body) =>
     ctx.execute().as(Selector.allPlayers().tag(HOLDER).limit(1)).run(body),

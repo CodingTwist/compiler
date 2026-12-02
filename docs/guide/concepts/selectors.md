@@ -22,8 +22,8 @@ const it = Selector.allPlayers().tag("it").limit(1);
 | `.limit(n)` / `.sort(order)`              | `limit=` / `sort=`            |
 | `.distance(range)`                        | `distance=`                   |
 | `.score(objective, range)`                | `scores={...}`                |
-| `.gamemode(mode)`                         | `gamemode=`                   |
-| `.team(name)` / `.name(name)`             | `team=` / `name=`             |
+| `.inGamemode(mode)`                       | `gamemode=`                   |
+| `.onTeam(team)` / `.name(name)`           | `team=` / `name=`             |
 | `.nbt(nbt)`                               | `nbt={...}`                   |
 | `.predicate(ref)`                         | `predicate=` (repeatable)     |
 | `.volume(from, to)`                       | `x/y/z` + `dx/dy/dz`          |
@@ -34,14 +34,21 @@ const it = Selector.allPlayers().tag("it").limit(1);
 `new Range(min, max)` leaves an end open with `undefined`: `new Range(undefined, 8)` is `..8`.
 
 ```ts compile
-import { Datapack, v26_2, Selector, Range, Gamemode, Sort } from "@helix-mc/helix";
+import {
+  Datapack,
+  v26_2,
+  Selector,
+  Range,
+  Gamemode,
+  Sort,
+} from "@helix-mc/helix";
 
 const dp = new Datapack("targets", v26_2);
 const game = dp.objective("game");
 
 dp.createFunction("reward_nearby").build((ctx) => {
   const winners = Selector.allPlayers()
-    .gamemode(Gamemode.SURVIVAL)
+    .inGamemode(Gamemode.SURVIVAL)
     .distance(new Range(undefined, 8))
     .score(game, new Range(10, undefined))
     .sort(Sort.NEAREST)

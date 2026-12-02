@@ -43,7 +43,7 @@ function markClicker(dp: Datapack, button: Item, i: number): FunctionRef {
           ctx
             .execute()
             .ifItems(Selector.self(), slot, button)
-            .run((b) => void b.tag().add(Selector.self(), CLICKER));
+            .run((b) => void Selector.self().tags.add(CLICKER));
       })),
     );
   return fn;
@@ -91,7 +91,7 @@ export function buildReconcile<K extends string>(
         .run((b) => b.call(markClicker(dp, btn.button, i)));
       near().inventory.clear(btn.button);
       btn.onClick(ctx, host, clicker());
-      ctx.tag().remove(Selector.allPlayers().tag(CLICKER), CLICKER);
+      Selector.allPlayers().tag(CLICKER).tags.remove(CLICKER);
     }),
   );
 

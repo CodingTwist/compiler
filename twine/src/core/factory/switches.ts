@@ -152,7 +152,7 @@ export function gateRewards(
           (blockedAt1
             ? ex.ifScoreMatches(score, one)
             : ex.unlessScoreMatches(score, one)
-          ).run((b) => b.advancement().revokeOnly(b.self, advancement));
+          ).run((b) => b.self.advancements.revoke(advancement));
         }
         let run = ctx.execute();
         for (const { score, blockedAt1 } of checks)

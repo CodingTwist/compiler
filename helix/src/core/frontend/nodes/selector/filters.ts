@@ -4,7 +4,7 @@ import { SelectorBase, SelectorSource } from "../../../commands/selector";
 import { Nbt } from "../../../values/nbt";
 import { PredicateRef } from "../../../values/predicate";
 import { Id } from "../../../values/id";
-import { Gamemode, Sort } from "../../../values/enums";
+import { Gamemode, Sort, type Team } from "../../../values/enums";
 import type {
   Advancement,
   EntityType,
@@ -15,7 +15,7 @@ import type { SelectorVolume } from "./types";
 /** Selector filters. Builders mutate in place, so don't share one across clauses. */
 export abstract class SelectorFilters extends SelectorSource {
   protected scores = new Map<Objective, Range>();
-  protected tags: string[] = [];
+  protected tagFilters: string[] = [];
   protected limitValue?: number;
   protected sortValue?: Sort;
   protected teamValue?: string;
@@ -28,7 +28,7 @@ export abstract class SelectorFilters extends SelectorSource {
   protected xRotationRange?: Range;
   protected yRotationRange?: Range;
   protected gamemodeValue?: string;
-  protected readonly notGamemodes: string[] = [];
+  protected notGamemodes: string[] = [];
   protected entityTypeValue?: string;
   protected yBandValue?: { y: number; dy: number };
   protected advancementMap = new Map<string, boolean>();
@@ -45,13 +45,13 @@ export abstract class SelectorFilters extends SelectorSource {
 
   /** Matches entities with a tag (`tag=name`). Repeat to require several. */
   tag(name: string): this {
-    this.tags.push(name);
+    this.tagFilters.push(name);
     return this;
   }
 
   /** Excludes entities with a tag (`tag=!name`). Repeat to exclude several. */
   notTag(name: string): this {
-    this.tags.push(`!${name}`);
+    this.tagFilters.push(`!${name}`);
     return this;
   }
 
@@ -66,13 +66,13 @@ export abstract class SelectorFilters extends SelectorSource {
     return this;
   }
   /** Matches members of a team (`team=`). */
-  team(name: string): this {
-    this.teamValue = name;
+  onTeam(team: Team): this {
+    this.teamValue = team;
     return this;
   }
   /** Excludes members of a team (`team=!name`). */
-  notTeam(name: string): this {
-    this.teamValue = `!${name}`;
+  notOnTeam(team: Team): this {
+    this.teamValue = `!${team}`;
     return this;
   }
   /** Matches entities with this name (`name=`). */
@@ -145,7 +145,7 @@ export abstract class SelectorFilters extends SelectorSource {
   }
 
   /** Matches a game mode. Prefer `Gamemode.SURVIVAL` over a string. */
-  gamemode(mode: Gamemode): this {
+  inGamemode(mode: Gamemode): this {
     this.gamemodeValue = mode;
     return this;
   }
@@ -165,16 +165,6 @@ export abstract class SelectorFilters extends SelectorSource {
   /** Matches the same entity type as `other`, if it has one. */
   typeOf(other: SelectorFilters): this {
     this.entityTypeValue = other.entityTypeValue;
-    return this;
-  }
-
-  /**
-   * Matches players by advancement progress (`advancements={<id>=true}`). Repeat to add
-   * more; a later value for the same id wins.
-   */
-  advancements(done: Record<string, boolean>): this {
-    for (const [id, value] of Object.entries(done))
-      this.advancementMap.set(Id(id).render(), value);
     return this;
   }
 

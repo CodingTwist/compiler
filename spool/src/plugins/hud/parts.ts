@@ -39,7 +39,7 @@ export interface MeterOptions {
   readonly ascent?: number;
 }
 
-const shown = (ctx: FunctionContext) => ctx.tag().add(Selector.self(), SHOWN);
+const shown = (ctx: FunctionContext) => Selector.self().tags.add(SHOWN);
 
 /** Registers a meter's font and returns the part and the handle. */
 export function meterPart(

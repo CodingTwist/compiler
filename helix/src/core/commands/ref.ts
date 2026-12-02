@@ -42,7 +42,7 @@ FunctionContext.prototype.ref = function (
     const s = Selector.allEntities().typeOf(target).tag(tag);
     return self ? s.limit(1) : s;
   };
-  this.tag().add(target, tag);
+  target.tags.add(tag, this);
   body(this, ref);
-  this.tag().remove(self ? this.self : ref(), tag);
+  (self ? this.self : ref()).tags.remove(tag, this);
 };

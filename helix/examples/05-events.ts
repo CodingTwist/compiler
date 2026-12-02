@@ -42,7 +42,7 @@ export default definePack((dp) => {
 
   // Fires once per eat, zero cost otherwise.
   dp.event("ate_apple", Trigger.consumeItem(healApple), (ctx) => {
-    ctx.effect().give(Selector.self(), MobEffect.REGENERATION, 10, 1); // 10s, level II
+    Selector.self().effects.give(MobEffect.REGENERATION, 10, 1); // 10s, level II
     ctx.if(Detect.predicate(sneaking), (ctx) =>
       Selector.self().sendMessage(text("You savour it.").color(Color.GREEN)),
     );

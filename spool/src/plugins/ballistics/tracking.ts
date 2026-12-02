@@ -50,7 +50,7 @@ export function targetVelocity(caller: Datapack): Tracker {
       .execute()
       .unlessEntity(me().tag(TRACK_TAG))
       .run((c) => c.call(init));
-    ctx.tag().add(me(), TRACK_TAG);
+    me().tags.add(TRACK_TAG);
     ttl.score(me()).set(TRACK_TTL);
   });
 
@@ -67,7 +67,7 @@ export function targetVelocity(caller: Datapack): Tracker {
     ctx
       .execute()
       .ifScoreMatches(left, new Range(undefined, 0))
-      .run((c) => c.tag().remove(me(), TRACK_TAG));
+      .run((c) => me().tags.remove(TRACK_TAG));
   });
   dp.tick((ctx) =>
     ctx

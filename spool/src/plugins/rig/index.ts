@@ -91,15 +91,15 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         // The rig tags itself so it's still findable after `on vehicle` switches `@s`.
         const cur = `${name}.cur`;
         const me = roots().tag(cur).limit(1);
-        c.tag().add(c.self, cur);
+        c.self.tags.add(cur);
         c.execute()
           .on(Relation.VEHICLE)
-          .run((b) => b.entity(me).set(YAW, b.entity(b.self).at(YAW)));
+          .run((b) => me.data.set(YAW, b.self.data.at(YAW)));
         c.execute()
           .on(Relation.PASSENGERS)
           .ifEntity(c.self.tag(group))
-          .run((b) => b.entity(b.self).set(YAW, b.entity(me).at(YAW)));
-        c.tag().remove(c.self, cur);
+          .run((b) => b.self.data.set(YAW, me.data.at(YAW)));
+        c.self.tags.remove(cur);
       });
       if (!byRotate) dp.allowNbtRead(ref, "rig yaw copy");
       return ref;
@@ -126,7 +126,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         .execute()
         .as(vehicle())
         .on(Relation.PASSENGERS)
-        .run((b) => b.tag().remove(b.self, fresh));
+        .run((b) => b.self.tags.remove(fresh));
     },
     replace(ctx, mounted) {
       const [host, old, cur] = [`${name}.host`, `${name}.old`, `${name}.cur`];
@@ -137,10 +137,10 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
           .execute()
           .on(Relation.PASSENGERS)
           .ifEntity(c.self.tag(`${group}_0`));
-      ctx.tag().add(ctx.self, host);
+      ctx.self.tags.add(host);
       // Off first, since a mob seats one passenger.
       rootOf(ctx).run((b) => {
-        b.tag().add(b.self, old);
+        b.self.tags.add(old);
         b.ride().dismount(b.self);
       });
       this.summonOn(
@@ -149,7 +149,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
           Selector.allEntities().tag(host).distance(Range.atMost(1)).limit(1),
         mounted,
       );
-      rootOf(ctx).run((b) => b.tag().add(b.self, cur));
+      rootOf(ctx).run((b) => b.self.tags.add(cur));
       ctx
         .execute()
         .as(oldRoot())
@@ -163,8 +163,8 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         .execute()
         .as(oldRoot())
         .run((b) => b.call(killFn()));
-      rootOf(ctx).run((b) => b.tag().remove(b.self, cur));
-      ctx.tag().remove(ctx.self, host);
+      rootOf(ctx).run((b) => b.self.tags.remove(cur));
+      ctx.self.tags.remove(host);
     },
     face(ctx) {
       const one = faceOne();
@@ -194,7 +194,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
           .on(Relation.VEHICLE)
           .run((b) => b.damage(b.self, relay.damage, relay.type));
         // ponytail: one relayed hit per poll - the record only keeps the last one.
-        c.entity(c.self).remove(NbtPath("attack"));
+        c.self.data.remove(NbtPath("attack"));
       });
       ctx
         .execute()
@@ -204,12 +204,12 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         .ifFunction(attacked)
         .run((b) => b.call(hit));
     },
-    markOrphans: (ctx) => ctx.tag().add(roots(), orphan),
+    markOrphans: (ctx) => roots().tags.add(orphan),
     claim: (ctx) =>
       ctx
         .execute()
         .on(Relation.PASSENGERS)
-        .run((b) => b.tag().remove(b.self, orphan)),
+        .run((b) => b.self.tags.remove(orphan)),
     sweep(ctx) {
       ctx
         .execute()

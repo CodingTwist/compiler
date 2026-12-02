@@ -37,7 +37,7 @@ export function createReleaseService(d: ReleaseDeps) {
         .at(d.selectors.self())
         .run((b) => releaseKick(d, scratch, b));
 
-      ctx.tag().remove(d.selectors.self(), "grappling");
+      d.selectors.self().tags.remove("grappling");
       // Restore gravity if we zeroed it on attach (exact restore - it's a removable modifier).
       if (ZERO_GRAVITY) {
         ctx

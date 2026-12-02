@@ -1,6 +1,6 @@
 // Common NBT paths as typed constants. Hand-picked; use `NbtPath("...")` for others.
 //
-//   ctx.entity(self).at(Path.Entity.Health)      // autocompletes, is an NbtPath
+//   self.data.at(Path.Entity.Health)      // autocompletes, is an NbtPath
 //   ctx.block(here).remove(NbtPath("Items[0]"))  // free path, wrapped explicitly
 //
 // Some keys were renamed across versions (e.g. ActiveEffects -> active_effects in 1.20.5+).

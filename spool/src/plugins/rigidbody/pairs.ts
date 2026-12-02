@@ -23,7 +23,7 @@ export function collidePairs(
   const self = ctx.self;
   // Cubes can touch while their centres are up to a diagonal apart, plus a tick of movement.
   const reach = t.maxSize * Math.sqrt(3) + 0.5;
-  ctx.tag().add(self, SELF_TAG);
+  self.tags.add(SELF_TAG);
   ownBox(s).centre.assign(s.body.pos);
   ownBox(s).half.assign(s.body.half);
   ctx
@@ -31,7 +31,7 @@ export function collidePairs(
     .at(ctx.self)
     .as(s.bodies().notTag(SELF_TAG).distance(Range.atMost(reach)))
     .run((b) => b.call(s.fn.pair));
-  ctx.tag().remove(ctx.self, SELF_TAG);
+  ctx.self.tags.remove(SELF_TAG);
 }
 
 /**

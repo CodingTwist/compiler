@@ -189,7 +189,7 @@ export class Score<S extends number = number>
     (this.emitter(ctx) as FunctionContext)
       .execute()
       .storeResultScore(this)
-      .run((c) => c.entity(who).get(path, this.scale));
+      .run((c) => who.data.get(path, this.scale));
     return this;
   }
 

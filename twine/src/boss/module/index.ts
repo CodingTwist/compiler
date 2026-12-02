@@ -83,7 +83,7 @@ export class BossModule extends BossAbilities implements DatapackModule {
     ctx
       .execute()
       .storeResultScore(this.score("max"))
-      .run((b) => b.entity(this.boss).get(Path.Entity.Health, 1));
+      .run((b) => this.boss.data.get(Path.Entity.Health, 1));
     this.score("live").set(1);
     ctx
       .execute()

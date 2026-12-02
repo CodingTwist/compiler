@@ -74,5 +74,5 @@ export function buildMenu(
     id,
     DialogDef.of("multi_action", { title, columns: 2, actions: opens }),
   );
-  dp.public(id).build((ctx) => ctx.dialog().show(ctx.self, home));
+  dp.public(id).build((ctx) => ctx.self.showDialog(home));
 }

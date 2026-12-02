@@ -42,6 +42,10 @@ const HAND_WRITTEN_ELSEWHERE = new Set([
   "function",
   "execute",
   "scoreboard",
+  // Selector handles: sel.tags, sel.effects, sel.gamemode.
+  "tag",
+  "effect",
+  "gamemode",
 ]);
 
 // Server-console commands: legal in a function, but nothing a datapack can
@@ -301,6 +305,8 @@ const EXTRA_RESOURCE_TYPES = {
   Particle: "minecraft:particle_type",
   // `recipe` is hand-refined.
   Recipe: "minecraft:recipe",
+  // `effect` is hand-written as sel.effects.
+  MobEffect: "minecraft:mob_effect",
   // Typed NBT fields and item components take these; no command does.
   VillagerProfession: "minecraft:villager_profession",
   VillagerType: "minecraft:villager_type",

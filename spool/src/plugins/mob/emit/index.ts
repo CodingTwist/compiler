@@ -150,11 +150,11 @@ export class Mob<S extends string = string> {
     ctx
       .execute()
       .as(who().nbt(MobNbt({ noAI: true })))
-      .run((b) => b.tag().add(b.self, this.noAiTag));
+      .run((b) => b.self.tags.add(this.noAiTag));
     ctx
       .execute()
       .as(who())
-      .run((b) => b.entity(b.self).mergeAll(MobNbt({ noAI: true })));
+      .run((b) => b.self.data.mergeAll(MobNbt({ noAI: true })));
   }
 
   /** Gives back the AI {@link freeze} took. */
@@ -163,11 +163,11 @@ export class Mob<S extends string = string> {
     ctx
       .execute()
       .as(m.mobs.notTag(this.noAiTag))
-      .run((b) => b.entity(b.self).mergeAll(MobNbt({ noAI: false })));
+      .run((b) => b.self.data.mergeAll(MobNbt({ noAI: false })));
     ctx
       .execute()
       .as(m.mobs)
-      .run((b) => b.tag().remove(b.self, this.noAiTag));
+      .run((b) => b.self.tags.remove(this.noAiTag));
   }
 
   private get noAiTag(): string {
