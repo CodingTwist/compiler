@@ -37,7 +37,7 @@ const dp = new Datapack("welcome", v26_2);
 
 dp.createFunction("greet").build((ctx) => {
   const players = Selector.allPlayers();
-  ctx.tellraw(players, "Welcome to the server!");
+  players.sendMessage("Welcome to the server!");
   players.inventory.give(Item.DIAMOND, 3);
 });
 ```

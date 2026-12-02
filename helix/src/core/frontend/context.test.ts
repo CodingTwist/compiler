@@ -61,13 +61,13 @@ describe("FunctionContext", () => {
     });
   });
 
-  it("tellraw() pushes a TellrawNode", () => {
+  it("sendMessage() pushes a TellrawNode", () => {
     const fn = new FunctionNode("main");
     const ctx = new FunctionContext(fn, v1_21_4);
     const text = new Text("hi");
     const message = new TellrawText([text]);
 
-    ctx.tellraw(Selector.allPlayers(), message);
+    Selector.allPlayers().sendMessage(message, ctx);
 
     expect(fn.nodes[0]).toBeInstanceOf(TellrawNode);
     const node = fn.nodes[0] as TellrawNode;

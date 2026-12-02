@@ -51,9 +51,9 @@ import { Datapack, v26_2, Selector, text, Color } from "@helix-mc/helix";
 const dp = new Datapack("demo", v26_2);
 
 const greet = dp.createFunction("greet");
-greet.build((ctx) => {
+greet.build(() => {
   const admins = Selector.allPlayers().tag("admin").limit(1);
-  ctx.tellraw(admins, [
+  admins.sendMessage([
     text("Welcome back, ").color(Color.GRAY),
     text("operator").color(Color.AQUA),
   ]);

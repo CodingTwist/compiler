@@ -44,7 +44,7 @@ export default definePack((dp) => {
   dp.event("ate_apple", Trigger.consumeItem(healApple), (ctx) => {
     ctx.effect().give(Selector.self(), MobEffect.REGENERATION, 10, 1); // 10s, level II
     ctx.if(Detect.predicate(sneaking), (ctx) =>
-      ctx.tellraw(Selector.self(), text("You savour it.").color(Color.GREEN)),
+      Selector.self().sendMessage(text("You savour it.").color(Color.GREEN)),
     );
   });
 

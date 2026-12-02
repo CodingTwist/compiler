@@ -47,7 +47,7 @@ dp.createFunction("reward_nearby").build((ctx) => {
     .sort(Sort.NEAREST)
     .limit(3);
 
-  ctx.tellraw(winners, "you're close enough to win");
+  winners.sendMessage("you're close enough to win");
 });
 ```
 

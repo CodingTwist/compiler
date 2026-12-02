@@ -11,7 +11,7 @@ const dp = new Datapack("mypack", v26_2);
 
 dp.createFunction("load").build((ctx) => {
   ctx.say("Hello, world!");
-  ctx.tellraw(Selector.allPlayers(), "Welcome!");
+  Selector.allPlayers().sendMessage("Welcome!");
 });
 
 dp.writeDatapack("./out");

@@ -78,32 +78,34 @@ export function createDebugService(d: DebugDeps) {
       const frame = d.scratch.scalar("log_frame");
       frame.add(1);
       const { yaw, pitch } = readFacing(ctx);
-      ctx.tellraw(d.selectors.self(), [
-        "[g] f=",
-        frame,
-        " pos=",
-        scratch.pos.x,
-        " ",
-        scratch.pos.y,
-        " ",
-        scratch.pos.z,
-        " vel=",
-        scratch.velocity.x,
-        " ",
-        scratch.velocity.y,
-        " ",
-        scratch.velocity.z,
-        " facing=",
-        yaw,
-        " ",
-        pitch,
-        " d2=",
-        scratch.distSq,
-        " r2=",
-        d.repo.ropeLenSq.score(d.selectors.self()),
-        " dot=",
-        scratch.dot,
-      ]);
+      d.selectors
+        .self()
+        .sendMessage([
+          "[g] f=",
+          frame,
+          " pos=",
+          scratch.pos.x,
+          " ",
+          scratch.pos.y,
+          " ",
+          scratch.pos.z,
+          " vel=",
+          scratch.velocity.x,
+          " ",
+          scratch.velocity.y,
+          " ",
+          scratch.velocity.z,
+          " facing=",
+          yaw,
+          " ",
+          pitch,
+          " d2=",
+          scratch.distSq,
+          " r2=",
+          d.repo.ropeLenSq.score(d.selectors.self()),
+          " dot=",
+          scratch.dot,
+        ]);
     },
   };
 }

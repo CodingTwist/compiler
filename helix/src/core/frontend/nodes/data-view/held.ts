@@ -100,10 +100,7 @@ export class HeldData<T extends object> extends ItemSlotRef {
     to: Selector,
     type: DataComponentType = DataComponentType.CUSTOM_DATA,
   ): void {
-    emitInto(undefined, "HeldData.show").tellraw(
-      to,
-      this.component(type).ref(),
-    );
+    to.sendMessage(this.component(type).ref());
   }
 
   /** Reads the item's data for `body`, without writing it back. */

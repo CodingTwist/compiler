@@ -31,9 +31,7 @@ dp.public("drop").build((ctx) => {
           spread: [0.5, 1, 0.5],
           count: 40,
         });
-        c.tellraw(
-          Selector.allPlayers(),
-          text("An epic supply drop has landed!").color(Color.GOLD).bold(),
+        Selector.allPlayers().sendMessage(text("An epic supply drop has landed!").color(Color.GOLD).bold(),
         );
       },
     ],

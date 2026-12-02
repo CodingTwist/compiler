@@ -93,8 +93,7 @@ export class Logger {
   private setLevel(ctx: FunctionContext, level: LogLevel | "off") {
     const rank = level === "off" ? OFF_RANK : SEVERITY[level];
     this.objective!.score(ScoreTarget(ctx.self)).set(rank);
-    ctx.tellraw(
-      ctx.self,
+    ctx.self.sendMessage(
       text(
         level === "off"
           ? "Logging disabled"
@@ -111,16 +110,12 @@ export class Logger {
   ) {
     if (!this.objective) return;
     const { label, color } = LEVEL_STYLE[level];
-    ctx.tellraw(
-      Selector.allPlayers().score(
-        this.objective,
-        new Range(0, SEVERITY[level]),
-      ),
-      [
+    Selector.allPlayers()
+      .score(this.objective, new Range(0, SEVERITY[level]))
+      .sendMessage([
         text(`[${label}] `).color(color),
         text(`[${namespace}] `).color(Color.GRAY),
         text(message),
-      ],
-    );
+      ]);
   }
 }

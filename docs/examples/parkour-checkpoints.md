@@ -136,7 +136,7 @@ export const finish = dp.createFunction("finish").build((ctx) => {
   // First run: no best yet, so take this time.
   ctx.if(best.atLeast(1), () => best.min(timer)).else(() => best.assign(timer));
 
-  ctx.tellraw(Selector.self(), [
+  Selector.self().sendMessage([
     text("Finished in ").color(Color.GREEN),
     timer,
     text(" ticks (best "),

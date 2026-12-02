@@ -18,7 +18,7 @@ dp.public("start").build((ctx) => {
   seconds.set(60);
   running.set(1);
   everyone.forEach(() => kills.set(0));
-  ctx.tellraw(everyone, text("Round started - go!").color(Color.GREEN));
+  everyone.sendMessage(text("Round started - go!").color(Color.GREEN));
   ctx.call(second);
 });
 // @filename: pack.ts
@@ -50,7 +50,7 @@ second.build((ctx) => {
       c.title().title(everyone, Component(seconds)),
     )
     .elif(seconds.equal(10), (c) =>
-      c.tellraw(everyone, text("10 seconds left!").color(Color.YELLOW)),
+      everyone.sendMessage(text("10 seconds left!").color(Color.YELLOW)),
     );
 
   ctx.if(running.equal(1), (c) =>
@@ -65,7 +65,7 @@ export const endRound = dp.createFunction("end").build((ctx) => {
   running.set(0);
   ctx.title().title(everyone, Component(text("Round over").color(Color.GOLD)));
   everyone.forEach((p) => {
-    p.tellraw(Selector.self(), [text("You got "), kills, text(" kills")]);
+    Selector.self().sendMessage([text("You got "), kills, text(" kills")]);
   });
 });
 ```

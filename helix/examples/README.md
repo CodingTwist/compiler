@@ -26,7 +26,7 @@ Bugs:
 - `buildDatapack(dp)` skips the load/objective setup that `writeDatapack` adds, so
   objectives are never created in its output. The docs call it "the in-memory form" of a
   write.
-- `ctx.tellraw(sel, [someSelector, ...])` type-checks but throws at build time
+- `sel.sendMessage([someSelector, ...])` type-checks but throws at build time
   (`Unknown TellrawPart type: Selector`). It needs `selectorText(sel)`.
 - `ctx.if(Selector...)` fails with `Unsupported condition: type(entityType){...}`,
   which prints a function body as the error message. It needs `Detect.entity(sel)`.

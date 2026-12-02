@@ -10,7 +10,7 @@ function build(opts?: Partial<Parameters<Datapack["raycast"]>[0]>) {
   const ref = dp.group("raycast").raycast({
     name: "web",
     maxSteps: 100,
-    onHit: (ctx) => ctx.tellraw(Selector.allPlayers(), "ray hit"),
+    onHit: (ctx) => Selector.allPlayers().sendMessage("ray hit"),
     ...opts,
   });
   dp.report(); // populate dp.files

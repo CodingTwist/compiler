@@ -4,7 +4,7 @@
 holds.
 
 ```ts
-ctx.repeat(3, (c, i) => c.tellraw(Selector.allPlayers(), [i]));
+ctx.repeat(3, (c, i) => Selector.allPlayers().sendMessage([i]));
 ```
 
 | Loop                                        | Runs                                                    |
@@ -45,7 +45,7 @@ import { Datapack, v26_2, Selector } from "@helix-mc/helix";
 const dp = new Datapack("flow", v26_2);
 
 dp.createFunction("count").build((ctx) => {
-  ctx.repeat(3, (c, i) => c.tellraw(Selector.allPlayers(), [`pass ${i}`]), {
+  ctx.repeat(3, (c, i) => Selector.allPlayers().sendMessage([`pass ${i}`]), {
     unroll: true,
   });
 });

@@ -25,7 +25,7 @@ describe("tick throttling + staggering", () => {
     @Module({ name: "slow", tickEvery: 20 })
     class Slow {
       onTick(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "slow");
+        Selector.allPlayers().sendMessage("slow");
       }
     }
     @Module({ imports: [Slow], name: "root" })
@@ -42,13 +42,13 @@ describe("tick throttling + staggering", () => {
     @Module({ name: "a", tickEvery: 20 })
     class A {
       onTick(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "a");
+        Selector.allPlayers().sendMessage("a");
       }
     }
     @Module({ name: "b", tickEvery: 20 })
     class B {
       onTick(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "b");
+        Selector.allPlayers().sendMessage("b");
       }
     }
     @Module({ imports: [A, B], name: "root" })
@@ -64,7 +64,7 @@ describe("tick throttling + staggering", () => {
     @Module({ name: "fast" })
     class Fast {
       onTick(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "fast");
+        Selector.allPlayers().sendMessage("fast");
       }
     }
     @Module({ imports: [Fast], name: "root" })

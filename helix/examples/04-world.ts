@@ -39,7 +39,7 @@ export default definePack((dp) => {
       .as(inArena(Selector.random()))
       .at(Selector.self())
       .run((ctx) => {
-        ctx.tellraw(Selector.allPlayers(), [
+        Selector.allPlayers().sendMessage([
           selectorText(Selector.self()),
           text(" wins!").color(Color.GOLD),
         ]);

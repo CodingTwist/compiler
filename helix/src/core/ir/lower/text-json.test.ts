@@ -38,8 +38,7 @@ describe("nbt components", () => {
   it("joins a list, parsed as text, with the given separator", () => {
     const dp = new Datapack("t", v26_3);
     dp.public("f").build((ctx) =>
-      ctx.tellraw(
-        Selector.allPlayers(),
+      Selector.allPlayers().sendMessage(
         ctx
           .storage(new Storage("t:out"))
           .at(NbtPath("story[]"))
@@ -58,8 +57,7 @@ describe("click events", () => {
   it("opens a dialog on 1.21.6+", () => {
     const dp = new Datapack("t", v26_3);
     dp.public("f").build((ctx) =>
-      ctx.tellraw(
-        Selector.allPlayers(),
+      Selector.allPlayers().sendMessage(
         text("[Reply]").onClick(click.dialog(Dialog("t:chat"))),
       ),
     );

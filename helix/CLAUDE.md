@@ -575,7 +575,9 @@ rebuild the handler map per version.
 - **Target handles hang off the target.** If something can be both checked and changed, it's a
   noun handle on the `Selector` (or `Pos`): `ctx.self.slot(Slot.MAINHAND)`, `.attribute(attr)`,
   `.postEffects`, `.inventory`. Use a name that can't be read as a filter. If there's nothing to read back
-  (kill, tp, title, playsound, summon), it stays `ctx.<cmd>()`. Planned next: `effects`. Handles on `Selector` are real class methods, not
+  (kill, tp, title, playsound, summon), it stays `ctx.<cmd>()`, except a message to players, which is
+  the plain method `sel.sendMessage(text)` (`tellraw`). Players-only verbs build through
+  `Selector.buildPlayers`, which refuses `@e`/`@n` without `type=player`. Planned next: `effects`. Handles on `Selector` are real class methods, not
   augmentations: once helix augments `Selector` itself, TS stops merging consumers'
   `declare module "@helix-mc/helix"` additions (spool's `holding`) through the named re-export, and the
   handle files would form an import cycle. `Pos.slot` is an augmentation (values can't import

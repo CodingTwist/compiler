@@ -45,7 +45,7 @@ describe("area gating", () => {
     @Module({ name: "zone", area: true })
     class Zone {
       onTick(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "tick");
+        Selector.allPlayers().sendMessage("tick");
       }
     }
     @Module({ imports: [Zone], name: "root" })
@@ -66,7 +66,7 @@ describe("area gating", () => {
     @Module({ name: "plain" })
     class Plain {
       onLoad(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "hello");
+        Selector.allPlayers().sendMessage("hello");
       }
     }
     @Module({ imports: [Plain], name: "root" })
@@ -84,7 +84,7 @@ describe("area gating", () => {
     @Module({ name: "sensor" })
     class Sensor {
       onTick(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "near-check");
+        Selector.allPlayers().sendMessage("near-check");
       }
     }
     @Module({ name: "level", area: true, imports: [Sensor] })
@@ -104,7 +104,7 @@ describe("tick consolidation", () => {
     @Module({ name: "mover" })
     class Mover {
       onTick(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "move");
+        Selector.allPlayers().sendMessage("move");
       }
     }
     @Module({ name: "root", imports: [Mover] })
@@ -796,7 +796,7 @@ describe("triggers", () => {
     @Module({ name: "lamp" })
     class Lamp {
       onTick(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "the lamp glows");
+        Selector.allPlayers().sendMessage("the lamp glows");
       }
     }
     @Module({ name: "cellar", area: true, imports: [Lamp] })
@@ -867,10 +867,10 @@ describe("triggers", () => {
     @Module({ name: "level", area: true })
     class Level {
       onActivate(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "online");
+        Selector.allPlayers().sendMessage("online");
       }
       onDeactivate(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "offline");
+        Selector.allPlayers().sendMessage("offline");
       }
     }
     @Module({ name: "root", imports: [Level] })
@@ -958,7 +958,7 @@ describe("configured modules (forFeature pattern)", () => {
       register(dp: any) {
         this.ref = dp.public(`widget/${config.id}/run`);
         this.ref.build((ctx: any) =>
-          ctx.tellraw(Selector.allPlayers(), config.id),
+          Selector.allPlayers().sendMessage(config.id),
         );
       }
     }
@@ -992,13 +992,13 @@ describe("compile-time disable", () => {
     @Module({ name: "timer", area: true })
     class Timer {
       onTick(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "count");
+        Selector.allPlayers().sendMessage("count");
       }
     }
     @Module({ name: "plain" })
     class Plain {
       onLoad(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "hi");
+        Selector.allPlayers().sendMessage("hi");
       }
     }
     @Module({ imports: [Plain], name: "root" }) // Timer omitted
@@ -1025,7 +1025,7 @@ describe("root areas", () => {
     })
     class Tunnel {
       onTick(ctx: any) {
-        ctx.tellraw(Selector.allPlayers(), "inside");
+        Selector.allPlayers().sendMessage("inside");
       }
     }
 

@@ -32,7 +32,7 @@ const dp = new Datapack("mypack", v26_2);
 
 dp.createFunction("greet").build((ctx) => {
   const admins = Selector.allPlayers().tag("admin").limit(1);
-  ctx.tellraw(admins, [
+  admins.sendMessage([
     text("Welcome back, ").color(Color.GRAY),
     text("operator").color(Color.AQUA),
   ]);

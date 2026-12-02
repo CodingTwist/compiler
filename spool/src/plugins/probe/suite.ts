@@ -80,7 +80,7 @@ export class Suite {
 
     const report = this.dp.createFunction(`${this.root}/report`);
     report.build((ctx) => {
-      ctx.tellraw(Selector.allPlayers(), [
+      Selector.allPlayers().sendMessage([
         text("[probe] ").color(Color.GRAY),
         passed,
         text(`/${total} passed`),
@@ -134,14 +134,14 @@ export class Suite {
     name: string,
   ): void {
     detect(ctx, Detect.score(ok, Range.exactly(1)), (c) => {
-      c.tellraw(Selector.allPlayers(), [
+      Selector.allPlayers().sendMessage([
         text("[PASS] ").color(Color.GREEN),
         text(name),
       ]);
       passed.add(1);
     });
     detect(ctx, Detect.score(ok, Range.exactly(0)), (c) => {
-      c.tellraw(Selector.allPlayers(), [
+      Selector.allPlayers().sendMessage([
         text("[FAIL] ").color(Color.RED),
         text(name),
       ]);

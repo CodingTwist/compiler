@@ -59,10 +59,9 @@ export function createAttachService(d: AttachDeps) {
       ctx.tag().remove(d.selectors.freshAnchor(), "grapple._new");
 
       if (DEBUG) {
-        ctx.tellraw(
-          d.selectors.self(),
-          "[grapple] hooked - swinging (watch the action bar)",
-        );
+        d.selectors
+          .self()
+          .sendMessage("[grapple] hooked - swinging (watch the action bar)");
       }
     },
   };

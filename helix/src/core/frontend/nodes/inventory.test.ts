@@ -35,6 +35,9 @@ describe("InventoryRef", () => {
       expect(() => Selector.allEntities().inventory.clear()).toThrow(
         /only players/,
       );
+      expect(() => Selector.allEntities().sendMessage("hi")).toThrow(
+        /only players/,
+      );
       Selector.allEntities().type(EntityType.PLAYER).inventory.give(Item.STICK);
     });
     dp.report();

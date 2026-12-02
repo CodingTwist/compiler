@@ -3,7 +3,13 @@ import { describe, it, expect } from "vitest";
 // Import everything from the "helix" barrel - the same specifier twine's src uses -
 // so test-built Items share one class identity with the give handler (vitest loads
 // a deep `helix/dist/...` path as a separate copy, breaking `instanceof ItemValue`).
-import { buildDatapack, Selector, Item, RecipeDef, v26_3 } from "@helix-mc/helix";
+import {
+  buildDatapack,
+  Selector,
+  Item,
+  RecipeDef,
+  v26_3,
+} from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
 import { Module } from "../src/core/module.decorator";
 import { DatapackFactory } from "../src/core/factory";
@@ -215,11 +221,11 @@ describe("item handlers", () => {
     class Courtyard {
       @OnUse(FrostWand)
       glow(ctx: FunctionContext) {
-        ctx.tellraw(Selector.self(), "use");
+        Selector.self().sendMessage("use");
       }
       @OnAttack(FrostWand)
       zap(ctx: FunctionContext) {
-        ctx.tellraw(Selector.self(), "zap");
+        Selector.self().sendMessage("zap");
       }
     }
     @Module({ name: "root", imports: [Courtyard] })
@@ -300,12 +306,12 @@ describe("item handlers", () => {
     class Grapple {
       @WhileHeld(FrostWand)
       chill(ctx: FunctionContext) {
-        ctx.tellraw(Selector.self(), "held");
+        Selector.self().sendMessage("held");
       }
       @OnRightClick(WebShooter)
       fire(ctx: FunctionContext) {
-        ctx.tellraw(Selector.self(), "click");
-        ctx.tellraw(Selector.self(), "again"); // 2 cmds -> child fn, not inlined
+        Selector.self().sendMessage("click");
+        Selector.self().sendMessage("again"); // 2 cmds -> child fn, not inlined
       }
     }
     @Module({ name: "root", imports: [Grapple] })

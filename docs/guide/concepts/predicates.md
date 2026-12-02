@@ -39,7 +39,7 @@ const focused = dp.predicate(
 );
 
 dp.createFunction("reward").build((ctx) => {
-  ctx.tellraw(Selector.allPlayers().predicate(focused), "focused bonus!");
+  Selector.allPlayers().predicate(focused).sendMessage("focused bonus!");
 });
 ```
 
@@ -55,7 +55,7 @@ const wand = Item.STICK.named("Wand").enchant(Enchantment.KNOCKBACK, 1);
 const holdingWand = dp.predicate("holding_wand", Predicate.holding(wand));
 
 dp.createFunction("cast").build((ctx) => {
-  ctx.tellraw(Selector.allPlayers().predicate(holdingWand), "you feel a spark");
+  Selector.allPlayers().predicate(holdingWand).sendMessage("you feel a spark");
 });
 ```
 

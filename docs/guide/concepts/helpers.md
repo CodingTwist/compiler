@@ -17,6 +17,7 @@ Verbs that replace common hand-written `execute` chains, tags and score round tr
 | `ctx.atEntity(sel, body, align?)`                                | `execute at <sel> [align] run ...`                      | the same                                                     |
 | `sel.slot(s)`, `sel.attribute(a)`, `sel.postEffects`             | `item replace`, `attribute ... modifier`, `/posteffect` | the matching command                                         |
 | `sel.inventory.give(item, n)`, `.has(item)`, `.clear(item?, n?)` | `give`, `if items ... container.*`, `clear`             | the matching command                                         |
+| `sel.sendMessage(text)`                                          | `tellraw`                                               | the same                                                     |
 
 The summon body runs as and at the new entity. Copy caller values into a local first.
 

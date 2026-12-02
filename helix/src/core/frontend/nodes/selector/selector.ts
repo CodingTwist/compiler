@@ -10,6 +10,11 @@ import { ItemSlotRef } from "../item-slot";
 import { AttributeRef } from "../attribute";
 import { PostEffectsRef } from "../post-effects";
 import { InventoryRef } from "../inventory";
+import {
+  TellrawNode,
+  toTellrawText,
+  type TellrawContent,
+} from "../../../commands/tellraw";
 import type { ItemSlot } from "../../../values/enums";
 import type { Attribute } from "../../../values/resource.generated";
 import type { Relation } from "../../../values/enums";
@@ -101,6 +106,26 @@ export class Selector extends SelectorFilters {
   /** These players' inventories. See {@link InventoryRef}. */
   get inventory(): InventoryRef {
     return new InventoryRef(this);
+  }
+
+  /** `tellraw`: sends `text` to these players' chat. */
+  sendMessage(text: TellrawContent, ctx?: FunctionContext): void {
+    emitInto(ctx, "sendMessage").emit(
+      new TellrawNode(this.buildPlayers("sendMessage"), toTellrawText(text)),
+    );
+  }
+
+  /**
+   * The selector as a node, refused unless only players can match.
+   * @internal For players-only arguments (`give`, `clear`, `tellraw`), which stop the function loading otherwise.
+   */
+  buildPlayers(verb: string): SelectorNode {
+    const node = this.build();
+    if (!node.picksOnlyPlayers())
+      throw new Error(
+        `${verb}: only players can be targeted, so the selector needs type(EntityType.PLAYER) or a player base (@a, @p, @r, @s)`,
+      );
+    return node;
   }
 
   /** Runs `body` as and at each matched entity. */

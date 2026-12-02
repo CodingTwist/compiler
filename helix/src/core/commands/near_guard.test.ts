@@ -40,7 +40,7 @@ describe("whenPlayerNear", () => {
   it("a two-arg builder fans out per player (`as`) with @s bound", () => {
     const { fnCtx, render } = env();
     fnCtx.whenPlayerNear(Pos(0, 64, 0), 6, (ctx, player) => {
-      ctx.tellraw(player, "hi");
+      player.sendMessage("hi");
     });
     expect(render()).toEqual([
       'execute positioned 0 64 0 as @a[distance=..6] run tellraw @s {"text":"hi"}',

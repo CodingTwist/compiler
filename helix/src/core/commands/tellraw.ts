@@ -12,13 +12,12 @@ import { Score } from "../frontend/nodes/score";
 import { NbtRef } from "../frontend/nodes/nbt_ref";
 import { SelectorText } from "../frontend/nodes/selector_text";
 import { TellrawPart } from "../frontend/nodes/tellraw_part";
-import { Selector } from "../frontend/nodes/selector";
 import { generateSingleNode } from "../ir/generate";
 import { buildCommand } from "../ir/command-builder";
-import { FunctionContext } from "../frontend/context";
 import { textJson } from "../ir/lower/text-json";
 import { commandLine, Effect } from "../ir/line-info";
 
+/** A `tellraw`; built by {@link Selector.sendMessage}. */
 export class TellrawNode extends ASTNode {
   type = "tellraw";
   constructor(
@@ -38,26 +37,12 @@ export type TellrawContent = TellrawItem | TellrawText | TellrawItem[];
 const toPart = (item: TellrawItem): TellrawPart =>
   typeof item === "string" ? new Text(item) : item;
 
-function toTellrawText(content: TellrawContent): TellrawText {
+/** Normalises any {@link TellrawContent} to one TellrawText. */
+export function toTellrawText(content: TellrawContent): TellrawText {
   if (content instanceof TellrawText) return content;
   if (Array.isArray(content)) return new TellrawText(content.map(toPart));
   return new TellrawText([toPart(content)]);
 }
-
-declare module "../frontend/context" {
-  interface FunctionContext {
-    /** `tellraw <target> <message>` - rich text (strings, parts, or a list). */
-    tellraw(target: Selector, message: TellrawContent): void;
-  }
-}
-
-FunctionContext.prototype.tellraw = function (
-  this: FunctionContext,
-  target: Selector,
-  message: TellrawContent,
-) {
-  this.emit(new TellrawNode(target.build(), toTellrawText(message)));
-};
 
 export class TellrawCommand extends CommandHandler<TellrawNode> {
   readonly type: TellrawNode["type"] = "tellraw";

@@ -4,7 +4,7 @@
 them.
 
 ```ts
-ctx.tellraw(Selector.allPlayers(), [text("Hi ").color(Color.GOLD), "there"]);
+Selector.allPlayers().sendMessage([text("Hi ").color(Color.GOLD), "there"]);
 ```
 
 | Method                                                 | Effect                         |
@@ -22,7 +22,7 @@ import { Datapack, v26_2, Selector, text, Color } from "@helix-mc/helix";
 const dp = new Datapack("ui", v26_2);
 
 dp.createFunction("banner").build((ctx) => {
-  ctx.tellraw(Selector.allPlayers(), [
+  Selector.allPlayers().sendMessage([
     text("[Trivia] ").color(Color.GOLD).bold(),
     text("round starting!").color(Color.GREEN),
   ]);
@@ -45,7 +45,7 @@ import { Datapack, v26_2, Selector, text, Color, click, hover } from "@helix-mc/
 const dp = new Datapack("ui", v26_2);
 
 dp.createFunction("menu").build((ctx) => {
-  ctx.tellraw(Selector.allPlayers(), [
+  Selector.allPlayers().sendMessage([
     text("[ Teleport to spawn ]")
       .color(Color.GREEN)
       .onClick(click.suggest("/tp @s 0 100 0"))

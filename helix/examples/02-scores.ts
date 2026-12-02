@@ -47,7 +47,7 @@ export default definePack((dp) => {
 
         ctx.if(asked.atLeast(1), (ctx) => {
           const pct = ctx.let(math`${streak} * 100 / max(${best}, 1)`);
-          ctx.tellraw(me, [
+          me.sendMessage([
             text("Best streak: ").color(Color.GRAY),
             best,
             text(" (current is "),
@@ -62,8 +62,7 @@ export default definePack((dp) => {
   });
 
   dp.public("menu").build((ctx) => {
-    ctx.tellraw(
-      me,
+    me.sendMessage(
       text("[show my best]")
         .color(Color.GREEN)
         .onClick(click.command(triggerCmd(checkBest, 1))),
