@@ -164,7 +164,7 @@ function defineGui<K extends string>(
     ...(spec.locked ? [spec.locked] : []),
   ];
   g.event("stray", Trigger.inventoryChanged(...locked), (ctx) => {
-    for (const item of locked) ctx.clear(Selector.self(), item);
+    for (const item of locked) Selector.self().inventory.clear(item);
   });
 
   const contents = placerContents(layout, spec.filler);

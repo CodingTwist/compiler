@@ -208,7 +208,7 @@ function crossbow(): void {
     scope(dp, mods.get("scope"), mag, crossbowLooks(dp, mods)),
   );
   dp.public("gui/give_fire").build((ctx) =>
-    ctx.playerGive(Selector.nearest(), AMMO[1].item, 4),
+    Selector.nearest().inventory.give(AMMO[1].item, 4),
   );
   // An unloaded crossbow in the off hand opens the bench on itself: multishot shows as the mod.
   bench.carry(Item.CROSSBOW.chargedProjectiles(), {
@@ -237,7 +237,7 @@ function crossbow(): void {
   });
 }
 dp.public("gui/give_mod").build((ctx) =>
-  ctx.playerGive(Selector.self(), modItem),
+  Selector.self().inventory.give(modItem),
 );
 // A sub-predicate in `execute if items`: marks the block below when slot 11 holds a multishot crossbow.
 dp.public("gui/mark_multishot").build((ctx) =>

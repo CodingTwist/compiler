@@ -54,7 +54,7 @@ describe("version errors", () => {
       debug: { sources: true },
     });
     dp.public("a").build((ctx) =>
-      ctx.playerGive(Selector.self(), Item.STICK.itemName("Wand")),
+      Selector.self().inventory.give(Item.STICK.itemName("Wand")),
     );
     dp.blockTag("soft", [Block.FIREFLY_BUSH]);
     const errors = errorsOf(dp);

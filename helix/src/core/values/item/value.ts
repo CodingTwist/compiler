@@ -15,7 +15,7 @@ import { normalizeId } from "../../../versions/registry";
  *   const excalibur = Item.DIAMOND_SWORD
  *     .named("Excalibur").enchant("sharpness", 5).modelData(1234);
  *
- *   ctx.playerGive(Selector.nearest(), excalibur);          // give ...[components] 1
+ *   Selector.nearest().inventory.give(excalibur);           // give ...[components] 1
  *   ctx.if(predicateCheck(dp.predicate("excalibur",         // if predicate ... run ...
  *     Predicate.matchTool(excalibur))), ...);
  */

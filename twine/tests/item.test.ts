@@ -118,8 +118,8 @@ describe("CustomItem", () => {
     class Check {
       register(dp: import("@helix-mc/helix").Datapack) {
         dp.public("f").build((ctx) => {
-          ctx.clear(ctx.self, Scrap);
-          ctx.clear(ctx.self, AnyBow);
+          ctx.self.inventory.clear(Scrap);
+          ctx.self.inventory.clear(AnyBow);
         });
       }
     }
@@ -158,9 +158,9 @@ describe("CustomItem", () => {
     class Shop {
       register(dp: import("@helix-mc/helix").Datapack) {
         dp.public("sell").build((ctx) => {
-          ctx.playerGive(ctx.self, withUpgrades(Bow, Scope, Stock));
-          ctx.playerGive(ctx.self, Scope, 2);
-          ctx.playerGive(ctx.self, FrostWand);
+          ctx.self.inventory.give(withUpgrades(Bow, Scope, Stock));
+          ctx.self.inventory.give(Scope, 2);
+          ctx.self.inventory.give(FrostWand);
         });
       }
     }
@@ -198,7 +198,7 @@ describe("CustomItem", () => {
     class Shop {
       register(dp: import("@helix-mc/helix").Datapack) {
         dp.public("sell").build((ctx) =>
-          ctx.playerGive(ctx.self, itemOf(FrostWand).item),
+          ctx.self.inventory.give(itemOf(FrostWand).item),
         );
       }
     }

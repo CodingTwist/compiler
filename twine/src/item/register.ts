@@ -72,7 +72,7 @@ const fail = (message: string): never => {
   throw new Error(message);
 };
 const giveFn = (dp: Datapack, item: Item) =>
-  dp.public("give").build((ctx) => ctx.playerGive(ctx.self, item));
+  dp.public("give").build((ctx) => ctx.self.inventory.give(item));
 const holders = (dp: Datapack, item: Item, exact?: boolean) => () =>
   Selector.allPlayers().predicate(holdingPredicate(dp, item, { exact }));
 
@@ -152,7 +152,7 @@ function registerItem(dp: Datapack, meta: CustomItemMeta): ItemParts {
     guardedRecipe(dp, meta.name, meta.craft.from, item, meta.craft.count);
   if (mods)
     dp.public("give_upgrades").build((ctx) =>
-      mods.all.forEach((m) => ctx.playerGive(ctx.self, m.item)),
+      mods.all.forEach((m) => ctx.self.inventory.give(m.item)),
     );
   return {
     get item() {

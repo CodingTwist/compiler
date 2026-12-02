@@ -2,7 +2,6 @@
 import { describe, it, expect } from "vitest";
 import { FunctionContext } from "./context"; // adjust path
 import { Objective } from "./nodes/objective";
-import { Player } from "./nodes/player";
 import { ExpressionNode, FunctionNode } from "../ir/node";
 import { IfElseNode } from "../commands/if";
 import { SayNode } from "../commands/saycommand";
@@ -76,18 +75,17 @@ describe("FunctionContext", () => {
     expect(node.message).toBe(message);
   });
 
-  it("playerGive() pushes a PlayerGiveNode", () => {
+  it("inventory.give() pushes a PlayerGiveNode", () => {
     const fn = new FunctionNode("main");
     const ctx = new FunctionContext(fn, v1_21_4);
-    const player = new Player(fn, "Steve");
 
-    ctx.playerGive(player, Item.DIAMOND, 3);
+    Selector.allPlayers().inventory.give(Item.DIAMOND, 3, ctx);
 
     expect(fn.nodes[0]).toBeInstanceOf(PlayerGiveNode);
     const node = fn.nodes[0] as PlayerGiveNode;
-    expect(node.target.base).toBe("Steve");
+    expect(node.target.base).toBe("@a");
     // node.item is now the rich single-source Item.
-    const item = node.item as ItemValue;
+    const item = node.item;
     expect(item.getCount()).toBe(3);
     expect(item.baseId()).toBe("minecraft:diamond");
   });

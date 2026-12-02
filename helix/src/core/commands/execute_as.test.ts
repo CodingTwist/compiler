@@ -42,7 +42,9 @@ describe("ExecuteAsHandler - as @s folding", () => {
   it("does NOT fold a non-whitelisted command (keeps execute as ... run)", () => {
     const { dispatcher, ctx } = env();
     // `clear` is not on the multi-target whitelist, so it stays wrapped.
-    const inner = nodeOf((c) => c.clear(Selector.self()));
+    const inner = nodeOf((c) => {
+      Selector.self().inventory.clear(undefined, undefined, c);
+    });
     const sel = Selector.allEntities().tag("mob").build();
     dispatcher.dispatch(new ExecuteAsNode(sel, inner), ctx);
     expect(ctx.lines[0]).toBe("execute as @e[tag=mob] run clear @s");

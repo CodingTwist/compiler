@@ -38,7 +38,7 @@ export class Scope {}
 @CustomItem({ name: "crossbow", item: Item.CROSSBOW, upgrades: { 2: Scope } })
 export class CrossbowItem {}
 
-ctx.playerGive(sel, withUpgrades(CrossbowItem, Scope));
+sel.inventory.give(withUpgrades(CrossbowItem, Scope));
 ```
 
 Behaviour goes in a module as a handler, gated by that module's area:

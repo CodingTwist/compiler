@@ -34,8 +34,8 @@ export function guardedRecipe(
       .run((p) => {
         left.minus(ok.score(p.self));
         p.while(left.greaterThan(0), (b) => {
-          b.clear(b.self, out, count);
-          for (const back of bases) b.playerGive(b.self, back);
+          b.self.inventory.clear(out, count);
+          for (const back of bases) b.self.inventory.give(back);
           left.remove(1);
         });
         left.reset();

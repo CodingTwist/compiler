@@ -17,9 +17,9 @@ describe("ItemLike", () => {
     const dp = new Datapack("t", v26_3);
     dp.recipe("ruby", RecipeDef.shapeless([Item.DIAMOND], Ruby, 2));
     dp.public("f").build((ctx) => {
-      ctx.playerGive(Selector.self(), Ruby, 3);
+      Selector.self().inventory.give(Ruby, 3);
       ctx.if(Selector.self().slot(Slot.MAINHAND).has(Ruby), (c) =>
-        c.clear(Selector.self(), Ruby),
+        Selector.self().inventory.clear(Ruby),
       );
     });
     dp.report();

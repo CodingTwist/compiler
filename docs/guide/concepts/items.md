@@ -38,7 +38,7 @@ dp.createFunction("grant").build((ctx) => {
     .enchant(Enchantment.SHARPNESS, 5)
     .lore("Pulled from the stone");
 
-  ctx.playerGive(Selector.nearest(), excalibur);
+  Selector.nearest().inventory.give(excalibur);
 });
 ```
 

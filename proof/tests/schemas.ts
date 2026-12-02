@@ -258,7 +258,7 @@ export function everyComponent(dp: Datapack): {
       new ItemModifier().apply(LootFunction.setComponents(item())),
     );
     dp.public(name).build((ctx) =>
-      ctx.playerGive(Selector.allPlayers(), item()),
+      Selector.allPlayers().inventory.give(item()),
     );
     modifiers.push(`${dp.name}:${name}`);
     functions.push(`${dp.name}:${name}`);

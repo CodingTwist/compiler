@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { Item } from "../values/item";
 import { Datapack } from "../ir/datapack";
 import { ASTNode, FunctionNode } from "../ir/node";
-import { ItemSpec, PlayerGiveNode } from "../commands/give";
+import { PlayerGiveNode } from "../commands/give";
 import { RandomValueNode } from "../commands/random";
 import { Selector } from "../frontend/nodes/selector";
 import { buildDatapack } from "./codegen";
@@ -21,11 +21,7 @@ function buildAgainst(version: VersionProfile, nodes: ASTNode[]) {
 }
 
 function giveSword(): PlayerGiveNode {
-  const item: ItemSpec = {
-    id: Item.DIAMOND_SWORD,
-    count: 1,
-    customModelData: 7,
-  };
+  const item = Item.DIAMOND_SWORD.copy().count(1).modelData(7);
   return new PlayerGiveNode(Selector.allPlayers().build(), item);
 }
 
@@ -66,9 +62,7 @@ describe("same source, different version", () => {
 
   it("validates the same item against each version's registry", () => {
     const bad = () =>
-      new PlayerGiveNode(Selector.allPlayers().build(), {
-        id: Item.MACE, // added in 1.21
-      });
+      new PlayerGiveNode(Selector.allPlayers().build(), Item.MACE); // added in 1.21
 
     expect(() => buildAgainst(v1_21_4, [bad()])).not.toThrow();
     expect(() => buildAgainst(v1_20_1, [bad()])).toThrow(

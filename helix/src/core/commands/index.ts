@@ -29,7 +29,6 @@ import { SetblockHandler } from "./setblock";
 export * from "./advancement";
 export * from "./attribute";
 export * from "./bossbar";
-export * from "./clear";
 export * from "./clone";
 export * from "./compute";
 export * from "./damage";

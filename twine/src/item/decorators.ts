@@ -34,7 +34,7 @@ function declare(
  *   recipe: (self) => RecipeDef.shapeless([...eight, "minecraft:blaze_powder"], self, 8) })
  * export class FireArrow {}
  *
- * ctx.playerGive(sel, FireArrow, 16);
+ * sel.inventory.give(FireArrow, 16);
  * ```
  *
  * Gets a public `<name>/give`, and `give_upgrades` when it takes upgrades. Its upgrades come with it.

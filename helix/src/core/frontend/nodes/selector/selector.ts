@@ -9,6 +9,7 @@ import { SelectorFilters } from "./filters";
 import { ItemSlotRef } from "../item-slot";
 import { AttributeRef } from "../attribute";
 import { PostEffectsRef } from "../post-effects";
+import { InventoryRef } from "../inventory";
 import type { ItemSlot } from "../../../values/enums";
 import type { Attribute } from "../../../values/resource.generated";
 import type { Relation } from "../../../values/enums";
@@ -95,6 +96,11 @@ export class Selector extends SelectorFilters {
   /** These players' camera post effects. See {@link PostEffectsRef}. */
   get postEffects(): PostEffectsRef {
     return new PostEffectsRef(this);
+  }
+
+  /** These players' inventories. See {@link InventoryRef}. */
+  get inventory(): InventoryRef {
+    return new InventoryRef(this);
   }
 
   /** Runs `body` as and at each matched entity. */

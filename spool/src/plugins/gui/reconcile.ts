@@ -78,7 +78,7 @@ export function buildReconcile<K extends string>(
       ejectVia(ctx, eject, n, at(n).lacks(spec.filler));
       at(n).replace(spec.filler);
     }
-    ctx.clear(near(), spec.filler);
+    near().inventory.clear(spec.filler);
   });
 
   const presses = layout.buttons.map((btn, i) =>
@@ -89,7 +89,7 @@ export function buildReconcile<K extends string>(
         .execute()
         .as(near())
         .run((b) => b.call(markClicker(dp, btn.button, i)));
-      ctx.clear(near(), btn.button);
+      near().inventory.clear(btn.button);
       btn.onClick(ctx, host, clicker());
       ctx.tag().remove(Selector.allPlayers().tag(CLICKER), CLICKER);
     }),

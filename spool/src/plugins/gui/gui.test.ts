@@ -220,7 +220,7 @@ describe("dp.gui", () => {
     const look = dp.itemDefinition("bench", ItemModel.empty());
     const bench = dp.gui("bench", spec({ look }));
     dp.public("give").build((ctx) =>
-      ctx.playerGive(Selector.self(), bench.placer),
+      Selector.self().inventory.give(bench.placer),
     );
     dp.report();
     expect(dp.files.get("give")).toContain('item_model="test:bench"');

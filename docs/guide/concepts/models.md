@@ -33,8 +33,7 @@ const shooterModel = dp.model(
 );
 
 dp.createFunction("give_shooter").build((ctx) => {
-  ctx.playerGive(
-    Selector.nearest(),
+  Selector.nearest().inventory.give(
     Item.CARROT_ON_A_STICK.named("Web Shooter").model(shooterModel),
   );
 });

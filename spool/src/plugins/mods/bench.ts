@@ -75,7 +75,7 @@ function benchSlots(mods: Mods, opts: BenchOptions): Record<string, GuiSlot> {
         // Nobody clicked if the button was dropped out, and the mods would go nowhere.
         for (const m of mods.all)
           ctx.if(and(Detect.entity(clicker), sock.filled(m)), (b) => {
-            b.playerGive(clicker, m.item);
+            clicker.inventory.give(m.item);
             sock.at(m).replace(Item.AIR);
           });
       },
@@ -155,7 +155,7 @@ function writeBack(
   const item = held.who.slot(held.slot);
   const sock = sockets(mods, host);
   const bounce = (m: ModParts, pair: Pair) => (c: FunctionContext) => {
-    c.playerGive(held.who, m.item);
+    held.who.inventory.give(m.item);
     sock.at(m).replace(Item.AIR);
     hud(dp).flash(c, held.who, clash(pair));
     c.playsound(SoundEvent.ENTITY_VILLAGER_NO, {

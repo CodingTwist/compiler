@@ -22,7 +22,7 @@ import { definePack, Selector, Item } from "@helix-mc/helix";
 export default definePack((dp) => {
   dp.public("greet").build((ctx) => {
     ctx.tellraw(Selector.allPlayers(), "Welcome!");
-    ctx.playerGive(Selector.allPlayers(), Item.DIAMOND, 3);
+    Selector.allPlayers().inventory.give(Item.DIAMOND, 3);
   });
 });
 ```

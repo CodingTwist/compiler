@@ -6,7 +6,7 @@ import { useServer, type Mc } from "../../src/live";
 const dp = new Datapack("proof", v26_3);
 const give = dp
   .public("dialog/give")
-  .build((ctx) => ctx.playerGive(ctx.self, Item.DIAMOND));
+  .build((ctx) => ctx.self.inventory.give(Item.DIAMOND));
 const notice = dp.dialog(
   "notice",
   DialogDef.of("notice", {

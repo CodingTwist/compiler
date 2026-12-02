@@ -53,7 +53,7 @@ compiles to a **module** (the `DatapackModule` that emits commands).
 An item is a declaration: a class decorated with `@CustomItem({ name, item, model?, recipe?,
 upgrades?, conflicts?, exact? })`, `@Upgrade({ name, look, label, lore, effects? })` or
 `@Bench({ name, for, title, filler, base, out, strip, carry?, recipe? })`, with no body. The class
-is the item: helix takes it wherever it takes an item (`provideItem`), so `ctx.playerGive(sel,
+is the item: helix takes it wherever it takes an item (`provideItem`), so `sel.inventory.give(
 FireArrow)`, `hand.has(Wand)` and recipes need no dp. `withUpgrades(X, ...ups)` and `fitted(X, up)`
 are items too; `itemOf(X)` gives the parts (`item`, `give`, `holders()`, `mods`, `mod`).
 

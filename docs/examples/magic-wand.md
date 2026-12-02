@@ -57,7 +57,7 @@ export const wand = Item.STICK.named(
   .customData({ smite_wand: true })
   .matchByData();
 
-dp.public("give").build((ctx) => ctx.playerGive(Selector.self(), wand));
+dp.public("give").build((ctx) => ctx.self.inventory.give(wand));
 // @filename: cast.ts
 import {
   Selector,

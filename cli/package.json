@@ -1,6 +1,6 @@
 {
   "name": "@helix-mc/cli",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "The helix command: build, dev, report, profile and validate a pack from helix.config.ts",
   "type": "module",
   "author": "Sam Hardy",

@@ -54,6 +54,16 @@ export class SelectorNode extends ASTNode {
     );
   }
 
+  /**
+   * Whether a players-only argument (`give`, `clear`) accepts it.
+   * The game refuses to load a function that passes `@e`/`@n` without `type=player`; `@s` is checked when it runs.
+   */
+  picksOnlyPlayers(): boolean {
+    if (this.base !== SelectorBase.ALL_ENTITIES && this.base !== "@n")
+      return true;
+    return this.entityType === "minecraft:player";
+  }
+
   /** Whether it can pick a different entity each time it runs, all else equal. */
   picksRandomly(): boolean {
     return (

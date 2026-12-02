@@ -116,7 +116,7 @@ export function buildEdit(
   const save = g.createFunction("save").build((ctx) => {
     reconcile(ctx);
     rescue(ctx);
-    ctx.clear(near(), shown);
+    near().inventory.clear(shown);
     edit.save(ctx, cartHost, held);
     redraw();
     snapshot(ctx);
@@ -181,7 +181,7 @@ export function buildEdit(
   g.event(
     "stray_shown",
     Trigger.inventoryChanged(shown),
-    (ctx) => void ctx.clear(Selector.self(), shown),
+    (ctx) => void Selector.self().inventory.clear(shown),
   );
   return { load, sync, rescue };
 }
