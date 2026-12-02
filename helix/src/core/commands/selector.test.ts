@@ -3,6 +3,7 @@ import { Selector } from "../frontend/nodes/selector";
 import { renderSelector, renderExistence } from "../ir/lower/selector";
 import { Range } from "../ir/node";
 import { Objective } from "../frontend/nodes/objective";
+import { Team } from "../values/team";
 import { Nbt } from "../values/nbt";
 import { v1_21_4 } from "../../versions/profiles";
 import { Advancement, EntityType } from "../values/resource.generated";
@@ -24,7 +25,7 @@ describe("Selector rendering", () => {
   });
 
   it("renders notOnTeam() as a negated team", () => {
-    expect(Selector.allEntities().notOnTeam("ghost").toString()).toBe(
+    expect(Selector.allEntities().notOnTeam(Team.of("ghost")).toString()).toBe(
       "@e[team=!ghost]",
     );
   });

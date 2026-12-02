@@ -24,6 +24,8 @@ const sneaking = dp.predicate(
 ## Make and use one
 
 Use the ref in `Selector.predicate(ref)` or `ctx.if(predicateCheck(ref), ...)`.
+On 1.20.5+, `execute().ifPredicate(p)` and `Detect.predicate(p)` also take a `Predicate`
+directly and write it inline, with no file. Selectors can't, so `Selector.predicate` needs a ref.
 
 ```ts compile
 import { Datapack, v26_2, Selector, Predicate, Nbt, Short } from "@helix-mc/helix";

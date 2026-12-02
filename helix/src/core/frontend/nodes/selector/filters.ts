@@ -4,7 +4,8 @@ import { SelectorBase, SelectorSource } from "../../../commands/selector";
 import { Nbt } from "../../../values/nbt";
 import { PredicateRef } from "../../../values/predicate";
 import { Id } from "../../../values/id";
-import { Gamemode, Sort, type Team } from "../../../values/enums";
+import { Gamemode, Sort } from "../../../values/enums";
+import type { Team } from "../../../values/team";
 import type {
   Advancement,
   EntityType,
@@ -67,12 +68,12 @@ export abstract class SelectorFilters extends SelectorSource {
   }
   /** Matches members of a team (`team=`). */
   onTeam(team: Team): this {
-    this.teamValue = team;
+    this.teamValue = team.name;
     return this;
   }
   /** Excludes members of a team (`team=!name`). */
   notOnTeam(team: Team): this {
-    this.teamValue = `!${team}`;
+    this.teamValue = `!${team.name}`;
     return this;
   }
   /** Matches entities with this name (`name=`). */

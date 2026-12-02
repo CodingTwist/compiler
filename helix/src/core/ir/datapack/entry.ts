@@ -5,9 +5,66 @@ import { LOCALS_OBJECTIVE } from "../../commands/local";
 import { FunctionRef } from "../../function_ref";
 import type { FunctionContext } from "../../frontend/context";
 import { Time } from "../../values/time";
+import { Team } from "../../values/team";
+import type { TeamColor } from "../../values/enums";
+import type { Component } from "../../values/component";
+
+/** Who a team's name tags or death messages show to. */
+export type TeamVisibility = "always" | "never" | "hideForOtherTeams" | "hideForOwnTeam";
+
+/** A team's settings for {@link DatapackEntry.team}; unset ones keep the game's defaults. */
+export interface TeamOptions {
+  displayName?: Component;
+  color?: TeamColor;
+  prefix?: Component;
+  suffix?: Component;
+  friendlyFire?: boolean;
+  seeFriendlyInvisibles?: boolean;
+  /** Who members push: `pushOtherTeams` pushes only non-members. */
+  collision?: "always" | "never" | "pushOtherTeams" | "pushOwnTeam";
+  nametag?: TeamVisibility;
+  deathMessage?: TeamVisibility;
+}
+
+const cap = <S extends string>(s: S) =>
+  (s[0].toUpperCase() + s.slice(1)) as Capitalize<S>;
 import { DatapackAssets } from "./assets";
 
 export class DatapackEntry extends DatapackAssets {
+  private teams = new Map<string, string>();
+
+  /**
+   * Declares a team, created and set up at load. The same name with different options throws.
+   *
+   *   const red = dp.team("red", { color: Color.RED, collision: "never" });
+   *   ctx.self.team.join(red);
+   */
+  team(name: string, opts: TeamOptions = {}): Team {
+    const key = JSON.stringify(opts);
+    const existing = this.teams.get(name);
+    if (existing !== undefined && existing !== key)
+      throw new Error(`Team "${name}" already declared with other options`);
+    const team = Team.of(name);
+    if (existing !== undefined) return team;
+    this.teams.set(name, key);
+    this.load((ctx) => {
+      ctx.team().add(name, opts.displayName);
+      const t = () => ctx.team();
+      if (opts.color !== undefined) t().modifyColor(team, opts.color);
+      if (opts.prefix !== undefined) t().modifyPrefix(team, opts.prefix);
+      if (opts.suffix !== undefined) t().modifySuffix(team, opts.suffix);
+      if (opts.friendlyFire !== undefined)
+        t().modifyFriendlyFire(team, opts.friendlyFire);
+      if (opts.seeFriendlyInvisibles !== undefined)
+        t().modifySeeFriendlyInvisibles(team, opts.seeFriendlyInvisibles);
+      if (opts.collision) t()[`modifyCollisionRule${cap(opts.collision)}`](team);
+      if (opts.nametag) t()[`modifyNametagVisibility${cap(opts.nametag)}`](team);
+      if (opts.deathMessage)
+        t()[`modifyDeathMessageVisibility${cap(opts.deathMessage)}`](team);
+    });
+    return team;
+  }
+
   /** Append to the `load` function (runs on pack load / `/reload`). */
   load(builder: (ctx: FunctionContext) => void): FunctionRef {
     const ref = this.getOrCreateFunction("load", "load");

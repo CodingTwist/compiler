@@ -11,6 +11,8 @@ import {
   Recipe,
   MobEffect,
   Selector,
+  Team,
+  Color,
   v26_3,
 } from "../../../index";
 
@@ -44,7 +46,7 @@ describe("selector handles", () => {
       ctx.if(ctx.self.advancements.has(Advancement("t:a")), () =>
         ctx.self.advancements.revoke(Advancement("t:a")),
       );
-      ctx.if(ctx.self.team.is("red"), () => ctx.self.team.leave());
+      ctx.if(ctx.self.team.is(Team.of("red")), () => ctx.self.team.leave());
     });
     dp.report();
     const text = [...dp.files.values()].join("\n");
@@ -70,6 +72,20 @@ describe("selector handles", () => {
     expect(text).toContain("effect give @s minecraft:speed 5 1 true");
     expect(text).toContain("effect give @s minecraft:glowing infinite");
     expect(text).toContain("effect clear @s");
+  });
+
+  it("checks the executor's effects with an inline predicate", () => {
+    const dp = new Datapack("t", v26_3);
+    dp.public("f").build((ctx) =>
+      ctx.if(ctx.self.effects.has(MobEffect.SPEED), () =>
+        ctx.self.effects.clear(MobEffect.SPEED),
+      ),
+    );
+    dp.report();
+    expect([...dp.files.values()].join("\n")).toContain(
+      'execute if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{effects:{"minecraft:speed":{}}}} run effect clear @s minecraft:speed',
+    );
+    expect(() => Selector.allPlayers().effects.has(MobEffect.SPEED)).toThrow();
   });
 
   it("refuses players-only verbs for selectors that can match non-players", () => {
@@ -117,5 +133,17 @@ describe("selector handles", () => {
     expect(text).toContain("loot give @s loot minecraft:chests/simple_dungeon");
     expect(text).toContain("loot give @s mine 0 64 0");
     expect(text).toMatch(/title @s times 10t? 40t? 10t?\ntitle @s title/);
+  });
+
+  it("declares teams at load", () => {
+    const dp = new Datapack("t", v26_3);
+    const red = dp.team("red", { color: Color.RED, collision: "never" });
+    expect(dp.team("red", { color: Color.RED, collision: "never" })).toEqual(red);
+    expect(() => dp.team("red")).toThrow();
+    dp.public("f").build((ctx) => ctx.self.team.join(red));
+    dp.report();
+    const text = [...dp.files.values()].join("\n");
+    expect(text).toContain("team add red\nteam modify red color red\nteam modify red collisionRule never");
+    expect(text).toContain("team join red @s");
   });
 });

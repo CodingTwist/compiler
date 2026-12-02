@@ -1,13 +1,14 @@
 import type { FunctionContext } from "../context";
 import type { Detector } from "../detect";
 import type { Selector } from "./selector/selector";
-import type { Team } from "../../values/enums";
+import type { Team } from "../../values/team";
 import { emitInto } from "./item-slot";
 
 /**
  * The team of some entities. Verbs emit into the ambient context; pass `ctx` to override.
  *
- *   ctx.self.team.join("red");
+ *   const red = dp.team("red", { color: Color.RED });
+ *   ctx.self.team.join(red);
  */
 export class TeamRef {
   constructor(readonly target: Selector) {}

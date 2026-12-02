@@ -16,6 +16,11 @@ import { itemPredicateArg } from "../../ir/lower/item/forms";
 import { renderExistence } from "../../ir/lower/selector";
 import { SelectorBase } from "../selector";
 import type { Clause } from "./types";
+import { unsupported } from "../../../versions/registry";
+import { atLeast } from "../../ir/lower/since";
+import { toSnbt } from "../../ir/lower/nbt/snbt";
+import { predicateJson } from "../../ir/lower/predicate";
+import type { NbtInput } from "../../values/nbt";
 
 /** `c` as a clause other lines may share, given its rendered `text`. */
 export function shared(c: Clause, text: string): SharedClause | undefined {
@@ -188,8 +193,11 @@ export function clause(
       return `${c.mode} data storage ${c.id.render()} ${c.path.render()}`;
     case "blockData":
       return `${c.mode} data block ${renderArg(c.pos, v)} ${c.path.render()}`;
-    case "predicate":
-      return `${c.mode} predicate ${c.id}`;
+    case "predicate": {
+      if (typeof c.id === "string") return `${c.mode} predicate ${c.id}`;
+      if (!atLeast(v, "1.20.5")) unsupported("An inline predicate", "1.20.5", v);
+      return `${c.mode} predicate ${toSnbt(predicateJson(c.id, v) as NbtInput, v)}`;
+    }
     case "callFunction":
       return `${c.mode} function ${ns}:${c.fn.getName()}`;
     case "storeScore":

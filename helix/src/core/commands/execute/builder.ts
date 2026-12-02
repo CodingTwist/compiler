@@ -7,7 +7,7 @@ import { Score } from "../../frontend/nodes/score";
 import { Selector } from "../../frontend/nodes/selector";
 import { Block, Id, ItemSlot, NbtPath, Pos } from "../../values";
 import { ItemValue } from "../../values/item";
-import { PredicateRef } from "../../values/predicate";
+import { Predicate, PredicateRef } from "../../values/predicate";
 // Type-only: erased at runtime, so it can't form the import cycle a value import would.
 import type { FunctionRef } from "../../function_ref";
 import type { Detector } from "../../frontend/detect";
@@ -18,7 +18,8 @@ import { asItem, type ItemLike } from "../../values/item/like";
 
 const USE_SLOT = "use on.slot(slot).has(item) or .lacks(item) as the condition";
 
-function predicateId(ref: PredicateLike): string {
+function predicateId(ref: PredicateLike): string | Predicate {
+  if (ref instanceof Predicate) return ref;
   return ref instanceof PredicateRef
     ? ref.id
     : typeof ref === "string"
@@ -156,7 +157,7 @@ export class ExecuteBuilder extends ExecuteShifts {
   unlessDimension(dim: Id): this {
     return this.push({ k: "dimension", mode: "unless", dim });
   }
-  /** Passes when the predicate holds. */
+  /** Passes when the predicate holds. An inline {@link Predicate} needs 1.20.5+. */
   ifPredicate(ref: PredicateLike): this {
     return this.push({ k: "predicate", mode: "if", id: predicateId(ref) });
   }

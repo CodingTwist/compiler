@@ -139,18 +139,16 @@ export function buildCarry(
   });
 
   // No collisions, so the cart never pushes the player it sits in.
-  const team = `gui.${p.id}`;
-  g.createFunction("team", "load").build((ctx) => {
-    ctx.team().add(team);
-    ctx.team().modifyCollisionRuleNever(team);
-    ctx.team().modifyPrefix(team, Component(p.title));
+  const team = g.team(`gui.${p.id}`, {
+    collision: "never",
+    prefix: Component(p.title),
   });
 
   const spawn = g.createFunction("spawn").build((ctx) => {
     ctx.summon(
       ChestMinecart({
         tags: [cartTag, HIDDEN, HELD, NEW],
-        team,
+        team: team.name,
         noGravity: true,
         invulnerable: true,
         silent: true,

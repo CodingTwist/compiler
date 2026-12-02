@@ -14,7 +14,7 @@ import {
 } from "../../values";
 import { ItemValue } from "../../values/item";
 import type { EntityType } from "../../values/resource.generated";
-import { PredicateRef } from "../../values/predicate";
+import { Predicate, PredicateRef } from "../../values/predicate";
 // Type-only: erased at runtime, so it can't form the import cycle a value import would.
 import type { FunctionRef } from "../../function_ref";
 
@@ -30,8 +30,8 @@ export type StoreNumType =
   | "long"
   | "float"
   | "double";
-/** A registered predicate, an {@link Id}, or a raw id string. */
-export type PredicateLike = PredicateRef | Id | string;
+/** A registered predicate, an {@link Id}, a raw id string, or an inline {@link Predicate} (1.20.5+). */
+export type PredicateLike = PredicateRef | Id | string | Predicate;
 /** A heightmap for `positioned over`. */
 export type Heightmap =
   | "world_surface"
@@ -73,7 +73,7 @@ export type Clause =
   | { k: "entityData"; mode: Cond; sel: Selector; path: NbtPath }
   | { k: "storageData"; mode: Cond; id: Id; path: NbtPath }
   | { k: "blockData"; mode: Cond; pos: Pos; path: NbtPath }
-  | { k: "predicate"; mode: Cond; id: string }
+  | { k: "predicate"; mode: Cond; id: string | Predicate }
   | { k: "callFunction"; mode: Cond; fn: FunctionRef }
   | { k: "storeScore"; mode: StoreMode; score: Score }
   | {

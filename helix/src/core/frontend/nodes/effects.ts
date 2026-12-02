@@ -1,5 +1,8 @@
 import type { FunctionContext } from "../context";
 import type { Selector } from "./selector/selector";
+import type { Detector } from "../detect";
+import { Predicate } from "../../values/predicate";
+import { SelectorBase } from "../../commands/selector";
 import type { MobEffect } from "../../values";
 import { TreeCommandNode, type CommandPart } from "../../ir/node";
 import { Effect } from "../../ir/line-info";
@@ -50,6 +53,20 @@ export class EffectsRef {
     const parts = [litPart("effect"), litPart("clear"), argPart(this.target)];
     if (effect !== undefined) parts.push(argPart(effect));
     return this.emit(parts, ctx);
+  }
+
+  /**
+   * Holds when the executor has `effect`. 1.20.5+, as an inline predicate.
+   * Only `@s` works: a predicate checks the executor, not the selector's matches.
+   */
+  has(effect: MobEffect): Detector {
+    if (this.target.build().base !== SelectorBase.SELF)
+      throw new Error("effects.has only checks @s; run it `as` the entity");
+    const copy = this.target.copy();
+    return (b) => {
+      if (!copy.build().isBareSelf()) b.ifEntity(copy);
+      b.ifPredicate(Predicate.entity({ effects: [{ effect }] }));
+    };
   }
 
   private giveParts(effect: MobEffect): CommandPart[] {

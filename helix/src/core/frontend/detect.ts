@@ -12,7 +12,7 @@ import { Range } from "../ir/node";
 import { Score } from "./nodes/score";
 import { Selector } from "./nodes/selector";
 import { Block, Id, Pos } from "../values";
-import type { PredicateRef } from "../values/predicate";
+import type { Predicate, PredicateRef } from "../values/predicate";
 
 /** What {@link detect} runs where the condition held. */
 export type OnHit = (ctx: FunctionContext) => void;
@@ -31,8 +31,8 @@ export type OnHit = (ctx: FunctionContext) => void;
  */
 export type Detector = (chain: ExecuteBuilder) => void;
 
-/** A registered predicate, an {@link Id}, or a raw id string. */
-type PredicateLike = PredicateRef | Id | string;
+/** A registered predicate, an {@link Id}, a raw id string, or an inline {@link Predicate} (1.20.5+). */
+type PredicateLike = PredicateRef | Id | string | Predicate;
 
 /**
  * Emits `detector` and runs `hit` where it holds. With no clauses, `hit` is emitted bare.
@@ -85,7 +85,7 @@ export const Detect = {
     return (c) => void c.unlessScoreMatches(score, range);
   },
 
-  /** `if predicate <ref>` - hand the condition to a predicate JSON file. */
+  /** `if predicate <ref>` - a registered predicate, or an inline one on 1.20.5+. */
   predicate(ref: PredicateLike): Detector {
     return (c) => void c.ifPredicate(ref);
   },

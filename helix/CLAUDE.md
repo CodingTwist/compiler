@@ -577,7 +577,8 @@ rebuild the handler map per version.
   `.postEffects`, `.inventory`, `.tags`, `.effects`, `.gamemode`, `.advancements`, `.team`, `.recipes`, `.xp`, `.data`
   (entity NBT). Use a name that can't be read as a filter; the filters that clashed are
   `inGamemode`/`onTeam`. Checks (`has`/`is`) build on a `sel.copy()`, since filters change a selector in
-  place. If there's nothing to read back (kill, tp, playsound, summon), it stays `ctx.<cmd>()`, except
+  place. A check with no selector filter uses an inline `Predicate` in `ifPredicate` (1.20.5+);
+  a predicate sees only the executor, so those are `@s`-only (`effects.has`). If there's nothing to read back (kill, tp, playsound, summon), it stays `ctx.<cmd>()`, except
   messages to players, which are plain methods: `sel.sendMessage` (`tellraw`), `sendActionbar`,
   `sendTitle`, `showDialog`. Players-only verbs build through `Selector.buildPlayers`, which refuses
   `@e`/`@n` without `type=player`. A handle file builds its `TreeCommandNode` itself when the old
