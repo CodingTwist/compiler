@@ -8,6 +8,8 @@ import { PlayerGiveNode } from "../../commands/give";
 import { asItem, type ItemLike } from "../../values/item/like";
 import { ItemPredicateArg } from "../../values/item";
 import { emitInto } from "./item-slot";
+import type { LootTable } from "../../values/resource.generated";
+import type { Pos } from "../../values";
 
 /**
  * The inventory of some players, like an {@link ItemSlotRef} for the whole thing.
@@ -27,6 +29,27 @@ export class InventoryRef {
     emitInto(ctx, "inventory").emit(
       new PlayerGiveNode(this.target.buildPlayers("inventory.give"), resolved),
     );
+    return this;
+  }
+
+  /** `loot give ... loot`: rolls `table` and gives what drops. */
+  giveLoot(table: LootTable, ctx?: FunctionContext): this {
+    this.target.buildPlayers("inventory.giveLoot");
+    emitInto(ctx, "inventory").loot().giveLoot(this.target, table);
+    return this;
+  }
+
+  /** `loot give ... kill`: gives what `victim` would drop if killed now. */
+  giveKill(victim: Selector, ctx?: FunctionContext): this {
+    this.target.buildPlayers("inventory.giveKill");
+    emitInto(ctx, "inventory").loot().giveKill(this.target, victim);
+    return this;
+  }
+
+  /** `loot give ... mine`: gives what the block at `pos` would drop if mined with `tool`. */
+  giveMine(pos: Pos, tool?: ItemLike, ctx?: FunctionContext): this {
+    this.target.buildPlayers("inventory.giveMine");
+    emitInto(ctx, "inventory").loot().giveMine(this.target, pos, tool);
     return this;
   }
 

@@ -4,27 +4,30 @@ Verbs that replace common hand-written `execute` chains, tags and score round tr
 
 ## Entities
 
-| Helper                                                                       | Instead of                                                 | Emits                                                        |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------ |
-| `ctx.summon(entity, pos, body)`                                              | summoning with a `x.new` tag, then `as @e[tag=x.new]`      | `execute positioned ... summon ... run`, with the NBT merged |
-| `sel.forEach(body)`                                                          | `execute as <sel> at @s run ...`                           | the same, in one line or one child function                  |
-| `sel.on(Relation.PASSENGERS, body)`                                          | `execute as <sel> on passengers run ...`                   | the same, with `as` dropped for `ctx.self`                   |
-| `sel.killWithPassengers()`                                                   | killing each layer of riders by hand                       | a function that kills riders first, all the way down         |
-| `ctx.ref(target, (c, ref) => ...)`                                           | tagging an entity so another context can find it           | `tag add`, the body, `tag remove`                            |
-| `ctx.summonIf(cond, display)`                                                | `execute unless entity ... run summon ...`                 | one guarded line                                             |
-| `ctx.whenEntity(sel, body)`                                                  | an `if entity` on every line                               | one guarded line per command                                 |
-| `ctx.whenPlayerNear(pos, r, body)`                                           | `execute positioned ... if entity @a[distance=..r]`        | one guarded line per command                                 |
-| `ctx.atEntity(sel, body, align?)`                                            | `execute at <sel> [align] run ...`                         | the same                                                     |
-| `sel.slot(s)`, `sel.attribute(a)`, `sel.postEffects`                         | `item replace`, `attribute ... modifier`, `/posteffect`    | the matching command                                         |
-| `sel.inventory.give(item, n)`, `.has(item)`, `.clear(item?, n?)`             | `give`, `if items ... container.*`, `clear`                | the matching command                                         |
-| `sel.sendMessage(text)`                                                      | `tellraw`                                                  | the same                                                     |
-| `sel.tags.add(t)`, `.remove(t)`, `.has(t)`                                   | `tag add`, `tag remove`, `if entity <sel>[tag=t]`          | the matching command                                         |
-| `sel.effects.give(e, s?, amp?, hide?)`, `.giveInfinite(...)`, `.clear(e?)`   | `effect give`, `effect clear`                              | the matching command                                         |
-| `sel.gamemode.set(m)`, `.is(m)`                                              | `gamemode`, `if entity <sel>[gamemode=m]`                  | the matching command                                         |
-| `sel.advancements.grant(a, c?)`, `.revoke(a, c?)`, `.has(a)`                 | `advancement grant/revoke ... only`                        | the matching command                                         |
-| `sel.team.join(t)`, `.leave()`, `.is(t)`                                     | `team join`, `team leave`, `if entity <sel>[team=t]`       | the matching command                                         |
-| `sel.data`                                                                   | `data get/merge/modify/remove entity`                      | the matching command                                         |
-| `sel.sendActionbar(text)`, `sel.sendTitle(title, sub?)`, `sel.showDialog(d)` | `title actionbar`, `title subtitle`/`title`, `dialog show` | the same                                                     |
+| Helper                                                                                                   | Instead of                                                         | Emits                                                        |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `ctx.summon(entity, pos, body)`                                                                          | summoning with a `x.new` tag, then `as @e[tag=x.new]`              | `execute positioned ... summon ... run`, with the NBT merged |
+| `sel.forEach(body)`                                                                                      | `execute as <sel> at @s run ...`                                   | the same, in one line or one child function                  |
+| `sel.on(Relation.PASSENGERS, body)`                                                                      | `execute as <sel> on passengers run ...`                           | the same, with `as` dropped for `ctx.self`                   |
+| `sel.killWithPassengers()`                                                                               | killing each layer of riders by hand                               | a function that kills riders first, all the way down         |
+| `ctx.ref(target, (c, ref) => ...)`                                                                       | tagging an entity so another context can find it                   | `tag add`, the body, `tag remove`                            |
+| `ctx.summonIf(cond, display)`                                                                            | `execute unless entity ... run summon ...`                         | one guarded line                                             |
+| `ctx.whenEntity(sel, body)`                                                                              | an `if entity` on every line                                       | one guarded line per command                                 |
+| `ctx.whenPlayerNear(pos, r, body)`                                                                       | `execute positioned ... if entity @a[distance=..r]`                | one guarded line per command                                 |
+| `ctx.atEntity(sel, body, align?)`                                                                        | `execute at <sel> [align] run ...`                                 | the same                                                     |
+| `sel.slot(s)`, `sel.attribute(a)`, `sel.postEffects`                                                     | `item replace`, `attribute ... modifier`, `/posteffect`            | the matching command                                         |
+| `sel.inventory.give(item, n)`, `.has(item)`, `.clear(item?, n?)`                                         | `give`, `if items ... container.*`, `clear`                        | the matching command                                         |
+| `sel.inventory.giveLoot(table)`, `.giveKill(victim)`, `.giveMine(pos, tool?)`                            | `loot give ... loot/kill/mine`                                     | the matching command                                         |
+| `sel.sendMessage(text)`                                                                                  | `tellraw`                                                          | the same                                                     |
+| `sel.tags.add(t)`, `.remove(t)`, `.has(t)`                                                               | `tag add`, `tag remove`, `if entity <sel>[tag=t]`                  | the matching command                                         |
+| `sel.effects.give(e, s?, amp?, hide?)`, `.giveInfinite(...)`, `.clear(e?)`                               | `effect give`, `effect clear`                                      | the matching command                                         |
+| `sel.gamemode.set(m)`, `.is(m)`                                                                          | `gamemode`, `if entity <sel>[gamemode=m]`                          | the matching command                                         |
+| `sel.advancements.grant(a, c?)`, `.revoke(a, c?)`, `.has(a)`                                             | `advancement grant/revoke ... only`                                | the matching command                                         |
+| `sel.recipes.give(r?)`, `.take(r?)`                                                                      | `recipe give/take` (`*` when left out)                             | the matching command                                         |
+| `sel.xp.addLevels(n)`, `.addPoints(n)`, `.setLevels(n)`, `.setPoints(n)`, `.getLevels()`, `.getPoints()` | `experience add/set/query`                                         | the matching command                                         |
+| `sel.team.join(t)`, `.leave()`, `.is(t)`                                                                 | `team join`, `team leave`, `if entity <sel>[team=t]`               | the matching command                                         |
+| `sel.data`                                                                                               | `data get/merge/modify/remove entity`                              | the matching command                                         |
+| `sel.sendActionbar(text)`, `sel.sendTitle(title, sub?, times?)`, `sel.showDialog(d)`                     | `title actionbar`, `title times`/`subtitle`/`title`, `dialog show` | the same                                                     |
 
 The summon body runs as and at the new entity. Copy caller values into a local first.
 

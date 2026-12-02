@@ -4,6 +4,11 @@ import {
   Datapack,
   EntityType,
   Gamemode,
+  LootTable,
+  Component,
+  Time,
+  Pos,
+  Recipe,
   MobEffect,
   Selector,
   v26_3,
@@ -78,5 +83,39 @@ describe("selector handles", () => {
         /only players/,
       );
     });
+  });
+
+  it("gives and takes recipes and xp", () => {
+    const text = out(() => {
+      Selector.allPlayers().recipes.give(Recipe("minecraft:iron_pickaxe"));
+      Selector.self().recipes.take();
+      Selector.allPlayers().xp.setLevels(0);
+      Selector.self().xp.addPoints(5);
+      Selector.self().xp.getLevels();
+    });
+    expect(text).toContain("recipe give @a minecraft:iron_pickaxe");
+    expect(text).toContain("recipe take @s *");
+    expect(text).toContain("experience set @a 0 levels");
+    expect(text).toContain("experience add @s 5 points");
+    expect(text).toContain("experience query @s levels");
+    expect(() => out(() => Selector.allPlayers().xp.getLevels())).toThrow(
+      /one entity/,
+    );
+  });
+
+  it("gives loot and timed titles", () => {
+    const text = out(() => {
+      const me = Selector.self();
+      me.inventory.giveLoot(LootTable("minecraft:chests/simple_dungeon"));
+      me.inventory.giveMine(Pos(0, 64, 0));
+      me.sendTitle(Component("hi"), undefined, {
+        fadeIn: Time(10),
+        stay: Time(40),
+        fadeOut: Time(10),
+      });
+    });
+    expect(text).toContain("loot give @s loot minecraft:chests/simple_dungeon");
+    expect(text).toContain("loot give @s mine 0 64 0");
+    expect(text).toMatch(/title @s times 10t? 40t? 10t?\ntitle @s title/);
   });
 });

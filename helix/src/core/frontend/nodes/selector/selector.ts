@@ -15,6 +15,8 @@ import { EffectsRef } from "../effects";
 import { GamemodeRef } from "../gamemode";
 import { AdvancementsRef } from "../advancements";
 import { TeamRef } from "../team";
+import { RecipesRef } from "../recipes";
+import { XpRef } from "../xp";
 import { NbtHolder } from "../nbt-holder";
 import {
   TellrawNode,
@@ -25,7 +27,7 @@ import type { ItemSlot } from "../../../values/enums";
 import type { Attribute } from "../../../values/resource.generated";
 import type { Relation } from "../../../values/enums";
 import type { Component } from "../../../values/component";
-import type { Dialog } from "../../../values";
+import type { Dialog, Time } from "../../../values";
 import { emitInto } from "../item-slot";
 
 /**
@@ -141,6 +143,16 @@ export class Selector extends SelectorFilters {
     return new TeamRef(this);
   }
 
+  /** These players' unlocked recipes. See {@link RecipesRef}. */
+  get recipes(): RecipesRef {
+    return new RecipesRef(this);
+  }
+
+  /** These players' experience. See {@link XpRef}. */
+  get xp(): XpRef {
+    return new XpRef(this);
+  }
+
   /** This entity's NBT, read and written with `data`. */
   get data(): NbtHolder {
     return new NbtHolder(undefined, { kind: "entity", locator: this });
@@ -152,14 +164,21 @@ export class Selector extends SelectorFilters {
     emitInto(ctx, "sendActionbar").title().actionbar(this, text);
   }
 
-  /** `title`: shows `title` (and `subtitle` under it) on these players' screens. */
+  /**
+   * `title`: shows `title` (and `subtitle` under it) on these players' screens.
+   *
+   * `times` sets the fade in, stay and fade out first; it sticks for later titles until `title reset`.
+   */
   sendTitle(
     title: Component,
     subtitle?: Component,
+    times?: { fadeIn: Time; stay: Time; fadeOut: Time },
     ctx?: FunctionContext,
   ): void {
     this.buildPlayers("sendTitle");
     const c = emitInto(ctx, "sendTitle");
+    if (times !== undefined)
+      c.title().times(this, times.fadeIn, times.stay, times.fadeOut);
     // The subtitle only shows if it's set before the title.
     if (subtitle !== undefined) c.title().subtitle(this, subtitle);
     c.title().title(this, title);

@@ -42,10 +42,12 @@ const HAND_WRITTEN_ELSEWHERE = new Set([
   "function",
   "execute",
   "scoreboard",
-  // Selector handles: sel.tags, sel.effects, sel.gamemode.
+  // Selector handles: sel.tags, sel.effects, sel.gamemode, sel.recipes, sel.xp.
   "tag",
   "effect",
   "gamemode",
+  "recipe",
+  "experience",
 ]);
 
 // Server-console commands: legal in a function, but nothing a datapack can
@@ -87,7 +89,6 @@ const HAND_REFINED = new Set([
   "setblock",
   "data",
   "stopsound",
-  "recipe",
   "summon",
   "particle",
   "playsound",

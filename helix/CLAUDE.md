@@ -537,7 +537,7 @@ rebuild the handler map per version.
 - It **rewrites every `src/core/commands/*.ts` and `index.ts`** on each run, unformatted, while
   the committed files are Prettier-formatted. Keep only the files your change touches (run
   `npx prettier --write` on them) and `git checkout` the rest, or the diff is thousands of lines.
-- **`HAND_REFINED`** (currently `setblock`, `data`, `stopsound`, `summon`) = hand-written command files it must keep,
+- **`HAND_REFINED`** (currently `setblock`, `data`, `stopsound`, `summon`, `particle`, `playsound`) = hand-written command files it must keep,
   not overwrite. If you hand-write a command file, add it here or the next run destroys it.
 - **`EFFECTS`** = what each generated command can do to entities, written into its
   `TreeCommandNode`'s traits (`{ effect, exits?, local? }`). Generation throws for a command
@@ -574,15 +574,15 @@ rebuild the handler map per version.
 
 - **Target handles hang off the target.** If something can be both checked and changed, it's a
   noun handle on the `Selector` (or `Pos`): `ctx.self.slot(Slot.MAINHAND)`, `.attribute(attr)`,
-  `.postEffects`, `.inventory`, `.tags`, `.effects`, `.gamemode`, `.advancements`, `.team`, `.data`
+  `.postEffects`, `.inventory`, `.tags`, `.effects`, `.gamemode`, `.advancements`, `.team`, `.recipes`, `.xp`, `.data`
   (entity NBT). Use a name that can't be read as a filter; the filters that clashed are
   `inGamemode`/`onTeam`. Checks (`has`/`is`) build on a `sel.copy()`, since filters change a selector in
   place. If there's nothing to read back (kill, tp, playsound, summon), it stays `ctx.<cmd>()`, except
   messages to players, which are plain methods: `sel.sendMessage` (`tellraw`), `sendActionbar`,
   `sendTitle`, `showDialog`. Players-only verbs build through `Selector.buildPlayers`, which refuses
   `@e`/`@n` without `type=player`. A handle file builds its `TreeCommandNode` itself when the old
-  generated command is gone (`tag`, `effect`, `gamemode` are in `HAND_WRITTEN_ELSEWHERE`), or calls
-  `ctx.<cmd>()` when that command still has other verbs (`advancement`, `team`, `title`, `dialog`).
+  generated command is gone (`tag`, `effect`, `gamemode`, `recipe`, `experience` are in `HAND_WRITTEN_ELSEWHERE`), or calls
+  `ctx.<cmd>()` when that command still has other verbs (`advancement`, `team`, `title`, `dialog`, `loot`).
   Handles on `Selector` are real class methods, not
   augmentations: once helix augments `Selector` itself, TS stops merging consumers'
   `declare module "@helix-mc/helix"` additions (spool's `holding`) through the named re-export, and the
