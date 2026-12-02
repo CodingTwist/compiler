@@ -3,7 +3,6 @@ import {
   definePack,
   Marker,
   math,
-  Path,
   Pos,
   Selector,
   ScoreVec3,
@@ -24,7 +23,7 @@ export default definePack({ version: v26_3 }, (dp) => {
       .execute()
       .as(Selector.allEntities().tag("fresh"))
       .run((ctx) => {
-        pos.readEntity(Selector.self(), Path.Entity.Pos);
+        pos.set(ctx.self.pos);
         vel.y.set(0.5);
         Selector.self().tags.remove("fresh");
       });
@@ -37,7 +36,7 @@ export default definePack({ version: v26_3 }, (dp) => {
       .run((ctx) => {
         math`${vel.y} - 0.08`.into(vel.y, ctx);
         pos.add(vel, ctx);
-        pos.storeEntity(Selector.self(), Path.Entity.Pos, "double");
+        ctx.self.pos.set(pos);
         const speed = ctx.let(math`len(${vel})`);
         ctx.if(speed.greaterThan(3), (ctx) => ctx.say("terminal velocity"));
       });

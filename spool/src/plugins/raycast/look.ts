@@ -1,5 +1,5 @@
 // A ray held in scores: where an entity looks from and which way, for math-based hit tests.
-import { Path, ScoreTarget, math } from "@helix-mc/helix";
+import { ScoreTarget, math } from "@helix-mc/helix";
 import type { FunctionContext, ScoreVec3 } from "@helix-mc/helix";
 import type { RaycastState } from "./context";
 import { locator } from "../locator";
@@ -34,14 +34,8 @@ export function createLookRay(s: RaycastState): LookRay {
       loc.ensure(ctx);
       loc.toEyes(ctx);
       loc.read(ctx, origin);
-      [yaw, pitch].forEach((angle, i) =>
-        ctx
-          .execute()
-          .storeResultScore(angle)
-          .run((b) =>
-            b.self.data.get(Path.Entity.Rotation.index(i), angle.scale),
-          ),
-      );
+      yaw.set(ctx.self.rotation.yaw, ctx);
+      pitch.set(ctx.self.rotation.pitch, ctx);
       math`vec(-sin(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}), -sin(${pitch} * ${DEG}), cos(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}))`.into(
         dir,
         ctx,

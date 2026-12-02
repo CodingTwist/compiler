@@ -46,9 +46,10 @@ export class Vec3View {
       .set(this);
   }
 
-  /** Copies `src` exactly, or, with options, each axis scaled (a score vector is stored in real units). */
-  set(src: Vec3View): this;
-  set(src: Vec3View | ScoreVec3, opts: ScaledSet): this;
+  /**
+   * Copies `src` exactly, or, with options, each axis scaled. A score vector is stored in
+   * real units.
+   */
   set(src: Vec3View | ScoreVec3, opts?: ScaledSet): this {
     if (src instanceof Vec3View && !opts) this.list.set(src.list);
     else

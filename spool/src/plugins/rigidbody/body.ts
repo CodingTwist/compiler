@@ -4,13 +4,17 @@ import {
   Float,
   ItemDisplay,
   Nbt,
-  Path,
   Pos,
   Range,
   Selector,
   math,
 } from "@helix-mc/helix";
-import type { FunctionContext, ItemValue, Quat, ScoreVec3 } from "@helix-mc/helix";
+import type {
+  FunctionContext,
+  ItemValue,
+  Quat,
+  ScoreVec3,
+} from "@helix-mc/helix";
 import { type RigidState } from "./state";
 
 /** What {@link spawnBody} summons. */
@@ -62,7 +66,7 @@ export function spawnBody(
     .as(fresh)
     .run((b) => {
       const { body } = s;
-      body.pos.readEntity(b.self, Path.Entity.Pos, { ctx: b });
+      body.pos.set(b.self.pos, { ctx: b });
       for (const v of [body.vel, body.spin])
         v.components.forEach((c) => c.set(0, b));
       body.qw.set(w, b);

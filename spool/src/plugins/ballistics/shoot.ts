@@ -1,4 +1,11 @@
-import { EntityAnchor, Path, Pos, ScoreVec3, Selector, math } from "@helix-mc/helix";
+import {
+  EntityAnchor,
+  Path,
+  Pos,
+  ScoreVec3,
+  Selector,
+  math,
+} from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
 import type { ShellFactory } from "./shell";
 
@@ -49,23 +56,19 @@ export function shoot(
     .execute()
     .rotatedAs(self)
     .run((b) => void b.rotate(shot(), Pos.rel(0, 0)));
-  const [yaw, pitch] = [0, 1].map((axis) => {
-    const angle = ctx.let().scaled(1000);
-    angle.readEntity(shot(), Path.Entity.Rotation.index(axis), ctx);
-    return angle;
-  });
+  const yaw = shot().rotation.yaw.get(1000);
+  const pitch = shot().rotation.pitch.get(1000);
   const motion = ScoreVec3.from(() => ctx.let()).scaled(1000);
   math`vec(-sin(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}) * ${speed}, -sin(${pitch} * ${DEG}) * ${speed}, cos(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}) * ${speed})`.into(
     motion,
     ctx,
   );
-  motion.storeEntity(shot(), Path.Entity.Motion, "double", { ctx });
+  shot().motion.set(motion);
   // A projectile only turns toward its motion a fifth of the way each tick, so it must start
   // facing it. Projectiles measure both angles the opposite way to players.
-  yaw.storeEntity(shot(), Path.Entity.Rotation.index(0), "float", -1, ctx);
-  pitch.storeEntity(shot(), Path.Entity.Rotation.index(1), "float", -1, ctx);
-  shot().data
-    .set(Path.Projectile.Owner, self.data.at(Path.Entity.UUID));
+  shot().rotation.yaw.set(yaw, { scale: -1 });
+  shot().rotation.pitch.set(pitch, { scale: -1 });
+  shot().data.set(Path.Projectile.Owner, self.data.at(Path.Entity.UUID));
   onShot?.(shot(), ctx);
   shot().tags.remove(tag);
 }

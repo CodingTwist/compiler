@@ -11,15 +11,19 @@
  * Every member keeps its own rotation and a killed vehicle only dismounts its riders, which is
  * why facing and cleanup need commands at all.
  */
-import { NbtPath, Pos, Range, Relation, Selector, displayPose } from "@helix-mc/helix";
+import {
+  NbtPath,
+  Pos,
+  Range,
+  Relation,
+  Selector,
+  displayPose,
+} from "@helix-mc/helix";
 import { atLeast } from "@helix-mc/helix/internal";
 import type { Datapack, FunctionContext, FunctionRef } from "@helix-mc/helix";
 import type { Rig, RigFn, RigOptions } from "./types";
 
 export type { Relay, Rig, RigFn, RigOptions } from "./types";
-
-/** The yaw half of `Rotation` - index 1 is the pitch. */
-const YAW = NbtPath("Rotation[0]");
 
 /** Functions every rig in a pack shares, by key; their bodies don't depend on the rig. */
 const shared = new WeakMap<Datapack, Map<string, FunctionRef>>();
@@ -94,11 +98,11 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         c.self.tags.add(cur);
         c.execute()
           .on(Relation.VEHICLE)
-          .run((b) => me.data.set(YAW, b.self.data.at(YAW)));
+          .run((b) => me.rotation.yaw.set(b.self.rotation.yaw));
         c.execute()
           .on(Relation.PASSENGERS)
           .ifEntity(c.self.tag(group))
-          .run((b) => b.self.data.set(YAW, me.data.at(YAW)));
+          .run((b) => b.self.rotation.yaw.set(me.rotation.yaw));
         c.self.tags.remove(cur);
       });
       if (!byRotate) dp.allowNbtRead(ref, "rig yaw copy");

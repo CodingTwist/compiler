@@ -6,7 +6,6 @@ import { Objective } from "../objective";
 import { ScoreVec3 } from "./vec";
 import { ScoreTarget } from "../../../values/score_target";
 import { Selector } from "../selector";
-import { Path } from "../../../values/paths";
 import { Id } from "../../../values/id";
 import { NbtPath } from "../../../values/nbt";
 import "../../../commands";
@@ -77,12 +76,10 @@ describe("ScoreVec3", () => {
     expect(out).toContain("scoreboard players operation #vz work *= #k work");
   });
 
-  it("reads a 3-element NBT list into the components, optionally `at` a selector", () => {
+  it("reads an entity's position into the components, optionally `at` a selector", () => {
     const out = emit((vec) => {
-      vec("p").readEntity(Selector.nearest(), Path.Entity.Pos, 100);
-      vec("q").readEntity(Selector.nearest(), Path.Entity.Pos, 100, {
-        at: Selector.self(),
-      });
+      vec("p").scaled(100).set(Selector.nearest().pos);
+      vec("q").scaled(100).set(Selector.nearest().pos, { at: Selector.self() });
     });
     expect(out).toContain(
       "execute store result score #p_x work run data get entity @p Pos[0] 100",
@@ -108,14 +105,9 @@ describe("ScoreVec3", () => {
     );
   });
 
-  it("writes the components back out into an NBT list", () => {
+  it("writes the components into an entity's motion", () => {
     const out = emit((vec) => {
-      vec("v").storeEntity(
-        Selector.self(),
-        Path.Entity.Motion,
-        "double",
-        0.0001,
-      );
+      Selector.self().motion.set(vec("v").scaled(10000));
     });
     expect(out).toContain(
       "execute store result entity @s Motion[0] double 0.0001 run scoreboard players get #v_x work",

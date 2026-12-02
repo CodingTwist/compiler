@@ -1,4 +1,4 @@
-import { Component, Path, TellrawText, text } from "@helix-mc/helix";
+import { Component, TellrawText, text } from "@helix-mc/helix";
 import type { FunctionContext, TellrawPart } from "@helix-mc/helix";
 import type {
   GrappleSelectors,
@@ -19,18 +19,9 @@ export function createDebugService(d: DebugDeps) {
   function readFacing(ctx: FunctionContext) {
     const yaw = d.scratch.scalar("face_yaw");
     const pitch = d.scratch.scalar("face_pitch");
-    ctx
-      .execute()
-      .storeResultScore(yaw)
-      .run((b) =>
-        d.selectors.self().data.get(Path.Entity.Rotation.index(0), 100),
-      );
-    ctx
-      .execute()
-      .storeResultScore(pitch)
-      .run((b) =>
-        d.selectors.self().data.get(Path.Entity.Rotation.index(1), 100),
-      );
+    const me = d.selectors.self();
+    yaw.scaled(100).set(me.rotation.yaw, ctx);
+    pitch.scaled(100).set(me.rotation.pitch, ctx);
     return { yaw, pitch };
   }
 
@@ -43,7 +34,10 @@ export function createDebugService(d: DebugDeps) {
       const { yaw, pitch } = readFacing(ctx);
       const toPart = (p: string | TellrawPart): TellrawPart =>
         typeof p === "string" ? text(p) : p;
-      d.selectors.self().sendActionbar(Component(
+      d.selectors
+        .self()
+        .sendActionbar(
+          Component(
             new TellrawText(
               [
                 "grapple  dist²=",
@@ -58,7 +52,8 @@ export function createDebugService(d: DebugDeps) {
                 pitch,
               ].map(toPart),
             ),
-          ));
+          ),
+        );
     },
 
     /**

@@ -1,7 +1,6 @@
 import {
   Datapack,
   EntityType,
-  Path,
   Pos,
   Range,
   ScoreTarget,
@@ -102,7 +101,7 @@ export function defineRuntimeShot(
     }
 
     // `at from` so `to` resolves from the thrower, not wherever the function runs.
-    velocity.readEntity(to, Path.Entity.Pos, POS_SCALE, { at: from, ctx });
+    velocity.scaled(POS_SCALE).set(to.pos, { at: from, ctx });
     // Their current velocity, for the `+ vel * ticks` lead term below.
     if (lead)
       // `at from` again - the velocity is read off the same entity `to` just resolved to.
@@ -112,7 +111,7 @@ export function defineRuntimeShot(
           .at(from)
           .run((c) => targetVel.components[axis].assign(vel, c)),
       );
-    launcherPos.readEntity(from, Path.Entity.Pos, POS_SCALE, { ctx });
+    launcherPos.scaled(POS_SCALE).set(from.pos, { ctx });
 
     // Per axis: v = (target + vel*ticks - launcher - G) * V_SCALE / A
     //
@@ -142,15 +141,7 @@ export function defineRuntimeShot(
     }
 
     ctx.execute().at(from).run(spawnShell);
-    velocity.storeEntity(
-      shotSelector(),
-      Path.Entity.Motion,
-      "double",
-      1 / V_SCALE,
-      {
-        ctx,
-      },
-    );
+    shotSelector().motion.set(velocity.scaled(V_SCALE));
     shotSelector().tags.remove(shotTag);
     ctx.return_(1);
   });

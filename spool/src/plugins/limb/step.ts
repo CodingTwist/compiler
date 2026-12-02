@@ -1,15 +1,5 @@
 // Feet: body-frame points to world, planting, and stepping to the ground.
-import {
-  BLOCK_TAGS,
-  Block,
-  NbtPath,
-  Path,
-  Pos,
-  and,
-  math,
-  not,
-  Unit,
-} from "@helix-mc/helix";
+import { BLOCK_TAGS, Block, Pos, and, math, not } from "@helix-mc/helix";
 import type { FunctionContext, FunctionRef, ScoreVec3 } from "@helix-mc/helix";
 import type { LimbState } from "./state";
 import type { Local } from "./types";
@@ -20,11 +10,8 @@ const PROBE_DEPTH = 5;
 
 /** Reads the executing body's position and yaw. */
 export function readBody(s: LimbState, ctx: FunctionContext): void {
-  s.body.readEntity(ctx.self, Path.Entity.Pos, { ctx });
-  ctx
-    .execute()
-    .storeResultScore(s.yaw)
-    .run((c) => c.self.data.get(NbtPath("Rotation[0]"), Unit.MM));
+  s.body.set(ctx.self.pos, { ctx });
+  s.yaw.set(ctx.self.rotation.yaw, ctx);
   math`sin(${s.yaw} * ${Math.PI / 180})`.into(s.sin, ctx);
   math`cos(${s.yaw} * ${Math.PI / 180})`.into(s.cos, ctx);
 }

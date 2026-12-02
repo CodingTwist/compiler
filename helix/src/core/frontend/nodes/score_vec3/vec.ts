@@ -7,7 +7,6 @@ import type { Selector } from "../selector";
 import type { NbtPath } from "../../../values/nbt";
 import type { Vec3View } from "../data-view/vectors";
 // Type-only, to avoid the import cycle (see CLAUDE.md).
-import type { StoreNumType } from "../../../commands/execute";
 import { ScoreVec3Ops } from "./ops";
 
 /** Axis names, in component order. */
@@ -55,29 +54,6 @@ export class ScoreVec3<S extends number = number> extends ScoreVec3Ops<S> {
   }
 
   /**
-   * Reads a 3-element NBT list on `who` into this vector, scaled to integers:
-   *
-   *   v.readEntity(target, Path.Entity.Pos, 100)   // centi-blocks
-   */
-  readEntity(
-    who: Selector,
-    path: NbtPath,
-    scaleOrOpts?: number | ScoreVec3NbtOptions,
-    maybeOpts?: ScoreVec3NbtOptions,
-  ): this {
-    const [scale, opts] = split(scaleOrOpts, maybeOpts, this.x.scale);
-    const ctx = emitInto(opts.ctx);
-    this.components.forEach((score, axis) => {
-      const chain = ctx.execute();
-      if (opts.at) chain.at(opts.at);
-      chain
-        .storeResultScore(score)
-        .run((c) => who.data.get(path.index(axis), scale));
-    });
-    return this;
-  }
-
-  /**
    * Reads a 3-number view into this vector, at its scale:
    *
    *   vec.set(ctx.self.pos)
@@ -113,30 +89,6 @@ export class ScoreVec3<S extends number = number> extends ScoreVec3Ops<S> {
       chain
         .storeResultScore(score)
         .run((c) => c.storage(storage).get(path.index(axis), scale));
-    });
-    return this;
-  }
-
-  /**
-   * Writes this vector into a 3-element NBT list on `who`, scaled back to fractions:
-   *
-   *   v.storeEntity(shot, Path.Entity.Motion, "double", 1 / 10000)
-   */
-  storeEntity(
-    who: Selector,
-    path: NbtPath,
-    type: StoreNumType,
-    scaleOrOpts?: number | ScoreVec3NbtOptions,
-    maybeOpts?: ScoreVec3NbtOptions,
-  ): this {
-    const [scale, opts] = split(scaleOrOpts, maybeOpts, 1 / this.x.scale);
-    const ctx = emitInto(opts.ctx);
-    this.components.forEach((score, axis) => {
-      const chain = ctx.execute();
-      if (opts.at) chain.at(opts.at);
-      chain
-        .storeResultEntity(who, path.index(axis), type, scale)
-        .run((c) => score.get(c));
     });
     return this;
   }

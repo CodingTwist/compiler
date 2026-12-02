@@ -1,5 +1,5 @@
 // Per-player grapple state that survives between ticks.
-import { Objective, Path, ScoreVec3, Selector } from "@helix-mc/helix";
+import { Objective, ScoreVec3, Selector } from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
 import type { PlayerMotion } from "../../player_motion";
 import { POS_PER_BLOCK } from "../tuning";
@@ -60,7 +60,7 @@ export function createStateRepository(d: StateRepositoryDeps) {
     who: Selector,
     into: ScoreVec3,
   ): void => {
-    into.readEntity(who, Path.Entity.Pos, POS_PER_BLOCK, { ctx });
+    into.scaled(POS_PER_BLOCK).set(who.pos, { ctx });
   };
 
   // The objectives `grapple/init` must create, in a stable order.

@@ -1,4 +1,4 @@
-import { Datapack, Path, Range, ScoreVec3, Selector } from "@helix-mc/helix";
+import { Datapack, Range, ScoreVec3, Selector } from "@helix-mc/helix";
 import type { FunctionRef, Objective } from "@helix-mc/helix";
 import { AXES, OBJECTIVE, POS_SCALE } from "./constants";
 
@@ -35,12 +35,13 @@ export function targetVelocity(caller: Datapack): Tracker {
   const ttl = dp.objective(`${OBJECTIVE}.ttl`);
   const me = () => Selector.self();
   /** The three objectives as one `@s`-bound vector. */
-  const vec = (o: Objective[]) => ScoreVec3.from((_, i) => o[i].score(me()));
+  const vec = (o: Objective[]) =>
+    ScoreVec3.from((_, i) => o[i].score(me())).scaled(POS_SCALE);
 
   // Seed the previous position on enrol, or a returning player's first diff would be huge.
   const init = dp.createFunction("track_init");
   init.build((ctx) => {
-    vec(prev).readEntity(me(), Path.Entity.Pos, POS_SCALE, { ctx });
+    vec(prev).set(me().pos);
     for (const axis of vec(vel).components) axis.set(0);
   });
 
@@ -59,8 +60,8 @@ export function targetVelocity(caller: Datapack): Tracker {
     // Subtract before overwriting the previous position.
     const v = vec(vel);
     const then = vec(prev);
-    v.readEntity(me(), Path.Entity.Pos, POS_SCALE, { ctx }).sub(then, ctx);
-    then.readEntity(me(), Path.Entity.Pos, POS_SCALE, { ctx });
+    v.set(me().pos).sub(then, ctx);
+    then.set(me().pos);
     // Nobody has shot at them in a while - stop paying for them.
     const left = ttl.score(me());
     left.remove(1);

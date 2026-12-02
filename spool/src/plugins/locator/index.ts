@@ -71,8 +71,7 @@ export function locator(dp: Datapack): Locator {
           .storeResultStorage(storage, BUFFER.index(axis), "double", 1 / scale)
           .run((c) => score.get(c)),
       );
-      selector().data
-        .set(Path.Entity.Pos, ctx.storage(storage).at(BUFFER));
+      selector().data.set(Path.Entity.Pos, ctx.storage(storage).at(BUFFER));
     },
     toEyes: (ctx) =>
       ctx
@@ -80,7 +79,7 @@ export function locator(dp: Datapack): Locator {
         .anchored(EntityAnchor.EYES)
         .positioned(Pos.local(0, 0, 0))
         .run((b) => b.teleport(selector(), Pos.here())),
-    read: (ctx, into) => into.readEntity(selector(), Path.Entity.Pos, { ctx }),
+    read: (ctx, into) => into.set(selector().pos, { ctx }),
   };
   locators.set(dp.root, loc);
   return loc;

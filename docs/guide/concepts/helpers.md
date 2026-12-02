@@ -20,12 +20,12 @@ Verbs that replace common hand-written `execute` chains, tags and score round tr
 | `sel.inventory.giveLoot(table)`, `.giveKill(victim)`, `.giveMine(pos, tool?)`                            | `loot give ... loot/kill/mine`                                     | the matching command                                         |
 | `sel.sendMessage(text)`                                                                                  | `tellraw`                                                          | the same                                                     |
 | `sel.tags.add(t)`, `.remove(t)`, `.has(t)`                                                               | `tag add`, `tag remove`, `if entity <sel>[tag=t]`                  | the matching command                                         |
-| `sel.effects.give(e, s?, amp?, hide?)`, `.giveInfinite(...)`, `.clear(e?)`, `.has(e)` (`@s` only)         | `effect give`, `effect clear`, inline `if predicate`               | the matching command                                         |
+| `sel.effects.give(e, s?, amp?, hide?)`, `.giveInfinite(...)`, `.clear(e?)`, `.has(e)` (`@s` only)        | `effect give`, `effect clear`, inline `if predicate`               | the matching command                                         |
 | `sel.gamemode.set(m)`, `.is(m)`                                                                          | `gamemode`, `if entity <sel>[gamemode=m]`                          | the matching command                                         |
 | `sel.advancements.grant(a, c?)`, `.revoke(a, c?)`, `.has(a)`                                             | `advancement grant/revoke ... only`                                | the matching command                                         |
 | `sel.recipes.give(r?)`, `.take(r?)`                                                                      | `recipe give/take` (`*` when left out)                             | the matching command                                         |
 | `sel.xp.addLevels(n)`, `.addPoints(n)`, `.setLevels(n)`, `.setPoints(n)`, `.getLevels()`, `.getPoints()` | `experience add/set/query`                                         | the matching command                                         |
-| `sel.team.join(t)`, `.leave()`, `.is(t)`; `t` from `dp.team(name, opts)` or `Team.of(name)`            | `team join`, `team leave`, `if entity <sel>[team=t]`               | the matching command                                         |
+| `sel.team.join(t)`, `.leave()`, `.is(t)`; `t` from `dp.team(name, opts)` or `Team.of(name)`              | `team join`, `team leave`, `if entity <sel>[team=t]`               | the matching command                                         |
 | `sel.data`                                                                                               | `data get/merge/modify/remove entity`                              | the matching command                                         |
 | `sel.sendActionbar(text)`, `sel.sendTitle(title, sub?, times?)`, `sel.showDialog(d)`                     | `title actionbar`, `title times`/`subtitle`/`title`, `dialog show` | the same                                                     |
 
@@ -63,15 +63,16 @@ dp.createFunction("place").build((ctx) => {
 
 ## Scores and NBT
 
-| Helper                                   | Instead of                                                       | Emits                                             |
-| ---------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------- |
-| `score.countDown()`                      | `ctx.if(cd.atLeast(1), () => cd.remove(1))`                      | `execute if score ... matches 1.. run ... remove` |
-| `score.storeEntity(who, path, type, k?)` | `execute store result entity ... <type> <1/scale> run ... get`   | the same, at the score's scale                    |
-| `score.readEntity(who, path)`            | `execute store result score ... run data get entity ... <scale>` | the same                                          |
-| `view.set(score, type?)`                 | a store chain into storage, an entity or a block                 | the same; a scaled score is stored as a double    |
-| `StorageData<T>(storage).a.b.set(...)`   | hand-typed NBT paths                                             | `data modify ...`, with the path checked by `T`   |
-| `list.forEach((c, el) => ...)`           | copying a list and looping over its head by hand                 | a copy in `helix:each` and a `while` loop         |
-| `ctx.let(init?)`                         | picking a fake-player holder name                                | a slot on `helix.var`                             |
+| Helper                                     | Instead of                                                       | Emits                                               |
+| ------------------------------------------ | ---------------------------------------------------------------- | --------------------------------------------------- |
+| `score.countDown()`                        | `ctx.if(cd.atLeast(1), () => cd.remove(1))`                      | `execute if score ... matches 1.. run ... remove`   |
+| `sel.pos.y.get(Unit.MM)`, `sel.pos.get(k)` | `execute store result score ... run data get entity ... <scale>` | the same, into new locals (a `ScoreVec3` for `pos`) |
+| `score.set(sel.rotation.yaw)`              | the same read into a score you already have                      | the same, at the score's scale                      |
+| `sel.motion.x.set(score, { scale? })`      | `execute store result entity ... <type> <1/scale> run ... get`   | the same, as the view's number type                 |
+| `view.set(score, type?)`                   | a store chain into storage, an entity or a block                 | the same; a scaled score is stored as a double      |
+| `StorageData<T>(storage).a.b.set(...)`     | hand-typed NBT paths                                             | `data modify ...`, with the path checked by `T`     |
+| `list.forEach((c, el) => ...)`             | copying a list and looping over its head by hand                 | a copy in `helix:each` and a `while` loop           |
+| `ctx.let(init?)`                           | picking a fake-player holder name                                | a slot on `helix.var`                               |
 
 ## Control flow and time
 
