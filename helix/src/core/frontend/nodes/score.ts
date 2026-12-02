@@ -12,11 +12,7 @@ import { currentContext, type EmitContext } from "../context/ambient";
 import { Objective } from "./objective";
 import { FunctionContext } from "../context";
 import { ScoreTarget } from "../../values/score_target";
-import type { Selector } from "./selector";
-import type { NbtPath } from "../../values/nbt";
 import type { NbtView } from "./data-view/view";
-// Type-only, to avoid the import cycle (see CLAUDE.md).
-import type { StoreNumType } from "../../commands/execute";
 
 /** A scoreboard slot; `S` is its {@link Score.scale}, so hovers and mismatched ops show the units. */
 export class Score<S extends number = number>
@@ -194,30 +190,6 @@ export class Score<S extends number = number>
   /** `scoreboard players get <this>`: the score as the command's result. */
   get(ctx?: FunctionContext): this {
     this.emitter(ctx).emit(playersNode("get", this));
-    return this;
-  }
-
-  /** Reads the number at `path` on `who` into this, at this slot's scale. */
-  readEntity(who: Selector, path: NbtPath, ctx?: FunctionContext): this {
-    (this.emitter(ctx) as FunctionContext)
-      .execute()
-      .storeResultScore(this)
-      .run((c) => who.data.get(path, this.scale));
-    return this;
-  }
-
-  /** Writes this to `path` on `who` as a real number, times a unitless `factor`. */
-  storeEntity(
-    who: Selector,
-    path: NbtPath,
-    type: StoreNumType = "double",
-    factor = 1,
-    ctx?: FunctionContext,
-  ): this {
-    (this.emitter(ctx) as FunctionContext)
-      .execute()
-      .storeResultEntity(who, path, type, factor / this.scale)
-      .run((c) => this.get(c));
     return this;
   }
 

@@ -17,27 +17,17 @@ describe("single-target arguments", () => {
     expect(() =>
       build(
         (ctx) =>
-          void ctx
-            .damage()
-            .by(
-              Selector.allPlayers(),
-              2,
-              DamageType.MOB_ATTACK,
-              Selector.self(),
-            ),
+          void Selector.allPlayers().health.damage(2, DamageType.MOB_ATTACK, {
+            by: Selector.self(),
+          }),
       ),
-    ).toThrow("`damage` takes one entity");
+    ).toThrow("`health.damage` takes one entity");
     expect(
       build(
         (ctx) =>
-          void ctx
-            .damage()
-            .by(
-              Selector.allEntities().limit(1),
-              2,
-              DamageType.MOB_ATTACK,
-              Selector.nearest(),
-            ),
+          void Selector.allEntities()
+            .limit(1)
+            .health.damage(2, DamageType.MOB_ATTACK, { by: Selector.nearest() }),
       ),
     ).toBe("damage @e[limit=1] 2 minecraft:mob_attack by @p");
   });

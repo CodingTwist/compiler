@@ -200,22 +200,14 @@ function defineGui<K extends string>(
       .execute()
       .ifBlock(Pos.here(), unfilled)
       .unlessItemsBlock(Pos.here(), "container.*", Item.ANY)
-      .run((b) =>
-        b
-          .data()
-          .merge()
-          .block(Pos.here(), Barrel({ customName: title, items })),
+      .run(() =>
+        Pos.here().data.mergeAll(Barrel({ customName: title, items })),
       );
     const ours = () =>
       ctx
         .execute()
         .ifItemsBlock(Pos.here(), Slot.container(layout.idSlot), spec.filler);
-    ours().run((b) =>
-      b
-        .data()
-        .merge()
-        .block(Pos.here(), Barrel({ customName: title })),
-    );
+    ours().run(() => Pos.here().data.mergeAll(Barrel({ customName: title })));
     ours()
       .align("xyz")
       .positioned(Pos.rel(0.5, 1.5, 0.5))
@@ -275,9 +267,7 @@ function defineGui<K extends string>(
     ctx
       .execute()
       .ifItems(Selector.self(), Slot.CONTENTS, Item.BARREL.named(title))
-      .run((b) =>
-        Selector.self().slot(Slot.CONTENTS).replace(placer),
-      );
+      .run((b) => Selector.self().slot(Slot.CONTENTS).replace(placer));
     for (const item of locked)
       ctx
         .execute()

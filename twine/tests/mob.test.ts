@@ -563,7 +563,7 @@ describe("difficulty", () => {
       .onDifficulty((ctx, _dp, level) => ctx.say(`now ${level}`))
       .onTick((ctx, _dp, m) =>
         m.byDifficulty(ctx, (c, level) =>
-          c.damage(Selector.nearest(), DIFFICULTY_IDS[level] * 4),
+          Selector.nearest().health.damage(DIFFICULTY_IDS[level] * 4),
         ),
       )
       .toModule("brute");

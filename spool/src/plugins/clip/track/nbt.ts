@@ -42,10 +42,7 @@ export class NbtTrack implements Track {
       typeof v === "number"
         ? Float(round6(v))
         : (v as Vec3).map((n) => Float(round6(n)));
-    ctx
-      .data()
-      .merge()
-      .entity(this.selector, Nbt(nest(this.path, leaf)));
+    this.selector.data.mergeAll(Nbt(nest(this.path, leaf)));
   }
 
   emitSmooth(): void {

@@ -49,8 +49,10 @@ describe("Score verbs", () => {
     const dp = new Datapack("p", v26_2);
     const y = new Objective("s").score(ScoreTarget("#y")).scaled(1000);
     dp.public("f").build(() => {
-      y.readEntity(Selector.self(), NbtPath("Pos[1]"));
-      y.storeEntity(Selector.self(), NbtPath("Motion[1]"), "double", 2);
+      y.set(Selector.self().data.view(NbtPath("Pos[1]")));
+      Selector.self()
+        .data.view(NbtPath("Motion[1]"), "double")
+        .set(y, { scale: 2 });
     });
     dp.report();
     expect(dp.files.get("f")!.split("\n")).toEqual([

@@ -56,17 +56,61 @@ export class Vec3View {
    * Copies `src` exactly, or, with options, each axis scaled. A score vector is stored in
    * real units.
    */
-  set(src: Vec3View | ScoreVec3, opts?: ScaledSet): this {
-    if (src instanceof Vec3View && !opts) this.list.set(src.list);
+  set(src: Vec3View | ScoreVec3, opts?: ScaledSet): this;
+  /**
+   * Teleports the entities to `to`, which works on players too, optionally turning them.
+   *
+   *   ctx.self.pos.set(Pos.local(0, 0, 1));
+   *   ctx.self.pos.set(Pos.here(), { facing: prey(), anchor: EntityAnchor.EYES });
+   */
+  set(to: Pos, turn?: Turn): this;
+  set(src: Vec3View | ScoreVec3 | Pos, opts?: ScaledSet | Turn): this {
+    if (src instanceof PosValue) {
+      this.teleport(src, opts as Turn | undefined);
+      return this;
+    }
+    const scaled = opts as ScaledSet | undefined;
+    if (src instanceof Vec3View && !scaled) this.list.set(src.list);
     else
       for (const i of [0, 1, 2])
         this.at(i).set(
           src instanceof Vec3View ? src.at(i) : src.components[i],
-          opts ?? {},
+          scaled ?? {},
         );
     return this;
   }
+
+  private teleport(to: Pos, turn?: Turn): void {
+    const target = this.list.target;
+    if (target.kind !== "entity")
+      throw new Error("pos.set: only entities can be teleported");
+    const parts: CommandPart[] = [
+      litPart("teleport"),
+      argPart(target.locator as Selector),
+      argPart(to),
+    ];
+    if (!turn || !("facing" in turn)) {
+      if (turn?.rotation) parts.push(argPart(turn.rotation));
+    } else if (turn.facing instanceof PosValue)
+      parts.push(litPart("facing"), argPart(turn.facing));
+    else {
+      parts.push(
+        litPart("facing"),
+        litPart("entity"),
+        argPart(single(turn.facing as Selector, "pos.set")),
+      );
+      if (turn.anchor !== undefined) parts.push(argPart(turn.anchor));
+    }
+    const node = new TreeCommandNode("teleport", { effect: Effect.MOVES });
+    node.parts = parts;
+    emitInto(undefined, "pos").emit(node);
+  }
 }
+
+/** How a teleport turns the entity: to a rotation, or to face a point or another entity's `anchor`. */
+export type Turn =
+  | { rotation?: Pos }
+  | { facing: Pos | Selector; anchor?: EntityAnchor };
 
 /** An entity's `Rotation`, in degrees. */
 export class RotationView {

@@ -100,7 +100,7 @@ export function buildBarrelEdit(
         Selector.self().slot(Slot.CONTENTS).replace(show);
         b.execute()
           .at(Selector.allPlayers().tag(CLOSER).sort(Sort.NEAREST).limit(1))
-          .run((c) => void c.teleport(Selector.self(), Pos.here()));
+          .run(() => void Selector.self().pos.set(Pos.here()));
         Selector.self().tags.remove(GIVEN);
       });
     show.replace(AIR());

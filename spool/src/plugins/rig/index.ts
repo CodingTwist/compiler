@@ -119,7 +119,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
       ctx
         .execute()
         .as(roots().tag(fresh).distance(Range.atMost(1)))
-        .run((b) => b.ride().mount(b.self, vehicle()));
+        .run((b) => b.self.vehicle.set(vehicle()));
       if (mounted)
         ctx
           .execute()
@@ -145,7 +145,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
       // Off first, since a mob seats one passenger.
       rootOf(ctx).run((b) => {
         b.self.tags.add(old);
-        b.ride().dismount(b.self);
+        b.self.vehicle.clear();
       });
       this.summonOn(
         ctx,
@@ -160,8 +160,8 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         .on(Relation.PASSENGERS)
         .unlessEntity(ctx.self.tag(group))
         .run((b) => {
-          b.ride().dismount(b.self);
-          b.ride().mount(b.self, roots().tag(cur).limit(1));
+          b.self.vehicle.clear();
+          b.self.vehicle.set(roots().tag(cur).limit(1));
         });
       ctx
         .execute()
@@ -196,7 +196,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         c.execute()
           .on(Relation.VEHICLE)
           .on(Relation.VEHICLE)
-          .run((b) => b.damage(b.self, relay.damage, relay.type));
+          .run((b) => b.self.health.damage(relay.damage, relay.type));
         // ponytail: one relayed hit per poll - the record only keeps the last one.
         c.self.data.remove(NbtPath("attack"));
       });
@@ -228,13 +228,9 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         chain.on(Relation.PASSENGERS);
         if (i !== 0) chain.on(Relation.PASSENGERS);
         chain.run((b) =>
-          b
-            .data()
-            .merge()
-            .entity(
-              b.self.tag(`${group}_${i}`),
-              displayPose(pose(i), duration),
-            ),
+          b.self
+            .tag(`${group}_${i}`)
+            .data.mergeAll(displayPose(pose(i), duration)),
         );
       }
     },

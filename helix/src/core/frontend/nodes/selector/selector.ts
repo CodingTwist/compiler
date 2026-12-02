@@ -17,6 +17,8 @@ import { AdvancementsRef } from "../advancements";
 import { TeamRef } from "../team";
 import { RecipesRef } from "../recipes";
 import { XpRef } from "../xp";
+import { VehicleRef } from "../vehicle";
+import { HealthRef } from "../health";
 import { NbtHolder } from "../nbt-holder";
 import type { RotationView, Vec3View } from "../data-view/vectors";
 import { Path } from "../../../values/paths";
@@ -155,12 +157,22 @@ export class Selector extends SelectorFilters {
     return new XpRef(this);
   }
 
+  /** What this entity rides. See {@link VehicleRef}. */
+  get vehicle(): VehicleRef {
+    return new VehicleRef(this);
+  }
+
+  /** This entity's health. See {@link HealthRef}. */
+  get health(): HealthRef {
+    return new HealthRef(this);
+  }
+
   /** This entity's NBT, read and written with `data`. */
   get data(): NbtHolder {
     return new NbtHolder(undefined, { kind: "entity", locator: this });
   }
 
-  /** This entity's position (`Pos`), in blocks. Players' can be read but not written. */
+  /** This entity's position (`Pos`), in blocks. Move players with `set(Pos)`. */
   get pos(): Vec3View {
     return this.data.vec3(Path.Entity.Pos, "double");
   }

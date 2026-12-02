@@ -575,14 +575,16 @@ rebuild the handler map per version.
 - **Target handles hang off the target.** If something can be both checked and changed, it's a
   noun handle on the `Selector` (or `Pos`): `ctx.self.slot(Slot.MAINHAND)`, `.attribute(attr)`,
   `.postEffects`, `.inventory`, `.tags`, `.effects`, `.gamemode`, `.advancements`, `.team`, `.recipes`, `.xp`, `.data`
-  (entity NBT). Use a name that can't be read as a filter; the filters that clashed are
+  (entity NBT; `Pos.data` for block entities, `data.view(path)` for one value), `.pos`/`.motion`/`.rotation`
+  (`pos.set(Pos, turn?)` is `teleport`, `rotation.set/face` is `rotate`), `.vehicle` (`ride`), `.health`
+  (`damage`). Use a name that can't be read as a filter; the filters that clashed are
   `inGamemode`/`onTeam`. Checks (`has`/`is`) build on a `sel.copy()`, since filters change a selector in
   place. A check with no selector filter uses an inline `Predicate` in `ifPredicate` (1.20.5+);
-  a predicate sees only the executor, so those are `@s`-only (`effects.has`). If there's nothing to read back (kill, tp, playsound, summon), it stays `ctx.<cmd>()`, except
+  a predicate sees only the executor, so those are `@s`-only (`effects.has`). If there's nothing to read back (kill, playsound, summon), it stays `ctx.<cmd>()`, except
   messages to players, which are plain methods: `sel.sendMessage` (`tellraw`), `sendActionbar`,
   `sendTitle`, `showDialog`. Players-only verbs build through `Selector.buildPlayers`, which refuses
   `@e`/`@n` without `type=player`. A handle file builds its `TreeCommandNode` itself when the old
-  generated command is gone (`tag`, `effect`, `gamemode`, `recipe`, `experience` are in `HAND_WRITTEN_ELSEWHERE`), or calls
+  generated command is gone (`tag`, `effect`, `gamemode`, `recipe`, `experience`, `rotate`, `teleport`, `ride`, `damage` are in `HAND_WRITTEN_ELSEWHERE`), or calls
   `ctx.<cmd>()` when that command still has other verbs (`advancement`, `team`, `title`, `dialog`, `loot`).
   Handles on `Selector` are real class methods, not
   augmentations: once helix augments `Selector` itself, TS stops merging consumers'

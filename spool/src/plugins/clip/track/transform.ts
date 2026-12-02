@@ -185,10 +185,7 @@ export class TransformTrack implements Track {
         : moved;
       const scale = this.scaleTo ? lerpVec3(m.scale, this.scaleTo, u) : m.scale;
       const left = this.spinAxis ? q : m.leftRotation;
-      ctx
-        .data()
-        .merge()
-        .entity(m.selector, transformNbt(translation, scale, left, interp));
+      m.selector.data.mergeAll(transformNbt(translation, scale, left, interp));
     }
   }
 
@@ -206,10 +203,9 @@ export class TransformTrack implements Track {
       const left = reverse
         ? m.leftRotation
         : (this.rotateToQ ?? m.leftRotation);
-      ctx
-        .data()
-        .merge()
-        .entity(m.selector, transformNbt(translation, scale, left, duration));
+      m.selector.data.mergeAll(
+        transformNbt(translation, scale, left, duration),
+      );
     }
   }
 }

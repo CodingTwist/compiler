@@ -101,7 +101,7 @@ export function buildCarry(
 
   // Run as the cart, already at the player's eyes and with their rotation.
   const carried = g.createFunction("carried").build((ctx) => {
-    ctx.teleport(Selector.self(), Pos.here());
+    Selector.self().pos.set(Pos.here());
     keepLook(ctx);
     Selector.self().tags.add(HELD);
     found.set(1);

@@ -203,7 +203,7 @@ test("lines that could change what the prefix picks are left apart", () => {
         .run((b) => b.say("a"));
       c.execute()
         .at(self())
-        .run((b) => b.teleport(self(), Pos.rel(0, 1, 0)));
+        .run(() => self().pos.set(Pos.rel(0, 1, 0)));
       c.execute()
         .at(self())
         .run((b) => b.say("c"));
@@ -232,7 +232,7 @@ test("lines that could change what the prefix picks are left apart", () => {
   };
   // Calls are followed: `mover` teleports through `deep`.
   const deep = mover.public("zzzprivate/deep");
-  deep.build((c) => c.teleport(self(), Pos(0, 0, 0)));
+  deep.build(() => self().pos.set(Pos(0, 0, 0)));
   const callsMover = mover.public("zzzprivate/mover");
   callsMover.build((c) => {
     c.say("hi");
@@ -310,7 +310,7 @@ test("a blocking line ends one group and the rest still groups", () => {
       .run((b) => b.say("a"));
     c.execute()
       .at(self())
-      .run((b) => b.teleport(self(), Pos.rel(0, 1, 0)));
+      .run(() => self().pos.set(Pos.rel(0, 1, 0)));
     for (const s of ["b", "c", "d"])
       c.execute()
         .at(self())

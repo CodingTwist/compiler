@@ -12,7 +12,12 @@ import {
   Unit,
   math,
 } from "@helix-mc/helix";
-import type { FunctionContext, Score, ScoreVec3, Storage } from "@helix-mc/helix";
+import type {
+  FunctionContext,
+  Score,
+  ScoreVec3,
+  Storage,
+} from "@helix-mc/helix";
 import type { LimbState } from "./state";
 
 /**
@@ -141,8 +146,7 @@ export function summonBones(s: LimbState, ctx: FunctionContext): void {
         .distance(near),
     )
     .run((b) => {
-      b.ride().mount(
-        b.self,
+      b.self.vehicle.set(
         Selector.allEntities().tag(root).distance(seat).limit(1),
       );
       b.self.tags.remove(fresh);
@@ -165,11 +169,10 @@ export function poseBones(s: LimbState, ctx: FunctionContext): void {
         .ifEntity(ctx.self.tag(s.boneTag(i, k)))
         // ponytail: one passenger scan per bone; one dispatch per passenger if legs get many bones.
         .run((b) =>
-          b.self.data
-            .merge(
-              NbtPath("{}"),
-              b.storage(s.frames).at(NbtPath(s.boneKey(i, k))),
-            ),
+          b.self.data.merge(
+            NbtPath("{}"),
+            b.storage(s.frames).at(NbtPath(s.boneKey(i, k))),
+          ),
         ),
     ),
   );

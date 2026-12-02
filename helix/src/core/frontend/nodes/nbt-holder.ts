@@ -10,9 +10,11 @@ import { Nbt, NbtPath } from "../../values";
 import type { FunctionContext } from "../context";
 import { NbtRef } from "./nbt_ref";
 import { ItemListView } from "./data-view/items";
+import { NbtView } from "./data-view/view";
 import { RotationView, Vec3View } from "./data-view/vectors";
 import type { StoreNumType } from "../../commands/execute";
 import { emitInto } from "./item-slot";
+import { PosValue } from "../../values/pos";
 
 const opt = (x: NbtPath | undefined): ArgInput | undefined =>
   x !== undefined ? x : undefined;
@@ -46,6 +48,11 @@ export class NbtHolder {
   /** The item list at `path` (default `Items`), e.g. a container's contents. */
   items(path: NbtPath = NbtPath("Items")): ItemListView {
     return new ItemListView(this.target, path);
+  }
+
+  /** The value at `path`, stored as `num` when it's a number. */
+  view(path: NbtPath, num?: StoreNumType): NbtView {
+    return new NbtView(this.target, path, num);
   }
 
   /** The 3-number list at `path` (like `Pos`), stored as `num`. */
@@ -131,3 +138,16 @@ export class NbtHolder {
     );
   }
 }
+
+declare module "../../values/pos" {
+  interface PosValue {
+    /** The block entity's NBT here, read and written with `data`. */
+    readonly data: NbtHolder;
+  }
+}
+
+Object.defineProperty(PosValue.prototype, "data", {
+  get(this: PosValue) {
+    return new NbtHolder(undefined, { kind: "block", locator: this });
+  },
+});

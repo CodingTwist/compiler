@@ -103,4 +103,20 @@ describe("entity vector views", () => {
       "rotate @s facing entity @e[limit=1,type=minecraft:marker] eyes",
     ]);
   });
+
+  it("teleports with pos.set(Pos), many entities and players included", () => {
+    expect(
+      lines(() => {
+        self().pos.set(Pos.local(0, 0, 1));
+        Selector.allPlayers().pos.set(Pos(0, 64, 0), { rotation: Pos(90, 0) });
+        self().pos.set(Pos.here(), { facing: Pos(0, 64, 0) });
+        self().pos.set(Pos.here(), { facing: marker(), anchor: EntityAnchor.EYES });
+      }),
+    ).toEqual([
+      "teleport @s ^ ^ ^1",
+      "teleport @a 0 64 0 90 0",
+      "teleport @s ~ ~ ~ facing 0 64 0",
+      "teleport @s ~ ~ ~ facing entity @e[limit=1,type=minecraft:marker] eyes",
+    ]);
+  });
 });

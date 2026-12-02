@@ -27,13 +27,13 @@ export function defineMath(I: PlayerMotionInternals): void {
 
   // --- math/global/store_reference_vectors -------------------------
   fStoreRefVectors.build((ctx) => {
-    ctx.teleport(self(), Pos.local(1, 0, 0));
+    self().pos.set(Pos.local(1, 0, 0));
     ctx.storage(temp).set(VEC.i, self().data.at(POS));
-    ctx.teleport(self(), Pos.local(0, 1, 0));
+    self().pos.set(Pos.local(0, 1, 0));
     ctx.storage(temp).set(VEC.j, self().data.at(POS));
-    ctx.teleport(self(), Pos.local(0, 0, 1));
+    self().pos.set(Pos.local(0, 0, 1));
     ctx.storage(temp).set(VEC.k, self().data.at(POS));
-    ctx.teleport(self(), Pos.exact(0, 0, 0), Pos.exact(0, 0));
+    self().pos.set(Pos.exact(0, 0, 0), { rotation: Pos.exact(0, 0) });
   });
 
   // --- math/global/convert_to_local (no-tp approximation) ----------

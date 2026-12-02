@@ -78,7 +78,7 @@ export function locator(dp: Datapack): Locator {
         .execute()
         .anchored(EntityAnchor.EYES)
         .positioned(Pos.local(0, 0, 0))
-        .run((b) => b.teleport(selector(), Pos.here())),
+        .run(() => void selector().pos.set(Pos.here())),
     read: (ctx, into) => into.set(selector().pos, { ctx }),
   };
   locators.set(dp.root, loc);

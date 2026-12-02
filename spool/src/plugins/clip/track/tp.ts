@@ -51,9 +51,9 @@ export class TpTrack implements Track {
     // `teleport <targets> <location>` isn't valid grammar, so use `execute as <sel> run
     // teleport <x y z>`.
     const tp = (p: Vec3) =>
-      this.selector.run((c) => c.teleport(undefined, Pos(p[0], p[1], p[2])))(
-        ctx,
-      );
+      this.selector.run(
+        () => void Selector.self().pos.set(Pos(p[0], p[1], p[2])),
+      )(ctx);
 
     if (!this.glide) {
       tp(sampleVec3(this.keys, f));
@@ -64,13 +64,9 @@ export class TpTrack implements Track {
     const i = this.keys.findIndex((k) => k.tick === f);
     if (i === -1) return;
     const next = this.keys[i + 1];
-    ctx
-      .data()
-      .merge()
-      .entity(
-        this.selector,
-        DisplayBase({ teleportDuration: next ? next.tick - f : 0 }),
-      );
+    this.selector.data.mergeAll(
+      DisplayBase({ teleportDuration: next ? next.tick - f : 0 }),
+    );
     tp(this.keys[i].value);
   }
 

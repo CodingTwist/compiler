@@ -248,7 +248,7 @@ describe("Clip: gliding tp track", () => {
       "data merge entity @e[tag=rig,limit=1] {teleport_duration:6}",
     );
     expect(fn(files, "zzzprivate/swoop/frame_0")).toContain(
-      "execute as @e[tag=rig,limit=1] run teleport 0 64 0",
+      "execute as @e[tag=rig,limit=1] run teleport @s 0 64 0",
     );
     expect(fn(files, "zzzprivate/swoop/frame_6")).toContain(
       "{teleport_duration:4}",

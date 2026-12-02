@@ -176,8 +176,8 @@ describe("ctx.execute() chain builder", () => {
 
   it("teleport resolves the targets+location overload (not the destination leaf)", () => {
     const [a, b] = render((ctx) => {
-      ctx.teleport(Selector.self(), Pos.local(1, 0, 0));
-      ctx.teleport(Selector.self(), Pos.exact(0, 0, 0), Pos.exact(0, 0));
+      Selector.self().pos.set(Pos.local(1, 0, 0));
+      Selector.self().pos.set(Pos.exact(0, 0, 0), { rotation: Pos.exact(0, 0) });
     });
     expect(a).toBe("teleport @s ^1 ^ ^");
     expect(b).toBe("teleport @s 0.0 0.0 0.0 0.0 0.0");

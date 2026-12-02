@@ -82,7 +82,7 @@ export function buildProbe(
       .execute()
       .at(loc.selector())
       .ifBlock(Pos.rel(0, -1, 0), AIR)
-      .run((b) => b.teleport(loc.selector(), Pos.rel(0, -1, 0)));
+      .run(() => void loc.selector().pos.set(Pos.rel(0, -1, 0)));
   ctx
     .execute()
     .at(loc.selector())

@@ -43,7 +43,7 @@ describe("Cutscene: compose clips + camera + events on one timeline", () => {
     // The master play and the smooth clip's play are each called once, so both are inlined into `go`.
     const play = fn(files, "go");
     expect(play).toContain("data merge entity @e[tag=door_0,limit=1"); // smooth clip kicked at 0
-    expect(play).toContain("execute as @a run teleport 0 100 0"); // frame 0 inlined
+    expect(play).toContain("execute as @a run teleport @s 0 100 0"); // frame 0 inlined
     expect(play).toContain(
       "schedule function anim:zzzprivate/intro/cam_0/frame_1 1 append",
     );
@@ -53,7 +53,7 @@ describe("Cutscene: compose clips + camera + events on one timeline", () => {
   it("camera interpolates the dolly via execute-as teleport", () => {
     // tick 2 of a 0..4 path [0,100,0]->[8,100,0] => x = 4
     expect(fn(files, "zzzprivate/intro/cam_0/frame_2")).toContain(
-      "execute as @a run teleport 4 100 0",
+      "execute as @a run teleport @s 4 100 0",
     );
   });
 });

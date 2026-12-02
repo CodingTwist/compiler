@@ -13,6 +13,9 @@ import {
   Selector,
   Team,
   Color,
+  DamageType,
+  Nbt,
+  NbtPath,
   v26_3,
 } from "../../../index";
 
@@ -145,5 +148,37 @@ describe("selector handles", () => {
     const text = [...dp.files.values()].join("\n");
     expect(text).toContain("team add red\nteam modify red color red\nteam modify red collisionRule never");
     expect(text).toContain("team join red @s");
+  });
+
+  it("mounts, dismounts and damages", () => {
+    const pig = Selector.allEntities().type(EntityType.PIG).limit(1);
+    const text = out(() => {
+      Selector.self().vehicle.set(pig);
+      Selector.self().vehicle.clear();
+      Selector.self().health.damage(2);
+      pig.health.damage(3, DamageType.FALL, { at: Pos(0, 64, 0) });
+      pig.health.damage(4, DamageType.ARROW, {
+        by: Selector.nearest(),
+        from: Selector.self(),
+      });
+    });
+    expect(text).toContain("ride @s mount @e[limit=1,type=minecraft:pig]");
+    expect(text).toContain("ride @s dismount");
+    expect(text).toContain("damage @s 2");
+    expect(text).toContain(
+      "damage @e[limit=1,type=minecraft:pig] 3 minecraft:fall at 0 64 0",
+    );
+    expect(text).toContain(
+      "damage @e[limit=1,type=minecraft:pig] 4 minecraft:arrow by @p from @s",
+    );
+  });
+
+  it("merges block and entity NBT, and views one path", () => {
+    const text = out(() => {
+      Pos.here().data.mergeAll(Nbt({ CustomName: "x" }));
+      Selector.self().data.view(NbtPath("Air"), "short").set(5);
+    });
+    expect(text).toContain('data merge block ~ ~ ~ {CustomName:"x"}');
+    expect(text).toContain("data modify entity @s Air set value 5");
   });
 });

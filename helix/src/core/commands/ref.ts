@@ -1,7 +1,7 @@
 // `ctx.ref(target, body)`: names an entity so it can be found again after `execute as` moves `@s`.
 //
 //   ctx.ref(Selector.self(), (c, mob) =>
-//     c.execute().as(Selector.allPlayers()).run((b) => b.damage().by(Selector.self(), 4, DamageType.MOB_ATTACK, mob())),
+//     c.execute().as(Selector.allPlayers()).run((b) => b.self.health.damage(4, DamageType.MOB_ATTACK, { by: mob() })),
 //   );
 import { FunctionNode } from "../ir/node";
 import { FunctionContext } from "../frontend/context";
