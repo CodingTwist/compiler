@@ -98,15 +98,14 @@ export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
       ctx
         .execute()
         .ifEntity(Selector.self().type(EntityType(c.type)))
-        .run((b) =>
-          Selector.self().data
-            .mergeAll(
-              Minecart({
-                displayState: Block("minecraft:jigsaw").state({
-                  orientation: c.at,
-                }),
+        .run(() =>
+          Selector.self().data.mergeAll(
+            Minecart({
+              displayState: Block("minecraft:jigsaw").state({
+                orientation: c.at,
               }),
-            ),
+            }),
+          ),
         );
     Selector.self().tags.add(DRAWN);
   });
@@ -120,7 +119,7 @@ export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
         .execute()
         .at(Selector.self())
         .as(fresh().distance(Range.atMost(8)))
-        .run((b) => b.call(draw)),
+        .run(() => draw.run()),
   );
   // ponytail: up to a second invisible for unplaced carts; a faster period if that shows.
   return dp.createFunction("tick", "tick").build((ctx) =>
@@ -128,7 +127,7 @@ export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
       c
         .execute()
         .as(fresh())
-        .run((b) => b.call(draw)),
+        .run(() => draw.run()),
     ),
   );
 }

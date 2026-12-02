@@ -83,7 +83,7 @@ export function defineRuntimeShot(
       );
     const shellFn = dp.public(opts.shellFunction);
     shellFn.build(spawnShell);
-    spawnShell = (c) => c.call(shellFn);
+    spawnShell = () => shellFn.run();
   }
 
   const shotFn = dp.createFunction(name);
@@ -97,7 +97,7 @@ export function defineRuntimeShot(
         .execute()
         .at(from)
         .as(to)
-        .run((c) => c.call(tracker.enroll));
+        .run(() => tracker.enroll.run());
     }
 
     // `at from` so `to` resolves from the thrower, not wherever the function runs.

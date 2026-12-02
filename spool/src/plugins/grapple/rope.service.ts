@@ -59,7 +59,7 @@ export function createRopeService(d: RopeDeps) {
         .anchored(EntityAnchor.EYES)
         .positioned(Pos.local(-0.4, -0.4, 1))
         .facingEntity(d.selectors.aimTarget(), EntityAnchor.FEET)
-        .run((b) => b.call(d.fn.rope));
+        .run(() => d.fn.rope.run());
       d.selectors.aimTarget().tags.remove("grapple._aim");
     },
   };

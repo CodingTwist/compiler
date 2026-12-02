@@ -1,6 +1,10 @@
 import "reflect-metadata";
 import { describe, expect, it } from "vitest";
-import { buildDatapack, type Datapack, type FunctionContext } from "@helix-mc/helix";
+import {
+  buildDatapack,
+  type Datapack,
+  type FunctionContext,
+} from "@helix-mc/helix";
 import { Module } from "../src/core/module.decorator";
 import { moduleFn } from "../src/core/module-fn";
 import { DatapackFactory } from "../src/core/factory";
@@ -22,8 +26,8 @@ class Caller {
     this.dp = dp;
   }
   onLoad(ctx: FunctionContext) {
-    ctx.call(bell(this.dp));
-    ctx.call(menu(this.dp));
+    bell(this.dp).run();
+    menu(this.dp).run();
   }
 }
 

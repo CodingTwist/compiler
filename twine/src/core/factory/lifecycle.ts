@@ -1,6 +1,11 @@
 // Per-area `activate`/`deactivate` functions, and per-module `rearm` functions.
 import { Range } from "@helix-mc/helix";
-import type { Datapack, FunctionContext, FunctionRef, Dimension } from "@helix-mc/helix";
+import type {
+  Datapack,
+  FunctionContext,
+  FunctionRef,
+  Dimension,
+} from "@helix-mc/helix";
 import type { ModuleRef } from "../module.interface";
 import type { ActiveFlags, ModuleSwitches } from "../flags";
 import { getEventHandlers, type EventLatches } from "../events";
@@ -93,11 +98,11 @@ export function buildLifecycle({
       ctx
         .execute()
         .ifScoreMatches(flags.score(meta.name), Range.exactly(0))
-        .run((c) => c.call(activate));
+        .run(() => activate.run());
     });
     const enter = own("enter");
     enter.build((ctx) => {
-      ctx.call(place);
+      place.run();
       if (instance.onEnter) inDimension(ref, ctx, (c) => instance.onEnter!(c));
     });
     enterOf.set(ref, enter);
@@ -112,7 +117,7 @@ export function buildLifecycle({
       (h) => h.opts.once !== false,
     );
     if (latched.length === 0) continue;
-    dp.createFunction(`${graph.paths.get(ref)!}/rearm`).build((ctx) => {
+    dp.createFunction(`${graph.paths.get(ref)!}/rearm`).build(() => {
       for (const h of latched) latches.score(meta.name, h.method!).set(0);
     });
   }

@@ -20,7 +20,7 @@ describe("mob", () => {
     expect(() => mob.summon).toThrow(/after the mob registers/);
     mob.register(dp.group("golem"));
     dp.public("tick", "tick").build((ctx) => mob.tick(ctx));
-    dp.public("wake").build((ctx) => ctx.call(mob.wake));
+    dp.public("wake").build(() => mob.wake.run());
     expect(mob.gestures.nod.getName()).toBe("golem/nod");
     expect(mob.preview().members).toHaveLength(1);
     const files = buildDatapack(dp);
@@ -46,7 +46,7 @@ describe("mob refresh", () => {
       Display(Block.STONE, { scale: [scale, scale, scale] }),
     ).build("golem");
     mob.register(dp.group("golem"));
-    dp.public("wake").build((ctx) => ctx.call(mob.wake));
+    dp.public("wake").build(() => mob.wake.run());
     const all = [...buildDatapack(dp)]
       .map(([k, v]) => `== ${k}\n${v}`)
       .join("\n");

@@ -66,12 +66,12 @@ export function useRelease(
         ctx
           .execute()
           .as(released)
-          .run((b) => b.call(release));
+          .run(() => release.run());
       else released.tags.remove(using);
       ctx
         .execute()
         .as(who().tag(now))
-        .run((b) => {
+        .run(() => {
           Selector.self().tags.add(using);
           Selector.self().tags.remove(now);
         });

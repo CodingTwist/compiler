@@ -27,9 +27,9 @@ dp.event("use_wand", Trigger.usingItem(wand), (ctx) => {
           Component(text("Recharging...").color(Color.GRAY)),
         ),
     )
-    .else((c) => {
+    .else(() => {
       cooldown.set(30);
-      c.call(cast);
+      cast.run();
     });
 });
 

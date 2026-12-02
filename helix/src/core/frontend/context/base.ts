@@ -1,6 +1,6 @@
 import { ASTNode, FunctionNode } from "../../ir/node";
-import { FunctionRef } from "../../function_ref";
 import { privateChild } from "../../private-fn";
+import { isBuildingInside } from "./ambient";
 
 // Child-name counters per function, not per context: each `build()` call makes a new
 // context, and two builds of one function (two `dp.tick`s) must not reuse `exec_0`.
@@ -15,7 +15,16 @@ export class ContextBase {
 
   /** Appends a raw IR node. For plugins; pack code shouldn't need it. */
   emit(node: ASTNode) {
+    this.guard();
     this.fn.push(node);
+  }
+
+  /** Throws when a branch of this context is being built, since the command would land outside it. */
+  private guard(): void {
+    if (isBuildingInside(this))
+      throw new Error(
+        `wrote to the context of ${this.fn.name} while one of its branches is being built; use the branch's context`,
+      );
   }
 
   /**
@@ -26,11 +35,6 @@ export class ContextBase {
     if (this.fn.nodes[this.fn.nodes.length - 1] !== node) return false;
     this.fn.nodes.pop();
     return true;
-  }
-
-  /** Runs another function here (`function <name>`). */
-  call(node: FunctionRef) {
-    this.fn.push(node.node);
   }
 
   /**

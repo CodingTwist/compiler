@@ -115,7 +115,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         ctx
           .execute()
           .as(vehicle())
-          .run((b) => b.call(mounted));
+          .run(() => mounted.run());
       // Reached through the vehicle, since mounting may have moved it.
       ctx
         .execute()
@@ -166,7 +166,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
       if (byRotate) chain.rotatedAs(ctx.self).rotated(Pos.rel(0, Pos.abs(0)));
       chain.on(Relation.PASSENGERS).ifEntity(ctx.self.tag(`${group}_0`));
       if (byRotate) chain.positionedAs(ctx.self);
-      chain.run((b) => b.call(one));
+      chain.run(() => one.run());
     },
     relayHits(ctx, relay) {
       // `on attacker` finds the hitter without reading NBT.
@@ -195,9 +195,9 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         .on(Relation.PASSENGERS)
         .ifEntity(ctx.self.tag(`${group}_hitbox`))
         .ifFunction(attacked)
-        .run((b) => b.call(hit));
+        .run(() => hit.run());
     },
-    markOrphans: (ctx) => roots().tags.add(orphan),
+    markOrphans: () => roots().tags.add(orphan),
     claim: (ctx) =>
       ctx
         .execute()

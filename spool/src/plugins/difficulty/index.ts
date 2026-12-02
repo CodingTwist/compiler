@@ -10,7 +10,7 @@
  *   dp.public("difficulty/easy").build(() => setDifficulty("easy"));
  *   // in game: /scoreboard players set #level twine.difficulty 3
  *
- *   ctx.call(byDifficulty(dp, "hit", (c, level) => Selector.nearest().health.damage(config[level].hitDamage)));
+ *   byDifficulty(dp, "hit", (c, level) => Selector.nearest().health.damage(config[level].hitDamage)).run();
  *   when: (c) => c.unlessScoreMatches(DIFFICULTY, Range.exactly(DIFFICULTY_IDS.easy))
  */
 import { Datapack, Objective, Range, ScoreTarget } from "@helix-mc/helix";

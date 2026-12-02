@@ -71,7 +71,7 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
     ctx
       .execute()
       .unlessEntity(ctx.self.tag(s.boned))
-      .run((b) => b.call(summon));
+      .run(() => summon.run());
     poseBones(s, ctx);
   });
 
@@ -79,8 +79,8 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
     update,
     pose,
     tick(ctx) {
-      ctx.call(update);
-      ctx.call(pose);
+      update.run();
+      pose.run();
     },
   };
 }

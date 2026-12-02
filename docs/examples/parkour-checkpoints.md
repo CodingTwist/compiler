@@ -45,7 +45,7 @@ dp.event(
   Trigger.enterBlock(Block.HEAVY_WEIGHTED_PRESSURE_PLATE),
   (ctx) => {
     ctx
-      .if(standingOn(START), (c) => c.call(start))
+      .if(standingOn(START), () => start.run())
       .elif(and(standingOn(CHECKPOINT_1), checkpoint.equal(0)), (c) => {
         checkpoint.set(1);
         c.title().actionbar(
@@ -60,8 +60,8 @@ dp.event(
           Component(text("Checkpoint 2").color(Color.YELLOW)),
         );
       })
-      .elif(and(standingOn(FINISH), checkpoint.equal(2)), (c) =>
-        c.call(finish),
+      .elif(and(standingOn(FINISH), checkpoint.equal(2)), () =>
+        finish.run(),
       );
   },
 );
@@ -73,8 +73,8 @@ dp.tick(() => {
     .forEach((p) => {
       timer.add(1);
       // y=-64 up to y=58 counts as fallen.
-      p.if(Detect.entity(Selector.self().yBand(-64, 122)), (c) =>
-        c.call(respawn),
+      p.if(Detect.entity(Selector.self().yBand(-64, 122)), () =>
+        respawn.run(),
       );
     });
 });
@@ -86,7 +86,7 @@ dp.tick(() => {
     .forEach((p) => {
       restart.set(0);
       p.teleport(Selector.self(), START);
-      p.call(start);
+      start.run();
     });
 });
 // @filename: course.ts

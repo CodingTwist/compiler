@@ -43,7 +43,7 @@ function markClicker(dp: Datapack, button: Item, i: number): FunctionRef {
           ctx
             .execute()
             .ifItems(Selector.self(), slot, button)
-            .run((b) => void Selector.self().tags.add(CLICKER));
+            .run(() => void Selector.self().tags.add(CLICKER));
       })),
     );
   return fn;
@@ -88,7 +88,7 @@ export function buildReconcile<K extends string>(
       ctx
         .execute()
         .as(near())
-        .run((b) => b.call(markClicker(dp, btn.button, i)));
+        .run(() => markClicker(dp, btn.button, i).run());
       near().inventory.clear(btn.button);
       btn.onClick(ctx, host, clicker());
       Selector.allPlayers().tag(CLICKER).tags.remove(CLICKER);
@@ -162,7 +162,7 @@ export function buildReconcile<K extends string>(
     if (!result || !take || !slotNbt) return;
     host.remember(ctx, slotNbt, changed);
     ctx.if(result.lacks(ANY()), () => changed.set(1));
-    ctx.if(and(ready.equal(1), changed.equal(1)), (c) => c.call(take));
+    ctx.if(and(ready.equal(1), changed.equal(1)), () => take.run());
   };
 
   const close = (ctx: FunctionContext) => {
@@ -178,16 +178,14 @@ export function buildReconcile<K extends string>(
       .storeResultScore(count)
       .when(host.slot("container.*").has(spec.filler))
       .done();
-    ctx.if(not(count.equal(layout.fillers.length)), (c) => c.call(repair));
+    ctx.if(not(count.equal(layout.fillers.length)), () => repair.run());
     layout.buttons.forEach((btn, i) =>
-      ctx.if(at(btn.at).lacks(btn.button), (c) => c.call(presses[i])),
+      ctx.if(at(btn.at).lacks(btn.button), () => presses[i].run()),
     );
     for (const [i, sock] of layout.sockets.entries()) {
       const lock = locks[i];
       if (!lock || !sock.open || !locked) continue;
-      ctx.if(and(not(sock.open), at(sock.at).lacks(locked)), (c) =>
-        c.call(lock),
-      );
+      ctx.if(and(not(sock.open), at(sock.at).lacks(locked)), () => lock.run());
       ctx.if(and(sock.open, at(sock.at).has(locked)), () =>
         at(sock.at).replace(AIR()),
       );
@@ -198,12 +196,12 @@ export function buildReconcile<K extends string>(
         at(sock.at).lacks(sock.accepts),
         ...(locked ? [at(sock.at).lacks(locked)] : []),
       );
-      ctx.if(stray, (c) => c.call(misplaced[i]));
+      ctx.if(stray, () => misplaced[i].run());
     }
     // After every move, since a misplaced stack can land in a socket already checked.
     for (const [i, sock] of layout.sockets.entries()) {
       const trim = excess[i];
-      if (trim) ctx.if(at(sock.at).has(STACKED()), (c) => c.call(trim));
+      if (trim) ctx.if(at(sock.at).has(STACKED()), () => trim.run());
     }
     if (!out || !result || !take || !slotNbt) return;
 

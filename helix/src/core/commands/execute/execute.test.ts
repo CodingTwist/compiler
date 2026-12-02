@@ -52,7 +52,7 @@ describe("ctx.execute() chain builder", () => {
         .execute()
         .storeSuccessScore(D("#x.30"))
         .ifScoreMatches(D("#x"), new Range(1073741824, undefined))
-        .run((b: any) => D("#x").remove(1073741824)),
+        .run(() => D("#x").remove(1073741824)),
     );
     expect(line).toBe(
       "execute store success score #x.30 d if score #x d matches 1073741824.. run scoreboard players remove #x d 1073741824",
@@ -69,7 +69,7 @@ describe("ctx.execute() chain builder", () => {
         .as(Selector.uuid("d4bd74a7-4e82-4a07-8850-dfc4d89f9e2f"))
         .in(Id("minecraft:overworld"))
         .positioned(Pos.exact(0, 0, 0))
-        .run((b: any) => b.call(fn)),
+        .run(() => fn.run()),
     );
     buildDatapack(dp);
     expect(dp.files.get("f")).toBe(
@@ -84,7 +84,7 @@ describe("ctx.execute() chain builder", () => {
         .anchored("eyes")
         .positioned(Pos.local(0, 0, 0.5))
         .unlessBlock(Pos.here(), Block("#minecraft:air"))
-        .run((b: any) => D("#hit").set(1)),
+        .run(() => D("#hit").set(1)),
     );
     expect(line).toBe(
       "execute anchored eyes positioned ^ ^ ^0.5 unless block ~ ~ ~ #minecraft:air run scoreboard players set #hit d 1",
@@ -98,7 +98,7 @@ describe("ctx.execute() chain builder", () => {
         .anchored("eyes")
         .facingEntity(Selector.allEntities().tag("anchor").limit(1), "feet")
         .facing(Pos.here())
-        .run((b: any) => D("#x").set(1)),
+        .run(() => D("#x").set(1)),
     );
     expect(line).toBe(
       "execute anchored eyes facing entity @e[tag=anchor,limit=1] feet facing ~ ~ ~ run scoreboard players set #x d 1",
@@ -137,7 +137,7 @@ describe("ctx.execute() chain builder", () => {
       ctx
         .execute()
         .ifEntity(Selector.self().xRotation(new Range(-90, -90)))
-        .run((b: any) => b.returnRun((r: any) => r.call(fn))),
+        .run((b: any) => b.returnRun(() => fn.run())),
     );
     buildDatapack(dp);
     expect(dp.files.get("f")).toBe(
@@ -175,9 +175,11 @@ describe("ctx.execute() chain builder", () => {
   });
 
   it("teleport resolves the targets+location overload (not the destination leaf)", () => {
-    const [a, b] = render((ctx) => {
+    const [a, b] = render(() => {
       Selector.self().pos.set(Pos.local(1, 0, 0));
-      Selector.self().pos.set(Pos.exact(0, 0, 0), { rotation: Pos.exact(0, 0) });
+      Selector.self().pos.set(Pos.exact(0, 0, 0), {
+        rotation: Pos.exact(0, 0),
+      });
     });
     expect(a).toBe("teleport @s ^1 ^ ^");
     expect(b).toBe("teleport @s 0.0 0.0 0.0 0.0 0.0");

@@ -27,12 +27,12 @@ export function emitPluginTicks(
     const fn: FunctionRef = dp.root
       .group("twine")
       .createFunction(`plugin/${name}`);
-    fn.build((c) => {
+    fn.build(() => {
       ran?.set(1);
-      for (const t of ticks) c.call(t);
+      for (const t of ticks) t.run();
     });
     if (gates.some((g) => !g.length)) {
-      ctx.call(fn);
+      fn.run();
       continue;
     }
     ran?.set(0);
@@ -44,7 +44,7 @@ export function emitPluginTicks(
           ? run.unlessScoreMatches(score, one)
           : run.ifScoreMatches(score, one);
       if (ran) run = run.unlessScoreMatches(ran, one);
-      run.run((b) => b.call(fn));
+      run.run(() => fn.run());
     }
   }
 }

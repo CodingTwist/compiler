@@ -26,13 +26,13 @@ export function emitPresence(
     ctx
       .execute()
       .unlessScoreMatches(scoreOf(w, trigger), scoreRange(trigger))
-      .run((gone) => gone.call(deactivate));
+      .run(() => deactivate.run());
     return;
   }
   if (trigger.kind === "entrances") {
     ctx.whenEntity(
       membersOf(w.rooms.get(ref)!),
-      (gone) => gone.call(deactivate),
+      () => deactivate.run(),
       "unless",
     );
     return;
@@ -40,7 +40,7 @@ export function emitPresence(
   if (trigger.kind === "players") {
     if (trigger.latch === true) return;
     // No flag needed: emptiness is one `unless entity` test on the same selector.
-    ctx.whenEntity(trigger.selector, (gone) => gone.call(deactivate), "unless");
+    ctx.whenEntity(trigger.selector, () => deactivate.run(), "unless");
     return;
   }
   const present = w.flags.score(`${meta.name}.in`); // recomputed each tick while active
@@ -48,5 +48,5 @@ export function emitPresence(
   whenPlayerInZones(ctx, triggerZones(trigger), (inside) =>
     present.set(1, inside),
   );
-  ctx.if(present.equal(0), (gone) => gone.call(deactivate));
+  ctx.if(present.equal(0), () => deactivate.run());
 }

@@ -1,5 +1,5 @@
 import { Component, Detect, Range, Selector, text } from "@helix-mc/helix";
-import type { Datapack, FunctionContext, Objective, TellrawPart } from "@helix-mc/helix";
+import type { Datapack, Objective, TellrawPart } from "@helix-mc/helix";
 import { SHOWN, type Part } from "./parts";
 
 /** The state {@link buildTick} reads; filled in while the pack is authored. */
@@ -28,20 +28,20 @@ export function buildTick(dp: Datapack, s: HudState): void {
             (m, i) =>
               [
                 Detect.score(s.msg.score(self), Range.exactly(i + 1)),
-                (d: FunctionContext) => self.sendActionbar(line(m)),
+                () => self.sendActionbar(line(m)),
               ] as const,
           ),
         );
         left.remove(1);
         self.tags.add(SHOWN);
       })
-      .else((c) => self.sendActionbar(line()));
+      .else(() => self.sendActionbar(line()));
     for (const p of s.parts) p.clear();
   });
   home.createFunction("tick", "tick").build((ctx) =>
     ctx
       .execute()
       .as(Selector.allPlayers().tag(SHOWN))
-      .run((b) => b.call(draw)),
+      .run(() => draw.run()),
   );
 }

@@ -79,7 +79,7 @@ export class Suite {
     const total = this.cases.length;
 
     const report = this.dp.createFunction(`${this.root}/report`);
-    report.build((ctx) => {
+    report.build(() => {
       Selector.allPlayers().sendMessage([
         text("[probe] ").color(Color.GRAY),
         passed,
@@ -120,9 +120,9 @@ export class Suite {
     });
 
     const entry = this.dp.public(`${this.root}/run`);
-    entry.build((ctx) => {
+    entry.build(() => {
       passed.set(0);
-      ctx.call(fns[0].setup);
+      fns[0].setup.run();
     });
     return entry;
   }
@@ -133,14 +133,14 @@ export class Suite {
     passed: Score,
     name: string,
   ): void {
-    detect(ctx, Detect.score(ok, Range.exactly(1)), (c) => {
+    detect(ctx, Detect.score(ok, Range.exactly(1)), () => {
       Selector.allPlayers().sendMessage([
         text("[PASS] ").color(Color.GREEN),
         text(name),
       ]);
       passed.add(1);
     });
-    detect(ctx, Detect.score(ok, Range.exactly(0)), (c) => {
+    detect(ctx, Detect.score(ok, Range.exactly(0)), () => {
       Selector.allPlayers().sendMessage([
         text("[FAIL] ").color(Color.RED),
         text(name),

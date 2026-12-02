@@ -96,7 +96,7 @@ export function buildCarry(
       ctx
         .execute()
         .on(Relation.PASSENGERS)
-        .run((b) => void Selector.self().rotation.set(Pos.rel(0, 0)));
+        .run(() => void Selector.self().rotation.set(Pos.rel(0, 0)));
   };
 
   // Run as the cart, already at the player's eyes and with their rotation.
@@ -105,7 +105,7 @@ export function buildCarry(
     keepLook(ctx);
     Selector.self().tags.add(HELD);
     found.set(1);
-    if (edit) ctx.call(edit.sync);
+    if (edit) edit.sync.run();
     else p.reconcile(ctx);
   });
   g.allowNbtRead(carried, "runs only while a player holds the GUI item");
@@ -113,7 +113,7 @@ export function buildCarry(
   // Run as the cart while its menu may be open: leave it where the player opened it.
   const kept = g.createFunction("kept").build((ctx) => {
     Selector.self().tags.add(HELD);
-    if (edit) ctx.call(edit.sync);
+    if (edit) edit.sync.run();
     else p.reconcile(ctx);
   });
   g.allowNbtRead(kept, "runs only while a player holds the GUI item");
@@ -124,7 +124,7 @@ export function buildCarry(
     ctx
       .execute()
       .ifScoreMatches(sneak, Range.exactly(1))
-      .run((b) => b.returnRun((r) => r.call(carried)));
+      .run((b) => b.returnRun(() => carried.run()));
     ctx
       .execute()
       .on(Relation.PASSENGERS)
@@ -135,7 +135,7 @@ export function buildCarry(
       .ifEntity(Selector.self().distance(Range.atMost(SAME_LOOK)))
       .on(Relation.VEHICLE)
       .at(Selector.self())
-      .run((b) => b.call(kept));
+      .run(() => kept.run());
   });
 
   // No collisions, so the cart never pushes the player it sits in.
@@ -165,7 +165,7 @@ export function buildCarry(
       .run((b) => {
         mine.assign(me);
         keepLook(b);
-        if (edit) b.call(edit.load);
+        if (edit) edit.load.run();
         Selector.self().tags.remove(NEW);
       });
   });
@@ -176,7 +176,7 @@ export function buildCarry(
     ctx
       .execute()
       .unlessScoreMatches(mine, Range.atLeast(1))
-      .run((b) => {
+      .run(() => {
         next.add(1);
         mine.assign(next);
       });
@@ -193,10 +193,10 @@ export function buildCarry(
       eyes()
         .as(carts())
         .ifScore(mine, "=", me)
-        .run((b) => b.call(carried));
+        .run(() => carried.run());
       eyes()
         .ifScoreMatches(found, Range.exactly(0))
-        .run((b) => b.call(spawn));
+        .run(() => spawn.run());
     } else {
       ctx
         .execute()
@@ -206,11 +206,11 @@ export function buildCarry(
       eyes()
         .as(carts())
         .ifScore(mine, "=", me)
-        .run((b) => b.call(owned));
+        .run(() => owned.run());
       eyes()
         .ifScoreMatches(found, Range.exactly(0))
         .ifScoreMatches(sneak, Range.exactly(1))
-        .run((b) => b.call(spawn));
+        .run(() => spawn.run());
     }
     Selector.self().tags.remove(HOLDER);
   });
@@ -221,7 +221,7 @@ export function buildCarry(
     ctx
       .execute()
       .ifEntity(Selector.self().tag(HELD))
-      .run((b) => b.returnRun((r) => Selector.self().tags.remove(HELD)));
+      .run((b) => b.returnRun(() => Selector.self().tags.remove(HELD)));
     // An editor's sockets live on the held item, so only items swapped in go back out.
     if (edit) edit.rescue(ctx);
     else
@@ -236,7 +236,7 @@ export function buildCarry(
     ctx
       .execute()
       .on(Relation.PASSENGERS)
-      .run((b) => Selector.self().kill());
+      .run(() => Selector.self().kill());
     Selector.self().kill();
   });
 
@@ -245,12 +245,12 @@ export function buildCarry(
       .execute()
       .as(holders)
       .at(Selector.self())
-      .run((b) => b.call(carry));
+      .run(() => carry.run());
     ctx
       .execute()
       .as(carts())
       .at(Selector.self())
-      .run((b) => b.call(sweep));
+      .run(() => sweep.run());
   });
   g.allow(
     "poll-trigger",

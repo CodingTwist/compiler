@@ -20,7 +20,7 @@ describe("profile report", () => {
   });
   dp.tick((ctx) => {
     ctx.say("tick");
-    ctx.call(heavy);
+    heavy.run();
   });
 
   // A hand-written mod dump: tick calls heavy (2 of 3 ticks), plus another pack's function.

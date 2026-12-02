@@ -33,7 +33,7 @@ export function raycast(
   ctx
     .execute()
     .as(s.bodies())
-    .run((b) => b.call(s.fn.ray));
+    .run(() => s.fn.ray.run());
   ctx
     .execute()
     .as(s.bodies())

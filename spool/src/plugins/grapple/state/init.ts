@@ -27,6 +27,6 @@ export function defineInit(d: InitDeps): void {
     ctx
       .execute()
       .unlessScore(d.consts.nextId, "=", d.consts.nextId)
-      .run((b) => d.consts.nextId.set(0));
+      .run(() => d.consts.nextId.set(0));
   });
 }

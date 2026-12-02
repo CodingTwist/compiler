@@ -58,19 +58,19 @@ export class BossModule extends BossAbilities implements DatapackModule {
     this.cleanupFn = scope.fn("cleanup", (ctx) => this.cleanup(ctx));
     this.victoryFn = scope.fn("victory", (ctx) => {
       if (this.opts.victory) this.asParticipants(ctx, this.opts.victory);
-      ctx.call(this.cleanupFn);
+      this.cleanupFn.run();
     });
     if (this.opts.defeat) {
       const body = this.opts.defeat;
       this.defeatFn = scope.fn("defeat", (ctx) => {
         this.asParticipants(ctx, body);
-        ctx.call(this.cleanupFn);
+        this.cleanupFn.run();
       });
     }
   }
 
   onActivate(ctx: FunctionContext): void {
-    ctx.call(this.cleanupFn); // a fresh fight, whatever the last one left behind
+    this.cleanupFn.run(); // a fresh fight, whatever the last one left behind
     if (this.opts.bar) {
       // ponytail: a /reload mid-fight logs one "bossbar already exists" error on the next start.
       ctx.bossbar().add(this.barId, this.opts.bar.name);
@@ -83,13 +83,13 @@ export class BossModule extends BossAbilities implements DatapackModule {
     ctx
       .execute()
       .storeResultScore(this.score("max"))
-      .run((b) => this.boss.data.get(Path.Entity.Health, 1));
+      .run(() => this.boss.data.get(Path.Entity.Health, 1));
     this.score("live").set(1);
     ctx
       .execute()
       .as(this.boss)
       .at(ctx.self)
-      .run((b) => b.call(this.enterFirst));
+      .run(() => this.enterFirst.run());
   }
 
   onTick(ctx: FunctionContext): void {
@@ -112,19 +112,19 @@ export class BossModule extends BossAbilities implements DatapackModule {
             .execute()
             .as(this.boss)
             .at(alive.self)
-            .run((b) => b.call(this.dispatch));
+            .run(() => this.dispatch.run());
         });
       // Death means the entity is gone, not health 0: a 5-tick poll can miss the health-0 tick.
       live
         .execute()
         .unlessEntity(this.boss)
-        .run((gone) => gone.call(this.victoryFn));
+        .run(() => this.victoryFn.run());
     });
   }
 
   onDeactivate(ctx: FunctionContext): void {
     // `live == 0` here means the boss already died; players are just leaving.
     const lost = this.defeatFn ?? this.cleanupFn;
-    ctx.if(this.score("live").equal(1), (c) => c.call(lost));
+    ctx.if(this.score("live").equal(1), () => lost.run());
   }
 }

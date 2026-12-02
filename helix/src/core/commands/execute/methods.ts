@@ -128,7 +128,9 @@ FunctionContext.prototype.dispatchScore = function (
   );
   if (cases.length <= DISPATCH_LEAF || !disjoint(sorted)) {
     for (const { range, fn } of cases)
-      branch(range, (x) => (typeof fn === "function" ? fn(x) : x.call(fn)));
+      branch(range, (x) =>
+        typeof fn === "function" ? fn(x) : x.emit(fn.node),
+      );
     return;
   }
   const mid = sorted.length >> 1;

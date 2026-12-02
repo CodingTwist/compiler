@@ -14,12 +14,12 @@ import { text, Color } from "@helix-mc/helix";
 import { dp, seconds, running, kills, everyone } from "./pack";
 import { second } from "./clock";
 
-dp.public("start").build((ctx) => {
+dp.public("start").build(() => {
   seconds.set(60);
   running.set(1);
   everyone.forEach(() => kills.set(0));
   everyone.sendMessage(text("Round started - go!").color(Color.GREEN));
-  ctx.call(second);
+  second.run();
 });
 // @filename: pack.ts
 import { Datapack, v26_3, Selector, ScoreTarget } from "@helix-mc/helix";
@@ -45,7 +45,7 @@ second.build((ctx) => {
   ctx.title().actionbar(everyone, Component([text("Time left: "), seconds]));
 
   ctx
-    .if(seconds.equal(0), (c) => c.call(endRound))
+    .if(seconds.equal(0), () => endRound.run())
     .elif(seconds.atMost(5), (c) =>
       c.title().title(everyone, Component(seconds)),
     )

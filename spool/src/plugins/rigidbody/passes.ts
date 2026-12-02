@@ -22,7 +22,7 @@ export function definePass(
       (b) => {
         applied.set(0);
         for (let i = 0; i < slots; i++)
-          b.if(s.contact(i).hit.equal(1), (c) => c.call(s.fn.solve[i]));
+          b.if(s.contact(i).hit.equal(1), () => s.fn.solve[i].run());
       },
       { max: passes },
     );

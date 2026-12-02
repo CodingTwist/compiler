@@ -14,7 +14,7 @@ export class BossFight extends BossParts {
     ctx
       .execute()
       .storeResultScore(hp)
-      .run((b) => this.boss.data.get(Path.Entity.Health, 100));
+      .run(() => this.boss.data.get(Path.Entity.Health, 100));
     math`${hp} / ${this.score("max")}`.into(hp, ctx);
     if (this.opts.bar) {
       ctx
@@ -39,7 +39,7 @@ export class BossFight extends BossParts {
           ctx
             .execute()
             .positioned(Pos(...zone.center))
-            .run((at) =>
+            .run(() =>
               Selector.allPlayers()
                 .distance(Range.atMost(zone.radius))
                 .tags.add(tag),

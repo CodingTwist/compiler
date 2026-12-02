@@ -13,7 +13,7 @@ describe("cost report", () => {
     });
     dp.tick((ctx) => {
       ctx.say("hi");
-      ctx.call(helper); // one call line + helper's two commands
+      helper.run(); // one call line + helper's two commands
     });
 
     const report = dp.report();
@@ -37,11 +37,11 @@ describe("cost report", () => {
     });
     dp.tick((ctx) => {
       ctx.say("dispatch"); // the root's own (self) line
-      ctx.call(cheap); // unconditional
+      cheap.run(); // unconditional
       ctx
         .execute()
         .as(Selector.allPlayers())
-        .run((b) => b.call(heavy)); // guarded
+        .run(() => heavy.run()); // guarded
     });
 
     const root = dp.report().tickRoots.find((r) => r.root === "tick")!;

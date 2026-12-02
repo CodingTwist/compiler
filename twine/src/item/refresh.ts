@@ -96,7 +96,7 @@ export function buildItemRefresh(
         .execute()
         .as(Selector.allPlayers())
         .unlessScoreMatches(seen, Range.exactly(build))
-        .run((b) => b.call(refresh)),
+        .run(() => refresh.run()),
     ),
   );
 }

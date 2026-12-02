@@ -1,6 +1,11 @@
 // The `onDisable` / `onEnable` hooks a module switch runs, cascading to the modules below it.
 import { Range } from "@helix-mc/helix";
-import type { Datapack, FunctionContext, FunctionRef, Score } from "@helix-mc/helix";
+import type {
+  Datapack,
+  FunctionContext,
+  FunctionRef,
+  Score,
+} from "@helix-mc/helix";
 import type { ModuleRef } from "../module.interface";
 import type { ModuleSwitches } from "../flags";
 import type { Graph } from "../graph";
@@ -50,8 +55,8 @@ export function switchHooks(
             ctx
               .execute()
               .unlessScoreMatches(off(c), one)
-              .run((b) => b.call(kid));
-          else ctx.call(kid);
+              .run(() => kid.run());
+          else kid.run();
         }
       });
     }
@@ -65,9 +70,9 @@ export function switchHooks(
     const above: Score[] = [];
     for (let at = parent.get(ref); at; at = parent.get(at))
       if (gated.has(at)) above.push(off(at));
-    if (!above.length) return ctx.call(fn);
+    if (!above.length) return fn.run();
     let ex = ctx.execute();
     for (const s of above) ex = ex.unlessScoreMatches(s, one);
-    ex.run((b) => b.call(fn));
+    ex.run(() => fn.run());
   };
 }

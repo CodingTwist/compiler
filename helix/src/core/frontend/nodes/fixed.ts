@@ -45,7 +45,7 @@ export class Fixed {
     emitInto(ctx)
       .execute()
       .storeResultScore(this.score)
-      .run((c) => who.data.get(path, this.scale));
+      .run(() => who.data.get(path, this.scale));
     return this;
   }
 

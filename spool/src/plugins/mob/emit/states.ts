@@ -7,10 +7,10 @@ import { byDifficulty } from "./summon";
 /** The `mob` handle every author body gets: state switches, the state clock and `byDifficulty`. */
 export function stateHandle<S extends string>(m: MobParts<S>): MobStates<S> {
   return {
-    enter: (ctx, s) => ctx.call(m.fnRef(`enter/${s}`)),
+    enter: (ctx, s) => m.fnRef(`enter/${s}`).run(),
     leave: () => m.stateObj.score(Selector.self()).set(0),
     byDifficulty: (ctx, body) =>
-      ctx.call(byDifficulty(m, `by_difficulty_${m.byDifficultyCalls++}`, body)),
+      byDifficulty(m, `by_difficulty_${m.byDifficultyCalls++}`, body).run(),
     get clock() {
       if (!m.stateClockObj)
         throw new Error(
@@ -54,7 +54,7 @@ export function registerStates<S extends string>(
           .execute()
           .ifScoreMatches(state, Range.exactly(idx))
           .ifScoreMatches(clock, Range.atMost(0))
-          .run((b) => b.call(done));
+          .run(() => done.run());
       }
     });
     return { range: Range.exactly(idx), fn: body };

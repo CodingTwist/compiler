@@ -164,6 +164,9 @@ run`. With 16+ branches that each test one score with disjoint ranges, `split.ts
   8 branches each, every one ending in the `else` line); `optimize.splitChains: false` keeps it
   flat. Versions without `return run` (1.20.1) record the branch number in a local: every
   condition sets it unless an earlier one did, then each body runs under its number.
+- **Outer-context guard** (`frontend/context/base.ts`): `emit`/`call` throw while one of the
+  context's own branches is being built (`isBuildingInside`, from the `runInContext` stack),
+  since the command would land before the branch and always run. Write to the branch's context.
 - **Locals** (`commands/local.ts`): `ctx.let(init?)` returns a Score `#<root fn>.<n>` on
   `helix.var`. Child bodies share their root's counter via `FunctionNode.root`, so any code that
   makes a scratch `FunctionNode` must set `root`. The objective is declared at load only if some

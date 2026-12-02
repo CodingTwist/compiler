@@ -79,7 +79,7 @@ export function findContacts(s: RigidState, ctx: FunctionContext): void {
         chosen.set(n + 1);
       }),
     );
-    s.fn.pairAxes.forEach((fn, m) => b.if(chosen.equal(m), (e) => e.call(fn)));
+    s.fn.pairAxes.forEach((fn, m) => b.if(chosen.equal(m), () => fn.run()));
   });
 }
 
@@ -121,8 +121,8 @@ export function defineAxes(s: RigidState, t: RigidTuning): void {
       math`${ref.axes[k]} * ${sign} / ${ref.half}`.into(n);
 
       const hit = (i: number, deep: Score, label: string, extra: Condition[]) =>
-        ctx.if(and(deep.greaterThan(0), ...extra), (b) =>
-          b.call(record(i, deep, label)),
+        ctx.if(and(deep.greaterThan(0), ...extra), () =>
+          record(i, deep, label).run(),
         );
       // How far inside each face of `box` the local point is, counting `slop` past the edge.
       const room = s.vector("sat_room");

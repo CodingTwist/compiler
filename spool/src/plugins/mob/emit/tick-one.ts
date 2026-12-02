@@ -9,13 +9,13 @@ export function tickOneBody<S extends string>(
   ctx: FunctionContext,
 ): void {
   // Yours first: it decides what the gestures' triggers and the yaw copy then see.
-  if (m.def.tick) ctx.call(m.fnRef("on_tick"));
+  if (m.def.tick) m.fnRef("on_tick").run();
   // Then the state, if any: one check for a mob in none.
   if (m.def.states.size) {
     ctx
       .execute()
       .ifScoreMatches(m.stateObj.score(ctx.self), Range.atLeast(1))
-      .run((b) => b.call(m.fnRef("state")));
+      .run(() => m.fnRef("state").run());
   }
   for (const g of m.def.gestures) {
     // The fall is emitted before the trigger, or a gesture started this tick would end immediately.
@@ -27,7 +27,7 @@ export function tickOneBody<S extends string>(
       ctx
         .execute()
         .ifScoreMatches(m.cooldown(g), Range.atLeast(1))
-        .run((b) => b.call(m.fnRef(`${g.name}_clock`)));
+        .run(() => m.fnRef(`${g.name}_clock`).run());
     }
   }
   triggers(m, ctx);

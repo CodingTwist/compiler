@@ -16,7 +16,7 @@ describe("single-target arguments", () => {
   it("throws on a selector that can pick many, and allows one that picks one", () => {
     expect(() =>
       build(
-        (ctx) =>
+        () =>
           void Selector.allPlayers().health.damage(2, DamageType.MOB_ATTACK, {
             by: Selector.self(),
           }),
@@ -24,10 +24,12 @@ describe("single-target arguments", () => {
     ).toThrow("`health.damage` takes one entity");
     expect(
       build(
-        (ctx) =>
+        () =>
           void Selector.allEntities()
             .limit(1)
-            .health.damage(2, DamageType.MOB_ATTACK, { by: Selector.nearest() }),
+            .health.damage(2, DamageType.MOB_ATTACK, {
+              by: Selector.nearest(),
+            }),
       ),
     ).toBe("damage @e[limit=1] 2 minecraft:mob_attack by @p");
   });

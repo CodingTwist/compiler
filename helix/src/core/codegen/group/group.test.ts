@@ -59,7 +59,7 @@ test("repeated `at @s` lines become one call", () => {
     c.execute()
       .at(self())
       .storeResultScore(holder)
-      .run((b) => aim().data.get(Path.Entity.Pos.index(0), 100));
+      .run(() => aim().data.get(Path.Entity.Pos.index(0), 100));
     c.execute()
       .at(self())
       .run((b) => b.say("c"));
@@ -91,7 +91,7 @@ test("a single-entity scan groups at two lines when every line but the last chan
       .run(() => holder.add(1));
     c.execute()
       .as(aim())
-      .run((b) => self().tags.remove("aim"));
+      .run(() => self().tags.remove("aim"));
   });
   expect(Object.fromEntries(files)).toMatchInlineSnapshot(`
     {
@@ -106,7 +106,7 @@ test("a fork groups when every line only touches `@s`", () => {
   const files = build((c) => {
     c.execute()
       .on(Relation.PASSENGERS)
-      .run((b) => self().tag("rig").tags.add("posed"));
+      .run(() => self().tag("rig").tags.add("posed"));
     c.execute()
       .on(Relation.PASSENGERS)
       .run((b) =>
@@ -115,10 +115,10 @@ test("a fork groups when every line only touches `@s`", () => {
     // `tag @e` reaches past `@s`, so it can't join.
     c.execute()
       .on(Relation.PASSENGERS)
-      .run((b) => Selector.allEntities().tags.add("x"));
+      .run(() => Selector.allEntities().tags.add("x"));
     c.execute()
       .on(Relation.PASSENGERS)
-      .run((b) => self().tags.add("y"));
+      .run(() => self().tags.add("y"));
   }, ordered());
   expect(Object.fromEntries(files)).toMatchInlineSnapshot(`
     {
@@ -212,7 +212,7 @@ test("lines that could change what the prefix picks are left apart", () => {
     tag: (c) => {
       c.execute()
         .as(aim())
-        .run((b) => Selector.allEntities().tags.remove("aim"));
+        .run(() => Selector.allEntities().tags.remove("aim"));
       c.execute()
         .as(aim())
         .run((b) => b.say("b"));
@@ -238,7 +238,7 @@ test("lines that could change what the prefix picks are left apart", () => {
     c.say("hi");
     c.execute()
       .as(Selector.allPlayers())
-      .run((b) => b.call(deep));
+      .run(() => deep.run());
   });
   mover.public("call").build((c) => {
     c.execute()
@@ -246,7 +246,7 @@ test("lines that could change what the prefix picks are left apart", () => {
       .run((b) => b.say("a"));
     c.execute()
       .at(self())
-      .run((b) => b.call(callsMover));
+      .run(() => callsMover.run());
     c.execute()
       .at(self())
       .run((b) => b.say("c"));

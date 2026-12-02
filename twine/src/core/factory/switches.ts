@@ -47,8 +47,8 @@ export function buildSwitches(
     if (target) {
       const to = made.get(target)!;
       const own = { disable: make("disable"), enable: make("enable") };
-      own.disable.build((ctx) => ctx.call(to.disable));
-      own.enable.build((ctx) => ctx.call(to.enable));
+      own.disable.build(() => to.disable.run());
+      own.enable.build(() => to.enable.run());
       made.set(ref, own);
       continue;
     }
@@ -66,7 +66,7 @@ export function buildSwitches(
         ctx
           .execute()
           .ifScoreMatches(flags.score(meta.name), Range.exactly(1))
-          .run((b) => b.call(deactivate));
+          .run(() => deactivate.run());
     });
     const enable = make("enable");
     enable.build((ctx) => {
@@ -159,7 +159,7 @@ export function gateRewards(
           run = blockedAt1
             ? run.unlessScoreMatches(score, one)
             : run.ifScoreMatches(score, one);
-        run.run((b) => b.call(reward));
+        run.run(() => reward.run());
       });
       def.reward(`${dp.name}:${gate.getName()}`);
     }

@@ -41,7 +41,7 @@ export function buildMarcher(
           if (reach)
             c.execute()
               .ifEntity(opts.stopAt!)
-              .run((b) => b.returnRun((x) => x.call(reach)));
+              .run((b) => b.returnRun(() => reach.run()));
           if (!opts.onHit) return;
           if (opts.hitOn)
             c.execute()

@@ -69,7 +69,7 @@ function clockGesture<S extends string>(
     ctx
       .execute()
       .ifScoreMatches(m.cooldown(g), Range.exactly(g.cooldown - after))
-      .run((b) => b.call(m.fnRef(fn)));
+      .run(() => m.fnRef(fn).run());
   if (g.fireAfter) onBeat(g.fireAfter, `${g.name}_hit`);
   if (g.onRecover) onBeat(g.recoverAfter, `${g.name}_recover`);
 
@@ -92,11 +92,9 @@ function clockGesture<S extends string>(
         );
       return { range: Range.exactly(g.cooldown - w.poll), fn: steps.get(key)! };
     });
-    ctx.call(
-      m.internal(`${g.name}_pose`, (c) =>
-        c.dispatchScore(m.cooldown(g), cases),
-      ),
-    );
+    m.internal(`${g.name}_pose`, (c) =>
+      c.dispatchScore(m.cooldown(g), cases),
+    ).run();
   }
 }
 
@@ -112,7 +110,7 @@ export function triggers<S extends string>(
     if (g.cooldown !== 0)
       chain.unlessScoreMatches(m.cooldown(g), Range.atLeast(1));
     g.when!(chain);
-    chain.run((b) => b.call(m.fnRef(g.name)));
+    chain.run(() => m.fnRef(g.name).run());
   };
   if (all.length === 1) {
     fire(ctx, all[0], true);
@@ -123,6 +121,6 @@ export function triggers<S extends string>(
     ctx
       .execute()
       .unlessEntity(ctx.self.tag(m.finishingTag))
-      .run((b) => b.call(fn));
+      .run(() => fn.run());
   }
 }

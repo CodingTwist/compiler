@@ -53,7 +53,7 @@ describe("version errors", () => {
     const dp = new Datapack("p", v1_20_4, undefined, {
       debug: { sources: true },
     });
-    dp.public("a").build((ctx) =>
+    dp.public("a").build(() =>
       Selector.self().inventory.give(Item.STICK.itemName("Wand")),
     );
     dp.blockTag("soft", [Block.FIREFLY_BUSH]);

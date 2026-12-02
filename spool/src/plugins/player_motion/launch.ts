@@ -1,4 +1,12 @@
-import { Gamemode, Item, Slot, Enchantment, Range, SoundEvent, math } from "@helix-mc/helix";
+import {
+  Gamemode,
+  Item,
+  Slot,
+  Enchantment,
+  Range,
+  SoundEvent,
+  math,
+} from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 
 /**
@@ -33,40 +41,40 @@ export function defineLaunch(I: PlayerMotionInternals): void {
     }).enchant(Enchantment(`${ns}:internal/apply_impulse`), 1);
     self().slot(Slot.SADDLE).replace(saddle);
 
-    ctx.call(fStoreX);
-    ctx.call(fStoreY);
-    ctx.call(fStoreZ);
+    fStoreX.run();
+    fStoreY.run();
+    fStoreZ.run();
 
     // Sustained callers skip the gamemode swap. `return run` clears the flag and returns in
     // one command.
     ctx
       .execute()
       .ifScoreMatches(sustain, new Range(1, 1))
-      .run((b) => b.returnRun((r) => sustain.set(0)));
+      .run((b) => b.returnRun(() => sustain.set(0)));
 
     // Trigger location_changed by a gamemode swap, then restore the gamemode.
     ctx
       .execute()
       .ifEntity(self().inGamemode(Gamemode.SURVIVAL))
-      .run((b) => gamemodeScore("#mode").set(2));
+      .run(() => gamemodeScore("#mode").set(2));
     ctx
       .execute()
       .ifEntity(self().inGamemode(Gamemode.ADVENTURE))
-      .run((b) => gamemodeScore("#mode").set(3));
+      .run(() => gamemodeScore("#mode").set(3));
     ctx
       .execute()
       .ifScoreMatches(gamemodeScore("#mode"), new Range(2, 3))
-      .run((b) => self().gamemode.set(Gamemode.SPECTATOR));
+      .run(() => self().gamemode.set(Gamemode.SPECTATOR));
     ctx
       .execute()
       .ifScoreMatches(gamemodeScore("#mode"), new Range(2, 2))
       .storeSuccessScore(gamemodeScore("#mode"))
-      .run((b) => b.returnRun((r) => self().gamemode.set(Gamemode.SURVIVAL)));
+      .run((b) => b.returnRun(() => self().gamemode.set(Gamemode.SURVIVAL)));
     ctx
       .execute()
       .ifScoreMatches(gamemodeScore("#mode"), new Range(3, 3))
       .storeSuccessScore(gamemodeScore("#mode"))
-      .run((b) => b.returnRun((r) => self().gamemode.set(Gamemode.ADVENTURE)));
+      .run((b) => b.returnRun(() => self().gamemode.set(Gamemode.ADVENTURE)));
 
     // Creative players: pick spectator or (when falling) adventure for the swap.
     gamemodeScore("#falling").set(0);
@@ -74,24 +82,24 @@ export function defineLaunch(I: PlayerMotionInternals): void {
       .execute()
       .ifPredicate(fallingCreative)
       .storeSuccessScore(gamemodeScore("#falling"))
-      .run((b) => self().gamemode.set(Gamemode.ADVENTURE));
+      .run(() => self().gamemode.set(Gamemode.ADVENTURE));
     ctx
       .execute()
       .ifScoreMatches(gamemodeScore("#falling"), new Range(0, 0))
-      .run((b) => self().gamemode.set(Gamemode.SPECTATOR));
+      .run(() => self().gamemode.set(Gamemode.SPECTATOR));
 
-    ctx.returnRun((r) => self().gamemode.set(Gamemode.CREATIVE));
+    ctx.returnRun(() => self().gamemode.set(Gamemode.CREATIVE));
   });
 
   // --- launch/reset ------------------------------------------------
-  fReset.build((ctx) => {
+  fReset.build(() => {
     self().slot(Slot.SADDLE).replace(Item.AIR);
   });
 
   // --- launch/use_previous (reuse cached local vector) -------------
   fUsePrevious.build((ctx) => {
     work.assign(prevLocal);
-    ctx.returnRun((r) => r.call(fLaunchMain));
+    ctx.returnRun(() => fLaunchMain.run());
   });
 
   // --- launch/handle_polar/global (pure scoreboard) ----------------
@@ -100,7 +108,7 @@ export function defineLaunch(I: PlayerMotionInternals): void {
       .execute()
       .ifScoreMatches(work.x, new Range(0, 0))
       .ifScoreMatches(work.y, new Range(0, 0))
-      .run((b) => b.returnRun((r) => r.call(fLaunchMain)));
+      .run((b) => b.returnRun(() => fLaunchMain.run()));
     work.y.swap(work.z);
     // Stored on its own chain: a multi-command negation runs as a function, whose success
     // `store success` can't rely on.
@@ -118,6 +126,6 @@ export function defineLaunch(I: PlayerMotionInternals): void {
       .execute()
       .ifScoreMatches(within90, new Range(0, 0))
       .run(() => math`-${work.y}`.into(work.y));
-    ctx.returnRun((r) => r.call(fLaunchMain));
+    ctx.returnRun(() => fLaunchMain.run());
   });
 }

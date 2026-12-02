@@ -91,7 +91,7 @@ function emitHandlerOf(
     // The author asked for its own function, so the inliner mustn't fold it back.
     w.dp.keep(own);
   }
-  const body = own ? (c: FunctionContext) => c.call(own) : body0;
+  const body = own ? () => own.run() : body0;
   emitHandler(ctx, handler, latch, body);
 }
 

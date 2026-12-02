@@ -7,7 +7,7 @@ import { buildDatapack } from "./codegen";
 function pack(optimize = {}) {
   const dp = new Datapack("p", v1_21_4, undefined, { optimize });
   const o = dp.objective("o");
-  dp.public("f").build((c) => {
+  dp.public("f").build(() => {
     for (const tag of ["a", "b", "c", "d"])
       Selector.allEntities()
         .tag(tag)

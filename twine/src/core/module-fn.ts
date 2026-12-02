@@ -18,7 +18,7 @@ export function setModulePaths(
  *
  *   export const lightCampfire = moduleFn(CampfireModule, "light");
  *   lightCampfire(dp).build(...);          // in CampfireModule.register
- *   ctx.call(lightCampfire(dp));           // anywhere else
+ *   lightCampfire(dp).run();               // anywhere else
  *
  * Every call returns the same function, created on first use, so module order doesn't matter.
  */

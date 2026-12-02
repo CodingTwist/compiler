@@ -22,7 +22,7 @@ export class BossAbilities extends BossFight {
         total.add(a.weight ?? 1, ready),
       );
     }
-    ctx.if(total.matches(Range.atLeast(1)), (any) => any.call(pick));
+    ctx.if(total.matches(Range.atLeast(1)), () => pick.run());
   }
 
   /**
@@ -43,7 +43,7 @@ export class BossAbilities extends BossFight {
       });
       return scope.fn(`${phase.label}/try_${a.name}`, (ctx) => {
         roll.remove(a.weight ?? 1);
-        ctx.if(roll.matches(Range.atMost(0)), (hit) => hit.call(fire));
+        ctx.if(roll.matches(Range.atMost(0)), () => fire.run());
       });
     });
 
@@ -60,7 +60,7 @@ export class BossAbilities extends BossFight {
           .execute()
           .ifScoreMatches(picked, Range.exactly(0))
           .ifScoreMatches(this.cooldown(phase, a), Range.atMost(0))
-          .run((b) => b.call(tries[i]));
+          .run(() => tries[i].run());
       });
     });
   }

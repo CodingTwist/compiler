@@ -111,13 +111,13 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
     ctx
       .execute()
       .as(s.bodies().score(s.body.sleeping.objective, new Range(0, 0)))
-      .run((b) => b.call(s.fn.step));
+      .run(() => s.fn.step.run());
   });
 
   s.fn.step.build((ctx) => {
     integrate(s, t);
     collideWorld(s, ctx);
-    ctx.call(s.fn.solvePass);
+    s.fn.solvePass.run();
     collidePairs(s, t, ctx);
     resolvePenetration(s, t, ctx);
     render(s, ctx);
@@ -143,7 +143,7 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
     spawn: (ctx, o) => spawnBody(s, ctx, o),
     freeze: (ctx) => freeze(s, ctx),
     thaw: (ctx) => thaw(s, ctx),
-    impulse: (ctx) => ctx.call(s.fn.impulse),
+    impulse: () => s.fn.impulse.run(),
     spring: (ctx, o) => spring(s, t.gravity, ctx, o, input),
     halfAxes: () => {
       const h = [0, 1, 2].map((k) => s.vector(`h${k}`));

@@ -6,7 +6,7 @@ import type { ItemParts } from "./types";
 /**
  * The parts of an item class: the item, its give, holders and upgrades.
  *
- *   ctx.call(itemOf(CrossbowItem).give);
+ *   itemOf(CrossbowItem).give.run();
  *
  * Usable from any module, since items register first. Throws if the item isn't in the build.
  */

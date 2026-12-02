@@ -32,7 +32,7 @@ export function collideWorld(s: RigidState, ctx: FunctionContext): void {
       .execute()
       .at(s.locator.selector())
       .unlessBlock(Pos.here(), Block.tag(`${s.dp.name}:${PASSTHROUGH}`))
-      .run((b) => b.call(s.fn.detect[i]));
+      .run(() => s.fn.detect[i].run());
   }
 }
 
@@ -107,7 +107,7 @@ export function defineDetect(s: RigidState, t: RigidTuning, i: number): void {
               ? [f.sign > 0 ? v.lessThan(0) : v.greaterThan(0)]
               : []),
           ),
-          (d) => d.call(pick[fi]),
+          () => pick[fi].run(),
         );
       });
     };

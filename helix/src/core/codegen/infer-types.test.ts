@@ -31,7 +31,7 @@ const camp = (...tags: string[]) => {
 };
 const typed = (type: EntityType, tag: string) =>
   Selector.allEntities().type(type).tag(tag);
-const kill = (s: Selector) => (c: FunctionContext) => s.kill();
+const kill = (s: Selector) => () => s.kill();
 
 test("an untyped tag selector takes the only type the pack pairs with that tag", () => {
   expect(
@@ -58,7 +58,7 @@ test("a tag seen with two types is left alone", () => {
 
 test("tagging an untyped selector makes the tag unsure", () => {
   expect(
-    build(kill(camp("camp")), (c) => {
+    build(kill(camp("camp")), () => {
       typed(EntityType.INTERACTION, "camp").kill();
       Selector.self().tags.add("camp");
     }),
@@ -66,7 +66,7 @@ test("tagging an untyped selector makes the tag unsure", () => {
 });
 
 test("one resolved tag is enough, but two that disagree are not", () => {
-  const g = (c: FunctionContext) => {
+  const g = () => {
     typed(EntityType.INTERACTION, "a").kill();
     typed(EntityType.MARKER, "c").kill();
   };

@@ -9,7 +9,7 @@ describe("difficulty", () => {
     difficulty(dp);
     difficulty(dp);
     const fn = byDifficulty(dp, "hit", (c, level) => c.say(level));
-    dp.public("go").build((ctx) => ctx.call(fn));
+    dp.public("go").build(() => fn.run());
     const files = buildDatapack(dp);
     const text = (path: string) => String(files.get(`data/test/${path}`));
     expect(

@@ -72,7 +72,7 @@ export function spring(
         input.impulse,
         c,
       );
-      c.call(s.fn.impulse);
+      s.fn.impulse.run();
     });
   });
 }

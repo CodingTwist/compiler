@@ -40,7 +40,7 @@ export function targetVelocity(caller: Datapack): Tracker {
 
   // Seed the previous position on enrol, or a returning player's first diff would be huge.
   const init = dp.createFunction("track_init");
-  init.build((ctx) => {
+  init.build(() => {
     vec(prev).set(me().pos);
     for (const axis of vec(vel).components) axis.set(0);
   });
@@ -50,7 +50,7 @@ export function targetVelocity(caller: Datapack): Tracker {
     ctx
       .execute()
       .unlessEntity(me().tag(TRACK_TAG))
-      .run((c) => c.call(init));
+      .run(() => init.run());
     me().tags.add(TRACK_TAG);
     ttl.score(me()).set(TRACK_TTL);
   });
@@ -68,13 +68,13 @@ export function targetVelocity(caller: Datapack): Tracker {
     ctx
       .execute()
       .ifScoreMatches(left, new Range(undefined, 0))
-      .run((c) => me().tags.remove(TRACK_TAG));
+      .run(() => me().tags.remove(TRACK_TAG));
   });
   dp.tick((ctx) =>
     ctx
       .execute()
       .as(Selector.allPlayers().tag(TRACK_TAG))
-      .run((c) => c.call(track)),
+      .run(() => track.run()),
   );
 
   const tracker: Tracker = { vel, enroll };

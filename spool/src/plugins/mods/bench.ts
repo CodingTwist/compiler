@@ -74,7 +74,7 @@ function benchSlots(mods: Mods, opts: BenchOptions): Record<string, GuiSlot> {
         const sock = sockets(mods, host);
         // Nobody clicked if the button was dropped out, and the mods would go nowhere.
         for (const m of mods.all)
-          ctx.if(and(Detect.entity(clicker), sock.filled(m)), (b) => {
+          ctx.if(and(Detect.entity(clicker), sock.filled(m)), () => {
             clicker.inventory.give(m.item);
             sock.at(m).replace(Item.AIR);
           });

@@ -37,7 +37,7 @@ export function defineMath(I: PlayerMotionInternals): void {
   });
 
   // --- math/global/convert_to_local (no-tp approximation) ----------
-  fConvertToLocal.build((ctx) => {
+  fConvertToLocal.build(() => {
     // Save the world vector, because the work slots receive the result.
     const g = ScoreVec3.from((axis) => dummyScore(`#_${axis}`)).assign(work);
     const ref = (name: keyof typeof VEC) =>

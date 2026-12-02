@@ -25,7 +25,7 @@ export function defineApi(I: PlayerMotionInternals): void {
     ctx
       .execute()
       .ifEntity(self().xRotation(new Range(-90, -90)))
-      .run((b) => b.returnRun((r) => r.call(fPolarGlobal)));
+      .run((b) => b.returnRun(() => fPolarGlobal.run()));
 
     globalConversionTail(I, ctx, 0);
   });
@@ -49,14 +49,14 @@ export function defineApi(I: PlayerMotionInternals): void {
       .rotatedAs(self())
       .positioned(Pos.local(0, 0, -1))
       .ifEntity(self().distance(new Range(undefined, 0.00001)))
-      .run((b) => dummyScore("#equal_context").set(1));
+      .run(() => dummyScore("#equal_context").set(1));
 
     // Common fast path: context matches and not looking straight up - launch directly.
     ctx
       .execute()
       .ifScoreMatches(dummyScore("#equal_context"), new Range(1, 1))
       .unlessEntity(self().xRotation(new Range(-90, -90)))
-      .run((b) => b.returnRun((r) => r.call(fLaunchMain)));
+      .run((b) => b.returnRun(() => fLaunchMain.run()));
 
     // Polar-local and mismatched-context rotation both need macros: unsupported here.
     ctx.return_().fail();

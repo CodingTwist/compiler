@@ -34,12 +34,12 @@ export function wireTick(
     const tick = moduleTick(w, childRef, dim, (c) =>
       wireTick(w, childRef, c, dim, gates),
     );
-    if (w.forwards.has(childRef)) ctx.call(tick);
+    if (w.forwards.has(childRef)) tick.run();
     else
       ctx
         .execute()
         .unlessScoreMatches(w.switches.score(child.meta.name), Range.exactly(1))
-        .run((b) => b.call(tick));
+        .run(() => tick.run());
   }
 }
 
@@ -66,9 +66,7 @@ export function emitArea(
       wireTick(w, ref, inner, areaDim, inside);
       if (node.meta.trigger) emitPresence(w, ref, inner);
     });
-    host.if(w.flags.score(node.meta.name).equal(1), (inner) =>
-      inner.call(tick),
-    );
+    host.if(w.flags.score(node.meta.name).equal(1), () => tick.run());
   };
   if (areaDim && areaDim !== dim) ctx.execute().in(areaDim).run(body);
   else body(ctx);

@@ -1,5 +1,10 @@
 import { Datapack } from "@helix-mc/helix";
-import type { Block, FunctionRef, FunctionContext, Selector } from "@helix-mc/helix";
+import type {
+  Block,
+  FunctionRef,
+  FunctionContext,
+  Selector,
+} from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 import { createRaycastState } from "./context";
 import type { RaycastState } from "./context";
@@ -84,7 +89,7 @@ function defineRaycast(dp: Datapack, opts: RaycastOptions): RaycastRef {
     cast: fn,
     fire(ctx: FunctionContext): void {
       steps.set(opts.maxSteps);
-      ctx.call(fn);
+      fn.run();
     },
   };
 }

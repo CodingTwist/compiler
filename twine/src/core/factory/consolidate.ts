@@ -16,7 +16,7 @@ export function consolidateTick(dp: Datapack): void {
   );
   if (members.length === 0) return;
   for (const name of members) dp.untag(name, "tick");
-  dp.tick((ctx) => {
-    for (const name of members) ctx.call(dp.functionRef(name)!);
+  dp.tick(() => {
+    for (const name of members) dp.functionRef(name)!.run();
   });
 }

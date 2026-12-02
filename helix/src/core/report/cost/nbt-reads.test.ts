@@ -28,14 +28,12 @@ describe("nbt read warnings", () => {
     const inner = dp.public("inner");
     inner.build(read);
     const outer = dp.public("outer");
-    outer.build((ctx) =>
-      ctx.if(dp.timing.phaseGate(dp, 2), (c) => c.call(inner)),
-    );
+    outer.build((ctx) => ctx.if(dp.timing.phaseGate(dp, 2), () => inner.run()));
     const slow = dp.public("slow");
     slow.build(read);
     dp.tick((ctx) => {
-      ctx.if(dp.timing.phaseGate(dp, 10), (c) => c.call(outer));
-      ctx.if(dp.timing.phaseGate(dp, 2), (c) => c.call(slow));
+      ctx.if(dp.timing.phaseGate(dp, 10), () => outer.run());
+      ctx.if(dp.timing.phaseGate(dp, 2), () => slow.run());
     });
     const r = dp.report();
     expect(r.nbtReads.find((n) => n.fn === "inner")!.period).toBe(10);
@@ -49,9 +47,9 @@ describe("nbt read warnings", () => {
     const hot = dp.public("hot");
     hot.build((ctx) => {
       read(ctx);
-      ctx.call(child);
+      child.run();
     });
-    dp.tick((ctx) => ctx.call(hot));
+    dp.tick(() => hot.run());
     dp.allowNbtRead(hot, "landing check");
     const r = dp.report();
     expect(r.warnings).toEqual([]);
@@ -69,7 +67,7 @@ describe("nbt read warnings", () => {
         c.allow("nbt-read", "landing check"),
       );
     });
-    dp.tick((ctx) => ctx.call(hot));
+    dp.tick(() => hot.run());
     const r = dp.report();
     expect(r.warnings).toEqual([]);
     expect(r.staleAllows).toEqual([]);
@@ -83,10 +81,10 @@ describe("nbt read warnings", () => {
     const shared = dp.public("shared");
     shared.build(read);
     const hot = dp.public("hot");
-    hot.build((ctx) => ctx.call(shared));
-    dp.tick((ctx) => {
-      ctx.call(hot);
-      ctx.call(shared);
+    hot.build(() => shared.run());
+    dp.tick(() => {
+      hot.run();
+      shared.run();
     });
     dp.allowNbtRead(hot, "fine");
     expect(dp.report().warnings.map((w) => w.fn)).toEqual(["shared"]);

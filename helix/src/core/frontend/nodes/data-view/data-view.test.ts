@@ -85,7 +85,7 @@ describe("item lists", () => {
 
   it("appends every stack of another list", () => {
     const out = text(
-      pack((ctx) => void Selector.self().data.items().append(bag().mag)),
+      pack(() => void Selector.self().data.items().append(bag().mag)),
     );
     expect(out).toBe(
       "data modify entity @s Items append from storage t:bag mag[]",
@@ -196,7 +196,7 @@ describe("item slots", () => {
 
 describe("HeldData.switch", () => {
   it("checks every value but the first, which runs for no match", () => {
-    const files = pack((ctx) =>
+    const files = pack(() =>
       Bow.in(Selector.self(), Slot.MAINHAND).switch("pick", [0, 1, 2], (k, c) =>
         c.say(`k${k}`),
       ),

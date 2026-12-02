@@ -54,7 +54,7 @@ export function shoot(
   ctx
     .execute()
     .rotatedAs(self)
-    .run((b) => void shot.rotation.set(Pos.rel(0, 0)));
+    .run(() => void shot.rotation.set(Pos.rel(0, 0)));
   const yaw = shot.rotation.yaw.get(1000);
   const pitch = shot.rotation.pitch.get(1000);
   const motion = ScoreVec3.from(() => ctx.let()).scaled(1000);

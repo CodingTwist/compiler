@@ -24,8 +24,7 @@ function build(enabled: boolean): Map<string, string> {
     setup: (ctx) => void ctx.summon(EntityType.TNT, Pos.here()),
     after: 40,
     expect: Detect.entity(Selector.allEntities().type(EntityType.TNT)),
-    teardown: (ctx) =>
-      void Selector.allEntities().type(EntityType.TNT).kill(),
+    teardown: () => void Selector.allEntities().type(EntityType.TNT).kill(),
   });
   suite.case("second", { expect: Detect.entity(Selector.allPlayers()) });
   suite.run();

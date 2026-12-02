@@ -67,7 +67,7 @@ function createGuiState(g: Datapack): GuiState {
     maxSteps: 12,
     hitOn: Block("minecraft:barrel"),
     through,
-    onHit: (ctx) => ctx.call(hit),
+    onHit: () => hit.run(),
   });
 
   const open = g.createFunction("open").build((ctx) => {
@@ -94,7 +94,7 @@ function createGuiState(g: Datapack): GuiState {
               .execute()
               .positioned(Pos.rel(x, y, z))
               .ifBlock(Pos.here(), Block("minecraft:barrel"))
-              .run((b) => b.call(placed));
+              .run(() => placed.run());
   });
 
   const tick = g.createFunction("tick", "tick").build((ctx) =>
@@ -102,7 +102,7 @@ function createGuiState(g: Datapack): GuiState {
       .execute()
       .as(Selector.allPlayers().score(opened, Range.atLeast(1)))
       .at(Selector.self())
-      .run((b) => b.call(open)),
+      .run(() => open.run()),
   );
   g.allow(
     "poll-trigger",

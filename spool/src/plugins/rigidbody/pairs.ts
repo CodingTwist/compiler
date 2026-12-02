@@ -30,7 +30,7 @@ export function collidePairs(
     .execute()
     .at(ctx.self)
     .as(s.bodies().notTag(SELF_TAG).distance(Range.atMost(reach)))
-    .run((b) => b.call(s.fn.pair));
+    .run(() => s.fn.pair.run());
   ctx.self.tags.remove(SELF_TAG);
 }
 
@@ -76,7 +76,7 @@ export function definePairs(s: RigidState, t: RigidTuning): void {
         .limit(1);
       b.execute()
         .as(me)
-        .run((d) => d.call(s.fn.pairSolve));
+        .run(() => s.fn.pairSolve.run());
       body.pos.assign(o.pos, b);
       body.vel.assign(o.vel, b);
       body.spin.assign(o.spin, b);
@@ -88,7 +88,7 @@ export function definePairs(s: RigidState, t: RigidTuning): void {
     for (let i = VERTICES; i < 3 * VERTICES; i++) {
       ctx.if(s.contact(i).hit.equal(1), (b) => prepareContact(s, t, b, i));
     }
-    ctx.call(s.fn.pairPass);
+    s.fn.pairPass.run();
     resolvePairPenetration(s, t, ctx);
   });
 }

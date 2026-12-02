@@ -3,7 +3,12 @@ import { Mob as MobNbt, Range, ScoreTarget } from "@helix-mc/helix";
 import { rig } from "../../rig";
 import { renderValue } from "@helix-mc/helix/internal";
 import { hashOf } from "../../../hash";
-import type { Datapack, FunctionContext, FunctionRef, Selector } from "@helix-mc/helix";
+import type {
+  Datapack,
+  FunctionContext,
+  FunctionRef,
+  Selector,
+} from "@helix-mc/helix";
 import { mobPreview, type MobPreview } from "../preview/rig";
 import { registerGesture } from "./gestures";
 import { MobParts } from "./parts";
@@ -137,7 +142,7 @@ export class Mob<S extends string = string> {
       .ifScoreMatches(m.awakeObj.score(ScoreTarget("#awake")), Range.atLeast(1))
       .as(m.mobs.tag(m.awakeTag))
       .at(ctx.self)
-      .run((b) => b.call(m.fnRef("tick_one")));
+      .run(() => m.fnRef("tick_one").run());
   }
 
   /**

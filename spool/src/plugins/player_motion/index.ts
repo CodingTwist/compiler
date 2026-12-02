@@ -1,5 +1,10 @@
 import { Datapack, Unit } from "@helix-mc/helix";
-import type { FunctionRef, Score, ScoreVec3, FunctionContext } from "@helix-mc/helix";
+import type {
+  FunctionRef,
+  Score,
+  ScoreVec3,
+  FunctionContext,
+} from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 import { createInternals } from "./context";
 import { defineInit } from "./init";
@@ -102,21 +107,21 @@ function definePlayerMotion(dp: Datapack): PlayerMotion {
   return {
     launchLocal(ctx: FunctionContext, v: LocalVelocity): void {
       setLocal(ctx, v);
-      ctx.call(I.fLaunchLocal);
+      I.fLaunchLocal.run();
     },
     launchGlobal(ctx: FunctionContext, v: GlobalVelocity): void {
       setGlobal(ctx, v);
-      ctx.call(I.fLaunchGlobal);
+      I.fLaunchGlobal.run();
     },
     applyLocal(ctx: FunctionContext, v?: LocalVelocity): void {
       I.sustain.set(1);
       if (v) setLocal(ctx, v);
-      ctx.call(I.fLaunchLocal);
+      I.fLaunchLocal.run();
     },
     applyGlobal(ctx: FunctionContext, v?: GlobalVelocity): void {
       I.sustain.set(1);
       if (v) setGlobal(ctx, v);
-      ctx.call(I.fLaunchGlobal);
+      I.fLaunchGlobal.run();
     },
     launchLocalXyz: I.fLaunchLocal,
     launchGlobalXyz: I.fLaunchGlobal,

@@ -27,19 +27,19 @@ test("single-command private functions are inlined and dropped", () => {
   pub.build((c: any) => c.say("pub"));
   const score = dp.objective("o").score(ScoreTarget("#s"));
   dp.public("f").build((c: any) => {
-    c.call(one);
-    c.call(pub);
+    one.run();
+    pub.run();
     c.dispatchScore(score, [
       { range: Range.exactly(1), fn: one },
       { range: Range.exactly(2), fn: two },
       { range: Range.exactly(4), fn: fork },
     ]);
-    c.call(fork);
+    fork.run();
     c.execute()
       .ifScoreMatches(score, Range.exactly(3))
-      .run((b: any) => {
-        b.call(one);
-        b.call(kept);
+      .run(() => {
+        one.run();
+        kept.run();
       });
   });
   dp.tags.set("tick" as any, new Set(["m/zzz/kept"]));
@@ -89,13 +89,13 @@ test("a private function called by one bare line is spliced into its caller", ()
   });
   const score = dp.objective("o").score(ScoreTarget("#s"));
   dp.public("f").build((c: any) => {
-    c.call(once);
-    c.call(twice);
-    c.call(twice);
-    c.call(ret);
+    once.run();
+    twice.run();
+    twice.run();
+    ret.run();
     c.execute()
       .ifScoreMatches(score, Range.exactly(1))
-      .run((b: any) => b.call(guarded));
+      .run(() => guarded.run());
   });
   buildDatapack(dp);
   expect(dp.files.get("f")!.split("\n")).toEqual([
@@ -116,7 +116,7 @@ test("tick and load keep their calls by name", () => {
     c.say("a");
     c.say("b");
   });
-  dp.tick((c: any) => c.call(work));
+  dp.tick(() => work.run());
   buildDatapack(dp);
   expect(dp.files.get("tick")).toBe("function p:zzzprivate/work");
 });
@@ -130,9 +130,9 @@ test("a kept function is never inlined", () => {
   });
   dp.keep(one);
   dp.keep(two);
-  dp.public("f").build((c: any) => {
-    c.call(one);
-    c.call(two);
+  dp.public("f").build(() => {
+    one.run();
+    two.run();
   });
   buildDatapack(dp);
   expect(dp.files.get("f")).toBe(
@@ -151,7 +151,7 @@ test("an if/elif chain that ends its function lands in that function", () => {
         .elif(flag.equal(1), (b: any) => b.say("1")),
     );
   dp.public("tick").build((c: any) => {
-    c.call(respawn);
+    respawn.run();
     c.say("after");
   });
   buildDatapack(dp);
@@ -177,10 +177,10 @@ test("a chain followed by more lines, or whose caller's result is read, keeps it
   });
   const read = dp.createFunction("read").build(chain);
   dp.public("f").build((c: any) => {
-    c.call(before);
+    before.run();
     c.execute()
       .storeResultScore(flag)
-      .run((b: any) => b.call(read));
+      .run(() => read.run());
   });
   buildDatapack(dp);
   // `before` itself has no return, so it joins f; its chain keeps its own file.

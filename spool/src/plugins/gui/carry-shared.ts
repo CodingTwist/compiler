@@ -13,7 +13,7 @@ export function ownerObjective(dp: Datapack): Objective {
     dp.root
       .plugin("gui")
       .createFunction("carry_init", "load")
-      .build((ctx) => {
+      .build(() => {
         o.init();
       });
   }

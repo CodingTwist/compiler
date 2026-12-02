@@ -22,7 +22,7 @@ export function defineStore(I: PlayerMotionInternals): void {
       const clear = ctx.execute();
       for (let bit = 0; bit <= 30; bit++)
         clear.storeResultScore(storeBit(`#${axis}.${bit}`));
-      clear.run((b) => storeBit(`#${axis}.31`).set(0));
+      clear.run(() => storeBit(`#${axis}.31`).set(0));
 
       ctx
         .execute()
@@ -34,7 +34,7 @@ export function defineStore(I: PlayerMotionInternals): void {
         .execute()
         .storeSuccessScore(storeBit(`#${axis}.31`))
         .ifScoreMatches(value, new Range(undefined, -1))
-        .run((b) => value.add(2147483647));
+        .run(() => value.add(2147483647));
 
       // Bits 30..1: subtract the power of two when present, recording the bit.
       for (let bit = 30; bit >= 1; bit--) {
@@ -43,13 +43,13 @@ export function defineStore(I: PlayerMotionInternals): void {
           .execute()
           .storeSuccessScore(storeBit(`#${axis}.${bit}`))
           .ifScoreMatches(value, new Range(pow, undefined))
-          .run((b) => value.remove(pow));
+          .run(() => value.remove(pow));
       }
       // Bit 0: whatever remains (1) is the lowest bit.
       ctx
         .execute()
         .ifScoreMatches(value, new Range(1, undefined))
-        .run((b) => storeBit(`#${axis}.0`).set(1));
+        .run(() => storeBit(`#${axis}.0`).set(1));
     });
   };
 

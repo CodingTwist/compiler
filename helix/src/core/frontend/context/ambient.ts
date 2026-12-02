@@ -21,6 +21,12 @@ export function currentContext(): EmitContext | undefined {
   return stack[stack.length - 1];
 }
 
+/** True while one of `ctx`'s branches is being built, when writing to `ctx` itself is a mistake. */
+export function isBuildingInside(ctx: EmitContext): boolean {
+  const at = stack.lastIndexOf(ctx);
+  return at !== -1 && at < stack.length - 1;
+}
+
 /** Runs `body` with `ctx` as the current context, then restores the previous one. */
 export function runInContext<T extends EmitContext>(
   ctx: T,

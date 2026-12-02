@@ -119,7 +119,7 @@ export function step(
     s.stepping[1 - group].equal(0),
     not(s.held[group].atLeast(1)),
   );
-  ctx.if(and(free, w.greaterThan(stride * stride)), (c) => c.call(probe));
+  ctx.if(and(free, w.greaterThan(stride * stride)), () => probe.run());
   ctx.if(clock.atLeast(1), (c) => {
     clock.remove(1, c);
     math`(${polls} - ${clock}) / ${polls}`.into(w, c);

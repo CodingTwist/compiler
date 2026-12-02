@@ -108,6 +108,6 @@ function invokeFn(
     ctx
       .execute()
       .storeResultScore(into)
-      .run((c) => c.call(fn));
-  else ctx.call(fn);
+      .run((c) => c.emit(fn.node));
+  else ctx.emit(fn.node);
 }

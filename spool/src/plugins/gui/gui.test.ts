@@ -219,9 +219,7 @@ describe("dp.gui", () => {
     const dp = new Datapack("test", v26_3);
     const look = dp.itemDefinition("bench", ItemModel.empty());
     const bench = dp.gui("bench", spec({ look }));
-    dp.public("give").build((ctx) =>
-      Selector.self().inventory.give(bench.placer),
-    );
+    dp.public("give").build(() => Selector.self().inventory.give(bench.placer));
     dp.report();
     expect(dp.files.get("give")).toContain('item_model="test:bench"');
     const anchor = dp.files.get("zzzprivate/bench/anchor")!;

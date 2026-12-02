@@ -78,7 +78,7 @@ export function buildBarrelEdit(
     Selector.allEntities().type(EntityType.ITEM).tag(GIVEN).limit(1);
   // Dropped on the barrel, then moved to the nearest player who had it open, if any is left.
   const giveBack = g.createFunction("give_back").build((ctx) => {
-    ctx.call(save);
+    save.run();
     ctx.summon(
       ItemEntity({
         item: Item.STONE.stackNbt(),
@@ -92,7 +92,7 @@ export function buildBarrelEdit(
       .execute()
       .as(Selector.allPlayers().distance(Range.atMost(8)))
       .ifScore(VIEW.score(Selector.self()), "=", viewer)
-      .run((b) => void Selector.self().tags.add(CLOSER));
+      .run(() => void Selector.self().tags.add(CLOSER));
     ctx
       .execute()
       .as(given())
@@ -124,13 +124,13 @@ export function buildBarrelEdit(
     run: (ctx) => {
       host.remember(ctx, path, changed);
       // An empty slot copies nothing, so it reads as unchanged; it's a change if something was there.
-      ctx.if(show.lacks(ANY()), (c) => {
+      ctx.if(show.lacks(ANY()), () => {
         changed.assign(held);
         Selector.self().data.remove(NbtPath("data.out"));
       });
-      ctx.if(and(changed.equal(1), held.equal(1)), (c) => c.call(leave));
-      ctx.if(and(changed.equal(1), show.has(accepts)), (c) => c.call(arrive));
-      ctx.if(show.has(accepts), (c) => c.call(save));
+      ctx.if(and(changed.equal(1), held.equal(1)), () => leave.run());
+      ctx.if(and(changed.equal(1), show.has(accepts)), () => arrive.run());
+      ctx.if(show.has(accepts), () => save.run());
     },
     close: (ctx) => {
       // Gone, not just closed: checked before the give back, which also empties the slot.
@@ -139,9 +139,9 @@ export function buildBarrelEdit(
           Detect.notBlock(Pos.here(), Block("minecraft:barrel")),
           held.equal(1),
         ),
-        (c) => c.call(spilled),
+        () => spilled.run(),
       );
-      ctx.if(show.has(accepts), (c) => c.call(giveBack));
+      ctx.if(show.has(accepts), () => giveBack.run());
       ctx.if(held.equal(1), (c) => {
         clear();
         edit.onLeave?.(c, host);

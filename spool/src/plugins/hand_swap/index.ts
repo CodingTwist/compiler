@@ -56,9 +56,9 @@ export function handSwap<B = void>(
       Detect.noEntity(self().predicate(sneakingPredicate(dp))),
       cursor.lacks(Item.ANY),
     );
-    ctx.if(fresh, (c) => c.call(flip));
-    ctx.if(off.has(opts.item), (c) => self().tags.add(tag));
-    ctx.if(off.lacks(opts.item), (c) => self().tags.remove(tag));
+    ctx.if(fresh, () => flip.run());
+    ctx.if(off.has(opts.item), () => self().tags.add(tag));
+    ctx.if(off.lacks(opts.item), () => self().tags.remove(tag));
     opts.onChange?.(ctx);
   });
   return { tag };

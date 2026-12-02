@@ -32,7 +32,7 @@ export function emitArm(
     armEntrances(w, ref, dim, gates);
     // Membership also changes without an entrance (`place`, a copied score, a reload).
     ctx.if(w.flags.score(meta.name).equal(0), (off) =>
-      off.whenEntity(membersOf(w.rooms.get(ref)!), (any) => any.call(activate)),
+      off.whenEntity(membersOf(w.rooms.get(ref)!), () => activate.run()),
     );
     return;
   }
@@ -42,11 +42,11 @@ export function emitArm(
   }
   ctx.if(w.flags.score(meta.name).equal(0), (off) => {
     if (trigger.kind === "score") {
-      off.if(scoreOf(w, trigger).matches(scoreRange(trigger)), (hit) =>
-        hit.call(activate),
+      off.if(scoreOf(w, trigger).matches(scoreRange(trigger)), () =>
+        activate.run(),
       );
     } else if (trigger.kind === "players") {
-      off.whenEntity(trigger.selector, (any) => any.call(activate));
+      off.whenEntity(trigger.selector, () => activate.run());
     }
   });
 }
@@ -81,7 +81,7 @@ function armByAdvancement(
           .positioned(Pos(...zone.center))
           .ifEntity(ctx.self.distance(Range.atMost(zone.radius)));
       }
-      chain.run((hit) => hit.call(activate));
+      chain.run(() => activate.run());
     });
   });
 }
@@ -115,7 +115,7 @@ function armEntrances(
           .positioned(Pos(...zone.center))
           .ifEntity(ctx.self.distance(Range.atMost(zone.radius)));
       }
-      chain.run((hit) => hit.call(enter));
+      chain.run(() => enter.run());
     });
   });
 }

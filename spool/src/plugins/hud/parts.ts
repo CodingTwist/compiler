@@ -39,7 +39,7 @@ export interface MeterOptions {
   readonly ascent?: number;
 }
 
-const shown = (ctx: FunctionContext) => Selector.self().tags.add(SHOWN);
+const shown = () => Selector.self().tags.add(SHOWN);
 
 /** Registers a meter's font and returns the part and the handle. */
 export function meterPart(
@@ -73,14 +73,14 @@ export function meterPart(
       ctx.if(Detect.score(value, Range.atLeast(1)), (c) =>
         math`1 + min(${value}, ${max}) * 8 / ${max}`.into(frame(), c),
       );
-      shown(ctx);
+      shown();
     },
     cooldown(ctx, remaining, max) {
       frame().set(9);
       ctx.if(Detect.score(remaining, Range.atLeast(1)), (c) =>
         math`9 - min(${remaining}, ${max}) * 8 / ${max}`.into(frame(), c),
       );
-      shown(ctx);
+      shown();
     },
   };
   return [part, meter];
@@ -94,12 +94,12 @@ export function numberPart(obj: Objective): [Part, HudNumber] {
   const num: HudNumber = {
     show(ctx, score) {
       value().assign(score);
-      shown(ctx);
+      shown();
     },
     seconds(ctx, ticks) {
       ctx.if(Detect.score(ticks, Range.atLeast(1)), (c) => {
         math`(${ticks} + 19) / 20`.into(value(), c);
-        shown(c);
+        shown();
       });
     },
   };

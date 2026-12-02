@@ -44,9 +44,7 @@ export function defineController(d: ControllerDeps): void {
       ctx
         .execute()
         .unlessEntity(d.selectors.freshAnchor())
-        .run((b) =>
-          d.selectors.self().sendMessage("[grapple] nothing to grab"),
-        );
+        .run(() => d.selectors.self().sendMessage("[grapple] nothing to grab"));
     }
   });
 

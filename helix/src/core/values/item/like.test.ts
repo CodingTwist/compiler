@@ -18,7 +18,7 @@ describe("ItemLike", () => {
     dp.recipe("ruby", RecipeDef.shapeless([Item.DIAMOND], Ruby, 2));
     dp.public("f").build((ctx) => {
       Selector.self().inventory.give(Ruby, 3);
-      ctx.if(Selector.self().slot(Slot.MAINHAND).has(Ruby), (c) =>
+      ctx.if(Selector.self().slot(Slot.MAINHAND).has(Ruby), () =>
         Selector.self().inventory.clear(Ruby),
       );
     });

@@ -113,7 +113,7 @@ export class ScoreboardTiming {
           clock,
           new Range(periodTicks, undefined),
         );
-        ctx.if(wrap, (c) => clock.score(ScoreTarget(holder)).set(0));
+        ctx.if(wrap, () => clock.score(ScoreTarget(holder)).set(0));
       });
     }
     // Normalise phase into [0, periodTicks); negatives wrap forwards.

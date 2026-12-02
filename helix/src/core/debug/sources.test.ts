@@ -103,7 +103,7 @@ describe("debug source tracking", () => {
       debug: { comments: true },
     });
     let a = 0;
-    dp.createFunction("tick").build((ctx) => {
+    dp.createFunction("tick").build(() => {
       a = here() + 1;
       Selector.allPlayers().forEach((p) => p.say("a"));
       Selector.allPlayers().forEach((p) => p.say("b"));

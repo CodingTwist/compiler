@@ -17,7 +17,7 @@ describe("selectorText", () => {
 
   it("renders a `selector` component carrying the built selector", () => {
     const out = render((dp) => {
-      dp.public("f").build((ctx) => {
+      dp.public("f").build(() => {
         Selector.allPlayers().sendMessage(selectorText(Selector.self()));
       });
     });
@@ -26,7 +26,7 @@ describe("selectorText", () => {
 
   it("renders selector filters through the typed selector path", () => {
     const out = render((dp) => {
-      dp.public("f").build((ctx) => {
+      dp.public("f").build(() => {
         Selector.self().sendMessage(
           selectorText(Selector.allPlayers().tag("Verbose").limit(1)),
         );
@@ -39,7 +39,7 @@ describe("selectorText", () => {
 
   it("carries style alongside the selector, like any other part", () => {
     const out = render((dp) => {
-      dp.public("f").build((ctx) => {
+      dp.public("f").build(() => {
         Selector.allPlayers().sendMessage([
           text("as: ").color(Color.GRAY),
           selectorText(Selector.self()).italic(),

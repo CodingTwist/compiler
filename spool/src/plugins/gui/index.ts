@@ -141,7 +141,7 @@ function defineGui<K extends string>(
         Pos.here(),
         Block("minecraft:barrel").state({ open: "true" }),
       )
-      .run((b) => b.returnRun((r) => r.call(close)));
+      .run((b) => b.returnRun(() => close.run()));
     reconcile.run(ctx);
     edit?.run(ctx);
   });
@@ -154,7 +154,7 @@ function defineGui<K extends string>(
       .execute()
       .as(markers())
       .at(Selector.self())
-      .run((b) => b.call(tick)),
+      .run(() => tick.run()),
   );
 
   // Filler that gets past `broken` (into a hopper, say) is cleared when a player picks it up.
@@ -163,7 +163,7 @@ function defineGui<K extends string>(
     ...layout.buttons.map((b) => b.button),
     ...(spec.locked ? [spec.locked] : []),
   ];
-  g.event("stray", Trigger.inventoryChanged(...locked), (ctx) => {
+  g.event("stray", Trigger.inventoryChanged(...locked), () => {
     for (const item of locked) Selector.self().inventory.clear(item);
   });
 
@@ -214,7 +214,7 @@ function defineGui<K extends string>(
       .unlessEntity(skins().distance(Range.atMost(0.1)))
       .run((b) => b.summon(skin, Pos.here()));
   });
-  s.placed.build((ctx) => ctx.call(anchor));
+  s.placed.build(() => anchor.run());
   // Only for this GUI's placer, so placing anything else costs nothing.
   g.event(
     "place",
@@ -228,11 +228,11 @@ function defineGui<K extends string>(
         .execute()
         .anchored(EntityAnchor.EYES)
         .positioned(Pos.local(0, 0, 0))
-        .run((b) => b.call(s.scan)),
+        .run(() => s.scan.run()),
   );
   // Opening one too, so barrels placed before the display existed get one.
   // Before the marker check, so a bench opened before it was filled gets its marker now.
-  s.hit.build((ctx) => ctx.call(anchor));
+  s.hit.build(() => anchor.run());
   s.hit.build((ctx) =>
     ctx
       .execute()
@@ -267,12 +267,12 @@ function defineGui<K extends string>(
     ctx
       .execute()
       .ifItems(Selector.self(), Slot.CONTENTS, Item.BARREL.named(title))
-      .run((b) => Selector.self().slot(Slot.CONTENTS).replace(placer));
+      .run(() => Selector.self().slot(Slot.CONTENTS).replace(placer));
     for (const item of locked)
       ctx
         .execute()
         .ifItems(Selector.self(), Slot.CONTENTS, item)
-        .run((b) => Selector.self().kill());
+        .run(() => Selector.self().kill());
   });
   const broken = g.createFunction("broken").build((ctx) => {
     const near = Selector.allEntities()
@@ -282,7 +282,7 @@ function defineGui<K extends string>(
       .execute()
       .positioned(Pos.rel(0, -1, 0))
       .as(near)
-      .run((b) => b.call(spilled));
+      .run(() => spilled.run());
     Selector.self().kill();
   });
   s.tick.build((ctx) =>
@@ -291,7 +291,7 @@ function defineGui<K extends string>(
       .as(skins())
       .at(Selector.self())
       .unlessBlock(Pos.rel(0, -1, 0), Block("minecraft:barrel"))
-      .run((b) => b.call(broken)),
+      .run(() => broken.run()),
   );
   const block = Block("minecraft:barrel").data(
     Barrel({ customName: title, items }),

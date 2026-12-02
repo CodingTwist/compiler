@@ -12,7 +12,12 @@ import {
   Storage,
   Trigger,
 } from "@helix-mc/helix";
-import type { Datapack, FunctionContext, FunctionRef, ItemSlot } from "@helix-mc/helix";
+import type {
+  Datapack,
+  FunctionContext,
+  FunctionRef,
+  ItemSlot,
+} from "@helix-mc/helix";
 import { ejectVia } from "./eject";
 import type { GuiState } from "./context";
 import { cartHost, HOLDER } from "./host";
@@ -79,11 +84,11 @@ export function buildEdit(
     }),
   );
   const rescue = (ctx: FunctionContext) => {
-    ctx.if(and(show.has(ANY()), show.lacks(shown)), (c) => c.call(rescues[0]));
+    ctx.if(and(show.has(ANY()), show.lacks(shown)), () => rescues[0].run());
     layout.sockets.forEach((sock, i) =>
       ctx.if(
         and(slot(sock.at).has(ANY()), slot(sock.at).lacks(sock.accepts)),
-        (c) => c.call(rescues[i + 1]),
+        () => rescues[i + 1].run(),
       ),
     );
   };
@@ -94,9 +99,7 @@ export function buildEdit(
   const snap = NbtPath(id);
   const items = NbtPath("data.items");
   const copy = (ctx: FunctionContext) =>
-    ctx
-      .storage(SNAP)
-      .set(snap, Selector.self().data.at(NbtPath("Items")));
+    ctx.storage(SNAP).set(snap, Selector.self().data.at(NbtPath("Items")));
   const keep = (ctx: FunctionContext) =>
     Selector.self().data.set(items, ctx.storage(SNAP).at(snap));
   const snapshot = (ctx: FunctionContext) => {
@@ -131,7 +134,7 @@ export function buildEdit(
     ctx
       .execute()
       .ifScoreMatches(dirty, Range.exactly(1))
-      .run((b) => b.call(save));
+      .run(() => save.run());
   });
   // Reading the cart's NBT costs over a millisecond, so it only runs after a cheap sign of change:
   // the item count moved, the holder has an item on the cursor (a swap keeps the count), or the
@@ -175,13 +178,13 @@ export function buildEdit(
     ctx
       .execute()
       .ifScoreMatches(dirty, Range.exactly(1))
-      .run((b) => b.call(check));
+      .run(() => check.run());
   });
   // ponytail: a shown copy dropped out of the menu lies on the ground until someone picks it up.
   g.event(
     "stray_shown",
     Trigger.inventoryChanged(shown),
-    (ctx) => void Selector.self().inventory.clear(shown),
+    () => void Selector.self().inventory.clear(shown),
   );
   return { load, sync, rescue };
 }

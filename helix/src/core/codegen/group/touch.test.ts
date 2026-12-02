@@ -70,7 +70,7 @@ test("a line that changes the picked tag splits the fold", () => {
     c.execute()
       .as(camps())
       .at(Selector.self())
-      .run((b) => Selector.allEntities().tags.remove("camp"));
+      .run(() => Selector.allEntities().tags.remove("camp"));
     c.execute()
       .as(camps())
       .at(Selector.self())
@@ -88,7 +88,7 @@ test("a narrowed line that ends up alone keeps its own selector", () => {
     c.execute()
       .as(camps())
       .at(Selector.self())
-      .run((b) => Selector.allEntities().kill());
+      .run(() => Selector.allEntities().kill());
     c.execute()
       .as(camps("warp"))
       .at(Selector.self())
@@ -104,7 +104,7 @@ test("@s checks share their common tags, as or if entity", () => {
     c.execute()
       .as(Selector.self().tag("spawn"))
       .ifEntity(markers().limit(1))
-      .run((b) => Selector.self().tags.add("burn"));
+      .run(() => Selector.self().tags.add("burn"));
     c.execute()
       .as(Selector.self().tag("spawn").tag("burn"))
       .run((b) => b.say("burn"));

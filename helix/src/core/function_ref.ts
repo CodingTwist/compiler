@@ -1,11 +1,11 @@
 import { FunctionContext } from "./frontend";
 import type { Score } from "./frontend/nodes/score";
 import { FunctionNode } from "./ir/node";
-import { runInContext } from "./frontend/context/ambient";
+import { currentContext, runInContext } from "./frontend/context/ambient";
 import type { CommandValue } from "./values/value";
 
 /**
- * A function in the pack. Run it with `ctx.call(ref)`; add commands with `.build(...)`.
+ * A function in the pack. Run it with `ref.run()`; add commands with `.build(...)`.
  *
  * It renders as its id, so it can go wherever a command takes a function (`schedule`).
  */
@@ -17,6 +17,16 @@ export class FunctionRef implements CommandValue {
     const ctx = new FunctionContext(this.node);
     runInContext(ctx, builder);
     return this;
+  }
+
+  /** Runs this function in the current context (`function <id>`). */
+  run(): void {
+    const ctx = currentContext();
+    if (!ctx)
+      throw new Error(
+        `${this.node.name}.run() has no active context: call it inside a build()/run()/if() callback.`,
+      );
+    ctx.emit(this.node);
   }
 
   /** The function's output name, e.g. `zzzprivate/door/open`. */

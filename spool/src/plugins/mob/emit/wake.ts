@@ -16,7 +16,7 @@ export function wakeBody<S extends string>(
     .map((g) => m.cooldowns.get(g.name)!);
   if (m.stateClockObj) clocks.push(m.stateClockObj);
   const finish = clocks.length
-    ? m.internal("wake_finish", (c) => {
+    ? m.internal("wake_finish", () => {
         self.tags.add(m.finishingTag);
         self.tags.add(m.awakeTag);
       })
@@ -37,29 +37,29 @@ export function wakeBody<S extends string>(
     c.execute()
       .unlessScoreMatches(m.verObj.score(self), Range.exactly(m.version))
       .at(self)
-      .run((b) => b.call(refresh));
+      .run(() => refresh.run());
     m.rig.claim(c);
     // ponytail: one line per clock - fine at a handful; a shared "busy" score if a mob grows many.
     for (const obj of clocks) {
       c.execute()
         .ifScoreMatches(obj.score(self), Range.atLeast(1))
-        .run((b) => b.call(finish!));
+        .run(() => finish!.run());
     }
   });
-  const near = m.internal("wake_near", (c) => {
+  const near = m.internal("wake_near", () => {
     self.tags.add(m.awakeTag);
     self.tags.remove(m.finishingTag);
   });
   ctx
     .execute()
     .as(m.mobs)
-    .run((b) => b.call(one));
+    .run(() => one.run());
   if (m.def.onDifficulty) watchDifficulty(m, ctx);
   ctx
     .execute()
     .at(Selector.allPlayers())
     .as(m.mobs.distance(Range.atMost(m.def.wakeRange)))
-    .run((b) => b.call(near));
+    .run(() => near.run());
   ctx
     .execute()
     .storeResultScore(m.awakeObj.score(ScoreTarget("#awake")))
@@ -78,11 +78,11 @@ function watchDifficulty<S extends string>(
   const rescale = m.internal("rescale", (c) => {
     c.execute()
       .as(m.mobs)
-      .run((b) => b.call(onDifficultyFn(m)!));
+      .run(() => onDifficultyFn(m)!.run());
     applied.assign(DIFFICULTY, c);
   });
   ctx
     .execute()
     .unlessScore(DIFFICULTY, "=", applied)
-    .run((b) => b.call(rescale));
+    .run(() => rescale.run());
 }

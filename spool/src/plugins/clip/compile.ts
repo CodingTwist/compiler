@@ -131,7 +131,7 @@ function emitTickDriver(
       );
     }
     frame.add(1);
-    ctx.if(frame.equal(P), (c) => frame.set(0));
+    ctx.if(frame.equal(P), () => frame.set(0));
     timing.advance(ctx, life);
   });
   s.dp.functionAt(`${name}/tick`, "tick").build((ctx) => {

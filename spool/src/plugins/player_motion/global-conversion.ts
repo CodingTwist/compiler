@@ -37,7 +37,7 @@ export function globalConversionTail(
     .as(marker())
     .in(Id("minecraft:overworld"))
     .positioned(Pos.exact(0, 0, 0))
-    .run((b) => b.call(fStoreRefVectors));
+    .run(() => fStoreRefVectors.run());
 
   // Combine the vec_k components into one score for the reuse comparison.
   const k = ScoreVec3.from((axis) => dummyScore(`#vec_k.${axis}`)).readStorage(
@@ -57,7 +57,7 @@ export function globalConversionTail(
     .ifScore(prevInput.x, "=", input.x)
     .ifScore(prevInput.y, "=", input.y)
     .ifScore(prevInput.z, "=", input.z)
-    .run((b) => b.returnRun((r) => r.call(fUsePrevious)));
+    .run((b) => b.returnRun(() => fUsePrevious.run()));
 
   prevVecK.score(self()).assign(dummyScore("#vec_k_combined"));
   prevMethod.score(self()).set(method);
@@ -67,10 +67,10 @@ export function globalConversionTail(
     .execute()
     .ifPredicate(largeGlobal)
     .run((b) => b.return_().fail());
-  ctx.call(fConvertToLocal);
+  fConvertToLocal.run();
 
   prevInput.assign(input);
   prevLocal.assign(work);
 
-  ctx.returnRun((r) => r.call(fLaunchMain));
+  ctx.returnRun(() => fLaunchMain.run());
 }

@@ -1,6 +1,18 @@
 // The one holding check for the whole pack: players holding any @WhileHeld item route to that item's handlers.
-import { Item, Range, Selector, Slot, asItem, holdingPredicate } from "@helix-mc/helix";
-import type { Datapack, FunctionContext, FunctionRef, ItemLike } from "@helix-mc/helix";
+import {
+  Item,
+  Range,
+  Selector,
+  Slot,
+  asItem,
+  holdingPredicate,
+} from "@helix-mc/helix";
+import type {
+  Datapack,
+  FunctionContext,
+  FunctionRef,
+  ItemLike,
+} from "@helix-mc/helix";
 import type { ModuleRef } from "../core/module.interface";
 import type { GateCheck } from "../core/factory/switches";
 
@@ -44,7 +56,7 @@ export function buildHeld(
           run = blockedAt1
             ? run.unlessScoreMatches(score, one)
             : run.ifScoreMatches(score, one);
-        run.run((b) => b.call(h.fn));
+        run.run(() => h.fn.run());
       });
     });
   twine.createFunction("held", "tick").build((ctx) =>
@@ -56,7 +68,7 @@ export function buildHeld(
           c
             .execute()
             .at(c.self)
-            .run((d) => d.call(route)),
+            .run(() => route.run()),
         ),
       ),
   );

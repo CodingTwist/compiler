@@ -81,7 +81,7 @@ export function registerAndClaimTicks(
           dp.untag(fn, "tick");
           const tick = dp.functionRef(fn)!;
           if (fn === moduleTickName) adopted.set(ref, tick);
-          else claim(ref, (c) => c.call(tick));
+          else claim(ref, () => tick.run());
         } else added.push(fn);
       }
       // ponytail: plugin rewards stay ungated; route them through their users if one needs it.
