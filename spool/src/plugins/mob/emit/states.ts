@@ -1,4 +1,4 @@
-import { Range, ScoreTarget, Selector } from "@helix-mc/helix";
+import { Range, ScoreTarget, Selector, Detect, and } from "@helix-mc/helix";
 import type { Datapack } from "@helix-mc/helix";
 import type { MobStates } from "../types";
 import type { MobParts } from "./parts";
@@ -50,11 +50,13 @@ export function registerStates<S extends string>(
       def.tick?.(asMob, dp, mob.handle);
       // Still in this state: a tick that already switched keeps its switch.
       if (done) {
-        asMob
-          .execute()
-          .ifScoreMatches(state, Range.exactly(idx))
-          .ifScoreMatches(clock, Range.atMost(0))
-          .run(() => done.run());
+        asMob.if(
+          and(
+            Detect.score(state, Range.exactly(idx)),
+            Detect.score(clock, Range.atMost(0)),
+          ),
+          () => done.run(),
+        );
       }
     });
     return { range: Range.exactly(idx), fn: body };

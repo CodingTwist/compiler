@@ -7,6 +7,7 @@ import {
   SoundEvent,
   math,
   Detect,
+  and,
 } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 
@@ -108,20 +109,18 @@ export function defineLaunch(internals: PlayerMotionInternals): void {
 
   // --- launch/handle_polar/global (pure scoreboard) ----------------
   fPolarGlobal.build((asPlayer) => {
-    asPlayer
-      .execute()
-      .ifScoreMatches(work.x, new Range(0, 0))
-      .ifScoreMatches(work.y, new Range(0, 0))
-      .run((asPlayerNoXY) => asPlayerNoXY.returnRun(() => fLaunchMain.run()));
+    asPlayer.if(
+      and(
+        Detect.score(work.x, new Range(0, 0)),
+        Detect.score(work.y, new Range(0, 0)),
+      ),
+      (asPlayerNoXY) => asPlayerNoXY.returnRun(() => fLaunchMain.run()),
+    );
     work.y.swap(work.z);
     // Stored on its own chain: a multi-command negation runs as a function, whose success
     // `store success` can't rely on.
     const within90 = dummyScore("#y_abs_within_90");
-    asPlayer
-      .execute()
-      .storeSuccessScore(within90)
-      .ifEntity(self().yRotation(new Range(90, -90)))
-      .done();
+    within90.set(Detect.entity(self().yRotation(new Range(90, -90))));
     asPlayer.if(Detect.score(within90, new Range(1, 1)), () =>
       math`-${work.x}`.into(work.x),
     );

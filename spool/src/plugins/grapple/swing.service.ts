@@ -82,11 +82,7 @@ export function createSwingService(deps: SwingDeps) {
   return {
     /** The tick-loop body: drive every grappling player, as + at each. */
     driveAll(asServer: FunctionContext): void {
-      asServer
-        .execute()
-        .as(deps.selectors.grappling())
-        .at(deps.selectors.self())
-        .run(() => deps.fn.drive.run());
+      deps.selectors.grappling().forEach(() => deps.fn.drive.run());
     },
   };
 }

@@ -94,10 +94,10 @@ export function buildCarry(
   // The marker keeps the player's look, so a sneak cart can tell its menu is still open.
   const keepLook = (asCart: FunctionContext) => {
     if (opts.sneak)
-      asCart
-        .execute()
-        .on(Relation.PASSENGERS)
-        .run(() => void Selector.self().rotation.set(Pos.rel(0, 0)));
+      asCart.self.on(
+        Relation.PASSENGERS,
+        () => void Selector.self().rotation.set(Pos.rel(0, 0)),
+      );
   };
 
   // Run as the cart, already at the player's eyes and with their rotation.
@@ -198,11 +198,9 @@ export function buildCarry(
         .ifScoreMatches(found, Range.exactly(0))
         .run(() => spawn.run());
     } else {
-      asPlayer
-        .execute()
-        .storeSuccessScore(sneak)
-        .ifEntity(Selector.self().predicate(sneakingPredicate(cartGroup)))
-        .done();
+      sneak.set(
+        Detect.entity(Selector.self().predicate(sneakingPredicate(cartGroup))),
+      );
       eyes()
         .as(carts())
         .ifScore(mine, "=", me)
@@ -232,10 +230,7 @@ export function buildCarry(
           cartHost.slot(Slot.container(sock.at)).has(Item.ANY),
         );
     Selector.self().data.remove(NbtPath("Items"));
-    asCart
-      .execute()
-      .on(Relation.PASSENGERS)
-      .run(() => Selector.self().kill());
+    asCart.self.on(Relation.PASSENGERS, () => Selector.self().kill());
     Selector.self().kill();
   });
 

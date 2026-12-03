@@ -45,6 +45,7 @@ import {
   ScoreTarget,
   Trigger,
   Detect,
+  and,
 } from "@helix-mc/helix";
 import type { ItemSlot } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
@@ -201,13 +202,13 @@ function defineGui<K extends string>(
   );
   const anchor = guiGroup.createFunction("anchor").build((asOpener) => {
     // Only when empty, so a player's own items are never wiped.
-    asOpener
-      .execute()
-      .ifBlock(Pos.here(), unfilled)
-      .unlessItemsBlock(Pos.here(), "container.*", Item.ANY)
-      .run(() =>
-        Pos.here().data.mergeAll(Barrel({ customName: title, items })),
-      );
+    asOpener.if(
+      and(
+        Detect.block(Pos.here(), unfilled),
+        Pos.here().slot("container.*").lacks(Item.ANY),
+      ),
+      () => Pos.here().data.mergeAll(Barrel({ customName: title, items })),
+    );
     const ours = () =>
       asOpener
         .execute()
@@ -269,15 +270,14 @@ function defineGui<K extends string>(
 
   // Runs as each item near a broken barrel: its own drop keeps only its name, so it becomes the placer.
   const spilled = guiGroup.createFunction("spilled").build((asItem) => {
-    asItem
-      .execute()
-      .ifItems(Selector.self(), Slot.CONTENTS, Item.BARREL.named(title))
-      .run(() => Selector.self().slot(Slot.CONTENTS).replace(placer));
+    asItem.if(
+      Selector.self().slot(Slot.CONTENTS).has(Item.BARREL.named(title)),
+      () => Selector.self().slot(Slot.CONTENTS).replace(placer),
+    );
     for (const item of locked)
-      asItem
-        .execute()
-        .ifItems(Selector.self(), Slot.CONTENTS, item)
-        .run(() => Selector.self().kill());
+      asItem.if(Selector.self().slot(Slot.CONTENTS).has(item), () =>
+        Selector.self().kill(),
+      );
   });
   const broken = guiGroup.createFunction("broken").build((asSkin) => {
     const near = Selector.allEntities()

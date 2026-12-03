@@ -45,17 +45,14 @@ export function aimRotation(
         math`${scratch} / ${length}`,
       ].forEach((part, i) =>
         asRootAimed
-          .execute()
-          .storeResultStorage(
-            storage,
-            NbtPath(`${path}[${stored[i]}]`),
-            "float",
-            1 / Unit.TEN_THOUSANDTHS,
-          )
-          .run((asStoring) =>
-            asStoring
-              .compute()
-              .defaultFloat(part.floatProvider, Unit.TEN_THOUSANDTHS),
+          .storage(storage)
+          .view(NbtPath(`${path}[${stored[i]}]`), "float")
+          .setResult(
+            (asStoring) =>
+              asStoring
+                .compute()
+                .defaultFloat(part.floatProvider, Unit.TEN_THOUSANDTHS),
+            { scale: 1 / Unit.TEN_THOUSANDTHS },
           ),
       );
     })
@@ -96,14 +93,9 @@ export function storeFrames(
     const from = state.joints[bone];
     from.components.forEach((score, axis) =>
       asRoot
-        .execute()
-        .storeResultStorage(
-          state.frames,
-          NbtPath(`${key}.transformation.translation[${axis}]`),
-          "float",
-          1 / score.scale,
-        )
-        .run((asRootStoring) => score.get(asRootStoring)),
+        .storage(state.frames)
+        .view(NbtPath(`${key}.transformation.translation[${axis}]`), "float")
+        .set(score),
     );
     math`${state.joints[bone + 1]} - ${from}`.into(state.direction, asRoot);
     aimRotation(
@@ -124,10 +116,9 @@ export function summonBones(state: LimbState, asRoot: FunctionContext): void {
   const { name, block, bones, thickness = 0.08 } = state.opts;
   const fresh = `${name}.new`;
   const root = `${name}.root`;
-  asRoot
-    .execute()
-    .on(Relation.PASSENGERS)
-    .run((asPassenger) => asPassenger.self.tags.add(root));
+  asRoot.self.on(Relation.PASSENGERS, (asPassenger) =>
+    asPassenger.self.tags.add(root),
+  );
   state.opts.legs.forEach((_, leg) =>
     bones.forEach((length, bone) =>
       asRoot.summon(
@@ -163,10 +154,9 @@ export function summonBones(state: LimbState, asRoot: FunctionContext): void {
       },
       { at: false },
     );
-  asRoot
-    .execute()
-    .on(Relation.PASSENGERS)
-    .run((asRider) => asRider.self.tags.remove(root));
+  asRoot.self.on(Relation.PASSENGERS, (asRider) =>
+    asRider.self.tags.remove(root),
+  );
   asRoot.self.tags.add(state.boned);
 }
 

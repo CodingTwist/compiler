@@ -13,7 +13,13 @@
  *   byDifficulty(dp, "hit", (c, level) => Selector.nearest().health.damage(config[level].hitDamage)).run();
  *   when: (asCaller) => asCaller.unlessScoreMatches(DIFFICULTY, Range.exactly(DIFFICULTY_IDS.easy))
  */
-import { Datapack, Objective, Range, ScoreTarget } from "@helix-mc/helix";
+import {
+  Datapack,
+  Detect,
+  Objective,
+  Range,
+  ScoreTarget,
+} from "@helix-mc/helix";
 import type { FunctionContext, FunctionRef, Score } from "@helix-mc/helix";
 
 /** A difficulty level. `medium` is vanilla's `normal`. */
@@ -54,11 +60,9 @@ export function difficulty(dp: Datapack): void {
   // Only while unset, so a level the pack chose survives /reload.
   dp.objective(DIFFICULTY.objective.getName());
   dp.load((asServer) =>
-    asServer
-      .execute()
-      .unlessScoreMatches(DIFFICULTY, Range.atLeast(1))
-      .storeResultScore(DIFFICULTY)
-      .run((asServerUnset) => asServerUnset.difficulty()),
+    asServer.if(Detect.notScore(DIFFICULTY, Range.atLeast(1)), () =>
+      DIFFICULTY.setResult((asServerStoring) => asServerStoring.difficulty()),
+    ),
   );
 }
 
@@ -72,7 +76,10 @@ export function byDifficulty(
   name: string,
   body: (asCaller: FunctionContext, level: Difficulty) => void,
 ): FunctionRef {
-  const build = (fnName: string, contents: (asCaller: FunctionContext) => void) => {
+  const build = (
+    fnName: string,
+    contents: (asCaller: FunctionContext) => void,
+  ) => {
     const fn = dp.createFunction(fnName);
     fn.build(contents);
     return fn;

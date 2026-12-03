@@ -58,11 +58,9 @@ export function wakeBody<S extends string>(
     .at(Selector.allPlayers())
     .as(mob.mobs.distance(Range.atMost(mob.def.wakeRange)))
     .run(() => near.run());
-  asServer
-    .execute()
-    .storeResultScore(mob.awakeObj.score(ScoreTarget("#awake")))
-    .ifEntity(mob.mobs.tag(mob.awakeTag))
-    .done();
+  mob.awakeObj
+    .score(ScoreTarget("#awake"))
+    .setCount(Detect.entity(mob.mobs.tag(mob.awakeTag)));
   // Rigs no mob claimed above lost their mob.
   mob.rig.sweep(asServer);
 }

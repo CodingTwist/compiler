@@ -1,10 +1,12 @@
 // Item events as decorated module methods. A handler is wired in its module's register, so the
 // module's area and switch gate it.
-import {
-  Objective,
-  Trigger,
+import { Objective, Trigger } from "@helix-mc/helix";
+import type {
+  Datapack,
+  FunctionContext,
+  ItemClassRef,
+  ItemLike,
 } from "@helix-mc/helix";
-import type { Datapack, FunctionContext, ItemClassRef, ItemLike } from "@helix-mc/helix";
 import type { ModuleRef } from "../core/module.interface";
 import { handSwap } from "@helix-mc/spool/plugins/hand_swap";
 import type { BenchCarry as CarryOptions } from "@helix-mc/spool/plugins/mods";
@@ -129,10 +131,7 @@ function rightClick(
   dp.createFunction(`${name}_rc_load`, "load").build(() => last.init());
   dp.event(`${name}_rc`, Trigger.usingItem(item), (asPlayer) => {
     const now = asPlayer.let();
-    asPlayer
-      .execute()
-      .storeResultScore(now)
-      .run((asPlayerNow) => void asPlayerNow.time().queryGametime());
+    now.setResult((asPlayerNow) => void asPlayerNow.time().queryGametime());
     const mine = last.score(asPlayer.self);
     // Also sets an unset score, so a player's first press counts.
     mine.add(1);

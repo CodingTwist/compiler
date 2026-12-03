@@ -1,5 +1,11 @@
 // The boss module's state, and the selectors, scores and bar helpers every layer uses.
-import { EntityType, Id, ScoreTarget, Selector } from "@helix-mc/helix";
+import {
+  Bossbar,
+  EntityType,
+  Id,
+  ScoreTarget,
+  Selector,
+} from "@helix-mc/helix";
 import type {
   Datapack,
   FunctionContext,
@@ -10,26 +16,7 @@ import type {
   Score,
 } from "@helix-mc/helix";
 import type { AreaTrigger } from "../../core/module.interface";
-import type {
-  Ability,
-  BarStyle,
-  BossBody,
-  BossbarColor,
-  Phase,
-} from "../builder";
-
-type Bossbar = ReturnType<FunctionContext["bossbar"]>;
-
-/** The `bossbar set <id> color <c>` builder method for each colour. */
-const COLOR: Record<BossbarColor, (bar: Bossbar, id: Id) => unknown> = {
-  pink: (bar, id) => bar.setColorPink(id),
-  blue: (bar, id) => bar.setColorBlue(id),
-  red: (bar, id) => bar.setColorRed(id),
-  green: (bar, id) => bar.setColorGreen(id),
-  yellow: (bar, id) => bar.setColorYellow(id),
-  purple: (bar, id) => bar.setColorPurple(id),
-  white: (bar, id) => bar.setColorWhite(id),
-};
+import type { Ability, BarStyle, BossBody, Phase } from "../builder";
 
 export interface BossOpts {
   phases: Phase[];
@@ -79,8 +66,8 @@ export class BossParts {
   protected cooldown(phase: Phase, ability: Ability): Score {
     return this.score(`cd.${phase.label}.${ability.name}`);
   }
-  protected get barId(): Id {
-    return Id(`${this.dp.name}:${this.name}`);
+  protected get bossbar() {
+    return Bossbar(Id(`${this.dp.name}:${this.name}`));
   }
 
   /** Run `body` once as (and at) each arena player, so `@s` is someone to reward. */
@@ -88,10 +75,9 @@ export class BossParts {
     this.participants.forEach(body);
   }
 
-  protected styleBar(asCaller: FunctionContext, style: BarStyle): void {
+  protected styleBar(style: BarStyle): void {
     if (!this.opts.bar) return;
-    const id = this.barId;
-    asCaller.bossbar().setName(id, style.name);
-    if (style.color) COLOR[style.color](asCaller.bossbar(), id);
+    this.bossbar.name.set(style.name);
+    if (style.color) this.bossbar.color.set(style.color);
   }
 }

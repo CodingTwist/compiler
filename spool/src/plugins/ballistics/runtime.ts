@@ -106,12 +106,9 @@ export function defineRuntimeShot(
     if (lead)
       // `at from` again - the velocity is read off the same entity `to` just resolved to.
       lead.components.forEach((vel, axis) =>
-        asCaller
-          .execute()
-          .at(from)
-          .run((asCallerAtLauncher) =>
-            targetVel.components[axis].assign(vel, asCallerAtLauncher),
-          ),
+        asCaller.atEntity(from, (asCallerAtLauncher) =>
+          targetVel.components[axis].assign(vel, asCallerAtLauncher),
+        ),
       );
     launcherPos.scaled(POS_SCALE).set(from.pos, { ctx: asCaller });
 
@@ -148,7 +145,7 @@ export function defineRuntimeShot(
       );
     }
 
-    asCaller.execute().at(from).run(spawnShell);
+    asCaller.atEntity(from, spawnShell);
     shotSelector().motion.set(velocity.scaled(V_SCALE));
     shotSelector().tags.remove(shotTag);
     asCaller.return_(1);

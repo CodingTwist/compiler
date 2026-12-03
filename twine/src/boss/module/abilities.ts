@@ -1,5 +1,5 @@
 // Weighted random ability picks, gated by per-ability cooldowns.
-import { Range, math } from "@helix-mc/helix";
+import { Range, math, Detect, and } from "@helix-mc/helix";
 import type { FunctionContext, FunctionRef } from "@helix-mc/helix";
 import type { ModuleScope } from "../../core/module.interface";
 import type { Phase } from "../builder";
@@ -18,8 +18,9 @@ export class BossAbilities extends BossFight {
     const total = this.score("total");
     total.set(0);
     for (const ability of phase.abilities) {
-      asBoss.if(this.cooldown(phase, ability).matches(Range.atMost(0)), (asBossReady) =>
-        total.add(ability.weight ?? 1, asBossReady),
+      asBoss.if(
+        this.cooldown(phase, ability).matches(Range.atMost(0)),
+        (asBossReady) => total.add(ability.weight ?? 1, asBossReady),
       );
     }
     asBoss.if(total.matches(Range.atLeast(1)), () => pick.run());
@@ -48,19 +49,20 @@ export class BossAbilities extends BossFight {
     });
 
     return scope.fn(`${phase.label}/pick`, (asBoss) => {
-      asBoss
-        .execute()
-        .storeResultScore(roll)
-        .run((asBossRolling) => asBossRolling.emit(asBossRolling.random(0, MAX_INT)));
+      roll.setResult((asBossRolling) =>
+        asBossRolling.emit(asBossRolling.random(0, MAX_INT)),
+      );
       // 1..total; each ability subtracts its weight in `try_*` until the roll hits zero.
       math`${roll} % ${this.score("total")} + 1`.into(roll, asBoss);
       picked.set(0);
       phase.abilities.forEach((ability, i) => {
-        asBoss
-          .execute()
-          .ifScoreMatches(picked, Range.exactly(0))
-          .ifScoreMatches(this.cooldown(phase, ability), Range.atMost(0))
-          .run(() => tries[i].run());
+        asBoss.if(
+          and(
+            Detect.score(picked, Range.exactly(0)),
+            Detect.score(this.cooldown(phase, ability), Range.atMost(0)),
+          ),
+          () => tries[i].run(),
+        );
       });
     });
   }

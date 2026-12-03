@@ -59,16 +59,15 @@ export const barrelHost: GuiHost = {
   remember: (asMarker, path, changed) => {
     const write = (asMarkerStoring: FunctionContext) =>
       self().data.set(OUT, asMarkerStoring.block(here).at(path));
-    if (changed) asMarker.execute().storeSuccessScore(changed).run(write);
+    if (changed) changed.setSuccess(write);
     else write(asMarker);
   },
   viewers: (asMarker, body) => {
     viewer().assign(VIEW.score(self()));
-    asMarker
-      .execute()
-      .as(Selector.allPlayers())
-      .ifScore(VIEW.score(self()), "=", viewer())
-      .run(body);
+    Selector.allPlayers().forEach(
+      (asPlayer) => asPlayer.if(VIEW.score(self()).equal(viewer()), body),
+      { at: false },
+    );
   },
 };
 
@@ -85,13 +84,12 @@ export const cartHost: GuiHost = {
     const scratch = asCart.storage(SCRATCH);
     scratch.remove(STAGED);
     scratch.set(STAGED, self().data.at(path));
-    const chain = asCart.execute();
-    if (changed) chain.storeSuccessScore(changed);
-    chain
-      .on(Relation.PASSENGERS)
-      .run((asMarker) =>
+    const copy = () =>
+      self().on(Relation.PASSENGERS, (asMarker) =>
         self().data.set(OUT, asMarker.storage(SCRATCH).at(STAGED)),
       );
+    if (changed) changed.setSuccess(copy);
+    else copy();
   },
   viewers: (asCart, body) =>
     Selector.allPlayers().tag(HOLDER).limit(1).forEach(body, { at: false }),

@@ -4,7 +4,7 @@
  *   const loc = locator(dp);
  *   loc.ensure(asCaller);
  *   loc.moveTo(asCaller, point);                       // point: ScoreVec3.scaled(1000)
- *   asCaller.execute().at(loc.selector()).run(...);
+ *   asCaller.atEntity(loc.selector(), ...);
  *
  * One per pack, moved and used within the same function, so callers can share it.
  */
@@ -65,12 +65,8 @@ export function locator(dp: Datapack): Locator {
         asCallerNoMarker.summon(Marker({ uuid: UUID_INTS }), Pos.here()),
       ),
     moveTo(asCaller, point) {
-      const scale = point.x.scale;
       point.components.forEach((score, axis) =>
-        asCaller
-          .execute()
-          .storeResultStorage(storage, BUFFER.index(axis), "double", 1 / scale)
-          .run((asCallerStoring) => score.get(asCallerStoring)),
+        asCaller.storage(storage).view(BUFFER.index(axis), "double").set(score),
       );
       selector().data.set(
         Path.Entity.Pos,

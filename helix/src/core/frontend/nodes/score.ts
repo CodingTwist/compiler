@@ -1,7 +1,13 @@
 import { TellrawPart } from "./tellraw_part";
 
 import { ExpressionNode, Range } from "../../ir/node";
-import { ScoreCompareNode, ScoreRangeNode } from "../../commands/if";
+import {
+  ScoreCompareNode,
+  ScoreRangeNode,
+  resolveCondition,
+  type Condition,
+} from "../../commands/if";
+import { toChains } from "../../commands/if/normalize";
 import {
   scoreOpNode,
   scoreLitNode,
@@ -152,24 +158,103 @@ export class Score<S extends number = number>
   }
 
   /**
-   * `scoreboard players set <this> <value>`, or, given a number view, reads it in at this
-   * slot's scale.
+   * `scoreboard players set <this> <value>`; given a number view, reads it in at this slot's
+   * scale; given a condition (as `ctx.if` takes), 1 when it holds and 0 when not.
+   *
+   *   sneaking.set(Detect.entity(Selector.self().predicate(sneak)))
    */
-  set(value: number | NbtView, asCaller?: FunctionContext): this {
-    if (typeof value !== "number") {
-      (this.emitter(asCaller) as FunctionContext)
+  set(value: number | NbtView | Condition, asCaller?: FunctionContext): this {
+    if (typeof value === "number") {
+      this.emitter(asCaller).emit(
+        scoreLitNode("set", this, this.stored(value)),
+      );
+      return this;
+    }
+    const asHere = this.emitter(asCaller) as FunctionContext;
+    if ("emitGet" in value) {
+      const view = value as NbtView;
+      asHere
         .execute()
         .storeResultScore(this)
         .run((asCallerStoring) =>
-          value.emitGet(
+          view.emitGet(
             asCallerStoring,
             this.scale === 1 ? undefined : this.scale,
           ),
         );
       return this;
     }
-    const stored = this.stored(value);
-    this.emitter(asCaller).emit(scoreLitNode("set", this, stored));
+    const cond = resolveCondition(asHere, value as Condition);
+    const chains = toChains(cond);
+    // A failed clause before the last stops the chain before store runs, leaving the old value.
+    if (chains.length === 1 && chains[0].length === 1)
+      asHere
+        .execute()
+        .storeSuccessScore(this.unscaled())
+        .clauses(chains[0])
+        .done();
+    else {
+      this.unscaled().set(0, asHere);
+      if (chains.length)
+        asHere.if(cond, (asHolds) => void this.unscaled().set(1, asHolds));
+    }
+    return this;
+  }
+
+  /**
+   * How many entities or items `detector` matches (`execute store result score ... if
+   * entity|items ...`).
+   *
+   *   awake.setCount(Detect.entity(mobs().tag(AWAKE)))
+   */
+  setCount(detector: Condition, asCaller?: FunctionContext): this {
+    const asHere = this.emitter(asCaller) as FunctionContext;
+    const chains = toChains(resolveCondition(asHere, detector));
+    // Only one clause: a failed clause before it would skip the store and keep the old count.
+    const last =
+      chains.length === 1 && chains[0].length === 1 ? chains[0][0] : undefined;
+    if (
+      !last ||
+      !["entity", "items", "itemsBlock"].includes(last.kind) ||
+      !("mode" in last) ||
+      last.mode !== "if"
+    )
+      throw new Error(
+        "Score.setCount: counts one entity or items check; wrap other conditions in an if around it, or use set(condition) for 1 or 0.",
+      );
+    asHere
+      .execute()
+      .storeResultScore(this.unscaled())
+      .clauses(chains[0])
+      .done();
+    return this;
+  }
+
+  /**
+   * The result of the command `body` runs (`execute store result score ... run ...`).
+   *
+   *   now.setResult(() => asPlayer.time().queryGametime())
+   */
+  setResult(
+    body: (asStoring: FunctionContext) => void,
+    asCaller?: FunctionContext,
+  ): this {
+    (this.emitter(asCaller) as FunctionContext)
+      .execute()
+      .storeResultScore(this.unscaled())
+      .run(body);
+    return this;
+  }
+
+  /** 1 if the command `body` runs succeeds, else 0 (`execute store success score ... run ...`). */
+  setSuccess(
+    body: (asStoring: FunctionContext) => void,
+    asCaller?: FunctionContext,
+  ): this {
+    (this.emitter(asCaller) as FunctionContext)
+      .execute()
+      .storeSuccessScore(this.unscaled())
+      .run(body);
     return this;
   }
 

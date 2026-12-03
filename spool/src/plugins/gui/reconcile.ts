@@ -40,10 +40,10 @@ function markClicker(dp: Datapack, button: Item, i: number): FunctionRef {
       button,
       (fn = dp.createFunction(`clicker_${i}`).build((asPlayer) => {
         for (const slot of [Slot.CURSOR, "container.*", Slot.OFFHAND] as const)
-          asPlayer
-            .execute()
-            .ifItems(Selector.self(), slot, button)
-            .run(() => void Selector.self().tags.add(CLICKER));
+          asPlayer.if(
+            Selector.self().slot(slot).has(button),
+            () => void Selector.self().tags.add(CLICKER),
+          );
       })),
     );
   return fn;
@@ -172,11 +172,7 @@ export function buildReconcile<K extends string>(
 
   const run = (asHost: FunctionContext) => {
     // Fillers can't stack, so a short count means one was moved.
-    asHost
-      .execute()
-      .storeResultScore(count)
-      .when(host.slot("container.*").has(spec.filler))
-      .done();
+    count.setCount(host.slot("container.*").has(spec.filler));
     asHost.if(not(count.equal(layout.fillers.length)), () => repair.run());
     layout.buttons.forEach((btn, i) =>
       asHost.if(at(btn.at).lacks(btn.button), () => presses[i].run()),
@@ -216,7 +212,7 @@ export function buildReconcile<K extends string>(
 
     result.replace(AIR());
     spec.preview?.(asHost, slots, host);
-    asHost.execute().storeSuccessScore(ready).when(result.has(ANY())).done();
+    ready.set(result.has(ANY()));
     host.remember(asHost, slotNbt);
   };
   return { run, close };

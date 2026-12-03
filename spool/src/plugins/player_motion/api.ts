@@ -1,4 +1,4 @@
-import { Range, Detect } from "@helix-mc/helix";
+import { Range, Detect, and } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 import { globalConversionTail } from "./global-conversion";
 
@@ -13,12 +13,14 @@ export function defineApi(internals: PlayerMotionInternals): void {
 
   // --- launch_global_xyz ------------------------------------------------
   fLaunchGlobal.build((asPlayer) => {
-    asPlayer
-      .execute()
-      .ifScoreMatches(input.x, new Range(0, 0))
-      .ifScoreMatches(input.y, new Range(0, 0))
-      .ifScoreMatches(input.z, new Range(0, 0))
-      .run((asPlayerStill) => asPlayerStill.return_(0));
+    asPlayer.if(
+      and(
+        Detect.score(input.x, new Range(0, 0)),
+        Detect.score(input.y, new Range(0, 0)),
+        Detect.score(input.z, new Range(0, 0)),
+      ),
+      (asPlayerStill) => asPlayerStill.return_(0),
+    );
 
     work.assign(input);
 
@@ -34,12 +36,14 @@ export function defineApi(internals: PlayerMotionInternals): void {
 
   // --- launch_local_xyz -------------------------------------------------
   fLaunchLocal.build((asPlayer) => {
-    asPlayer
-      .execute()
-      .ifScoreMatches(input.x, new Range(0, 0))
-      .ifScoreMatches(input.y, new Range(0, 0))
-      .ifScoreMatches(input.z, new Range(0, 0))
-      .run((asPlayerStill) => asPlayerStill.return_(0));
+    asPlayer.if(
+      and(
+        Detect.score(input.x, new Range(0, 0)),
+        Detect.score(input.y, new Range(0, 0)),
+        Detect.score(input.z, new Range(0, 0)),
+      ),
+      (asPlayerStill) => asPlayerStill.return_(0),
+    );
 
     work.assign(input);
 
@@ -51,13 +55,13 @@ export function defineApi(internals: PlayerMotionInternals): void {
       .run(() => dummyScore("#equal_context").set(1));
 
     // Common fast path: context matches and not looking straight up - launch directly.
-    asPlayer
-      .execute()
-      .ifScoreMatches(dummyScore("#equal_context"), new Range(1, 1))
-      .unlessEntity(self().xRotation(new Range(-90, -90)))
-      .run((asPlayerAligned) =>
-        asPlayerAligned.returnRun(() => fLaunchMain.run()),
-      );
+    asPlayer.if(
+      and(
+        Detect.score(dummyScore("#equal_context"), new Range(1, 1)),
+        Detect.noEntity(self().xRotation(new Range(-90, -90))),
+      ),
+      (asPlayerAligned) => asPlayerAligned.returnRun(() => fLaunchMain.run()),
+    );
 
     // Polar-local and mismatched-context rotation both need macros: unsupported here.
     asPlayer.return_().fail();

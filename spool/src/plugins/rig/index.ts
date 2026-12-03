@@ -77,24 +77,21 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
             asMember.self.rotation.face(Pos.local(0, 0, 1));
           turn(asRoot);
           // Only its own members: other riders, like limb bones, keep their rotation.
-          asRoot
-            .execute()
-            .on(Relation.PASSENGERS, asRoot.self.tag(group))
-            .run(turn);
+          asRoot.self.on(Relation.PASSENGERS, turn, asRoot.self.tag(group));
           return;
         }
         // The rig tags itself so it's still findable after `on vehicle` switches `@s`.
         const cur = `${name}.cur`;
         const me = roots().tag(cur).limit(1);
         asRoot.self.tags.add(cur);
-        asRoot
-          .execute()
-          .on(Relation.VEHICLE)
-          .run((asVehicle) => me.rotation.yaw.set(asVehicle.self.rotation.yaw));
-        asRoot
-          .execute()
-          .on(Relation.PASSENGERS, asRoot.self.tag(group))
-          .run((asMember) => asMember.self.rotation.yaw.set(me.rotation.yaw));
+        asRoot.self.on(Relation.VEHICLE, (asVehicle) =>
+          me.rotation.yaw.set(asVehicle.self.rotation.yaw),
+        );
+        asRoot.self.on(
+          Relation.PASSENGERS,
+          (asMember) => asMember.self.rotation.yaw.set(me.rotation.yaw),
+          asRoot.self.tag(group),
+        );
         asRoot.self.tags.remove(cur);
       });
       if (!byRotate) dp.allowNbtRead(ref, "rig yaw copy");
@@ -159,8 +156,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
       const one = faceOne();
       const chain = asVehicle.execute();
       // `rotated as @s` rereads the yaw: the `at @s` one is from before this tick's hooks turned it.
-      if (byRotate)
-        chain.rotatedAs(asVehicle.self).level();
+      if (byRotate) chain.rotatedAs(asVehicle.self).level();
       chain.on(Relation.PASSENGERS, asVehicle.self.tag(`${group}_0`));
       if (byRotate) chain.positionedAs(asVehicle.self);
       chain.run(() => one.run());
@@ -168,10 +164,9 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
     relayHits(asVehicle, relay) {
       // `on attacker` finds the hitter without reading NBT.
       const attacked = sharedFn(dp, "attacked", (asHitbox) =>
-        asHitbox
-          .execute()
-          .on(Relation.ATTACKER)
-          .run((asAttacker) => asAttacker.return_(1)),
+        asHitbox.self.on(Relation.ATTACKER, (asAttacker) =>
+          asAttacker.return_(1),
+        ),
       );
       const key =
         `relay_hit/${relay.damage}_${relay.type?.render() ?? "generic"}`.replace(
@@ -198,10 +193,9 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
     },
     markOrphans: () => roots().tags.add(orphan),
     claim: (asVehicle) =>
-      asVehicle
-        .execute()
-        .on(Relation.PASSENGERS)
-        .run((asRoot) => asRoot.self.tags.remove(orphan)),
+      asVehicle.self.on(Relation.PASSENGERS, (asRoot) =>
+        asRoot.self.tags.remove(orphan),
+      ),
     sweep() {
       roots().tag(orphan).killWithPassengers();
     },

@@ -219,7 +219,11 @@ export class Selector extends SelectorFilters {
   }
 
   /** `playsound`: plays `sound` to these players; options left out take their defaults. */
-  playSound(sound: SoundEvent, options: SoundOptions, asCaller?: FunctionContext): void {
+  playSound(
+    sound: SoundEvent,
+    options: SoundOptions,
+    asCaller?: FunctionContext,
+  ): void {
     emitPlaySound(emitInto(asCaller, "playSound"), sound, this, options);
   }
 
@@ -270,9 +274,16 @@ export class Selector extends SelectorFilters {
     (stay ? chain : chain.at(Selector.self())).run(body);
   }
 
-  /** Runs `body` as each entity `relation` of the matched ones, without moving. */
-  on(relation: Relation, body: (asCaller: FunctionContext) => void): void {
-    this.asThis().on(relation).run(body);
+  /**
+   * Runs `body` as each entity `relation` of the matched ones, without moving; with `where`,
+   * only those it matches as `@s`.
+   */
+  on(
+    relation: Relation,
+    body: (asCaller: FunctionContext) => void,
+    where?: Selector,
+  ): void {
+    this.asThis().on(relation, where).run(body);
   }
 
   /** `kill`: kills the matched entities. Their riders are only dismounted; see {@link killWithPassengers}. */
@@ -286,7 +297,8 @@ export class Selector extends SelectorFilters {
   killWithPassengers(): void {
     this.asThis().run((asCaller) => {
       // `c.fn` is this body's own function, so this recurses down the stack of riders.
-      asCaller.execute()
+      asCaller
+        .execute()
         .on("passengers")
         .run((asTarget) => asTarget.emit(asCaller.fn));
       asCaller.self.kill();
@@ -300,7 +312,9 @@ export class Selector extends SelectorFilters {
   }
 
   /** A body that runs `fn`'s commands as each matched entity, one `execute as` per command. */
-  run(fn: (asCaller: FunctionContext) => void): (asCaller: FunctionContext) => void {
+  run(
+    fn: (asCaller: FunctionContext) => void,
+  ): (asCaller: FunctionContext) => void {
     return (asCaller: FunctionContext) => {
       // build a scratch function to capture the inner commands
       const inner = new FunctionNode(`__execute_as`);

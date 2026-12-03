@@ -16,7 +16,7 @@ export interface MobModuleOpts extends MobOptions {
 
 /** A mob module plus handles to its generated functions. Read them after registration. */
 export interface MobModuleRef extends ConfiguredModule {
-  /** Summons the mob wherever it is run - `ctx.execute().at(...).run(() => mob.summon.run())`. */
+  /** Summons the mob wherever it is run - `ctx.atEntity(..., () => mob.summon.run())`. */
   readonly summon: FunctionRef;
   /** `<name>/spawn`: summons one at the nearest player. */
   readonly spawn: FunctionRef;

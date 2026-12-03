@@ -61,18 +61,17 @@ export function buildHeld(
         run.run(() => handler.fn.run());
       });
     });
-  twine.createFunction("held", "tick").build((asServer) =>
-    Selector.allPlayers().forEach(
-      (asPlayer) =>
-        asPlayer.if(
-          asPlayer.self.slot(Slot.MAINHAND).has(held),
-          (asPlayerHolding) =>
-            asPlayerHolding
-              .execute()
-              .at(asPlayerHolding.self)
-              .run(() => route.run()),
-        ),
-      { at: false },
-    ),
-  );
+  twine
+    .createFunction("held", "tick")
+    .build((asServer) =>
+      Selector.allPlayers().forEach(
+        (asPlayer) =>
+          asPlayer.if(
+            asPlayer.self.slot(Slot.MAINHAND).has(held),
+            (asPlayerHolding) =>
+              asPlayerHolding.atEntity(asPlayerHolding.self, () => route.run()),
+          ),
+        { at: false },
+      ),
+    );
 }

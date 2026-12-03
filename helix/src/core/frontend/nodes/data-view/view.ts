@@ -88,7 +88,10 @@ export class NbtView {
     return (chain) => void this.dataCheck(chain, "unless");
   }
 
-  private dataCheck(chain: Parameters<Detector>[0], mode: "if" | "unless"): void {
+  private dataCheck(
+    chain: Parameters<Detector>[0],
+    mode: "if" | "unless",
+  ): void {
     const { kind, locator } = this.target;
     if (kind === "storage")
       void (mode === "if"
@@ -120,10 +123,13 @@ export class NbtView {
     const type = typeof opt === "string" ? opt : opts?.type;
     const asAmbient = emitInto(undefined, "NbtView");
     if (value instanceof Score) {
-      const numType = type ?? this.num ?? (value.scale === 1 ? "int" : "double");
-      this.storeInto(asAmbient.execute(), numType, (opts?.scale ?? 1) / value.scale).run(
-        () => void value.get(),
-      );
+      const numType =
+        type ?? this.num ?? (value.scale === 1 ? "int" : "double");
+      this.storeInto(
+        asAmbient.execute(),
+        numType,
+        (opts?.scale ?? 1) / value.scale,
+      ).run(() => void value.get());
       return this;
     }
     if (opts && value instanceof NbtView) {
@@ -133,12 +139,32 @@ export class NbtView {
           "NbtView.set: no known number type to store as; pass { type }",
         );
       const precision = opts.precision ?? 1000;
-      this.storeInto(asAmbient.execute(), numType, (opts.scale ?? 1) / precision).run((asCaller) =>
-        value.emitGet(asCaller, precision),
-      );
+      this.storeInto(
+        asAmbient.execute(),
+        numType,
+        (opts.scale ?? 1) / precision,
+      ).run((asCaller) => value.emitGet(asCaller, precision));
       return this;
     }
     this.holder().set(this.path, source(value));
+    return this;
+  }
+
+  /**
+   * Stores the result of the command `body` runs, as `type` (the view's own number type, else
+   * an int) times `scale`.
+   *
+   *   points.setResult(() => self.attribute(Attribute.ARMOR).get())
+   */
+  setResult(
+    body: (asStoring: FunctionContext) => void,
+    opts: { type?: StoreNumType; scale?: number } = {},
+  ): this {
+    this.storeInto(
+      emitInto(undefined, "NbtView").execute(),
+      opts.type ?? this.num ?? "int",
+      opts.scale ?? 1,
+    ).run(body);
     return this;
   }
 

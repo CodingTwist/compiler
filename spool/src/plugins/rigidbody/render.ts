@@ -19,28 +19,20 @@ export function render(state: RigidState, asBody: FunctionContext): void {
   const { pos, qv, qw } = state.body;
   pos.components.forEach((score, axis) =>
     asBody
-      .execute()
-      .storeResultStorage(
-        state.render,
-        NbtPath(`frame.Pos[${axis}]`),
-        "double",
-        1 / score.scale,
-      )
-      .run((asBodyStoring) => score.get(asBodyStoring)),
+      .storage(state.render)
+      .view(NbtPath(`frame.Pos[${axis}]`), "double")
+      .set(score),
   );
   // `left_rotation` is [x, y, z, w].
   [...qv.components, qw].forEach((score, axis) =>
     asBody
-      .execute()
-      .storeResultStorage(
-        state.render,
-        NbtPath(`frame.transformation.left_rotation[${axis}]`),
-        "float",
-        1 / score.scale,
-      )
-      .run((asBodyStoring) => score.get(asBodyStoring)),
+      .storage(state.render)
+      .view(NbtPath(`frame.transformation.left_rotation[${axis}]`), "float")
+      .set(score),
   );
-  state.self().data.merge(NbtPath("{}"), asBody.storage(state.render).at(FRAME));
+  state
+    .self()
+    .data.merge(NbtPath("{}"), asBody.storage(state.render).at(FRAME));
 }
 
 /**
@@ -55,9 +47,12 @@ export function checkSleep(
   const { motion, vel, spin, sleeping, support } = state.body;
   support.assign(state.count("hits"));
   math`(${motion} * 9 + len2(${vel}) + len2(${spin})) / 10`.into(motion);
-  asBody.if(and(motion.lessThan(sleepBelow), state.count("hits").atLeast(3)), () => {
-    sleeping.set(1);
-    vel.components.forEach((asBodyStoring) => asBodyStoring.set(0));
-    spin.components.forEach((asBodyStoring) => asBodyStoring.set(0));
-  });
+  asBody.if(
+    and(motion.lessThan(sleepBelow), state.count("hits").atLeast(3)),
+    () => {
+      sleeping.set(1);
+      vel.components.forEach((asBodyStoring) => asBodyStoring.set(0));
+      spin.components.forEach((asBodyStoring) => asBodyStoring.set(0));
+    },
+  );
 }

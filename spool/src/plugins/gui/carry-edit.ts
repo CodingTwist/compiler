@@ -1,5 +1,6 @@
 import {
   and,
+  not,
   Item,
   LootFunction,
   NbtPath,
@@ -105,10 +106,7 @@ export function buildEdit(
     Selector.self().data.set(items, asMarker.storage(SNAP).at(snap));
   const snapshot = (asCart: FunctionContext) => {
     copy(asCart);
-    asCart
-      .execute()
-      .on(Relation.PASSENGERS)
-      .run((asMarker) => keep(asMarker));
+    asCart.self.on(Relation.PASSENGERS, (asMarker) => keep(asMarker));
   };
   const dirty = shared.work.score(ScoreTarget("#dirty"));
   const load = cartGroup.createFunction("load").build((asCart) => {
@@ -127,11 +125,9 @@ export function buildEdit(
   });
   const check = cartGroup.createFunction("check").build((asCart) => {
     copy(asCart);
-    asCart
-      .execute()
-      .storeSuccessScore(dirty)
-      .on(Relation.PASSENGERS)
-      .run((asMarker) => keep(asMarker));
+    dirty.setSuccess(() =>
+      Selector.self().on(Relation.PASSENGERS, (asMarker) => keep(asMarker)),
+    );
     asCart.if(Detect.score(dirty, Range.exactly(1)), () => save.run());
   });
   // Reading the cart's NBT costs over a millisecond, so it only runs after a cheap sign of change:
@@ -151,21 +147,10 @@ export function buildEdit(
   );
   const now = seen.score(ScoreTarget("#now"));
   const sync = cartGroup.createFunction("sync").build((asCart) => {
-    asCart
-      .execute()
-      .storeResultScore(now)
-      .ifItems(Selector.self(), "container.*", ANY())
-      .done();
-    asCart
-      .execute()
-      .storeSuccessScore(dirty)
-      .unlessScore(now, "=", seen.score(Selector.self()))
-      .done();
+    now.setCount(Selector.self().slot("container.*").has(ANY()));
+    dirty.set(not(now.equal(seen.score(Selector.self()))));
     seen.score(Selector.self()).assign(now);
-    asCart
-      .execute()
-      .ifItems(held.who, Slot.CURSOR, ANY())
-      .run(() => void dirty.set(1));
+    asCart.if(held.who.slot(Slot.CURSOR).has(ANY()), () => void dirty.set(1));
     asCart.if(
       Detect.entity(
         Selector.allPlayers().tag(HOLDER).limit(1).score(inv, Range.atLeast(1)),

@@ -29,7 +29,7 @@ export class BossModule extends BossAbilities implements DatapackModule {
     for (const phase of this.opts.phases) {
       sm.state(phase.label, {
         onEnter: (asBoss) => {
-          if (phase.bar) this.styleBar(asBoss, phase.bar);
+          if (phase.bar) this.styleBar(phase.bar);
           phase.onEnter?.(asBoss);
         },
         onTick: (asBoss) => {
@@ -73,17 +73,13 @@ export class BossModule extends BossAbilities implements DatapackModule {
     this.cleanupFn.run(); // a fresh fight, whatever the last one left behind
     if (this.opts.bar) {
       // ponytail: a /reload mid-fight logs one "bossbar already exists" error on the next start.
-      asServer.bossbar().add(this.barId, this.opts.bar.name);
-      asServer.bossbar().setMax(this.barId, 100);
-      this.styleBar(asServer, this.opts.bar);
+      this.bossbar.create(this.opts.bar.name).max.set(100);
+      this.styleBar(this.opts.bar);
     }
     // The framework tag makes the mob findable later; `tagged` keeps the author's tags.
     asServer.summon(this.nbt.tagged(this.name), this.spawn);
     // Read max health from the mob itself, so it includes attribute modifiers.
-    asServer
-      .execute()
-      .storeResultScore(this.score("max"))
-      .run(() => this.boss.data.get(Path.Entity.Health, 1));
+    this.score("max").set(this.boss.data.view(Path.Entity.Health));
     this.score("live").set(1);
     this.boss.forEach(() => this.enterFirst.run());
   }

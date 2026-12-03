@@ -26,6 +26,15 @@ export class ExecuteShifts {
     return this;
   }
 
+  /**
+   * Adds clauses already built, such as a resolved condition's chain.
+   * @internal
+   */
+  clauses(list: readonly Clause[]): this {
+    this.node.clauses.push(...list);
+    return this;
+  }
+
   /** Runs as each entity `sel` matches (`as`), without moving. */
   as(sel: Selector): this {
     return this.push({ kind: "as", sel });

@@ -88,18 +88,22 @@ export function buildBarrelEdit(
       Pos.rel(0, 0.6, 0),
     );
     viewer.assign(VIEW.score(Selector.self()));
-    asMarker
-      .execute()
-      .as(Selector.allPlayers().distance(Range.atMost(8)))
-      .ifScore(VIEW.score(Selector.self()), "=", viewer)
-      .run(() => void Selector.self().tags.add(CLOSER));
+    Selector.allPlayers()
+      .distance(Range.atMost(8))
+      .forEach(
+        (asPlayer) =>
+          asPlayer.if(VIEW.score(Selector.self()).equal(viewer), () =>
+            Selector.self().tags.add(CLOSER),
+          ),
+        { at: false },
+      );
     given().forEach(
       (asGiven) => {
         Selector.self().slot(Slot.CONTENTS).replace(show);
-        asGiven
-          .execute()
-          .at(Selector.allPlayers().tag(CLOSER).sort(Sort.NEAREST).limit(1))
-          .run(() => void Selector.self().pos.set(Pos.here()));
+        asGiven.atEntity(
+          Selector.allPlayers().tag(CLOSER).sort(Sort.NEAREST).limit(1),
+          () => void Selector.self().pos.set(Pos.here()),
+        );
         Selector.self().tags.remove(GIVEN);
       },
       { at: false },
@@ -112,13 +116,13 @@ export function buildBarrelEdit(
     const near = Selector.allEntities()
       .type(EntityType.ITEM)
       .distance(Range.atMost(1.5));
-    asSkin
-      .execute()
-      .as(near)
-      .ifItems(Selector.self(), Slot.CONTENTS, accepts)
-      .run((asItem) =>
-        edit.unload(asItem, { who: Selector.self(), slot: Slot.CONTENTS }),
-      );
+    near.forEach(
+      (asNear) =>
+        asNear.if(Selector.self().slot(Slot.CONTENTS).has(accepts), (asItem) =>
+          edit.unload(asItem, { who: Selector.self(), slot: Slot.CONTENTS }),
+        ),
+      { at: false },
+    );
   });
 
   return {

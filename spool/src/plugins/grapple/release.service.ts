@@ -32,10 +32,9 @@ export function createReleaseService(deps: ReleaseDeps) {
       // Fling first, while the stored velocity is intact. `at @s` because `applyLocal`
       // needs the
       // player's position and rotation.
-      asPlayer
-        .execute()
-        .at(deps.selectors.self())
-        .run((asPlayerAtSelf) => releaseKick(deps, scratch, asPlayerAtSelf));
+      asPlayer.atEntity(deps.selectors.self(), (asPlayerAtSelf) =>
+        releaseKick(deps, scratch, asPlayerAtSelf),
+      );
 
       deps.selectors.self().tags.remove("grappling");
       // Restore gravity if we zeroed it on attach (exact restore - it's a removable modifier).
@@ -53,11 +52,16 @@ export function createReleaseService(deps: ReleaseDeps) {
       // rope.
       const stopId = deps.scratch.scalar("stop_id");
       stopId.assign(deps.repo.id.score(deps.selectors.self()));
-      asPlayer
-        .execute()
-        .as(deps.selectors.anchors())
-        .ifScore(deps.repo.id.score(asPlayer.self), "=", stopId)
-        .run((asAnchor) => asAnchor.self.kill());
+      deps.selectors
+        .anchors()
+        .forEach(
+          (asAnchor) =>
+            asAnchor.if(
+              deps.repo.id.score(asAnchor.self).equal(stopId),
+              (asOurs) => asOurs.self.kill(),
+            ),
+          { at: false },
+        );
     },
   };
 }

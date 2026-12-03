@@ -2,6 +2,7 @@
 // name, lore and model are rewritten from the current definitions within a second.
 import {
   DataComponentType,
+  Detect,
   Item,
   ItemModifier,
   LootFunction,
@@ -35,7 +36,9 @@ const SLOTS: ItemSlot[] = [
  * custom_data (beyond the item's own keys) and enchantments, which hold installed upgrades.
  */
 const refreshOf = (dp: Datapack, item: Item): LootFunction => {
-  const data = item.state.extraComponents.filter((component) => component.name === "custom_data");
+  const data = item.state.extraComponents.filter(
+    (component) => component.name === "custom_data",
+  );
   const filter = Item.ANY.matchByData();
   filter.state.extraComponents.push(...data);
   const fix = [
@@ -74,14 +77,21 @@ export function buildItemRefresh(
     // Base before variants, so a variant's own parts win where the base's filter matches it too.
     items.push(
       itemParts.item,
-      ...Object.keys(decl.meta.variants ?? {}).map((key) => itemParts.variant(key).item),
+      ...Object.keys(decl.meta.variants ?? {}).map(
+        (key) => itemParts.variant(key).item,
+      ),
     );
   }
   if (!items.length) return;
-  const build = hashOf(items.map((item) => renderValue(item, dp.version)).join("\n"));
+  const build = hashOf(
+    items.map((item) => renderValue(item, dp.version)).join("\n"),
+  );
   const modifier = dp.itemModifier(
     "twine/refresh_items",
-    items.reduce((combined, item) => combined.apply(refreshOf(dp, item)), new ItemModifier()),
+    items.reduce(
+      (combined, item) => combined.apply(refreshOf(dp, item)),
+      new ItemModifier(),
+    ),
   );
   const seen = dp.objective("twine.items").score(ScoreTarget(Selector.self()));
   const twine = dp.root.group("twine");
@@ -90,13 +100,17 @@ export function buildItemRefresh(
     seen.set(build);
   });
   // Once a second is soon enough after a reload or join.
-  twine.createFunction("items/check", "tick").build((asServer) =>
-    asServer.if(dp.timing.phaseGate(dp, TICKS_PER_SECOND), (asServerDue) =>
-      asServerDue
-        .execute()
-        .as(Selector.allPlayers())
-        .unlessScoreMatches(seen, Range.exactly(build))
-        .run(() => refresh.run()),
-    ),
-  );
+  twine
+    .createFunction("items/check", "tick")
+    .build((asServer) =>
+      asServer.if(dp.timing.phaseGate(dp, TICKS_PER_SECOND), (asServerDue) =>
+        Selector.allPlayers().forEach(
+          (asPlayer) =>
+            asPlayer.if(Detect.notScore(seen, Range.exactly(build)), () =>
+              refresh.run(),
+            ),
+          { at: false },
+        ),
+      ),
+    );
 }

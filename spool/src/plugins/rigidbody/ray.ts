@@ -31,15 +31,15 @@ export function raycast(
   const best = state.scalar("ray_best");
   best.set(range);
   state.bodies().forEach(() => state.fn.ray.run(), { at: false });
-  asCaller
-    .execute()
-    .as(state.bodies())
-    .ifScore(state.body.ray, "=", best)
-    .run((asNearest) => {
-      const point = state.vector("ray_hit");
-      math`${origin} + ${dir} * ${best}`.into(point, asNearest);
-      onHit(asNearest, point);
-    });
+  state.bodies().forEach(
+    (asBody) =>
+      asBody.if(state.body.ray.equal(best), (asNearest) => {
+        const point = state.vector("ray_hit");
+        math`${origin} + ${dir} * ${best}`.into(point, asNearest);
+        onHit(asNearest, point);
+      }),
+    { at: false },
+  );
 }
 
 /**

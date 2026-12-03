@@ -16,5 +16,6 @@ export * from "./fixed";
 export * from "./expr";
 export * from "./math";
 export * from "./objective";
+export * from "./bossbar";
 export * from "./click";
 export * from "./hover";

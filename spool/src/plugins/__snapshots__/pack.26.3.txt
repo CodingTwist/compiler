@@ -237,13 +237,13 @@ return fail
 execute if score #x player_motion.internal.dummy matches 0 if score #y player_motion.internal.dummy matches 0 run return run function test:zzzplugin/player_motion/launch/main
 scoreboard players operation #y player_motion.internal.dummy >< #z player_motion.internal.dummy
 execute store success score #y_abs_within_90 player_motion.internal.dummy if entity @s[y_rotation=90..-90]
-execute if score #y_abs_within_90 player_motion.internal.dummy matches 1 run function test:zzzplugin/player_motion/launch/handle_polar/global/if_0
-execute if score #y_abs_within_90 player_motion.internal.dummy matches 0 run function test:zzzplugin/player_motion/launch/handle_polar/global/if_1
+execute if score #y_abs_within_90 player_motion.internal.dummy matches 1 run function test:zzzplugin/player_motion/launch/handle_polar/global/if_1
+execute if score #y_abs_within_90 player_motion.internal.dummy matches 0 run function test:zzzplugin/player_motion/launch/handle_polar/global/if_2
 return run function test:zzzplugin/player_motion/launch/main
-=== zzzplugin/player_motion/launch/handle_polar/global/if_0
+=== zzzplugin/player_motion/launch/handle_polar/global/if_1
 scoreboard players set #_t0 player_motion.internal.dummy -1
 scoreboard players operation #x player_motion.internal.dummy *= #_t0 player_motion.internal.dummy
-=== zzzplugin/player_motion/launch/handle_polar/global/if_1
+=== zzzplugin/player_motion/launch/handle_polar/global/if_2
 scoreboard players set #_t0 player_motion.internal.dummy -1
 scoreboard players operation #y player_motion.internal.dummy *= #_t0 player_motion.internal.dummy
 === zzzplugin/player_motion/launch/main

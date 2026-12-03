@@ -1,4 +1,5 @@
 import type {
+  BossbarColor,
   Component,
   FunctionContext,
   Dimension,
@@ -13,14 +14,7 @@ import { BossModule } from "./module";
 export type BossBody = (asCaller: FunctionContext) => void;
 
 /** The seven vanilla bossbar colours. */
-export type BossbarColor =
-  | "pink"
-  | "blue"
-  | "red"
-  | "green"
-  | "yellow"
-  | "purple"
-  | "white";
+export type { BossbarColor };
 
 /** How the bar looks - set once at the start, and overridable per phase. */
 export interface BarStyle {

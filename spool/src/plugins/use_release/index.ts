@@ -9,7 +9,7 @@
  * Use is seen by the `using_item` advancement, so a held use costs nothing until it ends.
  * Both run as and at the player. Needs no install.
  */
-import { Selector, Trigger } from "@helix-mc/helix";
+import { Selector, Trigger, Detect, and } from "@helix-mc/helix";
 import type { Datapack, FunctionContext, Item } from "@helix-mc/helix";
 
 export interface UseReleaseOptions {
@@ -38,11 +38,13 @@ export function useRelease(
     // `using` comes on at the next tick, so only the first use tick lacks it.
     const press = opts.onPress;
     if (press)
-      asPlayer
-        .execute()
-        .unlessEntity(Selector.self().tag(using))
-        .unlessEntity(Selector.self().tag(now))
-        .run((asPlayerPressing) => press(asPlayerPressing));
+      asPlayer.if(
+        and(
+          Detect.noEntity(Selector.self().tag(using)),
+          Detect.noEntity(Selector.self().tag(now)),
+        ),
+        (asPlayerPressing) => press(asPlayerPressing),
+      );
     Selector.self().tags.add(now);
   });
   const onRelease = opts.onRelease;
@@ -50,10 +52,9 @@ export function useRelease(
     onRelease &&
     dp.createFunction(`${name}_release`).build((asPlayer) => {
       // At the player: the tick runs at world spawn, where anything summoned would sit in unticked chunks.
-      asPlayer
-        .execute()
-        .at(Selector.self())
-        .run((asPlayerHere) => onRelease(asPlayerHere));
+      asPlayer.atEntity(Selector.self(), (asPlayerHere) =>
+        onRelease(asPlayerHere),
+      );
       Selector.self().tags.remove(using);
     });
 

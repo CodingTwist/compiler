@@ -16,7 +16,8 @@ function compile(root: new () => object) {
   const files = buildDatapack(dp);
   return {
     all: [...files.values()].join("\n"),
-    file: (suffix: string) => [...files].find(([path]) => path.endsWith(suffix))?.[1],
+    file: (suffix: string) =>
+      [...files].find(([path]) => path.endsWith(suffix))?.[1],
   };
 }
 
@@ -50,10 +51,10 @@ function build() {
 describe("defineBoss", () => {
   it("mirrors the mob's real health into a percentage and onto the bar", () => {
     const { all } = build();
-    // Max is read once at spawn (full health, scale 1); each poll reads scale 100
+    // Max is read once at spawn (full health); each poll reads scale 100
     // and divides, so the score is a 0..100 percent of *this* mob's real max.
     expect(all).toContain(
-      "store result score #king.max king run data get entity @e[tag=king,limit=1,type=minecraft:wither] Health 1",
+      "store result score #king.max king run data get entity @e[tag=king,limit=1,type=minecraft:wither] Health",
     );
     expect(all).toContain(
       "store result score #king.hp king run data get entity @e[tag=king,limit=1,type=minecraft:wither] Health 100",

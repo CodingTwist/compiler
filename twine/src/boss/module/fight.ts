@@ -11,17 +11,10 @@ export class BossFight extends BossParts {
   /** Mirror the mob's real health into a 0..100 percentage, and onto the bar. */
   protected mirrorHealth(asServer: FunctionContext): void {
     const hp = this.score("hp");
-    asServer
-      .execute()
-      .storeResultScore(hp)
-      .run(() => this.boss.data.get(Path.Entity.Health, 100));
+    // Read as hundredths, so the divide by max health gives a percentage.
+    hp.scaled(100).set(this.boss.data.view(Path.Entity.Health));
     math`${hp} / ${this.score("max")}`.into(hp, asServer);
-    if (this.opts.bar) {
-      asServer
-        .execute()
-        .storeResultBossbar(this.barId, "value")
-        .run((asServerBar) => hp.get(asServerBar));
-    }
+    if (this.opts.bar) this.bossbar.value.set(hp);
   }
 
   /**
@@ -51,7 +44,7 @@ export class BossFight extends BossParts {
         }
       }
     }
-    if (this.opts.bar) asServer.bossbar().setPlayers(this.barId, this.participants);
+    if (this.opts.bar) this.bossbar.players.set(this.participants);
   }
 
   /**
@@ -62,10 +55,11 @@ export class BossFight extends BossParts {
    */
   protected cleanup(asServer: FunctionContext): void {
     this.allBosses.kill();
-    if (this.opts.bar) asServer.bossbar().remove(this.barId);
+    if (this.opts.bar) this.bossbar.remove();
     this.score("live").set(0);
     for (const phase of this.opts.phases) {
-      for (const ability of phase.abilities) this.cooldown(phase, ability).set(0);
+      for (const ability of phase.abilities)
+        this.cooldown(phase, ability).set(0);
     }
     this.participants.tags.remove(`${this.name}.p`);
     rearmEvents(asServer, this.dp, this.name, this);

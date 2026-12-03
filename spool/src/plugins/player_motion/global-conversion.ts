@@ -1,5 +1,5 @@
 // The cached world-to-local conversion at the end of `launch_global_xyz`.
-import { Pos, Id, Range, ScoreVec3, math, Detect } from "@helix-mc/helix";
+import { Pos, Id, Range, ScoreVec3, math, Detect, and } from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 import { VEC } from "./math";
@@ -50,16 +50,17 @@ export function globalConversionTail(
   );
 
   // Reuse the previous local vector if the inputs and orientation match.
-  asPlayer
-    .execute()
-    .ifScoreMatches(prevMethod.score(self()), new Range(method, method))
-    .ifScore(prevVecK.score(self()), "=", dummyScore("#vec_k_combined"))
-    .ifScore(prevInput.x, "=", input.x)
-    .ifScore(prevInput.y, "=", input.y)
-    .ifScore(prevInput.z, "=", input.z)
-    .run((asPlayerUnchanged) =>
+  asPlayer.if(
+    and(
+      Detect.score(prevMethod.score(self()), new Range(method, method)),
+      prevVecK.score(self()).equal(dummyScore("#vec_k_combined")),
+      prevInput.x.equal(input.x),
+      prevInput.y.equal(input.y),
+      prevInput.z.equal(input.z),
+    ),
+    (asPlayerUnchanged) =>
       asPlayerUnchanged.returnRun(() => fUsePrevious.run()),
-    );
+  );
 
   prevVecK.score(self()).assign(dummyScore("#vec_k_combined"));
   prevMethod.score(self()).set(method);

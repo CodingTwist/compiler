@@ -29,7 +29,14 @@ export function createRopeService(deps: RopeDeps) {
     (asPlayer) =>
       void asPlayer.while(
         not(Detect.entity(deps.selectors.aimReached())),
-        (asPlayerStepping) => asPlayerStepping.particle(ROPE_PARTICLE, Pos.here(), Pos(0, 0, 0), 0, 1),
+        (asPlayerStepping) =>
+          asPlayerStepping.particle(
+            ROPE_PARTICLE,
+            Pos.here(),
+            Pos(0, 0, 0),
+            0,
+            1,
+          ),
         {
           max: deps.config.maxSteps,
           advance: (chain) => chain.ahead(1),
@@ -46,11 +53,16 @@ export function createRopeService(deps: RopeDeps) {
       const ropeId = deps.scratch.scalar("rope_id");
 
       ropeId.assign(deps.repo.id.score(deps.selectors.self()));
-      asPlayer
-        .execute()
-        .as(deps.selectors.anchors())
-        .ifScore(deps.repo.id.score(asPlayer.self), "=", ropeId)
-        .run((asAnchor) => asAnchor.self.tags.add("grapple._aim"));
+      deps.selectors
+        .anchors()
+        .forEach(
+          (asAnchor) =>
+            asAnchor.if(
+              deps.repo.id.score(asAnchor.self).equal(ropeId),
+              (asOurs) => asOurs.self.tags.add("grapple._aim"),
+            ),
+          { at: false },
+        );
 
       // Start at the hand (`^-0.4 ^-0.4 ^1`) so particles don't cover the first-person
       // view.
