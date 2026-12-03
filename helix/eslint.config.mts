@@ -14,6 +14,7 @@ export default defineConfig([
       "scripts/**",
       "src/versions/data/**",
       "src/versions/ids.ts",
+      "**/*.generated.ts",
     ],
   },
   {

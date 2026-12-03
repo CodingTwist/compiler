@@ -6,7 +6,7 @@ export default definePack((dp) => {
     ctx.say("hello pack loaded");
   });
 
-  dp.createFunction("tick").build((ctx) => {
+  dp.createFunction("tick").build(() => {
     const newcomers = Selector.allPlayers().notTag("greeted");
     newcomers.sendMessage([
       text("Welcome! ").color(Color.AQUA),

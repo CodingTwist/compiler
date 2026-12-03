@@ -21,6 +21,7 @@ const CONTROL_ESCAPE: Readonly<Record<number, string>> = {
  * An unescaped newline would split the command across lines and fail to parse.
  */
 function quote(text: string): string {
+  // eslint-disable-next-line no-control-regex -- matching control characters is the point
   return `"${text.replace(/[\\"\x00-\x1f]/g, (ch) => {
     if (ch === "\\" || ch === '"') return "\\" + ch;
     const code = ch.charCodeAt(0);

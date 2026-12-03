@@ -6,7 +6,6 @@ import { Objective } from "../objective";
 import { ScoreVec3 } from "./vec";
 import { ScoreTarget } from "../../../values/score_target";
 import { Selector } from "../selector";
-import { Id } from "../../../values/id";
 import "../../../commands";
 import { StorageData } from "../data-view/types";
 

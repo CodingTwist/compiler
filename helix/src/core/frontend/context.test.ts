@@ -12,7 +12,7 @@ import { Text } from "./nodes/text";
 import { Score } from "./nodes/score";
 import { TellrawText } from "./nodes/tellraw_text";
 import { Selector } from "./nodes/selector";
-import { Item, ItemValue } from "../values/item";
+import { Item } from "../values/item";
 import { v1_21_4 } from "../../versions/profiles";
 
 describe("FunctionContext", () => {

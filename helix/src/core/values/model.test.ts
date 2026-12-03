@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { renderValue } from "../ir/lower/render";
+import { modelJson } from "../ir/lower/model";
 import { Datapack } from "../ir/datapack";
 import { buildResourcePack } from "../codegen/resource-pack";
 import { buildPackMcmeta } from "../codegen/mcmeta";
@@ -262,7 +263,7 @@ describe("Model elements", () => {
     });
 
   it("renders elements, multi-axis rotation on 26.x", () => {
-    expect(tilted.toJson(v26_2).elements).toEqual([
+    expect(modelJson(tilted, v26_2).elements).toEqual([
       {
         from: [0, 0, 0],
         to: [16, 1, 16],
@@ -274,7 +275,7 @@ describe("Model elements", () => {
   });
 
   it("uses the single-axis rotation form before 1.21.11", () => {
-    expect((tilted.toJson(v1_21_4).elements as any)[0].rotation).toEqual({
+    expect((modelJson(tilted, v1_21_4).elements as any)[0].rotation).toEqual({
       origin: [8, 0, 8],
       axis: "y",
       angle: 22.5,
@@ -285,7 +286,7 @@ describe("Model elements", () => {
       faces: {},
       rotation: { origin: [0, 0, 0], x: 10, y: 10 },
     });
-    expect(() => twoAxes.toJson(v1_21_4)).toThrow(/exactly one axis/);
+    expect(() => modelJson(twoAxes, v1_21_4)).toThrow(/exactly one axis/);
   });
 
   it("gates shade and shadeDirection on 26.3", () => {
@@ -295,8 +296,8 @@ describe("Model elements", () => {
       faces: {},
       shade: false,
     });
-    expect((shaded.toJson(v26_2).elements as any)[0].shade).toBe(false);
-    expect(() => shaded.toJson(v26_3)).toThrow(/shade is before 26.3 only/);
+    expect((modelJson(shaded, v26_2).elements as any)[0].shade).toBe(false);
+    expect(() => modelJson(shaded, v26_3)).toThrow(/shade is before 26.3 only/);
     const facing = new Model().element({
       from: [0, 0, 0],
       to: [1, 1, 1],
@@ -304,9 +305,9 @@ describe("Model elements", () => {
       shadeDirection: "up",
     });
     expect(
-      (facing.toJson(v26_3).elements as any)[0].shade_direction_override,
+      (modelJson(facing, v26_3).elements as any)[0].shade_direction_override,
     ).toBe("up");
-    expect(() => facing.toJson(v26_2)).toThrow(/26.3\+/);
+    expect(() => modelJson(facing, v26_2)).toThrow(/26.3\+/);
   });
 
   it("emits elements through the resource pack", () => {

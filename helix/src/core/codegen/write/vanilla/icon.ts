@@ -41,15 +41,26 @@ function flatLayer0(jar: Jar, model: string): string | undefined {
   return undefined;
 }
 
+/** The item-definition JSON fields {@link guiModel} follows. */
+interface ItemModelJson {
+  type?: string;
+  model?: string;
+  property?: string;
+  cases?: { when: string | string[]; model: ItemModelJson }[];
+  fallback?: ItemModelJson;
+  on_false?: ItemModelJson;
+  models?: ItemModelJson[];
+}
+
 /** The model an item definition draws in a GUI slot: the `gui` case, else each fallback. */
-function guiModel(model: any): string | undefined {
+function guiModel(model: ItemModelJson | undefined): string | undefined {
   switch (model?.type?.replace(/^minecraft:/, "")) {
     case "model":
       return model.model;
     case "select": {
       const gui =
         model.property?.endsWith("display_context") &&
-        model.cases.find((asCaller: any) => [asCaller.when].flat().includes("gui"));
+        model.cases?.find((entry) => [entry.when].flat().includes("gui"));
       return guiModel(gui ? gui.model : model.fallback);
     }
     case "condition":
@@ -57,7 +68,7 @@ function guiModel(model: any): string | undefined {
     case "range_dispatch":
       return guiModel(model.fallback);
     case "composite":
-      return guiModel(model.models[0]);
+      return guiModel(model.models?.[0]);
     default:
       return undefined;
   }

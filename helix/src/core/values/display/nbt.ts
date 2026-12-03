@@ -7,7 +7,6 @@ import {
   ItemDisplay,
 } from "../entities.generated";
 import type { IdentifiedEntityNbt } from "../entity-nbt";
-import { Float, NbtInput } from "../nbt";
 import { EntityType } from "../resource.generated";
 import type { Quat, Vec3 } from "../transform-math";
 import type {

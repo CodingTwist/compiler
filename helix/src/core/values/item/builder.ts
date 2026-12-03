@@ -129,8 +129,10 @@ export class ItemBuilder extends LoweredValue {
       else if (id === "enchantments") state.enchantments = [];
       else if (id === "lore") state.lore = [];
       else if (id === "can_place_on") state.canPlaceOn = [];
-      else if (id === "tooltip_display")
-        ((state.hiddenTooltips = []), (state.hideWholeTooltip = undefined));
+      else if (id === "tooltip_display") {
+        state.hiddenTooltips = [];
+        state.hideWholeTooltip = undefined;
+      }
       else if (id === "container") state.container = undefined;
       else if (id === "written_book_content") state.writtenBook = undefined;
       else if (id === "consumable") state.consumable = undefined;

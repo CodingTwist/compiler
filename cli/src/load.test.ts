@@ -78,9 +78,9 @@ describe("helix report --json", () => {
     (globalThis as Record<string, unknown>).__fixtureSelector = Selector;
     fs.writeFileSync(
       path.join(root, "src/pack.ts"),
-      `export default (dp: any) => dp.public("scan").build((c: any) => {
+      `export default (dp: any) => dp.public("scan").build(() => {
   console.log("pack noise");
-  c.kill((globalThis as any).__fixtureSelector.allEntities().tag("x"));
+  (globalThis as any).__fixtureSelector.allEntities().tag("x").kill();
 });`,
     );
     vi.spyOn(process, "cwd").mockReturnValue(root);

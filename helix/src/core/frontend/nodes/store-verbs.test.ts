@@ -8,7 +8,6 @@ import {
   Datapack,
   Detect,
   Id,
-  Range,
   Relation,
   ScoreTarget,
   Selector,

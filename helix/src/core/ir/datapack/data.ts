@@ -4,7 +4,6 @@ import type { FunctionContext } from "../../frontend/context";
 import { FunctionRef } from "../../function_ref";
 import { Predicate, PredicateRef } from "../../values/predicate";
 import { AdvancementDef, Trigger } from "../../values/advancement";
-import { Selector } from "../../frontend/nodes/selector";
 import {
   Advancement,
   Biome,

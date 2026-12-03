@@ -1,5 +1,6 @@
 // Builds the resource pack's generated files.
 import { Datapack, registryFilePath, serializeItemDef } from "../ir/datapack";
+import { modelJson } from "../ir/lower/model";
 
 // 24w44a (1.21.4) added `assets/<ns>/items/` item definitions. Older packs use
 // `models/item/` overrides.
@@ -17,7 +18,7 @@ export function buildResourcePack(dp: Datapack): Map<string, string> {
   for (const [name, model] of dp.modelDefs) {
     files.set(
       `assets/${dp.name}/models/item/${name}.json`,
-      JSON.stringify(model.toJson(dp.version), null, 2),
+      JSON.stringify(modelJson(model, dp.version), null, 2),
     );
   }
 
@@ -43,7 +44,7 @@ export function buildResourcePack(dp: Datapack): Map<string, string> {
   for (const [name, model] of dp.blockModelDefs) {
     files.set(
       `assets/${dp.name}/models/block/${name}.json`,
-      JSON.stringify(model.toJson(dp.version), null, 2),
+      JSON.stringify(modelJson(model, dp.version), null, 2),
     );
   }
 

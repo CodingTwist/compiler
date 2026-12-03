@@ -16,4 +16,5 @@ export { recipeJson } from "./recipe";
 export { providerJson } from "./provider";
 export { biomeJson } from "./biome/def-json";
 export { atLeast } from "./since";
+export { modelJson } from "./model";
 export { textJson, componentString } from "./text-json";

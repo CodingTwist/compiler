@@ -61,7 +61,7 @@ export default definePack((dp) => {
       });
   });
 
-  dp.public("menu").build((ctx) => {
+  dp.public("menu").build(() => {
     me.sendMessage(
       text("[show my best]")
         .color(Color.GREEN)

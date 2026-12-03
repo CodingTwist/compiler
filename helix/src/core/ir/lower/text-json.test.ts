@@ -5,7 +5,7 @@ import { Component } from "../../values/component";
 import { text } from "../../frontend/nodes/text";
 import { Color } from "../../values/enums";
 import { componentString } from "./text-json";
-import { click, Datapack, Dialog, Id, Selector } from "../../../index";
+import { click, Datapack, Dialog, Selector } from "../../../index";
 import { buildDatapack } from "../../codegen/codegen";
 import { v1_20_4, v26_3 } from "../../../versions/profiles";
 

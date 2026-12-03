@@ -85,14 +85,11 @@ export class ItemSlotRef {
     const [to, at] = [this.on, this.slot];
     if (source instanceof ItemSlotRef) {
       const [from, fromAt] = [source.on, source.slot];
-      if (to instanceof PosValue)
-        from instanceof PosValue
-          ? item.replaceBlockFromBlock(to, at, from, fromAt)
-          : item.replaceBlockFromEntity(to, at, from, fromAt);
-      else
-        from instanceof PosValue
-          ? item.replaceEntityFromBlock(to, at, from, fromAt)
-          : item.replaceEntityFromEntity(to, at, from, fromAt);
+      if (to instanceof PosValue) {
+        if (from instanceof PosValue) item.replaceBlockFromBlock(to, at, from, fromAt);
+        else item.replaceBlockFromEntity(to, at, from, fromAt);
+      } else if (from instanceof PosValue) item.replaceEntityFromBlock(to, at, from, fromAt);
+      else item.replaceEntityFromEntity(to, at, from, fromAt);
     } else if (to instanceof PosValue)
       item.replaceBlockWith(to, at, asItem(source));
     else item.replaceEntityWith(to, at, asItem(source));

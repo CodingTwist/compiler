@@ -6,7 +6,6 @@ import { runInContext } from "../../frontend/context/ambient";
 import { Score } from "../../frontend/nodes/score";
 import { Selector } from "../../frontend/nodes/selector";
 import { Block, Id, ItemSlot, NbtPath, Pos } from "../../values";
-import { ItemValue } from "../../values/item";
 import { Predicate, PredicateRef } from "../../values/predicate";
 // Type-only: erased at runtime, so it can't form the import cycle a value import would.
 import type { FunctionRef } from "../../function_ref";

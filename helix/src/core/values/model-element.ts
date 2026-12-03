@@ -1,6 +1,4 @@
-import type { VersionProfile } from "../../versions/profile";
 import type { Direction } from "./enums";
-import { DV } from "./entity-versions.generated";
 
 /** One face of a {@link ModelElement}. `texture` is a slot reference like `"#all"`. */
 export interface ModelFace {
@@ -37,60 +35,16 @@ export interface ModelElement {
   lightEmission?: number;
 }
 
-const AXES = ["x", "y", "z"] as const;
-
-/** Throws when `version` predates `from`, naming the field. */
-function need(
-  version: VersionProfile,
-  from: keyof typeof DV,
-  what: string,
-  until = false,
-): void {
-  const ok = until
-    ? version.dataVersion < DV[from]
-    : version.dataVersion >= DV[from];
-  if (!ok)
-    throw new Error(
-      `Model element ${what} is ${until ? `before ${from} only` : `${from}+`}, but the pack targets ${version.id}`,
-    );
-}
-
-function renderRotation(
-  rotation: ModelRotation,
-  version?: VersionProfile,
-): Record<string, unknown> {
-  const set = AXES.filter((axis) => rotation[axis] !== undefined);
-  const base = {
-    origin: rotation.origin,
-    ...(rotation.rescale !== undefined ? { rescale: rotation.rescale } : {}),
-  };
-  if (!version || version.dataVersion >= DV["1.21.11"])
-    return { ...base, ...Object.fromEntries(set.map((axis) => [axis, rotation[axis]])) };
-  if (set.length !== 1)
-    throw new Error(
-      `Model element rotation needs exactly one axis before 1.21.11, but the pack targets ${version.id}`,
-    );
-  return { ...base, axis: set[0], angle: rotation[set[0]] };
-}
-
 /**
- * An element's model JSON for `version`; the latest format when no version is given.
+ * An element's model JSON in the latest format.
  * @internal
  */
-export function renderElement(
-  element: ModelElement,
-  version?: VersionProfile,
-): Record<string, unknown> {
-  if (version) {
-    if (element.shade !== undefined) need(version, "26.3", "shade", true);
-    if (element.shadeDirection !== undefined) need(version, "26.3", "shadeDirection");
-    if (element.lightEmission !== undefined) need(version, "1.21.2", "lightEmission");
-  }
+export function elementJson(element: ModelElement): Record<string, unknown> {
   return {
     from: element.from,
     to: element.to,
     faces: element.faces,
-    ...(element.rotation ? { rotation: renderRotation(element.rotation, version) } : {}),
+    ...(element.rotation ? { rotation: element.rotation } : {}),
     ...(element.shade !== undefined ? { shade: element.shade } : {}),
     ...(element.shadeDirection !== undefined
       ? { shade_direction_override: element.shadeDirection }

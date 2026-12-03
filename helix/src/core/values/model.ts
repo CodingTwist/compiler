@@ -1,6 +1,5 @@
-import type { VersionProfile } from "../../versions/profile";
 import { normalizeId } from "../../versions/registry";
-import { type ModelElement, renderElement } from "./model-element";
+import { type ModelElement, elementJson } from "./model-element";
 import { CommandValue } from "./value";
 import type { Texture } from "./texture";
 
@@ -107,8 +106,18 @@ export class Model {
     return this;
   }
 
-  /** The model-file JSON (`assets/<ns>/models/item/<name>.json`) for `version`; the latest format when omitted. */
-  toJson(version?: VersionProfile): Record<string, unknown> {
+  /** The added elements, for version-specific rendering. @internal */
+  get elements(): readonly ModelElement[] {
+    return this.elementList;
+  }
+
+  /** Whether `.raw(json)` replaced the typed fields. @internal */
+  get isRaw(): boolean {
+    return this.rawJson !== undefined;
+  }
+
+  /** The model-file JSON (`assets/<ns>/models/item/<name>.json`) in the latest format. */
+  toJson(): Record<string, unknown> {
     if (this.rawJson) return this.rawJson;
     return {
       ...(this.parentId !== undefined
@@ -127,7 +136,7 @@ export class Model {
         ? { display: this.displayMap }
         : {}),
       ...(this.elementList.length
-        ? { elements: this.elementList.map((element) => renderElement(element, version)) }
+        ? { elements: this.elementList.map(elementJson) }
         : {}),
     };
   }

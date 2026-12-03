@@ -1,7 +1,6 @@
 import { Score } from "./score";
 import type { FunctionContext } from "../context";
 import { currentContext } from "../context/ambient";
-import type { Selector } from "./selector";
 import type { NbtView } from "./data-view/view";
 // Type-only, to avoid the import cycle (see CLAUDE.md).
 import type { StoreNumType } from "../../commands/execute";
