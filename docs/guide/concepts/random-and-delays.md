@@ -4,9 +4,9 @@
 later.
 
 ```ts
-ctx.pick([
-  [3, (c) => c.say("common")],
-  [1, (c) => c.say("rare")],
+asCaller.pick([
+  [3, (asCaller) => asCaller.say("common")],
+  [1, (asCaller) => asCaller.say("rare")],
 ]);
 ```
 
@@ -21,7 +21,7 @@ ctx.pick([
 Each entity waits on its own timer.
 
 ```ts
-ctx.wait(Time.seconds(2), (c) => c.particle(Particle.FLAME, Pos.here()));
+asCaller.wait(Time.seconds(2), (asCallerLater) => asCallerLater.particle(Particle.FLAME, Pos.here()));
 ```
 
 ::: warning

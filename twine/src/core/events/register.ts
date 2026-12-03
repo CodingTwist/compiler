@@ -19,8 +19,8 @@ const HANDLERS = Symbol("datapack:event-handlers");
  * @Module({ name: "stage1", area: true, tickEvery: 10 })
  * export class Stage1Module {
  *   @On(Detect.in(THE_END, Detect.block(BUTTON_POS, PRESSED)), { own: true })
- *   waterButton(ctx: FunctionContext) {
- *     ctx.execute().in(THE_END).run((c) => c.setblock(GAP, Block.AIR));
+ *   waterButton(asPlayer: FunctionContext) {
+ *     asPlayer.execute().in(THE_END).run((asPlayerInEnd) => asPlayerInEnd.setblock(GAP, Block.AIR));
  *   }
  * }
  * ```
@@ -69,7 +69,7 @@ export function addEventHandler(instance: object, handler: EventHandler): void {
   const list = (store[INSTANCE_HANDLERS] ??= []);
   if (
     handler.method !== undefined &&
-    list.some((h) => h.method === handler.method)
+    list.some((known) => known.method === handler.method)
   ) {
     throw new Error(`duplicate event handler key "${handler.method}"`);
   }
@@ -85,13 +85,13 @@ export function on(
   instance: object,
   key: string,
   detector: Detector,
-  fn: (c: FunctionContext) => void,
+  fn: (asCaller: FunctionContext) => void,
   opts?: OnOptions,
 ): void;
 export function on(
   instance: object,
   detector: Detector,
-  fn: (c: FunctionContext) => void,
+  fn: (asCaller: FunctionContext) => void,
   opts: OnOptions & { once: false },
 ): void;
 export function on(instance: object, ...args: HandlerArgs): void {
@@ -102,7 +102,7 @@ export function on(instance: object, ...args: HandlerArgs): void {
 export function every(
   instance: object,
   ticks: number,
-  fn: (c: FunctionContext) => void,
+  fn: (asCaller: FunctionContext) => void,
   opts: Omit<OnOptions, "once" | "every"> = {},
 ): void {
   on(instance, Detect.always(), fn, { ...opts, once: false, every: ticks });
@@ -117,11 +117,11 @@ export function every(
  */
 export function getEventHandlers(instance: object): EventHandler[] {
   const groups = Object.values(instance)
-    .flatMap((v) => (Array.isArray(v) ? (v as unknown[]) : [v]))
-    .filter((v): v is HandlerGroup => v instanceof HandlerGroup);
+    .flatMap((value) => (Array.isArray(value) ? (value as unknown[]) : [value]))
+    .filter((value): value is HandlerGroup => value instanceof HandlerGroup);
   return [
     ...getOwnEventHandlers(instance),
-    ...groups.flatMap((g) => g.collect()),
+    ...groups.flatMap((group) => group.collect()),
   ];
 }
 

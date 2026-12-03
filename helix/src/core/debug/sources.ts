@@ -50,7 +50,7 @@ export function ignoreSourceFrames(
   opts: { framework?: boolean } = {},
 ): void {
   const root = dir.replace(/\\/g, "/").replace(/\/?$/, "/");
-  if (!ignored.some((r) => r.root === root))
+  if (!ignored.some((lib) => lib.root === root))
     ignored.push({ root, framework: !!opts.framework });
   authorCache.clear();
 }
@@ -100,7 +100,7 @@ function locAt(depth: number): SourceLoc | null {
   const site = Array.isArray(sites)
     ? (sites as NodeJS.CallSite[])
         .slice(2)
-        .find((c) => c.isEval() || isAuthor(c.getFileName()))
+        .find((caller) => caller.isEval() || isAuthor(caller.getFileName()))
     : undefined;
   if (Array.isArray(sites) && !site) return null;
   const key =
@@ -160,12 +160,12 @@ export function notePlumbing(
 ): void {
   if (!enabled) return;
   // Error, notePlumbing, the helix method, its caller.
-  const m = frame((new Error().stack ?? "").split("\n")[3] ?? "");
-  if (!m || !isAuthor(m[1])) return;
-  const file = m[1].replace(/^file:\/\//, "").replace(/\\/g, "/");
-  if (!TEST.test(file) && ignored.some((r) => file.startsWith(r.root))) return;
+  const match = frame((new Error().stack ?? "").split("\n")[3] ?? "");
+  if (!match || !isAuthor(match[1])) return;
+  const file = match[1].replace(/^file:\/\//, "").replace(/\\/g, "/");
+  if (!TEST.test(file) && ignored.some((lib) => file.startsWith(lib.root))) return;
   const calls = plumbing.get(fn.root) ?? [];
-  calls.push({ call, hint, source: `${relative(file)}:${m[2]}:${m[3]}` });
+  calls.push({ call, hint, source: `${relative(file)}:${match[2]}:${match[3]}` });
   plumbing.set(fn.root, calls);
 }
 
@@ -189,7 +189,7 @@ function checkAuthor(name: string): boolean {
   if (name.startsWith("node:") || name.includes("/node_modules/")) return false;
   const file = name.replace(/^file:\/\//, "").replace(/\\/g, "/");
   if (TEST.test(file)) return true; // a test file is always the author
-  const lib = ignored.find((r) => file.startsWith(r.root));
+  const lib = ignored.find((entry) => file.startsWith(entry.root));
   return !lib || lib.framework; // the author, or a framework's own line
 }
 
@@ -197,16 +197,16 @@ function checkAuthor(name: string): boolean {
 function fromStack(stack: string): SourceLoc | null {
   // No slice(1): Firefox stacks have no `Error:` header line, so the first line is a frame.
   for (const line of stack.split("\n")) {
-    const m = frame(line);
-    if (!m || !isAuthor(m[1])) continue;
-    return `${relative(m[1].replace(/\\/g, "/"))}:${m[2]}:${m[3]}`;
+    const match = frame(line);
+    if (!match || !isAuthor(match[1])) continue;
+    return `${relative(match[1].replace(/\\/g, "/"))}:${match[2]}:${match[3]}`;
   }
   return null;
 }
 
 /** `file` relative to cwd, or `@<pkg>/...` when it's under an ignored library root. */
 function relative(file: string): string {
-  const lib = ignored.find((r) => file.startsWith(r.root));
+  const lib = ignored.find((entry) => file.startsWith(entry.root));
   if (lib)
     return `@${lib.root.split("/").at(-2)}/${file.slice(lib.root.length)}`;
   const cwd = (globalThis as { process?: { cwd(): string } }).process

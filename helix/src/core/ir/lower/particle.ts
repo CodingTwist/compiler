@@ -11,11 +11,11 @@ import type { Particle } from "../../values/resource.generated";
 // 4 decimal places; a channel only has 256 steps.
 const rgb = (color: number) =>
   [(color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff].map(
-    (c) => Math.round((c / 255) * 1e4) / 1e4,
+    (channel) => Math.round((channel / 255) * 1e4) / 1e4,
   );
 
 /** `1.0f` in SNBT, `1.0` as a bare 1.20.4-era command argument. */
-const plain = (n: number) => (Number.isInteger(n) ? `${n}.0` : String(n));
+const plain = (value: number) => (Number.isInteger(value) ? `${value}.0` : String(value));
 
 /**
  * The particle id plus options: SNBT on 1.20.5+, space-separated arguments before.
@@ -23,64 +23,64 @@ const plain = (n: number) => (Number.isInteger(n) ? `${n}.0` : String(n));
  * ponytail: pre-1.20.5 dust_color_transition order is `from scale to`.
  */
 export function particleString(
-  p: ParticleOptionsValue,
-  v: VersionProfile,
+  particle: ParticleOptionsValue,
+  version: VersionProfile,
 ): string {
-  const o = p.options;
-  const modern = atLeast(v, "1.20.5");
-  if (o.kind === "dust") {
+  const options = particle.options;
+  const modern = atLeast(version, "1.20.5");
+  if (options.kind === "dust") {
     return (
-      p.baseId() +
+      particle.baseId() +
       (modern
-        ? toSnbt({ color: rgb(o.color).map(Float), scale: Float(o.scale) }, v)
-        : ` ${rgb(o.color).map(plain).join(" ")} ${plain(o.scale)}`)
+        ? toSnbt({ color: rgb(options.color).map(Float), scale: Float(options.scale) }, version)
+        : ` ${rgb(options.color).map(plain).join(" ")} ${plain(options.scale)}`)
     );
   }
-  if (o.kind === "trail") {
-    if (!atLeast(v, "1.21.4")) unsupported("The trail particle", "1.21.4", v);
+  if (options.kind === "trail") {
+    if (!atLeast(version, "1.21.4")) unsupported("The trail particle", "1.21.4", version);
     // A macro arg goes in raw: it is substituted as the entity's own `[x,y,z]` list.
     const target =
-      "render" in o.target
-        ? o.target.render()
-        : toSnbt(o.target.map(Double), v);
-    const color = toSnbt(rgb(o.color).map(Float), v);
-    return `${p.baseId()}{color:${color},target:${target},duration:${o.duration}}`;
+      "render" in options.target
+        ? options.target.render()
+        : toSnbt(options.target.map(Double), version);
+    const color = toSnbt(rgb(options.color).map(Float), version);
+    return `${particle.baseId()}{color:${color},target:${target},duration:${options.duration}}`;
   }
   return (
-    p.baseId() +
+    particle.baseId() +
     (modern
       ? toSnbt(
           {
-            from_color: rgb(o.from).map(Float),
-            to_color: rgb(o.to).map(Float),
-            scale: Float(o.scale),
+            from_color: rgb(options.from).map(Float),
+            to_color: rgb(options.to).map(Float),
+            scale: Float(options.scale),
           },
-          v,
+          version,
         )
-      : ` ${rgb(o.from).map(plain).join(" ")} ${plain(o.scale)} ${rgb(o.to).map(plain).join(" ")}`)
+      : ` ${rgb(options.from).map(plain).join(" ")} ${plain(options.scale)} ${rgb(options.to).map(plain).join(" ")}`)
   );
 }
 
 /** A particle as JSON, `{type, ...options}`, as enchantment effects take it. */
 export function particleJson(
-  p: Particle,
-  v: VersionProfile,
+  particle: Particle,
+  version: VersionProfile,
 ): Record<string, unknown> {
-  if (!(p instanceof ParticleOptionsValue)) return { type: p.render() };
-  const o = p.options;
-  const type = p.baseId();
-  if (o.kind === "dust") return { type, color: rgb(o.color), scale: o.scale };
-  if (o.kind === "dust_color_transition")
+  if (!(particle instanceof ParticleOptionsValue)) return { type: particle.render() };
+  const options = particle.options;
+  const type = particle.baseId();
+  if (options.kind === "dust") return { type, color: rgb(options.color), scale: options.scale };
+  if (options.kind === "dust_color_transition")
     return {
       type,
-      from_color: rgb(o.from),
-      to_color: rgb(o.to),
-      scale: o.scale,
+      from_color: rgb(options.from),
+      to_color: rgb(options.to),
+      scale: options.scale,
     };
-  if (!atLeast(v, "1.21.4")) unsupported("The trail particle", "1.21.4", v);
-  if (!Array.isArray(o.target))
+  if (!atLeast(version, "1.21.4")) unsupported("The trail particle", "1.21.4", version);
+  if (!Array.isArray(options.target))
     throw new Error(
       "a trail particle in JSON needs a fixed target, not a macro value",
     );
-  return { type, color: rgb(o.color), target: o.target, duration: o.duration };
+  return { type, color: rgb(options.color), target: options.target, duration: options.duration };
 }

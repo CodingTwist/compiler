@@ -19,76 +19,76 @@ import {
 export class Writer {
   private chunks: Buffer[] = [];
 
-  private u8(n: number) {
-    this.chunks.push(Buffer.from([n & 0xff]));
+  private u8(value: number) {
+    this.chunks.push(Buffer.from([value & 0xff]));
   }
-  private i32(n: number) {
-    const b = Buffer.alloc(4);
-    b.writeInt32BE(n | 0);
-    this.chunks.push(b);
+  private i32(value: number) {
+    const buffer = Buffer.alloc(4);
+    buffer.writeInt32BE(value | 0);
+    this.chunks.push(buffer);
   }
-  private str(s: string) {
-    const body = Buffer.from(s, "utf8");
+  private str(text: string) {
+    const body = Buffer.from(text, "utf8");
     const head = Buffer.alloc(2);
     head.writeUInt16BE(body.length);
     this.chunks.push(head, body);
   }
-  private payload(t: Tag) {
-    switch (t.id) {
+  private payload(tag: Tag) {
+    switch (tag.id) {
       case BYTE: {
-        const b = Buffer.alloc(1);
-        b.writeInt8(t.v);
-        this.chunks.push(b);
+        const buffer = Buffer.alloc(1);
+        buffer.writeInt8(tag.v);
+        this.chunks.push(buffer);
         break;
       }
       case SHORT: {
-        const b = Buffer.alloc(2);
-        b.writeInt16BE(t.v);
-        this.chunks.push(b);
+        const buffer = Buffer.alloc(2);
+        buffer.writeInt16BE(tag.v);
+        this.chunks.push(buffer);
         break;
       }
       case INT:
-        this.i32(t.v);
+        this.i32(tag.v);
         break;
       case LONG: {
-        const b = Buffer.alloc(8);
-        b.writeBigInt64BE(t.v);
-        this.chunks.push(b);
+        const buffer = Buffer.alloc(8);
+        buffer.writeBigInt64BE(tag.v);
+        this.chunks.push(buffer);
         break;
       }
       case FLOAT: {
-        const b = Buffer.alloc(4);
-        b.writeFloatBE(t.v);
-        this.chunks.push(b);
+        const buffer = Buffer.alloc(4);
+        buffer.writeFloatBE(tag.v);
+        this.chunks.push(buffer);
         break;
       }
       case DOUBLE: {
-        const b = Buffer.alloc(8);
-        b.writeDoubleBE(t.v);
-        this.chunks.push(b);
+        const buffer = Buffer.alloc(8);
+        buffer.writeDoubleBE(tag.v);
+        this.chunks.push(buffer);
         break;
       }
       case BYTE_ARRAY: {
-        this.i32(t.v.length);
-        for (const n of t.v) {
-          const b = Buffer.alloc(1);
-          b.writeInt8(n);
-          this.chunks.push(b);
+        this.i32(tag.v.length);
+        for (const value of tag.v) {
+          const buffer = Buffer.alloc(1);
+          buffer.writeInt8(value);
+          this.chunks.push(buffer);
         }
         break;
       }
       case STRING:
-        this.str(t.v);
+        this.str(tag.v);
         break;
       case LIST: {
         // Vanilla writes an empty list with element id END.
-        this.u8(t.v.items.length === 0 ? END : t.v.elem);
-        this.i32(t.v.items.length);
-        for (const it of t.v.items) this.payload(it);
+        this.u8(tag.v.items.length === 0 ? END : tag.v.elem);
+        this.i32(tag.v.items.length);
+        for (const it of tag.v.items) this.payload(it);
         break;
       }
       case COMPOUND: {
-        for (const [name, child] of t.v) {
+        for (const [name, child] of tag.v) {
           this.u8(child.id);
           this.str(name);
           this.payload(child);
@@ -97,16 +97,16 @@ export class Writer {
         break;
       }
       case INT_ARRAY: {
-        this.i32(t.v.length);
-        for (const n of t.v) this.i32(n);
+        this.i32(tag.v.length);
+        for (const value of tag.v) this.i32(value);
         break;
       }
       case LONG_ARRAY: {
-        this.i32(t.v.length);
-        for (const n of t.v) {
-          const b = Buffer.alloc(8);
-          b.writeBigInt64BE(n);
-          this.chunks.push(b);
+        this.i32(tag.v.length);
+        for (const value of tag.v) {
+          const buffer = Buffer.alloc(8);
+          buffer.writeBigInt64BE(value);
+          this.chunks.push(buffer);
         }
         break;
       }

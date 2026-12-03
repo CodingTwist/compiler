@@ -13,22 +13,22 @@ export class NbtNum {
   ) {}
 
   render(): string {
-    let n = String(this.value);
-    if (this.decimal && Number.isInteger(this.value)) n = `${n}.0`;
-    return n + this.suffix;
+    let text = String(this.value);
+    if (this.decimal && Number.isInteger(this.value)) text = `${text}.0`;
+    return text + this.suffix;
   }
 }
 
 /** `1.0f` - a 32-bit float (decimal point always emitted). */
-export const Float = (n: number): NbtNum => new NbtNum(n, "f", true);
+export const Float = (value: number): NbtNum => new NbtNum(value, "f", true);
 /** `1.0d` - a 64-bit double (decimal point always emitted). */
-export const Double = (n: number): NbtNum => new NbtNum(n, "d", true);
+export const Double = (value: number): NbtNum => new NbtNum(value, "d", true);
 /** `1b` - a byte (also how booleans are commonly written). */
-export const Byte = (n: number): NbtNum => new NbtNum(n, "b");
+export const Byte = (value: number): NbtNum => new NbtNum(value, "b");
 /** `1s` - a short. */
-export const Short = (n: number): NbtNum => new NbtNum(n, "s");
+export const Short = (value: number): NbtNum => new NbtNum(value, "s");
 /** `1l` - a long. */
-export const Long = (n: number): NbtNum => new NbtNum(n, "l");
+export const Long = (value: number): NbtNum => new NbtNum(value, "l");
 
 /** A typed NBT array: `[B;...]` bytes, `[I;...]` ints (UUIDs, block positions), `[L;...]` longs. */
 export class NbtArray {

@@ -17,29 +17,29 @@ type Table = Readonly<Record<string, Rule | undefined>>;
 
 const isObj = (x: unknown): x is Obj =>
   !!x && typeof x === "object" && !Array.isArray(x);
-const idOf = (o: Obj) =>
-  typeof o.type === "string" ? o.type.replace(/^minecraft:/, "") : "";
+const idOf = (json: Obj) =>
+  typeof json.type === "string" ? json.type.replace(/^minecraft:/, "") : "";
 
-function paramsOf(table: Table, o: Obj): readonly LootParam[] {
-  const entry = table[idOf(o)];
-  return typeof entry === "function" ? entry(o) : (entry ?? []);
+function paramsOf(table: Table, json: Obj): readonly LootParam[] {
+  const entry = table[idOf(json)];
+  return typeof entry === "function" ? entry(json) : (entry ?? []);
 }
 
 /** A condition's fixed value given `allowed` params, or undefined when it depends on the game. */
-function fold(c: unknown, allowed: Set<LootParam>): boolean | undefined {
-  if (!isObj(c)) return undefined; // a predicate id
+function fold(cond: unknown, allowed: Set<LootParam>): boolean | undefined {
+  if (!isObj(cond)) return undefined; // a predicate id
   const terms = () =>
-    (Array.isArray(c.terms) ? c.terms : []).map((t) => fold(t, allowed));
-  switch (idOf(c)) {
+    (Array.isArray(cond.terms) ? cond.terms : []).map((term) => fold(term, allowed));
+  switch (idOf(cond)) {
     case "inverted": {
-      const v = fold(c.term, allowed);
-      return v === undefined ? undefined : !v;
+      const folded = fold(cond.term, allowed);
+      return folded === undefined ? undefined : !folded;
     }
     case "all_of": {
       const vs = terms();
       return vs.includes(false)
         ? false
-        : vs.every((v) => v === true)
+        : vs.every((folded) => folded === true)
           ? true
           : undefined;
     }
@@ -47,14 +47,14 @@ function fold(c: unknown, allowed: Set<LootParam>): boolean | undefined {
       const vs = terms();
       return vs.includes(true)
         ? true
-        : vs.every((v) => v === false)
+        : vs.every((folded) => folded === false)
           ? false
           : undefined;
     }
     case "survives_explosion":
       return allowed.has("explosion_radius") ? undefined : true;
   }
-  return paramsOf(CONDITION_PARAMS, c).every((p) => allowed.has(p))
+  return paramsOf(CONDITION_PARAMS, cond).every((param) => allowed.has(param))
     ? undefined
     : false;
 }
@@ -66,8 +66,8 @@ function missing(
 ): { element: string; param: LootParam } | undefined {
   if (Array.isArray(x)) {
     for (const item of x) {
-      const m = missing(item, allowed);
-      if (m) return m;
+      const gap = missing(item, allowed);
+      if (gap) return gap;
     }
     return undefined;
   }
@@ -80,12 +80,12 @@ function missing(
     );
   // An element behind a condition that can never pass is skipped; conditions themselves never fail.
   if (cond === false) return undefined;
-  const param = paramsOf(ELEMENT_PARAMS, x).find((p) => !allowed.has(p));
+  const param = paramsOf(ELEMENT_PARAMS, x).find((needed) => !allowed.has(needed));
   if (param) return { element: idOf(x), param };
   return missing(
     Object.entries(x)
-      .filter(([k]) => k !== "condition")
-      .map(([, v]) => v),
+      .filter(([key]) => key !== "condition")
+      .map(([, value]) => value),
     allowed,
   );
 }
@@ -101,10 +101,10 @@ export function checkLootContext(
   version: VersionProfile,
 ): void {
   if (!(context in COMMAND_CONTEXTS)) return;
-  const m = missing(json, new Set(COMMAND_CONTEXTS[context as CommandContext]));
-  if (m)
+  const gap = missing(json, new Set(COMMAND_CONTEXTS[context as CommandContext]));
+  if (gap)
     throw new Error(
-      `"${m.element}" reads the loot-context param "${m.param}", which ${context} doesn't ` +
+      `"${gap.element}" reads the loot-context param "${gap.param}", which ${context} doesn't ` +
         `provide on Minecraft ${version.id}; the game would refuse to load the whole function.`,
     );
 }

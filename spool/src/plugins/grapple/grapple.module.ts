@@ -69,7 +69,7 @@ export function defineGrapple(dp: Datapack, opts: GrappleOptions): Grapple {
     name: "web",
     maxSteps: config.maxSteps,
     hitOn: config.anchorOn,
-    onHit: (ctx) => anchor.place(ctx),
+    onHit: (asHit) => anchor.place(asHit),
   });
 
   // --- Lifecycle + controller ------------------------------------------------

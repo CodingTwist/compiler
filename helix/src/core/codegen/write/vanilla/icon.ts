@@ -31,33 +31,33 @@ function flatLayer0(jar: Jar, model: string): string | undefined {
     if (FLAT.has(id)) return layer0 && withNs(layer0);
     const json = jar.read(jarPath(id, "models", "json"));
     if (!json) return undefined;
-    const m = JSON.parse(json.toString()) as {
+    const parsed = JSON.parse(json.toString()) as {
       parent?: string;
       textures?: Record<string, string>;
     };
-    layer0 ??= m.textures?.layer0;
-    id = m.parent && withNs(m.parent);
+    layer0 ??= parsed.textures?.layer0;
+    id = parsed.parent && withNs(parsed.parent);
   }
   return undefined;
 }
 
 /** The model an item definition draws in a GUI slot: the `gui` case, else each fallback. */
-function guiModel(m: any): string | undefined {
-  switch (m?.type?.replace(/^minecraft:/, "")) {
+function guiModel(model: any): string | undefined {
+  switch (model?.type?.replace(/^minecraft:/, "")) {
     case "model":
-      return m.model;
+      return model.model;
     case "select": {
       const gui =
-        m.property?.endsWith("display_context") &&
-        m.cases.find((c: any) => [c.when].flat().includes("gui"));
-      return guiModel(gui ? gui.model : m.fallback);
+        model.property?.endsWith("display_context") &&
+        model.cases.find((asCaller: any) => [asCaller.when].flat().includes("gui"));
+      return guiModel(gui ? gui.model : model.fallback);
     }
     case "condition":
-      return guiModel(m.on_false);
+      return guiModel(model.on_false);
     case "range_dispatch":
-      return guiModel(m.fallback);
+      return guiModel(model.fallback);
     case "composite":
-      return guiModel(m.models[0]);
+      return guiModel(model.models[0]);
     default:
       return undefined;
   }

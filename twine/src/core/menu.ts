@@ -16,7 +16,7 @@ export interface MenuEntry {
 
 /** `my_mob` as `My Mob`. */
 export const titleCase = (name: string) =>
-  name.replace(/(^|_)(\w)/g, (_, sep, c) => (sep ? " " : "") + c.toUpperCase());
+  name.replace(/(^|_)(\w)/g, (_, sep, letter) => (sep ? " " : "") + letter.toUpperCase());
 const slug = (name: string) =>
   name
     .toLowerCase()
@@ -36,19 +36,19 @@ export function buildMenu(
 ): void {
   if (!dp.version.allRegistries.has("dialog") || !entries.length) return;
   const pages = new Map<string, MenuEntry[]>();
-  const add = (page: string, e: MenuEntry) =>
-    pages.set(page, [...(pages.get(page) ?? []), e]);
+  const add = (page: string, entry: MenuEntry) =>
+    pages.set(page, [...(pages.get(page) ?? []), entry]);
   const groups = new Set<string>();
-  for (const e of entries) {
-    const group = e.group ?? "Other";
+  for (const entry of entries) {
+    const group = entry.group ?? "Other";
     groups.add(group);
-    add(group, e);
-    for (const tag of e.tags ?? []) add(`#${tag}`, e);
+    add(group, entry);
+    for (const tag of entry.tags ?? []) add(`#${tag}`, entry);
   }
   // Groups first, then tags, each by name.
   const order = [...pages.keys()].sort(
-    (a, b) =>
-      Number(!groups.has(a)) - Number(!groups.has(b)) || a.localeCompare(b),
+    (left, right) =>
+      Number(!groups.has(left)) - Number(!groups.has(right)) || left.localeCompare(right),
   );
   const home = Dialog(`${dp.name}:${id}`);
   const back = { label: "Back", action: click.dialog(home) };
@@ -61,10 +61,10 @@ export function buildMenu(
         title: name,
         columns: 3,
         exitAction: back,
-        actions: list.map((e) => ({
-          label: e.label,
-          action: click.function(e.run),
-          ...(e.tooltip !== undefined && { tooltip: e.tooltip }),
+        actions: list.map((entry) => ({
+          label: entry.label,
+          action: click.function(entry.run),
+          ...(entry.tooltip !== undefined && { tooltip: entry.tooltip }),
         })),
       }),
     );
@@ -74,5 +74,5 @@ export function buildMenu(
     id,
     DialogDef.of("multi_action", { title, columns: 2, actions: opens }),
   );
-  dp.public(id).build((ctx) => ctx.self.showDialog(home));
+  dp.public(id).build((asPlayer) => asPlayer.self.showDialog(home));
 }

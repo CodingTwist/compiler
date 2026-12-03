@@ -40,7 +40,7 @@ const focused = dp.predicate(
   }).and(Predicate.scores({ combo: { min: 3 } })),
 );
 
-dp.createFunction("reward").build((ctx) => {
+dp.createFunction("reward").build((asCaller) => {
   Selector.allPlayers().predicate(focused).sendMessage("focused bonus!");
 });
 ```
@@ -56,7 +56,7 @@ const dp = new Datapack("checks", v26_2);
 const wand = Item.STICK.named("Wand").enchant(Enchantment.KNOCKBACK, 1);
 const holdingWand = dp.predicate("holding_wand", Predicate.holding(wand));
 
-dp.createFunction("cast").build((ctx) => {
+dp.createFunction("cast").build((asCaller) => {
   Selector.allPlayers().predicate(holdingWand).sendMessage("you feel a spark");
 });
 ```

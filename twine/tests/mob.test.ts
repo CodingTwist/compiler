@@ -135,7 +135,7 @@ describe("defineMob", () => {
     expect(
       all
         .split("\n")
-        .filter((l) => l.includes("nbt=") && !l.includes("sentinel.no_ai")),
+        .filter((line) => line.includes("nbt=") && !line.includes("sentinel.no_ai")),
     ).toEqual([]);
     // Exactly the rig's own vehicle, and yaw only - a copied pitch tilts the model.
     expect(all).toContain(
@@ -170,8 +170,8 @@ describe("defineMob", () => {
         members: [1],
         pivot: [0, 2, 0],
         rotate: quat("x", -90),
-        when: (c) =>
-          c.ifEntity(Selector.allPlayers().distance(new Range(undefined, 3))),
+        when: (chain) =>
+          chain.ifEntity(Selector.allPlayers().distance(new Range(undefined, 3))),
       })
       .toModule("sentinel");
 
@@ -256,7 +256,7 @@ describe("defineMob", () => {
         rotate: [quat("y", 90), quat("y", 180)],
         cooldown: 20,
         fireAfter: 6,
-        onFire: (ctx) => ctx.say("hit"),
+        onFire: (asMob) => asMob.say("hit"),
       })
       .toModule("sentinel");
 
@@ -274,10 +274,10 @@ describe("defineMob", () => {
       "execute if score @s sentinel.whirl matches 14 run say hit",
     );
     expect(
-      [...files.keys()].find((k) => k.endsWith("whirl.mcfunction")),
+      [...files.keys()].find((path) => path.endsWith("whirl.mcfunction")),
     ).toBeDefined();
     expect(
-      files.get([...files.keys()].find((k) => k.endsWith("whirl.mcfunction"))!),
+      files.get([...files.keys()].find((path) => path.endsWith("whirl.mcfunction"))!),
     ).not.toContain("say hit");
   });
 
@@ -293,7 +293,7 @@ describe("defineMob", () => {
         members: [0],
         pivot: [0, 0, 0],
         rotate: quat("x", -90),
-        when: (c) => c.ifEntity(Selector.allPlayers()),
+        when: (chain) => chain.ifEntity(Selector.allPlayers()),
       })
       .toModule("sentinel");
 
@@ -322,8 +322,8 @@ describe("defineMob", () => {
         rotate: quat("x", -14),
         cooldown: 30,
         recoverAfter: 24,
-        onFire: (ctx) => ctx.say("shot"),
-        onRecover: (ctx) => ctx.say("reloaded"),
+        onFire: (asMob) => asMob.say("shot"),
+        onRecover: (asMob) => asMob.say("reloaded"),
       })
       .toModule("sentinel");
 
@@ -344,7 +344,7 @@ describe("defineMob", () => {
     const dp = DatapackFactory.create(
       (() => {
         const mob = defineMob(Husk({}), Display(Block.STONE))
-          .onTick((c) => c.say("mine"))
+          .onTick((asMob) => asMob.say("mine"))
           .toModule("sentinel", { tickEvery: 1, wakeRange: 30 });
         @Module({ name: "root", imports: [mob] })
         class Root {}
@@ -353,9 +353,9 @@ describe("defineMob", () => {
       { name: "test", env: "dev" },
     );
     const files = buildDatapack(dp);
-    const fn = (n: string) =>
+    const fn = (name: string) =>
       files.get(
-        [...files.keys()].find((k) => k.endsWith(`/${n}.mcfunction`))!,
+        [...files.keys()].find((path) => path.endsWith(`/${name}.mcfunction`))!,
       )!;
     expect(fn("sentinel/tick")).toBe(
       [
@@ -414,15 +414,15 @@ describe("mob preview", () => {
         cooldown: 30,
       })
       .toModule("m", { tickEvery: 2 });
-    const [g] = mob.preview().gestures;
+    const [gesture] = mob.preview().gestures;
     // hold = rise - 1 = 9 polls, so step 1 lands on poll 10 (tick 20).
-    expect(g.writes.map((w) => [w.tick, w.duration])).toEqual([
+    expect(gesture.writes.map((write) => [write.tick, write.duration])).toEqual([
       [0, 10],
       [20, 2],
       [22, 2],
       [24, 6],
     ]);
-    expect(g.writes[3].poses[0]).toEqual({});
+    expect(gesture.writes[3].poses[0]).toEqual({});
   });
 
   it("drops a one-step gesture on the next poll", () => {
@@ -430,7 +430,7 @@ describe("mob preview", () => {
       .gesture("jab", { members: [0], pivot: [0, 0, 0], rotate: quat("x", 45) })
       .toModule("m", { tickEvery: 2 });
     expect(
-      mob.preview().gestures[0].writes.map((w) => [w.tick, w.duration]),
+      mob.preview().gestures[0].writes.map((write) => [write.tick, write.duration]),
     ).toEqual([
       [0, 0],
       [2, 4],
@@ -451,7 +451,7 @@ describe("mob preview", () => {
       .toModule("m", { tickEvery: 1 });
     // hold 4 + 1 step + linger 10: home on poll 15.
     expect(
-      mob.preview().gestures[0].writes.map((w) => [w.tick, w.duration]),
+      mob.preview().gestures[0].writes.map((write) => [write.tick, write.duration]),
     ).toEqual([
       [0, 5],
       [15, 3],
@@ -466,12 +466,12 @@ describe("mob checks written once", () => {
     const out = buildDatapack(
       DatapackFactory.create(Root as never, { name: "test", env: "dev" }),
     );
-    return (n: string) =>
-      out.get([...out.keys()].find((k) => k.endsWith(`/${n}.mcfunction`))!)!;
+    return (name: string) =>
+      out.get([...out.keys()].find((path) => path.endsWith(`/${name}.mcfunction`))!)!;
   };
 
   it("puts every gesture trigger behind one finishing check", () => {
-    const near: Detector = (c) => c.ifEntity(Selector.allPlayers());
+    const near: Detector = (chain) => chain.ifEntity(Selector.allPlayers());
     const fn = files(
       defineMob(Husk({}), Display(Block.STONE))
         .gesture("a", {
@@ -501,24 +501,24 @@ describe("mob checks written once", () => {
         .states({
           up: {
             polls: 5,
-            onEnter: (c) => c.say("lift"),
-            tick: (c) => c.say("rising"),
+            onEnter: (asMob) => asMob.say("lift"),
+            tick: (asMob) => asMob.say("rising"),
             then: "down",
           },
           down: {
-            tick: (c, _dp, mob) =>
-              c
+            tick: (asMob, _dp, mob) =>
+              asMob
                 .execute()
                 .ifEntity(Selector.self().tag("hit"))
-                .run((b) => mob.leave(b)),
+                .run((asMobHit) => mob.leave(asMobHit)),
           },
         })
         .gesture("jump", {
           members: [0],
           pivot: [0, 0, 0],
           rotate: quat("x", 8),
-          when: (c) => c.ifEntity(Selector.allPlayers()),
-          onFire: (c, _dp, mob) => mob.enter(c, "up"),
+          when: (chain) => chain.ifEntity(Selector.allPlayers()),
+          onFire: (asMob, _dp, mob) => mob.enter(asMob, "up"),
         })
         .toModule("sentinel"),
     );
@@ -560,9 +560,9 @@ describe("mob checks written once", () => {
 describe("difficulty", () => {
   function scaled() {
     const mob = defineMob(Husk({}), Display(Block.STONE))
-      .onDifficulty((ctx, _dp, level) => ctx.say(`now ${level}`))
-      .onTick((ctx, _dp, m) =>
-        m.byDifficulty(ctx, (c, level) =>
+      .onDifficulty((asMob, _dp, level) => asMob.say(`now ${level}`))
+      .onTick((asMob, _dp, mob) =>
+        mob.byDifficulty(asMob, (_asMob, level) =>
           Selector.nearest().health.damage(DIFFICULTY_IDS[level] * 4),
         ),
       )

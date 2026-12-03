@@ -10,22 +10,22 @@ import type { VersionProfile } from "../../../versions/profile";
 import type { DataArgs } from "./args";
 
 /** Whether a `data` command only reads and writes `@s`. */
-export function dataLocal(a: DataArgs): boolean {
-  switch (a.sub) {
+export function dataLocal(args: DataArgs): boolean {
+  switch (args.sub) {
     case "getEntity":
     case "removeEntity":
     case "mergeEntity":
-      return onlySelf([a.target]);
+      return onlySelf([args.target]);
     case "modifyEntitySetFromEntity":
-      return onlySelf([a.target, a.source]);
+      return onlySelf([args.target, args.source]);
     default:
       return false;
   }
 }
 
 /** What a `data` command does to entities. */
-export function dataEffect(a: DataArgs, v: VersionProfile): Effect {
-  switch (a.sub) {
+export function dataEffect(args: DataArgs, version: VersionProfile): Effect {
+  switch (args.sub) {
     case "getBlock":
     case "getEntity":
     case "getStorage":
@@ -41,9 +41,9 @@ export function dataEffect(a: DataArgs, v: VersionProfile): Effect {
       return Effect.EDITS;
     case "modifyEntitySetFromEntity":
     case "modifyEntitySetFromBlock":
-      return entityWriteEffect(a.targetPath);
+      return entityWriteEffect(args.targetPath);
     case "mergeEntity":
-      return entityMergeEffect(nbtKeys(a.value, v));
+      return entityMergeEffect(nbtKeys(args.value, version));
     default:
       return Effect.MOVES;
   }

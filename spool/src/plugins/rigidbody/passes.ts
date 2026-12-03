@@ -9,20 +9,20 @@ import type { RigidTuning } from "./tuning";
  * change, at most `passes` times.
  */
 export function definePass(
-  s: RigidState,
+  state: RigidState,
   fn: FunctionRef,
   slots: number,
   passes: number,
 ): void {
-  const applied = s.count("applied");
-  fn.build((ctx) => {
+  const applied = state.count("applied");
+  fn.build((asBody) => {
     applied.set(1);
-    ctx.while(
+    asBody.while(
       applied.equal(1),
-      (b) => {
+      (asBodyApplied) => {
         applied.set(0);
-        for (let i = 0; i < slots; i++)
-          b.if(s.contact(i).hit.equal(1), () => s.fn.solve[i].run());
+        for (let slot = 0; slot < slots; slot++)
+          asBodyApplied.if(state.contact(slot).hit.equal(1), () => state.fn.solve[slot].run());
       },
       { max: passes },
     );
@@ -36,26 +36,26 @@ export function definePass(
  * pushing contact by contact would overshoot when four corners share a face.
  */
 export function resolvePenetration(
-  s: RigidState,
-  t: RigidTuning,
-  ctx: FunctionContext,
+  state: RigidState,
+  tuning: RigidTuning,
+  asBody: FunctionContext,
 ): void {
-  const up = s.vector("push_pos");
-  const down = s.vector("push_neg");
+  const up = state.vector("push_pos");
+  const down = state.vector("push_neg");
   up.components.forEach((sc) => sc.set(0));
   down.components.forEach((sc) => sc.set(0));
-  for (let i = 0; i < VERTICES; i++) {
-    const c = s.contact(i);
-    ctx.if(c.hit.equal(1), (b) =>
-      c.normal.components.forEach((n, axis) => {
-        const [u, d] = [up.components[axis], down.components[axis]];
-        b.if(n.greaterThan(0), () => math`max(${u}, ${c.depth})`.into(u));
-        b.if(n.lessThan(0), () => math`max(${d}, ${c.depth})`.into(d));
+  for (let slot = 0; slot < VERTICES; slot++) {
+    const contact = state.contact(slot);
+    asBody.if(contact.hit.equal(1), (asBodyHit) =>
+      contact.normal.components.forEach((component, axis) => {
+        const [upPush, downPush] = [up.components[axis], down.components[axis]];
+        asBodyHit.if(component.greaterThan(0), () => math`max(${upPush}, ${contact.depth})`.into(upPush));
+        asBodyHit.if(component.lessThan(0), () => math`max(${downPush}, ${contact.depth})`.into(downPush));
       }),
     );
   }
-  math`${s.body.pos} + max(${up} - ${t.slop}, 0) - max(${down} - ${t.slop}, 0)`.into(
-    s.body.pos,
+  math`${state.body.pos} + max(${up} - ${tuning.slop}, 0) - max(${down} - ${tuning.slop}, 0)`.into(
+    state.body.pos,
   );
 }
 
@@ -64,29 +64,29 @@ export function resolvePenetration(
  * mass. Only the deepest, for the same overshoot reason as {@link resolvePenetration}.
  */
 export function resolvePairPenetration(
-  s: RigidState,
-  t: RigidTuning,
-  ctx: FunctionContext,
+  state: RigidState,
+  tuning: RigidTuning,
+  asBody: FunctionContext,
 ): void {
-  const depth = s.scalar("pp_d");
-  const n = s.vector("pp_n");
-  const oim = s.scalar("pp_oim");
-  depth.set(t.slop);
-  for (let i = VERTICES; i < VERTICES * 3; i++) {
-    const c = s.contact(i);
-    ctx.if(c.hit.equal(1), (b) =>
-      b.if(c.depth.greaterThan(depth), () => {
-        depth.assign(c.depth);
-        n.assign(c.normal);
-        oim.assign(c.oim);
+  const depth = state.scalar("pp_d");
+  const normal = state.vector("pp_n");
+  const oim = state.scalar("pp_oim");
+  depth.set(tuning.slop);
+  for (let slot = VERTICES; slot < VERTICES * 3; slot++) {
+    const contact = state.contact(slot);
+    asBody.if(contact.hit.equal(1), (asBodyHit) =>
+      asBodyHit.if(contact.depth.greaterThan(depth), () => {
+        depth.assign(contact.depth);
+        normal.assign(contact.normal);
+        oim.assign(contact.oim);
       }),
     );
   }
-  const { pos, invMass: im } = s.body;
-  ctx.if(depth.greaterThan(t.slop), () => {
+  const { pos, invMass: im } = state.body;
+  asBody.if(depth.greaterThan(tuning.slop), () => {
     // Left unstored: storing it would round the share before it's split.
-    const push = math`${n} * (${depth} - ${t.slop}) / (${im} + ${oim})`;
+    const push = math`${normal} * (${depth} - ${tuning.slop}) / (${im} + ${oim})`;
     math`${pos} + ${push} * ${im}`.into(pos);
-    math`${s.other.pos} - ${push} * ${oim}`.into(s.other.pos);
+    math`${state.other.pos} - ${push} * ${oim}`.into(state.other.pos);
   });
 }

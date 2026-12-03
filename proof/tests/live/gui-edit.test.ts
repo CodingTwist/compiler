@@ -72,15 +72,15 @@ it("empties the dropped stick when the barrel breaks while open, so its nugget i
   await mc.tick(2);
   const drops = await mc.entities({ type: "minecraft:item" });
   const sticks = [];
-  for (const d of drops) {
+  for (const drop of drops) {
     if (
       (
         await mc.cmd(
-          `execute if items entity ${d.uuid} contents minecraft:stick`,
+          `execute if items entity ${drop.uuid} contents minecraft:stick`,
         )
       ).result
     )
-      sticks.push(d);
+      sticks.push(drop);
   }
   expect(sticks).toHaveLength(1);
   expect(
@@ -92,5 +92,5 @@ it("empties the dropped stick when the barrel breaks while open, so its nugget i
   ).toBe(0);
   const nuggets = drops.length - 1;
   expect(nuggets).toBeGreaterThanOrEqual(1);
-  for (const d of drops) await mc.cmd(`kill ${d.uuid}`);
+  for (const drop of drops) await mc.cmd(`kill ${drop.uuid}`);
 });

@@ -25,15 +25,15 @@ const spec = (over: Partial<GuiSpec<Keys>> = {}): GuiSpec<Keys> => ({
   slots: {
     base: { at: 10, accepts: Item.CROSSBOW },
     out: { at: 16, output: true },
-    strip: { at: 24, button: Item.BARRIER, onClick: (ctx) => ctx.say("strip") },
+    strip: { at: 24, button: Item.BARRIER, onClick: (asPlayer) => asPlayer.say("strip") },
   },
-  preview: (_ctx, s, host) => void host.slot(s.out).replace(host.slot(s.base)),
+  preview: (_asPlayer, slots, host) => void host.slot(slots.out).replace(host.slot(slots.base)),
   ...over,
 });
 
 function build(...names: string[]) {
   const dp = new Datapack("test", v26_3);
-  const guis = names.map((n) => dp.gui(n, spec()));
+  const guis = names.map((name) => dp.gui(name, spec()));
   const report = dp.report();
   return { dp, guis, report };
 }
@@ -68,8 +68,8 @@ describe("dp.gui", () => {
   it("gives an empty barrel placer marked as this GUI's", () => {
     const dp = new Datapack("test", v26_3);
     const bench = dp.gui("bench", spec());
-    dp.public("place").build((ctx) =>
-      ctx.item().replaceBlockWith(Pos.here(), "container.0", bench.placer),
+    dp.public("place").build((asCaller) =>
+      asCaller.item().replaceBlockWith(Pos.here(), "container.0", bench.placer),
     );
     dp.report();
     const placer = dp.files
@@ -99,8 +99,8 @@ describe("dp.gui", () => {
       background: "test:gui/bench.png",
       slots,
     });
-    dp.public("place").build((ctx) =>
-      ctx.item().replaceBlockWith(Pos.here(), "container.0", bench.placer),
+    dp.public("place").build((asCaller) =>
+      asCaller.item().replaceBlockWith(Pos.here(), "container.0", bench.placer),
     );
     dp.report();
 
@@ -114,7 +114,7 @@ describe("dp.gui", () => {
     const { providers } = dp.resourceFileDefs.get("font/spool_gui") as {
       providers: Provider[];
     };
-    const glyph = (file: string) => providers.find((p) => p.file === file)!;
+    const glyph = (file: string) => providers.find((provider) => provider.file === file)!;
     expect(glyph("test:gui/bench.png").ascent).toBe(13);
     const baked = (kind: string, id: string) =>
       `test:spool_gui/${kind}/${id}_40.png`;
@@ -130,23 +130,23 @@ describe("dp.gui", () => {
       opacity: 0.4,
       fullWidth: true,
     });
-    expect(providers.filter((p) => p.type === "bitmap")).toHaveLength(4);
+    expect(providers.filter((provider) => provider.type === "bitmap")).toHaveLength(4);
 
     // Walk the title's glyphs: each ghost must start where its slot's item draws.
-    const advances = providers.find((p) => p.type === "space")!.advances!;
-    const width = (c: string) =>
-      advances[c] ?? (c === glyph("test:gui/bench.png").chars![0] ? 177 : 17);
+    const advances = providers.find((provider) => provider.type === "space")!.advances!;
+    const width = (char: string) =>
+      advances[char] ?? (char === glyph("test:gui/bench.png").chars![0] ? 177 : 17);
     const name = JSON.parse(menuName(dp).replace(/([{,])(\w+):/g, '$1"$2":'));
     const [art, ghosts] = name.extra
       .slice(1)
-      .map((p: { text: string }) => [...p.text]);
+      .map((provider: { text: string }) => [...provider.text]);
     let x = 8;
-    for (const c of art) x += width(c);
+    for (const char of art) x += width(char);
     const drawn: Record<string, number> = {};
-    for (const c of ghosts) {
-      if (!(c in advances))
-        drawn[providers.find((p) => p.chars?.includes(c))!.file!] = x;
-      x += width(c);
+    for (const char of ghosts) {
+      if (!(char in advances))
+        drawn[providers.find((provider) => provider.chars?.includes(char))!.file!] = x;
+      x += width(char);
     }
     expect(drawn).toEqual({
       [baked("item", "minecraft/arrow")]: 8 + 18 * 6,
@@ -160,7 +160,7 @@ describe("dp.gui", () => {
   it("places a named barrel holding the same filler and buttons", () => {
     const dp = new Datapack("test", v26_3);
     const bench = dp.gui("bench", spec());
-    dp.public("put").build((ctx) => bench.place(ctx));
+    dp.public("put").build((asCaller) => bench.place(asCaller));
     dp.report();
     const line = dp.files.get("put")!;
     expect(line).toMatch(
@@ -175,15 +175,15 @@ describe("dp.gui", () => {
       "gui.opened minecraft.custom:minecraft.open_barrel",
     );
     const tick = dp.files.get("zzzplugin/gui/tick")!.split("\n");
-    expect(tick.filter((l) => l.includes("gui.opened"))).toHaveLength(1);
-    expect(tick.filter((l) => l.includes("tag=gui.bench,"))).toHaveLength(1);
-    expect(tick.filter((l) => l.includes("tag=gui.forge,"))).toHaveLength(1);
+    expect(tick.filter((line) => line.includes("gui.opened"))).toHaveLength(1);
+    expect(tick.filter((line) => line.includes("tag=gui.bench,"))).toHaveLength(1);
+    expect(tick.filter((line) => line.includes("tag=gui.forge,"))).toHaveLength(1);
     const hit = dp.files.get("zzzplugin/gui/hit")!.split("\n");
     expect(hit).toHaveLength(8);
     // Each opener is linked to the barrel's marker, which gets an id the first time.
     expect(
-      hit.filter((l) =>
-        l.includes(
+      hit.filter((line) =>
+        line.includes(
           "run scoreboard players operation @s gui.view = @e[distance=..0.1,tag=gui.bench,limit=1",
         ),
       ),
@@ -198,8 +198,8 @@ describe("dp.gui", () => {
     expect(dp.files.get("zzzprivate/bench/place")).toContain(
       "anchored eyes positioned ^ ^ ^ run function test:zzzplugin/gui/scan",
     );
-    const trigger = [...buildDatapack(dp)].find(([k]) =>
-      k.endsWith("advancement/zzzprivate/bench/place.json"),
+    const trigger = [...buildDatapack(dp)].find(([file]) =>
+      file.endsWith("advancement/zzzprivate/bench/place.json"),
     )![1];
     const tool =
       JSON.parse(trigger).criteria.trigger.conditions.location.terms[1]
@@ -240,7 +240,7 @@ describe("dp.gui", () => {
     expect(spilled[0]).toMatch(
       /^execute if items entity @s contents minecraft:barrel\[custom_name=.*\] run item replace entity @s contents with minecraft:barrel\[.*custom_data=\{gui:"bench"\}\]$/,
     );
-    expect(spilled.filter((l) => l.endsWith("run kill @s"))).toHaveLength(2);
+    expect(spilled.filter((line) => line.endsWith("run kill @s"))).toHaveLength(2);
   });
 
   it("runs slot checks only while the barrel is open, checking the take before the preview", () => {
@@ -249,11 +249,11 @@ describe("dp.gui", () => {
     expect(tick[0]).toBe(
       "execute unless block ~ ~ ~ minecraft:barrel[open=true] run return run function test:zzzprivate/bench/close",
     );
-    expect(tick.find((l) => l.includes("#count"))).toContain(
+    expect(tick.find((line) => line.includes("#count"))).toContain(
       "container.* minecraft:gray_stained_glass_pane",
     );
-    const take = tick.findIndex((l) =>
-      l.endsWith("run function test:zzzprivate/bench/take"),
+    const take = tick.findIndex((line) =>
+      line.endsWith("run function test:zzzprivate/bench/take"),
     );
     const preview = tick.indexOf(
       "item replace block ~ ~ ~ container.16 from block ~ ~ ~ container.10",
@@ -274,7 +274,7 @@ describe("dp.gui", () => {
     const strip = {
       at: 24,
       button: Item.BARRIER,
-      onClick: (ctx: FunctionContext, _h: GuiHost, who: Selector) =>
+      onClick: (asCaller: FunctionContext, _host: GuiHost, who: Selector) =>
         void who.kill(),
     };
     dp.gui("bench", spec({ slots: { ...spec().slots, strip } }));
@@ -282,15 +282,15 @@ describe("dp.gui", () => {
     const check = dp.files.get("zzzprivate/bench/clicker_0")!.split("\n");
     expect(
       check.map(
-        (l) => l.match(/entity @s (\S+) .* run tag @s add gui.clicker$/)![1],
+        (line) => line.match(/entity @s (\S+) .* run tag @s add gui.clicker$/)![1],
       ),
     ).toEqual(["player.cursor", "container.*", "weapon.offhand"]);
     const press = dp.files.get("zzzprivate/bench/press_0")!.split("\n");
-    const mark = press.findIndex((l) =>
-      l.endsWith("run function test:zzzprivate/bench/clicker_0"),
+    const mark = press.findIndex((line) =>
+      line.endsWith("run function test:zzzprivate/bench/clicker_0"),
     );
     expect(mark).toBeGreaterThan(-1);
-    expect(mark).toBeLessThan(press.findIndex((l) => l.startsWith("clear ")));
+    expect(mark).toBeLessThan(press.findIndex((line) => line.startsWith("clear ")));
     expect(press).toContain("kill @a[tag=gui.clicker,limit=1]");
     expect(press.at(-1)).toBe("tag @a[tag=gui.clicker] remove gui.clicker");
   });
@@ -371,10 +371,10 @@ describe("dp.gui edit barrel", () => {
     },
     edit: {
       show: "item",
-      load: (ctx) => ctx.say("load"),
-      save: (ctx) => ctx.say("save"),
-      unload: (ctx) => ctx.say("unload"),
-      onLeave: (ctx) => ctx.say("leave"),
+      load: (asPlayer) => asPlayer.say("load"),
+      save: (asPlayer) => asPlayer.say("save"),
+      unload: (asPlayer) => asPlayer.say("unload"),
+      onLeave: (asPlayer) => asPlayer.say("leave"),
     },
   });
 

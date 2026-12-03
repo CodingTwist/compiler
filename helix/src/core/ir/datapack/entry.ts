@@ -26,8 +26,8 @@ export interface TeamOptions {
   deathMessage?: TeamVisibility;
 }
 
-const cap = <S extends string>(s: S) =>
-  (s[0].toUpperCase() + s.slice(1)) as Capitalize<S>;
+const cap = <S extends string>(word: S) =>
+  (word[0].toUpperCase() + word.slice(1)) as Capitalize<S>;
 import { DatapackAssets } from "./assets";
 
 export class DatapackEntry extends DatapackAssets {
@@ -37,7 +37,7 @@ export class DatapackEntry extends DatapackAssets {
    * Declares a team, created and set up at load. The same name with different options throws.
    *
    *   const red = dp.team("red", { color: Color.RED, collision: "never" });
-   *   ctx.self.team.join(red);
+   *   asCaller.self.team.join(red);
    */
   team(name: string, opts: TeamOptions = {}): Team {
     const key = JSON.stringify(opts);
@@ -47,26 +47,26 @@ export class DatapackEntry extends DatapackAssets {
     const team = Team.of(name);
     if (existing !== undefined) return team;
     this.teams.set(name, key);
-    this.load((ctx) => {
-      ctx.team().add(name, opts.displayName);
-      const t = () => ctx.team();
-      if (opts.color !== undefined) t().modifyColor(team, opts.color);
-      if (opts.prefix !== undefined) t().modifyPrefix(team, opts.prefix);
-      if (opts.suffix !== undefined) t().modifySuffix(team, opts.suffix);
+    this.load((asServer) => {
+      asServer.team().add(name, opts.displayName);
+      const teams = () => asServer.team();
+      if (opts.color !== undefined) teams().modifyColor(team, opts.color);
+      if (opts.prefix !== undefined) teams().modifyPrefix(team, opts.prefix);
+      if (opts.suffix !== undefined) teams().modifySuffix(team, opts.suffix);
       if (opts.friendlyFire !== undefined)
-        t().modifyFriendlyFire(team, opts.friendlyFire);
+        teams().modifyFriendlyFire(team, opts.friendlyFire);
       if (opts.seeFriendlyInvisibles !== undefined)
-        t().modifySeeFriendlyInvisibles(team, opts.seeFriendlyInvisibles);
-      if (opts.collision) t()[`modifyCollisionRule${cap(opts.collision)}`](team);
-      if (opts.nametag) t()[`modifyNametagVisibility${cap(opts.nametag)}`](team);
+        teams().modifySeeFriendlyInvisibles(team, opts.seeFriendlyInvisibles);
+      if (opts.collision) teams()[`modifyCollisionRule${cap(opts.collision)}`](team);
+      if (opts.nametag) teams()[`modifyNametagVisibility${cap(opts.nametag)}`](team);
       if (opts.deathMessage)
-        t()[`modifyDeathMessageVisibility${cap(opts.deathMessage)}`](team);
+        teams()[`modifyDeathMessageVisibility${cap(opts.deathMessage)}`](team);
     });
     return team;
   }
 
   /** Append to the `load` function (runs on pack load / `/reload`). */
-  load(builder: (ctx: FunctionContext) => void): FunctionRef {
+  load(builder: (asCaller: FunctionContext) => void): FunctionRef {
     const ref = this.getOrCreateFunction("load", "load");
     ref.build(builder);
     return ref;
@@ -75,31 +75,31 @@ export class DatapackEntry extends DatapackAssets {
   /**
    * Runs `fn` once after `time`:
    *
-   *   dp.after(ctx, Time.seconds(3), (c) => c.say("done"));
-   *   dp.after(ctx, Time(5), swap);
+   *   dp.after(asCaller, Time.seconds(3), (asCallerAfter) => asCallerAfter.say("done"));
+   *   dp.after(asCaller, Time(5), swap);
    *
    * A body goes in an auto-named child function, so you don't invent a name. `append` queues
    * instead of replacing a pending run. Not a coroutine: it runs later at the world origin as
    * the server, so it must set its own `as`/`at`.
    */
   after(
-    ctx: FunctionContext,
+    asCaller: FunctionContext,
     time: Time,
-    fn: FunctionRef | ((ctx: FunctionContext) => void),
+    fn: FunctionRef | ((asCaller: FunctionContext) => void),
     append = false,
   ): FunctionRef {
     const ref =
       fn instanceof FunctionRef
         ? fn
-        : this.functionAt(ctx.createChildFunction("after").name).build(fn);
-    const schedule = ctx.schedule();
+        : this.functionAt(asCaller.createChildFunction("after").name).build(fn);
+    const schedule = asCaller.schedule();
     if (append) schedule.functionAppend(ref, time);
     else schedule.function_(ref, time);
     return ref;
   }
 
   /** Append to the `tick` function (runs every game tick). */
-  tick(builder: (ctx: FunctionContext) => void): FunctionRef {
+  tick(builder: (asCaller: FunctionContext) => void): FunctionRef {
     const ref = this.getOrCreateFunction("tick", "tick");
     ref.build(builder);
     return ref;
@@ -148,7 +148,7 @@ export class DatapackEntry extends DatapackAssets {
 
     // Inject call at start of load function
     const alreadyInjected = loadFn.nodes.some(
-      (n) => n instanceof FunctionNode && n.name === initName,
+      (node) => node instanceof FunctionNode && node.name === initName,
     );
 
     if (!alreadyInjected) {

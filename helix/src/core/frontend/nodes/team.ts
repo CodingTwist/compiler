@@ -8,25 +8,25 @@ import { emitInto } from "./item-slot";
  * The team of some entities. Verbs emit into the ambient context; pass `ctx` to override.
  *
  *   const red = dp.team("red", { color: Color.RED });
- *   ctx.self.team.join(red);
+ *   asCaller.self.team.join(red);
  */
 export class TeamRef {
   constructor(readonly target: Selector) {}
 
   /** `team join`. */
-  join(team: Team, ctx?: FunctionContext): this {
-    emitInto(ctx, "team").team().join(team, this.target);
+  join(team: Team, asCaller?: FunctionContext): this {
+    emitInto(asCaller, "team").team().join(team, this.target);
     return this;
   }
 
   /** `team leave`. */
-  leave(ctx?: FunctionContext): this {
-    emitInto(ctx, "team").team().leave(this.target);
+  leave(asCaller?: FunctionContext): this {
+    emitInto(asCaller, "team").team().leave(this.target);
     return this;
   }
 
   /** Holds when any matched entity is on `team`. */
   is(team: Team): Detector {
-    return (b) => void b.ifEntity(this.target.copy().onTeam(team));
+    return (chain) => void chain.ifEntity(this.target.copy().onTeam(team));
   }
 }

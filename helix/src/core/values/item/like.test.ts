@@ -16,9 +16,9 @@ describe("ItemLike", () => {
   it("lets a provided class stand in for its item in commands, checks and recipes", () => {
     const dp = new Datapack("t", v26_3);
     dp.recipe("ruby", RecipeDef.shapeless([Item.DIAMOND], Ruby, 2));
-    dp.public("f").build((ctx) => {
+    dp.public("f").build((asCaller) => {
       Selector.self().inventory.give(Ruby, 3);
-      ctx.if(Selector.self().slot(Slot.MAINHAND).has(Ruby), () =>
+      asCaller.if(Selector.self().slot(Slot.MAINHAND).has(Ruby), () =>
         Selector.self().inventory.clear(Ruby),
       );
     });

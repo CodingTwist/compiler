@@ -23,11 +23,11 @@ export const scoreValue = (
   name: string,
   objective: string,
   range: ScoreBound,
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => {
-  const modern = v.dataVersion >= INT_VALUE_CHECK_DATA_VERSION;
+  const modern = version.dataVersion >= INT_VALUE_CHECK_DATA_VERSION;
   return {
-    ...conditionKey(v, modern ? "int_value_check" : "value_check"),
+    ...conditionKey(version, modern ? "int_value_check" : "value_check"),
     value: {
       type: "minecraft:score",
       target: { type: "minecraft:fixed", name },
@@ -40,19 +40,19 @@ export const scoreValue = (
 export const blockState = (
   block: BlockValue,
   properties: Record<string, string> | undefined,
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => {
-  const id = renderValue(block, v);
+  const id = renderValue(block, version);
   const hasProps = properties && Object.keys(properties).length;
-  if (v.dataVersion >= CONDITION_TYPE_DATA_VERSION) {
+  if (version.dataVersion >= CONDITION_TYPE_DATA_VERSION) {
     return {
-      ...conditionKey(v, "match_block"),
+      ...conditionKey(version, "match_block"),
       blocks: id,
       ...(hasProps ? { state: properties } : {}),
     };
   }
   return {
-    ...conditionKey(v, "block_state_property"),
+    ...conditionKey(version, "block_state_property"),
     block: id,
     ...(hasProps ? { properties } : {}),
   };
@@ -61,47 +61,47 @@ export const blockState = (
 export const location = (
   spec: LocationSpec,
   offset: [number, number, number] | undefined,
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => ({
-  ...conditionKey(v, "location_check"),
+  ...conditionKey(version, "location_check"),
   ...(offset
     ? { offsetX: offset[0], offsetY: offset[1], offsetZ: offset[2] }
     : {}),
-  predicate: renderLocation(spec, v),
+  predicate: renderLocation(spec, version),
 });
 
 export const matchTool = (
   item: ItemValue,
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => ({
-  ...conditionKey(v, "match_tool"),
-  predicate: itemPredicate(item, v),
+  ...conditionKey(version, "match_tool"),
+  predicate: itemPredicate(item, version),
 });
 
 export const weather = (
   spec: { raining?: boolean; thundering?: boolean },
-  v: VersionProfile,
-): PredicateJson => ({ ...conditionKey(v, "weather_check"), ...spec });
+  version: VersionProfile,
+): PredicateJson => ({ ...conditionKey(version, "weather_check"), ...spec });
 
 export const randomChance = (
   chance: number,
-  v: VersionProfile,
-): PredicateJson => ({ ...conditionKey(v, "random_chance"), chance });
+  version: VersionProfile,
+): PredicateJson => ({ ...conditionKey(version, "random_chance"), chance });
 
 export const timeCheck = (
   spec: { value: Bound; period?: number; clock?: string | Id },
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => {
-  const out: PredicateJson = { ...conditionKey(v, "time_check") };
-  if (atLeast(v, "26.1")) {
+  const out: PredicateJson = { ...conditionKey(version, "time_check") };
+  if (atLeast(version, "26.1")) {
     if (spec.clock === undefined) {
       throw new Error(
-        `Predicate timeCheck needs a clock on 26.1+ (the pack targets ${v.id})`,
+        `Predicate timeCheck needs a clock on 26.1+ (the pack targets ${version.id})`,
       );
     }
     out.clock = idStr(spec.clock);
   } else if (spec.clock !== undefined) {
-    since(v, "26.1", "timeCheck clock");
+    since(version, "26.1", "timeCheck clock");
   }
   out.value = bound(spec.value);
   if (spec.period !== undefined) out.period = spec.period;
@@ -111,11 +111,11 @@ export const timeCheck = (
 export const environmentAttribute = (
   attribute: string | Id,
   value: unknown,
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => {
-  since(v, "26.1", "environmentAttribute");
+  since(version, "26.1", "environmentAttribute");
   return {
-    ...conditionKey(v, "environment_attribute_check"),
+    ...conditionKey(version, "environment_attribute_check"),
     attribute: idStr(attribute),
     value,
   };
@@ -123,11 +123,11 @@ export const environmentAttribute = (
 
 export const reference = (
   ref: PredicateRef | Id | string,
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => {
   const name = ref instanceof PredicateRef ? ref.id : idStr(ref);
   // 26.3 dropped `reference`; an id string is a valid term instead.
-  return v.dataVersion >= CONDITION_TYPE_DATA_VERSION
-    ? { ...conditionKey(v, "all_of"), terms: [name] }
-    : { ...conditionKey(v, "reference"), name };
+  return version.dataVersion >= CONDITION_TYPE_DATA_VERSION
+    ? { ...conditionKey(version, "all_of"), terms: [name] }
+    : { ...conditionKey(version, "reference"), name };
 };

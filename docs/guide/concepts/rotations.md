@@ -51,7 +51,7 @@ import {
 
 const dp = new Datapack("blade", v26_2);
 
-dp.createFunction("summon").build((ctx) => {
+dp.createFunction("summon").build((asCaller) => {
   Display.item(
     Item.DIAMOND_SWORD,
     {
@@ -62,7 +62,7 @@ dp.createFunction("summon").build((ctx) => {
     "none",
   )
     .brightness(15)
-    .summon(ctx);
+    .summon(asCaller);
 });
 ```
 

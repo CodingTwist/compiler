@@ -5,15 +5,15 @@ import { math } from ".";
 import { ScoreTarget } from "../../../values/score_target";
 
 const work = new Objective("work");
-const sc = (n: string) => work.score(ScoreTarget(`#${n}`));
-const vec = (n: string) => ScoreVec3.from((axis) => sc(`${n}_${axis}`));
+const sc = (label: string) => work.score(ScoreTarget(`#${label}`));
+const vec = (label: string) => ScoreVec3.from((axis) => sc(`${label}_${axis}`));
 
 describe("math`` rejections", () => {
-  const bad = (f: () => void) => {
+  const bad = (build: () => void) => {
     try {
-      f();
-    } catch (e) {
-      return (e as Error).message;
+      build();
+    } catch (error) {
+      return (error as Error).message;
     }
     throw new Error("expected math`` to reject this");
   };

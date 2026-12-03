@@ -10,8 +10,8 @@ export function formatCostReport(
   report: CostReport,
   { color = false } = {},
 ): string {
-  const sgr = (code: string) => (s: string | number) =>
-    color ? `\x1b[${code}m${s}\x1b[0m` : `${s}`;
+  const sgr = (code: string) => (text: string | number) =>
+    color ? `\x1b[${code}m${text}\x1b[0m` : `${text}`;
   const bold = sgr("1"),
     dim = sgr("2"),
     red = sgr("31"),
@@ -25,19 +25,19 @@ export function formatCostReport(
     `  worst case: ${bold(report.totalWorstCaseCommandsPerTick)} commands/tick ` +
       `across ${report.tickRoots.length} tick root(s)`,
   );
-  for (const r of report.tickRoots) {
+  for (const root of report.tickRoots) {
     out.push(
-      `    ${cyan(r.root)}: ${bold(r.worstCaseCommands)} cmds, ` +
-        `${r.reachableFunctions} fn(s)${r.recursive ? yellow(" (recursive - lower bound)") : ""}`,
+      `    ${cyan(root.root)}: ${bold(root.worstCaseCommands)} cmds, ` +
+        `${root.reachableFunctions} fn(s)${root.recursive ? yellow(" (recursive - lower bound)") : ""}`,
     );
     // Per-call-site breakdown, skipped for flat bodies.
-    if (r.breakdown.length > 0) {
-      if (r.selfCommands > 0)
-        out.push(`      · self: ${bold(r.selfCommands)} cmds`);
-      for (const c of r.breakdown) {
-        const guard = c.guard ? dim(`  ⟵ ${c.guard}`) : "";
+    if (root.breakdown.length > 0) {
+      if (root.selfCommands > 0)
+        out.push(`      · self: ${bold(root.selfCommands)} cmds`);
+      for (const call of root.breakdown) {
+        const guard = call.guard ? dim(`  ⟵ ${call.guard}`) : "";
         out.push(
-          `      · ${cyan(c.callee)}: ${bold(c.commands)} cmds, ${c.functions} fn(s)${guard}`,
+          `      · ${cyan(call.callee)}: ${bold(call.commands)} cmds, ${call.functions} fn(s)${guard}`,
         );
       }
     }
@@ -56,45 +56,45 @@ export function formatCostReport(
         if (loc) out.push(dim(`      ↳ ${loc}`));
     }
   }
-  for (const w of report.warnings) {
-    const line = w.line.length > 120 ? `${w.line.slice(0, 117)}...` : w.line;
+  for (const warning of report.warnings) {
+    const line = warning.line.length > 120 ? `${warning.line.slice(0, 117)}...` : warning.line;
     out.push(
-      `  ${warn} ${yellow("nbt read")} ${w.guarded ? "up to " : ""}every ${w.period} tick(s) in ${cyan(w.fn)}: ${line}${w.count ? ` (×${w.count})` : ""}\n` +
-        (w.hint ? green(`       → ${w.hint}`) + "\n" : "") +
+      `  ${warn} ${yellow("nbt read")} ${warning.guarded ? "up to " : ""}every ${warning.period} tick(s) in ${cyan(warning.fn)}: ${line}${warning.count ? ` (×${warning.count})` : ""}\n` +
+        (warning.hint ? green(`       → ${warning.hint}`) + "\n" : "") +
         green(
-          `       → move it to a t5/t10/t20 clock, or dp.allow("nbt-read", "${w.fn}", why)`,
+          `       → move it to a t5/t10/t20 clock, or dp.allow("nbt-read", "${warning.fn}", why)`,
         ),
     );
-    if (w.source) out.push(dim(`       ↳ ${w.source}`));
+    if (warning.source) out.push(dim(`       ↳ ${warning.source}`));
   }
   const allowed = report.nbtReads.filter(
-    (r) => r.allowed && r.period < NBT_READ_MIN_PERIOD,
+    (read) => read.allowed && read.period < NBT_READ_MIN_PERIOD,
   );
   if (allowed.length > 0) {
-    const why = [...new Set(allowed.map((r) => `${r.fn} (${r.allowed})`))];
+    const why = [...new Set(allowed.map((read) => `${read.fn} (${read.allowed})`))];
     out.push(
       dim(`  ${allowed.length} allowed fast nbt read(s): ${why.join(", ")}`),
     );
   }
-  for (const l of report.lints) {
-    const line = l.line.length > 120 ? `${l.line.slice(0, 117)}...` : l.line;
-    const every = l.period
-      ? ` (${l.guarded ? "up to " : ""}every ${l.period} tick(s))`
+  for (const lint of report.lints) {
+    const line = lint.line.length > 120 ? `${lint.line.slice(0, 117)}...` : lint.line;
+    const every = lint.period
+      ? ` (${lint.guarded ? "up to " : ""}every ${lint.period} tick(s))`
       : "";
-    const more = l.count ? ` (+${l.count - 1} similar)` : "";
+    const more = lint.count ? ` (+${lint.count - 1} similar)` : "";
     out.push(
-      `  ${warn} ${yellow(l.rule)} in ${cyan(l.fn)}${every}: ${line}${more}\n` +
-        green(`       → ${l.hint}`) +
+      `  ${warn} ${yellow(lint.rule)} in ${cyan(lint.fn)}${every}: ${line}${more}\n` +
+        green(`       → ${lint.hint}`) +
         "\n" +
-        green(`       → or dp.allow("${l.rule}", "${l.fn}", why)`),
+        green(`       → or dp.allow("${lint.rule}", "${lint.fn}", why)`),
     );
-    if (l.source) out.push(dim(`       ↳ ${l.source}`));
+    if (lint.source) out.push(dim(`       ↳ ${lint.source}`));
   }
   const byRule = new Map<string, Set<string>>();
-  for (const l of report.allowedLints) {
+  for (const lint of report.allowedLints) {
     byRule.set(
-      l.rule,
-      (byRule.get(l.rule) ?? new Set()).add(`${l.fn} (${l.allowed})`),
+      lint.rule,
+      (byRule.get(lint.rule) ?? new Set()).add(`${lint.fn} (${lint.allowed})`),
     );
   }
   for (const [rule, fns] of byRule)

@@ -34,13 +34,13 @@ export function field<T>(spec: FieldSpec<T>): FieldSpec<T> {
 }
 
 /** @internal */
-export const asByte = (v: boolean): NbtInput => Byte(v ? 1 : 0);
+export const asByte = (value: boolean): NbtInput => Byte(value ? 1 : 0);
 /** @internal */
-export const asDoubles = (v: readonly number[]): NbtInput => v.map(Double);
+export const asDoubles = (values: readonly number[]): NbtInput => values.map(Double);
 /** @internal */
-export const asFloats = (v: readonly number[]): NbtInput => v.map(Float);
+export const asFloats = (values: readonly number[]): NbtInput => values.map(Float);
 /** @internal */
-export const asList = (v: readonly NbtInput[]): NbtInput => [...v];
+export const asList = (values: readonly NbtInput[]): NbtInput => [...values];
 
 /** Slot -> item, for the 1.21.5+ `equipment` compound. An {@link Item} goes in whole. */
 export type EquipmentInput = Partial<
@@ -58,9 +58,9 @@ export type EquipmentInput = Partial<
 >;
 
 /** @internal */
-export const asEquipment = (v: EquipmentInput): NbtInput =>
+export const asEquipment = (equipment: EquipmentInput): NbtInput =>
   Object.fromEntries(
-    Object.entries(v).map(([slot, item]) => [
+    Object.entries(equipment).map(([slot, item]) => [
       slot,
       // Duck-typed so this file doesn't import the whole item graph.
       typeof (item as ItemValue)?.stackNbt === "function"
@@ -80,7 +80,7 @@ export class NbtText extends LoweredValue {
 }
 
 /** @internal */
-export const asText = (v: TextComponent): NbtInput => new NbtText(v);
+export const asText = (text: TextComponent): NbtInput => new NbtText(text);
 
 /**
  * A field that is itself a typed compound, e.g. `VillagerData`.
@@ -115,4 +115,4 @@ export class BlockStateNbt extends LoweredValue {
 }
 
 /** @internal */
-export const asBlockState = (b: BlockValue): NbtInput => new BlockStateNbt(b);
+export const asBlockState = (block: BlockValue): NbtInput => new BlockStateNbt(block);

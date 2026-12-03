@@ -46,12 +46,12 @@ function analyzeSpan(
   const fns = new Map<string, ProfiledFunction>();
   const fnOf = (id: string) => {
     const fn = local(id);
-    let f = fns.get(fn);
-    if (!f) {
+    let profiled = fns.get(fn);
+    if (!profiled) {
       const commands = costs.get(fn)?.commands;
       fns.set(
         fn,
-        (f = {
+        (profiled = {
           fn,
           calls: 0,
           selfNs: 0,
@@ -60,7 +60,7 @@ function analyzeSpan(
         }),
       );
     }
-    return f;
+    return profiled;
   };
   const lineIndexes = new Map<string, Map<string, number>>();
   const lineOf = (fn: string, command: string) => {
@@ -71,8 +71,8 @@ function analyzeSpan(
     return idx.get(command.trim());
   };
 
-  for (const c of span.calls)
-    if (c.stack.length > 0) fnOf(c.stack[c.stack.length - 1]).calls += c.count;
+  for (const call of span.calls)
+    if (call.stack.length > 0) fnOf(call.stack[call.stack.length - 1]).calls += call.count;
 
   const commands = new Map<string, ProfiledCommand>();
   let totalNs = 0;
@@ -106,16 +106,16 @@ function analyzeSpan(
 
   return {
     totalNs,
-    functions: [...fns.values()].sort((a, b) => b.totalNs - a.totalNs),
-    commands: [...commands.values()].sort((a, b) => b.selfNs - a.selfNs),
+    functions: [...fns.values()].sort((left, right) => right.totalNs - left.totalNs),
+    commands: [...commands.values()].sort((left, right) => right.selfNs - left.selfNs),
   };
 }
 
 /** Trimmed command line -> first 0-based line index, per function (comments skipped). */
 function lineIndex(text: string): Map<string, number> {
   const out = new Map<string, number>();
-  text.split("\n").forEach((l, i) => {
-    const line = l.trim();
+  text.split("\n").forEach((lineText, i) => {
+    const line = lineText.trim();
     if (line && !line.startsWith("#") && !out.has(line)) out.set(line, i);
   });
   return out;

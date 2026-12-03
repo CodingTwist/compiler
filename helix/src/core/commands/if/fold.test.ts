@@ -16,13 +16,13 @@ import { v1_21_4 } from "../../../versions/profiles";
 function createCommandTestEnv() {
   const dp = new Datapack("testpack", v1_21_4);
   const dispatcher = new Dispatcher(createHandlerMap());
-  const ctx = new CodegenContext(dp, dispatcher);
-  return { dp, dispatcher, ctx };
+  const codegen = new CodegenContext(dp, dispatcher);
+  return { dp, dispatcher, ctx: codegen };
 }
 
 function buildBody(name: string, ...nodes: ASTNode[]): FunctionNode {
   const fn = new FunctionNode(name);
-  nodes.forEach((n) => fn.push(n));
+  nodes.forEach((node) => fn.push(node));
   return fn;
 }
 

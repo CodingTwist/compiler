@@ -51,40 +51,40 @@ describe("physics", () => {
   });
 
   it("basis decomposition reproduces a directly simulated trajectory", () => {
-    const { A, G } = trajectoryBasis(TNT, 60);
-    const v: [number, number, number] = [0.8, 1.3, -0.45];
-    const path = simulate([10, 70, -5], v, TNT, 60);
-    for (let n = 0; n <= 60; n++) {
-      expect(10 + v[0] * A[n]).toBeCloseTo(path[n][0], 9);
-      expect(70 + v[1] * A[n] + G[n]).toBeCloseTo(path[n][1], 9);
-      expect(-5 + v[2] * A[n]).toBeCloseTo(path[n][2], 9);
+    const { dragBasis, gravityBasis } = trajectoryBasis(TNT, 60);
+    const velocity: [number, number, number] = [0.8, 1.3, -0.45];
+    const path = simulate([10, 70, -5], velocity, TNT, 60);
+    for (let tick = 0; tick <= 60; tick++) {
+      expect(10 + velocity[0] * dragBasis[tick]).toBeCloseTo(path[tick][0], 9);
+      expect(70 + velocity[1] * dragBasis[tick] + gravityBasis[tick]).toBeCloseTo(path[tick][1], 9);
+      expect(-5 + velocity[2] * dragBasis[tick]).toBeCloseTo(path[tick][2], 9);
     }
   });
 
   it("splits the basis per axis when the drag is anisotropic", () => {
-    const { A, Ay, G } = trajectoryBasis(PROJECTILES.living, 60);
-    expect(Ay[30]).not.toBeCloseTo(A[30], 3);
-    const v: [number, number, number] = [0.8, 1.3, -0.45];
-    const path = simulate([10, 70, -5], v, PROJECTILES.living, 60);
-    for (let n = 0; n <= 60; n++) {
-      expect(10 + v[0] * A[n]).toBeCloseTo(path[n][0], 9);
-      expect(70 + v[1] * Ay[n] + G[n]).toBeCloseTo(path[n][1], 9);
-      expect(-5 + v[2] * A[n]).toBeCloseTo(path[n][2], 9);
+    const { dragBasis, dragBasisY, gravityBasis } = trajectoryBasis(PROJECTILES.living, 60);
+    expect(dragBasisY[30]).not.toBeCloseTo(dragBasis[30], 3);
+    const velocity: [number, number, number] = [0.8, 1.3, -0.45];
+    const path = simulate([10, 70, -5], velocity, PROJECTILES.living, 60);
+    for (let tick = 0; tick <= 60; tick++) {
+      expect(10 + velocity[0] * dragBasis[tick]).toBeCloseTo(path[tick][0], 9);
+      expect(70 + velocity[1] * dragBasisY[tick] + gravityBasis[tick]).toBeCloseTo(path[tick][1], 9);
+      expect(-5 + velocity[2] * dragBasis[tick]).toBeCloseTo(path[tick][2], 9);
     }
   });
 
   it("interpolates the basis along the segment the game actually sweeps", () => {
-    const { A } = trajectoryBasis(TNT, 10);
+    const { dragBasis } = trajectoryBasis(TNT, 10);
     const path = simulate([0, 0, 0], [1, 0, 0], TNT, 10);
     // Half way through tick 3 the entity is half way along the straight move 3 -> 4.
-    expect(sampleAt(A, 3.5)).toBeCloseTo((path[3][0] + path[4][0]) / 2, 12);
+    expect(sampleAt(dragBasis, 3.5)).toBeCloseTo((path[3][0] + path[4][0]) / 2, 12);
   });
 
   it("finds a crossing between ticks, not just the nearest tick sample", () => {
     // Passes the target between two tick samples; segment distance must still count it as a
     // hit.
     const path = simulate([0, 0, 0], [4, 0, 0], TNT, 3);
-    const mid = path[1].map((c, i) => (c + path[2][i]) / 2) as [
+    const mid = path[1].map((coord, i) => (coord + path[2][i]) / 2) as [
       number,
       number,
       number,

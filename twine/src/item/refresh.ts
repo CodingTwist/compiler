@@ -35,9 +35,9 @@ const SLOTS: ItemSlot[] = [
  * custom_data (beyond the item's own keys) and enchantments, which hold installed upgrades.
  */
 const refreshOf = (dp: Datapack, item: Item): LootFunction => {
-  const data = item.s.extraComponents.filter((c) => c.name === "custom_data");
+  const data = item.state.extraComponents.filter((component) => component.name === "custom_data");
   const filter = Item.ANY.matchByData();
-  filter.s.extraComponents.push(...data);
+  filter.state.extraComponents.push(...data);
   const fix = [
     LootFunction.setItem(item.bare()),
     LootFunction.setComponents(
@@ -45,8 +45,8 @@ const refreshOf = (dp: Datapack, item: Item): LootFunction => {
         .copy()
         .without(DataComponentType.CUSTOM_DATA, DataComponentType.ENCHANTMENTS),
     ),
-    ...data.map((c) =>
-      LootFunction.of("set_custom_data", { tag: c.value as never }),
+    ...data.map((component) =>
+      LootFunction.of("set_custom_data", { tag: component.value as never }),
     ),
   ];
   // `modifier` became `on_pass` in 1.21.11.
@@ -68,31 +68,31 @@ export function buildItemRefresh(
   parts: ReadonlyMap<unknown, ItemParts>,
 ): void {
   const items: Item[] = [];
-  for (const [cls, p] of parts) {
+  for (const [cls, itemParts] of parts) {
     const decl = declOf(cls)!;
     if (decl.kind !== "item" || decl.meta.vanilla) continue;
     // Base before variants, so a variant's own parts win where the base's filter matches it too.
     items.push(
-      p.item,
-      ...Object.keys(decl.meta.variants ?? {}).map((k) => p.variant(k).item),
+      itemParts.item,
+      ...Object.keys(decl.meta.variants ?? {}).map((key) => itemParts.variant(key).item),
     );
   }
   if (!items.length) return;
-  const build = hashOf(items.map((i) => renderValue(i, dp.version)).join("\n"));
+  const build = hashOf(items.map((item) => renderValue(item, dp.version)).join("\n"));
   const modifier = dp.itemModifier(
     "twine/refresh_items",
-    items.reduce((m, i) => m.apply(refreshOf(dp, i)), new ItemModifier()),
+    items.reduce((combined, item) => combined.apply(refreshOf(dp, item)), new ItemModifier()),
   );
   const seen = dp.objective("twine.items").score(ScoreTarget(Selector.self()));
   const twine = dp.root.group("twine");
-  const refresh = twine.createFunction("items/refresh").build((ctx) => {
-    for (const slot of SLOTS) ctx.self.slot(slot).modify(modifier);
+  const refresh = twine.createFunction("items/refresh").build((asPlayer) => {
+    for (const slot of SLOTS) asPlayer.self.slot(slot).modify(modifier);
     seen.set(build);
   });
   // Once a second is soon enough after a reload or join.
-  twine.createFunction("items/check", "tick").build((ctx) =>
-    ctx.if(dp.timing.phaseGate(dp, TICKS_PER_SECOND), (c) =>
-      c
+  twine.createFunction("items/check", "tick").build((asServer) =>
+    asServer.if(dp.timing.phaseGate(dp, TICKS_PER_SECOND), (asServerDue) =>
+      asServerDue
         .execute()
         .as(Selector.allPlayers())
         .unlessScoreMatches(seen, Range.exactly(build))

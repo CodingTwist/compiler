@@ -10,35 +10,35 @@ export function biomeJson(
   def: BiomeDef,
   version: VersionProfile,
 ): Record<string, unknown> {
-  const s = def.s;
+  const state = def.state;
   const out: Record<string, unknown> = {
-    has_precipitation: s.precipitation,
-    temperature: s.temperature,
-    downfall: s.downfall,
-    effects: effectsJson(s.effects.s, version),
+    has_precipitation: state.precipitation,
+    temperature: state.temperature,
+    downfall: state.downfall,
+    effects: effectsJson(state.effects.state, version),
   };
-  if (s.temperatureModifier !== undefined) {
-    out.temperature_modifier = s.temperatureModifier;
+  if (state.temperatureModifier !== undefined) {
+    out.temperature_modifier = state.temperatureModifier;
   }
-  if (s.creatureSpawnProbability !== undefined) {
-    out.creature_spawn_probability = s.creatureSpawnProbability;
+  if (state.creatureSpawnProbability !== undefined) {
+    out.creature_spawn_probability = state.creatureSpawnProbability;
   }
 
   const attributes = {
-    ...attributesJson(s.effects.s, version),
+    ...attributesJson(state.effects.state, version),
     ...(version.dataVersion >= ATTRIBUTES_DATA_VERSION
-      ? s.attributeOverrides
+      ? state.attributeOverrides
       : {}),
   };
   if (Object.keys(attributes).length) out.attributes = attributes;
 
   const spawners: Record<string, unknown> = {};
-  for (const [category, entries] of s.spawners) spawners[category] = entries;
+  for (const [category, entries] of state.spawners) spawners[category] = entries;
   out.spawners = spawners;
-  out.spawn_costs = s.spawnCosts;
+  out.spawn_costs = state.spawnCosts;
 
-  const air = s.carverRefs.get(CarveStep.AIR) ?? [];
-  const liquid = s.carverRefs.get(CarveStep.LIQUID) ?? [];
+  const air = state.carverRefs.get(CarveStep.AIR) ?? [];
+  const liquid = state.carverRefs.get(CarveStep.LIQUID) ?? [];
   if (version.dataVersion >= CARVER_LIST_DATA_VERSION) {
     out.carvers = [...air, ...liquid];
   } else {
@@ -48,6 +48,6 @@ export function biomeJson(
     out.carvers = carvers;
   }
 
-  out.features = s.featureSteps.map((step) => [...step]);
-  return s.rawJson ? { ...out, ...s.rawJson } : out;
+  out.features = state.featureSteps.map((step) => [...step]);
+  return state.rawJson ? { ...out, ...state.rawJson } : out;
 }

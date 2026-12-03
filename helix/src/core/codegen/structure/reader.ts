@@ -24,95 +24,95 @@ export class Reader {
     return this.buf.readUInt8(this.i++);
   }
   private str() {
-    const n = this.buf.readUInt16BE(this.i);
+    const size = this.buf.readUInt16BE(this.i);
     this.i += 2;
-    const s = this.buf.toString("utf8", this.i, this.i + n);
-    this.i += n;
-    return s;
+    const text = this.buf.toString("utf8", this.i, this.i + size);
+    this.i += size;
+    return text;
   }
   private payload(id: number): Tag {
     switch (id) {
       case BYTE: {
-        const v = this.buf.readInt8(this.i);
+        const value = this.buf.readInt8(this.i);
         this.i += 1;
-        return { id: BYTE, v };
+        return { id: BYTE, v: value };
       }
       case SHORT: {
-        const v = this.buf.readInt16BE(this.i);
+        const value = this.buf.readInt16BE(this.i);
         this.i += 2;
-        return { id: SHORT, v };
+        return { id: SHORT, v: value };
       }
       case INT: {
-        const v = this.buf.readInt32BE(this.i);
+        const value = this.buf.readInt32BE(this.i);
         this.i += 4;
-        return { id: INT, v };
+        return { id: INT, v: value };
       }
       case LONG: {
-        const v = this.buf.readBigInt64BE(this.i);
+        const value = this.buf.readBigInt64BE(this.i);
         this.i += 8;
-        return { id: LONG, v };
+        return { id: LONG, v: value };
       }
       case FLOAT: {
-        const v = this.buf.readFloatBE(this.i);
+        const value = this.buf.readFloatBE(this.i);
         this.i += 4;
-        return { id: FLOAT, v };
+        return { id: FLOAT, v: value };
       }
       case DOUBLE: {
-        const v = this.buf.readDoubleBE(this.i);
+        const value = this.buf.readDoubleBE(this.i);
         this.i += 8;
-        return { id: DOUBLE, v };
+        return { id: DOUBLE, v: value };
       }
       case BYTE_ARRAY: {
-        const n = this.readI32();
-        const a: number[] = [];
-        for (let k = 0; k < n; k++) a.push(this.buf.readInt8(this.i++));
-        return { id: BYTE_ARRAY, v: a };
+        const size = this.readI32();
+        const bytes: number[] = [];
+        for (let index = 0; index < size; index++) bytes.push(this.buf.readInt8(this.i++));
+        return { id: BYTE_ARRAY, v: bytes };
       }
       case STRING:
         return { id: STRING, v: this.str() };
       case LIST: {
         const elem = this.u8();
-        const n = this.readI32();
+        const size = this.readI32();
         const items: Tag[] = [];
-        for (let k = 0; k < n; k++) items.push(this.payload(elem));
+        for (let index = 0; index < size; index++) items.push(this.payload(elem));
         return { id: LIST, v: { elem, items } };
       }
       case COMPOUND: {
-        const m = new Map<string, Tag>();
+        const fields = new Map<string, Tag>();
         for (;;) {
           const tt = this.u8();
           if (tt === END) break;
           const name = this.str();
-          m.set(name, this.payload(tt));
+          fields.set(name, this.payload(tt));
         }
-        return { id: COMPOUND, v: m };
+        return { id: COMPOUND, v: fields };
       }
       case INT_ARRAY: {
-        const n = this.readI32();
-        const a: number[] = [];
-        for (let k = 0; k < n; k++) {
-          a.push(this.buf.readInt32BE(this.i));
+        const size = this.readI32();
+        const ints: number[] = [];
+        for (let index = 0; index < size; index++) {
+          ints.push(this.buf.readInt32BE(this.i));
           this.i += 4;
         }
-        return { id: INT_ARRAY, v: a };
+        return { id: INT_ARRAY, v: ints };
       }
       case LONG_ARRAY: {
-        const n = this.readI32();
-        const a: bigint[] = [];
-        for (let k = 0; k < n; k++) {
-          a.push(this.buf.readBigInt64BE(this.i));
+        const size = this.readI32();
+        const longs: bigint[] = [];
+        for (let index = 0; index < size; index++) {
+          longs.push(this.buf.readBigInt64BE(this.i));
           this.i += 8;
         }
-        return { id: LONG_ARRAY, v: a };
+        return { id: LONG_ARRAY, v: longs };
       }
       default:
         throw new Error(`unsupported NBT tag id ${id} at byte ${this.i}`);
     }
   }
   private readI32() {
-    const v = this.buf.readInt32BE(this.i);
+    const value = this.buf.readInt32BE(this.i);
     this.i += 4;
-    return v;
+    return value;
   }
 
   /** Read a root (named) compound. Structures always have an empty root name. */

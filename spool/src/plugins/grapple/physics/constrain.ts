@@ -11,10 +11,10 @@ import type { PhysicsDeps } from "./types";
  * - {@link pullOntoRope}: keep the player on the rope.
  * - {@link sustainTangentialMomentum}: replace the swing speed drag removes.
  */
-export function solveConstraint(d: PhysicsDeps, scratch: SwingScratch): void {
-  pullOntoRope(d, scratch);
+export function solveConstraint(deps: PhysicsDeps, scratch: SwingScratch): void {
+  pullOntoRope(deps, scratch);
   if (SUSTAIN_DIV > 0 || RADIAL_DAMP_DIV > 0)
-    sustainTangentialMomentum(d, scratch);
+    sustainTangentialMomentum(deps, scratch);
 }
 
 /**
@@ -24,13 +24,13 @@ export function solveConstraint(d: PhysicsDeps, scratch: SwingScratch): void {
  * free-falls.
  */
 function projectOntoRope(
-  d: PhysicsDeps,
+  deps: PhysicsDeps,
   scratch: SwingScratch,
   numerator: Score,
   gainSlot: Score,
   out: ScoreVec3,
 ): void {
-  math`${numerator} * ${d.consts.fracScale} / ${scratch.distSq}`.into(gainSlot);
+  math`${numerator} * ${deps.consts.fracScale} / ${scratch.distSq}`.into(gainSlot);
   math`${scratch.toAnchor} * ${gainSlot}`.into(out); // out = gain * r (broadcast per axis)
 }
 
@@ -42,19 +42,19 @@ function projectOntoRope(
  *
  * Don't floor `coef` at 0; see the bungee note in `README.md`.
  */
-function pullOntoRope(d: PhysicsDeps, scratch: SwingScratch): void {
-  const consts = d.consts;
+function pullOntoRope(deps: PhysicsDeps, scratch: SwingScratch): void {
+  const consts = deps.consts;
 
   // Uncapped, the trim flung players off the rope after a deep catch; see BAUMGARTE_MAX.
   // No floor needed: overshoot is >= 0 while taut.
   if (BAUMGARTE_DIV > 0)
-    math`-${scratch.dot} + min((${scratch.distSq} - ${d.repo.ropeLenSqOf()}) / ${consts.baumDiv}, ${consts.baumMax})`.into(
+    math`-${scratch.dot} + min((${scratch.distSq} - ${deps.repo.ropeLenSqOf()}) / ${consts.baumDiv}, ${consts.baumMax})`.into(
       scratch.coef,
     );
   else math`-${scratch.dot}`.into(scratch.coef);
 
   // impulse = (coef / |r|^2) * r, written straight into launchInput.
-  projectOntoRope(d, scratch, scratch.coef, scratch.frac, d.repo.launchVec());
+  projectOntoRope(deps, scratch, scratch.coef, scratch.frac, deps.repo.launchVec());
 }
 
 /**
@@ -68,14 +68,14 @@ function pullOntoRope(d: PhysicsDeps, scratch: SwingScratch): void {
  * `tuning.ts`.
  */
 function sustainTangentialMomentum(
-  d: PhysicsDeps,
+  deps: PhysicsDeps,
   scratch: SwingScratch,
 ): void {
-  const consts = d.consts;
-  const impulse = d.repo.launchVec();
+  const consts = deps.consts;
+  const impulse = deps.repo.launchVec();
 
   // radVec = (dot / |r|^2) * r: the radial part of velocity.
-  projectOntoRope(d, scratch, scratch.dot, scratch.fracRad, scratch.radVec);
+  projectOntoRope(deps, scratch, scratch.dot, scratch.fracRad, scratch.radVec);
 
   if (SUSTAIN_DIV > 0) {
     // impulse += (v*FRAC_SCALE - radVec) / SUSTAIN_DIV

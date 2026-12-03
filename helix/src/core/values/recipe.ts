@@ -57,7 +57,7 @@ export class RecipeDef {
       key: {
         kind: "key",
         key: Object.fromEntries(
-          Object.entries(key).map(([k, v]) => [k, toIngredient(v)]),
+          Object.entries(key).map(([symbol, like]) => [symbol, toIngredient(like)]),
         ),
       },
       result: result(res, count),
@@ -131,7 +131,7 @@ export class RecipeDef {
   /** Escape hatch: a recipe by type id with already-built fields. */
   static of(type: string, fields: Record<string, unknown>): RecipeDef {
     const parts: Record<string, RecipePart> = { type: json(normalizeId(type)) };
-    for (const [k, v] of Object.entries(fields)) parts[k] = json(v);
+    for (const [key, value] of Object.entries(fields)) parts[key] = json(value);
     return new RecipeDef(parts);
   }
 }

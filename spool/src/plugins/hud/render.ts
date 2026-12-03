@@ -11,24 +11,24 @@ export interface HudState {
 }
 
 /** Builds the tick that draws each shown player's line, then clears it for the next tick. */
-export function buildTick(dp: Datapack, s: HudState): void {
+export function buildTick(dp: Datapack, state: HudState): void {
   const home = dp.root.plugin("hud");
-  const draw = home.createFunction("draw").build((ctx) => {
+  const draw = home.createFunction("draw").build((asPlayer) => {
     const self = Selector.self();
     // The empty root keeps its style off the parts after it.
     const line = (extra: TellrawPart[] = []) =>
-      Component([text(""), ...s.parts.map((p) => p.render()), ...extra]);
-    const left = s.msgTicks.score(self);
+      Component([text(""), ...state.parts.map((part) => part.render()), ...extra]);
+    const left = state.msgTicks.score(self);
     self.tags.remove(SHOWN);
-    ctx
-      .if(Detect.score(left, Range.atLeast(1)), (c) => {
+    asPlayer
+      .if(Detect.score(left, Range.atLeast(1)), (asPlayerFlashing) => {
         // ponytail: one check per message while one is up; a function tree if there are ever hundreds.
-        c.cases(
-          s.messages.map(
-            (m, i) =>
+        asPlayerFlashing.cases(
+          state.messages.map(
+            (message, i) =>
               [
-                Detect.score(s.msg.score(self), Range.exactly(i + 1)),
-                () => self.sendActionbar(line(m)),
+                Detect.score(state.msg.score(self), Range.exactly(i + 1)),
+                () => self.sendActionbar(line(message)),
               ] as const,
           ),
         );
@@ -36,10 +36,10 @@ export function buildTick(dp: Datapack, s: HudState): void {
         self.tags.add(SHOWN);
       })
       .else(() => self.sendActionbar(line()));
-    for (const p of s.parts) p.clear();
+    for (const part of state.parts) part.clear();
   });
-  home.createFunction("tick", "tick").build((ctx) =>
-    ctx
+  home.createFunction("tick", "tick").build((asPlayer) =>
+    asPlayer
       .execute()
       .as(Selector.allPlayers().tag(SHOWN))
       .run(() => draw.run()),

@@ -15,8 +15,8 @@ interface StateRepositoryDeps {
  * velocity,
  * rope length^2 and id.
  */
-export function createStateRepository(d: StateRepositoryDeps) {
-  const self = d.selectors.self;
+export function createStateRepository(deps: StateRepositoryDeps) {
+  const self = deps.selectors.self;
 
   // --- Persistent per-player objectives --------------------------------------
   const anchorX = new Objective("grapple.anchor_x");
@@ -36,8 +36,8 @@ export function createStateRepository(d: StateRepositoryDeps) {
   const id = new Objective("grapple.id");
 
   /** A `self`-bound vector over an [x, y, z] objective triple. */
-  const selfVec = (o: readonly Objective[]) =>
-    ScoreVec3.from((_, i) => o[i].score(self()));
+  const selfVec = (objectives: readonly Objective[]) =>
+    ScoreVec3.from((_, axis) => objectives[axis].score(self()));
   /** The anchor's world position (dm), as a `self`-bound vector. */
   const anchorVec = () => selfVec([anchorX, anchorY, anchorZ]);
   /** Last tick's player position (dm), as a `self`-bound vector. */
@@ -49,18 +49,18 @@ export function createStateRepository(d: StateRepositoryDeps) {
   /** player_motion's launch input, viewed as a vector the constraint writes into. */
   const launchVec = () =>
     new ScoreVec3(
-      d.motion.launchInput.x,
-      d.motion.launchInput.y,
-      d.motion.launchInput.z,
+      deps.motion.launchInput.x,
+      deps.motion.launchInput.y,
+      deps.motion.launchInput.z,
     );
 
   /** Reads an entity's position into a vector in decimetres. */
   const readPos = (
-    ctx: FunctionContext,
+    asCaller: FunctionContext,
     who: Selector,
     into: ScoreVec3,
   ): void => {
-    into.scaled(POS_PER_BLOCK).set(who.pos, { ctx });
+    into.scaled(POS_PER_BLOCK).set(who.pos, { ctx: asCaller });
   };
 
   // The objectives `grapple/init` must create, in a stable order.

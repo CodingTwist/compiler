@@ -37,9 +37,9 @@ describe("Component", () => {
 describe("nbt components", () => {
   it("joins a list, parsed as text, with the given separator", () => {
     const dp = new Datapack("t", v26_3);
-    dp.public("f").build((ctx) =>
+    dp.public("f").build((asCaller) =>
       Selector.allPlayers().sendMessage(
-        ctx
+        asCaller
           .storage(new Storage("t:out"))
           .at(NbtPath("story[]"))
           .interpret()

@@ -32,7 +32,7 @@ export function withMacroParams<T>(
 
 export abstract class CommandHandler<N extends ASTNode = ASTNode> {
   abstract readonly type: N["type"];
-  abstract generate(node: N, ctx: CodegenContext): void;
+  abstract generate(node: N, codegen: CodegenContext): void;
 }
 
 export class CodegenContext {
@@ -61,8 +61,8 @@ export class CodegenContext {
     // Lines that read a macro arg need a leading `$`; added here for every handler. Only
     // the generating function's own args count, so a literal "$(" in text stays literal.
     const text = line.toString();
-    const macro = [...(macroParams ?? [])].some((p) =>
-      text.includes(`$(${p})`),
+    const macro = [...(macroParams ?? [])].some((param) =>
+      text.includes(`$(${param})`),
     );
     this.lines.push(macro ? `$${text}` : text);
     // A macro line's text isn't known until it runs, so nothing may be shared from it.
@@ -98,11 +98,11 @@ export class CodegenContext {
 export class TreeCommandHandler extends CommandHandler<TreeCommandNode> {
   readonly type = "tree-command";
 
-  generate(node: TreeCommandNode, ctx: CodegenContext): void {
-    const tokens: Token[] = node.parts.map((p) =>
-      p.kind === "literal"
-        ? lit(p.value)
-        : arg(renderArg(p.value, ctx.version, ctx), p.value),
+  generate(node: TreeCommandNode, codegen: CodegenContext): void {
+    const tokens: Token[] = node.parts.map((part) =>
+      part.kind === "literal"
+        ? lit(part.value)
+        : arg(renderArg(part.value, codegen.version, codegen), part.value),
     );
     const {
       effect,
@@ -110,15 +110,15 @@ export class TreeCommandHandler extends CommandHandler<TreeCommandNode> {
       local = false,
       placed = false,
     } = node.traits;
-    const args = node.parts.flatMap((p) => (p.kind === "arg" ? [p.value] : []));
+    const args = node.parts.flatMap((part) => (part.kind === "arg" ? [part.value] : []));
     const onSelf = local && onlySelf(args);
     // `destroy` drops items, which are entities.
     const inPlace =
       placed &&
-      args.every((a) => !(a instanceof PosValue) || a.isRelative()) &&
-      !node.parts.some((p) => p.kind === "literal" && p.value === "destroy");
-    ctx.emit(
-      buildTokens(ctx.version, tokens),
+      args.every((arg) => !(arg instanceof PosValue) || arg.isRelative()) &&
+      !node.parts.some((part) => part.kind === "literal" && part.value === "destroy");
+    codegen.emit(
+      buildTokens(codegen.version, tokens),
       commandLine(effect, { exits, local: onSelf, placed: inPlace }),
     );
   }
@@ -129,12 +129,12 @@ const TREE_HANDLER = new TreeCommandHandler();
 export class Dispatcher {
   constructor(private handlers: Map<ASTNode["type"], CommandHandler>) {}
 
-  dispatch(node: ASTNode, ctx: CodegenContext) {
+  dispatch(node: ASTNode, codegen: CodegenContext) {
     // Registered handlers first, else the shared tree handler.
     const handler = this.handlers.get(node.type);
-    if (handler) return handler.generate(node, ctx);
+    if (handler) return handler.generate(node, codegen);
     if (node instanceof TreeCommandNode) {
-      return TREE_HANDLER.generate(node, ctx);
+      return TREE_HANDLER.generate(node, codegen);
     }
     throw new Error(`No handler for node type '${node.type}'`);
   }

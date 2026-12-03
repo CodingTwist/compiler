@@ -14,14 +14,14 @@ interface DebugDeps {
 }
 
 /** Optional swing readouts, gated by the `DEBUG`/`LOG` flags. Read-only. */
-export function createDebugService(d: DebugDeps) {
+export function createDebugService(deps: DebugDeps) {
   /** Reads the player's yaw and pitch (x100) into work scores. Run as the player. */
-  function readFacing(ctx: FunctionContext) {
-    const yaw = d.scratch.scalar("face_yaw");
-    const pitch = d.scratch.scalar("face_pitch");
-    const me = d.selectors.self();
-    yaw.scaled(100).set(me.rotation.yaw, ctx);
-    pitch.scaled(100).set(me.rotation.pitch, ctx);
+  function readFacing(asPlayer: FunctionContext) {
+    const yaw = deps.scratch.scalar("face_yaw");
+    const pitch = deps.scratch.scalar("face_pitch");
+    const me = deps.selectors.self();
+    yaw.scaled(100).set(me.rotation.yaw, asPlayer);
+    pitch.scaled(100).set(me.rotation.pitch, asPlayer);
     return { yaw, pitch };
   }
 
@@ -30,11 +30,11 @@ export function createDebugService(d: DebugDeps) {
      * Action-bar readout of dist^2, rope^2 and dot.
      * The rope is taut when dist^2 >= rope^2; if dist^2 never gets there, you're free-falling.
      */
-    readout(scratch: SwingScratch, ctx: FunctionContext): void {
-      const { yaw, pitch } = readFacing(ctx);
-      const toPart = (p: string | TellrawPart): TellrawPart =>
-        typeof p === "string" ? text(p) : p;
-      d.selectors
+    readout(scratch: SwingScratch, asPlayer: FunctionContext): void {
+      const { yaw, pitch } = readFacing(asPlayer);
+      const toPart = (part: string | TellrawPart): TellrawPart =>
+        typeof part === "string" ? text(part) : part;
+      deps.selectors
         .self()
         .sendActionbar(
           Component(
@@ -43,7 +43,7 @@ export function createDebugService(d: DebugDeps) {
                 "grapple  dist²=",
                 scratch.distSq,
                 "  rope²=",
-                d.repo.ropeLenSqOf(),
+                deps.repo.ropeLenSqOf(),
                 "  dot=",
                 scratch.dot,
                 "  facing=",
@@ -64,11 +64,11 @@ export function createDebugService(d: DebugDeps) {
      * `#log_frame` orders
      * lines within a second, since log timestamps are per second.
      */
-    log(scratch: SwingScratch, ctx: FunctionContext): void {
-      const frame = d.scratch.scalar("log_frame");
+    log(scratch: SwingScratch, asPlayer: FunctionContext): void {
+      const frame = deps.scratch.scalar("log_frame");
       frame.add(1);
-      const { yaw, pitch } = readFacing(ctx);
-      d.selectors
+      const { yaw, pitch } = readFacing(asPlayer);
+      deps.selectors
         .self()
         .sendMessage([
           "[g] f=",
@@ -92,7 +92,7 @@ export function createDebugService(d: DebugDeps) {
           " d2=",
           scratch.distSq,
           " r2=",
-          d.repo.ropeLenSq.score(d.selectors.self()),
+          deps.repo.ropeLenSq.score(deps.selectors.self()),
           " dot=",
           scratch.dot,
         ]);

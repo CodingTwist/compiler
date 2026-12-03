@@ -34,25 +34,25 @@ export class ScoreboardTiming {
   // `${period}:${phase}` pairs whose fire-check has been installed in `__clock`.
   private firesInstalled = new Set<string>();
 
-  start(ctx: FunctionContext, c: Countdown, ticks: number): void {
-    c.objective.score(ScoreTarget(c.holder)).set(ticks);
+  start(asCaller: FunctionContext, countdown: Countdown, ticks: number): void {
+    countdown.objective.score(ScoreTarget(countdown.holder)).set(ticks);
   }
 
-  stop(ctx: FunctionContext, c: Countdown): void {
-    c.objective.score(ScoreTarget(c.holder)).set(0);
+  stop(asCaller: FunctionContext, countdown: Countdown): void {
+    countdown.objective.score(ScoreTarget(countdown.holder)).set(0);
   }
 
-  active(c: Countdown): ExpressionNode {
+  active(countdown: Countdown): ExpressionNode {
     return new ScoreRangeNode(
-      ScoreTarget(c.holder),
-      c.objective,
+      ScoreTarget(countdown.holder),
+      countdown.objective,
       new Range(1, undefined),
     );
   }
 
-  advance(ctx: FunctionContext, c: Countdown): void {
+  advance(asCaller: FunctionContext, countdown: Countdown): void {
     // `scoreboard players add` rejects negatives - decrement with `remove`.
-    c.objective.score(ScoreTarget(c.holder)).remove(1);
+    countdown.objective.score(ScoreTarget(countdown.holder)).remove(1);
   }
 
   everyTicks(
@@ -73,13 +73,13 @@ export class ScoreboardTiming {
     const key = `${periodTicks}:${ph}`;
     if (!this.firesInstalled.has(key)) {
       this.firesInstalled.add(key);
-      dp.functionAt(clockName(dp), "tick").build((ctx) => {
+      dp.functionAt(clockName(dp), "tick").build((asCaller) => {
         const at = new ScoreRangeNode(
           ScoreTarget(holder),
           clock,
           new Range(ph, ph),
         );
-        ctx.if(at, (c) => c.emit(new FunctionNode(hook)));
+        asCaller.if(at, (asCallerIf) => asCallerIf.emit(new FunctionNode(hook)));
       });
     }
 
@@ -106,14 +106,14 @@ export class ScoreboardTiming {
     const holder = `t${periodTicks}`;
     if (!this.installed.has(periodTicks)) {
       this.installed.add(periodTicks);
-      dp.functionAt(clockName(dp), "tick").build((ctx) => {
+      dp.functionAt(clockName(dp), "tick").build((asCaller) => {
         clock.score(ScoreTarget(holder)).add(1);
         const wrap = new ScoreRangeNode(
           ScoreTarget(holder),
           clock,
           new Range(periodTicks, undefined),
         );
-        ctx.if(wrap, () => clock.score(ScoreTarget(holder)).set(0));
+        asCaller.if(wrap, () => clock.score(ScoreTarget(holder)).set(0));
       });
     }
     // Normalise phase into [0, periodTicks); negatives wrap forwards.

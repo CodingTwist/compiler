@@ -13,7 +13,7 @@ import {
 import { v26_3, v26_4_snapshot_8 } from "../../../../versions/profiles";
 import { buildDatapack } from "../../../codegen/codegen";
 
-const v = v26_4_snapshot_8;
+const snapshot = v26_4_snapshot_8;
 const MODIFIER = "minecraft:command_modifier";
 const TOOL = { type: "minecraft:match_tool", predicate: {} };
 const BONUS = {
@@ -24,7 +24,7 @@ const BONUS = {
 const check =
   (json: unknown, context = MODIFIER) =>
   () =>
-    checkLootContext(json, context, v);
+    checkLootContext(json, context, snapshot);
 
 // Each case matches what the 26.4-snapshot-8 server did with the same inline value.
 describe("checkLootContext", () => {
@@ -112,7 +112,7 @@ describe("checkLootContext", () => {
 });
 
 describe("loot-context check in commands", () => {
-  const build = (version: typeof v, body: (ctx: any) => void) => {
+  const build = (version: typeof snapshot, body: (asCaller: any) => void) => {
     const dp = new Datapack("t", version);
     dp.public("fn").build(body);
     buildDatapack(dp);
@@ -126,9 +126,9 @@ describe("loot-context check in commands", () => {
   );
 
   it("fails the build on 26.4 and leaves 26.3 alone", () => {
-    const body = (ctx: any) =>
-      Selector.self().slot(Slot.MAINHAND).modify(bonus, ctx);
-    expect(() => build(v, body)).toThrow(
+    const body = (asCaller: any) =>
+      Selector.self().slot(Slot.MAINHAND).modify(bonus, asCaller);
+    expect(() => build(snapshot, body)).toThrow(
       /"apply_bonus" reads .*"tool".*command_modifier/,
     );
     expect(build(v26_3, body)).toContain(
@@ -139,14 +139,14 @@ describe("loot-context check in commands", () => {
   it("checks generated /compute arguments", () => {
     const level = f.raw({ type: "minecraft:enchantment_level", amount: 1 });
     expect(() =>
-      build(v, (ctx) => ctx.compute().entityFloat(Selector.self(), level)),
+      build(snapshot, (asCaller) => asCaller.compute().entityFloat(Selector.self(), level)),
     ).toThrow(/enchantment_level/);
   });
 
   it("keeps math reading @s building", () => {
     const x = new Objective("x");
     const self = x.score(Selector.self());
-    expect(build(v, () => math`sqrt(${self})`.into(self))).toContain(
+    expect(build(snapshot, () => math`sqrt(${self})`.into(self))).toContain(
       "compute default integer",
     );
   });

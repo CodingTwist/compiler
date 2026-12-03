@@ -13,28 +13,28 @@ export function cadence(
 ) {
   const period = new Map<string, number>();
   const allowedBy = new Map<string, string | undefined>();
-  const work: [string, number, string | undefined][] = roots.map((r) => [
-    r,
+  const work: [string, number, string | undefined][] = roots.map((root) => [
+    root,
     1,
     undefined,
   ]);
   while (work.length > 0) {
-    const [name, p, inherited] = work.pop()!;
+    const [name, every, inherited] = work.pop()!;
     const allowed = allows?.get(name) ?? inherited;
     const seen = period.get(name);
     // Revisit only for a faster period, or the same one without an allow.
     if (
       seen !== undefined &&
-      (seen < p || (seen === p && (!allowedBy.get(name) || allowed)))
+      (seen < every || (seen === every && (!allowedBy.get(name) || allowed)))
     )
       continue;
-    period.set(name, p);
+    period.set(name, every);
     allowedBy.set(name, allowed);
     for (const { callee, guard } of directCallSites(
       dp.files.get(name) ?? "",
       dp.name,
     )) {
-      work.push([callee, linePeriod(guard, p), allowed]);
+      work.push([callee, linePeriod(guard, every), allowed]);
     }
   }
   return { period, allowedBy };

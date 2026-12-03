@@ -69,17 +69,17 @@ const VANILLA_JIGSAW = [
 export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
   const state = new BlockState();
   const models = new Map<string, ModelRef>();
-  for (const c of CARTS) {
-    const name = `minecart_${c.offset}${"chest" in c ? "_chest" : ""}`;
+  for (const cart of CARTS) {
+    const name = `minecart_${cart.offset}${"chest" in cart ? "_chest" : ""}`;
     if (!models.has(name))
       models.set(
         name,
-        dp.blockModel(name, cartModel(dp.name, c.offset, "chest" in c)),
+        dp.blockModel(name, cartModel(dp.name, cart.offset, "chest" in cart)),
       );
     const body = models.get(name)!;
-    const when = { orientation: c.at };
+    const when = { orientation: cart.at };
     state.part({ when, apply: { model: body.render() } });
-    if ("block" in c) state.part({ when, apply: { model: c.block } });
+    if ("block" in cart) state.part({ when, apply: { model: cart.block } });
   }
   for (const { at, ...turn } of VANILLA_JIGSAW)
     state.part({
@@ -91,18 +91,18 @@ export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
   // One scan for every cart type; the type is only checked on a new cart.
   const carts = dp.entityTypeTag(
     "carts",
-    CARTS.map((c) => EntityType(c.type)),
+    CARTS.map((cart) => EntityType(cart.type)),
   );
-  const draw = dp.createFunction("draw").build((ctx) => {
-    for (const c of CARTS)
-      ctx
+  const draw = dp.createFunction("draw").build((asCart) => {
+    for (const cart of CARTS)
+      asCart
         .execute()
-        .ifEntity(Selector.self().type(EntityType(c.type)))
+        .ifEntity(Selector.self().type(EntityType(cart.type)))
         .run(() =>
           Selector.self().data.mergeAll(
             Minecart({
               displayState: Block("minecraft:jigsaw").state({
-                orientation: c.at,
+                orientation: cart.at,
               }),
             }),
           ),
@@ -114,17 +114,17 @@ export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
   dp.event(
     "placed",
     Trigger.itemUsedOnBlock({ block: Block.tag(BLOCK_TAGS.RAILS) }),
-    (ctx) =>
-      ctx
+    (asPlayer) =>
+      asPlayer
         .execute()
         .at(Selector.self())
         .as(fresh().distance(Range.atMost(8)))
         .run(() => draw.run()),
   );
   // ponytail: up to a second invisible for unplaced carts; a faster period if that shows.
-  return dp.createFunction("tick", "tick").build((ctx) =>
-    ctx.if(dp.timing.phaseGate(dp, 20), (c) =>
-      c
+  return dp.createFunction("tick", "tick").build((asServer) =>
+    asServer.if(dp.timing.phaseGate(dp, 20), (cart) =>
+      cart
         .execute()
         .as(fresh())
         .run(() => draw.run()),

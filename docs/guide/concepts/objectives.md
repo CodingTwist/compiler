@@ -56,8 +56,8 @@ dp.createFunction("setup").build(() => {
   home.score(Selector.allPlayers()).enable();
 });
 
-dp.createFunction("poll").build((ctx) => {
-  ctx.if(home.score(Selector.self()).greaterThan(0), (c) => {
+dp.createFunction("poll").build((asCaller) => {
+  asCaller.if(home.score(Selector.self()).greaterThan(0), (asCallerIf) => {
     Selector.self().sendMessage("teleporting home...");
   });
 });

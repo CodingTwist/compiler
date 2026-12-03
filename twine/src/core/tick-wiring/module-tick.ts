@@ -11,10 +11,10 @@ import { emitHandler, getEventHandlers, type EventHandler } from "../events";
 import type { Emit, Wiring } from "./types";
 
 /** Emits a module's `onTick`, throttled by `tickEvery` if set. Nested inside area gating. */
-export function emitTick(w: Wiring, node: Node, ctx: FunctionContext): void {
+export function emitTick(wiring: Wiring, node: Node, asServer: FunctionContext): void {
   // Everything this module runs per tick, grouped by period. Each period shares one throttle check.
   const modulePeriod = node.meta.tickEvery ?? 1;
-  const modulePhase = w.phaseOf(node, modulePeriod, node.meta.tickPhase);
+  const modulePhase = wiring.phaseOf(node, modulePeriod, node.meta.tickPhase);
   const buckets = new Map<
     string,
     { period: number; phase: number; bodies: Emit[] }
@@ -27,27 +27,27 @@ export function emitTick(w: Wiring, node: Node, ctx: FunctionContext): void {
   };
 
   // Claimed tick functions were tagged to run every tick, so they skip the module's throttle.
-  for (const emit of w.owned.get(node.ref) ?? []) emit(ctx);
+  for (const emit of wiring.owned.get(node.ref) ?? []) emit(asServer);
 
   const onTick = node.instance.onTick;
   if (onTick) {
-    bucket(modulePeriod, modulePhase, (c) => onTick.call(node.instance, c));
+    bucket(modulePeriod, modulePhase, (asServer) => onTick.call(node.instance, asServer));
   }
   for (const handler of getEventHandlers(node.instance)) {
     const period = handler.opts.every ?? modulePeriod;
     const phase =
       period === modulePeriod && handler.opts.phase === undefined
         ? modulePhase
-        : w.phaseOf(node, period, handler.opts.phase);
-    bucket(period, phase, (c) => emitHandlerOf(w, node, handler, c));
+        : wiring.phaseOf(node, period, handler.opts.phase);
+    bucket(period, phase, (asServer) => emitHandlerOf(wiring, node, handler, asServer));
   }
 
   for (const { period, phase, bodies } of buckets.values()) {
     if (period > 1) {
-      const gate = w.dp.timing.phaseGate(w.dp, period, phase);
-      ctx.if(gate, (inner) => bodies.forEach((b) => b(inner)));
+      const gate = wiring.dp.timing.phaseGate(wiring.dp, period, phase);
+      asServer.if(gate, (asServerDue) => bodies.forEach((body) => body(asServerDue)));
     } else {
-      bodies.forEach((b) => b(ctx));
+      bodies.forEach((body) => body(asServer));
     }
   }
 }
@@ -56,7 +56,7 @@ export function emitTick(w: Wiring, node: Node, ctx: FunctionContext): void {
 function defaultDefine(
   group: Datapack,
   name: string,
-  build: (ctx: FunctionContext) => void,
+  build: (asServer: FunctionContext) => void,
 ): FunctionRef {
   const fn = group.createFunction(name);
   fn.build(build);
@@ -65,10 +65,10 @@ function defaultDefine(
 
 /** Emit one `@On` handler, resolving its latch and where its body lands. */
 function emitHandlerOf(
-  w: Wiring,
+  wiring: Wiring,
   node: Node,
   handler: EventHandler,
-  ctx: FunctionContext,
+  asServer: FunctionContext,
 ): void {
   const { instance, meta } = node;
   // Imperative handlers (addEventHandler) carry their body directly; decorator
@@ -77,22 +77,22 @@ function emitHandlerOf(
   const latch =
     handler.opts.once === false
       ? undefined
-      : w.latches.score(meta.name, handler.method!);
+      : wiring.latches.score(meta.name, handler.method!);
   // An own body is created once, and every guard calls it.
   let own: FunctionRef | undefined;
   if (handler.opts.own) {
-    const group = w.dp.root.group(
-      handler.group ?? w.graph.paths.get(node.ref)!,
+    const group = wiring.dp.root.group(
+      handler.group ?? wiring.graph.paths.get(node.ref)!,
     );
     const name = ownName(handler, meta.name);
     own = instance.defineFunction
       ? instance.defineFunction(group, name, body0)
       : defaultDefine(group, name, body0);
     // The author asked for its own function, so the inliner mustn't fold it back.
-    w.dp.keep(own);
+    wiring.dp.keep(own);
   }
   const body = own ? () => own.run() : body0;
-  emitHandler(ctx, handler, latch, body);
+  emitHandler(asServer, handler, latch, body);
 }
 
 /** The name of an `own` body: `own`'s string, else the handler key without its group prefix. */
@@ -113,16 +113,16 @@ function resolveMethodBody(
   instance: DatapackModule,
   meta: ModuleMetadata,
   handler: EventHandler,
-): (c: FunctionContext) => void {
+): (asServer: FunctionContext) => void {
   const method = (
-    instance as unknown as Record<string, (c: FunctionContext) => void>
+    instance as unknown as Record<string, (asServer: FunctionContext) => void>
   )[handler.method!];
   if (typeof method !== "function") {
     throw new Error(
       `@On marked ${meta.name}.${handler.method}, which is not a method`,
     );
   }
-  return (c) => method.call(instance, c);
+  return (asServer) => method.call(instance, asServer);
 }
 
 /**
@@ -130,14 +130,14 @@ function resolveMethodBody(
  * name.
  */
 export function moduleTick(
-  w: Wiring,
+  wiring: Wiring,
   ref: ModuleRef,
   dim: Dimension | undefined,
   body: Emit,
 ): FunctionRef {
-  const name = `${w.graph.paths.get(ref)!}/tick`;
+  const name = `${wiring.graph.paths.get(ref)!}/tick`;
   // A module imported by several parents is built once and called from each.
-  const built = w.ticks.get(ref);
+  const built = wiring.ticks.get(ref);
   if (built) {
     if (built.dim !== dim) {
       throw new Error(
@@ -146,19 +146,19 @@ export function moduleTick(
     }
     return built.fn;
   }
-  const adopted = w.adopted.get(ref);
+  const adopted = wiring.adopted.get(ref);
   if (adopted) {
-    w.ticks.set(ref, { fn: adopted, dim });
+    wiring.ticks.set(ref, { fn: adopted, dim });
     adopted.build(body);
     return adopted;
   }
-  if (w.dp.functionRef(w.dp.functionName(name))) {
+  if (wiring.dp.functionRef(wiring.dp.functionName(name))) {
     throw new Error(
       `Module tick "${name}" collides with an existing function - rename the module or that function`,
     );
   }
-  const fn = w.dp.createFunction(name);
-  w.ticks.set(ref, { fn, dim });
+  const fn = wiring.dp.createFunction(name);
+  wiring.ticks.set(ref, { fn, dim });
   fn.build(body);
   return fn;
 }

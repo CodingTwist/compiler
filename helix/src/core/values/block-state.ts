@@ -11,22 +11,22 @@ export interface BlockStateVariant {
   weight?: number;
 }
 
-function variantJson(v: BlockStateVariant): Record<string, unknown> {
+function variantJson(variant: BlockStateVariant): Record<string, unknown> {
   return {
     model:
-      v.model instanceof ModelRef ? v.model.render() : normalizeId(v.model),
-    ...(v.x !== undefined ? { x: v.x } : {}),
-    ...(v.y !== undefined ? { y: v.y } : {}),
-    ...(v.uvlock ? { uvlock: true } : {}),
-    ...(v.weight !== undefined ? { weight: v.weight } : {}),
+      variant.model instanceof ModelRef ? variant.model.render() : normalizeId(variant.model),
+    ...(variant.x !== undefined ? { x: variant.x } : {}),
+    ...(variant.y !== undefined ? { y: variant.y } : {}),
+    ...(variant.uvlock ? { uvlock: true } : {}),
+    ...(variant.weight !== undefined ? { weight: variant.weight } : {}),
   };
 }
 
 /** A variant value: one model, or a weighted list Minecraft picks randomly from. */
 type VariantValue = BlockStateVariant | BlockStateVariant[];
 
-function variantValueJson(v: VariantValue): unknown {
-  return Array.isArray(v) ? v.map(variantJson) : variantJson(v);
+function variantValueJson(value: VariantValue): unknown {
+  return Array.isArray(value) ? value.map(variantJson) : variantJson(value);
 }
 
 /**
@@ -50,8 +50,8 @@ export class BlockState {
   }
 
   /** Map a single blockstate string to a variant (repeatable). */
-  variant(state: string, v: VariantValue): this {
-    this.variantMap[state] = v;
+  variant(state: string, value: VariantValue): this {
+    this.variantMap[state] = value;
     return this;
   }
 
@@ -72,8 +72,8 @@ export class BlockState {
     if (this.rawJson) return this.rawJson;
     if (this.multipartList.length) return { multipart: this.multipartList };
     const variants: Record<string, unknown> = {};
-    for (const [state, v] of Object.entries(this.variantMap)) {
-      variants[state] = variantValueJson(v);
+    for (const [state, value] of Object.entries(this.variantMap)) {
+      variants[state] = variantValueJson(value);
     }
     return { variants };
   }

@@ -104,7 +104,7 @@ export class DatapackData extends DatapackTags {
    * Emits the advancement and a reward function that revokes it first, so the event re-arms
    * even when `body` returns early:
    *
-   *   dp.event("eat_chorus", Trigger.consumeItem(Item.CHORUS_FRUIT), (ctx) => { ... });
+   *   dp.event("eat_chorus", Trigger.consumeItem(Item.CHORUS_FRUIT), (asPlayer) => { ... });
    *
    * Pass a record of named triggers to fire on any of them. The function and advancement are
    * private and share one name. For conditions you could test on a tick, use a
@@ -113,18 +113,18 @@ export class DatapackData extends DatapackTags {
   event(
     name: string,
     trigger: Trigger | Record<string, Trigger>,
-    body: (ctx: FunctionContext) => void,
+    body: (asCaller: FunctionContext) => void,
   ): { advancement: Advancement; fn: FunctionRef } {
     const fn = this.createFunction(name);
     const path = fn.getName();
     const def = new AdvancementDef().reward(`${this.name}:${path}`);
     const criteria = trigger instanceof Trigger ? { trigger } : trigger;
-    for (const [key, t] of Object.entries(criteria)) def.criterion(key, t);
+    for (const [key, criterion] of Object.entries(criteria)) def.criterion(key, criterion);
     if (Object.keys(criteria).length > 1) def.anyOf();
     const advancement = this.advancement(path, def);
-    fn.build((ctx) => {
-      ctx.self.advancements.revoke(advancement);
-      body(ctx);
+    fn.build((asCaller) => {
+      asCaller.self.advancements.revoke(advancement);
+      body(asCaller);
     });
     return { advancement, fn };
   }

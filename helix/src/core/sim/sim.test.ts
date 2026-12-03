@@ -12,19 +12,19 @@ import { Sim } from ".";
 /** Builds a pack whose tick writes `#out` from `#a` and `#b`, runs one tick, and reads it back. */
 function tickOnce(
   version: VersionProfile,
-  a: number,
-  b: number,
-  formula: (a: Score, b: Score) => ReturnType<typeof math>,
+  left: number,
+  right: number,
+  formula: (score: Score, other: Score) => ReturnType<typeof math>,
 ) {
   const dp = new Datapack("test", version);
   const obj = dp.objective("x");
-  const [sa, sb, out] = ["#a", "#b", "#out"].map((n) =>
-    obj.score(ScoreTarget(n)),
+  const [sa, sb, out] = ["#a", "#b", "#out"].map((holder) =>
+    obj.score(ScoreTarget(holder)),
   );
   dp.tick(() => formula(sa, sb).into(out));
   const sim = new Sim(buildDatapack(dp));
-  sim.setScore("#a", "x", a);
-  sim.setScore("#b", "x", b);
+  sim.setScore("#a", "x", left);
+  sim.setScore("#b", "x", right);
   sim.tick();
   return { sim, out: sim.score("#out", "x") };
 }
@@ -90,7 +90,7 @@ describe("Sim", () => {
     );
     const [x, y, z] = sim.entities[1].nbt.Pos as number[];
     // Yaw 90 faces -x, so left is +z.
-    expect([x, y, z].map((v) => +v.toFixed(6))).toEqual([-2, 71.62, 1]);
+    expect([x, y, z].map((coord) => +coord.toFixed(6))).toEqual([-2, 71.62, 1]);
   });
 
   it("fails a /compute with a bare whole number past int range, like the game's parser", () => {
@@ -110,31 +110,31 @@ describe("Sim", () => {
     const cases: [
       number,
       number,
-      (a: Score, b: Score) => ReturnType<typeof math>,
+      (score: Score, other: Score) => ReturnType<typeof math>,
       number,
     ][] = [
-      [7, -3, (a, b) => math`${a} * ${b} + 2`, -19],
-      [-7, 2, (a, b) => math`${a} / ${b}`, -4],
-      [-7, 2, (a, b) => math`${a} % ${b}`, 1],
-      [9, 4, (a, b) => math`min(${a}, ${b}) - abs(${b} - ${a})`, -1],
+      [7, -3, (score, other) => math`${score} * ${other} + 2`, -19],
+      [-7, 2, (score, other) => math`${score} / ${other}`, -4],
+      [-7, 2, (score, other) => math`${score} % ${other}`, 1],
+      [9, 4, (score, other) => math`min(${score}, ${other}) - abs(${other} - ${score})`, -1],
     ];
-    for (const [a, b, f, want] of cases) {
-      expect(tickOnce(v1_21_4, a, b, f).out).toBe(want);
-      expect(tickOnce(v26_3, a, b, f).out).toBe(want);
+    for (const [left, right, formula, want] of cases) {
+      expect(tickOnce(v1_21_4, left, right, formula).out).toBe(want);
+      expect(tickOnce(v26_3, left, right, formula).out).toBe(want);
     }
   });
 
   it("fails a /compute that overflows an int, where scoreboard operations wrap", () => {
     const dp = new Datapack("test", v26_3);
-    const [a, out] = ["#a", "#out"].map((n) =>
-      dp.objective("x").score(ScoreTarget(n)),
+    const [score, out] = ["#a", "#out"].map((holder) =>
+      dp.objective("x").score(ScoreTarget(holder)),
     );
-    dp.tick((ctx) => {
-      a.set(65536);
-      ctx
+    dp.tick((asServer) => {
+      score.set(65536);
+      asServer
         .execute()
         .storeResultScore(out)
-        .run((b) => b.compute().defaultInteger(i.mul(i.score(a), i.score(a))));
+        .run((asServerStoring) => asServerStoring.compute().defaultInteger(i.mul(i.score(score), i.score(score))));
     });
     const sim = new Sim(buildDatapack(dp));
     sim.tick();
@@ -147,7 +147,7 @@ describe("Sim", () => {
 
   it("does /compute float maths in 32-bit floats", () => {
     // 16777217 isn't a float, so it rounds to 16777216 on the way in: 25165824, not 25165825.
-    expect(tickOnce(v26_3, 16777217, 0, (a) => math`${a} * 1.5`).out).toBe(
+    expect(tickOnce(v26_3, 16777217, 0, (score) => math`${score} * 1.5`).out).toBe(
       25165824,
     );
   });
@@ -197,9 +197,9 @@ describe("Sim", () => {
     sim.run(
       "execute positioned 1 2 3 summon minecraft:marker run tag @s add fresh",
     );
-    const [m] = sim.entities;
-    expect(m.nbt.Pos).toEqual([1, 2, 3]);
-    expect([...m.tags]).toEqual(["fresh"]);
+    const [entity] = sim.entities;
+    expect(entity.nbt.Pos).toEqual([1, 2, 3]);
+    expect([...entity.tags]).toEqual(["fresh"]);
   });
 
   it("returns from a function and reads its result", () => {
@@ -226,7 +226,7 @@ describe("Sim", () => {
 
   it("rolls uniform providers within their bounds", () => {
     const sim = new Sim(new Map());
-    for (let n = 0; n < 50; n++) {
+    for (let run = 0; run < 50; run++) {
       sim.run(
         'execute store result score #i x run compute default integer {"type":"uniform","min":3,"max":5}',
       );

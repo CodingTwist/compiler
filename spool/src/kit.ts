@@ -19,39 +19,39 @@ const installed = new Set<string>();
  */
 export function installKit(plugins: KitPlugin[]): void {
   const pending = new Map<string, KitPlugin>();
-  for (const p of plugins) if (!pending.has(p.name)) pending.set(p.name, p);
+  for (const plugin of plugins) if (!pending.has(plugin.name)) pending.set(plugin.name, plugin);
 
   const order: KitPlugin[] = [];
   const visiting = new Set<string>();
   const done = new Set<string>();
 
-  const visit = (p: KitPlugin): void => {
-    if (done.has(p.name)) return;
-    if (visiting.has(p.name)) {
-      throw new Error(`spool: dependency cycle through "${p.name}"`);
+  const visit = (plugin: KitPlugin): void => {
+    if (done.has(plugin.name)) return;
+    if (visiting.has(plugin.name)) {
+      throw new Error(`spool: dependency cycle through "${plugin.name}"`);
     }
-    visiting.add(p.name);
-    for (const depName of p.deps ?? []) {
+    visiting.add(plugin.name);
+    for (const depName of plugin.deps ?? []) {
       if (installed.has(depName)) continue; // satisfied by an earlier install
       const dep = pending.get(depName);
       if (!dep) {
         throw new Error(
-          `spool: plugin "${p.name}" depends on "${depName}", ` +
+          `spool: plugin "${plugin.name}" depends on "${depName}", ` +
             `which was not provided to installKit()`,
         );
       }
       visit(dep);
     }
-    visiting.delete(p.name);
-    done.add(p.name);
-    order.push(p);
+    visiting.delete(plugin.name);
+    done.add(plugin.name);
+    order.push(plugin);
   };
 
-  for (const p of pending.values()) visit(p);
+  for (const plugin of pending.values()) visit(plugin);
 
-  for (const p of order) {
-    if (installed.has(p.name)) continue;
-    p.install();
-    installed.add(p.name);
+  for (const plugin of order) {
+    if (installed.has(plugin.name)) continue;
+    plugin.install();
+    installed.add(plugin.name);
   }
 }

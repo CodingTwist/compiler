@@ -2,15 +2,15 @@
 
 ```ts
 ctx
-  .if(s.greaterThan(20), (b) => {
-    b.say("High");
-    b.say("Very");
+  .if(s.greaterThan(20), (asCallerIf) => {
+    asCallerIf.say("High");
+    asCallerIf.say("Very");
   })
-  .elif(s.equal(4), (b) => {
-    b.say("Medium");
-    b.say("Four");
+  .elif(s.equal(4), (asCallerElif) => {
+    asCallerElif.say("Medium");
+    asCallerElif.say("Four");
   })
-  .else((b) => b.say("Low"));
+  .else((asCallerElse) => asCallerElse.say("Low"));
 ```
 
 ```text

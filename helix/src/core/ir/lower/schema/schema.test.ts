@@ -32,37 +32,37 @@ describe("LootFunction.of", () => {
   });
 
   it("writes its condition as a list before 26.3 and alone from 26.3", () => {
-    const f = LootFunction.of("furnace_smelt", {
+    const lootFunction = LootFunction.of("furnace_smelt", {
       condition: Predicate.killedByPlayer(),
     });
-    expect(lootFunctionJson(f, v1_21_4)).toEqual({
+    expect(lootFunctionJson(lootFunction, v1_21_4)).toEqual({
       function: "minecraft:furnace_smelt",
       conditions: [{ condition: "minecraft:killed_by_player" }],
     });
-    expect(lootFunctionJson(f, v26_3)).toEqual({
+    expect(lootFunctionJson(lootFunction, v26_3)).toEqual({
       type: "minecraft:furnace_smelt",
       condition: { type: "minecraft:killed_by_player" },
     });
   });
 
   it("picks a dispatch case by its key", () => {
-    const f = LootFunction.of("apply_bonus", {
+    const lootFunction = LootFunction.of("apply_bonus", {
       enchantment: "minecraft:fortune",
       formula: "uniform_bonus_count",
       parameters: { bonusMultiplier: 2 },
     });
-    expect(lootFunctionJson(f, v1_21_4)).toMatchObject({
+    expect(lootFunctionJson(lootFunction, v1_21_4)).toMatchObject({
       formula: "uniform_bonus_count",
       parameters: { bonusMultiplier: 2 },
     });
   });
 
   it("lowers nested items and functions with their own lowerers", () => {
-    const f = LootFunction.of("filtered", {
+    const lootFunction = LootFunction.of("filtered", {
       itemFilter: Item.STICK,
       onPass: LootFunction.setCount(2),
     });
-    expect(lootFunctionJson(f, v26_3)).toEqual({
+    expect(lootFunctionJson(lootFunction, v26_3)).toEqual({
       type: "minecraft:filtered",
       item_filter: { items: "minecraft:stick" },
       on_pass: { type: "minecraft:set_count", count: 2 },
@@ -126,10 +126,10 @@ describe("Predicate.of", () => {
   });
 
   it("nests predicates", () => {
-    const p = Predicate.of("inverted", {
+    const predicate = Predicate.of("inverted", {
       term: Predicate.of("weather_check", { thundering: true }),
     });
-    expect(predicateJson(p, v26_3)).toEqual({
+    expect(predicateJson(predicate, v26_3)).toEqual({
       type: "minecraft:inverted",
       term: { type: "minecraft:weather_check", thundering: true },
     });
@@ -137,8 +137,8 @@ describe("Predicate.of", () => {
 });
 
 describe("Item.set", () => {
-  const stack = (i: ReturnType<typeof Item>, v: typeof v26_3) =>
-    itemStack(i, v);
+  const stack = (i: ReturnType<typeof Item>, version: typeof v26_3) =>
+    itemStack(i, version);
 
   it("writes a typed component in stack and predicate form", () => {
     const i = Item.STICK.set("max_damage", 5);

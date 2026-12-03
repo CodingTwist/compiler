@@ -20,39 +20,39 @@ export const fail = (why: string): never => {
 
 /** Reads `~ ~1 5` relative to the source position, or `^ ^ ^2` along the source's rotation. */
 export function parsePos(
-  t: string[],
+  words: string[],
   at: V3,
   src?: Pick<SimSource, "rot" | "eyes">,
 ): V3 {
-  if (t[0].startsWith("^")) {
-    const [left, up, forward] = t.map((c) => +(c.slice(1) || 0));
-    const [yaw, pitch] = (src?.rot ?? [0, 0]).map((d) => (d * Math.PI) / 180);
-    const f = [
+  if (words[0].startsWith("^")) {
+    const [left, up, forward] = words.map((word) => +(word.slice(1) || 0));
+    const [yaw, pitch] = (src?.rot ?? [0, 0]).map((degrees) => (degrees * Math.PI) / 180);
+    const forwardAxis = [
       -Math.sin(yaw) * Math.cos(pitch),
       -Math.sin(pitch),
       Math.cos(yaw) * Math.cos(pitch),
     ];
-    const u = [
+    const upAxis = [
       -Math.sin(yaw) * Math.sin(pitch),
       Math.cos(pitch),
       Math.cos(yaw) * Math.sin(pitch),
     ];
-    const l = [Math.cos(yaw), 0, Math.sin(yaw)];
+    const leftAxis = [Math.cos(yaw), 0, Math.sin(yaw)];
     // Players' eyes; other entities' eye heights aren't modelled.
     const base = src?.eyes ? [at[0], at[1] + 1.62, at[2]] : at;
     return [0, 1, 2].map(
-      (i) => base[i] + l[i] * left + u[i] * up + f[i] * forward,
+      (i) => base[i] + leftAxis[i] * left + upAxis[i] * up + forwardAxis[i] * forward,
     ) as V3;
   }
   return [0, 1, 2].map((i) =>
-    t[i].startsWith("~") ? at[i] + +(t[i].slice(1) || 0) : +t[i],
+    words[i].startsWith("~") ? at[i] + +(words[i].slice(1) || 0) : +words[i],
   ) as V3;
 }
 
 /** The score holders a holder argument names: `@s`, a selector, or a fake player. */
 export function holders(sim: Sim, arg: string, src: SimSource): string[] {
   return arg.startsWith("@")
-    ? select(sim.entities, arg, src).map((e) => e.uuid)
+    ? select(sim.entities, arg, src).map((entity) => entity.uuid)
     : [arg];
 }
 
@@ -65,116 +65,116 @@ export function one(sim: Sim, arg: string, src: SimSource): SimEntity {
 }
 
 export function runCommand(sim: Sim, line: string, src: SimSource): number {
-  const t = splitArgs(line);
+  const words = splitArgs(line);
   // As in game: `execute` is charged per clause, `function` as the call it makes, and `return run` not at all.
   if (
-    t[0] !== "execute" &&
-    t[0] !== "function" &&
-    !(t[0] === "return" && t[1] === "run")
+    words[0] !== "execute" &&
+    words[0] !== "function" &&
+    !(words[0] === "return" && words[1] === "run")
   )
     sim.charge();
-  switch (t[0]) {
+  switch (words[0]) {
     case "function": {
-      if (t[2] === undefined) return sim.call(t[1], src);
+      if (words[2] === undefined) return sim.call(words[1], src);
       const args =
-        t[2] === "with"
-          ? getPath(dataTarget(sim, t[3], t[4], src), t[5] ?? "{}")
-          : parseSnbt(t[2]);
+        words[2] === "with"
+          ? getPath(dataTarget(sim, words[3], words[4], src), words[5] ?? "{}")
+          : parseSnbt(words[2]);
       if (args === undefined || typeof args !== "object" || Array.isArray(args))
         return fail(`no macro arguments for ${line}`);
-      return sim.call(t[1], src, args);
+      return sim.call(words[1], src, args);
     }
     case "return":
-      if (t[1] === "run")
-        throw new Return(runCommand(sim, t.slice(2).join(" "), src));
-      if (t[1] === "fail") throw new Return(0);
-      throw new Return(+t[1]);
+      if (words[1] === "run")
+        throw new Return(runCommand(sim, words.slice(2).join(" "), src));
+      if (words[1] === "fail") throw new Return(0);
+      throw new Return(+words[1]);
     case "execute":
-      return execute(sim, t.slice(1), src);
+      return execute(sim, words.slice(1), src);
     case "scoreboard":
-      return scoreboard(sim, t, src);
+      return scoreboard(sim, words, src);
     case "tag": {
-      const targets = select(sim.entities, t[1], src);
-      for (const e of targets) {
-        if (t[2] === "add") e.tags.add(t[3]);
-        else e.tags.delete(t[3]);
+      const targets = select(sim.entities, words[1], src);
+      for (const entity of targets) {
+        if (words[2] === "add") entity.tags.add(words[3]);
+        else entity.tags.delete(words[3]);
       }
       return targets.length;
     }
     case "data":
-      return data(sim, t, src);
+      return data(sim, words, src);
     case "summon": {
-      const pos = t.length > 2 ? parsePos(t.slice(2, 5), src.at) : src.at;
-      sim.summon(t[1], pos, t[5] ? (parseSnbt(t[5]) as Compound) : {});
+      const pos = words.length > 2 ? parsePos(words.slice(2, 5), src.at) : src.at;
+      sim.summon(words[1], pos, words[5] ? (parseSnbt(words[5]) as Compound) : {});
       return 1;
     }
     case "kill": {
-      const targets = select(sim.entities, t[1] ?? "@s", src);
-      targets.forEach((e) => sim.kill(e));
+      const targets = select(sim.entities, words[1] ?? "@s", src);
+      targets.forEach((entity) => sim.kill(entity));
       return targets.length;
     }
     case "compute": {
-      if (t[1] !== "default") throw new Error(`unsupported: ${line}`);
+      if (words[1] !== "default") throw new Error(`unsupported: ${line}`);
       const source = computeSource(sim, src);
-      if (t[2] === "integer") return evalInt(parseProvider(t[3]), source);
-      const v =
-        evalFloat(parseProvider(t[3]), source) *
-        Math.fround(t[4] === undefined ? 1 : +t[4]);
-      return Number.isFinite(v)
-        ? Math.floor(Math.fround(v))
-        : fail(`not finite: ${v}`);
+      if (words[2] === "integer") return evalInt(parseProvider(words[3]), source);
+      const value =
+        evalFloat(parseProvider(words[3]), source) *
+        Math.fround(words[4] === undefined ? 1 : +words[4]);
+      return Number.isFinite(value)
+        ? Math.floor(Math.fround(value))
+        : fail(`not finite: ${value}`);
     }
     case "teleport":
     case "tp": {
       // Rotation (`facing ...`, yaw pitch) isn't tracked.
-      if (t.length === 3)
+      if (words.length === 3)
         throw new Error(`unsupported teleport to an entity: ${line}`);
-      const own = t.length === 4;
+      const own = words.length === 4;
       const targets = own
         ? src.self
           ? [src.self]
           : []
-        : select(sim.entities, t[1], src);
-      const pos = parsePos(own ? t.slice(1, 4) : t.slice(2, 5), src.at);
-      for (const e of targets) e.nbt.Pos = [...pos];
+        : select(sim.entities, words[1], src);
+      const pos = parsePos(own ? words.slice(1, 4) : words.slice(2, 5), src.at);
+      for (const entity of targets) entity.nbt.Pos = [...pos];
       return targets.length;
     }
     case "setblock":
-      if (t[5] && t[5] !== "replace") throw new Error(`unsupported: ${line}`);
-      sim.setBlock(parsePos(t.slice(1, 4), src.at), t[4]);
+      if (words[5] && words[5] !== "replace") throw new Error(`unsupported: ${line}`);
+      sim.setBlock(parsePos(words.slice(1, 4), src.at), words[4]);
       return 1;
     case "fill": {
-      if (t[8] && t[8] !== "replace") throw new Error(`unsupported: ${line}`);
-      const [a, b] = [
-        parsePos(t.slice(1, 4), src.at),
-        parsePos(t.slice(4, 7), src.at),
-      ].map((p) => p.map(Math.floor));
+      if (words[8] && words[8] !== "replace") throw new Error(`unsupported: ${line}`);
+      const [from, to] = [
+        parsePos(words.slice(1, 4), src.at),
+        parsePos(words.slice(4, 7), src.at),
+      ].map((corner) => corner.map(Math.floor));
       const [lo, hi] = [
-        a.map((v, i) => Math.min(v, b[i])),
-        a.map((v, i) => Math.max(v, b[i])),
+        from.map((value, i) => Math.min(value, to[i])),
+        from.map((value, i) => Math.max(value, to[i])),
       ];
       const count =
         (hi[0] - lo[0] + 1) * (hi[1] - lo[1] + 1) * (hi[2] - lo[2] + 1);
       if (count > 32768) fail(`too many blocks: ${count}`);
       for (let x = lo[0]; x <= hi[0]; x++)
         for (let y = lo[1]; y <= hi[1]; y++)
-          for (let z = lo[2]; z <= hi[2]; z++) sim.setBlock([x, y, z], t[7]);
+          for (let z = lo[2]; z <= hi[2]; z++) sim.setBlock([x, y, z], words[7]);
       return count;
     }
     case "schedule":
-      return schedule(sim, t);
+      return schedule(sim, words);
     case "random": {
       const [lo, hi] = (
-        /^(-?\d+)\.\.(-?\d+)$/.exec(t[2] ?? "") ?? fail(`unsupported: ${line}`)
+        /^(-?\d+)\.\.(-?\d+)$/.exec(words[2] ?? "") ?? fail(`unsupported: ${line}`)
       )
         .slice(1)
         .map(Number);
-      if (t[1] !== "value" || t.length > 3)
+      if (words[1] !== "value" || words.length > 3)
         throw new Error(`unsupported: ${line}`);
       return lo + Math.floor(Math.random() * (hi - lo + 1));
     }
     case "time":
-      if (t[1] !== "query" || t[2] !== "gametime")
+      if (words[1] !== "query" || words[2] !== "gametime")
         throw new Error(`unsupported: ${line}`);
       return sim.gametime;
     case "say":
@@ -199,13 +199,13 @@ export function runCommand(sim: Sim, line: string, src: SimSource): number {
 const TICKS: Record<string, number> = { t: 1, s: 20, d: 24000 };
 
 /** `schedule function <id> <time> [append|replace]` and `schedule clear <id>`. */
-function schedule(sim: Sim, t: string[]): number {
-  if (t[1] === "clear") return sim.unschedule(t[2]);
-  const [, n, unit] =
-    /^([\d.]+)([tsd]?)$/.exec(t[3]) ?? fail(`bad time: ${t[3]}`);
-  const ticks = Math.round(+n * (TICKS[unit] ?? 1));
+function schedule(sim: Sim, words: string[]): number {
+  if (words[1] === "clear") return sim.unschedule(words[2]);
+  const [, amount, unit] =
+    /^([\d.]+)([tsd]?)$/.exec(words[3]) ?? fail(`bad time: ${words[3]}`);
+  const ticks = Math.round(+amount * (TICKS[unit] ?? 1));
   if (ticks < 1) fail("time must be positive");
-  sim.schedule(t[2], ticks, t[4] !== "append");
+  sim.schedule(words[2], ticks, words[4] !== "append");
   return 1;
 }
 
@@ -217,8 +217,8 @@ const computeSource = (sim: Sim, src: SimSource) => ({
         : undefined
       : sim.score(holder, objective),
   storage: (id: string, path: string) => {
-    const v = getPath(sim.storage(id), path);
-    return typeof v === "number" ? v : undefined;
+    const tag = getPath(sim.storage(id), path);
+    return typeof tag === "number" ? tag : undefined;
   },
   provider: (registry: string, id: string) => {
     const [ns, path] = id.includes(":") ? id.split(":") : ["minecraft", id];

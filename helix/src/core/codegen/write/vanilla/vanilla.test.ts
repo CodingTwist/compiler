@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { decodePng, encodePng, itemIcon, type Jar } from ".";
 
 const jar = (files: Record<string, unknown>): Jar => ({
-  read: (f) => (f in files ? Buffer.from(JSON.stringify(files[f])) : undefined),
+  read: (file) => (file in files ? Buffer.from(JSON.stringify(files[file])) : undefined),
 });
 
 describe("vanilla textures", () => {

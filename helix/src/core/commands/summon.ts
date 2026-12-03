@@ -33,12 +33,12 @@ declare module "../frontend/context" {
       entity: EntityType,
       pos: Pos | undefined,
       nbt: Nbt | undefined,
-      body: (ctx: FunctionContext) => void,
+      body: (asCaller: FunctionContext) => void,
     ): void;
     summon(
       nbt: IdentifiedEntityNbt,
       pos: Pos | undefined,
-      body: (ctx: FunctionContext) => void,
+      body: (asCaller: FunctionContext) => void,
     ): void;
   }
 }
@@ -47,8 +47,8 @@ FunctionContext.prototype.summon = function (
   this: FunctionContext,
   entity: EntityType | IdentifiedEntityNbt,
   pos?: Pos,
-  nbt?: Nbt | ((ctx: FunctionContext) => void),
-  body?: (ctx: FunctionContext) => void,
+  nbt?: Nbt | ((asCaller: FunctionContext) => void),
+  body?: (asCaller: FunctionContext) => void,
 ): SummonBuilder | void {
   // The one-argument form: the concept carries the id, so shift it into place.
   if (entity instanceof EntityNbtValue) {
@@ -74,21 +74,21 @@ FunctionContext.prototype.summon = function (
 } as FunctionContext["summon"];
 
 function summonWith(
-  ctx: FunctionContext,
+  asCaller: FunctionContext,
   type: EntityType,
   pos: Pos | undefined,
   nbt: Nbt | undefined,
-  body: (ctx: FunctionContext) => void,
+  body: (asCaller: FunctionContext) => void,
 ): void {
   if (nbt instanceof EntityNbtValue && nbt.fields.passengers !== undefined)
     throw new Error(
       "ctx.summon: passengers only apply at spawn, so they can't go with a body",
     );
   if (nbt) warnRawEntityNbt(nbt, type.render());
-  const chain = ctx.execute();
+  const chain = asCaller.execute();
   if (pos) chain.positioned(pos);
-  chain.summon(type).run((c) => {
-    if (nbt) c.self.data.mergeAll(nbt);
-    body(c);
+  chain.summon(type).run((asCallerSummoned) => {
+    if (nbt) asCallerSummoned.self.data.mergeAll(nbt);
+    body(asCallerSummoned);
   });
 }

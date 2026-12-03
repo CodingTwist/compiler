@@ -40,7 +40,7 @@ describe("version errors", () => {
       "swap",
       new ItemModifier().apply(LootFunction.setItem(Item.STICK)),
     );
-    expect(errorsOf(dp).map((e) => e.message)).toEqual([
+    expect(errorsOf(dp).map((problem) => problem.message)).toEqual([
       `Loot function minecraft:set_item isn't supported until Minecraft 1.21.4 (this pack targets 1.20.4)`,
       `"minecraft:creaking" in tag entity_type/hostile isn't supported until Minecraft 1.21.4 (this pack targets 1.20.4)`,
     ]);
@@ -58,12 +58,12 @@ describe("version errors", () => {
     );
     dp.blockTag("soft", [Block.FIREFLY_BUSH]);
     const errors = errorsOf(dp);
-    expect(errors.map((e) => e.message)).toEqual([
+    expect(errors.map((problem) => problem.message)).toEqual([
       "Item.itemName() isn't supported until Minecraft 1.20.5 (this pack targets 1.20.4)",
       `"minecraft:firefly_bush" in tag block/soft isn't supported until Minecraft 26.1.2 (this pack targets 1.20.4)`,
     ]);
-    for (const e of errors)
-      expect(e.source).toMatch(/build-errors\.test\.ts:\d+:\d+$/);
+    for (const problem of errors)
+      expect(problem.source).toMatch(/build-errors\.test\.ts:\d+:\d+$/);
   });
 });
 

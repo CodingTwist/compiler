@@ -15,13 +15,13 @@ export interface BallisticOptions extends LaunchOptions, ShellOptions {}
 
 /** Solve `from -> to` now and emit the `/summon` that performs it. */
 export function emitStaticShot(
-  ctx: FunctionContext,
+  asCaller: FunctionContext,
   from: Vec3,
   to: Vec3,
   opts: BallisticOptions = {},
 ): LaunchSolution {
   const solution = solveLaunch(from, to, opts);
-  summonShell(ctx, Pos(...from), {
+  summonShell(asCaller, Pos(...from), {
     shell: opts.shell,
     // Six decimals is ~1e-6 blocks/tick, far below the tick granularity of the shot.
     motion: solution.velocity.map(round6),

@@ -28,6 +28,6 @@ export function leakyItem(
     "leaky-item",
     line,
     i,
-    `${stack[1]} ${uses.map((u) => WHAT[u]).join(", ")}; use a base with no vanilla uses`,
+    `${stack[1]} ${uses.map((use) => WHAT[use]).join(", ")}; use a base with no vanilla uses`,
   );
 }

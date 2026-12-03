@@ -29,8 +29,8 @@ import { Datapack, v26_2 } from "@helix-mc/helix";
 const dp = new Datapack("demo", v26_2);
 
 const load = dp.createFunction("load");
-load.build((ctx) => {
-  ctx.say("hello from helix");
+load.build((asServer) => {
+  asServer.say("hello from helix");
 });
 ```
 
@@ -80,9 +80,9 @@ import { Datapack, v26_2, Pos, Block } from "@helix-mc/helix";
 const dp = new Datapack("demo", v26_2);
 
 const platform = dp.createFunction("platform");
-platform.build((ctx) => {
-  ctx.fill(Pos.rel(-2, 0, -2), Pos.rel(2, 0, 2), Block.STONE);
-  ctx.setblock(Pos.here().offset(0, 1, 0), Block.AIR);
+platform.build((asCaller) => {
+  asCaller.fill(Pos.rel(-2, 0, -2), Pos.rel(2, 0, 2), Block.STONE);
+  asCaller.setblock(Pos.here().offset(0, 1, 0), Block.AIR);
 });
 ```
 
@@ -102,11 +102,11 @@ const dp = new Datapack("demo", v26_2);
 const score = dp.objective("score");
 
 const reward = dp.createFunction("reward");
-reward.build((ctx) => {
+reward.build((asCaller) => {
   const points = score.score(ScoreTarget("total"));
-  ctx.if(points.greaterThan(9), (ctx) => {
-    ctx.say("high score!");
-    points.set(0, ctx);
+  asCaller.if(points.greaterThan(9), (asCallerIf) => {
+    asCallerIf.say("high score!");
+    points.set(0, asCallerIf);
   });
 });
 ```

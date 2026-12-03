@@ -11,7 +11,7 @@ export type ArgValue = string | number;
 type ArgRenderer = (
   value: ArgInput,
   version: VersionProfile,
-  ctx?: CodegenContext,
+  codegen?: CodegenContext,
 ) => string;
 
 // Set by ir/lower/render; importing it here would close an import cycle through commands/.
@@ -40,10 +40,10 @@ export function setContextChecker(fn: ContextChecker): void {
 export function renderArg(
   value: ArgInput,
   version: VersionProfile,
-  ctx?: CodegenContext,
+  codegen?: CodegenContext,
 ): string {
   if (!renderer) throw new Error("No argument renderer; import ir/lower first");
-  return renderer(value, version, ctx);
+  return renderer(value, version, codegen);
 }
 
 /**
@@ -101,7 +101,7 @@ export function buildTokens(version: VersionProfile, tokens: Token[]): string {
       // Does any later token still need a slot? (raw tails end validation.)
       const moreFollow = tokens
         .slice(i + 1)
-        .some((t) => t.kind === "arg" || t.kind === "literal");
+        .some((token) => token.kind === "arg" || token.kind === "literal");
       const argEntry = pickArgChild(node, moreFollow);
       if (!argEntry) {
         throw new Error(

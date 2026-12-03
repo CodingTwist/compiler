@@ -32,7 +32,7 @@ const shooterModel = dp.model(
   Model.item(dp.texture("item/web_shooter")),
 );
 
-dp.createFunction("give_shooter").build((ctx) => {
+dp.createFunction("give_shooter").build((asCaller) => {
   Selector.nearest().inventory.give(
     Item.CARROT_ON_A_STICK.named("Web Shooter").model(shooterModel),
   );

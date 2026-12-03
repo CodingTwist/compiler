@@ -22,7 +22,7 @@ export interface LoopParts {
   advance?: Detector;
   init?: ASTNode[];
   /** Runs after the body in each pass, before the recursion. */
-  tail?: (ctx: FunctionContext) => void;
+  tail?: (asCaller: FunctionContext) => void;
   /** Built from the resolved condition, so a Detector is only applied once. */
   unroll?: (condition: ExpressionNode) => Unroll | undefined;
   /** Extra condition the loop form checks, e.g. a pass counter. */
@@ -34,9 +34,9 @@ export interface LoopParts {
  * @internal
  */
 export function buildLoop(
-  ctx: FunctionContext,
+  asCaller: FunctionContext,
   cond: Condition,
-  body: (ctx: FunctionContext) => void,
+  body: (asCaller: FunctionContext) => void,
   parts: LoopParts,
 ): {
   step: IfElseNode;
@@ -44,8 +44,8 @@ export function buildLoop(
   loopCtx: FunctionContext;
 } {
   const child = (fn: FunctionNode): FunctionContext =>
-    new (ctx.constructor as new (fn: FunctionNode) => FunctionContext)(fn);
-  const loop = ctx.createChildFunction("while");
+    new (asCaller.constructor as new (fn: FunctionNode) => FunctionContext)(fn);
+  const loop = asCaller.createChildFunction("while");
   const loopCtx = child(loop);
   // Resolved once: a Detector may mutate the selectors it's given.
   const shift = parts.advance
@@ -55,17 +55,17 @@ export function buildLoop(
   const call = (target: FunctionNode, guard: Clause[] = []): IfElseNode => {
     const fn = loopCtx.createChildFunction("again");
     // `return run` so a value returned deeper reaches the loop's caller.
-    runInContext(child(fn), (c) => c.returnRun((x) => x.emit(target)));
+    runInContext(child(fn), (asFn) => asFn.returnRun((x) => x.emit(target)));
     return new IfElseNode(new ClausesNode([...shift, ...guard]), fn);
   };
 
   const pass = loopCtx.createChildFunction("pass");
   let bodyEnd = 0;
-  runInContext(child(pass), (c) => {
-    body(c);
+  runInContext(child(pass), (asPass) => {
+    body(asPass);
     bodyEnd = pass.nodes.length;
-    parts.tail?.(c);
-    c.emit(call(loop));
+    parts.tail?.(asPass);
+    asPass.emit(call(loop));
   });
 
   const condition = resolveCondition(loopCtx, cond);
@@ -77,13 +77,13 @@ export function buildLoop(
   let selfCall: LoopNode["selfCall"];
   if (chains.length === 1) {
     const enter = loopCtx.createChildFunction("enter");
-    runInContext(child(enter), (c) => c.emit(pass));
+    runInContext(child(enter), (asEnter) => asEnter.emit(pass));
     selfCall = {
       enter: new IfElseNode(checked, enter),
       again: call(pass, chains[0]),
     };
   }
-  ctx.emit(
+  asCaller.emit(
     new LoopNode(
       loop,
       step,

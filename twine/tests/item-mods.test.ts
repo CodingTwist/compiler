@@ -44,11 +44,11 @@ describe("Bench", () => {
     @Module({ name: "wands", imports: [Wand, Wandsmith] })
     class Wands {
       @OnTap(Wand)
-      cast(ctx: FunctionContext) {
-        ctx
+      cast(asCaller: FunctionContext) {
+        asCaller
           .execute()
           .ifItems(Selector.self(), Slot.MAINHAND, fitted(Wand, FireCore))
-          .run((b) => b.say("fire"));
+          .run((asCallerReady) => asCallerReady.say("fire"));
       }
     }
     @Module({ name: "root", imports: [Wands] })
@@ -61,7 +61,7 @@ describe("Bench", () => {
       "data/test/function/wands/wandsmith/give.mcfunction",
     );
     expect(names).toContain("data/test/function/wand/give_upgrades.mcfunction");
-    expect(names.some((n) => n.endsWith("wands/flip.mcfunction"))).toBe(true);
+    expect(names.some((name) => name.endsWith("wands/flip.mcfunction"))).toBe(true);
     const all = [...files.values()].join("\n");
     expect(all).toContain('custom_data={gui:"wands.wandsmith.bench"}');
     expect(all).toContain("test:fire_core");
@@ -84,7 +84,7 @@ describe("Bench", () => {
       }
       @BenchCarry(Wandsmith)
       menu(): Partial<CarryOptions> {
-        return { tag: "wands.editing", load: (ctx) => ctx.say(this.said) };
+        return { tag: "wands.editing", load: (asCaller) => asCaller.say(this.said) };
       }
     }
     @Module({ name: "root", imports: [Wands] })

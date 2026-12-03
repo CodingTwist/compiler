@@ -8,8 +8,8 @@ import type { StoreNumType } from "../../commands/execute";
 import { math } from "./math";
 
 /** The explicit `ctx` if given, else the ambient one; NBT reads need `execute`. */
-function emitInto(ctx?: FunctionContext): FunctionContext {
-  const target = ctx ?? (currentContext() as FunctionContext | undefined);
+function emitInto(asCaller?: FunctionContext): FunctionContext {
+  const target = asCaller ?? (currentContext() as FunctionContext | undefined);
   if (!target)
     throw new Error(
       "Fixed: no active function context - pass `ctx` outside a builder callback.",
@@ -41,8 +41,8 @@ export class Fixed {
   }
 
   /** Reads the number at `path` on `who` into this, at this scale. */
-  read(who: Selector, path: NbtPath, ctx?: FunctionContext): this {
-    emitInto(ctx)
+  read(who: Selector, path: NbtPath, asCaller?: FunctionContext): this {
+    emitInto(asCaller)
       .execute()
       .storeResultScore(this.score)
       .run(() => who.data.get(path, this.scale));
@@ -55,44 +55,44 @@ export class Fixed {
     path: NbtPath,
     type: StoreNumType = "double",
     factor = 1,
-    ctx?: FunctionContext,
+    asCaller?: FunctionContext,
   ): this {
-    emitInto(ctx)
+    emitInto(asCaller)
       .execute()
       .storeResultEntity(who, path, type, factor / this.scale)
-      .run((c) => this.score.get(c));
+      .run((asCallerStoring) => this.score.get(asCallerStoring));
     return this;
   }
 
   /** `this = other` (same scale; `other` may be a raw `Score` already at this scale). */
-  assign(other: Fixed | Score, ctx?: FunctionContext): this {
-    this.score.assign(this.operand(other), ctx);
+  assign(other: Fixed | Score, asCaller?: FunctionContext): this {
+    this.score.assign(this.operand(other), asCaller);
     return this;
   }
 
   /** `this += other` - same-scale addition is just integer `+=`. */
-  add(other: Fixed | Score, ctx?: FunctionContext): this {
-    math`${this.score} + ${this.operand(other)}`.into(this.score, ctx);
+  add(other: Fixed | Score, asCaller?: FunctionContext): this {
+    math`${this.score} + ${this.operand(other)}`.into(this.score, asCaller);
     return this;
   }
 
   /** `this -= other` - same-scale subtraction is just integer `-=`. */
-  sub(other: Fixed | Score, ctx?: FunctionContext): this {
-    math`${this.score} - ${this.operand(other)}`.into(this.score, ctx);
+  sub(other: Fixed | Score, asCaller?: FunctionContext): this {
+    math`${this.score} - ${this.operand(other)}`.into(this.score, asCaller);
     return this;
   }
 
   /** Negates in place. Below 26.3 this needs a `-1` slot in `negOne`; 26.3+ ignores it. */
-  negate(negOne?: Score, ctx?: FunctionContext): this {
-    math`${this.score} * ${negOne ?? -1}`.into(this.score, ctx);
+  negate(negOne?: Score, asCaller?: FunctionContext): this {
+    math`${this.score} * ${negOne ?? -1}`.into(this.score, asCaller);
     return this;
   }
 
   /** Multiplies by a same-scale `other`, dividing the extra scale back out. */
-  mul(other: Fixed, ctx?: FunctionContext): this {
+  mul(other: Fixed, asCaller?: FunctionContext): this {
     math`${this.score} * ${other.score} / ${this.scaleScore ?? this.scale}`.into(
       this.score,
-      ctx,
+      asCaller,
     );
     return this;
   }
@@ -101,42 +101,42 @@ export class Fixed {
    * Divides by `divisor`, multiplying by the scale first so small results don't floor to
    * zero.
    */
-  divide(divisor: Fixed | Score, ctx?: FunctionContext): this {
+  divide(divisor: Fixed | Score, asCaller?: FunctionContext): this {
     math`${this.score} * ${this.scaleScore ?? this.scale} / ${this.operand(divisor)}`.into(
       this.score,
-      ctx,
+      asCaller,
     );
     return this;
   }
 
   /** Multiply by a **unitless** factor `k` (`*= k`); the scale is unchanged. */
-  gain(k: Score, ctx?: FunctionContext): this {
-    math`${this.score} * ${k}`.into(this.score, ctx);
+  gain(score: Score, asCaller?: FunctionContext): this {
+    math`${this.score} * ${score}`.into(this.score, asCaller);
     return this;
   }
 
   /**
-   * Divides by a unitless integer `k`; scale unchanged. A plain floor divide, for ratio
+   * Divides by a unitless integer `score`; scale unchanged. A plain floor divide, for ratio
    * constants.
    */
-  reduce(k: Score, ctx?: FunctionContext): this {
-    math`${this.score} / ${k}`.into(this.score, ctx);
+  reduce(score: Score, asCaller?: FunctionContext): this {
+    math`${this.score} / ${score}`.into(this.score, asCaller);
     return this;
   }
 
   /** Clamp the underlying score into `[lo, hi]` (`< hi` then `> lo`). */
-  clamp(lo: Score, hi: Score, ctx?: FunctionContext): this {
-    clampScore(this.score, lo, hi, ctx);
+  clamp(lo: Score, hi: Score, asCaller?: FunctionContext): this {
+    clampScore(this.score, lo, hi, asCaller);
     return this;
   }
 }
 
 /** `s = max(min(s, hi), lo)` - one `/compute` on 26.3+, the `< hi ; > lo` pair below it. */
 export function clampScore(
-  s: Score,
+  score: Score,
   lo: Score,
   hi: Score,
-  ctx?: FunctionContext,
+  asCaller?: FunctionContext,
 ): void {
-  math`max(min(${s}, ${hi}), ${lo})`.into(s, ctx);
+  math`max(min(${score}, ${hi}), ${lo})`.into(score, asCaller);
 }

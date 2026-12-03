@@ -21,7 +21,7 @@ import { Datapack, v26_2, Selector, text, Color } from "@helix-mc/helix";
 
 const dp = new Datapack("ui", v26_2);
 
-dp.createFunction("banner").build((ctx) => {
+dp.createFunction("banner").build((asCaller) => {
   Selector.allPlayers().sendMessage([
     text("[Trivia] ").color(Color.GOLD).bold(),
     text("round starting!").color(Color.GREEN),
@@ -44,7 +44,7 @@ import { Datapack, v26_2, Selector, text, Color, click, hover } from "@helix-mc/
 
 const dp = new Datapack("ui", v26_2);
 
-dp.createFunction("menu").build((ctx) => {
+dp.createFunction("menu").build((asCaller) => {
   Selector.allPlayers().sendMessage([
     text("[ Teleport to spawn ]")
       .color(Color.GREEN)

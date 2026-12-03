@@ -19,7 +19,7 @@ function build(
 }
 
 const speed = () => Selector.self().attribute(Attribute.MOVEMENT_SPEED);
-const A = "attribute @s minecraft:movement_speed";
+const PREFIX = "attribute @s minecraft:movement_speed";
 
 describe("attribute", () => {
   it("apply removes the modifier before adding it", () => {
@@ -31,7 +31,7 @@ describe("attribute", () => {
           ),
       ),
     ).toBe(
-      `${A} modifier remove t:speed\n${A} modifier add t:speed 0.2 add_multiplied_base`,
+      `${PREFIX} modifier remove t:speed\n${PREFIX} modifier add t:speed 0.2 add_multiplied_base`,
     );
   });
 
@@ -39,7 +39,7 @@ describe("attribute", () => {
     expect(AttributeModifier.scale(Id("t:s"), 0.85).amount).toBe(-0.15);
     expect(
       build(() => void speed().add(AttributeModifier.scale(Id("t:s"), 1.2))),
-    ).toBe(`${A} modifier add t:s 0.2 add_multiplied_base`);
+    ).toBe(`${PREFIX} modifier add t:s 0.2 add_multiplied_base`);
   });
 
   it("renders each operation and the base and get verbs", () => {
@@ -57,14 +57,14 @@ describe("attribute", () => {
       }),
     ).toBe(
       [
-        `${A} modifier add t:a 1 add_value`,
-        `${A} modifier add t:b 0.5 add_multiplied_total`,
-        `${A} modifier remove t:a`,
-        `${A} modifier value get t:b 100`,
-        `${A} base set 0.3`,
-        `${A} base reset`,
-        `${A} base get`,
-        `${A} get 10`,
+        `${PREFIX} modifier add t:a 1 add_value`,
+        `${PREFIX} modifier add t:b 0.5 add_multiplied_total`,
+        `${PREFIX} modifier remove t:a`,
+        `${PREFIX} modifier value get t:b 100`,
+        `${PREFIX} base set 0.3`,
+        `${PREFIX} base reset`,
+        `${PREFIX} base get`,
+        `${PREFIX} get 10`,
       ].join("\n"),
     );
   });

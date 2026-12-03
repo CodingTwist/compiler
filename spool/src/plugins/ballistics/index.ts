@@ -31,12 +31,12 @@ export type { LaunchOptions, LaunchSolution } from "./launch";
 /**
  * `ballistics`: fire a projectile from A so it lands on B.
  *
- * - Static, `ctx.ballistic(from, to)`: solved at build time into one exact `/summon`. Use
+ * - Static, `asCaller.ballistic(from, to)`: solved at build time into one exact `/summon`. Use
  * when
  *   both points are known.
  * - Runtime, `dp.ballisticRuntime(name)`: solved in game from live positions. Use when the
  * target moves.
- * - Aimed by look, `shoot(ctx, { shell, speed })`: fires from `@s`'s eyes along where it looks.
+ * - Aimed by look, `shoot(asPlayer, { shell, speed })`: fires from `@s`'s eyes along where it looks.
  *   A plain function; needs no install.
  *
  * The maths is in `physics.ts` and `solve.ts`. `solveLaunch` is pure and needs no install.
@@ -44,8 +44,8 @@ export type { LaunchOptions, LaunchSolution } from "./launch";
  * ```ts
  * installKit([ballistics]);
  *
- * dp.public("fire").build((ctx) => {
- *   const shot = ctx.ballistic([0, 70, 0], [120, 64, 40], { maxSpeed: 3 });
+ * dp.public("fire").build((asCaller) => {
+ *   const shot = asCaller.ballistic([0, 70, 0], [120, 64, 40], { maxSpeed: 3 });
  *   // summon minecraft:tnt 0 70 0 {fuse:41s,Motion:[2.4...d,1.7...d,0.8...d]}
  *   console.log(shot.pitch, shot.speed, shot.error);
  * });

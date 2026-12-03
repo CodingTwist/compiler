@@ -211,18 +211,18 @@ export class Trigger {
     const given = (conditions[0] ?? {}) as Record<string, unknown>;
     // Item stand-ins resolve here, at the boundary.
     const out: Record<string, unknown> = {};
-    for (const f of schema.fields) {
-      const x = given[f.name];
+    for (const field of schema.fields) {
+      const x = given[field.name];
       if (x === undefined) continue;
-      out[f.name] =
-        f.kind === "item"
+      out[field.name] =
+        field.kind === "item"
           ? asItem(x as ItemLike)
-          : f.kind === "items"
+          : field.kind === "items"
             ? (x as ItemLike[]).map(asItem)
             : x;
     }
     const unknown = Object.keys(given).filter(
-      (k) => given[k] !== undefined && !(k in out),
+      (key) => given[key] !== undefined && !(key in out),
     );
     if (unknown.length)
       throw new Error(

@@ -27,20 +27,20 @@ export interface Keyframe<T> {
 export function sample<T>(
   keys: readonly Keyframe<T>[],
   tick: number,
-  mix: (a: T, b: T, u: number) => T,
+  mix: (from: T, to: T, progress: number) => T,
 ): T {
   if (keys.length === 0) throw new Error("sample(): no keyframes.");
   if (tick <= keys[0].tick) return keys[0].value;
   const last = keys[keys.length - 1];
   if (tick >= last.tick) return last.value;
   for (let i = 0; i < keys.length - 1; i++) {
-    const a = keys[i];
-    const b = keys[i + 1];
-    if (tick >= a.tick && tick <= b.tick) {
-      if (a.ease === "step") return a.value;
-      const span = b.tick - a.tick;
-      const u = span === 0 ? 0 : (tick - a.tick) / span;
-      return mix(a.value, b.value, u);
+    const from = keys[i];
+    const to = keys[i + 1];
+    if (tick >= from.tick && tick <= to.tick) {
+      if (from.ease === "step") return from.value;
+      const span = to.tick - from.tick;
+      const progress = span === 0 ? 0 : (tick - from.tick) / span;
+      return mix(from.value, to.value, progress);
     }
   }
   return last.value;

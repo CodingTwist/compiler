@@ -43,15 +43,15 @@ describe("selector handles", () => {
   it("builds has() detectors on a copy", () => {
     const zombies = Selector.allEntities().type(EntityType.ZOMBIE);
     const dp = new Datapack("t", v26_3);
-    dp.public("f").build((ctx) => {
-      ctx.if(zombies.tags.has("boss"), () => ctx.self.tags.add("x"));
-      ctx.if(ctx.self.gamemode.is(Gamemode.CREATIVE), () =>
-        ctx.self.gamemode.set(Gamemode.SURVIVAL),
+    dp.public("f").build((asCaller) => {
+      asCaller.if(zombies.tags.has("boss"), () => asCaller.self.tags.add("x"));
+      asCaller.if(asCaller.self.gamemode.is(Gamemode.CREATIVE), () =>
+        asCaller.self.gamemode.set(Gamemode.SURVIVAL),
       );
-      ctx.if(ctx.self.advancements.has(Advancement("t:a")), () =>
-        ctx.self.advancements.revoke(Advancement("t:a")),
+      asCaller.if(asCaller.self.advancements.has(Advancement("t:a")), () =>
+        asCaller.self.advancements.revoke(Advancement("t:a")),
       );
-      ctx.if(ctx.self.team.is(Team.of("red")), () => ctx.self.team.leave());
+      asCaller.if(asCaller.self.team.is(Team.of("red")), () => asCaller.self.team.leave());
     });
     dp.report();
     const text = [...dp.files.values()].join("\n");
@@ -81,9 +81,9 @@ describe("selector handles", () => {
 
   it("checks the executor's effects with an inline predicate", () => {
     const dp = new Datapack("t", v26_3);
-    dp.public("f").build((ctx) =>
-      ctx.if(ctx.self.effects.has(MobEffect.SPEED), () =>
-        ctx.self.effects.clear(MobEffect.SPEED),
+    dp.public("f").build((asCaller) =>
+      asCaller.if(asCaller.self.effects.has(MobEffect.SPEED), () =>
+        asCaller.self.effects.clear(MobEffect.SPEED),
       ),
     );
     dp.report();
@@ -145,7 +145,7 @@ describe("selector handles", () => {
     const red = dp.team("red", { color: Color.RED, collision: "never" });
     expect(dp.team("red", { color: Color.RED, collision: "never" })).toEqual(red);
     expect(() => dp.team("red")).toThrow();
-    dp.public("f").build((ctx) => ctx.self.team.join(red));
+    dp.public("f").build((asCaller) => asCaller.self.team.join(red));
     dp.report();
     const text = [...dp.files.values()].join("\n");
     expect(text).toContain("team add red\nteam modify red color red\nteam modify red collisionRule never");

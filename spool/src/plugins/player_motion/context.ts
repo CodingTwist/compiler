@@ -28,10 +28,10 @@ export function createInternals(dp: Datapack) {
   const store = new Objective("player_motion.internal.store");
   const prevVecK = new Objective("player_motion.internal.previous_vec_k");
   const prevIn = ["x", "y", "z"].map(
-    (a) => new Objective(`player_motion.internal.previous_${a}.in`),
+    (axis) => new Objective(`player_motion.internal.previous_${axis}.in`),
   );
   const prevOut = ["x", "y", "z"].map(
-    (a) => new Objective(`player_motion.internal.previous_${a}`),
+    (axis) => new Objective(`player_motion.internal.previous_${axis}`),
   );
   const prevMethod = new Objective("player_motion.internal.previous_method");
 

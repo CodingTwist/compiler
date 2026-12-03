@@ -7,25 +7,25 @@ import {
 import type { MobParts } from "./parts";
 
 /** Emits `<mob>/summon` */
-export function registerSummon<S extends string>(m: MobParts<S>): void {
-  const fresh = `${m.name}.new`;
-  m.add(
+export function registerSummon<S extends string>(mob: MobParts<S>): void {
+  const fresh = `${mob.name}.new`;
+  mob.add(
     "summon",
-    m.fn(
+    mob.fn(
       "summon",
-      (ctx) => {
+      (asCaller) => {
         // Summoned separately and mounted, so the same rig can ride any mob.
-        ctx.summon(m.def.nbt.tagged(m.name, fresh), Pos.rel(0, 0, 0));
+        asCaller.summon(mob.def.nbt.tagged(mob.name, fresh), Pos.rel(0, 0, 0));
         // Just summoned here, so `..1` keeps the scans to nearby chunks.
         const here = Range.atMost(1);
-        m.rig.summonOn(
-          ctx,
-          () => m.mobs.tag(fresh).distance(here).limit(1),
-          onDifficultyFn(m),
+        mob.rig.summonOn(
+          asCaller,
+          () => mob.mobs.tag(fresh).distance(here).limit(1),
+          onDifficultyFn(mob),
         );
-        m.verObj.score(m.mobs.tag(fresh).distance(here)).set(m.version);
-        m.onSummon?.(ctx, () => m.mobs.tag(fresh).distance(here));
-        m.mobs.tag(fresh).distance(here).tags.remove(fresh);
+        mob.verObj.score(mob.mobs.tag(fresh).distance(here)).set(mob.version);
+        mob.onSummon?.(asCaller, () => mob.mobs.tag(fresh).distance(here));
+        mob.mobs.tag(fresh).distance(here).tags.remove(fresh);
       },
       { public: true },
     ),
@@ -34,23 +34,23 @@ export function registerSummon<S extends string>(m: MobParts<S>): void {
 
 /** `<mob>/on_difficulty`: the author's {@link MobDef.onDifficulty} for the current level, registered once. */
 export function onDifficultyFn<S extends string>(
-  m: MobParts<S>,
+  mob: MobParts<S>,
 ): FunctionRef | undefined {
-  const body = m.def.onDifficulty;
+  const body = mob.def.onDifficulty;
   if (!body) return undefined;
-  if (!m.fns.has("on_difficulty"))
-    m.add(
+  if (!mob.fns.has("on_difficulty"))
+    mob.add(
       "on_difficulty",
-      byDifficulty(m, "on_difficulty", (c, level) => body(c, m.dp, level)),
+      byDifficulty(mob, "on_difficulty", (asCallerAtLevel, level) => body(asCallerAtLevel, mob.dp, level)),
     );
-  return m.fns.get("on_difficulty");
+  return mob.fns.get("on_difficulty");
 }
 
 /** `<short>` in the mob's group: runs `body` for the pack's difficulty level, built once per level. */
 export function byDifficulty<S extends string>(
-  m: MobParts<S>,
+  mob: MobParts<S>,
   short: string,
-  body: (ctx: FunctionContext, level: Difficulty) => void,
+  body: (asCaller: FunctionContext, level: Difficulty) => void,
 ): FunctionRef {
-  return dispatchDifficulty(m.dp, short, body);
+  return dispatchDifficulty(mob.dp, short, body);
 }

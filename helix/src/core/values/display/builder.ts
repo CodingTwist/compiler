@@ -15,7 +15,7 @@ import { asItem, type ItemLike } from "../item/like";
 /** The setters and geometry of {@link DisplayValue}; each setter returns the group for chaining. */
 export class DisplayBuilder {
   readonly children: DisplayChild[] = [];
-  protected readonly s: DisplayState = {
+  protected readonly state: DisplayState = {
     pivot: [0, 0, 0],
     offset: [0, 0, 0],
     pos: "~ ~ ~",
@@ -62,7 +62,7 @@ export class DisplayBuilder {
    * smoothly.
    */
   interpolation(ticks: number): this {
-    this.s.interpolation = ticks;
+    this.state.interpolation = ticks;
     return this;
   }
 
@@ -71,7 +71,7 @@ export class DisplayBuilder {
    * moved by `tp`.
    */
   teleportDuration(ticks: number): this {
-    this.s.teleportDuration = ticks;
+    this.state.teleportDuration = ticks;
     return this;
   }
 
@@ -80,32 +80,32 @@ export class DisplayBuilder {
    * `sky` defaults to `block`. Applies to every member.
    */
   brightness(block: number, sky: number = block): this {
-    this.s.brightness = { block, sky };
+    this.state.brightness = { block, sky };
     return this;
   }
 
   /**
-   * Shifts every member by `v`, e.g. to cancel a vehicle's mount point height. The hitbox
+   * Shifts every member by `vec`, e.g. to cancel a vehicle's mount point height. The hitbox
    * doesn't move.
    */
-  offset(v: Vec3): this {
-    this.s.offset = v;
+  offset(vec: Vec3): this {
+    this.state.offset = vec;
     return this;
   }
 
   /** The shift {@link offset} applied - what {@link members} already carries. */
   getOffset(): Vec3 {
-    return this.s.offset;
+    return this.state.offset;
   }
 
   /** Set the local-space pivot the group rotates about (default origin). */
-  pivot(p: Vec3): this {
-    this.s.pivot = p;
+  pivot(vec: Vec3): this {
+    this.state.pivot = vec;
     return this;
   }
 
   getPivot(): Vec3 {
-    return this.s.pivot;
+    return this.state.pivot;
   }
 
   /**
@@ -113,28 +113,28 @@ export class DisplayBuilder {
    * killing or animating.
    */
   named(name: string): this {
-    this.s.name = name;
+    this.state.name = name;
     return this;
   }
 
   /** The display's name/tag; throws if {@link named} was never called. */
   getName(): string {
-    if (this.s.name === undefined) {
+    if (this.state.name === undefined) {
       throw new Error(
         "Display has no name - call .named(...) before summoning/animating it.",
       );
     }
-    return this.s.name;
+    return this.state.name;
   }
 
   /** Set the position this display is summoned at. */
   at(pos: Pos | string): this {
-    this.s.pos = pos;
+    this.state.pos = pos;
     return this;
   }
 
   getPos(): Pos | string {
-    return this.s.pos;
+    return this.state.pos;
   }
 
   /** Members in order, root first. The hitbox isn't included, since it has no transform. */
@@ -143,14 +143,14 @@ export class DisplayBuilder {
       { content: this.content, transform: this.rootTransform },
       ...this.children,
     ];
-    if (this.s.offset.every((n) => n === 0)) return all;
-    return all.map((m) => ({
-      ...m,
+    if (this.state.offset.every((value) => value === 0)) return all;
+    return all.map((member) => ({
+      ...member,
       transform: {
-        ...m.transform,
+        ...member.transform,
         translation: addVec3(
-          m.transform.translation ?? [0, 0, 0],
-          this.s.offset,
+          member.transform.translation ?? [0, 0, 0],
+          this.state.offset,
         ),
       },
     }));

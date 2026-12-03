@@ -26,23 +26,23 @@ import { checkLootContext } from "./loot-context";
 /** `x` as one command token for `v`. */
 export function renderValue(
   x: ArgInput,
-  v: VersionProfile,
-  ctx?: CodegenContext,
+  version: VersionProfile,
+  codegen?: CodegenContext,
 ): string {
-  if (x instanceof SelectorSource) return renderSelector(x.build(), v);
+  if (x instanceof SelectorSource) return renderSelector(x.build(), version);
   if (x instanceof ScoreTargetValue)
-    return typeof x.target === "string" ? x.target : renderValue(x.target, v);
-  if (x instanceof ComponentValue) return componentString(x, ctx);
-  if (x instanceof InlineItemModifier) return inlineItemModifier(x.modifier, v);
-  if (x instanceof ItemValue) return itemStack(x, v);
-  if (x instanceof ItemStackNbt) return toStackNbt(x.item.s, v, x.match);
-  if (x instanceof ItemPredicateArg) return itemPredicateArg(x.item, v);
-  if (x instanceof BlockValue) return blockString(x, v);
-  if (x instanceof SlottedStack) return slottedStack(x, v);
-  const nbt = x instanceof LoweredValue ? lowerNbt(x, v) : undefined;
-  if (nbt !== undefined) return toSnbt(nbt, v);
-  if (x instanceof ProviderBase) return providerText(x, v);
-  if (x instanceof ParticleOptionsValue) return particleString(x, v);
+    return typeof x.target === "string" ? x.target : renderValue(x.target, version);
+  if (x instanceof ComponentValue) return componentString(x, codegen);
+  if (x instanceof InlineItemModifier) return inlineItemModifier(x.modifier, version);
+  if (x instanceof ItemValue) return itemStack(x, version);
+  if (x instanceof ItemStackNbt) return toStackNbt(x.item.state, version, x.match);
+  if (x instanceof ItemPredicateArg) return itemPredicateArg(x.item, version);
+  if (x instanceof BlockValue) return blockString(x, version);
+  if (x instanceof SlottedStack) return slottedStack(x, version);
+  const nbt = x instanceof LoweredValue ? lowerNbt(x, version) : undefined;
+  if (nbt !== undefined) return toSnbt(nbt, version);
+  if (x instanceof ProviderBase) return providerText(x, version);
+  if (x instanceof ParticleOptionsValue) return particleString(x, version);
   if (isCommandValue(x)) return x.render();
   return String(x);
 }
@@ -50,19 +50,19 @@ export function renderValue(
 setArgRenderer(renderValue);
 
 // Inline providers and item modifiers are the loot values helix renders into commands.
-setContextChecker((input, context, v) => {
+setContextChecker((input, context, version) => {
   const json =
     input instanceof ProviderBase
-      ? providerJson(input, v)
+      ? providerJson(input, version)
       : input instanceof InlineItemModifier
-        ? itemModifierJson(input.modifier, v)
+        ? itemModifierJson(input.modifier, version)
         : undefined;
-  if (json !== undefined) checkLootContext(json, context, v);
+  if (json !== undefined) checkLootContext(json, context, version);
 });
 
 /** An item stack with its `Slot` key spliced in ahead of the stack's own keys. */
-function slottedStack({ entry }: SlottedStack, v: VersionProfile): string {
-  const stack = toStackNbt(entry.item.s, v); // "{id:...,count:...}" or "{id:...,tag:{...}}"
+function slottedStack({ entry }: SlottedStack, version: VersionProfile): string {
+  const stack = toStackNbt(entry.item.state, version); // "{id:...,count:...}" or "{id:...,tag:{...}}"
   return entry.slot === undefined
     ? stack
     : `{Slot:${entry.slot}b,${stack.slice(1)}`;

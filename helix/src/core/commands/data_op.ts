@@ -63,28 +63,28 @@ export class DataOpNode extends ASTNode {
 }
 
 /** `<kind> <locator>`, e.g. `storage example:state` or `entity @s`. */
-function targetTokens(t: NbtTargetSpec, v: VersionProfile): Token[] {
-  return [lit(t.kind), arg(renderArg(t.locator, v))];
+function targetTokens(target: NbtTargetSpec, version: VersionProfile): Token[] {
+  return [lit(target.kind), arg(renderArg(target.locator, version))];
 }
 
 /** The `value ... | from ... | string ...` tail of a `data modify`. */
-function sourceTokens(s: DataSourceSpec, v: VersionProfile): Token[] {
-  switch (s.via) {
+function sourceTokens(source: DataSourceSpec, version: VersionProfile): Token[] {
+  switch (source.via) {
     case "value":
-      return [lit("value"), arg(renderArg(s.value, v))];
+      return [lit("value"), arg(renderArg(source.value, version))];
     case "from":
       return [
         lit("from"),
-        ...targetTokens(s.target, v),
-        ...(s.path ? [arg(renderArg(s.path, v))] : []),
+        ...targetTokens(source.target, version),
+        ...(source.path ? [arg(renderArg(source.path, version))] : []),
       ];
     case "string":
       return [
         lit("string"),
-        ...targetTokens(s.target, v),
-        ...(s.path ? [arg(renderArg(s.path, v))] : []),
-        ...(s.start !== undefined ? [arg(s.start)] : []),
-        ...(s.end !== undefined ? [arg(s.end)] : []),
+        ...targetTokens(source.target, version),
+        ...(source.path ? [arg(renderArg(source.path, version))] : []),
+        ...(source.start !== undefined ? [arg(source.start)] : []),
+        ...(source.end !== undefined ? [arg(source.end)] : []),
       ];
   }
 }
@@ -92,8 +92,8 @@ function sourceTokens(s: DataSourceSpec, v: VersionProfile): Token[] {
 export class DataOpCommand extends CommandHandler<DataOpNode> {
   readonly type: DataOpNode["type"] = "data_op";
 
-  generate(node: DataOpNode, ctx: CodegenContext): void {
-    const v = ctx.version;
+  generate(node: DataOpNode, codegen: CodegenContext): void {
+    const version = codegen.version;
     const op = node.op;
     let tokens: Token[];
 
@@ -102,8 +102,8 @@ export class DataOpCommand extends CommandHandler<DataOpNode> {
         tokens = [
           lit("data"),
           lit("get"),
-          ...targetTokens(op.target, v),
-          ...(op.path ? [arg(renderArg(op.path, v))] : []),
+          ...targetTokens(op.target, version),
+          ...(op.path ? [arg(renderArg(op.path, version))] : []),
           ...(op.scale !== undefined ? [arg(op.scale)] : []),
         ];
         break;
@@ -111,32 +111,32 @@ export class DataOpCommand extends CommandHandler<DataOpNode> {
         tokens = [
           lit("data"),
           lit("remove"),
-          ...targetTokens(op.target, v),
-          arg(renderArg(op.path, v)),
+          ...targetTokens(op.target, version),
+          arg(renderArg(op.path, version)),
         ];
         break;
       case "mergeAll":
         tokens = [
           lit("data"),
           lit("merge"),
-          ...targetTokens(op.target, v),
-          arg(renderArg(op.value, v)),
+          ...targetTokens(op.target, version),
+          arg(renderArg(op.value, version)),
         ];
         break;
       case "modify":
         tokens = [
           lit("data"),
           lit("modify"),
-          ...targetTokens(op.target, v),
-          arg(renderArg(op.path, v)),
+          ...targetTokens(op.target, version),
+          arg(renderArg(op.path, version)),
           lit(op.action),
           ...(op.action === "insert" ? [arg(op.index ?? 0)] : []),
-          ...sourceTokens(op.source, v),
+          ...sourceTokens(op.source, version),
         ];
         break;
     }
 
-    ctx.emit(buildTokens(v, tokens), commandLine(dataOpEffect(op, v)));
+    codegen.emit(buildTokens(version, tokens), commandLine(dataOpEffect(op, version)));
   }
 }
 

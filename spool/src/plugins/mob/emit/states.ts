@@ -5,52 +5,52 @@ import type { MobParts } from "./parts";
 import { byDifficulty } from "./summon";
 
 /** The `mob` handle every author body gets: state switches, the state clock and `byDifficulty`. */
-export function stateHandle<S extends string>(m: MobParts<S>): MobStates<S> {
+export function stateHandle<S extends string>(mob: MobParts<S>): MobStates<S> {
   return {
-    enter: (ctx, s) => m.fnRef(`enter/${s}`).run(),
-    leave: () => m.stateObj.score(Selector.self()).set(0),
-    byDifficulty: (ctx, body) =>
-      byDifficulty(m, `by_difficulty_${m.byDifficultyCalls++}`, body).run(),
+    enter: (asMob, stateName) => mob.fnRef(`enter/${stateName}`).run(),
+    leave: () => mob.stateObj.score(Selector.self()).set(0),
+    byDifficulty: (asMob, body) =>
+      byDifficulty(mob, `by_difficulty_${mob.byDifficultyCalls++}`, body).run(),
     get clock() {
-      if (!m.stateClockObj)
+      if (!mob.stateClockObj)
         throw new Error(
-          `Mob "${m.name}" has no states - declare them with .states() to use the clock.`,
+          `Mob "${mob.name}" has no states - declare them with .states() to use the clock.`,
         );
-      return m.stateClockObj.score(Selector.self());
+      return mob.stateClockObj.score(Selector.self());
     },
   };
 }
 
 /** Emits `<mob>/enter/<s>`, `<mob>/state/<s>` (and `/done` if timed), and the `<mob>/state` dispatch. */
 export function registerStates<S extends string>(
-  m: MobParts<S>,
+  mob: MobParts<S>,
   dp: Datapack,
 ): void {
-  if (!m.def.states.size) return;
-  const state = m.stateObj.score(Selector.self());
-  const clock = m.stateClockObj!.score(Selector.self());
-  const cases = [...m.def.states].map(([s, def], i) => {
+  if (!mob.def.states.size) return;
+  const state = mob.stateObj.score(Selector.self());
+  const clock = mob.stateClockObj!.score(Selector.self());
+  const cases = [...mob.def.states].map(([stateName, def], i) => {
     const idx = i + 1;
-    m.fnRef(`enter/${s}`).build((ctx) => {
+    mob.fnRef(`enter/${stateName}`).build((asMob) => {
       state.set(idx);
       // Zeroed for an untimed state too, or a stale count would keep the mob awake in it.
       clock.set(def.polls ?? 0);
-      def.onEnter?.(ctx, dp, m.handle);
+      def.onEnter?.(asMob, dp, mob.handle);
     });
     const done =
       def.polls === undefined
         ? undefined
-        : m.internal(`state/${s}/done`, (ctx) => {
-            def.onDone?.(ctx, dp, m.handle);
-            if (def.then) m.handle.enter(ctx, def.then);
-            else m.handle.leave(ctx);
+        : mob.internal(`state/${stateName}/done`, (asMob) => {
+            def.onDone?.(asMob, dp, mob.handle);
+            if (def.then) mob.handle.enter(asMob, def.then);
+            else mob.handle.leave(asMob);
           });
-    const body = m.internal(`state/${s}`, (ctx) => {
+    const body = mob.internal(`state/${stateName}`, (asMob) => {
       if (done) clock.remove(1);
-      def.tick?.(ctx, dp, m.handle);
+      def.tick?.(asMob, dp, mob.handle);
       // Still in this state: a tick that already switched keeps its switch.
       if (done) {
-        ctx
+        asMob
           .execute()
           .ifScoreMatches(state, Range.exactly(idx))
           .ifScoreMatches(clock, Range.atMost(0))
@@ -60,16 +60,16 @@ export function registerStates<S extends string>(
     return { range: Range.exactly(idx), fn: body };
   });
   if (cases.length === 1) {
-    m.add("state", cases[0].fn);
+    mob.add("state", cases[0].fn);
     return;
   }
   // Dispatch on a copy, so a state that enters a later state doesn't also run it this poll.
-  const current = m.stateObj.score(ScoreTarget(`#${m.name}_state`));
-  m.add(
+  const current = mob.stateObj.score(ScoreTarget(`#${mob.name}_state`));
+  mob.add(
     "state",
-    m.internal("state", (ctx) => {
-      current.assign(state, ctx);
-      ctx.dispatchScore(current, cases);
+    mob.internal("state", (asMob) => {
+      current.assign(state, asMob);
+      asMob.dispatchScore(current, cases);
     }),
   );
 }

@@ -30,30 +30,30 @@ interface SwingDeps {
  * The per-tick pendulum: `drive` (one player) and `constrain` (taut rope
  * solve).
  */
-export function createSwingService(d: SwingDeps) {
-  const scratch = swingScratch(d.scratch);
+export function createSwingService(deps: SwingDeps) {
+  const scratch = swingScratch(deps.scratch);
 
   // drive - one grappling player's per-tick swing step (run as + at them).
-  d.fn.drive.build((ctx) => {
-    const releaseWhen = d.config.releaseWhen;
-    if (releaseWhen) ctx.if(releaseWhen, () => d.fn.stop.run()).else(swingStep);
-    else swingStep(ctx);
+  deps.fn.drive.build((asPlayer) => {
+    const releaseWhen = deps.config.releaseWhen;
+    if (releaseWhen) asPlayer.if(releaseWhen, () => deps.fn.stop.run()).else(swingStep);
+    else swingStep(asPlayer);
   });
 
   /** One swing step for the executing player. */
-  function swingStep(ctx: FunctionContext): void {
-    senseSwingState(d, scratch, ctx); // position, velocity, vector-to-anchor, dist^2/dot
+  function swingStep(asPlayer: FunctionContext): void {
+    senseSwingState(deps, scratch, asPlayer); // position, velocity, vector-to-anchor, dist^2/dot
 
-    if (DEBUG) d.debug.readout(scratch, ctx);
-    if (LOG) d.debug.log(scratch, ctx);
+    if (DEBUG) deps.debug.readout(scratch, asPlayer);
+    if (LOG) deps.debug.log(scratch, asPlayer);
 
-    applyRopeImpulse(ctx); // rope correction -> player_motion, if taut
+    applyRopeImpulse(asPlayer); // rope correction -> player_motion, if taut
 
-    d.rope.draw(ctx); // the visible particle line
+    deps.rope.draw(asPlayer); // the visible particle line
   }
 
   // constrain - the rigid-rope constraint for one taut tick (see physics).
-  d.fn.constrain.build(() => solveConstraint(d, scratch));
+  deps.fn.constrain.build(() => solveConstraint(deps, scratch));
 
   /**
    * Builds and fires this tick's launch impulse. `applyGlobal` adds to velocity, so:
@@ -63,30 +63,30 @@ export function createSwingService(d: SwingDeps) {
    *   distance only, since the position trim must still run while moving inward.
    * - Clamp per axis to cap the first yank, then sustain the impulse.
    */
-  function applyRopeImpulse(ctx: FunctionContext): void {
-    const launch = d.repo.launchVec();
+  function applyRopeImpulse(asPlayer: FunctionContext): void {
+    const launch = deps.repo.launchVec();
 
     launch.x.set(0);
     launch.y.set(0);
     launch.z.set(0);
 
-    ctx
+    asPlayer
       .execute()
-      .ifScore(scratch.distSq, ">=", d.repo.ropeLenSqOf())
-      .run(() => d.fn.constrain.run());
+      .ifScore(scratch.distSq, ">=", deps.repo.ropeLenSqOf())
+      .run(() => deps.fn.constrain.run());
 
-    launch.clamp(d.consts.impulseMin, d.consts.impulseMax);
-    d.motion.applyGlobal(ctx);
+    launch.clamp(deps.consts.impulseMin, deps.consts.impulseMax);
+    deps.motion.applyGlobal(asPlayer);
   }
 
   return {
     /** The tick-loop body: drive every grappling player, as + at each. */
-    driveAll(ctx: FunctionContext): void {
-      ctx
+    driveAll(asServer: FunctionContext): void {
+      asServer
         .execute()
-        .as(d.selectors.grappling())
-        .at(d.selectors.self())
-        .run(() => d.fn.drive.run());
+        .as(deps.selectors.grappling())
+        .at(deps.selectors.self())
+        .run(() => deps.fn.drive.run());
     },
   };
 }

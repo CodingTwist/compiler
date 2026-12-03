@@ -9,17 +9,17 @@ export type LocalPoint = readonly [number, number, number];
 
 /** Writes where `local` on the executing body is in the world. */
 export function pointOnBody(
-  s: RigidState,
-  ctx: FunctionContext,
+  state: RigidState,
+  asBody: FunctionContext,
   local: LocalPoint,
   into: ScoreVec3,
 ): void {
-  const h = [0, 1, 2].map((k) => s.vector(`h${k}`));
-  halfExtents(s, h);
+  const halfEdges = [0, 1, 2].map((axis) => state.vector(`h${axis}`));
+  halfExtents(state, halfEdges);
   const [x, y, z] = local;
-  math`${s.body.pos} + ${x} * ${h[0]} + ${y} * ${h[1]} + ${z} * ${h[2]}`.into(
+  math`${state.body.pos} + ${x} * ${halfEdges[0]} + ${y} * ${halfEdges[1]} + ${z} * ${halfEdges[2]}`.into(
     into,
-    ctx,
+    asBody,
   );
 }
 
@@ -44,35 +44,35 @@ export interface SpringOptions {
  * than pulling with a force, so the body swings instead of bouncing on the end.
  */
 export function spring(
-  s: RigidState,
+  state: RigidState,
   gravity: number,
-  ctx: FunctionContext,
-  o: SpringOptions,
+  asBody: FunctionContext,
+  options: SpringOptions,
   input: { point: ScoreVec3; impulse: ScoreVec3 },
 ): void {
-  const { pos, vel, spin, invMass: im, invInertia: ii } = s.body;
-  const d = s.vector("spring_d");
-  const len = s.scalar("spring_len");
-  pointOnBody(s, ctx, o.attach, input.point);
-  math`${input.point} - ${o.anchor}`.into(d, ctx);
-  math`len(${d})`.into(len, ctx);
-  ctx.if(len.greaterThan(o.rest), (b) => {
-    const r = s.vector("spring_r");
-    const arm = s.vector("spring_arm");
-    const out = s.scalar("spring_out");
-    math`${input.point} - ${pos}`.into(r, b);
-    math`(${vel} - vec(0, ${gravity}, 0) + cross(${spin}, ${r})) · ${d} / ${len} + min((${len} - ${o.rest}) * ${o.stiffness}, ${MAX_TAKE_UP})`.into(
+  const { pos, vel, spin, invMass: im, invInertia: ii } = state.body;
+  const fromAnchor = state.vector("spring_d");
+  const len = state.scalar("spring_len");
+  pointOnBody(state, asBody, options.attach, input.point);
+  math`${input.point} - ${options.anchor}`.into(fromAnchor, asBody);
+  math`len(${fromAnchor})`.into(len, asBody);
+  asBody.if(len.greaterThan(options.rest), (asBodyTaut) => {
+    const fromCentre = state.vector("spring_r");
+    const arm = state.vector("spring_arm");
+    const out = state.scalar("spring_out");
+    math`${input.point} - ${pos}`.into(fromCentre, asBodyTaut);
+    math`(${vel} - vec(0, ${gravity}, 0) + cross(${spin}, ${fromCentre})) · ${fromAnchor} / ${len} + min((${len} - ${options.rest}) * ${options.stiffness}, ${MAX_TAKE_UP})`.into(
       out,
-      b,
+      asBodyTaut,
     );
-    b.if(out.greaterThan(0), (c) => {
+    asBodyTaut.if(out.greaterThan(0), (asBodyOutward) => {
       // Same effective mass as a contact: a cube's inertia is equal about every axis.
-      math`cross(${r}, ${d}) / ${len}`.into(arm, c);
-      math`-${d} * (${out} / (${len} * (${im} + ${ii} * len2(${arm}))))`.into(
+      math`cross(${fromCentre}, ${fromAnchor}) / ${len}`.into(arm, asBodyOutward);
+      math`-${fromAnchor} * (${out} / (${len} * (${im} + ${ii} * len2(${arm}))))`.into(
         input.impulse,
-        c,
+        asBodyOutward,
       );
-      s.fn.impulse.run();
+      state.fn.impulse.run();
     });
   });
 }

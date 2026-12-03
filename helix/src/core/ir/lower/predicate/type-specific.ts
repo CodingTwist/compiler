@@ -83,10 +83,10 @@ function body(
     case "slime":
       return fields(spec, ["size"]);
     default: {
-      const v = spec.variant;
+      const variant = spec.variant;
       const render = (x: string | { render(): string }) =>
         typeof x === "string" ? x : x.render();
-      return { variant: Array.isArray(v) ? v.map(render) : render(v) };
+      return { variant: Array.isArray(variant) ? variant.map(render) : render(variant) };
     }
   }
 }

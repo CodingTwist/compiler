@@ -4,7 +4,7 @@ import { Datapack, Selector, Item, Slot } from "../../index";
 import { v1_21_4 } from "../../versions/profiles";
 import { buildDatapack } from "../codegen/codegen";
 
-function render(build: (ctx: any) => void) {
+function render(build: (asCaller: any) => void) {
   const dp = new Datapack("testpack", v1_21_4);
   dp.public("f").build(build);
   buildDatapack(dp);
@@ -13,8 +13,8 @@ function render(build: (ctx: any) => void) {
 
 describe("ctx.atEntity", () => {
   it("inlines a single-command body straight into the run clause (no child file)", () => {
-    const { dp, lines } = render((ctx) =>
-      ctx.atEntity(Selector.allPlayers(), (c: any) => c.say("hi"), "xyz"),
+    const { dp, lines } = render((asCaller) =>
+      asCaller.atEntity(Selector.allPlayers(), (asTarget: any) => asTarget.say("hi"), "xyz"),
     );
     expect(lines).toEqual(["execute at @a align xyz run say hi"]);
     // Only the authored function itself - no child file for the body.
@@ -22,10 +22,10 @@ describe("ctx.atEntity", () => {
   });
 
   it("hoists a multi-command body to ONE child function so the selector is evaluated once", () => {
-    const { dp, lines } = render((ctx) =>
-      ctx.atEntity(Selector.allPlayers(), (c: any) => {
-        c.say("a");
-        c.say("b");
+    const { dp, lines } = render((asCaller) =>
+      asCaller.atEntity(Selector.allPlayers(), (asTarget: any) => {
+        asTarget.say("a");
+        asTarget.say("b");
       }),
     );
     expect(lines).toHaveLength(1);
@@ -35,8 +35,8 @@ describe("ctx.atEntity", () => {
   });
 
   it("omits the align clause when none is given", () => {
-    const { lines } = render((ctx) =>
-      ctx.atEntity(Selector.allPlayers(), (c: any) => c.say("hi")),
+    const { lines } = render((asCaller) =>
+      asCaller.atEntity(Selector.allPlayers(), (asTarget: any) => asTarget.say("hi")),
     );
     expect(lines[0]).toBe("execute at @a run say hi");
   });
@@ -44,9 +44,9 @@ describe("ctx.atEntity", () => {
 
 describe("ctx.whenItems", () => {
   it("guards a single slot by item predicate", () => {
-    const { lines } = render((ctx) =>
-      ctx.whenItems(Selector.self(), Slot.hotbar(0), Item.LANTERN, (c: any) =>
-        c
+    const { lines } = render((asCaller) =>
+      asCaller.whenItems(Selector.self(), Slot.hotbar(0), Item.LANTERN, (asCallerHolding: any) =>
+        asCallerHolding
           .item()
           .replaceEntityWith(
             Selector.self(),
@@ -62,9 +62,9 @@ describe("ctx.whenItems", () => {
 
   it("matches the item's full components (name/model/lore), so a plain item won't trip it", () => {
     const tagged = Item.LANTERN.named("Time Lantern").modelData(7);
-    const { lines } = render((ctx) =>
-      ctx.whenItems(Selector.self(), Slot.OFFHAND, tagged, (c: any) =>
-        c.say("hit"),
+    const { lines } = render((asCaller) =>
+      asCaller.whenItems(Selector.self(), Slot.OFFHAND, tagged, (asCallerHolding: any) =>
+        asCallerHolding.say("hit"),
       ),
     );
     expect(lines[0]).toContain(
@@ -75,12 +75,12 @@ describe("ctx.whenItems", () => {
   });
 
   it("supports unless mode", () => {
-    const { lines } = render((ctx) =>
-      ctx.whenItems(
+    const { lines } = render((asCaller) =>
+      asCaller.whenItems(
         Selector.self(),
         Slot.MAINHAND,
         Item.LANTERN,
-        (c: any) => c.say("empty-ish"),
+        (asCallerHolding: any) => asCallerHolding.say("empty-ish"),
         "unless",
       ),
     );

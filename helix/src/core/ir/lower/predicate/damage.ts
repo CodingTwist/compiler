@@ -17,13 +17,13 @@ export function renderDamageSource(
   if (spec.tags) {
     // ponytail: really 1.19.4, which has no DV key.
     since(version, "1.20", "damage tags");
-    out.tags = spec.tags.map((t) => {
-      const id = idStr(t.id);
+    out.tags = spec.tags.map((tag) => {
+      const id = idStr(tag.id);
       // Before 26.3 the id is always a tag, written without `#`.
       // ponytail: gated on the 26.3 condition-format snapshot; the exact one is unchecked.
       const bare =
         version.dataVersion < CONDITION_TYPE_DATA_VERSION && id.startsWith("#");
-      return { id: bare ? id.slice(1) : id, expected: t.expected };
+      return { id: bare ? id.slice(1) : id, expected: tag.expected };
     });
   }
   if (spec.sourceEntity)

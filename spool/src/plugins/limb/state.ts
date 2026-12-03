@@ -12,30 +12,30 @@ export function createState(dp: Datapack, opts: LimbOptions) {
   const { name } = opts;
   const objectives: Objective[] = [];
   const obj = (short: string) => {
-    const o = new Objective(`${name}.${short}`);
-    objectives.push(o);
-    return o;
+    const objective = new Objective(`${name}.${short}`);
+    objectives.push(objective);
+    return objective;
   };
   const onSelf = (short: string, scale: number) =>
     obj(short).score(Selector.self()).scaled(scale);
   const selfVec = (short: string) =>
-    ScoreVec3.from((a) => obj(`${short}${a}`).score(Selector.self())).scaled(
+    ScoreVec3.from((axis) => obj(`${short}${axis}`).score(Selector.self())).scaled(
       Unit.MM,
     );
   const work = obj("work");
   const scalar = (short: string, scale: number = Unit.MM): Score =>
     work.score(ScoreTarget(`#${short}`)).scaled(scale);
   const vector = (short: string) =>
-    ScoreVec3.from((a) => work.score(ScoreTarget(`#${short}_${a}`))).scaled(
+    ScoreVec3.from((axis) => work.score(ScoreTarget(`#${short}_${axis}`))).scaled(
       Unit.MM,
     );
 
-  const legs = opts.legs.map((_, i) => ({
-    foot: selfVec(`l${i}f`),
-    from: selfVec(`l${i}s`),
-    to: selfVec(`l${i}t`),
+  const legs = opts.legs.map((_, leg) => ({
+    foot: selfVec(`l${leg}f`),
+    from: selfVec(`l${leg}s`),
+    to: selfVec(`l${leg}t`),
     /** Polls left in the current step; 0 when planted. */
-    clock: onSelf(`l${i}c`, 1),
+    clock: onSelf(`l${leg}c`, 1),
   }));
 
   return {
@@ -51,11 +51,11 @@ export function createState(dp: Datapack, opts: LimbOptions) {
     local: vector("local"),
     /** A world point: a rest point being probed. */
     world: vector("world"),
-    d: vector("d"),
-    w: scalar("w"),
+    direction: vector("d"),
+    scratch: scalar("w"),
     /** Joints from hip (0) to foot, in the same frame as {@link local}. */
-    joints: Array.from({ length: opts.bones.length + 1 }, (_, k) =>
-      vector(`j${k}`),
+    joints: Array.from({ length: opts.bones.length + 1 }, (_, joint) =>
+      vector(`j${joint}`),
     ),
     /** Legs of each group stepping this poll. */
     stepping: [scalar("g0", 1), scalar("g1", 1)],
@@ -68,8 +68,8 @@ export function createState(dp: Datapack, opts: LimbOptions) {
     /** On a body that has its bones. */
     boned: `${name}.boned`,
     /** A bone's key in {@link frames}, by leg and index. */
-    boneKey: (i: number, k: number) => `b${i}_${k}`,
-    boneTag: (i: number, k: number) => `${name}.b${i}_${k}`,
+    boneKey: (leg: number, bone: number) => `b${leg}_${bone}`,
+    boneTag: (leg: number, bone: number) => `${name}.b${leg}_${bone}`,
     locator: locator(dp),
   };
 }

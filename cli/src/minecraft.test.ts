@@ -7,37 +7,37 @@ import type { HelixConfig } from "@helix-mc/helix";
 
 function instance(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "helix-mc-"));
-  for (const w of ["Test", "Other"]) {
-    fs.mkdirSync(path.join(dir, "saves", w), { recursive: true });
-    fs.writeFileSync(path.join(dir, "saves", w, "level.dat"), "");
+  for (const world of ["Test", "Other"]) {
+    fs.mkdirSync(path.join(dir, "saves", world), { recursive: true });
+    fs.writeFileSync(path.join(dir, "saves", world, "level.dat"), "");
   }
   return dir;
 }
 
-const config = (c: Partial<HelixConfig>): HelixConfig => ({
+const config = (overrides: Partial<HelixConfig>): HelixConfig => ({
   name: "demo",
   entry: "x.ts",
-  ...c,
+  ...overrides,
 });
 
 describe("output paths", () => {
   it("--out beats minecraft.dir, which beats out, and --world beats minecraft.world", () => {
     const dir = instance();
-    const c = config({
+    const made = config({
       minecraft: { dir, world: "Test" },
       out: { datapack: "build" },
     });
-    const mc = minecraftTarget(c, "/root");
-    expect(resolveOut(c, "/root", mc).datapack).toBe(
+    const mc = minecraftTarget(made, "/root");
+    expect(resolveOut(made, "/root", mc).datapack).toBe(
       path.join(dir, "saves/Test/datapacks/demo"),
     );
-    expect(resolveOut(c, "/root", mc).resourcePack).toBe(
+    expect(resolveOut(made, "/root", mc).resourcePack).toBe(
       path.join(dir, "resourcepacks/demo"),
     );
-    expect(resolveOut(c, "/root", mc, "/ci/pack.zip").datapack).toBe(
+    expect(resolveOut(made, "/root", mc, "/ci/pack.zip").datapack).toBe(
       "/ci/pack.zip",
     );
-    expect(minecraftTarget(c, "/root", "Other")?.world).toBe(
+    expect(minecraftTarget(made, "/root", "Other")?.world).toBe(
       path.join(dir, "saves/Other"),
     );
 

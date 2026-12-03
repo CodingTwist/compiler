@@ -35,20 +35,20 @@ export interface EditParts {
   /** Tidies the menu, writes it onto the held item and shows it again, if the menu changed since the last time. */
   readonly sync: FunctionRef;
   /** Saves onto any item swapped into the menu and pushes it out, before the cart goes. */
-  readonly rescue: (ctx: FunctionContext) => void;
+  readonly rescue: (asCart: FunctionContext) => void;
 }
 
 /** Builds the editor half of a carried GUI; `layout` is already the edit layout. */
 export function buildEdit(
-  g: Datapack,
-  s: GuiState,
+  cartGroup: Datapack,
+  shared: GuiState,
   id: string,
   layout: Layout,
   showAt: number,
   item: Item,
   heldSlot: ItemSlot,
   edit: CarryEdit<string>,
-  reconcile: (ctx: FunctionContext) => void,
+  reconcile: (asCart: FunctionContext) => void,
 ): EditParts {
   const slot = (at: number) => cartHost.slot(Slot.container(at));
   const show = slot(showAt);
@@ -58,7 +58,7 @@ export function buildEdit(
   };
   // The shown copy is marked so a taken one can be cleared without touching the real item.
   const shown = item.bare().subPredicate("custom_data", { gui_shown: id });
-  const eject = s.ejector(cartHost);
+  const eject = shared.ejector(cartHost);
   const near = () => Selector.allPlayers().distance(Range.atMost(8));
 
   const redraw = () => {
@@ -68,25 +68,25 @@ export function buildEdit(
 
   // F over a slot swaps the held item into the menu: it takes the menu's state, then goes back out.
   const rescues = [showAt, ...layout.sockets.map((sock) => sock.at)].map((at) =>
-    g.createFunction(`rescue_${at}`).build((ctx) => {
-      ctx.allow(
+    cartGroup.createFunction(`rescue_${at}`).build((asCart) => {
+      asCart.allow(
         "nbt-read",
         "runs only when an item is F-swapped into the menu",
       );
-      ctx.if(slot(at).has(item.bare()), (c) =>
-        edit.save(c, cartHost, {
+      asCart.if(slot(at).has(item.bare()), (asCartHolding) =>
+        edit.save(asCartHolding, cartHost, {
           who: Selector.self(),
           slot: Slot.container(at),
         }),
       );
-      ejectVia(ctx, eject, at);
+      ejectVia(asCart, eject, at);
       slot(at).replace(Item.AIR);
     }),
   );
-  const rescue = (ctx: FunctionContext) => {
-    ctx.if(and(show.has(ANY()), show.lacks(shown)), () => rescues[0].run());
+  const rescue = (asCart: FunctionContext) => {
+    asCart.if(and(show.has(ANY()), show.lacks(shown)), () => rescues[0].run());
     layout.sockets.forEach((sock, i) =>
-      ctx.if(
+      asCart.if(
         and(slot(sock.at).has(ANY()), slot(sock.at).lacks(sock.accepts)),
         () => rescues[i + 1].run(),
       ),
@@ -98,40 +98,40 @@ export function buildEdit(
   // The last synced items live on the cart's own marker, so carts never compare against each other.
   const snap = NbtPath(id);
   const items = NbtPath("data.items");
-  const copy = (ctx: FunctionContext) =>
-    ctx.storage(SNAP).set(snap, Selector.self().data.at(NbtPath("Items")));
-  const keep = (ctx: FunctionContext) =>
-    Selector.self().data.set(items, ctx.storage(SNAP).at(snap));
-  const snapshot = (ctx: FunctionContext) => {
-    copy(ctx);
-    ctx
+  const copy = (asCart: FunctionContext) =>
+    asCart.storage(SNAP).set(snap, Selector.self().data.at(NbtPath("Items")));
+  const keep = (asMarker: FunctionContext) =>
+    Selector.self().data.set(items, asMarker.storage(SNAP).at(snap));
+  const snapshot = (asCart: FunctionContext) => {
+    copy(asCart);
+    asCart
       .execute()
       .on(Relation.PASSENGERS)
-      .run((b) => keep(b));
+      .run((asMarker) => keep(asMarker));
   };
-  const dirty = s.work.score(ScoreTarget("#dirty"));
-  const load = g.createFunction("load").build((ctx) => {
-    edit.load(ctx, cartHost, held);
+  const dirty = shared.work.score(ScoreTarget("#dirty"));
+  const load = cartGroup.createFunction("load").build((asCart) => {
+    edit.load(asCart, cartHost, held);
     redraw();
-    snapshot(ctx);
+    snapshot(asCart);
   });
-  g.allowNbtRead(load, "runs once as the cart spawns");
-  const save = g.createFunction("save").build((ctx) => {
-    reconcile(ctx);
-    rescue(ctx);
+  cartGroup.allowNbtRead(load, "runs once as the cart spawns");
+  const save = cartGroup.createFunction("save").build((asCart) => {
+    reconcile(asCart);
+    rescue(asCart);
     near().inventory.clear(shown);
-    edit.save(ctx, cartHost, held);
+    edit.save(asCart, cartHost, held);
     redraw();
-    snapshot(ctx);
+    snapshot(asCart);
   });
-  const check = g.createFunction("check").build((ctx) => {
-    copy(ctx);
-    ctx
+  const check = cartGroup.createFunction("check").build((asCart) => {
+    copy(asCart);
+    asCart
       .execute()
       .storeSuccessScore(dirty)
       .on(Relation.PASSENGERS)
-      .run((b) => keep(b));
-    ctx
+      .run((asMarker) => keep(asMarker));
+    asCart
       .execute()
       .ifScoreMatches(dirty, Range.exactly(1))
       .run(() => save.run());
@@ -142,46 +142,46 @@ export function buildEdit(
   // ponytail: a pick-up and drop within one tick moves an item unseen until the next change.
   const seen = new Objective("gui.seen");
   const inv = new Objective("gui.inv");
-  g.createFunction("seen_init", "load").build(() => {
+  cartGroup.createFunction("seen_init", "load").build(() => {
     seen.init();
     inv.init();
   });
-  g.event(
+  cartGroup.event(
     "inv_changed",
     Trigger.inventoryChanged(item),
     () => void inv.score(Selector.self()).set(1),
   );
   const now = seen.score(ScoreTarget("#now"));
-  const sync = g.createFunction("sync").build((ctx) => {
-    ctx
+  const sync = cartGroup.createFunction("sync").build((asCart) => {
+    asCart
       .execute()
       .storeResultScore(now)
       .ifItems(Selector.self(), "container.*", ANY())
       .done();
-    ctx
+    asCart
       .execute()
       .storeSuccessScore(dirty)
       .unlessScore(now, "=", seen.score(Selector.self()))
       .done();
     seen.score(Selector.self()).assign(now);
-    ctx
+    asCart
       .execute()
       .ifItems(held.who, Slot.CURSOR, ANY())
       .run(() => void dirty.set(1));
-    ctx
+    asCart
       .execute()
       .ifEntity(
         Selector.allPlayers().tag(HOLDER).limit(1).score(inv, Range.atLeast(1)),
       )
       .run(() => void dirty.set(1));
     inv.score(held.who).reset();
-    ctx
+    asCart
       .execute()
       .ifScoreMatches(dirty, Range.exactly(1))
       .run(() => check.run());
   });
   // ponytail: a shown copy dropped out of the menu lies on the ground until someone picks it up.
-  g.event(
+  cartGroup.event(
     "stray_shown",
     Trigger.inventoryChanged(shown),
     () => void Selector.self().inventory.clear(shown),

@@ -32,7 +32,7 @@ export async function classpath(
   // classpath-joined already ends with the server jar itself, so it is the whole classpath.
   const jars = read(root, "classpath-joined")
     .split(";")
-    .map((p) => path.join(root, p));
+    .map((entry) => path.join(root, entry));
   return { value: jars.join(path.delimiter), dir: root };
 }
 

@@ -24,18 +24,18 @@ describe("sequence", () => {
         tag: "running",
         timer,
       },
-      (s) => [
+      (seq) => [
         { at: Range.exactly(1), run: () => hits.score(Selector.self()).add(1) },
-        { at: Range.atLeast(3), run: (c) => s.finish(c) },
+        { at: Range.atLeast(3), run: (asEntity) => seq.finish(asEntity) },
       ],
     );
-    dp.public("go").build((ctx) => {
-      timer.init(ctx);
-      hits.init(ctx);
-      ctx
+    dp.public("go").build((asCaller) => {
+      timer.init(asCaller);
+      hits.init(asCaller);
+      asCaller
         .execute()
         .as(Selector.allEntities().tag("door"))
-        .run((c) => seq.start(c));
+        .run((asEntity) => seq.start(asEntity));
     });
     const sim = new Sim(buildDatapack(dp));
     const door = sim.summon("minecraft:marker", [0, 0, 0], { Tags: ["door"] });

@@ -10,7 +10,7 @@ describe("dp.lookRay", () => {
   it("reads the eyes through the locator and turns Rotation into a direction", () => {
     const dp = new Datapack("test", v26_3);
     expect(dp.lookRay()).toBe(dp.lookRay());
-    dp.public("look").build((ctx) => dp.lookRay().fill(ctx));
+    dp.public("look").build((asCaller) => dp.lookRay().fill(asCaller));
     dp.report();
     const lines = dp.files.get("look")!;
     expect(lines).toContain(

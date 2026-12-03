@@ -31,23 +31,23 @@ export class MacroCallNode extends ASTNode {
 export class MacroCallCommand extends CommandHandler<MacroCallNode> {
   readonly type: MacroCallNode["type"] = "macro_call";
 
-  generate(node: MacroCallNode, ctx: CodegenContext): void {
-    const v = ctx.version;
-    if (!atLeast(v, "1.20.2"))
-      unsupported(`Macro function ${node.name}`, "1.20.2", v);
+  generate(node: MacroCallNode, codegen: CodegenContext): void {
+    const version = codegen.version;
+    if (!atLeast(version, "1.20.2"))
+      unsupported(`Macro function ${node.name}`, "1.20.2", version);
     const src = node.source;
-    ctx.emit(
-      buildTokens(v, [
+    codegen.emit(
+      buildTokens(version, [
         lit("function"),
-        arg(`${ctx.datapack.name}:${node.name}`),
+        arg(`${codegen.datapack.name}:${node.name}`),
         ...(src instanceof NbtRef
           ? [
               lit("with"),
               lit(src.target.kind),
-              arg(renderArg(src.target.locator, v)),
-              ...(src.path ? [arg(renderArg(src.path, v))] : []),
+              arg(renderArg(src.target.locator, version)),
+              ...(src.path ? [arg(renderArg(src.path, version))] : []),
             ]
-          : [arg(renderValue(src, v))]),
+          : [arg(renderValue(src, version))]),
       ]),
       callLine(node.name),
     );
@@ -80,16 +80,16 @@ const isScore = (x: unknown): x is Score =>
 
 /** The macro half of `ctx.invoke`; `function.ts` routes object args here. */
 export function invokeMacro(
-  ctx: FunctionContext,
+  asCaller: FunctionContext,
   fn: MacroFn,
   args: Record<string, unknown> | NbtRef,
 ): void {
   const name = fn.getName();
   if (args instanceof NbtRef) {
-    ctx.emit(new MacroCallNode(name, args));
+    asCaller.emit(new MacroCallNode(name, args));
     return;
   }
-  const missing = [...fn.params].filter((k) => !(k in args));
+  const missing = [...fn.params].filter((param) => !(param in args));
   if (missing.length)
     throw new Error(`${name} needs args: ${missing.join(", ")}`);
 
@@ -98,23 +98,23 @@ export function invokeMacro(
     Object.entries(args).filter(([, x]) => !isScore(x)),
   ) as Record<string, NbtInput>;
   if (!scores.length) {
-    ctx.emit(new MacroCallNode(name, Nbt(consts)));
+    asCaller.emit(new MacroCallNode(name, Nbt(consts)));
     return;
   }
 
-  const staging = ctx.storage(STAGING);
+  const staging = asCaller.storage(STAGING);
   staging.set(NbtPath("args"), Nbt(consts));
-  for (const [key, s] of scores as [string, Score][]) {
+  for (const [key, score] of scores as [string, Score][]) {
     // A scaled score goes in as its real value.
-    ctx
+    asCaller
       .execute()
       .storeResultStorage(
         STAGING,
         NbtPath(`args.${key}`),
-        s.scale === 1 ? "int" : "double",
-        1 / s.scale,
+        score.scale === 1 ? "int" : "double",
+        1 / score.scale,
       )
-      .run((c) => void s.get(c));
+      .run((asCallerStoring) => void score.get(asCallerStoring));
   }
-  ctx.emit(new MacroCallNode(name, staging.at(NbtPath("args"))));
+  asCaller.emit(new MacroCallNode(name, staging.at(NbtPath("args"))));
 }

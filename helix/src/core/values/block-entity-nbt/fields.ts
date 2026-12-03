@@ -44,8 +44,8 @@ export class SlottedStack extends LoweredValue {
  * A chest/dispenser/hopper/shelf `Items` list.
  * @internal
  */
-export const asItems = (v: SlottedItems): NbtInput =>
-  v.map((entry) => new SlottedStack(entry));
+export const asItems = (items: SlottedItems): NbtInput =>
+  items.map((entry) => new SlottedStack(entry));
 
 /** A sign face's `front_text`/`back_text`. */
 export interface SignTextInput {
@@ -60,13 +60,13 @@ export interface SignTextInput {
 // Sign text switched from a JSON string per line to a text compound in 1.21.5 - same as
 // `asText` for other display names.
 /** @internal */
-export const asSignText = (v: SignTextInput): NbtInput => {
-  const out: Record<string, NbtInput> = { messages: v.messages.map(asText) };
-  if (v.filteredMessages)
-    out.filtered_messages = v.filteredMessages.map(asText);
-  if (v.color !== undefined) out.color = v.color;
-  if (v.hasGlowingText !== undefined)
-    out.has_glowing_text = Byte(v.hasGlowingText ? 1 : 0);
+export const asSignText = (sign: SignTextInput): NbtInput => {
+  const out: Record<string, NbtInput> = { messages: sign.messages.map(asText) };
+  if (sign.filteredMessages)
+    out.filtered_messages = sign.filteredMessages.map(asText);
+  if (sign.color !== undefined) out.color = sign.color;
+  if (sign.hasGlowingText !== undefined)
+    out.has_glowing_text = Byte(sign.hasGlowingText ? 1 : 0);
   return out;
 };
 
@@ -94,5 +94,5 @@ export class PotDecorations extends LoweredValue {
 }
 
 /** @internal */
-export const asPotDecorations = (v: PotDecorationsInput): NbtInput =>
-  new PotDecorations(v);
+export const asPotDecorations = (decorations: PotDecorationsInput): NbtInput =>
+  new PotDecorations(decorations);

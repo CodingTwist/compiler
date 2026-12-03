@@ -34,7 +34,7 @@ export function modBench(
     look: opts.look,
     filler: opts.filler,
     slots: benchSlots(mods, opts),
-    preview: (ctx, s, host) => preview(dp, mods, ctx, host, s),
+    preview: (asHost, slots, host) => preview(dp, mods, asHost, host, slots),
   });
   if (opts.carry) carryEditor(dp, mods, bench, opts.carry);
   return bench;
@@ -42,25 +42,25 @@ export function modBench(
 
 /** Each mod's socket in `host`, and checks on what's in them. */
 function sockets(mods: Mods, host: GuiHost) {
-  const at = (m: ModParts) => host.slot(Slot.container(mods.slotOf(m)));
-  const filled = (m: ModParts) => at(m).has(m.item);
-  const clashing = ([a, b]: Pair) => and(filled(a), filled(b));
+  const at = (mod: ModParts) => host.slot(Slot.container(mods.slotOf(mod)));
+  const filled = (mod: ModParts) => at(mod).has(mod.item);
+  const clashing = ([first, second]: Pair) => and(filled(first), filled(second));
   return { at, filled, clashing };
 }
 
 /** The message shown when a clashing pair are both in. */
-const clash = ([a, b]: Pair) =>
-  Component(`The ${a.def.name} and ${b.def.name} don't fit together`);
+const clash = ([first, second]: Pair) =>
+  Component(`The ${first.def.name} and ${second.def.name} don't fit together`);
 
 /** One socket per mod, then the base, output and strip button. */
 function benchSlots(mods: Mods, opts: BenchOptions): Record<string, GuiSlot> {
-  const socketSlots = mods.all.map((m): [string, SocketSlot] => [
-    m.def.id,
+  const socketSlots = mods.all.map((mod): [string, SocketSlot] => [
+    mod.def.id,
     {
-      at: mods.slotOf(m),
-      accepts: m.item,
+      at: mods.slotOf(mod),
+      accepts: mod.item,
       single: true,
-      ...(m.def.ghost !== undefined && { ghost: m.def.ghost }),
+      ...(mod.def.ghost !== undefined && { ghost: mod.def.ghost }),
     },
   ]);
   return {
@@ -70,13 +70,13 @@ function benchSlots(mods: Mods, opts: BenchOptions): Record<string, GuiSlot> {
     strip: {
       at: opts.strip,
       button: Item.BARRIER.itemName("Remove mods"),
-      onClick: (ctx: FunctionContext, host: GuiHost, clicker: Selector) => {
+      onClick: (asHost: FunctionContext, host: GuiHost, clicker: Selector) => {
         const sock = sockets(mods, host);
         // Nobody clicked if the button was dropped out, and the mods would go nowhere.
-        for (const m of mods.all)
-          ctx.if(and(Detect.entity(clicker), sock.filled(m)), () => {
-            clicker.inventory.give(m.item);
-            sock.at(m).replace(Item.AIR);
+        for (const mod of mods.all)
+          asHost.if(and(Detect.entity(clicker), sock.filled(mod)), () => {
+            clicker.inventory.give(mod.item);
+            sock.at(mod).replace(Item.AIR);
           });
       },
     },
@@ -87,31 +87,31 @@ function benchSlots(mods: Mods, opts: BenchOptions): Record<string, GuiSlot> {
 function preview(
   dp: Datapack,
   mods: Mods,
-  ctx: FunctionContext,
+  asHost: FunctionContext,
   host: GuiHost,
-  s: Record<string, ItemSlot>,
+  slots: Record<string, ItemSlot>,
 ): void {
   const sock = sockets(mods, host);
-  const base = host.slot(s.base);
-  const out = host.slot(s.out);
-  for (const m of mods.all)
-    ctx.if(base.has(mods.fitted(m)), (b) => {
+  const base = host.slot(slots.base);
+  const out = host.slot(slots.out);
+  for (const mod of mods.all)
+    asHost.if(base.has(mods.fitted(mod)), (asHostFitted) => {
       // A mod whose socket is already full drops on the bench instead.
-      b.if(sock.at(m).has(Item.ANY), (c) => {
-        c.summon(
-          ItemEntity({ item: m.item.stackNbt(), pickupDelay: 0 }),
+      asHostFitted.if(sock.at(mod).has(Item.ANY), (asHostSocketFull) => {
+        asHostSocketFull.summon(
+          ItemEntity({ item: mod.item.stackNbt(), pickupDelay: 0 }),
           Pos.rel(0, 0.6, 0),
         );
       });
-      b.if(sock.at(m).lacks(Item.ANY), () => sock.at(m).replace(m.item));
-      base.modify(m.remove);
+      asHostFitted.if(sock.at(mod).lacks(Item.ANY), () => sock.at(mod).replace(mod.item));
+      base.modify(mod.remove);
     });
   out.replace(base);
-  for (const m of mods.all) ctx.if(sock.filled(m), () => out.modify(m.install));
+  for (const mod of mods.all) asHost.if(sock.filled(mod), () => out.modify(mod.install));
   for (const pair of mods.conflicts)
-    ctx.if(sock.clashing(pair), (c) => {
+    asHost.if(sock.clashing(pair), (asHostClashing) => {
       out.replace(Item.AIR);
-      host.viewers(c, (v) => hud(dp).flash(v, Selector.self(), clash(pair)));
+      host.viewers(asHostClashing, (asViewer) => hud(dp).flash(asViewer, Selector.self(), clash(pair)));
     });
 }
 
@@ -129,16 +129,16 @@ function carryEditor(
     edit: {
       show: "base",
       slots: carry.slots,
-      load: (ctx, host, held) => {
+      load: (asCart, host, held) => {
         const item = held.who.slot(held.slot);
         const sock = sockets(mods, host);
-        for (const m of mods.all)
-          ctx.if(item.has(mods.fitted(m)), () => sock.at(m).replace(m.item));
-        carry.load?.(ctx, host, held);
+        for (const mod of mods.all)
+          asCart.if(item.has(mods.fitted(mod)), () => sock.at(mod).replace(mod.item));
+        carry.load?.(asCart, host, held);
       },
-      save: (ctx, host, held) => {
-        carry.save?.(ctx, host, held);
-        writeBack(dp, mods, ctx, host, held);
+      save: (asCart, host, held) => {
+        carry.save?.(asCart, host, held);
+        writeBack(dp, mods, asCart, host, held);
       },
     },
   });
@@ -148,31 +148,31 @@ function carryEditor(
 function writeBack(
   dp: Datapack,
   mods: Mods,
-  ctx: FunctionContext,
+  asCart: FunctionContext,
   host: GuiHost,
   held: Held,
 ): void {
   const item = held.who.slot(held.slot);
   const sock = sockets(mods, host);
-  const bounce = (m: ModParts, pair: Pair) => (c: FunctionContext) => {
-    held.who.inventory.give(m.item);
-    sock.at(m).replace(Item.AIR);
-    hud(dp).flash(c, held.who, clash(pair));
+  const bounce = (mod: ModParts, pair: Pair) => (asCartClashing: FunctionContext) => {
+    held.who.inventory.give(mod.item);
+    sock.at(mod).replace(Item.AIR);
+    hud(dp).flash(asCartClashing, held.who, clash(pair));
     held.who.playSound(SoundEvent.ENTITY_VILLAGER_NO, {
       source: SoundSource.PLAYER,
     });
   };
   for (const pair of mods.conflicts) {
-    const [a, b] = pair;
-    ctx.if(and(sock.clashing(pair), item.has(mods.fitted(a))), bounce(b, pair));
-    ctx.if(sock.clashing(pair), bounce(a, pair));
+    const [first, second] = pair;
+    asCart.if(and(sock.clashing(pair), item.has(mods.fitted(first))), bounce(second, pair));
+    asCart.if(sock.clashing(pair), bounce(first, pair));
   }
-  for (const m of mods.all) {
-    ctx.if(and(item.lacks(mods.fitted(m)), sock.filled(m)), () =>
-      item.modify(m.install),
+  for (const mod of mods.all) {
+    asCart.if(and(item.lacks(mods.fitted(mod)), sock.filled(mod)), () =>
+      item.modify(mod.install),
     );
-    ctx.if(and(item.has(mods.fitted(m)), sock.at(m).lacks(m.item)), () =>
-      item.modify(m.remove),
+    asCart.if(and(item.has(mods.fitted(mod)), sock.at(mod).lacks(mod.item)), () =>
+      item.modify(mod.remove),
     );
   }
 }

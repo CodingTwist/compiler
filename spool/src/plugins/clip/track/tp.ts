@@ -22,7 +22,7 @@ export class TpTrack implements Track {
     if (keys.length === 0)
       throw new Error("tp track needs at least one keyframe.");
     // The client tween is always linear, so a held ("step") segment can't survive it.
-    if (glide && keys.some((k) => k.ease === "step")) {
+    if (glide && keys.some((key) => key.ease === "step")) {
       throw new Error(
         "a glide tp track can't use a 'step' ease - the client tween is linear.",
       );
@@ -47,27 +47,27 @@ export class TpTrack implements Track {
     return 1;
   }
 
-  emitFrame(ctx: FunctionContext, f: number): void {
+  emitFrame(asCaller: FunctionContext, frame: number): void {
     // `teleport <targets> <location>` isn't valid grammar, so use `execute as <sel> run
     // teleport <x y z>`.
-    const tp = (p: Vec3) =>
+    const tp = (pos: Vec3) =>
       this.selector.run(
-        () => void Selector.self().pos.set(Pos(p[0], p[1], p[2])),
-      )(ctx);
+        () => void Selector.self().pos.set(Pos(pos[0], pos[1], pos[2])),
+      )(asCaller);
 
     if (!this.glide) {
-      tp(sampleVec3(this.keys, f));
+      tp(sampleVec3(this.keys, frame));
       return;
     }
     // Only keyframe ticks do anything. Set the duration before each teleport, since gaps
     // differ.
-    const i = this.keys.findIndex((k) => k.tick === f);
-    if (i === -1) return;
-    const next = this.keys[i + 1];
+    const index = this.keys.findIndex((key) => key.tick === frame);
+    if (index === -1) return;
+    const next = this.keys[index + 1];
     this.selector.data.mergeAll(
-      DisplayBase({ teleportDuration: next ? next.tick - f : 0 }),
+      DisplayBase({ teleportDuration: next ? next.tick - frame : 0 }),
     );
-    tp(this.keys[i].value);
+    tp(this.keys[index].value);
   }
 
   emitSmooth(): void {

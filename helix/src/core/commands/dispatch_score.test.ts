@@ -5,25 +5,25 @@ import { v1_21_4 } from "../../versions/profiles";
 import { buildDatapack } from "../codegen/codegen";
 import { Sim } from "../sim";
 
-function render(build: (ctx: any, dp: Datapack) => void) {
+function render(build: (asCaller: any, dp: Datapack) => void) {
   const dp = new Datapack("testpack", v1_21_4);
-  dp.public("f").build((ctx: any) => build(ctx, dp));
+  dp.public("f").build((asCaller: any) => build(asCaller, dp));
   buildDatapack(dp);
   return { dp, lines: dp.files.get("f")!.split("\n") };
 }
 
 describe("ctx.dispatchScore", () => {
   it("emits one guarded return-run clause per case, in order", () => {
-    const { lines } = render((ctx, dp) => {
+    const { lines } = render((asCaller, dp) => {
       const art = dp.objective("art");
       const ammo = art.score(ScoreTarget("#ammo"));
-      const a = dp.public("a");
-      a.build((c: any) => c.say("a"));
-      const b = dp.public("b");
-      b.build((c: any) => c.say("b"));
-      ctx.dispatchScore(ammo, [
-        { range: Range.exactly(1), fn: a },
-        { range: Range.exactly(2), fn: b },
+      const fn = dp.public("a");
+      fn.build((asBranchA: any) => asBranchA.say("a"));
+      const other = dp.public("b");
+      other.build((asBranchB: any) => asBranchB.say("b"));
+      asCaller.dispatchScore(ammo, [
+        { range: Range.exactly(1), fn: fn },
+        { range: Range.exactly(2), fn: other },
       ]);
     });
     expect(lines).toEqual([
@@ -33,24 +33,24 @@ describe("ctx.dispatchScore", () => {
   });
 
   it("with no cases, emits nothing", () => {
-    const { lines } = render((ctx, dp) => {
+    const { lines } = render((asCaller, dp) => {
       const art = dp.objective("art");
       const ammo = art.score(ScoreTarget("#ammo"));
-      ctx.dispatchScore(ammo, []);
+      asCaller.dispatchScore(ammo, []);
     });
     expect(lines).toEqual([""]);
   });
 
   /** A pack whose public `f` says the value of `#s o` for 0..n-1, through `cases`. */
-  function lookup(n: number, ranges = (i: number) => Range.exactly(i)) {
+  function lookup(count: number, ranges = (i: number) => Range.exactly(i)) {
     const dp = new Datapack("testpack", v1_21_4);
-    const s = dp.objective("o").score(ScoreTarget("#s"));
-    dp.public("f").build((ctx: any) =>
-      ctx.dispatchScore(
-        s,
-        Array.from({ length: n }, (_, i) => ({
+    const score = dp.objective("o").score(ScoreTarget("#s"));
+    dp.public("f").build((asCaller: any) =>
+      asCaller.dispatchScore(
+        score,
+        Array.from({ length: count }, (_, i) => ({
           range: ranges(i),
-          fn: (c: any) => c.say(`v${i}`),
+          fn: (asCallerCase: any) => asCallerCase.say(`v${i}`),
         })),
       ),
     );
@@ -86,8 +86,8 @@ describe("ctx.dispatchScore", () => {
 
   it("runs nothing for a value in a gap or out of range", () => {
     const sim = lookup(16, (i) => Range.exactly(i * 2));
-    for (const v of [1, 15, 31, -1, 99]) {
-      sim.setScore("#s", "o", v);
+    for (const value of [1, 15, 31, -1, 99]) {
+      sim.setScore("#s", "o", value);
       sim.run("function testpack:f");
     }
     expect(sim.said).toEqual([]);

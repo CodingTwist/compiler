@@ -46,7 +46,7 @@ export function registerAndClaimTicks(
   const rewards = new Map<ModuleRef, string[]>();
   const tagged = () => new Set(dp.tags.get("tick") ?? []);
   const advs = () => new Set(advancementDefs(dp).keys());
-  const prefix = (d: Datapack) => d.functionName("x").slice(0, -1);
+  const prefix = (pack: Datapack) => pack.functionName("x").slice(0, -1);
   // Shared homes: plugins are placed by who uses them, and helix's own (the clock) stays at the root.
   const pluginRoot = prefix(dp.root.plugin("_")).slice(0, -"_/".length);
   const shared = [prefix(dp.root.group("helix")), pluginRoot];
@@ -77,7 +77,7 @@ export function registerAndClaimTicks(
         ref === graph.root && !area ? undefined : group.functionName("tick");
       for (const fn of tagged()) {
         if (before.has(fn)) continue;
-        if (!shared.some((p) => fn.startsWith(p))) {
+        if (!shared.some((start) => fn.startsWith(start))) {
           dp.untag(fn, "tick");
           const tick = dp.functionRef(fn)!;
           if (fn === moduleTickName) adopted.set(ref, tick);
@@ -90,7 +90,7 @@ export function registerAndClaimTicks(
         return (
           !advsBefore.has(key) &&
           reward &&
-          !shared.some((p) => reward.startsWith(p))
+          !shared.some((start) => reward.startsWith(start))
         );
       });
       if (own.length) rewards.set(ref, own);

@@ -13,11 +13,11 @@ import { Sim } from "../sim";
 const woke = new Objective("woke");
 const pack = () => {
   const dp = new Datapack("t", v26_3);
-  dp.public("f").build((ctx) =>
-    ctx.wait(Time(5), (c) => c.summon(EntityType.MARKER)),
+  dp.public("f").build((asCaller) =>
+    asCaller.wait(Time(5), (asCallerLater) => asCallerLater.summon(EntityType.MARKER)),
   );
-  dp.public("g").build((ctx) =>
-    ctx.wait(Time(3), () => void woke.score(ScoreTarget("#server")).add(1)),
+  dp.public("g").build((asCaller) =>
+    asCaller.wait(Time(3), () => void woke.score(ScoreTarget("#server")).add(1)),
   );
   return buildDatapack(dp);
 };
@@ -26,19 +26,19 @@ describe("ctx.wait", () => {
   it("wakes each entity on its own due tick, where it is", () => {
     const sim = new Sim(pack());
     sim.load();
-    const a = sim.summon("minecraft:pig", [0, 64, 0]);
-    const b = sim.summon("minecraft:pig", [10, 64, 0]);
-    const c = sim.summon("minecraft:pig", [20, 64, 0]);
-    sim.run("function t:f", { self: a, at: [0, 64, 0] });
+    const entity = sim.summon("minecraft:pig", [0, 64, 0]);
+    const second = sim.summon("minecraft:pig", [10, 64, 0]);
+    const third = sim.summon("minecraft:pig", [20, 64, 0]);
+    sim.run("function t:f", { self: entity, at: [0, 64, 0] });
     sim.tick();
     sim.tick();
-    sim.run("function t:f", { self: b, at: [10, 64, 0] });
-    sim.run("function t:f", { self: c, at: [20, 64, 0] });
-    sim.run("kill @s", { self: c });
+    sim.run("function t:f", { self: second, at: [10, 64, 0] });
+    sim.run("function t:f", { self: third, at: [20, 64, 0] });
+    sim.run("kill @s", { self: third });
     const markers = () =>
       sim.entities
-        .filter((e) => e.type === "minecraft:marker")
-        .map((e) => (e.nbt.Pos as number[])[0]);
+        .filter((marker) => marker.type === "minecraft:marker")
+        .map((marker) => (marker.nbt.Pos as number[])[0]);
     for (let i = 0; i < 4; i++) sim.tick(); // t=6: a (due 5) woke, b (due 7) hasn't
     expect(markers()).toEqual([0]);
     sim.tick();

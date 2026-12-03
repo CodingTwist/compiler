@@ -47,14 +47,14 @@ export class ItemModel {
   static model(ref: ModelResource, tints?: TintSource[]): ItemModel {
     return ItemModel.of("minecraft:model", {
       model: refId(ref),
-      ...(tints && tints.length ? { tints: tints.map((t) => t.toJson()) } : {}),
+      ...(tints && tints.length ? { tints: tints.map((tint) => tint.toJson()) } : {}),
     });
   }
 
   /** Render every sub-model on top of one another. */
   static composite(models: ItemModel[]): ItemModel {
     return ItemModel.of("minecraft:composite", {
-      models: models.map((m) => m.toJson()),
+      models: models.map((model) => model.toJson()),
     });
   }
 
@@ -85,7 +85,7 @@ export class ItemModel {
     return ItemModel.of("minecraft:select", {
       property: normalizeId(property),
       ...opts,
-      cases: cases.map((c) => ({ when: c.when, model: c.model.toJson() })),
+      cases: cases.map((entry) => ({ when: entry.when, model: entry.model.toJson() })),
       ...(fallback ? { fallback: fallback.toJson() } : {}),
     });
   }
@@ -97,16 +97,16 @@ export class ItemModel {
   static rangeDispatch(
     property: string,
     entries: RangeEntry[],
-    opts: { scale?: number; fallback?: ItemModel; [k: string]: unknown } = {},
+    opts: { scale?: number; fallback?: ItemModel; [key: string]: unknown } = {},
   ): ItemModel {
     const { scale, fallback, ...rest } = opts;
     return ItemModel.of("minecraft:range_dispatch", {
       property: normalizeId(property),
       ...(scale !== undefined ? { scale } : {}),
       ...rest,
-      entries: entries.map((e) => ({
-        threshold: e.threshold,
-        model: e.model.toJson(),
+      entries: entries.map((entry) => ({
+        threshold: entry.threshold,
+        model: entry.model.toJson(),
       })),
       ...(fallback ? { fallback: fallback.toJson() } : {}),
     });

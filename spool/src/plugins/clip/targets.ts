@@ -31,14 +31,14 @@ export interface ModelTarget {
 export function modelTarget(model: DisplayValue): ModelTarget {
   const name = model.getName(); // throws if unnamed - required for tag addressing
   const members = model.members().map(
-    (m, i): TransformMember => ({
+    (member, i): TransformMember => ({
       // A getter, so an `.at()` set after the clip is made still narrows the selector.
       get selector() {
         return model.memberSelector(i).limit(1);
       },
-      translation: m.transform.translation ?? [0, 0, 0],
-      scale: m.transform.scale ?? UNIT_SCALE,
-      leftRotation: m.transform.leftRotation ?? IDENTITY_QUAT,
+      translation: member.transform.translation ?? [0, 0, 0],
+      scale: member.transform.scale ?? UNIT_SCALE,
+      leftRotation: member.transform.leftRotation ?? IDENTITY_QUAT,
     }),
   );
   return { name, members, pivot: model.getPivot() };

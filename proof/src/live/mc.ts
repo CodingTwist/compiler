@@ -43,7 +43,7 @@ export interface EntityFilter {
 
 export interface Mc {
   /** Lets exactly `n` ticks run. The game is parked either side, so reads are settled. */
-  tick(n?: number): Promise<void>;
+  tick(ticks?: number): Promise<void>;
   /** Runs a command as the console does, returning its real result and output. */
   cmd(text: string): Promise<CommandResult>;
   /** Runs a datapack function at `pos`, without going through a command. */
@@ -75,7 +75,7 @@ export interface Mc {
 export function mc(client: Client): Mc {
   const send = client.send;
   return {
-    tick: async (n = 1) => void (await send("tick", { n })),
+    tick: async (ticks = 1) => void (await send("tick", { n: ticks })),
     cmd: (text) => send("cmd", { text }) as Promise<CommandResult>,
     fn: async (id, pos = [0, 0, 0]) =>
       void (await send("fn", { function: id, pos })),

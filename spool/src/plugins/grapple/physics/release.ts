@@ -12,23 +12,23 @@ import type { PhysicsDeps } from "./types";
  * tick, so that would read zero. Capped at `RELEASE_KICK_MAX`. Must run at the player.
  */
 export function releaseKick(
-  d: PhysicsDeps,
+  deps: PhysicsDeps,
   scratch: SwingScratch,
-  ctx: FunctionContext,
+  asPlayer: FunctionContext,
 ): void {
-  const consts = d.consts;
+  const consts = deps.consts;
 
   // speed^2 = v*v of last tick's stored velocity. Not pos - prev, which drive has
   // overwritten.
-  d.repo.velVec().lengthSquared(scratch.frac);
+  deps.repo.velVec().lengthSquared(scratch.frac);
 
   // Local launch: forward (line of sight) = speed^2 * RELEASE_KICK, capped; no sideways / up.
-  const launch = d.repo.launchVec();
+  const launch = deps.repo.launchVec();
   launch.x.set(0);
   launch.y.set(0);
   math`min(${scratch.frac} * ${consts.releaseKick}, ${consts.releaseKickMax})`.into(
     launch.z,
-    ctx,
+    asPlayer,
   );
-  d.motion.applyLocal(ctx);
+  deps.motion.applyLocal(asPlayer);
 }

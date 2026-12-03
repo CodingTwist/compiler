@@ -12,8 +12,8 @@ import { DatapackFactory } from "../src/core/factory";
 @Module({ name: "owner" })
 class Owner {
   register(dp: Datapack) {
-    bell(dp).build((ctx) => ctx.say("ding"));
-    menu(dp).build((ctx) => ctx.say("menu"));
+    bell(dp).build((asCaller) => asCaller.say("ding"));
+    menu(dp).build((asCaller) => asCaller.say("menu"));
   }
 }
 const bell = moduleFn(Owner, "bell");
@@ -25,7 +25,7 @@ class Caller {
   register(dp: Datapack) {
     this.dp = dp;
   }
-  onLoad(ctx: FunctionContext) {
+  onLoad() {
     bell(this.dp).run();
     menu(this.dp).run();
   }

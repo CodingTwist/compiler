@@ -3,7 +3,7 @@ import { Datapack, NbtPath, Pos, Selector } from "../../../index";
 import { v26_2 } from "../../../versions/profiles";
 import { buildDatapack } from "../../codegen/codegen";
 
-function render(build: (ctx: any) => void): string {
+function render(build: (asCaller: any) => void): string {
   const dp = new Datapack("t", v26_2);
   dp.public("f").build(build);
   const files = buildDatapack(dp);
@@ -12,8 +12,8 @@ function render(build: (ctx: any) => void): string {
 
 describe("data modify entity/block cross-transfer", () => {
   it("entitySetFromBlock renders `data modify entity ... set from block ...`", () => {
-    const line = render((ctx) =>
-      ctx
+    const line = render((asCaller) =>
+      asCaller
         .data()
         .modify()
         .entitySetFromBlock(
@@ -29,8 +29,8 @@ describe("data modify entity/block cross-transfer", () => {
   });
 
   it("blockSetFromEntity renders `data modify block ... set from entity ...`", () => {
-    const line = render((ctx) =>
-      ctx
+    const line = render((asCaller) =>
+      asCaller
         .data()
         .modify()
         .blockSetFromEntity(

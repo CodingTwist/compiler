@@ -56,8 +56,8 @@ describe("ItemData", () => {
   });
 
   it("switchModel checks each value but the first, which is the fallback", () => {
-    const json = Bow.switchModel("pick", [0, 1, 2], (k) =>
-      ItemModel.model(`ns:${k}`),
+    const json = Bow.switchModel("pick", [0, 1, 2], (pick) =>
+      ItemModel.model(`ns:${pick}`),
     ).toJson() as Record<string, any>;
     expect(json.value).toBe("{pick:1}");
     expect(json.on_false.value).toBe("{pick:2}");

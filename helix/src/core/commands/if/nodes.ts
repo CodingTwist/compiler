@@ -14,8 +14,8 @@ export type Condition = ExpressionNode | Detector;
 
 /** The `elif`/`else` continuation returned by `ctx.if(...)`. */
 export interface IfBuilder {
-  elif(condition: Condition, fn: (ctx: FunctionContext) => void): IfBuilder;
-  else(fn: (ctx: FunctionContext) => void): void;
+  elif(condition: Condition, fn: (asCaller: FunctionContext) => void): IfBuilder;
+  else(fn: (asCaller: FunctionContext) => void): void;
 }
 
 // Score conditions for `if` and selector scores. Not commands; the `if` handler reads them.

@@ -20,7 +20,7 @@ import { buildDatapack } from "../codegen";
 
 /** Builds pack `p` with one function `f` and returns every function file. */
 function build(
-  body: (c: FunctionContext) => void,
+  body: (asCaller: FunctionContext) => void,
   dp = new Datapack("p", v1_21_4),
 ): Map<string, string> {
   dp.public("f").build(body);
@@ -30,8 +30,8 @@ function build(
 
 const self = () => Selector.self();
 const aim = () => Selector.allEntities().tag("aim").limit(1);
-const o = new Objective("o");
-const holder = o.score(ScoreTarget("#n"));
+const objective = new Objective("o");
+const holder = objective.score(ScoreTarget("#n"));
 
 /** Three `execute <clauses> run say ...` lines. */
 /** A pack that keeps forked lines in their written order. */
@@ -39,31 +39,31 @@ const ordered = () =>
   new Datapack("p", v1_21_4, undefined, { optimize: { reorderForks: false } });
 
 const says =
-  (start: (c: FunctionContext) => ReturnType<FunctionContext["execute"]>) =>
-  (c: FunctionContext) => {
-    for (const s of ["a", "b", "c"]) start(c).run((b) => b.say(s));
+  (start: (asCaller: FunctionContext) => ReturnType<FunctionContext["execute"]>) =>
+  (asCaller: FunctionContext) => {
+    for (const word of ["a", "b", "c"]) start(asCaller).run((asCallerRun) => asCallerRun.say(word));
   };
 
 test("repeated `at @s` lines become one call", () => {
   const dp = new Datapack("p", v1_21_4, undefined, {
     debug: { sources: true },
   });
-  const files = build((c) => {
-    c.execute()
+  const files = build((asCaller) => {
+    asCaller.execute()
       .at(self())
       .as(aim())
-      .run((b) => {
+      .run((asTarget) => {
         self().tags.add("tracked");
-        b.say("enrolled");
+        asTarget.say("enrolled");
       });
-    c.execute()
+    asCaller.execute()
       .at(self())
       .storeResultScore(holder)
       .run(() => aim().data.get(Path.Entity.Pos.index(0), 100));
-    c.execute()
+    asCaller.execute()
       .at(self())
-      .run((b) => b.say("c"));
-    c.say("done");
+      .run((asCallerThere) => asCallerThere.say("c"));
+    asCaller.say("done");
   }, dp);
 
   expect(Object.fromEntries(files)).toMatchInlineSnapshot(`
@@ -85,11 +85,11 @@ test("repeated `at @s` lines become one call", () => {
 });
 
 test("a single-entity scan groups at two lines when every line but the last changes nothing", () => {
-  const files = build((c) => {
-    c.execute()
+  const files = build((asCaller) => {
+    asCaller.execute()
       .as(aim())
       .run(() => holder.add(1));
-    c.execute()
+    asCaller.execute()
       .as(aim())
       .run(() => self().tags.remove("aim"));
   });
@@ -103,20 +103,20 @@ test("a single-entity scan groups at two lines when every line but the last chan
 });
 
 test("a fork groups when every line only touches `@s`", () => {
-  const files = build((c) => {
-    c.execute()
+  const files = build((asCaller) => {
+    asCaller.execute()
       .on(Relation.PASSENGERS)
       .run(() => self().tag("rig").tags.add("posed"));
-    c.execute()
+    asCaller.execute()
       .on(Relation.PASSENGERS)
-      .run((b) =>
-        b.item().replaceEntityWith(self(), Slot.CONTENTS, Item.CROSSBOW),
+      .run((asTarget) =>
+        asTarget.item().replaceEntityWith(self(), Slot.CONTENTS, Item.CROSSBOW),
       );
     // `tag @e` reaches past `@s`, so it can't join.
-    c.execute()
+    asCaller.execute()
       .on(Relation.PASSENGERS)
       .run(() => Selector.allEntities().tags.add("x"));
-    c.execute()
+    asCaller.execute()
       .on(Relation.PASSENGERS)
       .run(() => self().tags.add("y"));
   }, ordered());
@@ -133,21 +133,21 @@ test("a fork groups when every line only touches `@s`", () => {
 
 test("a position fork groups when every line only changes blocks around it", () => {
   const camp = () => Selector.allEntities().tag("camp");
-  const files = build((c) => {
-    c.execute()
+  const files = build((asCaller) => {
+    asCaller.execute()
       .at(camp())
       .ifBlock(Pos.here(), Block.STONE)
-      .run((b) => b.setblock(Pos.here(), Block.DIRT));
-    c.execute()
+      .run((asCallerThere) => asCallerThere.setblock(Pos.here(), Block.DIRT));
+    asCaller.execute()
       .at(camp())
-      .run((b) => b.setblock(Pos.rel(0, 1, 0), Block.GLASS));
+      .run((asCallerThere) => asCallerThere.setblock(Pos.rel(0, 1, 0), Block.GLASS));
     // Every campfire writes the same block, so order matters.
-    c.execute()
+    asCaller.execute()
       .at(camp())
-      .run((b) => b.setblock(Pos(0, 64, 0), Block.STONE));
-    c.execute()
+      .run((asCallerThere) => asCallerThere.setblock(Pos(0, 64, 0), Block.STONE));
+    asCaller.execute()
       .at(camp())
-      .run((b) => b.setblock(Pos.here(), Block.STONE).destroy());
+      .run((asCallerThere) => asCallerThere.setblock(Pos.here(), Block.STONE).destroy());
   }, ordered());
   expect(Object.fromEntries(files)).toMatchInlineSnapshot(`
     {
@@ -162,94 +162,94 @@ test("a position fork groups when every line only changes blocks around it", () 
 
 test("lines that could change what the prefix picks are left apart", () => {
   const mover = ordered();
-  const cases: Record<string, (c: FunctionContext) => void> = {
+  const cases: Record<string, (asCaller: FunctionContext) => void> = {
     // Each would group if its lines didn't share the flaw named.
     // Forks: grouping would reorder per-entity work.
-    fork: says((c) => c.execute().as(Selector.allEntities().tag("x"))),
-    random: says((c) => c.execute().as(Selector.random())),
-    sortRandom: says((c) =>
-      c.execute().at(Selector.allEntities().limit(1).sort(Sort.RANDOM)),
+    fork: says((asCaller) => asCaller.execute().as(Selector.allEntities().tag("x"))),
+    random: says((asCaller) => asCaller.execute().as(Selector.random())),
+    sortRandom: says((asCaller) =>
+      asCaller.execute().at(Selector.allEntities().limit(1).sort(Sort.RANDOM)),
     ),
-    passengers: says((c) => c.execute().on(Relation.PASSENGERS)),
-    scores: says((c) =>
-      c
+    passengers: says((asCaller) => asCaller.execute().on(Relation.PASSENGERS)),
+    scores: says((asCaller) =>
+      asCaller
         .execute()
-        .as(Selector.allEntities().score(o, Range.exactly(1)).limit(1)),
+        .as(Selector.allEntities().score(objective, Range.exactly(1)).limit(1)),
     ),
     // A condition belongs to its line, so it can't be shared.
-    cond: says((c) => c.execute().ifScoreMatches(holder, Range.exactly(1))),
-    returns: (c) => {
-      c.execute()
+    cond: says((asCaller) => asCaller.execute().ifScoreMatches(holder, Range.exactly(1))),
+    returns: (asCaller) => {
+      asCaller.execute()
         .at(self())
-        .run((b) => b.say("a"));
-      c.execute()
+        .run((asCallerThere) => asCallerThere.say("a"));
+      asCaller.execute()
         .at(self())
-        .run((b) => b.say("b"));
-      c.execute()
+        .run((asCallerThere) => asCallerThere.say("b"));
+      asCaller.execute()
         .at(self())
-        .run((b) => b.return_(1));
+        .run((asCallerThere) => asCallerThere.return_(1));
     },
-    two: (c) => {
-      c.execute()
+    two: (asCaller) => {
+      asCaller.execute()
         .at(self())
-        .run((b) => b.say("a"));
-      c.execute()
+        .run((asCallerThere) => asCallerThere.say("a"));
+      asCaller.execute()
         .at(self())
-        .run((b) => b.say("b"));
+        .run((asCallerThere) => asCallerThere.say("b"));
     },
-    tp: (c) => {
-      c.execute()
+    tp: (asCaller) => {
+      asCaller.execute()
         .at(self())
-        .run((b) => b.say("a"));
-      c.execute()
+        .run((asCallerThere) => asCallerThere.say("a"));
+      asCaller.execute()
         .at(self())
         .run(() => self().pos.set(Pos.rel(0, 1, 0)));
-      c.execute()
+      asCaller.execute()
         .at(self())
-        .run((b) => b.say("c"));
+        .run((asCallerThere) => asCallerThere.say("c"));
     },
     // `tag` changes what `@e[tag=aim]` matches for the next line.
-    tag: (c) => {
-      c.execute()
+    tag: (asCaller) => {
+      asCaller.execute()
         .as(aim())
         .run(() => Selector.allEntities().tags.remove("aim"));
-      c.execute()
+      asCaller.execute()
         .as(aim())
-        .run((b) => b.say("b"));
+        .run((asTarget) => asTarget.say("b"));
     },
     // A plugin command might do anything.
-    native: (c) => {
-      c.execute()
+    native: (asCaller) => {
+      asCaller.execute()
         .at(self())
-        .run((b) => b.say("a"));
-      c.execute()
+        .run((asCallerThere) => asCallerThere.say("a"));
+      asCaller.execute()
         .at(self())
-        .run((b) => b.native(Id("paper:hop"), self()));
-      c.execute()
+        .run((asCallerThere) => asCallerThere.native(Id("paper:hop"), self()));
+      asCaller.execute()
         .at(self())
-        .run((b) => b.say("c"));
+        .run((asCallerThere) => asCallerThere.say("c"));
     },
   };
   // Calls are followed: `mover` teleports through `deep`.
   const deep = mover.public("zzzprivate/deep");
   deep.build(() => self().pos.set(Pos(0, 0, 0)));
   const callsMover = mover.public("zzzprivate/mover");
-  callsMover.build((c) => {
-    c.say("hi");
-    c.execute()
+  callsMover.build((asCaller) => {
+    asCaller.say("hi");
+    asCaller.execute()
       .as(Selector.allPlayers())
       .run(() => deep.run());
   });
-  mover.public("call").build((c) => {
-    c.execute()
+  mover.public("call").build((asCaller) => {
+    asCaller.execute()
       .at(self())
-      .run((b) => b.say("a"));
-    c.execute()
+      .run((asCallerThere) => asCallerThere.say("a"));
+    asCaller.execute()
       .at(self())
       .run(() => callsMover.run());
-    c.execute()
+    asCaller.execute()
       .at(self())
-      .run((b) => b.say("c"));
+      .run((asCallerThere) => asCallerThere.say("c"));
   });
   const withNative = new Datapack("p", v1_21_4, "paper");
   for (const [name, body] of Object.entries(cases))
@@ -258,9 +258,9 @@ test("lines that could change what the prefix picks are left apart", () => {
   buildDatapack(withNative);
 
   const out = Object.fromEntries(
-    [...Object.keys(cases), "call"].map((n) => [
-      n,
-      (n === "native" ? withNative : mover).files.get(n),
+    [...Object.keys(cases), "call"].map((key) => [
+      key,
+      (key === "native" ? withNative : mover).files.get(key),
     ]),
   );
   expect(out).toMatchInlineSnapshot(`
@@ -304,17 +304,17 @@ test("lines that could change what the prefix picks are left apart", () => {
 });
 
 test("a blocking line ends one group and the rest still groups", () => {
-  const files = build((c) => {
-    c.execute()
+  const files = build((asCaller) => {
+    asCaller.execute()
       .at(self())
-      .run((b) => b.say("a"));
-    c.execute()
+      .run((asCallerThere) => asCallerThere.say("a"));
+    asCaller.execute()
       .at(self())
       .run(() => self().pos.set(Pos.rel(0, 1, 0)));
-    for (const s of ["b", "c", "d"])
-      c.execute()
+    for (const word of ["b", "c", "d"])
+      asCaller.execute()
         .at(self())
-        .run((b) => b.say(s));
+        .run((asCallerThere) => asCallerThere.say(word));
   });
   expect(files.get("f")).toMatchInlineSnapshot(`
     "execute at @s run say a
@@ -326,11 +326,11 @@ test("a blocking line ends one group and the rest still groups", () => {
 test("`optimize.group: false` leaves repeated prefixes alone", () => {
   const lines = (group?: boolean) =>
     build(
-      says((c) => c.execute().at(self())),
+      says((asCaller) => asCaller.execute().at(self())),
       new Datapack("p", v1_21_4, undefined, { optimize: { group } }),
     ).get("f");
   expect(lines()).toBe("execute at @s run function p:zzzprivate/f/group_0");
   expect(lines(false)).toBe(
-    ["a", "b", "c"].map((s) => `execute at @s run say ${s}`).join("\n"),
+    ["a", "b", "c"].map((word) => `execute at @s run say ${word}`).join("\n"),
   );
 });

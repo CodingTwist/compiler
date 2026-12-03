@@ -107,7 +107,7 @@ export class SelectorNode extends ASTNode {
   /** Whether resolving it searches entities, rather than naming the executor, a player or a UUID. */
   scans(): boolean {
     return (
-      Object.values(SelectorBase).some((b) => b === this.base) &&
+      Object.values(SelectorBase).some((base) => base === this.base) &&
       this.base !== SelectorBase.SELF
     );
   }
@@ -122,8 +122,8 @@ export abstract class SelectorSource extends LoweredValue {
 export class SelectorCommand extends CommandHandler<SelectorNode> {
   readonly type: SelectorNode["type"] = "selector";
 
-  generate(node: SelectorNode, ctx: CodegenContext): void {
-    ctx.emit(renderSelector(node, ctx.version));
+  generate(node: SelectorNode, codegen: CodegenContext): void {
+    codegen.emit(renderSelector(node, codegen.version));
   }
 
   resolve(node: SelectorNode): string {

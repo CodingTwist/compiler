@@ -62,13 +62,13 @@ export type Rule = readonly LootParam[] | ((json: Obj) => readonly LootParam[]);
 
 const target =
   (field: string) =>
-  (o: Obj): LootParam[] => {
-    const t = o[field];
-    return typeof t === "string" && t in TARGETS ? [TARGETS[t as Target]] : [];
+  (json: Obj): LootParam[] => {
+    const value = json[field];
+    return typeof value === "string" && value in TARGETS ? [TARGETS[value as Target]] : [];
   };
 
-const additionalCost = (o: Obj): LootParam[] =>
-  o.include_additional_cost_component
+const additionalCost = (json: Obj): LootParam[] =>
+  json.include_additional_cost_component
     ? ["additional_cost_component_allowed"]
     : [];
 

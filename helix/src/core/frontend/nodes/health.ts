@@ -14,7 +14,7 @@ export type DamageSource = { at: Pos } | { by: Selector; from?: Selector };
 /**
  * One entity's health. Verbs emit into the ambient context.
  *
- *   prey().health.damage(4, DamageType.MOB_ATTACK, { by: ctx.self });
+ *   prey().health.damage(4, DamageType.MOB_ATTACK, { by: asCaller.self });
  */
 export class HealthRef {
   constructor(readonly target: Selector) {}

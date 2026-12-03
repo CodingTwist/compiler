@@ -30,11 +30,11 @@ export async function loadSpyglass(): Promise<{
       je,
       NodeJsExternals: (nodejs as any).NodeJsExternals,
     };
-  } catch (e) {
+  } catch (error) {
     throw new Error(
       "helix JSON validation needs the optional Spyglass packages. Install them with:\n" +
         "  npm i -D @spyglassmc/core @spyglassmc/mcdoc @spyglassmc/java-edition\n" +
-        `(underlying error: ${(e as Error).message})`,
+        `(underlying error: ${(error as Error).message})`,
     );
   }
 }

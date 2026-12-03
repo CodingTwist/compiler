@@ -70,56 +70,56 @@ export interface ResolvedGesture<S extends string = never> extends Omit<
   schedule: PoseWrite[];
 }
 
-/** One pose write: `q` is held (or rest, for `undefined`) from `poll`, easing over `duration` ticks. */
+/** One pose write: `orientation` is held (or rest, for `undefined`) from `poll`, easing over `duration` ticks. */
 export interface PoseWrite {
   poll: number;
-  q: Quat | undefined;
+  orientation: Quat | undefined;
   duration: number;
 }
 
 /** Fills in a gesture's defaults and checks every timed part lands inside its cooldown. */
 export function resolveGesture<S extends string>(
   name: string,
-  g: Gesture<S>,
+  gesture: Gesture<S>,
   tickEvery: number,
 ): ResolvedGesture<S> {
-  const steps = Array.isArray(g.rotate[0])
-    ? (g.rotate as Quat[])
-    : [g.rotate as Quat];
-  const r: ResolvedGesture<S> = {
-    ...g,
+  const steps = Array.isArray(gesture.rotate[0])
+    ? (gesture.rotate as Quat[])
+    : [gesture.rotate as Quat];
+  const resolved: ResolvedGesture<S> = {
+    ...gesture,
     name,
-    rise: g.rise ?? 0,
-    linger: g.linger ?? 0,
-    fall: g.fall ?? 4,
-    cooldown: g.cooldown ?? 20,
-    fireAfter: g.fireAfter ?? 0,
-    recoverAfter: g.recoverAfter ?? 0,
+    rise: gesture.rise ?? 0,
+    linger: gesture.linger ?? 0,
+    fall: gesture.fall ?? 4,
+    cooldown: gesture.cooldown ?? 20,
+    fireAfter: gesture.fireAfter ?? 0,
+    recoverAfter: gesture.recoverAfter ?? 0,
     steps,
-    sequenced: steps.length > 1 || (g.linger ?? 0) > 0,
+    sequenced: steps.length > 1 || (gesture.linger ?? 0) > 0,
     schedule: [],
   };
-  r.schedule = poseSchedule(r, tickEvery);
+  resolved.schedule = poseSchedule(resolved, tickEvery);
 
   // The cooldown is the clock steps and delays are counted on, so it must outlast them.
-  const end = r.schedule.at(-1)!.poll;
-  if (r.sequenced && r.cooldown <= end) {
+  const end = resolved.schedule.at(-1)!.poll;
+  if (resolved.sequenced && resolved.cooldown <= end) {
     throw new Error(
-      `Gesture "${name}" comes home ${end} polls in (steps, rise hold and linger) but has a cooldown of ${r.cooldown} - the cooldown is the step clock, so it must be longer.`,
+      `Gesture "${name}" comes home ${end} polls in (steps, rise hold and linger) but has a cooldown of ${resolved.cooldown} - the cooldown is the step clock, so it must be longer.`,
     );
   }
   const delays: [string, number, boolean][] = [
-    ["fires its hit", r.fireAfter, r.fireAfter > 0],
-    ["recovers", r.recoverAfter, !!r.onRecover],
+    ["fires its hit", resolved.fireAfter, resolved.fireAfter > 0],
+    ["recovers", resolved.recoverAfter, !!resolved.onRecover],
   ];
   for (const [what, after, used] of delays) {
-    if (used && r.cooldown <= after) {
+    if (used && resolved.cooldown <= after) {
       throw new Error(
-        `Gesture "${name}" ${what} ${after} ticks in but has a cooldown of ${r.cooldown} - the cooldown is the clock the delay is counted on, so it must be longer.`,
+        `Gesture "${name}" ${what} ${after} ticks in but has a cooldown of ${resolved.cooldown} - the cooldown is the clock the delay is counted on, so it must be longer.`,
       );
     }
   }
-  return r;
+  return resolved;
 }
 
 /**
@@ -128,47 +128,47 @@ export function resolveGesture<S extends string>(
  * The emitter and the preview both read this, so the preview matches the game.
  */
 function poseSchedule(
-  g: ResolvedGesture<string>,
+  gesture: ResolvedGesture<string>,
   tickEvery: number,
 ): PoseWrite[] {
   // Only `rise` beyond 1 holds the first pose longer, so `rise: 0` output is unchanged.
-  const hold = Math.max(0, g.rise - 1);
-  const later = g.steps
+  const hold = Math.max(0, gesture.rise - 1);
+  const later = gesture.steps
     .slice(1)
-    .map((q, k) => ({ poll: hold + k + 1, q, duration: tickEvery }));
+    .map((orientation, step) => ({ poll: hold + step + 1, orientation, duration: tickEvery }));
   return [
-    { poll: 0, q: g.steps[0], duration: g.rise },
+    { poll: 0, orientation: gesture.steps[0], duration: gesture.rise },
     ...later,
     // A one-step gesture drops on the very next poll: its hold never applies.
     {
-      poll: g.sequenced ? hold + g.steps.length + g.linger : 1,
-      q: undefined,
-      duration: g.fall,
+      poll: gesture.sequenced ? hold + gesture.steps.length + gesture.linger : 1,
+      orientation: undefined,
+      duration: gesture.fall,
     },
   ];
 }
 
-/** A member's transform while holding `q`, or its rest pose for `undefined`. */
+/** A member's transform while holding `orientation`, or its rest pose for `undefined`. */
 export function memberPose(
   model: DisplayValue,
-  g: ResolvedGesture<string>,
-  i: number,
-  q: Quat | undefined,
+  gesture: ResolvedGesture<string>,
+  member: number,
+  orientation: Quat | undefined,
 ): Transform {
-  const rest = model.members()[i]?.transform;
+  const rest = model.members()[member]?.transform;
   if (!rest)
-    throw new Error(`Gesture member ${i} is not a member of the model.`);
-  if (!q) return rest;
+    throw new Error(`Gesture member ${member} is not a member of the model.`);
+  if (!orientation) return rest;
   // Rotating about the pivot moves the position and turns the orientation.
   return {
     ...rest,
     translation: rotateAboutPivot(
       rest.translation ?? [0, 0, 0],
-      addVec3(g.pivot, model.getOffset()),
-      q,
+      addVec3(gesture.pivot, model.getOffset()),
+      orientation,
     ).map(round6) as Vec3,
     leftRotation: mulQuat(
-      g.tilt ? mulQuat(q, g.tilt) : q,
+      gesture.tilt ? mulQuat(orientation, gesture.tilt) : orientation,
       rest.leftRotation ?? [0, 0, 0, 1],
     ).map(round6) as Quat,
   };

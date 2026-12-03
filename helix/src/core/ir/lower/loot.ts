@@ -21,57 +21,57 @@ import { atLeast } from "./since";
 
 /** The function JSON for `f` on `v`. */
 export function lootFunctionJson(
-  f: LootFunction,
-  v: VersionProfile,
+  lootFunction: LootFunction,
+  version: VersionProfile,
 ): Record<string, unknown> {
-  const { function: id, ...rest } = functionJson(f, v);
+  const { function: id, ...rest } = functionJson(lootFunction, version);
   // ponytail: gated on the snapshot conditions moved to `type` in; the exact one for functions is unchecked.
-  return v.dataVersion >= CONDITION_TYPE_DATA_VERSION
+  return version.dataVersion >= CONDITION_TYPE_DATA_VERSION
     ? { type: id, ...rest }
     : { function: id, ...rest };
 }
 
 function functionJson(
-  f: LootFunction,
-  v: VersionProfile,
+  lootFunction: LootFunction,
+  version: VersionProfile,
 ): Record<string, unknown> {
-  const s = f.spec;
+  const spec = lootFunction.spec;
   const vanilla = (id: keyof typeof LOOT_FUNCTIONS, args: object) => {
     // The schema's own gate first: it knows the exact version, the registry only supported ones.
     const json = schemaJson(
       LOOT_FUNCTIONS[id],
       args,
-      v,
+      version,
       `loot function minecraft:${id}`,
     );
     checkRegistryId(
-      v,
+      version,
       "loot_function_type",
       `minecraft:${id}`,
       `Loot function minecraft:${id}`,
     );
     return { function: `minecraft:${id}`, ...json };
   };
-  switch (s.kind) {
+  switch (spec.kind) {
     case "vanilla":
-      return vanilla(s.id, s.args);
+      return vanilla(spec.id, spec.args);
     case "raw":
-      return s.json;
+      return spec.json;
     case "set_lore":
       // `mode` arrived in 1.20.5; before, replacing was the default.
       return vanilla("set_lore", {
-        lore: s.lines,
-        entity: s.entity,
-        ...(atLeast(v, "1.20.5") && { mode: "replace_all" }),
+        lore: spec.lines,
+        entity: spec.entity,
+        ...(atLeast(version, "1.20.5") && { mode: "replace_all" }),
       });
     case "enchant_with_levels": {
       // Treasure became an enchantment tag in 1.21.
-      const treasure = s.treasure
-        ? atLeast(v, "1.21")
+      const treasure = spec.treasure
+        ? atLeast(version, "1.21")
           ? { options: "#minecraft:on_random_loot" }
           : { treasure: true }
         : {};
-      return vanilla("enchant_with_levels", { levels: s.levels, ...treasure });
+      return vanilla("enchant_with_levels", { levels: spec.levels, ...treasure });
     }
   }
 }
@@ -79,95 +79,95 @@ function functionJson(
 /** A table's, pool's or entry's functions: a `functions` list, or from 26.3 one `modifier`. */
 function functionsField(
   fns: LootFunction[] | undefined,
-  v: VersionProfile,
+  version: VersionProfile,
 ): Record<string, unknown> {
   if (!fns?.length) return {};
-  const out = fns.map((f) => lootFunctionJson(f, v));
-  if (!atLeast(v, "26.3")) return { functions: out };
+  const out = fns.map((lootFunction) => lootFunctionJson(lootFunction, version));
+  if (!atLeast(version, "26.3")) return { functions: out };
   return {
     modifier:
       out.length === 1
         ? out[0]
-        : lootFunctionJson(LootFunction.raw("sequence", { functions: out }), v),
+        : lootFunctionJson(LootFunction.raw("sequence", { functions: out }), version),
   };
 }
 
 /** A pool's roll count; a range needs its `type` from 26.3. */
-const rollsJson = (n: NumberProvider, v: VersionProfile) =>
-  typeof n === "number" || !atLeast(v, "26.3")
-    ? n
-    : { type: "minecraft:uniform", ...n };
+const rollsJson = (rolls: NumberProvider, version: VersionProfile) =>
+  typeof rolls === "number" || !atLeast(version, "26.3")
+    ? rolls
+    : { type: "minecraft:uniform", ...rolls };
 
 /** The JSON for one loot-pool entry on `v`. */
 export function entryJson(
-  e: LootEntry,
-  v: VersionProfile,
+  entry: LootEntry,
+  version: VersionProfile,
 ): Record<string, unknown> {
-  switch (e.kind) {
+  switch (entry.kind) {
     case "item": {
       const fns: LootFunction[] = [];
-      const count = e.item.getCount();
+      const count = entry.item.getCount();
       if (count !== undefined) fns.push(LootFunction.setCount(count));
-      if (Object.keys(itemComponents(e.item, v)).length)
-        fns.push(LootFunction.setComponents(e.item));
-      fns.push(...(e.opts.functions ?? []));
+      if (Object.keys(itemComponents(entry.item, version)).length)
+        fns.push(LootFunction.setComponents(entry.item));
+      fns.push(...(entry.opts.functions ?? []));
       return {
         type: "minecraft:item",
-        name: e.item.baseId(),
-        ...(e.opts.weight !== undefined ? { weight: e.opts.weight } : {}),
-        ...functionsField(fns, v),
+        name: entry.item.baseId(),
+        ...(entry.opts.weight !== undefined ? { weight: entry.opts.weight } : {}),
+        ...functionsField(fns, version),
       };
     }
     case "loot_table":
       return {
         type: "minecraft:loot_table",
-        value: e.id,
-        ...(e.opts.weight !== undefined ? { weight: e.opts.weight } : {}),
-        ...functionsField(e.opts.functions, v),
+        value: entry.id,
+        ...(entry.opts.weight !== undefined ? { weight: entry.opts.weight } : {}),
+        ...functionsField(entry.opts.functions, version),
       };
     case "empty":
-      return { type: "minecraft:empty", weight: e.weight };
+      return { type: "minecraft:empty", weight: entry.weight };
   }
 }
 
-function poolJson(p: LootPool, v: VersionProfile): Record<string, unknown> {
+function poolJson(pool: LootPool, version: VersionProfile): Record<string, unknown> {
   return {
-    rolls: rollsJson(p.rollsValue, v),
-    entries: p.entriesList.map((e) => entryJson(e, v)),
-    ...functionsField(p.functionsList, v),
+    rolls: rollsJson(pool.rollsValue, version),
+    entries: pool.entriesList.map((entry) => entryJson(entry, version)),
+    ...functionsField(pool.functionsList, version),
   };
 }
 
 /** The loot-table JSON for `t` on `v`. */
 export function lootTableJson(
-  t: LootTableDef,
-  v: VersionProfile,
+  table: LootTableDef,
+  version: VersionProfile,
 ): Record<string, unknown> {
   return {
-    ...(t.type !== undefined ? { type: normalizeId(t.type) } : {}),
-    pools: t.pools.map((p) => poolJson(p, v)),
-    ...functionsField(t.functionsList, v),
+    ...(table.type !== undefined ? { type: normalizeId(table.type) } : {}),
+    pools: table.pools.map((pool) => poolJson(pool, version)),
+    ...functionsField(table.functionsList, version),
   };
 }
 
 /** The item-modifier JSON: a single function object, or an array of them. */
-export function itemModifierJson(m: ItemModifier, v: VersionProfile): unknown {
-  const out = m.functions.map((f) => lootFunctionJson(f, v));
+export function itemModifierJson(modifier: ItemModifier, version: VersionProfile): unknown {
+  const out = modifier.functions.map((lootFunction) => lootFunctionJson(lootFunction, version));
   if (out.length === 1) return out[0];
   // 26.3 loads item modifiers as a registry, which needs each file to be an object.
-  return v.dataVersion >= CONDITION_TYPE_DATA_VERSION
-    ? lootFunctionJson(LootFunction.raw("sequence", { functions: out }), v)
+  return version.dataVersion >= CONDITION_TYPE_DATA_VERSION
+    ? lootFunctionJson(LootFunction.raw("sequence", { functions: out }), version)
     : out;
 }
 
 /** `m` as an inline `item modify` argument. Commands take inline modifiers from 1.20.5. */
-export function inlineItemModifier(m: ItemModifier, v: VersionProfile): string {
-  if (!atLeast(v, "1.20.5"))
+export function inlineItemModifier(modifier: ItemModifier, version: VersionProfile): string {
+  if (!atLeast(version, "1.20.5"))
     unsupported(
       "An inline item modifier",
       "1.20.5",
-      v,
+      version,
       "register this one with dp.itemModifier",
     );
-  return toSnbt(itemModifierJson(m, v) as Parameters<typeof toSnbt>[0], v);
+  return toSnbt(itemModifierJson(modifier, version) as Parameters<typeof toSnbt>[0], version);
 }

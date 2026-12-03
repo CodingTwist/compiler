@@ -4,8 +4,8 @@ import type { ScoreTrigger } from "../area";
 import type { Wiring } from "./types";
 
 /** The trigger's score cell. */
-export function scoreOf(w: Wiring, trigger: ScoreTrigger) {
-  return w.dp.objective(trigger.objective).score(ScoreTarget(trigger.target));
+export function scoreOf(wiring: Wiring, trigger: ScoreTrigger) {
+  return wiring.dp.objective(trigger.objective).score(ScoreTarget(trigger.target));
 }
 
 /** Either form of {@link ScoreTrigger} as the one `matches` range it denotes. */

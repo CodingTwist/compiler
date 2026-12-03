@@ -76,10 +76,10 @@ export const defineConfig = (config: HelixConfig): HelixConfig => config;
 export function definePack(entry: PackEntry): PackEntry;
 export function definePack(options: PackOptions, entry: PackEntry): PackEntry;
 export function definePack(
-  a: PackOptions | PackEntry,
-  b?: PackEntry,
+  first: PackOptions | PackEntry,
+  entry?: PackEntry,
 ): PackEntry {
-  if (typeof a === "function") return a;
+  if (typeof first === "function") return first;
   // A copy, so one body can be defined for several versions.
-  return Object.assign((dp: Datapack, build: BuildInfo) => b!(dp, build), a);
+  return Object.assign((dp: Datapack, build: BuildInfo) => entry!(dp, build), first);
 }

@@ -6,36 +6,36 @@ import { buildDatapack } from "../codegen";
 test("single-command private functions are inlined and dropped", () => {
   const dp = new Datapack("p", v1_21_4);
   const one = dp.functionAt("m/zzz/one");
-  one.build((c: any) => c.say("one"));
+  one.build((asCaller: any) => asCaller.say("one"));
   const two = dp.functionAt("m/zzz/two");
-  two.build((c: any) => {
-    c.say("a");
-    c.say("b");
+  two.build((asCaller: any) => {
+    asCaller.say("a");
+    asCaller.say("b");
   });
   const fork = dp.functionAt("m/zzz/fork");
-  fork.build((c: any) =>
-    c
+  fork.build((asCaller: any) =>
+    asCaller
       .execute()
       .as(Selector.allPlayers())
-      .run((b: any) => b.say("hi")),
+      .run((asTarget: any) => asTarget.say("hi")),
   );
   const kept = dp.functionAt("m/zzz/kept");
-  kept.build((c: any) => c.say("kept"));
+  kept.build((asCaller: any) => asCaller.say("kept"));
   const uncalled = dp.functionAt("m/zzz/uncalled");
-  uncalled.build((c: any) => c.say("by hand"));
+  uncalled.build((asCaller: any) => asCaller.say("by hand"));
   const pub = dp.public("m/pub");
-  pub.build((c: any) => c.say("pub"));
+  pub.build((asCaller: any) => asCaller.say("pub"));
   const score = dp.objective("o").score(ScoreTarget("#s"));
-  dp.public("f").build((c: any) => {
+  dp.public("f").build((asCaller: any) => {
     one.run();
     pub.run();
-    c.dispatchScore(score, [
+    asCaller.dispatchScore(score, [
       { range: Range.exactly(1), fn: one },
       { range: Range.exactly(2), fn: two },
       { range: Range.exactly(4), fn: fork },
     ]);
     fork.run();
-    c.execute()
+    asCaller.execute()
       .ifScoreMatches(score, Range.exactly(3))
       .run(() => {
         one.run();
@@ -59,41 +59,41 @@ test("single-command private functions are inlined and dropped", () => {
   expect(dp.files.has("m/zzz/uncalled")).toBe(true);
   expect(dp.files.has("m/pub")).toBe(true);
   expect(
-    [...files.keys()].some((k) => k.endsWith("zzzprivate/one.mcfunction")),
+    [...files.keys()].some((key) => key.endsWith("zzzprivate/one.mcfunction")),
   ).toBe(false);
   // Rebuilding must not bring the dropped file back.
   buildDatapack(dp);
   expect(dp.files.has("m/zzz/one")).toBe(false);
   // The exec child calls kept via `function`, which is inlined but its tag keeps the file.
-  const exec = [...dp.files].find(([n]) => n.includes("exec"))!;
+  const exec = [...dp.files].find(([file]) => file.includes("exec"))!;
   expect(exec[1]).toBe("say one\nsay kept");
 });
 
 test("a private function called by one bare line is spliced into its caller", () => {
   const dp = new Datapack("p", v1_21_4);
-  const once = dp.createFunction("once").build((c: any) => {
-    c.say("a");
-    c.say("b");
+  const once = dp.createFunction("once").build((asCaller: any) => {
+    asCaller.say("a");
+    asCaller.say("b");
   });
-  const twice = dp.createFunction("twice").build((c: any) => {
-    c.say("c");
-    c.say("d");
+  const twice = dp.createFunction("twice").build((asCaller: any) => {
+    asCaller.say("c");
+    asCaller.say("d");
   });
-  const ret = dp.createFunction("ret").build((c: any) => {
-    c.say("e");
-    void c.return_(1);
+  const ret = dp.createFunction("ret").build((asCaller: any) => {
+    asCaller.say("e");
+    void asCaller.return_(1);
   });
-  const guarded = dp.createFunction("guarded").build((c: any) => {
-    c.say("f");
-    c.say("g");
+  const guarded = dp.createFunction("guarded").build((asCaller: any) => {
+    asCaller.say("f");
+    asCaller.say("g");
   });
   const score = dp.objective("o").score(ScoreTarget("#s"));
-  dp.public("f").build((c: any) => {
+  dp.public("f").build((asCaller: any) => {
     once.run();
     twice.run();
     twice.run();
     ret.run();
-    c.execute()
+    asCaller.execute()
       .ifScoreMatches(score, Range.exactly(1))
       .run(() => guarded.run());
   });
@@ -112,9 +112,9 @@ test("a private function called by one bare line is spliced into its caller", ()
 
 test("tick and load keep their calls by name", () => {
   const dp = new Datapack("p", v1_21_4);
-  const work = dp.createFunction("work").build((c: any) => {
-    c.say("a");
-    c.say("b");
+  const work = dp.createFunction("work").build((asCaller: any) => {
+    asCaller.say("a");
+    asCaller.say("b");
   });
   dp.tick(() => work.run());
   buildDatapack(dp);
@@ -123,10 +123,10 @@ test("tick and load keep their calls by name", () => {
 
 test("a kept function is never inlined", () => {
   const dp = new Datapack("p", v1_21_4);
-  const one = dp.createFunction("one").build((c: any) => c.say("one"));
-  const two = dp.createFunction("two").build((c: any) => {
-    c.say("a");
-    c.say("b");
+  const one = dp.createFunction("one").build((asCaller: any) => asCaller.say("one"));
+  const two = dp.createFunction("two").build((asCaller: any) => {
+    asCaller.say("a");
+    asCaller.say("b");
   });
   dp.keep(one);
   dp.keep(two);
@@ -145,14 +145,14 @@ test("an if/elif chain that ends its function lands in that function", () => {
   const flag = dp.objective("flag").score(Selector.self());
   const respawn = dp
     .createFunction("respawn")
-    .build((c: any) =>
-      c
-        .if(flag.equal(0), (b: any) => b.say("0"))
-        .elif(flag.equal(1), (b: any) => b.say("1")),
+    .build((asCaller: any) =>
+      asCaller
+        .if(flag.equal(0), (asCallerIf: any) => asCallerIf.say("0"))
+        .elif(flag.equal(1), (asCallerElif: any) => asCallerElif.say("1")),
     );
-  dp.public("tick").build((c: any) => {
+  dp.public("tick").build((asCaller: any) => {
     respawn.run();
-    c.say("after");
+    asCaller.say("after");
   });
   buildDatapack(dp);
   expect(dp.files.get("zzzprivate/respawn")).toBe(
@@ -167,18 +167,18 @@ test("an if/elif chain that ends its function lands in that function", () => {
 test("a chain followed by more lines, or whose caller's result is read, keeps its file", () => {
   const dp = new Datapack("p", v1_21_4);
   const flag = dp.objective("flag").score(Selector.self());
-  const chain = (c: any) =>
-    c
-      .if(flag.equal(0), (b: any) => b.say("0"))
-      .elif(flag.equal(1), (b: any) => b.say("1"));
-  const before = dp.createFunction("before").build((c: any) => {
-    chain(c);
-    c.say("after");
+  const chain = (asCaller: any) =>
+    asCaller
+      .if(flag.equal(0), (asCallerIf: any) => asCallerIf.say("0"))
+      .elif(flag.equal(1), (asCallerElif: any) => asCallerElif.say("1"));
+  const before = dp.createFunction("before").build((asCaller: any) => {
+    chain(asCaller);
+    asCaller.say("after");
   });
   const read = dp.createFunction("read").build(chain);
-  dp.public("f").build((c: any) => {
+  dp.public("f").build((asCaller: any) => {
     before.run();
-    c.execute()
+    asCaller.execute()
       .storeResultScore(flag)
       .run(() => read.run());
   });

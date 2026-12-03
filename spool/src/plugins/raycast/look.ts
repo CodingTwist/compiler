@@ -13,32 +13,32 @@ export interface Ray {
 /** A {@link Ray} that `fill` points along the executing entity's line of sight. */
 export interface LookRay extends Ray {
   /** Writes the executing entity's eye position and look direction into the ray. Run as and at it. */
-  fill(ctx: FunctionContext): void;
+  fill(asCaller: FunctionContext): void;
 }
 
 const DEG = Math.PI / 180;
 
 /** Builds the pack's look ray on the `raycast.work` objective. */
-export function createLookRay(s: RaycastState): LookRay {
-  const origin = s.vector("look_o").scaled(1000);
-  const dir = s.vector("look_d").scaled(1000);
-  const [yaw, pitch] = ["yaw", "pitch"].map((n) =>
-    s.work.score(ScoreTarget(`#look_${n}`)).scaled(1000),
+export function createLookRay(state: RaycastState): LookRay {
+  const origin = state.vector("look_o").scaled(1000);
+  const dir = state.vector("look_d").scaled(1000);
+  const [yaw, pitch] = ["yaw", "pitch"].map((angle) =>
+    state.work.score(ScoreTarget(`#look_${angle}`)).scaled(1000),
   );
-  const loc = locator(s.dp);
+  const loc = locator(state.dp);
   return {
     origin,
     dir,
-    fill(ctx) {
+    fill(asCaller) {
       // Eye height changes with sneaking and swimming, so the locator finds it.
-      loc.ensure(ctx);
-      loc.toEyes(ctx);
-      loc.read(ctx, origin);
-      yaw.set(ctx.self.rotation.yaw, ctx);
-      pitch.set(ctx.self.rotation.pitch, ctx);
+      loc.ensure(asCaller);
+      loc.toEyes(asCaller);
+      loc.read(asCaller, origin);
+      yaw.set(asCaller.self.rotation.yaw, asCaller);
+      pitch.set(asCaller.self.rotation.pitch, asCaller);
       math`vec(-sin(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}), -sin(${pitch} * ${DEG}), cos(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}))`.into(
         dir,
-        ctx,
+        asCaller,
       );
     },
   };

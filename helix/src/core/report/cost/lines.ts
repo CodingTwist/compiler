@@ -3,8 +3,8 @@
 /** A helix clock gate (`timing.phaseGate`): an exact residue, not the `N..` wrap. */
 export const CLOCK_GATE = /if score t(\d+) clock matches \d+(?![.\d])/g;
 
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
-const lcm = (a: number, b: number) => (a * b) / gcd(a, b);
+const gcd = (left: number, right: number): number => (right ? gcd(right, left % right) : left);
+const lcm = (left: number, right: number) => (left * right) / gcd(left, right);
 
 /** A selector narrowed by any of these is treated as bounded (a small scan). */
 const BOUNDED_PREDICATES = ["limit=", "type=", "tag=", "name="];
@@ -14,11 +14,11 @@ export function unboundedScansIn(line: string): string[] {
   const out: string[] = [];
   // `@e` optionally followed by a `[...]` predicate block.
   const re = /@e(\[[^\]]*\])?/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(line)) !== null) {
-    const predicates = m[1] ?? "";
-    if (!BOUNDED_PREDICATES.some((p) => predicates.includes(p))) {
-      out.push(m[0]);
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(line)) !== null) {
+    const predicates = match[1] ?? "";
+    if (!BOUNDED_PREDICATES.some((predicate) => predicates.includes(predicate))) {
+      out.push(match[0]);
     }
   }
   return out;
@@ -26,15 +26,15 @@ export function unboundedScansIn(line: string): string[] {
 
 /** Bare command/call lines of a function (blank lines and `#` comments dropped). */
 export function commandLines(text: string): string[] {
-  return indexedCommandLines(text).map(([l]) => l);
+  return indexedCommandLines(text).map(([line]) => line);
 }
 
 /** Command lines paired with their line index in the file - the index `dp.sourceMap` uses. */
 export function indexedCommandLines(text: string): [string, number][] {
   return text
     .split("\n")
-    .map((l, i): [string, number] => [l.trim(), i])
-    .filter(([l]) => l.length > 0 && !l.startsWith("#"));
+    .map((line, i): [string, number] => [line.trim(), i])
+    .filter(([line]) => line.length > 0 && !line.startsWith("#"));
 }
 
 /**
@@ -47,18 +47,18 @@ export function directCallSites(
   const out: { callee: string; guard: string }[] = [];
   const callRe = new RegExp(`function ${dpName}:([\\w/.\\-]+)`);
   for (const line of commandLines(text)) {
-    const m = callRe.exec(line);
-    if (!m) continue;
+    const match = callRe.exec(line);
+    if (!match) continue;
     const guard = line
-      .slice(0, m.index)
+      .slice(0, match.index)
       .replace(/^execute\s+/, "")
       .replace(/\s*run\s*$/, "")
       .trim();
-    out.push({ callee: m[1], guard });
+    out.push({ callee: match[1], guard });
   }
   return out;
 }
 
 /** A gate on the line itself (`execute if score t20 ... run data get ...`) slows it further. */
-export const linePeriod = (line: string, p: number) =>
-  [...line.matchAll(CLOCK_GATE)].reduce((acc, m) => lcm(acc, Number(m[1])), p);
+export const linePeriod = (line: string, every: number) =>
+  [...line.matchAll(CLOCK_GATE)].reduce((acc, match) => lcm(acc, Number(match[1])), every);

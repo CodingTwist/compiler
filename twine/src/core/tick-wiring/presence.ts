@@ -14,24 +14,24 @@ import { membersOf } from "../rooms";
  * do (`players` unless latched).
  */
 export function emitPresence(
-  w: Wiring,
+  wiring: Wiring,
   ref: ModuleRef,
-  ctx: FunctionContext,
+  asServer: FunctionContext,
 ): void {
-  const { meta } = w.graph.nodes.get(ref)!;
+  const { meta } = wiring.graph.nodes.get(ref)!;
   const trigger = meta.trigger!;
-  const deactivate = w.deactivateOf.get(ref)!;
+  const deactivate = wiring.deactivateOf.get(ref)!;
   if (trigger.kind === "score") {
     if (trigger.latch !== false) return;
-    ctx
+    asServer
       .execute()
-      .unlessScoreMatches(scoreOf(w, trigger), scoreRange(trigger))
+      .unlessScoreMatches(scoreOf(wiring, trigger), scoreRange(trigger))
       .run(() => deactivate.run());
     return;
   }
   if (trigger.kind === "entrances") {
-    ctx.whenEntity(
-      membersOf(w.rooms.get(ref)!),
+    asServer.whenEntity(
+      membersOf(wiring.rooms.get(ref)!),
       () => deactivate.run(),
       "unless",
     );
@@ -40,13 +40,13 @@ export function emitPresence(
   if (trigger.kind === "players") {
     if (trigger.latch === true) return;
     // No flag needed: emptiness is one `unless entity` test on the same selector.
-    ctx.whenEntity(trigger.selector, () => deactivate.run(), "unless");
+    asServer.whenEntity(trigger.selector, () => deactivate.run(), "unless");
     return;
   }
-  const present = w.flags.score(`${meta.name}.in`); // recomputed each tick while active
+  const present = wiring.flags.score(`${meta.name}.in`); // recomputed each tick while active
   present.set(0);
-  whenPlayerInZones(ctx, triggerZones(trigger), (inside) =>
+  whenPlayerInZones(asServer, triggerZones(trigger), (inside) =>
     present.set(1, inside),
   );
-  ctx.if(present.equal(0), () => deactivate.run());
+  asServer.if(present.equal(0), () => deactivate.run());
 }

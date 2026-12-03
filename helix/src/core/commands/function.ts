@@ -11,10 +11,10 @@ import { invokeMacro } from "./macro";
 import { NbtRef } from "../frontend/nodes/nbt_ref";
 
 export class FunctionCommand extends CommandHandler<FunctionNode> {
-  generate(node: FunctionNode, ctx: CodegenContext): void {
-    ctx.emit(
-      buildCommand(ctx.version, ["function"], {
-        name: `${ctx.datapack.name}:${node.name}`,
+  generate(node: FunctionNode, codegen: CodegenContext): void {
+    codegen.emit(
+      buildCommand(codegen.version, ["function"], {
+        name: `${codegen.datapack.name}:${node.name}`,
       }),
       callLine(node.name),
     );
@@ -33,9 +33,9 @@ export class FunctionTagCallNode extends ASTNode {
 export class FunctionTagCallCommand extends CommandHandler<FunctionTagCallNode> {
   readonly type: FunctionTagCallNode["type"] = "function_tag_call";
 
-  generate(node: FunctionTagCallNode, ctx: CodegenContext): void {
-    ctx.emit(
-      buildCommand(ctx.version, ["function"], {
+  generate(node: FunctionTagCallNode, codegen: CodegenContext): void {
+    codegen.emit(
+      buildCommand(codegen.version, ["function"], {
         name: node.tag.render(),
       }),
       // Tag members aren't followed.
@@ -88,7 +88,7 @@ FunctionContext.prototype.invoke = function (
 };
 
 function invokeFn(
-  ctx: FunctionContext,
+  asCaller: FunctionContext,
   fn: CallableFn,
   args: readonly (number | Score)[],
   into?: Score,
@@ -99,15 +99,15 @@ function invokeFn(
       `${name} takes ${fn.params.length} args, got ${args.length}`,
     );
   if (into && !fn.returns) throw new Error(`${name} returns nothing to store`);
-  fn.params.forEach((p, i) => {
+  fn.params.forEach((score, i) => {
     const arg = args[i];
-    if (typeof arg === "number") p.set(arg, ctx);
-    else p.assign(arg, ctx);
+    if (typeof arg === "number") score.set(arg, asCaller);
+    else score.assign(arg, asCaller);
   });
   if (into)
-    ctx
+    asCaller
       .execute()
       .storeResultScore(into)
-      .run((c) => c.emit(fn.node));
-  else ctx.emit(fn.node);
+      .run((asCallerStoring) => asCallerStoring.emit(fn.node));
+  else asCaller.emit(fn.node);
 }

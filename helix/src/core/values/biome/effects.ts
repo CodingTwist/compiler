@@ -12,10 +12,10 @@ import type {
 /** `"#7fa1ff"` | `0x7fa1ff` -> `8364543`. */
 function packColor(color: BiomeColor): number {
   if (typeof color === "number") return color;
-  const n = Number.parseInt(color.slice(1), 16);
-  if (Number.isNaN(n))
+  const rgb = Number.parseInt(color.slice(1), 16);
+  if (Number.isNaN(rgb))
     throw new Error(`Invalid biome colour "${color}" (expected #RRGGBB)`);
-  return n;
+  return rgb;
 }
 
 /**
@@ -26,53 +26,53 @@ function packColor(color: BiomeColor): number {
  */
 export class BiomeEffects {
   /** The effect settings, read by the IR. */
-  readonly s: EffectsState = { colors: {}, musicList: [] };
+  readonly state: EffectsState = { colors: {}, musicList: [] };
 
   /** Fog colour seen at distance. Moves to `visual/fog_color` on 1.21.11+. */
   fogColor(color: BiomeColor): this {
-    this.s.colors.fog_color = packColor(color);
+    this.state.colors.fog_color = packColor(color);
     return this;
   }
 
   /** Sky colour. Moves to `visual/sky_color` on 1.21.11+. */
   skyColor(color: BiomeColor): this {
-    this.s.colors.sky_color = packColor(color);
+    this.state.colors.sky_color = packColor(color);
     return this;
   }
 
   /** Water tint. Stays in `effects` on every version. */
   waterColor(color: BiomeColor): this {
-    this.s.colors.water_color = packColor(color);
+    this.state.colors.water_color = packColor(color);
     return this;
   }
 
   /** Underwater fog colour. Moves to `visual/water_fog_color` on 1.21.11+. */
   waterFogColor(color: BiomeColor): this {
-    this.s.colors.water_fog_color = packColor(color);
+    this.state.colors.water_fog_color = packColor(color);
     return this;
   }
 
   /** Leaf tint override (default: derived from climate). */
   foliageColor(color: BiomeColor): this {
-    this.s.colors.foliage_color = packColor(color);
+    this.state.colors.foliage_color = packColor(color);
     return this;
   }
 
   /** Grass tint override (default: derived from climate). */
   grassColor(color: BiomeColor): this {
-    this.s.colors.grass_color = packColor(color);
+    this.state.colors.grass_color = packColor(color);
     return this;
   }
 
   /** Dried-foliage tint. 1.21.5+; dropped on older versions. */
   dryFoliageColor(color: BiomeColor): this {
-    this.s.colors.dry_foliage_color = packColor(color);
+    this.state.colors.dry_foliage_color = packColor(color);
     return this;
   }
 
   /** One of the two built-in grass recolours (dark forest / swamp). */
   grassColorModifier(modifier: GrassColorModifier): this {
-    this.s.grassModifier = modifier;
+    this.state.grassModifier = modifier;
     return this;
   }
 
@@ -85,25 +85,25 @@ export class BiomeEffects {
    * Particle with extra options (`dust`, `block`...); `options` is the particle object as-is.
    */
   particleRaw(options: Record<string, unknown>, probability: number): this {
-    this.s.particleSpec = { options, probability };
+    this.state.particleSpec = { options, probability };
     return this;
   }
 
   /** The continuous background loop (e.g. `SoundEvent.AMBIENT_CAVE`). */
   ambientSound(sound: SoundEvent, range?: number): this {
-    this.s.ambient = { sound, range };
+    this.state.ambient = { sound, range };
     return this;
   }
 
   /** The occasional dark-cave scare sound. */
   moodSound(sound: SoundEvent, opts: MoodSoundOpts): this {
-    this.s.mood = { sound, ...opts };
+    this.state.mood = { sound, ...opts };
     return this;
   }
 
   /** The rare "additions" sound, rolled at `tickChance` per tick. */
   additionsSound(sound: SoundEvent, tickChance: number): this {
-    this.s.additions = { sound, tickChance };
+    this.state.additions = { sound, tickChance };
     return this;
   }
 
@@ -112,13 +112,13 @@ export class BiomeEffects {
    * Older versions and 1.21.11+ only use the first call.
    */
   music(sound: SoundEvent, opts: MusicOpts): this {
-    this.s.musicList.push({ sound, ...opts });
+    this.state.musicList.push({ sound, ...opts });
     return this;
   }
 
   /** Music volume in this biome (**1.21.4+**), 0..1. */
   musicVolume(volume: number): this {
-    this.s.volume = volume;
+    this.state.volume = volume;
     return this;
   }
 }

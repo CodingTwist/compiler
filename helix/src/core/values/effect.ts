@@ -45,7 +45,7 @@ export const EFFECT: EntityNbtSchema<EffectFields> = {
   id: field({
     key: "id",
     was: { key: "Id", until: "1.20.2" },
-    encode: (v: MobEffect) => new EffectIdNbt(v),
+    encode: (effect: MobEffect) => new EffectIdNbt(effect),
   }),
   amplifier: field({
     key: "amplifier",
@@ -75,7 +75,7 @@ export const EFFECT: EntityNbtSchema<EffectFields> = {
     key: "hidden_effect",
     was: { key: "HiddenEffect", until: "1.20.2" },
     // The schema refers to itself, so look `EFFECT` up when the field is encoded.
-    encode: (v) => nested(EFFECT)(v),
+    encode: (fields) => nested(EFFECT)(fields),
   }),
 };
 

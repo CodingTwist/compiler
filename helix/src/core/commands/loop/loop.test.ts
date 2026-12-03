@@ -10,8 +10,8 @@ const lines = (dp: Datapack, name: string) => dp.files.get(name)!.split("\n");
 describe("ctx.while / ctx.repeat", () => {
   it("loops on a local counter when n is a score, the pass calling itself", () => {
     const dp = new Datapack("p", v26_2);
-    const n = dp.objective("s").score("#n");
-    dp.public("f").build((ctx) => ctx.repeat(n, (c) => c.say("hi")));
+    const score = dp.objective("s").score("#n");
+    dp.public("f").build((asCaller) => asCaller.repeat(score, (asCallerLoop) => asCallerLoop.say("hi")));
     dp.report();
     expect(lines(dp, "f")).toEqual([
       "scoreboard players set #f.0 helix.var 0",
@@ -27,12 +27,12 @@ describe("ctx.while / ctx.repeat", () => {
   it("checks the condition after advancing in a self-calling pass", () => {
     const dp = new Datapack("p", v26_2);
     dp.public("f").build(
-      (ctx) =>
-        void ctx.while(
+      (asCaller) =>
+        void asCaller.while(
           Detect.block(Pos.here(), Block("#minecraft:air")),
-          (c) => c.say("x"),
+          (asCallerLoop) => asCallerLoop.say("x"),
           {
-            advance: (e) => e.positioned(Pos.local(0, 0, 1)),
+            advance: (chain) => chain.positioned(Pos.local(0, 0, 1)),
           },
         ),
     );
@@ -48,15 +48,15 @@ describe("ctx.while / ctx.repeat", () => {
 
   it("unrolls a small fixed repeat with no counter", () => {
     const dp = new Datapack("p", v26_2);
-    dp.public("f").build((ctx) => ctx.repeat(3, (c) => c.say("hi")));
+    dp.public("f").build((asCaller) => asCaller.repeat(3, (asCallerLoop) => asCallerLoop.say("hi")));
     dp.report();
     expect(lines(dp, "f")).toEqual(["say hi", "say hi", "say hi"]);
   });
 
   it("sets i before each copy when the body reads it", () => {
     const dp = new Datapack("p", v26_2);
-    const s = dp.objective("s").score("#s");
-    dp.public("f").build((ctx) => ctx.repeat(2, (c, i) => s.assign(i, c)));
+    const score = dp.objective("s").score("#s");
+    dp.public("f").build((asCaller) => asCaller.repeat(2, (asCallerLoop, i) => score.assign(i, asCallerLoop)));
     dp.report();
     expect(lines(dp, "f")).toEqual([
       "scoreboard players set #f.0 helix.var 0",
@@ -68,12 +68,12 @@ describe("ctx.while / ctx.repeat", () => {
 
   it("calls the body per copy when inline copies are over budget", () => {
     const dp = new Datapack("p", v26_2);
-    dp.public("f").build((ctx) =>
-      ctx.repeat(20, (c) => {
-        c.say("a");
-        c.say("b");
-        c.say("c");
-        c.say("d");
+    dp.public("f").build((asCaller) =>
+      asCaller.repeat(20, (asCallerLoop) => {
+        asCallerLoop.say("a");
+        asCallerLoop.say("b");
+        asCallerLoop.say("c");
+        asCallerLoop.say("d");
       }),
     );
     dp.report();
@@ -90,14 +90,14 @@ describe("ctx.while / ctx.repeat", () => {
 
   it("loops when the count is over budget, has a return, or unroll is off", () => {
     const big = new Datapack("p", v26_2);
-    big.public("f").build((ctx) => ctx.repeat(100, (c) => c.say("hi")));
+    big.public("f").build((asCaller) => asCaller.repeat(100, (asCallerLoop) => asCallerLoop.say("hi")));
     big.report();
     expect(lines(big, "f")[1]).toMatch(
       /run function p:zzzprivate\/f\/while_0\/pass_0$/,
     );
 
     const ret = new Datapack("p", v26_2);
-    ret.public("f").build((ctx) => ctx.repeat(3, (c) => void c.return_(1)));
+    ret.public("f").build((asCaller) => asCaller.repeat(3, (asCallerLoop) => void asCallerLoop.return_(1)));
     ret.report();
     expect(lines(ret, "f")[1]).toMatch(
       /run function p:zzzprivate\/f\/while_0\/pass_0$/,
@@ -106,7 +106,7 @@ describe("ctx.while / ctx.repeat", () => {
     const off = new Datapack("p", v26_2, undefined, {
       optimize: { unroll: false },
     });
-    off.public("f").build((ctx) => ctx.repeat(3, (c) => c.say("hi")));
+    off.public("f").build((asCaller) => asCaller.repeat(3, (asCallerLoop) => asCallerLoop.say("hi")));
     off.report();
     expect(lines(off, "f")[1]).toMatch(
       /run function p:zzzprivate\/f\/while_0\/pass_0$/,
@@ -115,9 +115,9 @@ describe("ctx.while / ctx.repeat", () => {
 
   it("unrolls while with a small max into guarded copies", () => {
     const dp = new Datapack("p", v26_2);
-    const s = dp.objective("s").score("#s");
+    const score = dp.objective("s").score("#s");
     dp.public("f").build(
-      (ctx) => void ctx.while(s.equal(1), (c) => c.say("x"), { max: 3 }),
+      (asCaller) => void asCaller.while(score.equal(1), (asCallerLoop) => asCallerLoop.say("x"), { max: 3 }),
     );
     dp.report();
     expect(lines(dp, "f")).toEqual(
@@ -127,11 +127,11 @@ describe("ctx.while / ctx.repeat", () => {
 
   it("keeps while with max a counted loop when it advances or has an else", () => {
     const dp = new Datapack("p", v26_2);
-    const s = dp.objective("s").score("#s");
-    dp.public("f").build((ctx) => {
-      ctx
-        .while(s.equal(1), (c) => c.say("x"), { max: 3 })
-        .else((c) => c.say("done"));
+    const score = dp.objective("s").score("#s");
+    dp.public("f").build((asCaller) => {
+      asCaller
+        .while(score.equal(1), (asCallerLoop) => asCallerLoop.say("x"), { max: 3 })
+        .else((asCallerElse) => asCallerElse.say("done"));
     });
     dp.report();
     expect(lines(dp, "f")).toEqual([
@@ -150,15 +150,15 @@ describe("ctx.while / ctx.repeat", () => {
 
   it("unrolls on versions without return run", () => {
     const dp = new Datapack("p", v1_20_1);
-    dp.public("f").build((ctx) => ctx.repeat(2, (c) => c.say("hi")));
+    dp.public("f").build((asCaller) => asCaller.repeat(2, (asCallerLoop) => asCallerLoop.say("hi")));
     dp.report();
     expect(lines(dp, "f")).toEqual(["say hi", "say hi"]);
   });
 
   it("unrolls in place with a compile-time i", () => {
     const dp = new Datapack("p", v26_2);
-    dp.public("f").build((ctx) =>
-      ctx.repeat(3, (c, i) => c.say(`hi ${i}`), { unroll: true }),
+    dp.public("f").build((asCaller) =>
+      asCaller.repeat(3, (asCallerLoop, i) => asCallerLoop.say(`hi ${i}`), { unroll: true }),
     );
     dp.report();
     expect(lines(dp, "f")).toEqual(["say hi 0", "say hi 1", "say hi 2"]);
@@ -166,18 +166,18 @@ describe("ctx.while / ctx.repeat", () => {
 
   it("advances each pass and returns the exit from where the loop stopped", () => {
     const dp = new Datapack("p", v26_2);
-    const s = dp.objective("s").score("#s");
-    dp.public("f").build((ctx) => {
-      ctx
+    const score = dp.objective("s").score("#s");
+    dp.public("f").build((asCaller) => {
+      asCaller
         .while(
           Detect.block(Pos.here(), Block("#minecraft:air")),
-          () => void s.remove(1),
+          () => void score.remove(1),
           {
-            advance: (e) => e.positioned(Pos.local(0, 0, 0.5)),
+            advance: (chain) => chain.positioned(Pos.local(0, 0, 0.5)),
           },
         )
-        .else((c) => c.say("hit"));
-      ctx.say("after");
+        .else((asCallerElse) => asCallerElse.say("hit"));
+      asCaller.say("after");
     });
     dp.report();
     expect(lines(dp, "f")).toEqual([
@@ -196,9 +196,9 @@ describe("ctx.while / ctx.repeat", () => {
 
   it("runs one pass however many chains of an or() pass", () => {
     const dp = new Datapack("p", v26_2);
-    const s = dp.objective("s").score("#s");
+    const score = dp.objective("s").score("#s");
     dp.public("f").build(
-      (ctx) => void ctx.while(or(s.equal(1), s.equal(2)), (c) => c.say("x")),
+      (asCaller) => void asCaller.while(or(score.equal(1), score.equal(2)), (asCallerLoop) => asCallerLoop.say("x")),
     );
     dp.report();
     expect(lines(dp, "zzzprivate/f/while_0")).toEqual([
@@ -209,8 +209,8 @@ describe("ctx.while / ctx.repeat", () => {
 
   it("refuses versions without return run", () => {
     const dp = new Datapack("p", v1_20_1);
-    const s = dp.objective("s").score("#s");
-    dp.public("f").build((ctx) => void ctx.while(s.equal(1), () => {}));
+    const score = dp.objective("s").score("#s");
+    dp.public("f").build((asCaller) => void asCaller.while(score.equal(1), () => {}));
     expect(() => dp.report()).toThrow(/return run/);
   });
 });

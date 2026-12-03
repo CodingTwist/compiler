@@ -11,8 +11,8 @@ const IDS: Record<string, string> = {
 };
 
 /** A value every field of its kind accepts. */
-function sample(f: TriggerField): unknown {
-  switch (f.kind) {
+function sample(field: TriggerField): unknown {
+  switch (field.kind) {
     case "entity":
       return { type: "minecraft:zombie" };
     case "entities":
@@ -28,8 +28,8 @@ function sample(f: TriggerField): unknown {
       return { min: 1 };
     case "bounds":
       return Object.fromEntries(
-        (f.keys ?? []).map((k) => [
-          k.replace(/_(\w)/g, (_, c: string) => c.toUpperCase()),
+        (field.keys ?? []).map((key) => [
+          key.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase()),
           1,
         ]),
       );
@@ -48,7 +48,7 @@ function sample(f: TriggerField): unknown {
     case "int":
       return 1;
     case "id":
-      return IDS[f.name];
+      return IDS[field.name];
     case "potion":
       return "minecraft:swiftness";
     case "block":
@@ -63,7 +63,7 @@ export function everyTrigger(dp: Datapack): string[] {
   for (const [id, schema] of Object.entries(TRIGGERS)) {
     if (schema.until) continue;
     const conditions = Object.fromEntries(
-      schema.fields.filter((f) => !f.until).map((f) => [f.name, sample(f)]),
+      schema.fields.filter((field) => !field.until).map((field) => [field.name, sample(field)]),
     );
     dp.advancement(
       `triggers/${id}`,

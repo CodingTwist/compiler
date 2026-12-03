@@ -14,13 +14,13 @@ import { Selector } from "../../frontend/nodes/selector";
 function createCommandTestEnv() {
   const dp = new Datapack("testpack", v1_21_4);
   const dispatcher = new Dispatcher(createHandlerMap());
-  const ctx = new CodegenContext(dp, dispatcher);
-  return { dp, dispatcher, ctx };
+  const codegen = new CodegenContext(dp, dispatcher);
+  return { dp, dispatcher, ctx: codegen };
 }
 
 function buildBody(name: string, ...nodes: ASTNode[]): FunctionNode {
   const fn = new FunctionNode(name);
-  nodes.forEach((n) => fn.push(n));
+  nodes.forEach((node) => fn.push(node));
   return fn;
 }
 
@@ -60,16 +60,16 @@ describe("IfHandler - ScoreRangeNode", () => {
   it("keeps a forking or returning body in its own function under return run", () => {
     const dp = new Datapack("testpack", v1_21_4);
     const flag = dp.objective("flag").score("@s");
-    dp.public("f").build((ctx) => {
-      ctx
-        .if(flag.equal(1), (c) => void c.return_(1))
-        .elif(flag.equal(2), (c) =>
-          c
+    dp.public("f").build((asCaller) => {
+      asCaller
+        .if(flag.equal(1), (asCallerIf) => void asCallerIf.return_(1))
+        .elif(flag.equal(2), (asCallerElif) =>
+          asCallerElif
             .execute()
             .as(Selector.allPlayers())
-            .run((b) => b.say("a")),
+            .run((asTarget) => asTarget.say("a")),
         )
-        .else((c) => c.say("no"));
+        .else((asCallerElse) => asCallerElse.say("no"));
     });
     buildDatapack(dp);
     // The chain is f's last line, so its lines go straight into f.
@@ -159,14 +159,14 @@ describe("ctx.cases", () => {
   it("is an if with an elif per later case", () => {
     const dp = new Datapack("testpack", v1_21_4);
     const flag = dp.objective("flag").score("@s");
-    dp.public("f").build((ctx) => {
-      ctx
+    dp.public("f").build((asCaller) => {
+      asCaller
         .cases(
           [1, 2, 3].map(
-            (n) => [flag.equal(n), (c) => void c.say(`${n}`)] as const,
+            (value) => [flag.equal(value), (asCallerCase) => void asCallerCase.say(`${value}`)] as const,
           ),
         )
-        .else((c) => c.say("none"));
+        .else((asCallerElse) => asCallerElse.say("none"));
     });
     buildDatapack(dp);
     expect(dp.files.get("f")!.split("\n")).toEqual([
@@ -179,7 +179,7 @@ describe("ctx.cases", () => {
 
   it("needs a case", () => {
     const dp = new Datapack("testpack", v1_21_4);
-    expect(() => dp.public("f").build((ctx) => void ctx.cases([]))).toThrow(
+    expect(() => dp.public("f").build((asCaller) => void asCaller.cases([]))).toThrow(
       "at least one",
     );
   });

@@ -39,7 +39,7 @@ describe("typed item components", () => {
     expect(itemStack(head, v26_2)).toBe(
       "minecraft:player_head[profile={id:[I;1,2,3,4]}]",
     );
-    expect(JSON.stringify(componentsJson(head.s, v26_2))).toBe(
+    expect(JSON.stringify(componentsJson(head.state, v26_2))).toBe(
       '{"minecraft:profile":{"id":[1,2,3,4]}}',
     );
   });
@@ -75,7 +75,7 @@ describe("typed item components", () => {
     expect(itemStack(wand, v26_2)).toBe(
       'minecraft:stick[consumable={consume_seconds:1000000.0f,animation:"none",has_consume_particles:false,on_consume_effects:[{type:"minecraft:apply_effects",effects:[{id:"minecraft:speed",duration:20}],probability:0.5f},{type:"minecraft:play_sound",sound:{sound_id:"minecraft:entity.player.burp",range:8.0f}}]}]',
     );
-    expect(componentsJson(wand.s, v26_2)["minecraft:consumable"]).toMatchObject(
+    expect(componentsJson(wand.state, v26_2)["minecraft:consumable"]).toMatchObject(
       { consume_seconds: 1e6, animation: "none" },
     );
   });
@@ -130,7 +130,7 @@ describe("typed item components", () => {
     );
     expect(
       componentsJson(
-        Item.BARREL.container({ 3: Item.STONE.customData({ a: "b" }) }).s,
+        Item.BARREL.container({ 3: Item.STONE.customData({ a: "b" }) }).state,
         v26_2,
       ),
     ).toEqual({
@@ -146,7 +146,7 @@ describe("typed item components", () => {
       ],
     });
     // As SNBT, so a number keeps its type: JSON's `2` would read as `2b` and not match.
-    expect(componentsJson(Item.STONE.customData({ lv: 2 }).s, v26_2)).toEqual({
+    expect(componentsJson(Item.STONE.customData({ lv: 2 }).state, v26_2)).toEqual({
       "minecraft:custom_data": "{lv:2}",
     });
   });

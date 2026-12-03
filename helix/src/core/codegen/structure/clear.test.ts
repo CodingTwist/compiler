@@ -6,17 +6,17 @@ import { Reader } from "./reader";
 import { Writer } from "./writer";
 import { COMPOUND, comp, INT, LIST, list, STRING, type Tag } from "./tags";
 
-const str = (v: string): Tag => ({ id: STRING, v });
-const int = (v: number): Tag => ({ id: INT, v });
-const cmp = (o: Record<string, Tag>): Tag => ({
+const str = (value: string): Tag => ({ id: STRING, v: value });
+const int = (value: number): Tag => ({ id: INT, v: value });
+const cmp = (fields: Record<string, Tag>): Tag => ({
   id: COMPOUND,
-  v: new Map(Object.entries(o)),
+  v: new Map(Object.entries(fields)),
 });
-const ints = (a: number[]): Tag => ({
+const ints = (values: number[]): Tag => ({
   id: LIST,
-  v: { elem: INT, items: a.map(int) },
+  v: { elem: INT, items: values.map(int) },
 });
-const cmps = (a: Tag[]): Tag => ({ id: LIST, v: { elem: COMPOUND, items: a } });
+const cmps = (tags: Tag[]): Tag => ({ id: LIST, v: { elem: COMPOUND, items: tags } });
 
 /** One air cell + one stone cell, with the palette key spelling under test. */
 function source(nameKey: "Name" | "id"): Buffer {

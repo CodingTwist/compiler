@@ -18,7 +18,7 @@ export function dedupeFunctions(
   const inJson = new Set(
     Array.from(
       json.matchAll(new RegExp(`${dp.name}:([\\w./-]+)"`, "g")),
-      (m) => m[1],
+      (match) => match[1],
     ),
   );
   const tagged = new Set([...dp.tags.values()].flatMap((names) => [...names]));
@@ -39,13 +39,13 @@ export function dedupeFunctions(
 
     const ref = new RegExp(`${dp.name}:([\\w./-]+)`, "g");
     for (const [name, text] of dp.files) {
-      const next = text.replace(ref, (m, id) =>
-        replace.has(id) ? `${dp.name}:${replace.get(id)}` : m,
+      const next = text.replace(ref, (whole, id) =>
+        replace.has(id) ? `${dp.name}:${replace.get(id)}` : whole,
       );
       if (next === text) continue;
       dp.files.set(name, next);
       for (const info of dp.lineInfo.get(name) ?? [])
-        info.calls = info.calls.map((c) => replace.get(c) ?? c);
+        info.calls = info.calls.map((call) => replace.get(call) ?? call);
     }
     for (const name of replace.keys()) dropFunction(dp, name);
   }

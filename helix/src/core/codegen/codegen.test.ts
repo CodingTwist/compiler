@@ -27,8 +27,8 @@ vi.mock("fs", async (importActual) => {
 
 class MockSayHandler extends CommandHandler<SayNode> {
   type: SayNode["type"] = "say";
-  generate(node: SayNode, ctx: CodegenContext) {
-    ctx.emit(`say ${node.value}`);
+  generate(node: SayNode, codegen: CodegenContext) {
+    codegen.emit(`say ${node.value}`);
   }
 }
 
@@ -87,7 +87,7 @@ describe("codegen", () => {
     expect(fs.writeFileSync).toHaveBeenCalled();
 
     const calls = (fs.writeFileSync as any).mock.calls;
-    const mcmetaCall = calls.find((c: any[]) => c[0].includes("pack.mcmeta"));
+    const mcmetaCall = calls.find((call: any[]) => call[0].includes("pack.mcmeta"));
     expect(mcmetaCall).toBeTruthy();
   });
 });

@@ -45,28 +45,28 @@ export function defineMod(
 
 /** One item's mods: which registered mods go on `base`, and their bench slots. Registers nothing. */
 export function modSet(spec: ModSetSpec): Mods {
-  const all = spec.slots.map((s) => s.part);
+  const all = spec.slots.map((slot) => slot.part);
   const get = (id: string) => {
-    const m = all.find((p) => p.def.id === id);
-    if (!m) throw new Error(`No mod "${id}"`);
-    return m;
+    const mod = all.find((part) => part.def.id === id);
+    if (!mod) throw new Error(`No mod "${id}"`);
+    return mod;
   };
   const conflicts = (spec.conflicts ?? []).map(
-    ([a, b]) => [get(a), get(b)] as const,
+    ([first, second]) => [get(first), get(second)] as const,
   );
-  const fitted = (m: ModParts) =>
-    spec.base.copy().hasEnchantment(m.enchantment);
+  const fitted = (mod: ModParts) =>
+    spec.base.copy().hasEnchantment(mod.enchantment);
 
   return {
     base: spec.base,
     all,
     conflicts,
     get,
-    slotOf: (m) => spec.slots.find((s) => s.part === m)!.at,
+    slotOf: (mod) => spec.slots.find((slot) => slot.part === mod)!.at,
     fitted,
     stack: (...ids) => {
       const pair = conflicts.find(
-        ([a, b]) => ids.includes(a.def.id) && ids.includes(b.def.id),
+        ([first, second]) => ids.includes(first.def.id) && ids.includes(second.def.id),
       );
       if (pair)
         throw new Error(
@@ -78,14 +78,14 @@ export function modSet(spec: ModSetSpec): Mods {
       );
     },
     overlays: (model) =>
-      all.map((m) =>
+      all.map((mod) =>
         ItemModel.condition(
           CONDITION_PROPERTIES.COMPONENT,
-          model(m),
+          model(mod),
           ItemModel.empty(),
           {
             predicate: "minecraft:enchantments",
-            value: [{ enchantments: m.enchantment.render() }],
+            value: [{ enchantments: mod.enchantment.render() }],
           },
         ),
       ),

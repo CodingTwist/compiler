@@ -14,11 +14,11 @@ describe("ctx.let", () => {
   it("names holders per root function, shared by its bodies", () => {
     const dp = new Datapack("p", v1_21_4);
     const hp = dp.objective("hp").score("@s");
-    dp.public("a").build((ctx) => {
-      const x = ctx.let(5);
-      ctx.if(x.equal(5), (c) => void c.let(hp));
+    dp.public("a").build((asCaller) => {
+      const x = asCaller.let(5);
+      asCaller.if(x.equal(5), (asCallerIf) => void asCallerIf.let(hp));
     });
-    dp.public("b").build((ctx) => void ctx.let());
+    dp.public("b").build((asCaller) => void asCaller.let());
     const out = output(dp);
     expect(out).toContain("scoreboard players set #a.0 helix.var 5");
     expect(out).toContain(
@@ -30,7 +30,7 @@ describe("ctx.let", () => {
 
   it("declares the objective only when a local is used", () => {
     const dp = new Datapack("p", v1_21_4);
-    dp.public("a").build((ctx) => ctx.say("hi"));
+    dp.public("a").build((asCaller) => asCaller.say("hi"));
     expect(output(dp)).not.toContain("helix.var");
   });
 
@@ -43,10 +43,10 @@ describe("ctx.let", () => {
       [v26_3, "execute store result score #f.1 helix.var run compute"],
     ] as const) {
       const dp = new Datapack("p", version);
-      dp.public("f").build((ctx) => {
-        const x = ctx.let(3);
+      dp.public("f").build((asCaller) => {
+        const x = asCaller.let(3);
         // Three commands as a chain, so 26.3 takes /compute.
-        ctx.let(math`${x} * ${x} + ${x}`);
+        asCaller.let(math`${x} * ${x} + ${x}`);
       });
       buildDatapack(dp);
       expect(dp.files.get("f")).toContain(expected);
@@ -55,12 +55,12 @@ describe("ctx.let", () => {
 
   it("records the branch taken on versions without return run", () => {
     const dp = new Datapack("p", v1_20_1);
-    const s = dp.objective("s").score("#s");
-    dp.public("f").build((ctx) => {
-      ctx
-        .if(s.equal(1), (c) => void c.say("one"))
-        .elif(s.equal(2), (c) => void c.say("two"))
-        .else((c) => void c.say("no"));
+    const score = dp.objective("s").score("#s");
+    dp.public("f").build((asCaller) => {
+      asCaller
+        .if(score.equal(1), (asCallerIf) => void asCallerIf.say("one"))
+        .elif(score.equal(2), (asCallerElif) => void asCallerElif.say("two"))
+        .else((asCallerElse) => void asCallerElse.say("no"));
     });
     buildDatapack(dp);
     expect(dp.files.get("f")!.split("\n")).toEqual([

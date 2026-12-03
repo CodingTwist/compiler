@@ -8,7 +8,7 @@ import type { MobDifficulty, MobOptions, MobState, MobTick } from "./types";
  *
  *   const sentinel = defineMob(Husk({ ... }), rig()).relayHits(4).build("sentinel");
  *   sentinel.register(dp);
- *   // then run `sentinel.wake` once a second and `sentinel.tick(ctx)` every 2 ticks
+ *   // then run `sentinel.wake` once a second and `sentinel.tick(asServer)` every 2 ticks
  *
  * It handles what riding doesn't:
  *
@@ -46,8 +46,8 @@ export class MobBuilder<S extends string = never> {
   }
 
   /** Adds a gesture as a `<mob>/<name>` function, plus a trigger if it has `when`. */
-  gesture(name: string, g: Gesture<S>): this {
-    this.gestureDefs.set(name, g);
+  gesture(name: string, gesture: Gesture<S>): this {
+    this.gestureDefs.set(name, gesture);
     return this;
   }
 
@@ -81,8 +81,8 @@ export class MobBuilder<S extends string = never> {
       tickEvery,
       wakeRange: opts.wakeRange ?? 48,
       relay: this.relay,
-      gestures: [...this.gestureDefs].map(([g, def]) =>
-        resolveGesture(g, def, tickEvery),
+      gestures: [...this.gestureDefs].map(([gestureName, def]) =>
+        resolveGesture(gestureName, def, tickEvery),
       ),
       tick: this.tickBody,
       states: this.stateDefs,

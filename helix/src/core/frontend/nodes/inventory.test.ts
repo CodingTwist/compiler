@@ -5,13 +5,13 @@ describe("InventoryRef", () => {
   it("gives, checks and clears through the target's inventory", () => {
     const dp = new Datapack("t", v26_3);
     const arrow = Item.ARROW;
-    dp.public("f").build((ctx) => {
+    dp.public("f").build((asCaller) => {
       Selector.allPlayers().inventory.give(arrow, 16);
-      ctx.if(ctx.self.inventory.has(Item.STICK), () =>
-        ctx.self.inventory.clear(Item.STICK, 2),
+      asCaller.if(asCaller.self.inventory.has(Item.STICK), () =>
+        asCaller.self.inventory.clear(Item.STICK, 2),
       );
-      ctx.if(ctx.self.inventory.lacks(Item.BOW), () =>
-        ctx.self.inventory.clear(),
+      asCaller.if(asCaller.self.inventory.lacks(Item.BOW), () =>
+        asCaller.self.inventory.clear(),
       );
     });
     dp.report();

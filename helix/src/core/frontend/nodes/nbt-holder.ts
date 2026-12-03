@@ -22,11 +22,11 @@ const opt = (x: NbtPath | undefined): ArgInput | undefined =>
 /** A copy/modify source: a literal value, or a reference to other NBT. */
 export type DataSource = Nbt | NbtRef | DataSourceSpec;
 
-export function toSource(s: DataSource): DataSourceSpec {
-  if (s instanceof NbtRef)
-    return { via: "from", target: s.target, path: s.path };
-  if (typeof s === "object" && s !== null && "via" in s) return s;
-  return { via: "value", value: s };
+export function toSource(source: DataSource): DataSourceSpec {
+  if (source instanceof NbtRef)
+    return { via: "from", target: source.target, path: source.path };
+  if (typeof source === "object" && source !== null && "via" in source) return source;
+  return { via: "value", value: source };
 }
 
 /**
@@ -36,7 +36,7 @@ export function toSource(s: DataSource): DataSourceSpec {
 export class NbtHolder {
   /** Without `ctx`, verbs emit into the ambient context. */
   constructor(
-    private readonly ctx: FunctionContext | undefined,
+    private readonly asCaller: FunctionContext | undefined,
     private readonly target: NbtTargetSpec,
   ) {}
 
@@ -67,7 +67,7 @@ export class NbtHolder {
 
   /** `data get` - read a value (optionally scaled). */
   get(path?: NbtPath, scale?: number): void {
-    emitInto(this.ctx, "data").emit(
+    emitInto(this.asCaller, "data").emit(
       new DataOpNode({
         op: "get",
         target: this.target,
@@ -79,7 +79,7 @@ export class NbtHolder {
 
   /** `data remove` - delete the value at a path. */
   remove(path: NbtPath): void {
-    emitInto(this.ctx, "data").emit(
+    emitInto(this.asCaller, "data").emit(
       new DataOpNode({
         op: "remove",
         target: this.target,
@@ -90,7 +90,7 @@ export class NbtHolder {
 
   /** `data merge` - merge a compound into the whole holder. */
   mergeAll(value: Nbt): void {
-    emitInto(this.ctx, "data").emit(
+    emitInto(this.asCaller, "data").emit(
       new DataOpNode({
         op: "mergeAll",
         target: this.target,
@@ -126,7 +126,7 @@ export class NbtHolder {
     source: DataSource,
     index?: number,
   ): void {
-    emitInto(this.ctx, "data").emit(
+    emitInto(this.asCaller, "data").emit(
       new DataOpNode({
         op: "modify",
         action,

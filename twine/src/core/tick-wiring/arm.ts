@@ -19,30 +19,30 @@ import { membersOf } from "../rooms";
  * anyone is in.
  */
 export function emitArm(
-  w: Wiring,
+  wiring: Wiring,
   ref: ModuleRef,
-  ctx: FunctionContext,
+  asPlayer: FunctionContext,
   dim: Dimension | undefined,
   gates: Score[],
 ): void {
-  const { meta } = w.graph.nodes.get(ref)!;
+  const { meta } = wiring.graph.nodes.get(ref)!;
   const trigger = meta.trigger!;
-  const activate = w.activateOf.get(ref)!;
+  const activate = wiring.activateOf.get(ref)!;
   if (trigger.kind === "entrances") {
-    armEntrances(w, ref, dim, gates);
+    armEntrances(wiring, ref, dim, gates);
     // Membership also changes without an entrance (`place`, a copied score, a reload).
-    ctx.if(w.flags.score(meta.name).equal(0), (off) =>
-      off.whenEntity(membersOf(w.rooms.get(ref)!), () => activate.run()),
+    asPlayer.if(wiring.flags.score(meta.name).equal(0), (off) =>
+      off.whenEntity(membersOf(wiring.rooms.get(ref)!), () => activate.run()),
     );
     return;
   }
   if (trigger.kind !== "score" && trigger.kind !== "players") {
-    armByAdvancement(w, ref, triggerZones(trigger), dim, gates);
+    armByAdvancement(wiring, ref, triggerZones(trigger), dim, gates);
     return;
   }
-  ctx.if(w.flags.score(meta.name).equal(0), (off) => {
+  asPlayer.if(wiring.flags.score(meta.name).equal(0), (off) => {
     if (trigger.kind === "score") {
-      off.if(scoreOf(w, trigger).matches(scoreRange(trigger)), () =>
+      off.if(scoreOf(wiring, trigger).matches(scoreRange(trigger)), () =>
         activate.run(),
       );
     } else if (trigger.kind === "players") {
@@ -59,27 +59,27 @@ export function emitArm(
  * player's feet. Leaving can't be a trigger, so {@link emitPresence} still polls.
  */
 function armByAdvancement(
-  w: Wiring,
+  wiring: Wiring,
   ref: ModuleRef,
   zones: Zone[],
   dim: Dimension | undefined,
   gates: Score[],
 ): void {
-  const { meta } = w.graph.nodes.get(ref)!;
-  const activate = w.activateOf.get(ref)!;
-  const self = w.flags.score(meta.name);
+  const { meta } = wiring.graph.nodes.get(ref)!;
+  const activate = wiring.activateOf.get(ref)!;
+  const self = wiring.flags.score(meta.name);
   zones.forEach((zone, i) => {
-    const name = `${w.graph.paths.get(ref)!}/enter_${i}`;
-    if (w.dp.functionRef(w.dp.functionName(name))) return; // area reached from a second parent: already armed
+    const name = `${wiring.graph.paths.get(ref)!}/enter_${i}`;
+    if (wiring.dp.functionRef(wiring.dp.functionName(name))) return; // area reached from a second parent: already armed
     const trigger = locationOf(zone, dim);
-    w.dp.event(name, trigger, (ctx) => {
-      const chain = ctx.execute();
+    wiring.dp.event(name, trigger, (asPlayer) => {
+      const chain = asPlayer.execute();
       for (const gate of gates) chain.ifScoreMatches(gate, Range.exactly(1));
       chain.ifScoreMatches(self, Range.exactly(0));
       if (zone.shape === "sphere") {
         chain
           .positioned(Pos(...zone.center))
-          .ifEntity(ctx.self.distance(Range.atMost(zone.radius)));
+          .ifEntity(asPlayer.self.distance(Range.atMost(zone.radius)));
       }
       chain.run(() => activate.run());
     });
@@ -91,29 +91,29 @@ function armByAdvancement(
  * `<path>/enter` as them.
  */
 function armEntrances(
-  w: Wiring,
+  wiring: Wiring,
   ref: ModuleRef,
   dim: Dimension | undefined,
   gates: Score[],
 ): void {
-  const { meta } = w.graph.nodes.get(ref)!;
-  const room = w.rooms.get(ref)!;
-  const enter = w.enterOf.get(ref)!;
+  const { meta } = wiring.graph.nodes.get(ref)!;
+  const room = wiring.rooms.get(ref)!;
+  const enter = wiring.enterOf.get(ref)!;
   triggerZones(meta.trigger!).forEach((zone, i) => {
-    const name = `${w.graph.paths.get(ref)!}/enter_${i}`;
-    if (w.dp.functionRef(w.dp.functionName(name))) return; // reached from a second parent
+    const name = `${wiring.graph.paths.get(ref)!}/enter_${i}`;
+    if (wiring.dp.functionRef(wiring.dp.functionName(name))) return; // reached from a second parent
     const trigger = locationOf(zone, dim);
-    w.dp.event(name, trigger, (ctx) => {
-      const chain = ctx.execute();
+    wiring.dp.event(name, trigger, (asPlayer) => {
+      const chain = asPlayer.execute();
       for (const gate of gates) chain.ifScoreMatches(gate, Range.exactly(1));
       chain.unlessScoreMatches(
-        room.objective.score(ctx.self),
+        room.objective.score(asPlayer.self),
         Range.exactly(room.id),
       );
       if (zone.shape === "sphere") {
         chain
           .positioned(Pos(...zone.center))
-          .ifEntity(ctx.self.distance(Range.atMost(zone.radius)));
+          .ifEntity(asPlayer.self.distance(Range.atMost(zone.radius)));
       }
       chain.run(() => enter.run());
     });
@@ -125,15 +125,15 @@ function locationOf(zone: Zone, dim: Dimension | undefined) {
   const [from, to] =
     zone.shape === "sphere"
       ? [
-          zone.center.map((c) => c - zone.radius),
-          zone.center.map((c) => c + zone.radius),
+          zone.center.map((coord) => coord - zone.radius),
+          zone.center.map((coord) => coord + zone.radius),
         ]
       : [zone.from, zone.to];
   // Cuboid corners are inclusive blocks, so the box runs to the far block's far face.
   const far = zone.shape === "sphere" ? 0 : 1;
-  const axis = (k: number) => ({
-    min: Math.min(from[k], to[k]),
-    max: Math.max(from[k], to[k]) + far,
+  const axis = (index: number) => ({
+    min: Math.min(from[index], to[index]),
+    max: Math.max(from[index], to[index]) + far,
   });
   return Trigger.location({
     ...(dim ? { dimension: dim } : {}),

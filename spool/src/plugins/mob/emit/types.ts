@@ -13,7 +13,7 @@ export type { Relay };
 /** Creates and builds a function, public if `opts.public`; see {@link Mob.register}. */
 export type MobFn = (
   name: string,
-  body: (ctx: FunctionContext) => void,
+  body: (asMob: FunctionContext) => void,
   opts?: { public?: boolean },
 ) => FunctionRef;
 

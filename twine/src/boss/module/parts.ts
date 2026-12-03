@@ -21,14 +21,14 @@ import type {
 type Bossbar = ReturnType<FunctionContext["bossbar"]>;
 
 /** The `bossbar set <id> color <c>` builder method for each colour. */
-const COLOR: Record<BossbarColor, (b: Bossbar, id: Id) => unknown> = {
-  pink: (b, id) => b.setColorPink(id),
-  blue: (b, id) => b.setColorBlue(id),
-  red: (b, id) => b.setColorRed(id),
-  green: (b, id) => b.setColorGreen(id),
-  yellow: (b, id) => b.setColorYellow(id),
-  purple: (b, id) => b.setColorPurple(id),
-  white: (b, id) => b.setColorWhite(id),
+const COLOR: Record<BossbarColor, (bar: Bossbar, id: Id) => unknown> = {
+  pink: (bar, id) => bar.setColorPink(id),
+  blue: (bar, id) => bar.setColorBlue(id),
+  red: (bar, id) => bar.setColorRed(id),
+  green: (bar, id) => bar.setColorGreen(id),
+  yellow: (bar, id) => bar.setColorYellow(id),
+  purple: (bar, id) => bar.setColorPurple(id),
+  white: (bar, id) => bar.setColorWhite(id),
 };
 
 export interface BossOpts {
@@ -76,22 +76,22 @@ export class BossParts {
   protected score(holder: string): Score {
     return this.obj.score(ScoreTarget(`#${this.name}.${holder}`));
   }
-  protected cooldown(phase: Phase, a: Ability): Score {
-    return this.score(`cd.${phase.label}.${a.name}`);
+  protected cooldown(phase: Phase, ability: Ability): Score {
+    return this.score(`cd.${phase.label}.${ability.name}`);
   }
   protected get barId(): Id {
     return Id(`${this.dp.name}:${this.name}`);
   }
 
   /** Run `body` once as (and at) each arena player, so `@s` is someone to reward. */
-  protected asParticipants(ctx: FunctionContext, body: BossBody): void {
-    ctx.execute().as(this.participants).at(ctx.self).run(body);
+  protected asParticipants(asCaller: FunctionContext, body: BossBody): void {
+    asCaller.execute().as(this.participants).at(asCaller.self).run(body);
   }
 
-  protected styleBar(ctx: FunctionContext, style: BarStyle): void {
+  protected styleBar(asCaller: FunctionContext, style: BarStyle): void {
     if (!this.opts.bar) return;
     const id = this.barId;
-    ctx.bossbar().setName(id, style.name);
-    if (style.color) COLOR[style.color](ctx.bossbar(), id);
+    asCaller.bossbar().setName(id, style.name);
+    if (style.color) COLOR[style.color](asCaller.bossbar(), id);
   }
 }

@@ -40,14 +40,14 @@ import { Datapack, v26_2, Selector, Pos, Block, Range } from "@helix-mc/helix";
 const dp = new Datapack("gameplay", v26_2);
 const game = dp.objective("game");
 
-dp.createFunction("standing_on_gold").build((ctx) => {
-  ctx
+dp.createFunction("standing_on_gold").build((asCaller) => {
+  asCaller
     .execute()
     .as(Selector.allPlayers())
     .at(Selector.self())
     .ifBlock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK)
     .ifScoreMatches(game.score(Selector.self()), new Range(1, undefined))
-    .run((c) => c.say("standing on gold"));
+    .run((asTarget) => asTarget.say("standing on gold"));
 });
 ```
 
@@ -59,11 +59,11 @@ import { Datapack, v26_2, Selector, ScoreTarget } from "@helix-mc/helix";
 const dp = new Datapack("gameplay", v26_2);
 const game = dp.objective("game");
 
-dp.createFunction("count").build((ctx) => {
-  ctx
+dp.createFunction("count").build((asCaller) => {
+  asCaller
     .execute()
     .storeResultScore(game.score(ScoreTarget("#players")))
-    .run((c) => c.say("counting"));
+    .run((asCallerStoring) => asCallerStoring.say("counting"));
 });
 ```
 

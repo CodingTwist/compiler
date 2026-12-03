@@ -18,7 +18,7 @@ export class ActiveFlags {
   }
 
   /** Set an area's initial flag value in `load`. */
-  setDefault(ctx: FunctionContext, name: string, active: boolean): void {
+  setDefault(asServer: FunctionContext, name: string, active: boolean): void {
     this.score(name).set(active ? 1 : 0);
   }
 }

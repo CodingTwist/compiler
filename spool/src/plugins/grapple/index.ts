@@ -43,9 +43,9 @@ export const grapple: KitPlugin = {
       const home = this.root.plugin("grapple");
       const existing = installed.get(this.root);
       if (existing) return existing;
-      const g = defineGrapple(home, opts);
-      installed.set(this.root, g);
-      return g;
+      const grapple = defineGrapple(home, opts);
+      installed.set(this.root, grapple);
+      return grapple;
     };
   },
 };

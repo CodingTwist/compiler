@@ -16,14 +16,14 @@ export interface MobOptions {
 
 /** Per-mob body, run as and at the mob. `mob` switches between its {@link MobBuilder.states}. */
 export type MobTick<S extends string = never> = (
-  ctx: FunctionContext,
+  asMob: FunctionContext,
   dp: Datapack,
   mob: MobStates<S>,
 ) => void;
 
 /** Run as and at one mob for the pack's difficulty `level`. Built once per level. */
 export type MobDifficulty = (
-  ctx: FunctionContext,
+  asMob: FunctionContext,
   dp: Datapack,
   level: Difficulty,
 ) => void;
@@ -45,17 +45,17 @@ export interface MobState<S extends string> {
 /** A mob's state switch, handed to every body that runs as the mob. */
 export interface MobStates<S extends string> {
   /** Put this mob (`@s`) into `state`, running its `onEnter`. */
-  enter(ctx: FunctionContext, state: S): void;
+  enter(asMob: FunctionContext, state: S): void;
   /** Take this mob (`@s`) out of any state. */
-  leave(ctx: FunctionContext): void;
+  leave(asMob: FunctionContext): void;
   /**
    * Runs `body` for the pack's difficulty level, e.g. `damage(..., config[level].hitDamage)`.
    *
    * Built once per level, so `if (!config[level].shockwave) return` drops a feature.
    */
   byDifficulty(
-    ctx: FunctionContext,
-    body: (ctx: FunctionContext, level: Difficulty) => void,
+    asMob: FunctionContext,
+    body: (asMobAtLevel: FunctionContext, level: Difficulty) => void,
   ): void;
   /** Polls left in the current timed state, on `@s` - what phases within a state test. */
   readonly clock: Score;

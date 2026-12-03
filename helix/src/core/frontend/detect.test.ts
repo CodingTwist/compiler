@@ -18,8 +18,8 @@ const AT = Pos(1, 2, 3);
 /** Emit `detector` into one function and return its rendered lines. */
 function emit(detector: Detector): string[] {
   const dp = new Datapack("t", v26_2);
-  dp.public("f").build((ctx) =>
-    detect(ctx, detector, (hit) => hit.say("fired")),
+  dp.public("f").build((asCaller) =>
+    detect(asCaller, detector, (hit) => hit.say("fired")),
   );
   return buildDatapack(dp)
     .get("data/t/function/f.mcfunction")!
@@ -77,8 +77,8 @@ describe("Detect", () => {
   });
 
   it("accepts a hand-written closure wherever a built-in goes", () => {
-    const custom: Detector = (c) =>
-      void c.ifBlock(AT, BUTTON).ifEntity(Selector.allPlayers());
+    const custom: Detector = (chain) =>
+      void chain.ifBlock(AT, BUTTON).ifEntity(Selector.allPlayers());
     expect(emit(Detect.all(custom))).toEqual([
       "execute if block 1 2 3 minecraft:stone_button[powered=true] if entity @a[limit=1] run say fired",
     ]);

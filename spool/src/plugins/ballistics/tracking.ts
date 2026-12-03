@@ -30,13 +30,13 @@ export function targetVelocity(caller: Datapack): Tracker {
   if (existing) return existing;
   const dp = caller.root.plugin("ballistics");
 
-  const vel = AXES.map((a) => dp.objective(`${OBJECTIVE}.v${a}`));
-  const prev = AXES.map((a) => dp.objective(`${OBJECTIVE}.p${a}`));
+  const vel = AXES.map((axis) => dp.objective(`${OBJECTIVE}.v${axis}`));
+  const prev = AXES.map((axis) => dp.objective(`${OBJECTIVE}.p${axis}`));
   const ttl = dp.objective(`${OBJECTIVE}.ttl`);
   const me = () => Selector.self();
   /** The three objectives as one `@s`-bound vector. */
-  const vec = (o: Objective[]) =>
-    ScoreVec3.from((_, i) => o[i].score(me())).scaled(POS_SCALE);
+  const vec = (objectives: Objective[]) =>
+    ScoreVec3.from((_, axis) => objectives[axis].score(me())).scaled(POS_SCALE);
 
   // Seed the previous position on enrol, or a returning player's first diff would be huge.
   const init = dp.createFunction("track_init");
@@ -46,8 +46,8 @@ export function targetVelocity(caller: Datapack): Tracker {
   });
 
   const enroll = dp.createFunction("track_enroll");
-  enroll.build((ctx) => {
-    ctx
+  enroll.build((asTarget) => {
+    asTarget
       .execute()
       .unlessEntity(me().tag(TRACK_TAG))
       .run(() => init.run());
@@ -56,22 +56,22 @@ export function targetVelocity(caller: Datapack): Tracker {
   });
 
   const track = dp.createFunction("track_targets");
-  track.build((ctx) => {
+  track.build((asTarget) => {
     // Subtract before overwriting the previous position.
-    const v = vec(vel);
+    const velocity = vec(vel);
     const then = vec(prev);
-    v.set(me().pos).sub(then, ctx);
+    velocity.set(me().pos).sub(then, asTarget);
     then.set(me().pos);
     // Nobody has shot at them in a while - stop paying for them.
     const left = ttl.score(me());
     left.remove(1);
-    ctx
+    asTarget
       .execute()
       .ifScoreMatches(left, new Range(undefined, 0))
       .run(() => me().tags.remove(TRACK_TAG));
   });
-  dp.tick((ctx) =>
-    ctx
+  dp.tick((asServer) =>
+    asServer
       .execute()
       .as(Selector.allPlayers().tag(TRACK_TAG))
       .run(() => track.run()),

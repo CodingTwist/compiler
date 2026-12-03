@@ -13,7 +13,7 @@ describe("StateMachine", () => {
   it("seeds the initial state in load and dispatches without a snapshot", () => {
     const files = compile((dp) => {
       const sm = new StateMachine(dp, "quest");
-      sm.state("idle", { onEnter: (c) => c.say("start") })
+      sm.state("idle", { onEnter: (asCaller) => asCaller.say("start") })
         .state("active")
         .initial("idle")
         .transition(
@@ -24,7 +24,7 @@ describe("StateMachine", () => {
       sm.build();
     });
 
-    const load = [...files].find(([p]) => p.endsWith("/load.mcfunction"))![1];
+    const load = [...files].find(([path]) => path.endsWith("/load.mcfunction"))![1];
     // idle is state id 1, seeded in load and its onEnter runs.
     expect(load).toContain("scoreboard players set #quest quest 1");
     expect(load).toContain("say start");
@@ -66,7 +66,7 @@ describe("StateMachine", () => {
     sm.state("a").state("b");
     const cond = sm.is("b");
     const ref = dp.public("probe");
-    ref.build((ctx) => ctx.if(cond, (c) => c.say("in b")));
+    ref.build((asCaller) => asCaller.if(cond, (asCallerInB) => asCallerInB.say("in b")));
     buildDatapack(dp);
     expect(dp.files.get("probe")).toContain("if score #quest quest matches 2");
   });
@@ -90,7 +90,7 @@ describe("StateMachine", () => {
     sm.state("a", { onExit: () => seen.push("exit-a") }).state("b", {
       onEnter: () => seen.push("enter-b"),
     });
-    dp.public("jump").build((ctx) => sm.go(ctx, "b"));
+    dp.public("jump").build((asCaller) => sm.go(asCaller, "b"));
     buildDatapack(dp);
     expect(seen).toEqual(["exit-a", "enter-b"]);
   });

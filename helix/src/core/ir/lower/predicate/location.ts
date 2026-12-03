@@ -30,9 +30,9 @@ function renderFluid(spec: FluidSpec, version: VersionProfile): PredicateJson {
   }
   if (spec.state) {
     out.state = Object.fromEntries(
-      Object.entries(spec.state).map(([k, v]) => [
-        k,
-        typeof v === "object" ? bound(v) : v,
+      Object.entries(spec.state).map(([key, value]) => [
+        key,
+        typeof value === "object" ? bound(value) : value,
       ]),
     );
   }
@@ -71,11 +71,11 @@ export function renderLocation(
     out.can_see_sky = spec.canSeeSky;
   }
   if (spec.position) {
-    const p: PredicateJson = {};
-    if (spec.position.x !== undefined) p.x = bound(spec.position.x);
-    if (spec.position.y !== undefined) p.y = bound(spec.position.y);
-    if (spec.position.z !== undefined) p.z = bound(spec.position.z);
-    out.position = p;
+    const json: PredicateJson = {};
+    if (spec.position.x !== undefined) json.x = bound(spec.position.x);
+    if (spec.position.y !== undefined) json.y = bound(spec.position.y);
+    if (spec.position.z !== undefined) json.z = bound(spec.position.z);
+    out.position = json;
   }
   return out;
 }

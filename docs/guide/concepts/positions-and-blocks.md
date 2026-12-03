@@ -26,10 +26,10 @@ import { Datapack, v26_2, Pos, Block } from "@helix-mc/helix";
 
 const dp = new Datapack("world", v26_2);
 
-dp.createFunction("place").build((ctx) => {
-  ctx.setblock(Pos(0, 64, 0), Block.STONE);
-  ctx.setblock(Pos.rel(0, 1, 0), Block.GLOWSTONE);
-  ctx.setblock(Pos(0, 64, 0).offset(0, 2, 0), Block.DIAMOND_BLOCK);
+dp.createFunction("place").build((asCaller) => {
+  asCaller.setblock(Pos(0, 64, 0), Block.STONE);
+  asCaller.setblock(Pos.rel(0, 1, 0), Block.GLOWSTONE);
+  asCaller.setblock(Pos(0, 64, 0).offset(0, 2, 0), Block.DIAMOND_BLOCK);
 });
 ```
 
@@ -42,15 +42,15 @@ import { Datapack, v26_2, Pos, Block, BLOCK_TAGS, Furnace, text } from "@helix-m
 
 const dp = new Datapack("world", v26_2);
 
-dp.createFunction("build_room").build((ctx) => {
-  ctx.fill().hollow(Pos(0, 64, 0), Pos(6, 68, 6), Block.STONE_BRICKS);
-  ctx.setblock(
+dp.createFunction("build_room").build((asCaller) => {
+  asCaller.fill().hollow(Pos(0, 64, 0), Pos(6, 68, 6), Block.STONE_BRICKS);
+  asCaller.setblock(
     Pos(3, 65, 0),
     Block.FURNACE.state({ facing: "north" }).data(
       Furnace({ customName: text("Forge") }),
     ),
   );
-  ctx
+  asCaller
     .fill()
     .replace(
       Pos(1, 65, 1),

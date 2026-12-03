@@ -23,24 +23,24 @@ import { predicateJson } from "../../ir/lower/predicate";
 import type { NbtInput } from "../../values/nbt";
 
 /** `c` as a clause other lines may share, given its rendered `text`. */
-export function shared(c: Clause, text: string): SharedClause | undefined {
-  switch (c.k) {
+export function shared(part: Clause, text: string): SharedClause | undefined {
+  switch (part.kind) {
     case "as":
     case "at":
     case "positionedAs":
     case "rotatedAs":
     case "facingEntity": {
-      const moves = c.k === "at" || c.k === "positionedAs";
-      const s = selectorClause(text, c.sel.build(), c.k === "as", moves);
-      return s && moves ? { ...s, relocates: true } : s;
+      const moves = part.kind === "at" || part.kind === "positionedAs";
+      const selectorPart = selectorClause(text, part.sel.build(), part.kind === "as", moves);
+      return selectorPart && moves ? { ...selectorPart, relocates: true } : selectorPart;
     }
     case "on":
       // Only a move, dismount or kill changes who rides `@s`.
-      return c.relation === Relation.PASSENGERS
+      return part.relation === Relation.PASSENGERS
         ? { text, kind: "self", scans: false, forks: true }
         : { text, kind: "other", scans: false, forks: false };
     case "positioned":
-      return isRelativePos(c.pos)
+      return isRelativePos(part.pos)
         ? pureClause(text)
         : { ...pureClause(text), relocates: true };
     case "in":
@@ -54,8 +54,8 @@ export function shared(c: Clause, text: string): SharedClause | undefined {
     // must be decided here.
     case "entity": {
       // On `@s` it filters the executor just as `as @s[...]` does.
-      const sel = c.sel.build();
-      return c.mode === "if" && sel.base === SelectorBase.SELF
+      const sel = part.sel.build();
+      return part.mode === "if" && sel.base === SelectorBase.SELF
         ? selectorClause(text, sel, true)
         : undefined;
     }
@@ -81,16 +81,16 @@ export function shared(c: Clause, text: string): SharedClause | undefined {
 }
 
 /**
- * Whether `c` keeps a line where it runs and writes nothing, so a line built from such
+ * Whether `part` keeps a line where it runs and writes nothing, so a line built from such
  * clauses can be `placed`.
  */
-export function staysPlaced(c: Clause): boolean {
-  switch (c.k) {
+export function staysPlaced(part: Clause): boolean {
+  switch (part.kind) {
     case "positioned":
     case "block":
     case "itemsBlock":
     case "blockData":
-      return isRelativePos(c.pos);
+      return isRelativePos(part.pos);
     case "as":
     case "on":
     case "rotated":
@@ -126,89 +126,89 @@ export function staysPlaced(c: Clause): boolean {
 }
 
 /** What `c` itself writes. */
-export function effect(c: Clause): Effect {
-  if (c.k === "summon") return Effect.EDITS;
-  return c.k === "storeEntity" ? entityWriteEffect(c.path) : Effect.NONE;
+export function effect(part: Clause): Effect {
+  if (part.kind === "summon") return Effect.EDITS;
+  return part.kind === "storeEntity" ? entityWriteEffect(part.path) : Effect.NONE;
 }
 
-function score(s: Score, v: VersionProfile): string {
-  return `${renderArg(s.target, v)} ${s.objective.objective}`;
+function score(target: Score, version: VersionProfile): string {
+  return `${renderArg(target.target, version)} ${target.objective.objective}`;
 }
 
 /** The command text of `c`. `existence` lets entity tests stop at the first match. */
 export function clause(
-  c: Clause,
-  v: VersionProfile,
+  part: Clause,
+  version: VersionProfile,
   ns: string,
   existence: boolean,
 ): string {
-  switch (c.k) {
+  switch (part.kind) {
     case "as":
-      return `as ${renderArg(c.sel, v)}`;
+      return `as ${renderArg(part.sel, version)}`;
     case "at":
-      return `at ${renderArg(c.sel, v)}`;
+      return `at ${renderArg(part.sel, version)}`;
     case "in":
-      return `in ${c.dim.render()}`;
+      return `in ${part.dim.render()}`;
     case "positioned":
-      return `positioned ${renderArg(c.pos, v)}`;
+      return `positioned ${renderArg(part.pos, version)}`;
     case "positionedAs":
-      return `positioned as ${renderArg(c.sel, v)}`;
+      return `positioned as ${renderArg(part.sel, version)}`;
     case "positionedOver":
-      return `positioned over ${c.heightmap}`;
+      return `positioned over ${part.heightmap}`;
     case "rotated":
-      return `rotated ${renderArg(c.rot, v)}`;
+      return `rotated ${renderArg(part.rot, version)}`;
     case "rotatedAs":
-      return `rotated as ${renderArg(c.sel, v)}`;
+      return `rotated as ${renderArg(part.sel, version)}`;
     case "facing":
-      return `facing ${renderArg(c.pos, v)}`;
+      return `facing ${renderArg(part.pos, version)}`;
     case "facingEntity":
-      return `facing entity ${renderArg(c.sel, v)} ${c.anchor}`;
+      return `facing entity ${renderArg(part.sel, version)} ${part.anchor}`;
     case "anchored":
-      return `anchored ${c.anchor}`;
+      return `anchored ${part.anchor}`;
     case "on":
-      return `on ${c.relation}`;
+      return `on ${part.relation}`;
     case "align":
-      return `align ${c.axes}`;
+      return `align ${part.axes}`;
     case "summon":
-      return `summon ${renderArg(c.entity, v)}`;
+      return `summon ${renderArg(part.entity, version)}`;
     case "scoreMatches":
-      return `${c.mode} score ${score(c.score, v)} matches ${c.range}`;
+      return `${part.mode} score ${score(part.score, version)} matches ${part.range}`;
     case "scoreCompare":
-      return `${c.mode} score ${score(c.a, v)} ${c.op} ${score(c.b, v)}`;
+      return `${part.mode} score ${score(part.a, version)} ${part.op} ${score(part.b, version)}`;
     case "entity":
-      return `${c.mode} entity ${
-        existence ? renderExistence(c.sel, v) : renderArg(c.sel, v)
+      return `${part.mode} entity ${
+        existence ? renderExistence(part.sel, version) : renderArg(part.sel, version)
       }`;
     case "items":
-      return `${c.mode} items entity ${renderArg(c.sel, v)} ${c.slot} ${itemPredicateArg(c.item, v)}`;
+      return `${part.mode} items entity ${renderArg(part.sel, version)} ${part.slot} ${itemPredicateArg(part.item, version)}`;
     case "block":
-      return `${c.mode} block ${renderArg(c.pos, v)} ${renderValue(c.block, v)}`;
+      return `${part.mode} block ${renderArg(part.pos, version)} ${renderValue(part.block, version)}`;
     case "itemsBlock":
-      return `${c.mode} items block ${renderArg(c.pos, v)} ${c.slot} ${itemPredicateArg(c.item, v)}`;
+      return `${part.mode} items block ${renderArg(part.pos, version)} ${part.slot} ${itemPredicateArg(part.item, version)}`;
     case "dimension":
-      return `${c.mode} dimension ${c.dim.render()}`;
+      return `${part.mode} dimension ${part.dim.render()}`;
     case "entityData":
-      return `${c.mode} data entity ${renderArg(c.sel, v)} ${c.path.render()}`;
+      return `${part.mode} data entity ${renderArg(part.sel, version)} ${part.path.render()}`;
     case "storageData":
-      return `${c.mode} data storage ${c.id.render()} ${c.path.render()}`;
+      return `${part.mode} data storage ${part.id.render()} ${part.path.render()}`;
     case "blockData":
-      return `${c.mode} data block ${renderArg(c.pos, v)} ${c.path.render()}`;
+      return `${part.mode} data block ${renderArg(part.pos, version)} ${part.path.render()}`;
     case "predicate": {
-      if (typeof c.id === "string") return `${c.mode} predicate ${c.id}`;
-      if (!atLeast(v, "1.20.5")) unsupported("An inline predicate", "1.20.5", v);
-      return `${c.mode} predicate ${toSnbt(predicateJson(c.id, v) as NbtInput, v)}`;
+      if (typeof part.id === "string") return `${part.mode} predicate ${part.id}`;
+      if (!atLeast(version, "1.20.5")) unsupported("An inline predicate", "1.20.5", version);
+      return `${part.mode} predicate ${toSnbt(predicateJson(part.id, version) as NbtInput, version)}`;
     }
     case "callFunction":
-      return `${c.mode} function ${ns}:${c.fn.getName()}`;
+      return `${part.mode} function ${ns}:${part.fn.getName()}`;
     case "storeScore":
-      return `store ${c.mode} score ${score(c.score, v)}`;
+      return `store ${part.mode} score ${score(part.score, version)}`;
     case "storeEntity":
-      return `store ${c.mode} entity ${renderArg(c.sel, v)} ${c.path.render()} ${c.type} ${c.scale}`;
+      return `store ${part.mode} entity ${renderArg(part.sel, version)} ${part.path.render()} ${part.type} ${part.scale}`;
     case "storeStorage":
-      return `store ${c.mode} storage ${c.id.render()} ${c.path.render()} ${c.type} ${c.scale}`;
+      return `store ${part.mode} storage ${part.id.render()} ${part.path.render()} ${part.type} ${part.scale}`;
     case "storeBlock":
-      return `store ${c.mode} block ${renderArg(c.pos, v)} ${c.path.render()} ${c.type} ${c.scale}`;
+      return `store ${part.mode} block ${renderArg(part.pos, version)} ${part.path.render()} ${part.type} ${part.scale}`;
     case "storeBossbar":
-      return `store ${c.mode} bossbar ${c.id.render()} ${c.field}`;
+      return `store ${part.mode} bossbar ${part.id.render()} ${part.field}`;
   }
 }

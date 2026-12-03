@@ -24,25 +24,25 @@ export function splitArgs(line: string): string[] {
 }
 
 /** Splits `a,b={c,d},e` on top-level commas. */
-export function splitList(s: string, sep = ","): string[] {
+export function splitList(text: string, sep = ","): string[] {
   const parts: string[] = [];
   let depth = 0;
   let start = 0;
-  for (let i = 0; i < s.length; i++) {
-    if ("[{".includes(s[i])) depth++;
-    else if ("]}".includes(s[i])) depth--;
-    else if (s[i] === sep && depth === 0) {
-      parts.push(s.slice(start, i));
+  for (let i = 0; i < text.length; i++) {
+    if ("[{".includes(text[i])) depth++;
+    else if ("]}".includes(text[i])) depth--;
+    else if (text[i] === sep && depth === 0) {
+      parts.push(text.slice(start, i));
       start = i + 1;
     }
   }
-  if (s.length > start) parts.push(s.slice(start));
+  if (text.length > start) parts.push(text.slice(start));
   return parts;
 }
 
 /** Reads `5`, `..5`, `5..` or `1..5` into an inclusive test. */
-export function parseRange(s: string): (v: number) => boolean {
-  if (!s.includes("..")) return (v) => v === +s;
-  const [lo, hi] = s.split("..");
-  return (v) => (lo === "" || v >= +lo) && (hi === "" || v <= +hi);
+export function parseRange(text: string): (value: number) => boolean {
+  if (!text.includes("..")) return (value) => value === +text;
+  const [lo, hi] = text.split("..");
+  return (value) => (lo === "" || value >= +lo) && (hi === "" || value <= +hi);
 }

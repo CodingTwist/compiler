@@ -38,7 +38,7 @@ export interface CarryParts {
   readonly title: TellrawPart[];
   readonly items: { slot: number; item: Item }[];
   readonly layout: Layout;
-  readonly reconcile: (ctx: FunctionContext) => void;
+  readonly reconcile: (asCart: FunctionContext) => void;
   /** With `opts.edit`, the slot that shows the held item. */
   readonly showAt?: number;
 }
@@ -52,80 +52,80 @@ export interface CarryParts {
  * cart shows a nametag to anyone looking at it.
  */
 export function buildCarry(
-  g: Datapack,
-  s: GuiState,
-  p: CarryParts,
+  cartGroup: Datapack,
+  shared: GuiState,
+  parts: CarryParts,
   item: Item,
   opts: CarryOptions = {},
 ): Item {
-  hideCarts(g);
-  const owner = ownerObjective(g);
+  hideCarts(cartGroup);
+  const owner = ownerObjective(cartGroup);
   const mine = owner.score(Selector.self());
   const me = owner.score(ScoreTarget("#me"));
   const found = owner.score(ScoreTarget("#found"));
   const next = owner.score(ScoreTarget("#next"));
   const sneak = owner.score(ScoreTarget("#sneak"));
-  const cartTag = `gui.${p.id}.cart`;
+  const cartTag = `gui.${parts.id}.cart`;
   const carts = () =>
     Selector.allEntities()
       .type(EntityType("minecraft:chest_minecart"))
       .tag(cartTag);
 
   const holders = Selector.allPlayers().predicate(
-    holdingPredicate(g, item, { exact: true, slot: opts.slot }),
+    holdingPredicate(cartGroup, item, { exact: true, slot: opts.slot }),
   );
   if (opts.tag) holders.tag(opts.tag);
   const edit =
-    opts.edit && p.showAt !== undefined
+    opts.edit && parts.showAt !== undefined
       ? buildEdit(
-          g,
-          s,
-          p.id,
-          p.layout,
-          p.showAt,
+          cartGroup,
+          shared,
+          parts.id,
+          parts.layout,
+          parts.showAt,
           item,
           opts.slot === "offhand" ? Slot.OFFHAND : Slot.MAINHAND,
           opts.edit,
-          p.reconcile,
+          parts.reconcile,
         )
       : undefined;
 
   // The marker keeps the player's look, so a sneak cart can tell its menu is still open.
-  const keepLook = (ctx: FunctionContext) => {
+  const keepLook = (asCart: FunctionContext) => {
     if (opts.sneak)
-      ctx
+      asCart
         .execute()
         .on(Relation.PASSENGERS)
         .run(() => void Selector.self().rotation.set(Pos.rel(0, 0)));
   };
 
   // Run as the cart, already at the player's eyes and with their rotation.
-  const carried = g.createFunction("carried").build((ctx) => {
+  const carried = cartGroup.createFunction("carried").build((asCart) => {
     Selector.self().pos.set(Pos.here());
-    keepLook(ctx);
+    keepLook(asCart);
     Selector.self().tags.add(HELD);
     found.set(1);
     if (edit) edit.sync.run();
-    else p.reconcile(ctx);
+    else parts.reconcile(asCart);
   });
-  g.allowNbtRead(carried, "runs only while a player holds the GUI item");
+  cartGroup.allowNbtRead(carried, "runs only while a player holds the GUI item");
 
   // Run as the cart while its menu may be open: leave it where the player opened it.
-  const kept = g.createFunction("kept").build((ctx) => {
+  const kept = cartGroup.createFunction("kept").build((asCart) => {
     Selector.self().tags.add(HELD);
     if (edit) edit.sync.run();
-    else p.reconcile(ctx);
+    else parts.reconcile(asCart);
   });
-  g.allowNbtRead(kept, "runs only while a player holds the GUI item");
+  cartGroup.allowNbtRead(kept, "runs only while a player holds the GUI item");
 
   // Run as a sneak cart at the player's eyes. Opening a menu makes the client stop sneaking but
   // freezes the player's look, so while the look the marker kept still matches, the cart stays put.
-  const owned = g.createFunction("owned").build((ctx) => {
-    ctx
+  const owned = cartGroup.createFunction("owned").build((asCart) => {
+    asCart
       .execute()
       .ifScoreMatches(sneak, Range.exactly(1))
-      .run((b) => b.returnRun(() => carried.run()));
-    ctx
+      .run((asCartSneaking) => asCartSneaking.returnRun(() => carried.run()));
+    asCart
       .execute()
       .on(Relation.PASSENGERS)
       .positionedAs(Selector.self())
@@ -139,13 +139,13 @@ export function buildCarry(
   });
 
   // No collisions, so the cart never pushes the player it sits in.
-  const team = g.team(`gui.${p.id}`, {
+  const team = cartGroup.team(`gui.${parts.id}`, {
     collision: "never",
-    prefix: Component(p.title),
+    prefix: Component(parts.title),
   });
 
-  const spawn = g.createFunction("spawn").build((ctx) => {
-    ctx.summon(
+  const spawn = cartGroup.createFunction("spawn").build((asPlayer) => {
+    asPlayer.summon(
       ChestMinecart({
         tags: [cartTag, HIDDEN, HELD, NEW],
         team: team.name,
@@ -154,26 +154,26 @@ export function buildCarry(
         silent: true,
         // Not air: air is block id 0, which the client reads as "no custom block" and draws the chest.
         displayState: Block("minecraft:cave_air"),
-        items: p.items,
+        items: parts.items,
         passengers: [Marker({}).asPassenger()],
       }),
       Pos.here(),
     );
-    ctx
+    asPlayer
       .execute()
       .as(carts().tag(NEW).limit(1))
-      .run((b) => {
+      .run((asNewCart) => {
         mine.assign(me);
-        keepLook(b);
+        keepLook(asNewCart);
         if (edit) edit.load.run();
         Selector.self().tags.remove(NEW);
       });
   });
 
   // Run as the player.
-  const carry = g.createFunction("carry").build((ctx) => {
+  const carry = cartGroup.createFunction("carry").build((asPlayer) => {
     // Not `store result`: 26.3's `scoreboard players add` doesn't promise to return the new score.
-    ctx
+    asPlayer
       .execute()
       .unlessScoreMatches(mine, Range.atLeast(1))
       .run(() => {
@@ -184,7 +184,7 @@ export function buildCarry(
     found.set(0);
     Selector.self().tags.add(HOLDER);
     const eyes = () =>
-      ctx
+      asPlayer
         .execute()
         .anchored(EntityAnchor.EYES)
         .positioned(Pos.local(0, 0, 0))
@@ -198,10 +198,10 @@ export function buildCarry(
         .ifScoreMatches(found, Range.exactly(0))
         .run(() => spawn.run());
     } else {
-      ctx
+      asPlayer
         .execute()
         .storeSuccessScore(sneak)
-        .ifEntity(Selector.self().predicate(sneakingPredicate(g)))
+        .ifEntity(Selector.self().predicate(sneakingPredicate(cartGroup)))
         .done();
       eyes()
         .as(carts())
@@ -216,45 +216,45 @@ export function buildCarry(
   });
 
   // Run as each cart, after every player had their turn: an unheld cart gives its sockets back.
-  const eject = s.ejector(cartHost);
-  const sweep = g.createFunction("sweep").build((ctx) => {
-    ctx
+  const eject = shared.ejector(cartHost);
+  const sweep = cartGroup.createFunction("sweep").build((asCart) => {
+    asCart
       .execute()
       .ifEntity(Selector.self().tag(HELD))
-      .run((b) => b.returnRun(() => Selector.self().tags.remove(HELD)));
+      .run((asCartHeld) => asCartHeld.returnRun(() => Selector.self().tags.remove(HELD)));
     // An editor's sockets live on the held item, so only items swapped in go back out.
-    if (edit) edit.rescue(ctx);
+    if (edit) edit.rescue(asCart);
     else
-      for (const sock of p.layout.sockets)
+      for (const sock of parts.layout.sockets)
         ejectVia(
-          ctx,
+          asCart,
           eject,
           sock.at,
           cartHost.slot(Slot.container(sock.at)).has(Item.ANY),
         );
     Selector.self().data.remove(NbtPath("Items"));
-    ctx
+    asCart
       .execute()
       .on(Relation.PASSENGERS)
       .run(() => Selector.self().kill());
     Selector.self().kill();
   });
 
-  s.tick.build((ctx) => {
-    ctx
+  shared.tick.build((asServer) => {
+    asServer
       .execute()
       .as(holders)
       .at(Selector.self())
       .run(() => carry.run());
-    ctx
+    asServer
       .execute()
       .as(carts())
       .at(Selector.self())
       .run(() => sweep.run());
   });
-  g.allow(
+  cartGroup.allow(
     "poll-trigger",
-    s.tick,
+    shared.tick,
     "the cart has to follow its player every tick",
   );
   return item;

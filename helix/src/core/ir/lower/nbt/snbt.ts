@@ -20,8 +20,8 @@ const CONTROL_ESCAPE: Readonly<Record<number, string>> = {
  * Quotes a string, escaping control characters like vanilla does.
  * An unescaped newline would split the command across lines and fail to parse.
  */
-function quote(s: string): string {
-  return `"${s.replace(/[\\"\x00-\x1f]/g, (ch) => {
+function quote(text: string): string {
+  return `"${text.replace(/[\\"\x00-\x1f]/g, (ch) => {
     if (ch === "\\" || ch === '"') return "\\" + ch;
     const code = ch.charCodeAt(0);
     const named = CONTROL_ESCAPE[code];
@@ -56,10 +56,10 @@ export function toSnbt(value: NbtInput, version: VersionProfile): string {
   if (typeof value === "boolean") return value ? "true" : "false";
   if (typeof value === "number") return String(value);
   if (Array.isArray(value)) {
-    return `[${value.map((v) => toSnbt(v, version)).join(",")}]`;
+    return `[${value.map((element) => toSnbt(element, version)).join(",")}]`;
   }
-  const entries = Object.entries(value).filter(([, v]) => v !== undefined);
+  const entries = Object.entries(value).filter(([, field]) => field !== undefined);
   return `{${entries
-    .map(([k, v]) => `${BARE_KEY.test(k) ? k : quote(k)}:${toSnbt(v, version)}`)
+    .map(([key, field]) => `${BARE_KEY.test(key) ? key : quote(key)}:${toSnbt(field, version)}`)
     .join(",")}}`;
 }

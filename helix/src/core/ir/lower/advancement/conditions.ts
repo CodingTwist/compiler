@@ -27,47 +27,47 @@ import { renderLocation } from "../predicate/location";
 import { atLeast } from "../since";
 import { conditionField, entityField } from "./fields";
 
-const camel = (k: string) =>
-  k.replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
+const camel = (key: string) =>
+  key.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase());
 
-const entity = (x: EntityPredicateSpec | Predicate, v: VersionProfile) =>
-  x instanceof Predicate ? conditionField(x, v) : entityField(x, v);
+const entity = (x: EntityPredicateSpec | Predicate, version: VersionProfile) =>
+  x instanceof Predicate ? conditionField(x, version) : entityField(x, version);
 
 /** One field as JSON under `key`; a block writes its `state` beside it. */
 function fieldJson(
-  f: TriggerField,
+  field: TriggerField,
   x: unknown,
   key: string,
   single: boolean,
-  v: VersionProfile,
+  version: VersionProfile,
 ): Record<string, unknown> {
-  switch (f.kind) {
+  switch (field.kind) {
     case "entity":
-      return { [key]: entity(x as EntityPredicateSpec | Predicate, v) };
+      return { [key]: entity(x as EntityPredicateSpec | Predicate, version) };
     case "entities":
       return {
-        [key]: (x as (EntityPredicateSpec | Predicate)[]).map((e) =>
-          entity(e, v),
+        [key]: (x as (EntityPredicateSpec | Predicate)[]).map((element) =>
+          entity(element, version),
         ),
       };
     case "location": {
-      const p =
+      const predicate =
         x instanceof Predicate ? x : Predicate.location(x as LocationSpec);
-      return { [key]: conditionField(p, v) };
+      return { [key]: conditionField(predicate, version) };
     }
     case "position":
-      return { [key]: renderLocation(x as LocationSpec, v) };
+      return { [key]: renderLocation(x as LocationSpec, version) };
     case "item":
-      return { [key]: itemPredicate(x as ItemValue, v) };
+      return { [key]: itemPredicate(x as ItemValue, version) };
     case "items":
-      return { [key]: (x as ItemValue[]).map((i) => itemPredicate(i, v)) };
+      return { [key]: (x as ItemValue[]).map((i) => itemPredicate(i, version)) };
     case "bound":
       return { [key]: bound(x as Bound) };
     case "bounds": {
-      const b = x as Record<string, Bound | undefined>;
+      const bounds = x as Record<string, Bound | undefined>;
       const out: Record<string, unknown> = {};
-      for (const k of f.keys ?? [])
-        if (b[camel(k)] !== undefined) out[k] = bound(b[camel(k)]!);
+      for (const boundKey of field.keys ?? [])
+        if (bounds[camel(boundKey)] !== undefined) out[boundKey] = bound(bounds[camel(boundKey)]!);
       return { [key]: out };
     }
     case "distance":
@@ -75,28 +75,28 @@ function fieldJson(
     case "effects":
       return { [key]: renderEffects(x as EffectSpec[]) };
     case "damage":
-      return { [key]: renderDamage(x as DamageSpec, v) };
+      return { [key]: renderDamage(x as DamageSpec, version) };
     case "damageSource":
-      return { [key]: renderDamageSource(x as DamageSourceSpec, v) };
+      return { [key]: renderDamageSource(x as DamageSourceSpec, version) };
     case "int":
       return { [key]: x };
     case "id":
-      return { [key]: idsJson(x as IdList, key, single, v) };
+      return { [key]: idsJson(x as IdList, key, single, version) };
     case "potion":
       // A bare potion id before 26.3; a potions predicate since.
-      return atLeast(v, "26.3")
-        ? { [key]: { potions: idList(x as IdList, v, key) } }
-        : { [key]: idsJson(x as IdList, key, true, v) };
+      return atLeast(version, "26.3")
+        ? { [key]: { potions: idList(x as IdList, version, key) } }
+        : { [key]: idsJson(x as IdList, key, true, version) };
     case "block": {
       const block = x as BlockValue;
       const states = Object.entries(block.states);
-      if (states.length && f.stateSince)
-        checkGate({ since: f.stateSince }, `${key} states`, v);
+      if (states.length && field.stateSince)
+        checkGate({ since: field.stateSince }, `${key} states`, version);
       return {
         [key]: block.baseId(),
         ...(states.length
           ? {
-              state: Object.fromEntries(states.map(([k, s]) => [k, String(s)])),
+              state: Object.fromEntries(states.map(([prop, value]) => [prop, String(value)])),
             }
           : {}),
       };
@@ -109,11 +109,11 @@ function idsJson(
   x: IdList,
   key: string,
   single: boolean,
-  v: VersionProfile,
+  version: VersionProfile,
 ): string | string[] {
-  if (!single) return idList(x, v, key);
+  if (!single) return idList(x, version, key);
   if (Array.isArray(x))
-    throw new Error(`${key} takes one id on ${v.id}, not a list`);
+    throw new Error(`${key} takes one id on ${version.id}, not a list`);
   return idStr(x);
 }
 
@@ -121,19 +121,19 @@ function idsJson(
 export function conditionsJson(
   id: keyof TriggerConditions,
   conditions: Record<string, unknown>,
-  v: VersionProfile,
+  version: VersionProfile,
 ): Record<string, unknown> {
   const schema = TRIGGERS[id];
-  checkGate(schema, `trigger minecraft:${id}`, v);
+  checkGate(schema, `trigger minecraft:${id}`, version);
   const out: Record<string, unknown> = {};
-  for (const f of schema.fields) {
-    const x = conditions[f.name];
+  for (const field of schema.fields) {
+    const x = conditions[field.name];
     if (x === undefined) continue;
-    checkGate(f, `minecraft:${id} condition ${f.name}`, v);
-    const old = f.was !== undefined && !atLeast(v, f.was.until);
+    checkGate(field, `minecraft:${id} condition ${field.name}`, version);
+    const old = field.was !== undefined && !atLeast(version, field.was.until);
     Object.assign(
       out,
-      fieldJson(f, x, old ? f.was!.key : f.key, old || !f.list, v),
+      fieldJson(field, x, old ? field.was!.key : field.key, old || !field.list, version),
     );
   }
   return out;

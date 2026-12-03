@@ -30,14 +30,14 @@ describe("solveLaunch", () => {
     // Due east is yaw -90.
     expect(solveLaunch([0, 64, 0], [40, 64, 0]).yaw).toBeCloseTo(-90, 6);
     // The reported angles must reconstruct the velocity they came from.
-    const y = (south.yaw * Math.PI) / 180;
-    const p = (south.pitch * Math.PI) / 180;
-    expect(-Math.sin(y) * Math.cos(p) * south.speed).toBeCloseTo(
+    const yaw = (south.yaw * Math.PI) / 180;
+    const pitch = (south.pitch * Math.PI) / 180;
+    expect(-Math.sin(yaw) * Math.cos(pitch) * south.speed).toBeCloseTo(
       south.velocity[0],
       9,
     );
-    expect(-Math.sin(p) * south.speed).toBeCloseTo(south.velocity[1], 9);
-    expect(Math.cos(y) * Math.cos(p) * south.speed).toBeCloseTo(
+    expect(-Math.sin(pitch) * south.speed).toBeCloseTo(south.velocity[1], 9);
+    expect(Math.cos(yaw) * Math.cos(pitch) * south.speed).toBeCloseTo(
       south.velocity[2],
       9,
     );

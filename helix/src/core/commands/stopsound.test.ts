@@ -6,8 +6,8 @@ import { buildDatapack } from "../codegen/codegen";
 describe("ctx.stopsound().any()", () => {
   it("renders the `*` (every category) source wildcard", () => {
     const dp = new Datapack("t", v26_2);
-    dp.public("f").build((ctx) => {
-      ctx.stopsound().any(Selector.self(), Id("minecraft:music.dragon"));
+    dp.public("f").build((asCaller) => {
+      asCaller.stopsound().any(Selector.self(), Id("minecraft:music.dragon"));
     });
     const files = buildDatapack(dp);
     expect(files.get("data/t/function/f.mcfunction")!.trim()).toBe(

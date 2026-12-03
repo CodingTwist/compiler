@@ -27,12 +27,12 @@ export function makePhaseAllocator(): PhaseOf {
       explicit === undefined ? 0 : ((explicit % period) + period) % period;
     if (explicit === undefined) {
       let best = Infinity;
-      for (let a = 0; a < period; a++) {
-        const overlap = gates.reduce((sum, g) => {
-          const d = gcd(period, g.period);
-          return (a - g.phase) % d === 0 ? sum + d / (period * g.period) : sum;
+      for (let candidate = 0; candidate < period; candidate++) {
+        const overlap = gates.reduce((sum, gate) => {
+          const shared = gcd(period, gate.period);
+          return (candidate - gate.phase) % shared === 0 ? sum + shared / (period * gate.period) : sum;
         }, 0);
-        if (overlap < best) [best, phase] = [overlap, a];
+        if (overlap < best) [best, phase] = [overlap, candidate];
       }
     }
     gates.push({ period, phase });
@@ -41,6 +41,6 @@ export function makePhaseAllocator(): PhaseOf {
   };
 }
 
-function gcd(a: number, b: number): number {
-  return b === 0 ? a : gcd(b, a % b);
+function gcd(left: number, right: number): number {
+  return right === 0 ? left : gcd(right, left % right);
 }

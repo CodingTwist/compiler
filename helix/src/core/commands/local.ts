@@ -1,7 +1,7 @@
 // `ctx.let(init?)`: a compiler-named scratch score, so authors never pick holder names.
 //
-//   const dist = ctx.let(math`${dx} * ${dx} + ${dy} * ${dy}`);
-//   ctx.if(dist.lessThan(100), (c) => c.say("close"));
+//   const dist = asCaller.let(math`${dx} * ${dx} + ${dy} * ${dy}`);
+//   asCaller.if(dist.lessThan(100), (asCallerIf) => asCallerIf.say("close"));
 import { FunctionNode } from "../ir/node";
 import { FunctionContext } from "../frontend/context";
 import { Objective } from "../frontend/nodes/objective";

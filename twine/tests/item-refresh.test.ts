@@ -27,7 +27,7 @@ const build = (lore: string) => {
 
 describe("item refresh", () => {
   const files = build("old");
-  const all = [...files.entries()].map(([k, v]) => `== ${k}\n${v}`).join("\n");
+  const all = [...files.entries()].map(([key, text]) => `== ${key}\n${text}`).join("\n");
 
   it("rewrites each item's parts on stacks matched by custom_data, base before variants", () => {
     const mod = JSON.parse(
@@ -43,7 +43,7 @@ describe("item refresh", () => {
     expect(lv2.item_filter.predicates["minecraft:custom_data"]).toContain(
       "lv:2",
     );
-    const fns = base.on_pass.map((f: { type: string }) => f.type);
+    const fns = base.on_pass.map((fn: { type: string }) => fn.type);
     expect(fns).toEqual([
       "minecraft:set_item",
       "minecraft:set_components",
@@ -66,8 +66,8 @@ describe("item refresh", () => {
   });
 
   it("changes the build stamp when an item changes", () => {
-    const stamp = (f: Map<string, string>) =>
-      [...f.values()].join().match(/twine\.items matches (-?\d+)/)![1];
+    const stamp = (pack: Map<string, string>) =>
+      [...pack.values()].join().match(/twine\.items matches (-?\d+)/)![1];
     expect(stamp(build("new"))).not.toBe(stamp(files));
     expect(stamp(build("old"))).toBe(stamp(files));
   });

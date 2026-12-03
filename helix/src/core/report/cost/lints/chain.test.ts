@@ -13,8 +13,8 @@ const chainLints = (
   if (allow) dp.allow(...allow);
   const report = analyzeCost(dp);
   return {
-    open: report.lints.filter((l) => l.rule === "chain-limit"),
-    allowed: report.allowedLints.filter((l) => l.rule === "chain-limit"),
+    open: report.lints.filter((lint) => lint.rule === "chain-limit"),
+    allowed: report.allowedLints.filter((lint) => lint.rule === "chain-limit"),
   };
 };
 
@@ -27,7 +27,7 @@ describe("chain-limit", () => {
       root: Array(70).fill("function p:zzz/leaf").join("\n"),
       "zzz/leaf": leaf,
     });
-    expect(open.map((l) => l.fn)).toEqual(["root"]);
+    expect(open.map((lint) => lint.fn)).toEqual(["root"]);
     expect(open[0].hint).toContain("can run 70071 commands");
     expect(open[0].hint).toContain("p:zzz/leaf");
   });
@@ -49,7 +49,7 @@ describe("chain-limit", () => {
       "zzz/heavy": Array(70).fill("function p:zzz/leaf").join("\n"),
       "zzz/leaf": leaf,
     });
-    expect(open.map((l) => l.fn)).toEqual(["zzz/heavy"]);
+    expect(open.map((lint) => lint.fn)).toEqual(["zzz/heavy"]);
   });
 
   it("is silenced by dp.allow", () => {

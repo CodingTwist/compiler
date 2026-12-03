@@ -24,19 +24,19 @@ const inlineUnderReturn = (cmd: string, info: LineInfo) =>
 export class IfHandler extends CommandHandler<IfElseNode> {
   type = "if_else";
 
-  generate(node: IfElseNode, ctx: CodegenContext): void {
+  generate(node: IfElseNode, codegen: CodegenContext): void {
     const chains = toChains(node.condition);
     if (node.elifs.length === 0 && !node.elseBody && chains.length <= 1) {
       if (chains.length)
         this.emitBodyChain(
-          ctx,
+          codegen,
           [{ kind: "clauses", clauses: chains[0] }],
           node.thenBody,
         );
-    } else if (supportsCommand(ctx.version, ["return", "run"])) {
-      this.emitBranches(node, ctx);
+    } else if (supportsCommand(codegen.version, ["return", "run"])) {
+      this.emitBranches(node, codegen);
     } else {
-      this.emitTracked(node, ctx);
+      this.emitTracked(node, codegen);
     }
   }
 
@@ -44,11 +44,11 @@ export class IfHandler extends CommandHandler<IfElseNode> {
    * Lowers if/elif/else into one private function where each branch is `return run`, so at
    * most one runs and each condition is checked before any body has run.
    */
-  private emitBranches(node: IfElseNode, ctx: CodegenContext): void {
+  private emitBranches(node: IfElseNode, codegen: CodegenContext): void {
     const name = `${node.thenBody.name}_chain`;
-    const lines = this.splitLines(node, ctx) ?? this.branchLines(node, ctx);
-    const call = commitLines(name, ctx.datapack, lines);
-    ctx.emit(call.cmd, call.info);
+    const lines = this.splitLines(node, codegen) ?? this.branchLines(node, codegen);
+    const call = commitLines(name, codegen.datapack, lines);
+    codegen.emit(call.cmd, call.info);
   }
 
   /**
@@ -57,27 +57,27 @@ export class IfHandler extends CommandHandler<IfElseNode> {
    */
   private splitLines(
     node: IfElseNode,
-    ctx: CodegenContext,
+    codegen: CodegenContext,
   ): CodegenContext | undefined {
-    if (ctx.datapack.optimize.splitChains === false) return undefined;
-    const branches = splitBranches(node, ctx.version);
+    if (codegen.datapack.optimize.splitChains === false) return undefined;
+    const branches = splitBranches(node, codegen.version);
     if (!branches) return undefined;
-    const out = new CodegenContext(ctx.datapack, ctx.dispatcher);
+    const out = new CodegenContext(codegen.datapack, codegen.dispatcher);
     emitSearch(
       out,
       branches.map(({ test, body }) => ({
         test,
-        line: this.returnLine(body, ctx),
+        line: this.returnLine(body, codegen),
       })),
-      node.elseBody && this.returnLine(node.elseBody, ctx),
+      node.elseBody && this.returnLine(node.elseBody, codegen),
       `${node.thenBody.name}_split`,
     );
     return out;
   }
 
   /** `return run <body>` (`return 0` for an empty body), keeping forks and returns in their own function. */
-  private returnLine(body: FunctionNode, ctx: CodegenContext): Line {
-    const call = generateRunTargetLine(body, ctx.datapack, ctx.dispatcher, {
+  private returnLine(body: FunctionNode, codegen: CodegenContext): Line {
+    const call = generateRunTargetLine(body, codegen.datapack, codegen.dispatcher, {
       inline: inlineUnderReturn,
     });
     return call.cmd
@@ -92,23 +92,23 @@ export class IfHandler extends CommandHandler<IfElseNode> {
    */
   branchLines(
     node: IfElseNode,
-    ctx: CodegenContext,
+    codegen: CodegenContext,
     returnElse = false,
   ): CodegenContext {
-    const { datapack: dp, dispatcher } = ctx;
+    const { datapack: dp, dispatcher } = codegen;
     const branch = new CodegenContext(dp, dispatcher);
     for (const { condition, body } of [
       { condition: node.condition, body: node.thenBody },
       ...node.elifs,
     ]) {
       // An empty body still has to stop the later branches.
-      const line = this.returnLine(body, ctx);
+      const line = this.returnLine(body, codegen);
       // Each chain of an `or` returns, so the body runs once however many pass.
       for (const clauses of toChains(condition))
         emitUnder(branch, [{ kind: "clauses", clauses }], line);
     }
     if (node.elseBody && returnElse) {
-      const line = this.returnLine(node.elseBody, ctx);
+      const line = this.returnLine(node.elseBody, codegen);
       if (line.cmd !== "return 0") branch.emit(line.cmd, line.info);
     } else if (node.elseBody) {
       const call = generateRunTargetLine(node.elseBody, dp, dispatcher);
@@ -121,25 +121,25 @@ export class IfHandler extends CommandHandler<IfElseNode> {
    * Pre-`return run` lowering: every condition sets `taken` to its branch number unless an
    * earlier one did, then each body runs under its number, so conditions are all checked first.
    */
-  private emitTracked(node: IfElseNode, ctx: CodegenContext): void {
+  private emitTracked(node: IfElseNode, codegen: CodegenContext): void {
     const { taken } = node;
     if (!taken)
       throw new Error(
-        `if/elif/else on ${ctx.version.id} needs a local, which ctx.if allocates`,
+        `if/elif/else on ${codegen.version.id} needs a local, which ctx.if allocates`,
       );
-    const { datapack: dp, dispatcher } = ctx;
-    const is = (n: number): ChainLink => ({
+    const { datapack: dp, dispatcher } = codegen;
+    const is = (value: number): ChainLink => ({
       kind: "clauses",
       clauses: [
         {
-          k: "scoreMatches",
+          kind: "scoreMatches",
           mode: "if",
           score: taken,
-          range: Range.exactly(n),
+          range: Range.exactly(value),
         },
       ],
     });
-    dispatcher.dispatch(scoreLitNode("set", taken, 0), ctx);
+    dispatcher.dispatch(scoreLitNode("set", taken, 0), codegen);
     const branches = [
       { condition: node.condition, body: node.thenBody },
       ...node.elifs,
@@ -151,12 +151,12 @@ export class IfHandler extends CommandHandler<IfElseNode> {
         dispatcher,
       );
       for (const clauses of toChains(condition))
-        emitUnder(ctx, [is(0), { kind: "clauses", clauses }], mark);
+        emitUnder(codegen, [is(0), { kind: "clauses", clauses }], mark);
     });
     branches.forEach(({ body }, i) =>
-      this.emitBodyChain(ctx, [is(i + 1)], body),
+      this.emitBodyChain(codegen, [is(i + 1)], body),
     );
-    if (node.elseBody) this.emitBodyChain(ctx, [is(0)], node.elseBody);
+    if (node.elseBody) this.emitBodyChain(codegen, [is(0)], node.elseBody);
   }
 
   /**
@@ -165,7 +165,7 @@ export class IfHandler extends CommandHandler<IfElseNode> {
    * instead of `execute ... run execute ...`. No extra function is created.
    */
   private emitBodyChain(
-    ctx: CodegenContext,
+    codegen: CodegenContext,
     chain: ChainLink[],
     body: FunctionNode,
   ): void {
@@ -173,15 +173,15 @@ export class IfHandler extends CommandHandler<IfElseNode> {
       const folded = foldLink(body.nodes[0]);
       if (folded) {
         if (folded.next.kind === "body") {
-          this.emitBodyChain(ctx, [...chain, folded.link], folded.next.body);
+          this.emitBodyChain(codegen, [...chain, folded.link], folded.next.body);
         } else {
-          this.emitNodeChain(ctx, [...chain, folded.link], folded.next.node);
+          this.emitNodeChain(codegen, [...chain, folded.link], folded.next.node);
         }
         return;
       }
     }
-    const call = generateRunTargetLine(body, ctx.datapack, ctx.dispatcher);
-    if (call.cmd) emitUnder(ctx, chain, call);
+    const call = generateRunTargetLine(body, codegen.datapack, codegen.dispatcher);
+    if (call.cmd) emitUnder(codegen, chain, call);
   }
 
   /**
@@ -190,23 +190,23 @@ export class IfHandler extends CommandHandler<IfElseNode> {
    * with `generateSingleNode`.
    */
   private emitNodeChain(
-    ctx: CodegenContext,
+    codegen: CodegenContext,
     chain: ChainLink[],
     node: ASTNode,
   ): void {
     const folded = foldLink(node);
     if (folded) {
       if (folded.next.kind === "body") {
-        this.emitBodyChain(ctx, [...chain, folded.link], folded.next.body);
+        this.emitBodyChain(codegen, [...chain, folded.link], folded.next.body);
       } else {
-        this.emitNodeChain(ctx, [...chain, folded.link], folded.next.node);
+        this.emitNodeChain(codegen, [...chain, folded.link], folded.next.node);
       }
       return;
     }
     emitUnder(
-      ctx,
+      codegen,
       chain,
-      generateSingleNodeLine(node, ctx.datapack, ctx.dispatcher),
+      generateSingleNodeLine(node, codegen.datapack, codegen.dispatcher),
     );
   }
 }

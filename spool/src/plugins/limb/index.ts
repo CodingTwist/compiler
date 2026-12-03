@@ -3,7 +3,7 @@
  *
  *   const legs = limb(dp.group("spider"), { name: "spider", legs, bones: [1, 1.2], block: Block.BLACK_CONCRETE });
  *   // each poll, as and at the mob, before the rig faces it:
- *   legs.tick(ctx);
+ *   legs.tick(asServer);
  *
  * Feet stay put in the world and step, a gait group at a time, when the body walks away from
  * them. Bones ride the mob's rig root, so the rig's orphan sweep removes them, but keep yaw 0 and
@@ -22,35 +22,35 @@ export type { Leg, Limb, LimbOptions, Local } from "./types";
 
 /** Legs for `opts`, emitted into `dp`. */
 export function limb(dp: Datapack, opts: LimbOptions): Limb {
-  const s = createState(dp, opts);
-  dp.createFunction("init", "load").build((ctx) => {
-    for (const o of s.objectives) o.init();
-    ctx.storage(s.frames).mergeAll(framesInit(s));
+  const state = createState(dp, opts);
+  dp.createFunction("init", "load").build((asServer) => {
+    for (const objective of state.objectives) objective.init();
+    asServer.storage(state.frames).mergeAll(framesInit(state));
   });
 
-  const probes = opts.legs.map((_, i) => {
-    const ref = dp.createFunction(`probe_${i}`);
-    ref.build((ctx) => buildProbe(s, ctx, i));
+  const probes = opts.legs.map((_, legIndex) => {
+    const ref = dp.createFunction(`probe_${legIndex}`);
+    ref.build((asRoot) => buildProbe(state, asRoot, legIndex));
     dp.allow("nbt-read", ref, "locator read, once per step");
     dp.allow("nbt-write", ref, "locator move, once per step");
     return ref;
   });
   const update = dp.createFunction("update");
-  update.build((ctx) => {
-    s.locator.ensure(ctx);
-    readBody(s, ctx);
-    ctx
+  update.build((asRoot) => {
+    state.locator.ensure(asRoot);
+    readBody(state, asRoot);
+    asRoot
       .execute()
-      .unlessEntity(ctx.self.tag(s.planted))
-      .run((c) => {
-        plant(s, c);
-        c.self.tags.add(s.planted);
+      .unlessEntity(asRoot.self.tag(state.planted))
+      .run((asRootUnplanted) => {
+        plant(state, asRootUnplanted);
+        asRootUnplanted.self.tags.add(state.planted);
       });
-    countSteps(s, ctx);
-    opts.legs.forEach((_, i) => {
-      step(s, ctx, i, probes[i]);
-      solve(s, ctx, i);
-      storeFrames(s, ctx, i);
+    countSteps(state, asRoot);
+    opts.legs.forEach((_, legIndex) => {
+      step(state, asRoot, legIndex, probes[legIndex]);
+      solve(state, asRoot, legIndex);
+      storeFrames(state, asRoot, legIndex);
     });
   });
   dp.allow(
@@ -60,25 +60,25 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
   );
 
   const summon = dp.createFunction("summon_bones");
-  summon.build((ctx) => summonBones(s, ctx));
+  summon.build((asRoot) => summonBones(state, asRoot));
   dp.allow(
     "missing-type",
     summon,
     "the rig root's display kind comes from its model; once per body",
   );
   const pose = dp.createFunction("pose");
-  pose.build((ctx) => {
-    ctx
+  pose.build((asRoot) => {
+    asRoot
       .execute()
-      .unlessEntity(ctx.self.tag(s.boned))
+      .unlessEntity(asRoot.self.tag(state.boned))
       .run(() => summon.run());
-    poseBones(s, ctx);
+    poseBones(state, asRoot);
   });
 
   return {
     update,
     pose,
-    tick(ctx) {
+    tick() {
       update.run();
       pose.run();
     },

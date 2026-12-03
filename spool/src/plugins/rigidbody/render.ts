@@ -15,32 +15,32 @@ export const RENDER_INIT = Nbt({
 });
 
 /** Writes this tick's pose into storage, then merges it into the body in one entity write. */
-export function render(s: RigidState, ctx: FunctionContext): void {
-  const { pos, qv, qw } = s.body;
+export function render(state: RigidState, asBody: FunctionContext): void {
+  const { pos, qv, qw } = state.body;
   pos.components.forEach((score, axis) =>
-    ctx
+    asBody
       .execute()
       .storeResultStorage(
-        s.render,
+        state.render,
         NbtPath(`frame.Pos[${axis}]`),
         "double",
         1 / score.scale,
       )
-      .run((c) => score.get(c)),
+      .run((asBodyStoring) => score.get(asBodyStoring)),
   );
   // `left_rotation` is [x, y, z, w].
   [...qv.components, qw].forEach((score, axis) =>
-    ctx
+    asBody
       .execute()
       .storeResultStorage(
-        s.render,
+        state.render,
         NbtPath(`frame.transformation.left_rotation[${axis}]`),
         "float",
         1 / score.scale,
       )
-      .run((c) => score.get(c)),
+      .run((asBodyStoring) => score.get(asBodyStoring)),
   );
-  s.self().data.merge(NbtPath("{}"), ctx.storage(s.render).at(FRAME));
+  state.self().data.merge(NbtPath("{}"), asBody.storage(state.render).at(FRAME));
 }
 
 /**
@@ -48,16 +48,16 @@ export function render(s: RigidState, ctx: FunctionContext): void {
  * Needs three upward contacts too, or a cube balanced on an edge freezes mid-fall.
  */
 export function checkSleep(
-  s: RigidState,
+  state: RigidState,
   sleepBelow: number,
-  ctx: FunctionContext,
+  asBody: FunctionContext,
 ): void {
-  const { motion, vel, spin, sleeping, support } = s.body;
-  support.assign(s.count("hits"));
+  const { motion, vel, spin, sleeping, support } = state.body;
+  support.assign(state.count("hits"));
   math`(${motion} * 9 + len2(${vel}) + len2(${spin})) / 10`.into(motion);
-  ctx.if(and(motion.lessThan(sleepBelow), s.count("hits").atLeast(3)), () => {
+  asBody.if(and(motion.lessThan(sleepBelow), state.count("hits").atLeast(3)), () => {
     sleeping.set(1);
-    vel.components.forEach((c) => c.set(0));
-    spin.components.forEach((c) => c.set(0));
+    vel.components.forEach((asBodyStoring) => asBodyStoring.set(0));
+    spin.components.forEach((asBodyStoring) => asBodyStoring.set(0));
   });
 }

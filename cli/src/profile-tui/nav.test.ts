@@ -3,12 +3,12 @@ import { data } from "./fixture.test-data.js";
 import { here, root, rowsOf } from "./model.js";
 import { press } from "./nav.js";
 
-const keys = (d = data(6.6e6, { stretches: true })) => {
+const keys = (given = data(6.6e6, { stretches: true })) => {
   const state = root();
   return {
     state,
-    d,
-    go: (...ks: string[]) => ks.map((k) => press(state, k, d, 10)),
+    d: given,
+    go: (...ks: string[]) => ks.map((key) => press(state, key, given, 10)),
   };
 };
 

@@ -37,7 +37,7 @@ export const argPart = (value: ArgInput | ItemClassRef): CommandPart => ({
  * Base class for command builders. The node is already emitted; chained calls edit it in
  * place:
  *
- *     ctx.weather().clear(100);   // weather() emits the node; clear() fills it
+ *     asCaller.weather().clear(100);   // weather() emits the node; clear() fills it
  *
  * `$set(...)` replaces the parts, `$append(...)` adds to them. The `$` avoids clashing with
  * generated sub-command methods like `worldborder set`.

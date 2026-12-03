@@ -45,12 +45,12 @@ export function buildLifecycle({
   const enterOf = new Map<ModuleRef, FunctionRef>();
   const inDimension = (
     ref: ModuleRef,
-    ctx: FunctionContext,
-    body: (c: FunctionContext) => void,
+    asCaller: FunctionContext,
+    body: (asCaller: FunctionContext) => void,
   ) => {
     const dim = dims.get(ref);
-    if (dim) ctx.execute().in(dim).run(body);
-    else body(ctx);
+    if (dim) asCaller.execute().in(dim).run(body);
+    else body(asCaller);
   };
   for (const ref of areas) {
     const { instance, meta } = graph.nodes.get(ref)!;
@@ -60,21 +60,21 @@ export function buildLifecycle({
     const make = (name: string) =>
       meta.trigger ? group.createFunction(name) : group.public(name);
     const activate = make("activate");
-    activate.build((ctx) => {
+    activate.build((asServer) => {
       // Every way in (trigger, advancement reward, room, by hand) ends here, so this holds it off.
-      ctx
+      asServer
         .execute()
         .ifScoreMatches(switches.score(meta.name), Range.exactly(1))
-        .run((b) => b.return_(0));
+        .run((asServerOff) => asServerOff.return_(0));
       flags.score(meta.name).set(1);
       if (instance.onActivate)
-        inDimension(ref, ctx, (c) => instance.onActivate!(c));
+        inDimension(ref, asServer, (asServerInDimension) => instance.onActivate!(asServerInDimension));
     });
     activateOf.set(ref, activate);
     const deactivate = make("deactivate");
-    deactivate.build((ctx) => {
+    deactivate.build((asServer) => {
       if (instance.onDeactivate)
-        inDimension(ref, ctx, (c) => instance.onDeactivate!(c));
+        inDimension(ref, asServer, (asServerInDimension) => instance.onDeactivate!(asServerInDimension));
       flags.score(meta.name).set(0);
     });
     deactivateOf.set(ref, deactivate);
@@ -93,17 +93,17 @@ export function buildLifecycle({
       return fn;
     };
     const place = own("place");
-    place.build((ctx) => {
-      room.objective.score(ctx.self).set(room.id);
-      ctx
+    place.build((asPlayer) => {
+      room.objective.score(asPlayer.self).set(room.id);
+      asPlayer
         .execute()
         .ifScoreMatches(flags.score(meta.name), Range.exactly(0))
         .run(() => activate.run());
     });
     const enter = own("enter");
-    enter.build((ctx) => {
+    enter.build((asPlayer) => {
       place.run();
-      if (instance.onEnter) inDimension(ref, ctx, (c) => instance.onEnter!(c));
+      if (instance.onEnter) inDimension(ref, asPlayer, (asPlayerInDimension) => instance.onEnter!(asPlayerInDimension));
     });
     enterOf.set(ref, enter);
   }
@@ -114,11 +114,11 @@ export function buildLifecycle({
   for (const ref of graph.order) {
     const { instance, meta } = graph.nodes.get(ref)!;
     const latched = getEventHandlers(instance).filter(
-      (h) => h.opts.once !== false,
+      (handler) => handler.opts.once !== false,
     );
     if (latched.length === 0) continue;
     dp.createFunction(`${graph.paths.get(ref)!}/rearm`).build(() => {
-      for (const h of latched) latches.score(meta.name, h.method!).set(0);
+      for (const handler of latched) latches.score(meta.name, handler.method!).set(0);
     });
   }
 

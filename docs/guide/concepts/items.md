@@ -29,7 +29,7 @@ import { Datapack, v26_2, Selector, Item, Enchantment } from "@helix-mc/helix";
 
 const dp = new Datapack("loot", v26_2);
 
-dp.createFunction("grant").build((ctx) => {
+dp.createFunction("grant").build((asCaller) => {
   const excalibur = Item.DIAMOND_SWORD.named({
     text: "Excalibur",
     color: "aqua",

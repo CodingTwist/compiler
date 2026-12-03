@@ -22,24 +22,24 @@ export const VEC = {
 /** The entity position the reference vectors are read off. */
 const POS = NbtPath("Pos");
 
-export function defineMath(I: PlayerMotionInternals): void {
-  const { self, temp, fStoreRefVectors, fConvertToLocal, work, dummyScore } = I;
+export function defineMath(internals: PlayerMotionInternals): void {
+  const { self, temp, fStoreRefVectors, fConvertToLocal, work, dummyScore } = internals;
 
   // --- math/global/store_reference_vectors -------------------------
-  fStoreRefVectors.build((ctx) => {
+  fStoreRefVectors.build((asMarker) => {
     self().pos.set(Pos.local(1, 0, 0));
-    ctx.storage(temp).set(VEC.i, self().data.at(POS));
+    asMarker.storage(temp).set(VEC.i, self().data.at(POS));
     self().pos.set(Pos.local(0, 1, 0));
-    ctx.storage(temp).set(VEC.j, self().data.at(POS));
+    asMarker.storage(temp).set(VEC.j, self().data.at(POS));
     self().pos.set(Pos.local(0, 0, 1));
-    ctx.storage(temp).set(VEC.k, self().data.at(POS));
+    asMarker.storage(temp).set(VEC.k, self().data.at(POS));
     self().pos.set(Pos.exact(0, 0, 0), { rotation: Pos.exact(0, 0) });
   });
 
   // --- math/global/convert_to_local (no-tp approximation) ----------
   fConvertToLocal.build(() => {
     // Save the world vector, because the work slots receive the result.
-    const g = ScoreVec3.from((axis) => dummyScore(`#_${axis}`)).assign(work);
+    const world = ScoreVec3.from((axis) => dummyScore(`#_${axis}`)).assign(work);
     const ref = (name: keyof typeof VEC) =>
       ScoreVec3.from((axis) => dummyScore(`#vec_${name}.${axis}`)).readStorage(
         temp,
@@ -47,10 +47,10 @@ export function defineMath(I: PlayerMotionInternals): void {
         100000,
       );
 
-    // local = (g*i, g*j, g*k) / 100000
-    ref("i").dot(g, work.x);
-    ref("j").dot(g, work.y);
-    ref("k").dot(g, work.z);
+    // local = (world·i, world·j, world·k) / 100000
+    ref("i").dot(world, work.x);
+    ref("j").dot(world, work.y);
+    ref("k").dot(world, work.z);
     work.divide(100000);
   });
 }

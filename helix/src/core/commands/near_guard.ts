@@ -37,21 +37,21 @@ export class NearGuardNode extends ASTNode {
 export class NearGuardHandler extends CommandHandler<NearGuardNode> {
   readonly type: NearGuardNode["type"] = "near_guard";
 
-  generate(node: NearGuardNode, ctx: CodegenContext): void {
+  generate(node: NearGuardNode, codegen: CodegenContext): void {
     const { cmd: command, info } = generateSingleNodeLine(
       node.command,
-      ctx.datapack,
-      ctx.dispatcher,
+      codegen.datapack,
+      codegen.dispatcher,
     );
     // A real `@a[distance=..radius]` selector, not a hand-built string.
     const near = Selector.allPlayers().distance(
       new Range(undefined, node.radius),
     );
     const nearStr = node.perPlayer
-      ? renderArg(near, ctx.version)
-      : renderExistence(near, ctx.version);
+      ? renderArg(near, codegen.version)
+      : renderExistence(near, codegen.version);
     const guard = node.unlessSelector
-      ? ` unless entity ${renderExistence(node.unlessSelector, ctx.version)}`
+      ? ` unless entity ${renderExistence(node.unlessSelector, codegen.version)}`
       : "";
     // `if entity` runs once; `as` runs once per matching player.
     const match = node.perPlayer
@@ -59,9 +59,9 @@ export class NearGuardHandler extends CommandHandler<NearGuardNode> {
       : `if entity ${nearStr}${guard}`;
     // `positioned <pos>` is validated; the rest is raw since the validator can't follow
     // execute's redirect.
-    const pos = renderArg(node.pos, ctx.version);
-    ctx.emit(
-      buildTokens(ctx.version, [
+    const pos = renderArg(node.pos, codegen.version);
+    codegen.emit(
+      buildTokens(codegen.version, [
         lit("execute"),
         lit("positioned"),
         arg(pos),
@@ -87,7 +87,7 @@ declare module "../frontend/context" {
     whenPlayerNear(
       pos: Pos,
       radius: number,
-      build: (ctx: FunctionContext, player: Selector) => void,
+      build: (asCaller: FunctionContext, player: Selector) => void,
       unlessSelector?: Selector,
     ): void;
   }
@@ -97,7 +97,7 @@ FunctionContext.prototype.whenPlayerNear = function (
   this: FunctionContext,
   pos: Pos,
   radius: number,
-  build: (ctx: FunctionContext, player: Selector) => void,
+  build: (asCaller: FunctionContext, player: Selector) => void,
   unlessSelector?: Selector,
 ): void {
   // A two-parameter `build` opts into the per-player form.
@@ -108,7 +108,7 @@ FunctionContext.prototype.whenPlayerNear = function (
   const child = new (this.constructor as new (
     fn: FunctionNode,
   ) => FunctionContext)(tmp);
-  runInContext(child, (c) => build(c, c.self));
+  runInContext(child, (asCaller) => build(asCaller, asCaller.self));
   for (const inner of tmp.nodes) {
     this.emit(new NearGuardNode(pos, radius, unlessSelector, inner, perPlayer));
   }

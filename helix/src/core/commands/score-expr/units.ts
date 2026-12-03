@@ -13,48 +13,48 @@ import {
 } from "../../values/context-provider";
 
 /** `n` as an integer when it is one, allowing for float error like `0.049 * 1000`. */
-const whole = (n: number): number | undefined => {
-  const r = Math.round(n);
-  return Math.abs(n - r) < 1e-9 ? r : undefined;
+const whole = (value: number): number | undefined => {
+  const rounded = Math.round(value);
+  return Math.abs(value - rounded) < 1e-9 ? rounded : undefined;
 };
 
 /** Ops where every operand shares the result's unit, so a common scale passes straight through. */
 const LINEAR = new Set(["add", "sub", "min", "max", "neg", "abs"]);
 
-const hasScaled = (e: ExprNode): boolean =>
-  (e.kind === "score" && e.score.scale !== 1) ||
-  (e.kind === "op" && e.args.some(hasScaled));
+const hasScaled = (expr: ExprNode): boolean =>
+  (expr.kind === "score" && expr.score.scale !== 1) ||
+  (expr.kind === "op" && expr.args.some(hasScaled));
 
 /** `e` at scale `k`, staying integer, or undefined when that needs real arithmetic. */
-function exact(e: ExprNode, k: number): ExprNode | undefined {
-  switch (e.kind) {
+function exact(expr: ExprNode, factor: number): ExprNode | undefined {
+  switch (expr.kind) {
     case "lit": {
-      const v = whole(e.value * k);
-      return v === undefined ? undefined : litE(v);
+      const scaled = whole(expr.value * factor);
+      return scaled === undefined ? undefined : litE(scaled);
     }
     case "score": {
-      const ratio = whole(k / e.score.scale);
+      const ratio = whole(factor / expr.score.scale);
       return ratio === undefined
         ? undefined
-        : opE("mul", scoreE(e.score.unscaled()), litE(ratio));
+        : opE("mul", scoreE(expr.score.unscaled()), litE(ratio));
     }
     case "provider":
       return undefined;
     case "op": {
-      if (e.op === "mul") {
+      if (expr.op === "mul") {
         // Unitless integer factors, like `v * 2 * 3`, around at most one scaled value.
         const isInt = (x: ExprNode) =>
           x.kind === "lit" && Number.isInteger(x.value);
-        const factors = e.args.filter(isInt);
-        const rest = e.args.filter((x) => !isInt(x));
+        const factors = expr.args.filter(isInt);
+        const rest = expr.args.filter((x) => !isInt(x));
         if (!factors.length || rest.length > 1) return undefined;
-        const scaled = exact(rest[0] ?? factors.shift()!, k);
+        const scaled = exact(rest[0] ?? factors.shift()!, factor);
         return scaled && opE("mul", scaled, ...factors);
       }
-      if (!LINEAR.has(e.op)) return undefined;
-      const args = e.args.map((x) => exact(x, k));
+      if (!LINEAR.has(expr.op)) return undefined;
+      const args = expr.args.map((x) => exact(x, factor));
       return args.every((x) => x)
-        ? opE(e.op, ...(args as ExprNode[]))
+        ? opE(expr.op, ...(args as ExprNode[]))
         : undefined;
     }
   }
@@ -67,8 +67,8 @@ type AtScale = { e: ExprNode; scale: number };
 const SAME_UNIT = new Set([...LINEAR, "mod", "avg", "len"]);
 
 /** `r` rescaled to `k`, folded into a trailing literal factor when there is one. */
-function to({ e, scale }: AtScale, k: number): ExprNode {
-  const by = k / scale;
+function to({ e, scale }: AtScale, factor: number): ExprNode {
+  const by = factor / scale;
   if (by === 1) return e;
   if (e.kind === "lit") return litE(e.value * by);
   if (e.kind === "op" && e.op === "mul") {
@@ -80,35 +80,35 @@ function to({ e, scale }: AtScale, k: number): ExprNode {
 }
 
 /** `e` in float arithmetic with its scale tracked; slots are widened so `/` divides for real. */
-function atScale(e: ExprNode): AtScale {
-  if (e.kind === "score") {
-    const read = providerE(f.fromInt(i.score(e.score.unscaled())));
-    return { e: read, scale: e.score.scale };
+function atScale(expr: ExprNode): AtScale {
+  if (expr.kind === "score") {
+    const read = providerE(f.fromInt(i.score(expr.score.unscaled())));
+    return { e: read, scale: expr.score.scale };
   }
-  if (e.kind !== "op") return { e, scale: 1 };
-  const args = e.args.map(atScale);
-  const exprs = args.map((a) => a.e);
-  if (e.op === "mul")
+  if (expr.kind !== "op") return { e: expr, scale: 1 };
+  const args = expr.args.map(atScale);
+  const exprs = args.map((scaled) => scaled.e);
+  if (expr.op === "mul")
     return {
       e: opE("mul", ...exprs),
-      scale: args.reduce((s, a) => s * a.scale, 1),
+      scale: args.reduce((product, scaled) => product * scaled.scale, 1),
     };
-  if (e.op === "div")
+  if (expr.op === "div")
     return { e: opE("div", ...exprs), scale: args[0].scale / args[1].scale };
   // Same-unit ops meet at the finest scale, so literals move rather than slots; the rest need real units.
-  const k = SAME_UNIT.has(e.op) ? Math.max(...args.map((a) => a.scale)) : 1;
-  return { e: opE(e.op, ...args.map((a) => to(a, k))), scale: k };
+  const factor = SAME_UNIT.has(expr.op) ? Math.max(...args.map((scaled) => scaled.scale)) : 1;
+  return { e: opE(expr.op, ...args.map((scaled) => to(scaled, factor))), scale: factor };
 }
 
 /**
- * The expression that stores `e`'s real value into `dest` at its scale. Unchanged when nothing
+ * The expression that stores `expr`'s real value into `dest` at its scale. Unchanged when nothing
  * is scaled. Rounds rather than truncates, so float noise like 999.99994 doesn't lose a unit.
  */
-export function toStoredUnits(dest: Score, e: ExprNode): ExprNode {
-  const k = dest.scale;
-  if (k === 1 && !hasScaled(e)) return e;
-  const stored = exact(e, k);
+export function toStoredUnits(dest: Score, expr: ExprNode): ExprNode {
+  const factor = dest.scale;
+  if (factor === 1 && !hasScaled(expr)) return expr;
+  const stored = exact(expr, factor);
   if (stored) return stored;
-  const real = to(atScale(e), k);
-  return k === 1 ? real : opE("round", real);
+  const real = to(atScale(expr), factor);
+  return factor === 1 ? real : opE("round", real);
 }

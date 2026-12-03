@@ -55,11 +55,11 @@ describe("Trigger", () => {
 
 describe("Trigger location/entity/block helpers", () => {
   it("location renders through the same shape as an entity_properties location check", () => {
-    const t = Trigger.location({
+    const trigger = Trigger.location({
       dimension: "minecraft:the_end",
       position: { x: { min: 1, max: 2 } },
     });
-    expect(criterionJson(t, v1_21_4)).toEqual({
+    expect(criterionJson(trigger, v1_21_4)).toEqual({
       trigger: "minecraft:location",
       conditions: {
         player: {
@@ -169,7 +169,7 @@ describe("Trigger location/entity/block helpers", () => {
           Predicate.blockState("minecraft:stone_button"),
           Predicate.location({ dimension: "minecraft:the_end" }),
           Predicate.matchTool(item),
-        ].map((p) => predicateJson(p, v1_21_4)),
+        ].map((predicate) => predicateJson(predicate, v1_21_4)),
       },
     });
   });

@@ -1,7 +1,7 @@
 // Common NBT paths as typed constants. Hand-picked; use `NbtPath("...")` for others.
 //
 //   self.data.at(Path.Entity.Health)      // autocompletes, is an NbtPath
-//   ctx.block(here).remove(NbtPath("Items[0]"))  // free path, wrapped explicitly
+//   asCaller.block(here).remove(NbtPath("Items[0]"))  // free path, wrapped explicitly
 //
 // Some keys were renamed across versions (e.g. ActiveEffects -> active_effects in 1.20.5+).
 import { NbtPath } from "./nbt";
@@ -27,10 +27,10 @@ const held = (slot: EquipmentSlot): NbtPath =>
 
 /** Wrap a `{ key: "snbtPath" }` map into one of typed {@link NbtPath} concepts. */
 const paths = <T extends Record<string, string>>(
-  m: T,
+  raw: T,
 ): { readonly [K in keyof T]: NbtPath } => {
   const out = {} as { [K in keyof T]: NbtPath };
-  for (const k in m) out[k] = NbtPath(m[k]);
+  for (const key in raw) out[key] = NbtPath(raw[key]);
   return out;
 };
 

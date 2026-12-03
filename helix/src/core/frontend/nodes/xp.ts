@@ -10,47 +10,47 @@ type Unit = "levels" | "points";
 /**
  * The experience of some players. Verbs emit into the ambient context; pass `ctx` to override.
  *
- *   ctx.self.xp.addLevels(5);
- *   ctx.execute().storeResultScore(level).run(() => ctx.self.xp.getLevels());
+ *   asCaller.self.xp.addLevels(5);
+ *   asCaller.execute().storeResultScore(level).run(() => asCaller.self.xp.getLevels());
  */
 export class XpRef {
   constructor(readonly target: Selector) {}
 
   /** `experience add ... levels`; negative takes levels away. */
-  addLevels(n: number, ctx?: FunctionContext): this {
-    return this.change("add", n, "levels", ctx);
+  addLevels(levels: number, asCaller?: FunctionContext): this {
+    return this.change("add", levels, "levels", asCaller);
   }
 
   /** `experience add ... points`; negative takes points away. */
-  addPoints(n: number, ctx?: FunctionContext): this {
-    return this.change("add", n, "points", ctx);
+  addPoints(points: number, asCaller?: FunctionContext): this {
+    return this.change("add", points, "points", asCaller);
   }
 
   /** `experience set ... levels`. */
-  setLevels(n: number, ctx?: FunctionContext): this {
-    return this.change("set", n, "levels", ctx);
+  setLevels(levels: number, asCaller?: FunctionContext): this {
+    return this.change("set", levels, "levels", asCaller);
   }
 
   /** `experience set ... points`: points into the current level, so it can't pass the level's cap. */
-  setPoints(n: number, ctx?: FunctionContext): this {
-    return this.change("set", n, "points", ctx);
+  setPoints(points: number, asCaller?: FunctionContext): this {
+    return this.change("set", points, "points", asCaller);
   }
 
   /** `experience query ... levels`: the level as the command's result. Takes one player. */
-  getLevels(ctx?: FunctionContext): this {
-    return this.query("levels", ctx);
+  getLevels(asCaller?: FunctionContext): this {
+    return this.query("levels", asCaller);
   }
 
   /** `experience query ... points`: points into the current level as the command's result. Takes one player. */
-  getPoints(ctx?: FunctionContext): this {
-    return this.query("points", ctx);
+  getPoints(asCaller?: FunctionContext): this {
+    return this.query("points", asCaller);
   }
 
   private change(
     verb: "add" | "set",
-    n: number,
+    amount: number,
     unit: Unit,
-    ctx?: FunctionContext,
+    asCaller?: FunctionContext,
   ): this {
     this.target.buildPlayers(`xp.${verb}`);
     return this.emit(
@@ -58,14 +58,14 @@ export class XpRef {
         litPart("experience"),
         litPart(verb),
         argPart(this.target),
-        argPart(n),
+        argPart(amount),
         litPart(unit),
       ],
-      ctx,
+      asCaller,
     );
   }
 
-  private query(unit: Unit, ctx?: FunctionContext): this {
+  private query(unit: Unit, asCaller?: FunctionContext): this {
     this.target.buildPlayers("xp.get");
     return this.emit(
       [
@@ -74,17 +74,17 @@ export class XpRef {
         argPart(single(this.target, "xp.get")),
         litPart(unit),
       ],
-      ctx,
+      asCaller,
     );
   }
 
-  private emit(parts: CommandPart[], ctx?: FunctionContext): this {
+  private emit(parts: CommandPart[], asCaller?: FunctionContext): this {
     const node = new TreeCommandNode("experience", {
       effect: Effect.EDITS,
       local: true,
     });
     node.parts = parts;
-    emitInto(ctx, "xp").emit(node);
+    emitInto(asCaller, "xp").emit(node);
     return this;
   }
 }

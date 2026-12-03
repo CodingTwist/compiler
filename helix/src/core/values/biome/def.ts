@@ -35,7 +35,7 @@ const renderRef = (ref: WorldgenRef): string =>
  */
 export class BiomeDef {
   /** The biome settings, read by the IR when it renders the biome. */
-  readonly s: DefState = {
+  readonly state: DefState = {
     temperature: 0.8,
     downfall: 0.4,
     precipitation: true,
@@ -49,56 +49,56 @@ export class BiomeDef {
 
   /** Biome temperature: drives snow vs rain, grass tint and mob behaviour. */
   temperature(value: number): this {
-    this.s.temperature = value;
+    this.state.temperature = value;
     return this;
   }
 
   /** Humidity, 0..1: drives foliage tint and fire spread. */
   downfall(value: number): this {
-    this.s.downfall = value;
+    this.state.downfall = value;
     return this;
   }
 
   /** Whether weather falls here at all (`has_precipitation`). */
   precipitation(has: boolean): this {
-    this.s.precipitation = has;
+    this.state.precipitation = has;
     return this;
   }
 
   /** `frozen` makes temperature vary by position (the frozen-ocean patches). */
   temperatureModifier(modifier: TemperatureModifier): this {
-    this.s.temperatureModifier = modifier;
+    this.state.temperatureModifier = modifier;
     return this;
   }
 
   /** Chance (0..0.9999999) that a chunk gets its passive mobs at world-gen time. */
   creatureSpawnProbability(value: number): this {
-    this.s.creatureSpawnProbability = value;
+    this.state.creatureSpawnProbability = value;
     return this;
   }
 
   /** Configure the atmosphere (colours, particle, sounds, music). */
   effects(build: (effects: BiomeEffects) => void): this {
-    build(this.s.effects);
+    build(this.state.effects);
     return this;
   }
 
   /** Add one natural-spawn entry to a mob category. Repeatable. */
   spawn(category: SpawnCategory, type: EntityType, opts: SpawnerOpts): this {
-    const list = this.s.spawners.get(category) ?? [];
+    const list = this.state.spawners.get(category) ?? [];
     list.push({
       type: type.render(),
       weight: opts.weight,
       minCount: opts.min,
       maxCount: opts.max,
     });
-    this.s.spawners.set(category, list);
+    this.state.spawners.set(category, list);
     return this;
   }
 
   /** A `spawn_costs` entry: density-limit `type` by potential-field charge. */
   spawnCost(type: EntityType, opts: SpawnCostOpts): this {
-    this.s.spawnCosts[type.render()] = {
+    this.state.spawnCosts[type.render()] = {
       energy_budget: opts.energyBudget,
       charge: opts.charge,
     };
@@ -110,15 +110,15 @@ export class BiomeDef {
    * were separate.
    */
   carver(step: CarveStep, ...refs: WorldgenRef[]): this {
-    const list = this.s.carverRefs.get(step) ?? [];
+    const list = this.state.carverRefs.get(step) ?? [];
     list.push(...refs.map(renderRef));
-    this.s.carverRefs.set(step, list);
+    this.state.carverRefs.set(step, list);
     return this;
   }
 
   /** Add placed features to a generation step. Repeatable per step. */
   feature(step: DecorationStep, ...refs: WorldgenRef[]): this {
-    this.s.featureSteps[step].push(...refs.map(renderRef));
+    this.state.featureSteps[step].push(...refs.map(renderRef));
     return this;
   }
 
@@ -127,13 +127,13 @@ export class BiomeDef {
    * Merged over {@link effects}; ignored on older versions.
    */
   attribute(id: string, value: unknown): this {
-    this.s.attributeOverrides[id] = value;
+    this.state.attributeOverrides[id] = value;
     return this;
   }
 
   /** Escape hatch: merge `json` over the built object (last word wins). */
   raw(json: Record<string, unknown>): this {
-    this.s.rawJson = { ...this.s.rawJson, ...json };
+    this.state.rawJson = { ...this.state.rawJson, ...json };
     return this;
   }
 }

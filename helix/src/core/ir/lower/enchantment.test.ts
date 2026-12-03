@@ -346,7 +346,7 @@ describe("enchantment files", () => {
 
   it("writes every field and component in vanilla's form", () => {
     const dp = new Datapack("testpack", v26_3);
-    const spent = dp.createFunction("spent").build((ctx) => ctx.say("hi"));
+    const spent = dp.createFunction("spent").build((asCaller) => asCaller.say("hi"));
     const id = dp.enchantment("scope", {
       description: "Scope",
       supportedItems: [Item.CROSSBOW, Item.BOW],

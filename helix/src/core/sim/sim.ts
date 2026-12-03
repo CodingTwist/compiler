@@ -65,13 +65,13 @@ export class Sim {
   tick(): void {
     this.time++;
     this.callTag("minecraft:tick");
-    const due = this.scheduled.filter((s) => s.at <= this.time);
+    const due = this.scheduled.filter((entry) => entry.at <= this.time);
     this.scheduled.splice(
       0,
       this.scheduled.length,
-      ...this.scheduled.filter((s) => s.at > this.time),
+      ...this.scheduled.filter((entry) => entry.at > this.time),
     );
-    for (const s of due) this.chain(s.id, () => this.callCaught(s.id));
+    for (const entry of due) this.chain(entry.id, () => this.callCaught(entry.id));
   }
 
   /** Queues `id` to run `ticks` from now; `replace` drops its earlier entries first. */
@@ -86,7 +86,7 @@ export class Sim {
     this.scheduled.splice(
       0,
       before,
-      ...this.scheduled.filter((s) => s.id !== id),
+      ...this.scheduled.filter((entry) => entry.id !== id),
     );
     return before - this.scheduled.length;
   }
@@ -97,10 +97,10 @@ export class Sim {
     return this.chain(command, () => {
       try {
         return runCommand(this, command, src);
-      } catch (e) {
-        if (e instanceof Return) return e.value;
-        if (!(e instanceof CommandError)) throw e;
-        this.errors.push(`${command}: ${e.message}`);
+      } catch (error) {
+        if (error instanceof Return) return error.value;
+        if (!(error instanceof CommandError)) throw error;
+        this.errors.push(`${command}: ${error.message}`);
         return 0;
       }
     });
@@ -110,9 +110,9 @@ export class Sim {
   private callCaught(id: string): number {
     try {
       return this.call(id, { sim: this, self: null, at: [0, 0, 0] });
-    } catch (e) {
-      if (!(e instanceof CommandError)) throw e;
-      this.errors.push(`function ${id}: ${e.message}`);
+    } catch (error) {
+      if (!(error instanceof CommandError)) throw error;
+      this.errors.push(`function ${id}: ${error.message}`);
       return 0;
     }
   }
@@ -131,8 +131,8 @@ export class Sim {
     this.quota = limit;
     try {
       return body();
-    } catch (e) {
-      if (!(e instanceof ChainLimit)) throw e;
+    } catch (error) {
+      if (!(error instanceof ChainLimit)) throw error;
       this.errors.push(
         `chain limit: stopped after ${limit} commands (${root})`,
       );
@@ -152,9 +152,9 @@ export class Sim {
     if (body === undefined) throw new Error(`no function ${id}`);
     this.charge();
     const lines = body.split("\n");
-    if (lines.some((l) => l.startsWith("$"))) {
+    if (lines.some((line) => line.startsWith("$"))) {
       const missing = [...body.matchAll(/\$\(([a-zA-Z0-9_]+)\)/g)].find(
-        ([, k]) => args?.[k] === undefined,
+        ([, key]) => args?.[key] === undefined,
       );
       if (missing) {
         this.errors.push(`${id}: missing macro argument ${missing[1]}`);
@@ -166,13 +166,13 @@ export class Sim {
       if (line.startsWith("$"))
         line = line
           .slice(1)
-          .replace(/\$\(([a-zA-Z0-9_]+)\)/g, (_, k) => String(args![k]));
+          .replace(/\$\(([a-zA-Z0-9_]+)\)/g, (_, key) => String(args![key]));
       try {
         runCommand(this, line, src);
-      } catch (e) {
-        if (e instanceof Return) return e.value;
-        if (!(e instanceof CommandError)) throw e;
-        this.errors.push(`${id}: ${line}: ${e.message}`);
+      } catch (error) {
+        if (error instanceof Return) return error.value;
+        if (!(error instanceof CommandError)) throw error;
+        this.errors.push(`${id}: ${line}: ${error.message}`);
       }
     }
     return 0;
@@ -272,9 +272,9 @@ export class Sim {
         `unknown ${registry} tag #${name}; pass block tags in SimOptions.blockTags`,
       );
     const values: unknown[] = json ? JSON.parse(json).values : given!;
-    for (const v of values) {
-      const member = typeof v === "string" ? v : (v as { id: string }).id;
-      for (const m of this.tagMembers(registry, member, seen)) out.add(m);
+    for (const value of values) {
+      const member = typeof value === "string" ? value : (value as { id: string }).id;
+      for (const nested of this.tagMembers(registry, member, seen)) out.add(nested);
     }
     return out;
   }

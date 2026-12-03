@@ -46,9 +46,9 @@ function analyseFunctions(dp: Datapack): {
         unboundedScans.push(scan);
         scanSources.push(dp.sourceMap.get(name)?.[i]);
       }
-      let m: RegExpExecArray | null;
+      let match: RegExpExecArray | null;
       callRe.lastIndex = 0;
-      while ((m = callRe.exec(line)) !== null) callees.push(m[1]);
+      while ((match = callRe.exec(line)) !== null) callees.push(match[1]);
     }
     costs.set(name, {
       name,
@@ -131,7 +131,7 @@ export function analyzeCost(dp: Datapack): CostReport {
       );
       breakdown.push({ callee, guard, commands, functions });
     }
-    breakdown.sort((a, b) => b.commands - a.commands);
+    breakdown.sort((cost, other) => other.commands - cost.commands);
 
     rootCosts.push({
       root,
@@ -150,14 +150,14 @@ export function analyzeCost(dp: Datapack): CostReport {
   );
   const guarded = guardedFns(dp, tickRoots, period);
   const nbtReads: NbtRead[] = [];
-  for (const [fn, p] of [...period].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [fn, every] of [...period].sort(([left], [right]) => left.localeCompare(right))) {
     for (const [line, i] of indexedCommandLines(dp.files.get(fn) ?? "")) {
       if (!NBT_READ.test(line)) continue;
       const source = dp.sourceMap.get(fn)?.[i];
       const hint = nbtReadHint(line);
       nbtReads.push({
         fn,
-        period: linePeriod(line, p),
+        period: linePeriod(line, every),
         line,
         allowed: allowedBy.get(fn),
         ...(guarded.has(fn) && { guarded: true }),
@@ -174,19 +174,19 @@ export function analyzeCost(dp: Datapack): CostReport {
     const cost = costs.get(name);
     if (cost && cost.unboundedScans.length > 0) unboundedScanners.push(cost);
   }
-  unboundedScanners.sort((a, b) => a.name.localeCompare(b.name));
+  unboundedScanners.sort((left, right) => left.name.localeCompare(right.name));
 
   return {
     tickRoots: rootCosts,
     totalWorstCaseCommandsPerTick: rootCosts.reduce(
-      (sum, r) => sum + r.worstCaseCommands,
+      (sum, root) => sum + root.worstCaseCommands,
       0,
     ),
     unboundedScanners,
     perFunction: costs,
     nbtReads,
     warnings: collapseReads(
-      nbtReads.filter((r) => r.period < NBT_READ_MIN_PERIOD && !r.allowed),
+      nbtReads.filter((read) => read.period < NBT_READ_MIN_PERIOD && !read.allowed),
     ),
     lints,
     allowedLints,

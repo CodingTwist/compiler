@@ -17,7 +17,7 @@ export async function writeResourcePack(dp: Datapack, outDir: string) {
   // untouched.
   syncFiles(
     outDir,
-    new Map([...files].map(([p, c]) => [p, Buffer.from(c, "utf-8")])),
+    new Map([...files].map(([file, content]) => [file, Buffer.from(content, "utf-8")])),
     ["models", "items"].map((gen) => path.join("assets", dp.name, gen)),
   );
 

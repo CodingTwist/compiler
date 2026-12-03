@@ -19,7 +19,7 @@ describe("mob", () => {
       .build("golem");
     expect(() => mob.summon).toThrow(/after the mob registers/);
     mob.register(dp.group("golem"));
-    dp.public("tick", "tick").build((ctx) => mob.tick(ctx));
+    dp.public("tick", "tick").build((asServer) => mob.tick(asServer));
     dp.public("wake").build(() => mob.wake.run());
     expect(mob.gestures.nod.getName()).toBe("golem/nod");
     expect(mob.preview().members).toHaveLength(1);
@@ -48,7 +48,7 @@ describe("mob refresh", () => {
     mob.register(dp.group("golem"));
     dp.public("wake").build(() => mob.wake.run());
     const all = [...buildDatapack(dp)]
-      .map(([k, v]) => `== ${k}\n${v}`)
+      .map(([file, text]) => `== ${file}\n${text}`)
       .join("\n");
     return { all, stamp: all.match(/mob\.ver matches (-?\d+)/)![1] };
   };

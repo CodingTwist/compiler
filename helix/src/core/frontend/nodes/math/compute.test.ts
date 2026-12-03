@@ -11,8 +11,8 @@ import { Selector } from "../selector";
 import { currentContext } from "../../context/ambient";
 
 const work = new Objective("work");
-const sc = (n: string) => work.score(ScoreTarget(`#${n}`));
-const vec = (n: string) => ScoreVec3.from((axis) => sc(`${n}_${axis}`));
+const sc = (label: string) => work.score(ScoreTarget(`#${label}`));
+const vec = (label: string) => ScoreVec3.from((axis) => sc(`${label}_${axis}`));
 
 /** Build one function body and return its rendered command lines. */
 function emit(build: () => void, version: VersionProfile = v1_21_4): string[] {
@@ -25,11 +25,11 @@ function emit(build: () => void, version: VersionProfile = v1_21_4): string[] {
   return dp.files.get("f")!.split("\n").filter(Boolean);
 }
 
-const bad2 = (f: () => void) => {
+const bad2 = (build: () => void) => {
   try {
-    f();
-  } catch (e) {
-    return (e as Error).message;
+    build();
+  } catch (error) {
+    return (error as Error).message;
   }
   throw new Error("expected math`` to reject this");
 };
@@ -41,7 +41,7 @@ describe("math`` sums", () => {
       () =>
         terms
           .slice(1)
-          .reduce((acc, t) => math`${acc} + ${t}`, math`${terms[0]}`)
+          .reduce((acc, score) => math`${acc} + ${score}`, math`${terms[0]}`)
           .into(sc("sum")),
       v26_3,
     );
@@ -49,8 +49,8 @@ describe("math`` sums", () => {
   });
 
   it("keep integer factors exact on scoreboards, however many", () => {
-    const v = work.score(ScoreTarget("#v")).scaled(1000);
-    expect(emit(() => math`${v} * 2 * 3`.into(v))).toEqual([
+    const score = work.score(ScoreTarget("#v")).scaled(1000);
+    expect(emit(() => math`${score} * 2 * 3`.into(score))).toEqual([
       "scoreboard players set #_t0 work 2",
       "scoreboard players operation #v work *= #_t0 work",
       "scoreboard players set #_t0 work 3",
@@ -130,9 +130,9 @@ describe("math`` on /compute (26.3+)", () => {
     expect(bad2(() => math`cross(${vec("a")}, ${sc("k")})`)).toContain(
       "vector on both sides",
     );
-    const a = vec("a");
+    const vecA = vec("a");
     expect(
-      bad2(() => emit(() => math`cross(${a}, ${vec("b")})`.into(a))),
+      bad2(() => emit(() => math`cross(${vecA}, ${vec("b")})`.into(vecA))),
     ).toContain("reads its own destination");
   });
 

@@ -13,7 +13,7 @@ function iconJson(
   icon: ItemValue,
   version: VersionProfile,
 ): Record<string, unknown> {
-  const components = componentsJson(icon.s, version);
+  const components = componentsJson(icon.state, version);
   return Object.keys(components).length
     ? { id: icon.baseId(), components }
     : { id: icon.baseId() };
@@ -31,16 +31,16 @@ export function advancementJson(
   const out: Record<string, unknown> = { criteria };
   if (def.parentId !== undefined) out.parent = def.parentId;
   if (def.displaySpec) {
-    const d = def.displaySpec;
+    const display = def.displaySpec;
     out.display = {
-      icon: iconJson(d.icon, version),
-      title: textJson(d.title),
-      description: textJson(d.description),
-      frame: d.frame ?? "task",
-      show_toast: d.showToast ?? true,
-      announce_to_chat: d.announceToChat ?? true,
-      hidden: d.hidden ?? false,
-      ...(d.background !== undefined ? { background: d.background } : {}),
+      icon: iconJson(display.icon, version),
+      title: textJson(display.title),
+      description: textJson(display.description),
+      frame: display.frame ?? "task",
+      show_toast: display.showToast ?? true,
+      announce_to_chat: display.announceToChat ?? true,
+      hidden: display.hidden ?? false,
+      ...(display.background !== undefined ? { background: display.background } : {}),
     };
   }
   if (def.requirementGroups) out.requirements = def.requirementGroups;

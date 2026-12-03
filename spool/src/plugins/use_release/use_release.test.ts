@@ -5,14 +5,14 @@ import { useRelease } from ".";
 describe("useRelease", () => {
   it("runs onRelease for players tagged using but not using now, then moves now to using", () => {
     const dp = new Datapack("test", v26_3);
-    const r = useRelease(dp, "scope", {
+    const scope = useRelease(dp, "scope", {
       item: Item.SPYGLASS,
-      onRelease: (ctx) => ctx.say("let go"),
+      onRelease: (asPlayer) => asPlayer.say("let go"),
     });
-    dp.public("tick").build((ctx) => r.tick(ctx));
+    dp.public("tick").build((asPlayer) => scope.tick(asPlayer));
     dp.report();
     const all = [...dp.files.values()].join("\n");
-    expect(r.using).toBe("scope.using");
+    expect(scope.using).toBe("scope.using");
     expect(all).toContain(
       "execute as @a[tag=scope.using,tag=!scope.using_now] run",
     );
@@ -22,11 +22,11 @@ describe("useRelease", () => {
 
   it("runs onPress only on a use tick before the player is tagged using", () => {
     const dp = new Datapack("test", v26_3);
-    const r = useRelease(dp, "wand", {
+    const wand = useRelease(dp, "wand", {
       item: Item.STICK,
-      onPress: (ctx) => ctx.say("press"),
+      onPress: (asPlayer) => asPlayer.say("press"),
     });
-    dp.public("tick").build((ctx) => r.tick(ctx));
+    dp.public("tick").build((asPlayer) => wand.tick(asPlayer));
     dp.report();
     const all = [...dp.files.values()].join("\n");
     expect(all).toContain(
@@ -36,8 +36,8 @@ describe("useRelease", () => {
 
   it("checks only who `who` picks, e.g. the player running it", () => {
     const dp = new Datapack("test", v26_3);
-    const r = useRelease(dp, "scope", { item: Item.SPYGLASS });
-    dp.public("held").build((ctx) => r.tick(ctx, Selector.self));
+    const scope = useRelease(dp, "scope", { item: Item.SPYGLASS });
+    dp.public("held").build((asPlayer) => scope.tick(asPlayer, Selector.self));
     dp.report();
     const all = [...dp.files.values()].join("\n");
     expect(all).toContain(

@@ -83,8 +83,8 @@ function soleBodies(dp: Datapack): Map<string, Body> {
 /** The lone command of `text` and its line index, or `undefined` if it has more, none, or can't be inlined. */
 function soleCommand(text: string): { cmd: string; index: number } | undefined {
   const lines = text.split("\n");
-  const indices = lines.flatMap((l, i) =>
-    l.trim() && !l.startsWith("#") ? [i] : [],
+  const indices = lines.flatMap((line, i) =>
+    line.trim() && !line.startsWith("#") ? [i] : [],
   );
   if (indices.length !== 1) return undefined;
   const cmd = lines[indices[0]];
@@ -100,10 +100,10 @@ function inlineCall(
   caller: string,
   bodies: Map<string, Body>,
 ): { line: string; callee: string; returns: boolean } | undefined {
-  const m = CALL.exec(line);
+  const match = CALL.exec(line);
   const prefix = `${dp.name}:`;
-  if (!m || !m[3].startsWith(prefix)) return undefined;
-  const [, exec, ret, ref] = m;
+  if (!match || !match[3].startsWith(prefix)) return undefined;
+  const [, exec, ret, ref] = match;
   const callee = ref.slice(prefix.length);
   const body = bodies.get(callee)?.cmd;
   // `return run` would stop a forking command after its first entity.

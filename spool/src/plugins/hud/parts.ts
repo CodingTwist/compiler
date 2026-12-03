@@ -19,17 +19,17 @@ export interface Part {
 /** A 16px icon that fills as a value rises; frames 1-9 of a 10-frame font sheet. */
 export interface Meter {
   /** Shows the meter 1 (empty) to 9 (full) for `value` out of `max` this tick. An unset value counts as empty. */
-  fill(ctx: FunctionContext, value: Score, max: number): void;
+  fill(asPlayer: FunctionContext, value: Score, max: number): void;
   /** Shows the meter full when `remaining` is over, filling up while it counts down from `max`. Unset counts as over. */
-  cooldown(ctx: FunctionContext, remaining: Score, max: number): void;
+  cooldown(asPlayer: FunctionContext, remaining: Score, max: number): void;
 }
 
 /** A number on the actionbar's baseline. */
 export interface HudNumber {
   /** Shows `score` this tick. */
-  show(ctx: FunctionContext, score: Score): void;
+  show(asPlayer: FunctionContext, score: Score): void;
   /** Shows `ticks` as whole seconds, rounded up, this tick; nothing once it reaches 0. */
-  seconds(ctx: FunctionContext, ticks: Score): void;
+  seconds(asPlayer: FunctionContext, ticks: Score): void;
 }
 
 export interface MeterOptions {
@@ -68,17 +68,17 @@ export function meterPart(
     clear: () => frame().set(0),
   };
   const meter: Meter = {
-    fill(ctx, value, max) {
+    fill(asPlayer, value, max) {
       frame().set(1);
-      ctx.if(Detect.score(value, Range.atLeast(1)), (c) =>
-        math`1 + min(${value}, ${max}) * 8 / ${max}`.into(frame(), c),
+      asPlayer.if(Detect.score(value, Range.atLeast(1)), (asPlayerShowing) =>
+        math`1 + min(${value}, ${max}) * 8 / ${max}`.into(frame(), asPlayerShowing),
       );
       shown();
     },
-    cooldown(ctx, remaining, max) {
+    cooldown(asPlayer, remaining, max) {
       frame().set(9);
-      ctx.if(Detect.score(remaining, Range.atLeast(1)), (c) =>
-        math`9 - min(${remaining}, ${max}) * 8 / ${max}`.into(frame(), c),
+      asPlayer.if(Detect.score(remaining, Range.atLeast(1)), (asPlayerShowing) =>
+        math`9 - min(${remaining}, ${max}) * 8 / ${max}`.into(frame(), asPlayerShowing),
       );
       shown();
     },
@@ -92,13 +92,13 @@ export function numberPart(obj: Objective): [Part, HudNumber] {
   // ponytail: a hidden number has no width, so parts after it shift; register numbers last.
   const part: Part = { render: () => value(), clear: () => value().reset() };
   const num: HudNumber = {
-    show(ctx, score) {
+    show(_asPlayer, score) {
       value().assign(score);
       shown();
     },
-    seconds(ctx, ticks) {
-      ctx.if(Detect.score(ticks, Range.atLeast(1)), (c) => {
-        math`(${ticks} + 19) / 20`.into(value(), c);
+    seconds(asPlayer, ticks) {
+      asPlayer.if(Detect.score(ticks, Range.atLeast(1)), (asPlayerShowing) => {
+        math`(${ticks} + 19) / 20`.into(value(), asPlayerShowing);
         shown();
       });
     },

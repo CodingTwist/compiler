@@ -23,31 +23,31 @@ const build = (
 };
 const lines = (files: Map<string, string>) =>
   [...files]
-    .filter(([k]) => k.endsWith(".mcfunction"))
-    .map(([, v]) => v)
+    .filter(([file]) => file.endsWith(".mcfunction"))
+    .map(([, text]) => text)
     .join("\n");
 
 describe("entity verbs", () => {
   it("summons and runs the body as the new entity", () => {
-    const files = build((ctx) =>
-      ctx.summon(Interaction({ tags: ["box"] }), Pos.rel(0, 1, 0), (c) =>
-        c.self.tags.add("set"),
+    const files = build((asCaller) =>
+      asCaller.summon(Interaction({ tags: ["box"] }), Pos.rel(0, 1, 0), (asSummoned) =>
+        asSummoned.self.tags.add("set"),
       ),
     );
     const sim = new Sim(files);
     sim.load();
     sim.run("function t:f", { at: [0, 64, 0] });
-    const [e] = sim.entities;
-    expect(e.type).toBe("minecraft:interaction");
-    expect([...e.tags]).toEqual(["box", "set"]);
-    expect((e.nbt.Pos as number[])[1]).toBe(65);
+    const [entity] = sim.entities;
+    expect(entity.type).toBe("minecraft:interaction");
+    expect([...entity.tags]).toEqual(["box", "set"]);
+    expect((entity.nbt.Pos as number[])[1]).toBe(65);
     expect(sim.errors).toEqual([]);
   });
 
   it("refuses passengers with a body", () => {
     expect(() =>
-      build((ctx) =>
-        ctx.summon(
+      build((asCaller) =>
+        asCaller.summon(
           Interaction({ passengers: [Interaction({}).asPassenger()] }),
           undefined,
           () => {},
@@ -58,12 +58,12 @@ describe("entity verbs", () => {
 
   it("runs as each, as relations, and kills riders first", () => {
     const out = lines(
-      build((ctx) => {
+      build((asCaller) => {
         Selector.allEntities()
           .type(EntityType.PIG)
-          .forEach((c) => c.say("hi"));
-        ctx.self.on(Relation.PASSENGERS, (p) => p.say("rider"));
-        ctx.self.killWithPassengers();
+          .forEach((asCallerEach) => asCallerEach.say("hi"));
+        asCaller.self.on(Relation.PASSENGERS, (asPassenger) => asPassenger.say("rider"));
+        asCaller.self.killWithPassengers();
       }),
     );
     expect(out).toContain("execute as @e[type=minecraft:pig] at @s run say hi");

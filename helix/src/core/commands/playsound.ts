@@ -1,7 +1,7 @@
 // Hand-refined (see HAND_REFINED in scripts/gen-commands.mjs) -- not regenerated.
 //
-//   ctx.playsound(SoundEvent.ITEM_CROSSBOW_SHOOT, { source: SoundSource.HOSTILE, volume: 1.2 });
-//   ctx.self.playSound(SoundEvent.UI_BUTTON_CLICK, { source: SoundSource.MASTER });
+//   asCaller.playsound(SoundEvent.ITEM_CROSSBOW_SHOOT, { source: SoundSource.HOSTILE, volume: 1.2 });
+//   asCaller.self.playSound(SoundEvent.UI_BUTTON_CLICK, { source: SoundSource.MASTER });
 import { CommandPart, TreeCommandNode } from "../ir/node";
 import { Effect } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";

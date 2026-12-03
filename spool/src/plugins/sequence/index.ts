@@ -3,9 +3,9 @@
  *
  *   const open = sequence(dp, "open_door", { entities: () => doorMarkers(), tag: "running", timer: TIMER }, (seq) => [
  *     { at: Range.exactly(1), run: startMusic },
- *     { at: Range.atLeast(40), run: (c) => (openDoor(c), seq.finish(c)) },
+ *     { at: Range.atLeast(40), run: (asDoor) => (openDoor(asDoor), seq.finish(asDoor)) },
  *   ]);
- *   open.start(ctx); // as a door marker
+ *   open.start(asDoor); // as a door marker
  *
  * Each tick it adds 1 to every running entity's timer, runs the steps whose range matches (as
  * and at the entity), and reschedules itself while any entity is still running.
@@ -23,12 +23,12 @@ import type {
 export interface Step {
   at?: Range;
   /** Narrows which running entities run it. */
-  only?: (s: Selector) => Selector;
+  only?: (running: Selector) => Selector;
   /** Runs it as other entities instead. */
   who?: () => Selector;
   /** Whose timer `at` reads (from where `who` stands). Default: the entity itself. */
   timerOf?: () => Selector;
-  run: (ctx: FunctionContext) => void;
+  run: (asCaller: FunctionContext) => void;
 }
 
 export interface SequenceOpts {
@@ -47,9 +47,9 @@ export interface Sequence {
   /** The entities currently running it. */
   running(): Selector;
   /** Marks `who` (default `@s`) as running and schedules the next tick. */
-  start(ctx: FunctionContext, who?: Selector): void;
+  start(asCaller: FunctionContext, who?: Selector): void;
   /** Ends it for `@s`: drops the running tag and clears its timer. */
-  finish(ctx: FunctionContext): void;
+  finish(asCaller: FunctionContext): void;
 }
 
 /**
@@ -68,38 +68,38 @@ export function sequence(
   const seq: Sequence = {
     fn,
     running,
-    start(ctx, who = ctx.self) {
+    start(asCaller, who = asCaller.self) {
       if (opts.tag) who.tags.add(opts.tag);
-      ctx.schedule().functionReplace(fn, Time(1));
+      asCaller.schedule().functionReplace(fn, Time(1));
     },
-    finish(ctx) {
-      if (opts.tag) ctx.self.tags.remove(opts.tag);
-      opts.timer.score(ctx.self).reset();
+    finish(asCaller) {
+      if (opts.tag) asCaller.self.tags.remove(opts.tag);
+      opts.timer.score(asCaller.self).reset();
     },
   };
-  fn.build((ctx) => {
-    ctx
+  fn.build((asServer) => {
+    asServer
       .execute()
       .as(running())
-      .run(() => opts.timer.score(ctx.self).add(1));
+      .run(() => opts.timer.score(asServer.self).add(1));
     for (const step of typeof steps === "function" ? steps(seq) : steps) {
       const who = step.who
         ? step.who()
         : step.only
           ? step.only(running())
           : running();
-      const chain = ctx.execute().as(who).at(ctx.self);
+      const chain = asServer.execute().as(who).at(asServer.self);
       if (step.at)
         chain.ifScoreMatches(
-          opts.timer.score(step.timerOf ? step.timerOf() : ctx.self),
+          opts.timer.score(step.timerOf ? step.timerOf() : asServer.self),
           step.at,
         );
       chain.run(step.run);
     }
-    ctx
+    asServer
       .execute()
       .ifEntity(running())
-      .run((c) => c.schedule().functionReplace(fn, Time(1)));
+      .run((asServerRunning) => asServerRunning.schedule().functionReplace(fn, Time(1)));
   });
   return seq;
 }

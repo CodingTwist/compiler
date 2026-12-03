@@ -12,13 +12,13 @@ export function activityOf(
   analyze: (span: ProfileDumpSpan) => ProfileSpanReport,
 ): ProfileStretch[] {
   const changes = [...(raw.players ?? []), ...(raw.marks ?? [])].sort(
-    (a, b) => a.tick - b.tick,
+    (left, right) => left.tick - right.tick,
   );
   const ticks = raw.tickNs ?? [];
   return (raw.segments ?? []).map((seg, i, all) => {
     let peakTick = seg.from;
-    for (let t = seg.from; t < seg.to; t++)
-      if (ticks[t] > (ticks[peakTick] ?? -1)) peakTick = t;
+    for (let tick = seg.from; tick < seg.to; tick++)
+      if (ticks[tick] > (ticks[peakTick] ?? -1)) peakTick = tick;
     // A mark set after the last tick still belongs to the last stretch.
     const last = i === all.length - 1;
     return {
@@ -28,7 +28,7 @@ export function activityOf(
       peakTick,
       peakNs: ticks[peakTick] ?? 0,
       changes: changes.filter(
-        (c) => c.tick === seg.from || (last && c.tick >= seg.to),
+        (change) => change.tick === seg.from || (last && change.tick >= seg.to),
       ),
       ...analyze(seg),
     };

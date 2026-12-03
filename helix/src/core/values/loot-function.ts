@@ -90,7 +90,7 @@ export class LootFunction {
     add = false,
   ): LootFunction {
     return LootFunction.of("set_enchantments", {
-      enchantments: Object.fromEntries(levels.map(([e, l]) => [e.render(), l])),
+      enchantments: Object.fromEntries(levels.map(([ench, level]) => [ench.render(), level])),
       add: add || undefined,
     });
   }
@@ -140,9 +140,9 @@ export class LootFunction {
   static setItem(like: ItemLike): LootFunction {
     const item = asItem(like);
     if (
-      hasStructuredData(item.s) ||
-      item.s.subPredicates.length ||
-      item.s.present.length
+      hasStructuredData(item.state) ||
+      item.state.subPredicates.length ||
+      item.state.present.length
     )
       throw new Error(
         `LootFunction.setItem sets only the item type; drop the components from ${item.baseId()} and add them with setComponents`,

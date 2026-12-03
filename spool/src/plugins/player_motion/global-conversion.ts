@@ -9,8 +9,8 @@ import { VEC } from "./math";
  * changed, otherwise converts and launches. The large-vector branch returns fail.
  */
 export function globalConversionTail(
-  I: PlayerMotionInternals,
-  ctx: FunctionContext,
+  internals: PlayerMotionInternals,
+  asPlayer: FunctionContext,
   method: number,
 ): void {
   const {
@@ -29,10 +29,10 @@ export function globalConversionTail(
     input,
     work,
     largeGlobal,
-  } = I;
+  } = internals;
 
   // Magnitude-1 reference vectors (left/up/forward) via the dummy marker.
-  ctx
+  asPlayer
     .execute()
     .as(marker())
     .in(Id("minecraft:overworld"))
@@ -40,37 +40,37 @@ export function globalConversionTail(
     .run(() => fStoreRefVectors.run());
 
   // Combine the vec_k components into one score for the reuse comparison.
-  const k = ScoreVec3.from((axis) => dummyScore(`#vec_k.${axis}`)).readStorage(
+  const forwardRef = ScoreVec3.from((axis) => dummyScore(`#vec_k.${axis}`)).readStorage(
     temp,
     VEC.k,
     10000,
-    { ctx },
+    { ctx: asPlayer },
   );
   const kCombined = dummyScore("#vec_k_combined");
-  math`${k.x} + ${k.y} + ${k.z}`.into(kCombined, ctx);
+  math`${forwardRef.x} + ${forwardRef.y} + ${forwardRef.z}`.into(kCombined, asPlayer);
 
   // Reuse the previous local vector if the inputs and orientation match.
-  ctx
+  asPlayer
     .execute()
     .ifScoreMatches(prevMethod.score(self()), new Range(method, method))
     .ifScore(prevVecK.score(self()), "=", dummyScore("#vec_k_combined"))
     .ifScore(prevInput.x, "=", input.x)
     .ifScore(prevInput.y, "=", input.y)
     .ifScore(prevInput.z, "=", input.z)
-    .run((b) => b.returnRun(() => fUsePrevious.run()));
+    .run((asPlayerUnchanged) => asPlayerUnchanged.returnRun(() => fUsePrevious.run()));
 
   prevVecK.score(self()).assign(dummyScore("#vec_k_combined"));
   prevMethod.score(self()).set(method);
 
   // Large-vector conversion needs macros; unsupported in this build.
-  ctx
+  asPlayer
     .execute()
     .ifPredicate(largeGlobal)
-    .run((b) => b.return_().fail());
+    .run((asPlayerLarge) => asPlayerLarge.return_().fail());
   fConvertToLocal.run();
 
   prevInput.assign(input);
   prevLocal.assign(work);
 
-  ctx.returnRun(() => fLaunchMain.run());
+  asPlayer.returnRun(() => fLaunchMain.run());
 }

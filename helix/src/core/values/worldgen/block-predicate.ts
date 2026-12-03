@@ -14,11 +14,11 @@ type Offset = { readonly offset?: readonly [number, number, number] };
 const make = jsonKind<"block_predicate">();
 const ids = (x: { baseId(): string } | readonly { baseId(): string }[]) =>
   Array.isArray(x)
-    ? x.map((b) => b.baseId())
+    ? x.map((asCaller) => asCaller.baseId())
     : (x as { baseId(): string }).baseId();
 const idList = (x: { render(): string } | readonly { render(): string }[]) =>
   Array.isArray(x)
-    ? x.map((f) => f.render())
+    ? x.map((value) => value.render())
     : (x as { render(): string }).render();
 
 export const BlockPredicate = {
@@ -28,38 +28,38 @@ export const BlockPredicate = {
     make("any_of", { predicates }),
   not: (predicate: BlockPredicate) => make("not", { predicate }),
   /** The block's `direction` face is sturdy. */
-  hasSturdyFace: (f: Offset & { direction: Direction }) =>
-    make("has_sturdy_face", f),
-  heightRange: (f: {
+  hasSturdyFace: (fields: Offset & { direction: Direction }) =>
+    make("has_sturdy_face", fields),
+  heightRange: (fields: {
     minInclusive: VerticalAnchor;
     maxInclusive: VerticalAnchor;
-  }) => make("height_range", f, { since: "26.3" }),
-  insideWorldBounds: (f: Offset = {}) => make("inside_world_bounds", f),
+  }) => make("height_range", fields, { since: "26.3" }),
+  insideWorldBounds: (fields: Offset = {}) => make("inside_world_bounds", fields),
   /** `tag` is a block tag, e.g. `Block.tag(BLOCK_TAGS.LOGS)`. */
-  matchingBlockTag: (f: Offset & { tag: Block }) =>
-    make("matching_block_tag", { ...f, tag: f.tag.baseId().replace(/^#/, "") }),
+  matchingBlockTag: (fields: Offset & { tag: Block }) =>
+    make("matching_block_tag", { ...fields, tag: fields.tag.baseId().replace(/^#/, "") }),
   matchingBiomes: (biomes: Biome | readonly Biome[]) =>
     make("matching_biomes", { biomes: idList(biomes) }, { since: "26.2" }),
   /** Blocks, or a tag. */
-  matchingBlocks: (f: Offset & { blocks: Block | readonly Block[] }) =>
-    make("matching_blocks", { ...f, blocks: ids(f.blocks) }),
-  matchingFluids: (f: Offset & { fluids: Fluid | readonly Fluid[] }) =>
-    make("matching_fluids", { ...f, fluids: idList(f.fluids) }),
+  matchingBlocks: (fields: Offset & { blocks: Block | readonly Block[] }) =>
+    make("matching_blocks", { ...fields, blocks: ids(fields.blocks) }),
+  matchingFluids: (fields: Offset & { fluids: Fluid | readonly Fluid[] }) =>
+    make("matching_fluids", { ...fields, fluids: idList(fields.fluids) }),
   /** No entity is in the block's space. */
-  unobstructed: (f: { offset?: readonly [number, number, number] } = {}) =>
-    make("unobstructed", f, { since: "1.21" }),
+  unobstructed: (fields: { offset?: readonly [number, number, number] } = {}) =>
+    make("unobstructed", fields, { since: "1.21" }),
   /** `state` could stay placed here. */
-  wouldSurvive: (f: Offset & { state: Block }) => make("would_survive", f),
+  wouldSurvive: (fields: Offset & { state: Block }) => make("would_survive", fields),
   /** The block can be replaced, like air, grass or water. */
-  replaceable: (f: Offset = {}) => make("replaceable", f),
+  replaceable: (fields: Offset = {}) => make("replaceable", fields),
   /** The block is solid. */
-  solid: (f: Offset = {}) => make("solid", f),
+  solid: (fields: Offset = {}) => make("solid", fields),
   /** Always matches (vanilla's `true`). */
   alwaysTrue: () => make("true", {}),
   /** Every block in the box from offset `min` to `max` matches `match`. */
-  volumeMatch: (f: {
+  volumeMatch: (fields: {
     min: readonly [number, number, number];
     max: readonly [number, number, number];
     match: BlockPredicate;
-  }) => make("volume_match", f, { since: "26.3" }),
+  }) => make("volume_match", fields, { since: "26.3" }),
 };

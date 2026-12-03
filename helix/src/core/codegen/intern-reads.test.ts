@@ -10,10 +10,10 @@ import { Sim } from "../sim";
 function pack(internReads?: boolean) {
   const dp = new Datapack("p", v26_3, undefined, { optimize: { internReads } });
   const obj = dp.objective("x");
-  const [a, b, out] = ["#a", "#b", "#out"].map((n) =>
-    obj.score(ScoreTarget(n)),
+  const [score, other, out] = ["#a", "#b", "#out"].map((holder) =>
+    obj.score(ScoreTarget(holder)),
   );
-  dp.public("f").build(() => math`${a} * ${a} * 0.5 + ${b}`.into(out));
+  dp.public("f").build(() => math`${score} * ${score} * 0.5 + ${other}`.into(out));
   return buildDatapack(dp);
 }
 

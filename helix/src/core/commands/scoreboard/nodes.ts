@@ -38,16 +38,16 @@ export const scoreInitNode = (objective: Objective): ScoreboardNode =>
 
 /** `scoreboard players operation <a> <op> <b>` - score arithmetic. */
 export const scoreOpNode = (
-  a: Score,
+  score: Score,
   op: ScoreOperator,
-  b: Score,
+  other: Score,
 ): ScoreboardNode =>
   new ScoreboardNode(["players", "operation"], {
-    targets: a.target,
-    targetObjective: a.objective.getName(),
+    targets: score.target,
+    targetObjective: score.objective.getName(),
     operation: op,
-    source: b.target,
-    sourceObjective: b.objective.getName(),
+    source: other.target,
+    sourceObjective: other.objective.getName(),
   });
 
 /**

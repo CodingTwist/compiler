@@ -108,9 +108,9 @@ export function sharedOps<P extends ProviderBase, R extends number | P>(
   };
 }
 
-const predicateId = (p: PredicateRef | Id | string): string =>
-  typeof p === "string"
-    ? Id(p).render()
-    : p instanceof PredicateRef
-      ? p.id
-      : p.render();
+const predicateId = (predicate: PredicateRef | Id | string): string =>
+  typeof predicate === "string"
+    ? Id(predicate).render()
+    : predicate instanceof PredicateRef
+      ? predicate.id
+      : predicate.render();

@@ -36,21 +36,21 @@ describe("Trigger.of", () => {
 
   it("lowers items, bounds, bound structs, distances and effects", () => {
     const rod = Item.FISHING_ROD;
-    const c = (t: Trigger) => criterionJson(t, v1_21_4).conditions;
-    expect(c(Trigger.of("fishing_rod_hooked", { rod }))).toEqual({
+    const conditions = (trigger: Trigger) => criterionJson(trigger, v1_21_4).conditions;
+    expect(conditions(Trigger.of("fishing_rod_hooked", { rod }))).toEqual({
       rod: itemPredicate(rod, v1_21_4),
     });
-    expect(c(Trigger.of("enchanted_item", { levels: { min: 30 } }))).toEqual({
+    expect(conditions(Trigger.of("enchanted_item", { levels: { min: 30 } }))).toEqual({
       levels: { min: 30 },
     });
-    expect(c(Trigger.of("inventory_changed", { slots: { empty: 0 } }))).toEqual(
+    expect(conditions(Trigger.of("inventory_changed", { slots: { empty: 0 } }))).toEqual(
       { slots: { empty: 0 } },
     );
     expect(
-      c(Trigger.of("levitation", { distance: { y: { min: 50 } } })),
+      conditions(Trigger.of("levitation", { distance: { y: { min: 50 } } })),
     ).toEqual({ distance: { y: { min: 50 } } });
     expect(
-      c(
+      conditions(
         Trigger.of("effects_changed", {
           effects: [{ effect: "minecraft:speed", amplifier: 1 }],
         }),
@@ -59,7 +59,7 @@ describe("Trigger.of", () => {
       effects: { "minecraft:speed": { amplifier: 1 } },
     });
     expect(
-      c(
+      conditions(
         Trigger.of("player_hurt_entity", {
           damage: { dealt: { min: 5 }, blocked: false },
         }),
@@ -70,40 +70,40 @@ describe("Trigger.of", () => {
   });
 
   it("renames keys per version", () => {
-    const t = Trigger.of("player_generates_container_loot", {
+    const trigger = Trigger.of("player_generates_container_loot", {
       lootTables: "minecraft:chests/simple_dungeon",
     });
-    expect(criterionJson(t, v1_21_4).conditions).toEqual({
+    expect(criterionJson(trigger, v1_21_4).conditions).toEqual({
       loot_table: "minecraft:chests/simple_dungeon",
     });
-    expect(criterionJson(t, v26_3).conditions).toEqual({
+    expect(criterionJson(trigger, v26_3).conditions).toEqual({
       loot_tables: "minecraft:chests/simple_dungeon",
     });
   });
 
   it("takes an id list only where the version's key does", () => {
-    const t = Trigger.of("recipe_unlocked", {
+    const trigger = Trigger.of("recipe_unlocked", {
       recipes: ["minecraft:stick", "minecraft:torch"],
     });
-    expect(criterionJson(t, v26_3).conditions).toEqual({
+    expect(criterionJson(trigger, v26_3).conditions).toEqual({
       recipes: ["minecraft:stick", "minecraft:torch"],
     });
-    expect(() => criterionJson(t, v1_21_4)).toThrow(/one id/);
+    expect(() => criterionJson(trigger, v1_21_4)).toThrow(/one id/);
   });
 
   it("writes a potion as an id before 26.3 and a potions predicate since", () => {
-    const t = Trigger.of("brewed_potion", { potion: "minecraft:swiftness" });
-    expect(criterionJson(t, v1_21_4).conditions).toEqual({
+    const trigger = Trigger.of("brewed_potion", { potion: "minecraft:swiftness" });
+    expect(criterionJson(trigger, v1_21_4).conditions).toEqual({
       potion: "minecraft:swiftness",
     });
-    expect(criterionJson(t, v26_3).conditions).toEqual({
+    expect(criterionJson(trigger, v26_3).conditions).toEqual({
       potion: { potions: "minecraft:swiftness" },
     });
   });
 
   it("writes a block's states beside it", () => {
-    const t = Trigger.of("slide_down_block", { block: Block("honey_block") });
-    expect(criterionJson(t, v26_3).conditions).toEqual({
+    const trigger = Trigger.of("slide_down_block", { block: Block("honey_block") });
+    expect(criterionJson(trigger, v26_3).conditions).toEqual({
       blocks: "minecraft:honey_block",
     });
   });

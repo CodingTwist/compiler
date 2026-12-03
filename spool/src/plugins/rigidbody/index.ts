@@ -4,7 +4,7 @@
  *
  *   installKit([rigidbody]);
  *   const rb = dp.rigidbody();
- *   dp.public("drop").build((ctx) => rb.spawn(ctx, { item: Item.TARGET, rotation: quat("x", 30) }));
+ *   dp.public("drop").build((asCaller) => rb.spawn(asCaller, { item: Item.TARGET, rotation: quat("x", 30) }));
  *
  * Needs 26.3+ (`/compute`). Bodies collide with world blocks and each other; spawn
  * bodies bigger than 1 block with `maxSize` set.
@@ -49,27 +49,27 @@ export interface RigidOptions extends Partial<RigidTuning> {
 /** The handle `dp.rigidbody()` returns. */
 export interface RigidBodies {
   /** Summons a body at the current position. */
-  spawn(ctx: FunctionContext, opts: SpawnOptions): void;
+  spawn(asCaller: FunctionContext, opts: SpawnOptions): void;
   /** Holds the executing body still until {@link thaw}, even while other bodies keep simulating. */
-  freeze(ctx: FunctionContext): void;
+  freeze(asBody: FunctionContext): void;
   /** Lets a body held by {@link freeze} move again. */
-  thaw(ctx: FunctionContext): void;
+  thaw(asBody: FunctionContext): void;
   /** Applies {@link input} to the executing body. */
-  impulse(ctx: FunctionContext): void;
+  impulse(asBody: FunctionContext): void;
   /** Where to write an impulse before {@link impulse}: world point and impulse vector. */
   readonly input: { readonly point: ScoreVec3; readonly impulse: ScoreVec3 };
   /** Keeps the executing body within a rope's length of an anchor. Call it after the physics tick. */
-  spring(ctx: FunctionContext, opts: SpringOptions): void;
+  spring(asBody: FunctionContext, opts: SpringOptions): void;
   /** Writes the executing body's three half-edge vectors into scratch and returns them. */
   halfAxes(): ScoreVec3[];
   /** Writes where `local` on the executing body is in the world. */
-  pointOnBody(ctx: FunctionContext, local: LocalPoint, into: ScoreVec3): void;
+  pointOnBody(asBody: FunctionContext, local: LocalPoint, into: ScoreVec3): void;
   /** Runs `onHit` as the nearest body `ray` meets within `range` blocks, with the hit point. */
   raycast(
-    ctx: FunctionContext,
+    asCaller: FunctionContext,
     ray: Ray,
     range: number,
-    onHit: (ctx: FunctionContext, point: ScoreVec3) => void,
+    onHit: (asHit: FunctionContext, point: ScoreVec3) => void,
   ): void;
   /** `@e[tag=rb.body]`. */
   bodies(): Selector;
@@ -80,9 +80,9 @@ export interface RigidBodies {
 const installed = new WeakMap<Datapack, RigidBodies>();
 
 function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
-  const t: RigidTuning = { ...DEFAULT_TUNING, ...opts };
-  const s = createState(dp);
-  const input = { point: s.vector("in_p"), impulse: s.vector("in_j") };
+  const tuning: RigidTuning = { ...DEFAULT_TUNING, ...opts };
+  const state = createState(dp);
+  const input = { point: state.vector("in_p"), impulse: state.vector("in_j") };
 
   dp.tag("block", PASSTHROUGH, {
     values: [
@@ -96,65 +96,65 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
     ],
   });
 
-  s.fn.init.build((ctx) => {
-    for (const o of s.objectives) o.init();
-    ctx.storage(s.render).mergeAll(RENDER_INIT);
+  state.fn.init.build((asServer) => {
+    for (const objective of state.objectives) objective.init();
+    asServer.storage(state.render).mergeAll(RENDER_INIT);
   });
 
-  s.fn.tick.build((ctx) => {
+  state.fn.tick.build((asServer) => {
     // The locator follows the bodies; summon it next to one if it's missing.
-    ctx
+    asServer
       .execute()
-      .as(s.bodies().limit(1))
-      .at(ctx.self)
-      .run((b) => s.locator.ensure(b));
-    ctx
+      .as(state.bodies().limit(1))
+      .at(asServer.self)
+      .run((asBody) => state.locator.ensure(asBody));
+    asServer
       .execute()
-      .as(s.bodies().score(s.body.sleeping.objective, new Range(0, 0)))
-      .run(() => s.fn.step.run());
+      .as(state.bodies().score(state.body.sleeping.objective, new Range(0, 0)))
+      .run(() => state.fn.step.run());
   });
 
-  s.fn.step.build((ctx) => {
-    integrate(s, t);
-    collideWorld(s, ctx);
-    s.fn.solvePass.run();
-    collidePairs(s, t, ctx);
-    resolvePenetration(s, t, ctx);
-    render(s, ctx);
-    checkSleep(s, t.sleepBelow, ctx);
+  state.fn.step.build((asBody) => {
+    integrate(state, tuning);
+    collideWorld(state, asBody);
+    state.fn.solvePass.run();
+    collidePairs(state, tuning, asBody);
+    resolvePenetration(state, tuning, asBody);
+    render(state, asBody);
+    checkSleep(state, tuning.sleepBelow, asBody);
   });
 
   // No command moves an entity to score coordinates or sets a display's rotation.
   dp.allow(
     "nbt-write",
-    s.fn.step,
+    state.fn.step,
     "locator move and render merge: one entity write each, no command form",
   );
 
-  for (let i = 0; i < VERTICES; i++) defineDetect(s, t, i);
-  for (let i = 0; i < SLOTS; i++) defineSolve(s, t, i);
-  definePass(s, s.fn.solvePass, VERTICES, t.passes);
-  definePass(s, s.fn.pairPass, SLOTS, t.passes);
-  definePairs(s, t);
-  defineImpulse(s, input);
-  defineRay(s);
+  for (let vertex = 0; vertex < VERTICES; vertex++) defineDetect(state, tuning, vertex);
+  for (let slot = 0; slot < SLOTS; slot++) defineSolve(state, tuning, slot);
+  definePass(state, state.fn.solvePass, VERTICES, tuning.passes);
+  definePass(state, state.fn.pairPass, SLOTS, tuning.passes);
+  definePairs(state, tuning);
+  defineImpulse(state, input);
+  defineRay(state);
 
   return {
-    spawn: (ctx, o) => spawnBody(s, ctx, o),
-    freeze: (ctx) => freeze(s, ctx),
-    thaw: (ctx) => thaw(s, ctx),
-    impulse: () => s.fn.impulse.run(),
-    spring: (ctx, o) => spring(s, t.gravity, ctx, o, input),
+    spawn: (asCaller, options) => spawnBody(state, asCaller, options),
+    freeze: (asBody) => freeze(state, asBody),
+    thaw: (asBody) => thaw(state, asBody),
+    impulse: () => state.fn.impulse.run(),
+    spring: (asBody, options) => spring(state, tuning.gravity, asBody, options, input),
     halfAxes: () => {
-      const h = [0, 1, 2].map((k) => s.vector(`h${k}`));
-      halfExtents(s, h);
-      return h;
+      const halfEdges = [0, 1, 2].map((axis) => state.vector(`h${axis}`));
+      halfExtents(state, halfEdges);
+      return halfEdges;
     },
-    pointOnBody: (ctx, local, into) => pointOnBody(s, ctx, local, into),
-    raycast: (ctx, ray, range, onHit) => raycast(s, ctx, ray, range, onHit),
+    pointOnBody: (asBody, local, into) => pointOnBody(state, asBody, local, into),
+    raycast: (asCaller, ray, range, onHit) => raycast(state, asCaller, ray, range, onHit),
     input,
-    bodies: s.bodies,
-    body: s.body,
+    bodies: state.bodies,
+    body: state.body,
   };
 }
 

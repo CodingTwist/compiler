@@ -5,70 +5,72 @@ import type { Countdown, FunctionContext } from "@helix-mc/helix";
 import { activeTracks, resolve, type ClipState } from "./resolve";
 
 /** Generates every function the clip's used drivers need. */
-export function compileClip(s: ClipState): void {
-  if (resolve(s).mode === "smooth") compileSmooth(s);
-  else compileFrames(s);
+export function compileClip(clip: ClipState): void {
+  if (resolve(clip).mode === "smooth") compileSmooth(clip);
+  else compileFrames(clip);
 }
 
-function compileSmooth(s: ClipState): void {
-  const { duration } = resolve(s);
-  const tracks = activeTracks(s);
-  if (s.usedPlay || s.usedTick) {
-    s.dp.functionAt(`${s.name}/play`).build((ctx) => {
-      tracks.forEach((t) => t.emitSmooth(ctx, duration, false));
-      scheduleEvents(s, ctx);
+function compileSmooth(clip: ClipState): void {
+  const { duration } = resolve(clip);
+  const tracks = activeTracks(clip);
+  if (clip.usedPlay || clip.usedTick) {
+    clip.dp.functionAt(`${clip.name}/play`).build((asCaller) => {
+      tracks.forEach((track) => track.emitSmooth(asCaller, duration, false));
+      scheduleEvents(clip, asCaller);
     });
   }
-  if (s.usedReverse) {
-    s.dp.functionAt(`${s.name}/reverse`).build((ctx) => {
-      tracks.forEach((t) => t.emitSmooth(ctx, duration, true));
+  if (clip.usedReverse) {
+    clip.dp.functionAt(`${clip.name}/reverse`).build((asCaller) => {
+      tracks.forEach((track) => track.emitSmooth(asCaller, duration, true));
     });
   }
 }
 
-function compileFrames(s: ClipState): void {
-  const { duration, period: P, cycling, stride: S } = resolve(s);
-  const ns = s.dp.name;
+function compileFrames(clip: ClipState): void {
+  const { duration, period, cycling, stride } = resolve(clip);
+  const ns = clip.dp.name;
   const frames = new Map<string, Keyframe>();
 
-  const schedule = (ctx: FunctionContext, keys: Keyframe[]) => {
-    for (const k of keys) {
-      const path = framePath(s, k);
-      frames.set(path, k);
-      if (k.tick === 0) ctx.emit(new FunctionNode(path));
+  const schedule = (asCaller: FunctionContext, keys: Keyframe[]) => {
+    for (const key of keys) {
+      const path = framePath(clip, key);
+      frames.set(path, key);
+      if (key.tick === 0) asCaller.emit(new FunctionNode(path));
       else
-        ctx
+        asCaller
           .schedule()
-          .functionAppend(FunctionId(`${ns}:${path}`), Time(k.tick));
+          .functionAppend(FunctionId(`${ns}:${path}`), Time(key.tick));
     }
   };
-  if (s.usedPlay) {
-    s.dp
-      .functionAt(`${s.name}/play`)
-      .build((ctx) => schedule(ctx, keyframes(s, false)));
+  if (clip.usedPlay) {
+    clip.dp
+      .functionAt(`${clip.name}/play`)
+      .build((asCaller) => schedule(asCaller, keyframes(clip, false)));
   }
-  if (s.usedReverse) {
-    s.dp
-      .functionAt(`${s.name}/reverse`)
-      .build((ctx) => schedule(ctx, keyframes(s, true)));
+  if (clip.usedReverse) {
+    clip.dp
+      .functionAt(`${clip.name}/reverse`)
+      .build((asCaller) => schedule(asCaller, keyframes(clip, true)));
   }
-  if (s.usedTick) {
-    // The looping counter wraps at P, so its stride must divide P.
-    let T = S;
-    while (P % T !== 0) T--;
+  if (clip.usedTick) {
+    // The looping counter wraps at the period, so its step must divide it.
+    let step = stride;
+    while (period % step !== 0) step--;
     const keys: Keyframe[] = [];
-    for (let k = 0; k < P; k += T)
-      keys.push({ tick: k, pose: (k + T - 1) % P, interp: T });
-    keys.forEach((k) => frames.set(framePath(s, k), k));
-    emitTickDriver(s, keys, cycling ? FOREVER : duration);
+    for (let tick = 0; tick < period; tick += step)
+      keys.push({ tick, pose: (tick + step - 1) % period, interp: step });
+    keys.forEach((key) => frames.set(framePath(clip, key), key));
+    emitTickDriver(clip, keys, cycling ? FOREVER : duration);
   }
 
   // Only the frames a driver reaches: every track's contribution, plus events on that tick.
-  const tracks = activeTracks(s);
-  for (const [path, k] of frames) {
-    s.dp.functionAt(path).build((ctx) => {
-      tracks.forEach((t) => t.emitFrame(ctx, k.pose, P, duration, k.interp));
-      s.events.get(k.pose)?.forEach((cb) => cb(ctx));
+  const tracks = activeTracks(clip);
+  for (const [path, key] of frames) {
+    clip.dp.functionAt(path).build((asCaller) => {
+      tracks.forEach((track) =>
+        track.emitFrame(asCaller, key.pose, period, duration, key.interp),
+      );
+      clip.events.get(key.pose)?.forEach((event) => event(asCaller));
     });
   }
 }
@@ -81,75 +83,80 @@ export interface Keyframe {
 }
 
 /** A frame's function path; a tween shorter than the clip's stride gets its own file. */
-export function framePath(s: ClipState, k: Keyframe): string {
-  const base = `${s.name}/frame_${k.pose}`;
-  return k.interp === resolve(s).stride ? base : `${base}_${k.interp}t`;
+export function framePath(clip: ClipState, key: Keyframe): string {
+  const base = `${clip.name}/frame_${key.pose}`;
+  return key.interp === resolve(clip).stride ? base : `${base}_${key.interp}t`;
 }
 
 /**
  * The frames `play` (or `reverse`) runs, one every `stride` ticks.
  * Each targets the pose due when the next keyframe starts, so the tween lands on time.
  */
-export function keyframes(s: ClipState, reverse: boolean): Keyframe[] {
-  const { duration, period: P, stride: S } = resolve(s);
+export function keyframes(clip: ClipState, reverse: boolean): Keyframe[] {
+  const { duration, period, stride } = resolve(clip);
   // Reverse starts on the rest frame and steps backwards, landing on frame_0.
-  const rest = (duration - 1) % P;
-  const at = (t: number) => (reverse ? (((rest - t) % P) + P) % P : t % P);
+  const rest = (duration - 1) % period;
+  const poseAt = (tick: number) =>
+    reverse ? (((rest - tick) % period) + period) % period : tick % period;
   const keys: Keyframe[] = [];
-  for (let t = 0; t < duration; t += S) {
-    const end = Math.min(t + S, duration);
-    keys.push({ tick: t, pose: at(end - 1), interp: end - t });
+  for (let tick = 0; tick < duration; tick += stride) {
+    const end = Math.min(tick + stride, duration);
+    keys.push({ tick, pose: poseAt(end - 1), interp: end - tick });
   }
   return keys;
 }
 
 /** The continuous tick driver (loop/start/stop), timed via `dp.timing`. */
 function emitTickDriver(
-  s: ClipState,
+  clip: ClipState,
   keys: Keyframe[],
   runTicks: number,
 ): void {
-  const P = resolve(s).period;
-  const name = s.name; // resolved function paths
+  const period = resolve(clip).period;
+  const name = clip.name; // resolved function paths
   // The score holder is the label, so the counter reads `cog`, not `zzzprivate/cog`.
-  const holder = s.label;
-  const frame = s.dp.objective("anim").score(ScoreTarget(holder));
-  const life: Countdown = { objective: s.dp.objective("anim_life"), holder };
-  const timing = s.dp.timing;
+  const holder = clip.label;
+  const frame = clip.dp.objective("anim").score(ScoreTarget(holder));
+  const life: Countdown = { objective: clip.dp.objective("anim_life"), holder };
+  const timing = clip.dp.timing;
 
-  s.dp.functionAt(`${name}/start`).build((ctx) => {
+  clip.dp.functionAt(`${name}/start`).build((asCaller) => {
     frame.set(0);
-    timing.start(ctx, life, runTicks);
+    timing.start(asCaller, life, runTicks);
   });
-  s.dp.functionAt(`${name}/stop`).build((ctx) => {
-    timing.stop(ctx, life);
+  clip.dp.functionAt(`${name}/stop`).build((asCaller) => {
+    timing.stop(asCaller, life);
   });
-  s.dp.functionAt(`${name}/step`).build((ctx) => {
-    for (const k of keys) {
-      ctx.if(frame.equal(k.tick), (c) =>
-        c.emit(new FunctionNode(framePath(s, k))),
+  clip.dp.functionAt(`${name}/step`).build((asServer) => {
+    for (const key of keys) {
+      asServer.if(frame.equal(key.tick), (asServerOnFrame) =>
+        asServerOnFrame.emit(new FunctionNode(framePath(clip, key))),
       );
     }
     frame.add(1);
-    ctx.if(frame.equal(P), () => frame.set(0));
-    timing.advance(ctx, life);
+    asServer.if(frame.equal(period), () => frame.set(0));
+    timing.advance(asServer, life);
   });
-  s.dp.functionAt(`${name}/tick`, "tick").build((ctx) => {
-    ctx.if(timing.active(life), (c) =>
-      c.emit(new FunctionNode(`${name}/step`)),
+  clip.dp.functionAt(`${name}/tick`, "tick").build((asServer) => {
+    asServer.if(timing.active(life), (asServerPlaying) =>
+      asServerPlaying.emit(new FunctionNode(`${name}/step`)),
     );
   });
 }
 
 /** Schedule timeline events for the smooth (frameless) path. */
-function scheduleEvents(s: ClipState, ctx: FunctionContext): void {
-  for (const [tick, cbs] of s.events) {
+function scheduleEvents(clip: ClipState, asCaller: FunctionContext): void {
+  for (const [tick, events] of clip.events) {
     if (tick === 0) {
-      cbs.forEach((cb) => cb(ctx));
+      events.forEach((event) => event(asCaller));
     } else {
-      const id = `${s.name}/event_${tick}`;
-      s.dp.functionAt(id).build((c) => cbs.forEach((cb) => cb(c)));
-      ctx.schedule().function_(FunctionId(`${s.dp.name}:${id}`), Time(tick));
+      const id = `${clip.name}/event_${tick}`;
+      clip.dp
+        .functionAt(id)
+        .build((asScheduled) => events.forEach((event) => event(asScheduled)));
+      asCaller
+        .schedule()
+        .function_(FunctionId(`${clip.dp.name}:${id}`), Time(tick));
     }
   }
 }

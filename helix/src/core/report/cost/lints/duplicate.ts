@@ -15,11 +15,11 @@ export function duplicateFunctions(
   addFor: (fn: string) => AddLint,
 ): void {
   const byBody = new Map<string, string[]>();
-  for (const [fn, text] of [...dp.files].sort(([a], [b]) =>
-    a.localeCompare(b),
+  for (const [fn, text] of [...dp.files].sort(([left], [right]) =>
+    left.localeCompare(right),
   )) {
     const body = indexedCommandLines(text)
-      .map(([l]) => l)
+      .map(([line]) => line)
       .join("\n");
     if (body) byBody.set(body, [...(byBody.get(body) ?? []), fn]);
   }

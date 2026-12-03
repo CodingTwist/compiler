@@ -13,12 +13,12 @@ import type {
  */
 export function toFoldedStacks(raw: ProfileDumpSpan): string {
   return raw.frames
-    .filter((f) => f.selfNs > 0)
+    .filter((profiled) => profiled.selfNs > 0)
     .map(
-      (f) =>
-        [...f.stack, f.command || "(entry)"]
-          .map((s) => s.replace(/;/g, ","))
-          .join(";") + ` ${f.selfNs}`,
+      (profiled) =>
+        [...profiled.stack, profiled.command || "(entry)"]
+          .map((part) => part.replace(/;/g, ","))
+          .join(";") + ` ${profiled.selfNs}`,
     )
     .join("\n");
 }
@@ -27,10 +27,10 @@ export function toFoldedStacks(raw: ProfileDumpSpan): string {
 export const TICK_NS = 50e6;
 
 /** Wraps a string in one SGR code (or returns it as is with colour off). */
-export type Paint = (code: string) => (s: string) => string;
+export type Paint = (code: string) => (text: string) => string;
 
-const clip = (s: string, n = 90) =>
-  s.length > n ? `${s.slice(0, n - 3)}...` : s;
+const clip = (text: string, max = 90) =>
+  text.length > max ? `${text.slice(0, max - 3)}...` : text;
 
 /**
  * Human-readable summary of a {@link ProfileReport} for printing to a terminal.
@@ -42,12 +42,12 @@ export function formatProfileReport(
   report: ProfileReport,
   { top = 10, color = false }: { top?: number; color?: boolean } = {},
 ): string {
-  const paint: Paint = (code) => (s) =>
-    color ? `\x1b[${code}m${s}\x1b[0m` : s;
+  const paint: Paint = (code) => (text) =>
+    color ? `\x1b[${code}m${text}\x1b[0m` : text;
   const bold = paint("1");
   const ticks = Math.max(report.ticks, 1);
   const avg = report.totalNs / ticks;
-  const w = report.worstTick;
+  const worst = report.worstTick;
   const out: string[] = [];
   out.push(
     bold(
@@ -57,9 +57,9 @@ export function formatProfileReport(
   out.push(
     `  average tick: ${heat(paint, avg, `${(avg / 1e6).toFixed(3)} ms (${share(avg)} of the 50 ms budget)`)}`,
   );
-  if (w.index >= 0)
+  if (worst.index >= 0)
     out.push(
-      `  worst tick:   ${heat(paint, w.ns, `${(w.ns / 1e6).toFixed(3)} ms (${share(w.ns)})`)}, tick #${w.index}`,
+      `  worst tick:   ${heat(paint, worst.ns, `${(worst.ns / 1e6).toFixed(3)} ms (${share(worst.ns)})`)}, tick #${worst.index}`,
     );
   out.push(
     `  static worst case: ${report.worstCaseCommandsPerTick} commands/tick`,
@@ -74,9 +74,9 @@ export function formatProfileReport(
   }
   out.push("", bold("  average tick"));
   pushSpan(out, paint, report, top, ticks);
-  if (w.index >= 0) {
-    out.push("", bold(`  worst tick #${w.index}`));
-    pushSpan(out, paint, w, Math.min(top, 5), 1);
+  if (worst.index >= 0) {
+    out.push("", bold(`  worst tick #${worst.index}`));
+    pushSpan(out, paint, worst, Math.min(top, 5), 1);
   }
   return out.join("\n");
 }
@@ -85,8 +85,8 @@ export function formatProfileReport(
 export const share = (ns: number) => `${((ns / TICK_NS) * 100).toFixed(1)}%`;
 
 /** Colours `s` by how much of the tick budget `ns` is: red from 10%, yellow from 2%, else green. */
-export const heat = (paint: Paint, ns: number, s: string) =>
-  paint(ns >= 0.1 * TICK_NS ? "31" : ns >= 0.02 * TICK_NS ? "33" : "32")(s);
+export const heat = (paint: Paint, ns: number, text: string) =>
+  paint(ns >= 0.1 * TICK_NS ? "31" : ns >= 0.02 * TICK_NS ? "33" : "32")(text);
 
 /** Prints each stretch's average and peak tick, what changed at its start, and its hottest function. */
 function pushActivity(
@@ -97,12 +97,12 @@ function pushActivity(
 ): void {
   const dim = paint("2");
   const ms = (ns: number) => (ns / 1e6).toFixed(3);
-  for (const s of stretches.slice(0, top)) {
-    const avg = heat(paint, s.avgNs, ms(s.avgNs).padStart(7));
-    const peak = heat(paint, s.peakNs, ms(s.peakNs).padStart(7));
-    const hot = s.commands[0] ? dim(`  hottest ${s.commands[0].fn}`) : "";
+  for (const stretch of stretches.slice(0, top)) {
+    const avg = heat(paint, stretch.avgNs, ms(stretch.avgNs).padStart(7));
+    const peak = heat(paint, stretch.peakNs, ms(stretch.peakNs).padStart(7));
+    const hot = stretch.commands[0] ? dim(`  hottest ${stretch.commands[0].fn}`) : "";
     out.push(
-      `    ${avg} ${peak}  ${dim(`ticks ${s.from}–${s.to - 1}`.padEnd(16))} ${describeChanges(s) || dim("(start)")}${hot}`,
+      `    ${avg} ${peak}  ${dim(`ticks ${stretch.from}–${stretch.to - 1}`.padEnd(16))} ${describeChanges(stretch) || dim("(start)")}${hot}`,
     );
   }
   if (stretches.length > top)
@@ -110,26 +110,26 @@ function pushActivity(
 }
 
 /** What changed at a stretch's start, e.g. `Sam: crossbow, sneaking; mark "swap"`. */
-export const describeChanges = (s: ProfileStretch) =>
-  s.changes
-    .map((c) =>
-      "label" in c ? `mark "${c.label}"` : `${c.name}: ${playerState(c)}`,
+export const describeChanges = (stretch: ProfileStretch) =>
+  stretch.changes
+    .map((change) =>
+      "label" in change ? `mark "${change.label}"` : `${change.name}: ${playerState(change)}`,
     )
     .join("; ");
 
 /** `crossbow "Scoped", sneaking`; the name only shows when it isn't the item's default. */
-function playerState(p: ProfilePlayerState): string {
-  const id = p.held.replace(/^minecraft:/, "");
-  const plain = id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+function playerState(player: ProfilePlayerState): string {
+  const id = player.held.replace(/^minecraft:/, "");
+  const plain = id.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
   const held = !id
     ? "empty hand"
-    : p.itemName && p.itemName !== plain
-      ? `${id} "${p.itemName}"`
+    : player.itemName && player.itemName !== plain
+      ? `${id} "${player.itemName}"`
       : id;
   const doing = [
-    p.using && "using",
-    p.sneaking && "sneaking",
-    p.sprinting && "sprinting",
+    player.using && "using",
+    player.sneaking && "sneaking",
+    player.sprinting && "sprinting",
   ].filter(Boolean);
   return [held, ...doing].join(", ");
 }
@@ -152,23 +152,23 @@ function pushSpan(
       `    ${"ms".padStart(8)} ${"self ms".padStart(8)} ${"tick".padStart(6)} ${"calls".padStart(6)}  function`,
     ),
   );
-  for (const f of span.functions.slice(0, top)) {
-    const total = f.totalNs / ticks;
-    const cmds = f.commands === undefined ? "" : dim(`  (${f.commands} cmds)`);
+  for (const profiled of span.functions.slice(0, top)) {
+    const total = profiled.totalNs / ticks;
+    const cmds = profiled.commands === undefined ? "" : dim(`  (${profiled.commands} cmds)`);
     out.push(
-      `    ${heat(paint, total, ms(total))} ${ms(f.selfNs / ticks)} ${pct(total)} ${(f.calls / ticks).toFixed(2).padStart(6)}  ${cyan(f.fn)}${cmds}`,
+      `    ${heat(paint, total, ms(total))} ${ms(profiled.selfNs / ticks)} ${pct(total)} ${(profiled.calls / ticks).toFixed(2).padStart(6)}  ${cyan(profiled.fn)}${cmds}`,
     );
   }
   out.push(
     "",
     dim(`    ${"self ms".padStart(8)} ${"tick".padStart(6)}  hottest commands`),
   );
-  for (const c of span.commands.slice(0, top)) {
-    const self = c.selfNs / ticks;
-    const at = c.line === undefined ? c.fn : `${c.fn}:${c.line}`;
+  for (const command of span.commands.slice(0, top)) {
+    const self = command.selfNs / ticks;
+    const at = command.line === undefined ? command.fn : `${command.fn}:${command.line}`;
     out.push(
-      `    ${heat(paint, self, ms(self))} ${pct(self)}  ${cyan(at)}  ${clip(c.command || "(function entry)")}`,
+      `    ${heat(paint, self, ms(self))} ${pct(self)}  ${cyan(at)}  ${clip(command.command || "(function entry)")}`,
     );
-    if (c.source) out.push(dim(`                     ↳ ${c.source}`));
+    if (command.source) out.push(dim(`                     ↳ ${command.source}`));
   }
 }

@@ -9,8 +9,8 @@ import { Datapack, Selector, v26_2 } from "@helix-mc/helix";
 
 const dp = new Datapack("mypack", v26_2);
 
-dp.createFunction("load").build((ctx) => {
-  ctx.say("Hello, world!");
+dp.createFunction("load").build((asServer) => {
+  asServer.say("Hello, world!");
   Selector.allPlayers().sendMessage("Welcome!");
 });
 

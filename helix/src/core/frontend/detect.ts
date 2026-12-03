@@ -15,7 +15,7 @@ import { Block, Id, Pos } from "../values";
 import type { Predicate, PredicateRef } from "../values/predicate";
 
 /** What {@link detect} runs where the condition held. */
-export type OnHit = (ctx: FunctionContext) => void;
+export type OnHit = (asCaller: FunctionContext) => void;
 
 /**
  * A condition, as clauses appended to an `execute` chain.
@@ -25,7 +25,7 @@ export type OnHit = (ctx: FunctionContext) => void;
  * emitted at several sites. {@link detect} finishes the chain.
  *
  * ```ts
- * const pressed: Detector = (c) => c.ifBlock(pos, Block.STONE_BUTTON.state({ powered: true
+ * const pressed: Detector = (asCaller) => asCaller.ifBlock(pos, Block.STONE_BUTTON.state({ powered: true
  * }));
  * ```
  */
@@ -38,11 +38,11 @@ type PredicateLike = PredicateRef | Id | string | Predicate;
  * Emits `detector` and runs `hit` where it holds. With no clauses, `hit` is emitted bare.
  */
 export function detect(
-  ctx: FunctionContext,
+  asCaller: FunctionContext,
   detector: Detector,
   hit: OnHit,
 ): void {
-  const chain = ctx.execute();
+  const chain = asCaller.execute();
   detector(chain);
   chain.runOrInline(hit);
 }
@@ -57,37 +57,37 @@ export function detect(
 export const Detect = {
   /** `if block <pos> <block>` - the block at `pos` matches (id, state, or `#tag`). */
   block(pos: Pos, block: Block): Detector {
-    return (c) => void c.ifBlock(pos, block);
+    return (chain) => void chain.ifBlock(pos, block);
   },
 
   /** `unless block <pos> <block>` - the block at `pos` does *not* match. */
   notBlock(pos: Pos, block: Block): Detector {
-    return (c) => void c.unlessBlock(pos, block);
+    return (chain) => void chain.unlessBlock(pos, block);
   },
 
   /** `if entity <sel>` - at least one entity matches. */
   entity(sel: Selector): Detector {
-    return (c) => void c.ifEntity(sel);
+    return (chain) => void chain.ifEntity(sel);
   },
 
   /** `unless entity <sel>` - nothing matches. */
   noEntity(sel: Selector): Detector {
-    return (c) => void c.unlessEntity(sel);
+    return (chain) => void chain.unlessEntity(sel);
   },
 
   /** `if score <score> matches <range>`. */
   score(score: Score, range: Range): Detector {
-    return (c) => void c.ifScoreMatches(score, range);
+    return (chain) => void chain.ifScoreMatches(score, range);
   },
 
   /** `unless score <score> matches <range>`. */
   notScore(score: Score, range: Range): Detector {
-    return (c) => void c.unlessScoreMatches(score, range);
+    return (chain) => void chain.unlessScoreMatches(score, range);
   },
 
   /** `if predicate <ref>` - a registered predicate, or an inline one on 1.20.5+. */
   predicate(ref: PredicateLike): Detector {
-    return (c) => void c.ifPredicate(ref);
+    return (chain) => void chain.ifPredicate(ref);
   },
 
   /** Always passes, adding no clauses. */
@@ -102,24 +102,24 @@ export const Detect = {
    * usually-false checks first.
    */
   all(...detectors: Detector[]): Detector {
-    return (c) => {
-      for (const d of detectors) d(c);
+    return (chain) => {
+      for (const detector of detectors) detector(chain);
     };
   },
 
   /** Evaluates `inner` in `dim`. */
   in(dim: Id, inner: Detector): Detector {
-    return (c) => {
-      c.in(dim);
-      inner(c);
+    return (chain) => {
+      chain.in(dim);
+      inner(chain);
     };
   },
 
   /** Evaluate what follows positioned at `pos` (for `~`/`^`-relative conditions). */
   at(pos: Pos, inner: Detector): Detector {
-    return (c) => {
-      c.positioned(pos);
-      inner(c);
+    return (chain) => {
+      chain.positioned(pos);
+      inner(chain);
     };
   },
 
@@ -128,12 +128,12 @@ export const Detect = {
    * one selector.
    */
   near(pos: Pos, radius: number, inner: Detector): Detector {
-    return (c) => {
+    return (chain) => {
       // Built per emission because selectors change in place.
-      c.positioned(pos).ifEntity(
+      chain.positioned(pos).ifEntity(
         Selector.allPlayers().distance(new Range(undefined, radius)),
       );
-      inner(c);
+      inner(chain);
     };
   },
 } as const;

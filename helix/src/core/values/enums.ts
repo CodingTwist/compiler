@@ -174,13 +174,13 @@ export const Slot = {
   /** `player.cursor` - the item a player is carrying with the mouse in an open screen. */
   CURSOR: "player.cursor",
   /** `container.<n>` - a slot in the target's container (chest, player inventory). */
-  container: (n: number): ItemSlot => `container.${n}`,
+  container: (index: number): ItemSlot => `container.${index}`,
   /** `hotbar.<n>` - a player's hotbar slot 0-8. */
-  hotbar: (n: number): ItemSlot => `hotbar.${n}`,
+  hotbar: (index: number): ItemSlot => `hotbar.${index}`,
   /** `inventory.<n>` - a player's main inventory (the 27 slots above the hotbar), 0-26. */
-  inventory: (n: number): ItemSlot => `inventory.${n}`,
+  inventory: (index: number): ItemSlot => `inventory.${index}`,
   /** `player.crafting.<n>` - a player's 2x2 inventory crafting grid, 0-3. */
-  crafting: (n: number): ItemSlot => `player.crafting.${n}`,
+  crafting: (index: number): ItemSlot => `player.crafting.${index}`,
 } as const;
 
 export type ScoreboardSlot = string; // `scoreboard_slot`

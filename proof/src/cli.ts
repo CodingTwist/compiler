@@ -35,17 +35,17 @@ export async function runCli(argv: string[]): Promise<void> {
   }
 
   const verbose = rest.includes("--verbose");
-  const filter = rest.find((a) => !a.startsWith("--"));
+  const filter = rest.find((arg) => !arg.startsWith("--"));
   const results = await runTests(await testPack(), { filter, verbose });
 
-  for (const r of results) {
-    const detail = r.failure ?? r.skipped;
+  for (const result of results) {
+    const detail = result.failure ?? result.skipped;
     // The runner reports an optional test's failure as skipped; XFAIL says that plainly.
-    const mark = r.failure ? "FAIL " : r.skipped ? "XFAIL" : "PASS ";
-    console.log(`${mark} ${r.name}  ${r.time.toFixed(2)}s`);
+    const mark = result.failure ? "FAIL " : result.skipped ? "XFAIL" : "PASS ";
+    console.log(`${mark} ${result.name}  ${result.time.toFixed(2)}s`);
     if (detail) console.log(`     ${detail}`);
   }
-  const failed = results.filter((r) => r.failure).length;
+  const failed = results.filter((result) => result.failure).length;
   console.log(`${results.length - failed}/${results.length} passed`);
   process.exit(failed ? 1 : 0);
 }

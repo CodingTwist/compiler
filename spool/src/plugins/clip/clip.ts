@@ -1,8 +1,8 @@
 /**
  * A named animation timeline of {@link Track}s, compiled to functions.
  *
- * - `play(ctx)` / `reverse(ctx)`: one-shot, scheduled (e.g. a door opening).
- * - `loop(ctx)` + `start(ctx)`/`stop(ctx)`: continuous, scoreboard-timed (e.g. a spinning
+ * - `play(asCaller)` / `reverse(asCaller)`: one-shot, scheduled (e.g. a door opening).
+ * - `loop(asCaller)` + `start(asCaller)`/`stop(asCaller)`: continuous, scoreboard-timed (e.g. a spinning
  * cog).
  *
  * A clip is either smooth (one native interpolation per member) or frame-baked, never both.
@@ -18,69 +18,69 @@ import { ClipTimeline } from "./timeline";
 export class Clip extends ClipTimeline {
   // --- drivers -----------------------------------------------------------------
   /** Play the clip forward from a function body (`afterTicks` delays the start). */
-  play(ctx: FunctionContext, afterTicks = 0): void {
-    this.s.usedPlay = true;
-    this.call(ctx, "play", afterTicks);
+  play(asCaller: FunctionContext, afterTicks = 0): void {
+    this.state.usedPlay = true;
+    this.call(asCaller, "play", afterTicks);
   }
   /** Play the clip backward (door close; spin wind-back). */
-  reverse(ctx: FunctionContext, afterTicks = 0): void {
-    this.s.usedReverse = true;
-    this.call(ctx, "reverse", afterTicks);
+  reverse(asCaller: FunctionContext, afterTicks = 0): void {
+    this.state.usedReverse = true;
+    this.call(asCaller, "reverse", afterTicks);
   }
   /** Start a continuous, tick-driven run (forever unless a duration was set). */
-  loop(ctx: FunctionContext): void {
-    this.s.usedTick = true;
-    ctx.emit(new FunctionNode(`${this.s.name}/start`));
+  loop(asCaller: FunctionContext): void {
+    this.state.usedTick = true;
+    asCaller.emit(new FunctionNode(`${this.state.name}/start`));
   }
   /** Begin (or restart) a timed tick-driven run (`afterTicks` staggers it). */
-  start(ctx: FunctionContext, afterTicks = 0): void {
-    this.s.usedTick = true;
-    this.call(ctx, "start", afterTicks);
+  start(asCaller: FunctionContext, afterTicks = 0): void {
+    this.state.usedTick = true;
+    this.call(asCaller, "start", afterTicks);
   }
   /** Halt a tick-driven run. */
-  stop(ctx: FunctionContext): void {
-    this.s.usedTick = true;
-    ctx.emit(new FunctionNode(`${this.s.name}/stop`));
+  stop(asCaller: FunctionContext): void {
+    this.state.usedTick = true;
+    asCaller.emit(new FunctionNode(`${this.state.name}/stop`));
   }
 
   /** Tick count `play` would schedule (for a {@link Cutscene} to offset). */
   playLength(): number {
-    return resolve(this.s).duration;
+    return resolve(this.state).duration;
   }
 
   /** Ensure the functions a {@link Cutscene} schedules get generated. */
   markForCutscene(): void {
-    this.s.usedPlay = true;
+    this.state.usedPlay = true;
   }
 
-  /** Emits the whole timeline into `ctx`, offset by `baseTick`. Used by {@link Cutscene}. */
-  scheduleInto(ctx: FunctionContext, baseTick: number): void {
-    const { mode } = resolve(this.s);
-    const ns = this.s.dp.name;
+  /** Emits the whole timeline into `asCaller`, offset by `baseTick`. Used by {@link Cutscene}. */
+  scheduleInto(asCaller: FunctionContext, baseTick: number): void {
+    const { mode } = resolve(this.state);
+    const ns = this.state.dp.name;
     if (mode === "smooth") {
-      if (baseTick <= 0) ctx.emit(new FunctionNode(`${this.s.name}/play`));
+      if (baseTick <= 0) asCaller.emit(new FunctionNode(`${this.state.name}/play`));
       else
-        ctx
+        asCaller
           .schedule()
-          .function_(FunctionId(`${ns}:${this.s.name}/play`), Time(baseTick));
+          .function_(FunctionId(`${ns}:${this.state.name}/play`), Time(baseTick));
       return;
     }
-    for (const k of keyframes(this.s, false)) {
-      const at = baseTick + k.tick;
-      const path = framePath(this.s, k);
-      if (at <= 0) ctx.emit(new FunctionNode(path));
-      else ctx.schedule().functionAppend(FunctionId(`${ns}:${path}`), Time(at));
+    for (const key of keyframes(this.state, false)) {
+      const at = baseTick + key.tick;
+      const path = framePath(this.state, key);
+      if (at <= 0) asCaller.emit(new FunctionNode(path));
+      else asCaller.schedule().functionAppend(FunctionId(`${ns}:${path}`), Time(at));
     }
   }
 
-  private call(ctx: FunctionContext, which: string, afterTicks: number): void {
-    const id = `${this.s.name}/${which}`;
+  private call(asCaller: FunctionContext, which: string, afterTicks: number): void {
+    const id = `${this.state.name}/${which}`;
     if (afterTicks > 0) {
-      ctx
+      asCaller
         .schedule()
-        .function_(FunctionId(`${this.s.dp.name}:${id}`), Time(afterTicks));
+        .function_(FunctionId(`${this.state.dp.name}:${id}`), Time(afterTicks));
     } else {
-      ctx.emit(new FunctionNode(id));
+      asCaller.emit(new FunctionNode(id));
     }
   }
 }

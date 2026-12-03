@@ -19,7 +19,7 @@ export { hashOf } from "./hash";
 // Type for `dp.entitySet()` results. Doesn't install the plugin.
 export { EntitySet } from "./plugins/entity_set";
 
-// Type for `ctx.paper()` results. Doesn't install the plugin.
+// Type for `asCaller.paper()` results. Doesn't install the plugin.
 export { PaperOps } from "./plugins/native";
 
 // Type for `dp.playerMotion()` results. Doesn't install the plugin.
@@ -50,7 +50,7 @@ export type {
 // Types for `dp.grapple()` results. Doesn't install the plugin.
 export type { Grapple, GrappleOptions } from "./plugins/grapple";
 
-// Types for `ctx.ballistic()` results. `solveLaunch` itself needs no install.
+// Types for `asCaller.ballistic()` results. `solveLaunch` itself needs no install.
 export type {
   LaunchOptions,
   LaunchSolution,
@@ -83,7 +83,7 @@ export {
   type Ease,
 } from "./plugins/clip";
 
-// Types for `ctx.particleRing()` options. Doesn't install the plugin.
+// Types for `asCaller.particleRing()` options. Doesn't install the plugin.
 export type { RingOptions } from "./plugins/particles";
 
 // Types for `rig(dp, ...)` results; it needs no install.

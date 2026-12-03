@@ -5,9 +5,9 @@
  *   const intro = dp.cutscene("intro")
  *     .add(doorOpen, { at: 0 })
  *     .add(camPan,   { at: 0 })
- *     .at(40, (c) => c.playsound(...))
+ *     .at(40, (asCaller) => asCaller.playsound(...))
  *     .add(doorClose, { at: 200 });
- *   dp.public("start_intro").build((ctx) => intro.play(ctx));
+ *   dp.public("start_intro").build((asCaller) => intro.play(asCaller));
  */
 import { FunctionId, Time } from "@helix-mc/helix";
 import { FunctionNode } from "@helix-mc/helix/internal";
@@ -15,7 +15,7 @@ import type { Datapack, FunctionContext, Selector, Vec3 } from "@helix-mc/helix"
 import { Clip } from "./clip";
 import type { Keyframe } from "./value";
 
-type Emit = (ctx: FunctionContext) => void;
+type Emit = (asCaller: FunctionContext) => void;
 
 export class Cutscene {
   private readonly entries: { clip: Clip; at: number }[] = [];
@@ -38,10 +38,10 @@ export class Cutscene {
     return this;
   }
 
-  /** Run `cb`'s commands at master tick `tick` (sound, title, anything). */
-  at(tick: number, cb: Emit): this {
-    const t = Math.max(0, Math.round(tick));
-    (this.events.get(t) ?? this.events.set(t, []).get(t)!).push(cb);
+  /** Run `event`'s commands at master tick `tick` (sound, title, anything). */
+  at(tick: number, event: Emit): this {
+    const at = Math.max(0, Math.round(tick));
+    (this.events.get(at) ?? this.events.set(at, []).get(at)!).push(event);
     return this;
   }
 
@@ -62,22 +62,22 @@ export class Cutscene {
   }
 
   /** Emit the master schedule that drives the whole sequence. */
-  play(ctx: FunctionContext): void {
-    this.dp.functionAt(`${this.name}/play`).build((c) => {
-      this.entries.forEach((e) => e.clip.scheduleInto(c, e.at));
-      for (const [tick, cbs] of this.events) {
+  play(asCaller: FunctionContext): void {
+    this.dp.functionAt(`${this.name}/play`).build((asScene) => {
+      this.entries.forEach((entry) => entry.clip.scheduleInto(asScene, entry.at));
+      for (const [tick, events] of this.events) {
         if (tick === 0) {
-          cbs.forEach((cb) => cb(c));
+          events.forEach((event) => event(asScene));
         } else {
           const id = `${this.name}/event_${tick}`;
-          this.dp.functionAt(id).build((ec) => cbs.forEach((cb) => cb(ec)));
-          c.schedule().function_(
+          this.dp.functionAt(id).build((asEvent) => events.forEach((event) => event(asEvent)));
+          asScene.schedule().function_(
             FunctionId(`${this.dp.name}:${id}`),
             Time(tick),
           );
         }
       }
     });
-    ctx.emit(new FunctionNode(`${this.name}/play`));
+    asCaller.emit(new FunctionNode(`${this.name}/play`));
   }
 }

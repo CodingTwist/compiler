@@ -6,17 +6,17 @@ const TICK_EVERY = 1;
 
 describe("resolveGesture", () => {
   it("a one-step gesture drops on the very next poll, ignoring its own hold", () => {
-    const g = resolveGesture(
+    const gesture = resolveGesture(
       "bob",
       { members: [0], pivot: [0, 0, 0], rotate: quat("x", 8), rise: 5 },
       TICK_EVERY,
     );
-    expect(g.sequenced).toBe(false);
-    expect(g.schedule.at(-1)).toEqual({ poll: 1, q: undefined, duration: 4 }); // default fall
+    expect(gesture.sequenced).toBe(false);
+    expect(gesture.schedule.at(-1)).toEqual({ poll: 1, orientation: undefined, duration: 4 }); // default fall
   });
 
   it("a sequenced gesture holds the first pose for rise-1 polls before stepping", () => {
-    const g = resolveGesture(
+    const gesture = resolveGesture(
       "whirl",
       {
         members: [0],
@@ -27,13 +27,13 @@ describe("resolveGesture", () => {
       },
       TICK_EVERY,
     );
-    expect(g.sequenced).toBe(true);
+    expect(gesture.sequenced).toBe(true);
     // hold = max(0, rise-1) = 4; the second step lands at hold+1
-    expect(g.schedule[1]).toMatchObject({ poll: 5, q: quat("y", 180) });
+    expect(gesture.schedule[1]).toMatchObject({ poll: 5, orientation: quat("y", 180) });
   });
 
   it("linger forces sequencing even for a single-step rotate", () => {
-    const g = resolveGesture(
+    const gesture = resolveGesture(
       "slam",
       {
         members: [0],
@@ -44,7 +44,7 @@ describe("resolveGesture", () => {
       },
       TICK_EVERY,
     );
-    expect(g.sequenced).toBe(true);
+    expect(gesture.sequenced).toBe(true);
   });
 
   it("throws when a sequenced gesture's cooldown doesn't outlast its own schedule", () => {

@@ -24,12 +24,12 @@ export const triggerCmd = (objective: Objective, value?: number): TriggerNode =>
   new TriggerNode(objective, value);
 
 export class TriggerCommand extends CommandHandler<TriggerNode> {
-  generate(node: TriggerNode, ctx: CodegenContext): void {
+  generate(node: TriggerNode, codegen: CodegenContext): void {
     const tokens: Token[] = [lit("trigger"), arg(node.objective.getName())];
     if (node.value !== undefined) {
       tokens.push(lit("set"), arg(node.value));
     }
-    ctx.emit(buildTokens(ctx.version, tokens), commandLine(Effect.NONE));
+    codegen.emit(buildTokens(codegen.version, tokens), commandLine(Effect.NONE));
   }
   readonly type: TriggerNode["type"] = "trigger";
 }

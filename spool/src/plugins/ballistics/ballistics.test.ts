@@ -11,8 +11,8 @@ describe("ctx.ballistic", () => {
   it("emits a summon whose Motion is the solved velocity, fused to airburst", () => {
     const dp = new Datapack("cannon", v1_21_4);
     let shot!: ReturnType<typeof solveLaunch>;
-    dp.public("fire").build((ctx) => {
-      shot = ctx.ballistic([0.5, 70, 0.5], [80.5, 64, 20.5], { maxSpeed: 3 });
+    dp.public("fire").build((asCaller) => {
+      shot = asCaller.ballistic([0.5, 70, 0.5], [80.5, 64, 20.5], { maxSpeed: 3 });
     });
     dp.report(); // populate dp.files
     const cmd = dp.files.get("fire")!;
@@ -25,11 +25,11 @@ describe("ctx.ballistic", () => {
 
   it("takes the shell's own nbt and can leave the fuse alone", () => {
     const dp = new Datapack("cannon", v1_21_4);
-    dp.public("fire").build((ctx) => {
-      ctx.ballistic([0, 70, 0], [40, 64, 0], {
+    dp.public("fire").build((asCaller) => {
+      asCaller.ballistic([0, 70, 0], [40, 64, 0], {
         fuse: false,
-        shell: (s) =>
-          Tnt({ ...s, tags: ["shell"], blockState: Block.DIAMOND_BLOCK }),
+        shell: (shell) =>
+          Tnt({ ...shell, tags: ["shell"], blockState: Block.DIAMOND_BLOCK }),
       });
     });
     dp.report(); // populate dp.files
@@ -41,10 +41,10 @@ describe("ctx.ballistic", () => {
 
   it("throws something that isn't TNT at all", () => {
     const dp = new Datapack("cannon", v1_21_4);
-    dp.public("fire").build((ctx) => {
-      ctx.ballistic([0, 70, 0], [40, 64, 0], {
+    dp.public("fire").build((asCaller) => {
+      asCaller.ballistic([0, 70, 0], [40, 64, 0], {
         projectile: PROJECTILES.falling_block,
-        shell: (s) => FallingBlock({ ...s, blockState: Block.ANVIL }),
+        shell: (shell) => FallingBlock({ ...shell, blockState: Block.ANVIL }),
       });
     });
     dp.report();

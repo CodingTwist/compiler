@@ -21,7 +21,7 @@ it("keeps compounding that fall", async () => {
 
   // v(k) = (v(k-1) - 0.08) * 0.98, which is the series spool's fall maths is derived from.
   let expected = 0;
-  for (let k = 0; k < 5; k++) {
+  for (let step = 0; step < 5; step++) {
     expected = (expected - 0.08) * 0.98;
     await mc.tick(1);
     expect((await mc.entity({ tag: "drop" })).motion[1]).toBeCloseTo(

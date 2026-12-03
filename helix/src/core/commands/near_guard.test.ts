@@ -29,8 +29,8 @@ function env() {
 describe("whenPlayerNear", () => {
   it("a one-arg builder is a single presence check (`if entity`)", () => {
     const { fnCtx, render } = env();
-    fnCtx.whenPlayerNear(Pos(0, 64, 0), 6, (ctx) => {
-      ctx.say("near");
+    fnCtx.whenPlayerNear(Pos(0, 64, 0), 6, (asCaller) => {
+      asCaller.say("near");
     });
     expect(render()).toEqual([
       "execute positioned 0 64 0 if entity @a[distance=..6,limit=1] run say near",
@@ -39,7 +39,7 @@ describe("whenPlayerNear", () => {
 
   it("a two-arg builder fans out per player (`as`) with @s bound", () => {
     const { fnCtx, render } = env();
-    fnCtx.whenPlayerNear(Pos(0, 64, 0), 6, (ctx, player) => {
+    fnCtx.whenPlayerNear(Pos(0, 64, 0), 6, (asCaller, player) => {
       player.sendMessage("hi");
     });
     expect(render()).toEqual([
@@ -50,7 +50,7 @@ describe("whenPlayerNear", () => {
   it("keeps the unless guard in both forms", () => {
     const { fnCtx, render } = env();
     const guard = Selector.allEntities().tag("door_open");
-    fnCtx.whenPlayerNear(Pos(0, 64, 0), 6, (ctx) => ctx.say("once"), guard);
+    fnCtx.whenPlayerNear(Pos(0, 64, 0), 6, (asCaller) => asCaller.say("once"), guard);
     expect(render()[0]).toContain(
       "if entity @a[distance=..6,limit=1] unless entity",
     );

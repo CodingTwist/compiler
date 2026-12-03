@@ -27,27 +27,27 @@ export function guardedRecipe(
   const ok = dp.objective(`${name}.ok`);
   const left = pending.score(Selector.self());
   // ponytail: refunds bare base items, so a wrong custom input comes back plain; crafters skip the check.
-  const check = dp.createFunction("check").build((ctx) =>
-    ctx
+  const check = dp.createFunction("check").build((asServer) =>
+    asServer
       .execute()
       .as(Selector.allPlayers())
-      .run((p) => {
-        left.minus(ok.score(p.self));
-        p.while(left.greaterThan(0), (b) => {
-          b.self.inventory.clear(out, count);
-          for (const back of bases) b.self.inventory.give(back);
+      .run((asPlayerEach) => {
+        left.minus(ok.score(asPlayerEach.self));
+        asPlayerEach.while(left.greaterThan(0), (asPlayerOwed) => {
+          asPlayerOwed.self.inventory.clear(out, count);
+          for (const back of bases) asPlayerOwed.self.inventory.give(back);
           left.remove(1);
         });
         left.reset();
-        ok.score(p.self).reset();
+        ok.score(asPlayerEach.self).reset();
       }),
   );
-  dp.event("crafted", Trigger.recipeCrafted(recipe), (ctx) => {
-    pending.score(ctx.self).add(1);
-    ctx.schedule().functionAppend(check, Time(1));
+  dp.event("crafted", Trigger.recipeCrafted(recipe), (asPlayer) => {
+    pending.score(asPlayer.self).add(1);
+    asPlayer.schedule().functionAppend(check, Time(1));
   });
-  dp.event("crafted_ok", Trigger.recipeCrafted(recipe, ...items), (ctx) =>
-    ok.score(ctx.self).add(1),
+  dp.event("crafted_ok", Trigger.recipeCrafted(recipe, ...items), (asPlayer) =>
+    ok.score(asPlayer.self).add(1),
   );
   return recipe;
 }

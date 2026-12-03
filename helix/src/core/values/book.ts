@@ -104,16 +104,16 @@ const CHAR_WIDTH: Readonly<Record<string, number>> = {
 };
 
 /** A string's rendered width in pixels; bold adds 1px per character. */
-export function textWidth(s: string, bold: boolean): number {
+export function textWidth(text: string, bold: boolean): number {
   let width = 0;
-  for (const ch of s) {
-    const w = CHAR_WIDTH[ch];
-    if (w === undefined) {
+  for (const ch of text) {
+    const charWidth = CHAR_WIDTH[ch];
+    if (charWidth === undefined) {
       throw new Error(
         `No measured width for ${JSON.stringify(ch)} - extend CHAR_WIDTH before aligning text containing it.`,
       );
     }
-    width += w + (bold ? 1 : 0);
+    width += charWidth + (bold ? 1 : 0);
   }
   return width;
 }
@@ -143,15 +143,15 @@ export function rightAlign(
   left: string | TellrawPart,
   right: string | TellrawPart,
 ): TellrawPart[] {
-  const l = typeof left === "string" ? text(left) : left;
-  const r = typeof right === "string" ? text(right) : right;
-  const gap = BOOK_PAGE_WIDTH - partWidth(l) - partWidth(r);
+  const part = typeof left === "string" ? text(left) : left;
+  const rightPart = typeof right === "string" ? text(right) : right;
+  const gap = BOOK_PAGE_WIDTH - partWidth(part) - partWidth(rightPart);
   if (gap < 0) {
     throw new Error(
       `rightAlign: left and right together are ${-gap}px wider than a page.`,
     );
   }
-  return [l, text(" ".repeat(Math.floor(gap / SPACE_WIDTH))), r];
+  return [part, text(" ".repeat(Math.floor(gap / SPACE_WIDTH))), rightPart];
 }
 
 /** Joins a page's lines. A blank line is `""`; each line can have its own styled spans. */

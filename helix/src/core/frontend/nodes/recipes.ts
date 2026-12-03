@@ -15,19 +15,19 @@ export class RecipesRef {
   constructor(readonly target: Selector) {}
 
   /** `recipe give`: unlocks `recipe`, or every recipe when left out. */
-  give(recipe?: Recipe, ctx?: FunctionContext): this {
-    return this.emit("give", recipe, ctx);
+  give(recipe?: Recipe, asCaller?: FunctionContext): this {
+    return this.emit("give", recipe, asCaller);
   }
 
   /** `recipe take`: locks `recipe`, or every recipe when left out. */
-  take(recipe?: Recipe, ctx?: FunctionContext): this {
-    return this.emit("take", recipe, ctx);
+  take(recipe?: Recipe, asCaller?: FunctionContext): this {
+    return this.emit("take", recipe, asCaller);
   }
 
   private emit(
     verb: "give" | "take",
     recipe: Recipe | undefined,
-    ctx?: FunctionContext,
+    asCaller?: FunctionContext,
   ): this {
     this.target.buildPlayers(`recipes.${verb}`);
     const node = new TreeCommandNode("recipe", { effect: Effect.EDITS });
@@ -37,7 +37,7 @@ export class RecipesRef {
       argPart(this.target),
       recipe === undefined ? litPart("*") : argPart(recipe),
     ];
-    emitInto(ctx, "recipes").emit(node);
+    emitInto(asCaller, "recipes").emit(node);
     return this;
   }
 }

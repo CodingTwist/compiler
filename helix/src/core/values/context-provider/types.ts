@@ -46,9 +46,9 @@ export const op = (value: number | ProviderBase): ProviderField => ({
 
 /** A provider node from its fields; `undefined` fields are left out. */
 export function fields(
-  f: Record<string, ProviderField | undefined>,
+  given: Record<string, ProviderField | undefined>,
 ): ProviderNode {
   const out: Record<string, ProviderField> = {};
-  for (const [k, v] of Object.entries(f)) if (v !== undefined) out[k] = v;
+  for (const [key, value] of Object.entries(given)) if (value !== undefined) out[key] = value;
   return { kind: "fields", fields: out };
 }

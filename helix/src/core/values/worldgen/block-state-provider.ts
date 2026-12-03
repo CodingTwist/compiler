@@ -19,9 +19,9 @@ const make = (old: string, fields: object, gate?: Gate) =>
 
 /** `p` as a provider, a block standing for `simple_state_provider`. */
 export const stateProvider = (
-  p: BlockStateProvider,
+  provider: BlockStateProvider,
 ): JsonValue<"block_state_provider"> =>
-  p instanceof BlockValue ? make("simple_state_provider", { state: p }) : p;
+  provider instanceof BlockValue ? make("simple_state_provider", { state: provider }) : provider;
 
 interface NoiseBase {
   readonly seed: number;
@@ -40,7 +40,7 @@ export const BlockStateProvider = {
       "random_block",
       {
         blocks: Array.isArray(blocks)
-          ? blocks.map((b) => b.baseId())
+          ? blocks.map((asCaller) => asCaller.baseId())
           : (blocks as Block).baseId(),
       },
       { since: "26.3" },
@@ -65,49 +65,49 @@ export const BlockStateProvider = {
       },
     ),
   /** `source` with `property` set to a random value. */
-  randomizedInt: (f: {
+  randomizedInt: (fields: {
     property: string;
     values: IntProvider;
     source: BlockStateProvider;
   }) =>
     make("randomized_int_state_provider", {
-      ...f,
-      source: stateProvider(f.source),
+      ...fields,
+      source: stateProvider(fields.source),
     }),
   /** One of `states`, chosen by noise. */
-  noise: (f: NoiseBase & { states: readonly Block[] }) =>
-    make("noise_provider", f),
+  noise: (fields: NoiseBase & { states: readonly Block[] }) =>
+    make("noise_provider", fields),
   /** One of `states`, chosen by two noises, with `variety` states in each patch. */
   dualNoise: (
-    f: NoiseBase & {
+    fields: NoiseBase & {
       variety: number | readonly [number, number];
       slowNoise: Noise;
       slowScale: number;
       states: readonly Block[];
     },
-  ) => make("dual_noise_provider", f),
+  ) => make("dual_noise_provider", fields),
   /** `defaultState` under `threshold`; above it, `highStates` with `highChance`, else `lowStates`. */
   noiseThreshold: (
-    f: NoiseBase & {
+    fields: NoiseBase & {
       threshold: number;
       highChance: number;
       defaultState: Block;
       lowStates: readonly Block[];
       highStates: readonly Block[];
     },
-  ) => make("noise_threshold_provider", f),
+  ) => make("noise_threshold_provider", fields),
   /** The first rule whose predicate matches, else `fallback`. */
-  ruleBased: (f: {
+  ruleBased: (fields: {
     fallback?: BlockStateProvider;
     rules: readonly { ifTrue: BlockPredicate; then: BlockStateProvider }[];
   }) =>
     make(
       "rule_based_state_provider",
       {
-        fallback: f.fallback && stateProvider(f.fallback),
-        rules: f.rules.map((r) => ({
-          ifTrue: r.ifTrue,
-          then: stateProvider(r.then),
+        fallback: fields.fallback && stateProvider(fields.fallback),
+        rules: fields.rules.map((rule) => ({
+          ifTrue: rule.ifTrue,
+          then: stateProvider(rule.then),
         })),
       },
       { since: "26.1" },

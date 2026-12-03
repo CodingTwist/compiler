@@ -15,11 +15,11 @@ export function parseSnbt(src: string): Tag {
   const word = () => {
     ws();
     if (src[i] === '"' || src[i] === "'") {
-      const q = src[i++];
-      let s = "";
-      for (; src[i] !== q; i++) s += src[i] === "\\" ? src[++i] : src[i];
+      const quote = src[i++];
+      let text = "";
+      for (; src[i] !== quote; i++) text += src[i] === "\\" ? src[++i] : src[i];
       i++;
-      return { text: s, quoted: true };
+      return { text: text, quoted: true };
     }
     const start = i;
     while (i < src.length && /[\w.+-]/.test(src[i])) i++;
@@ -75,25 +75,25 @@ type Segment = string | number | { match: Compound };
 export function parsePath(path: string): Segment[] {
   if (path === "{}") return [];
   const out: Segment[] = [];
-  for (const m of path.matchAll(
+  for (const match of path.matchAll(
     /"([^"]*)"|\[(-?\d+)\]|\[(\{[^\]]*\})\]|([^.[\]"]+)/g,
   )) {
-    if (m[3] !== undefined) out.push({ match: parseSnbt(m[3]) as Compound });
-    else out.push(m[2] !== undefined ? +m[2] : (m[1] ?? m[4]));
+    if (match[3] !== undefined) out.push({ match: parseSnbt(match[3]) as Compound });
+    else out.push(match[2] !== undefined ? +match[2] : (match[1] ?? match[4]));
   }
   return out;
 }
 
 /** Whether `t` holds everything in `match`, as a path filter checks. */
-function matches(t: Tag, match: Tag): boolean {
+function matches(tag: Tag, match: Tag): boolean {
   if (isCompound(match))
     return (
-      isCompound(t) &&
+      isCompound(tag) &&
       Object.entries(match).every(
-        ([k, v]) => t[k] !== undefined && matches(t[k], v),
+        ([key, value]) => tag[key] !== undefined && matches(tag[key], value),
       )
     );
-  return t === match;
+  return tag === match;
 }
 
 /** The child of `cur` that `seg` names, or undefined. A filter picks the first match. */
@@ -101,7 +101,7 @@ function step(cur: Tag | undefined, seg: Segment): Tag | undefined {
   if (cur === undefined || typeof cur !== "object") return undefined;
   if (typeof seg === "object")
     return Array.isArray(cur)
-      ? cur.find((t) => matches(t, seg.match))
+      ? cur.find((tag) => matches(tag, seg.match))
       : undefined;
   return typeof seg === "number" && Array.isArray(cur)
     ? cur.at(seg)
@@ -148,7 +148,7 @@ export function removePath(root: Compound, path: string): number {
   if (typeof last === "object") {
     if (!Array.isArray(cur)) return 0;
     const before = cur.length;
-    const kept = cur.filter((t) => !matches(t, last.match));
+    const kept = cur.filter((tag) => !matches(tag, last.match));
     cur.splice(0, cur.length, ...kept);
     return before - kept.length;
   }
@@ -164,12 +164,12 @@ export function removePath(root: Compound, path: string): number {
 
 /** Deep-merges compounds the way `data merge` does: lists and numbers are replaced whole. */
 export function mergeInto(target: Compound, source: Compound): void {
-  for (const [k, v] of Object.entries(source)) {
-    const cur = target[k];
-    if (isCompound(v) && isCompound(cur)) mergeInto(cur, v);
-    else target[k] = structuredClone(v);
+  for (const [key, tag] of Object.entries(source)) {
+    const cur = target[key];
+    if (isCompound(tag) && isCompound(cur)) mergeInto(cur, tag);
+    else target[key] = structuredClone(tag);
   }
 }
 
-const isCompound = (t: Tag | undefined): t is Compound =>
-  typeof t === "object" && !Array.isArray(t);
+const isCompound = (tag: Tag | undefined): tag is Compound =>
+  typeof tag === "object" && !Array.isArray(tag);

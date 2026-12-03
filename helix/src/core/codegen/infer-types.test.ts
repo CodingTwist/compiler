@@ -13,25 +13,25 @@ import { buildDatapack } from "./codegen";
 
 /** Builds pack `p` with public functions `f` (the one checked) and `g` (evidence), returning `f`. */
 function build(
-  f: (c: FunctionContext) => void,
-  g: (c: FunctionContext) => void,
+  first: (asCaller: FunctionContext) => void,
+  second: (asCaller: FunctionContext) => void,
   opts: ConstructorParameters<typeof Datapack>[3] = {},
 ): string {
   const dp = new Datapack("p", v1_21_4, undefined, opts);
-  dp.public("f").build(f);
-  dp.public("g").build(g);
+  dp.public("f").build(first);
+  dp.public("g").build(second);
   buildDatapack(dp);
   return dp.files.get("f")!;
 }
 
 const camp = (...tags: string[]) => {
-  const s = Selector.allEntities();
-  for (const t of tags) s.tag(t);
-  return s;
+  const selector = Selector.allEntities();
+  for (const tag of tags) selector.tag(tag);
+  return selector;
 };
 const typed = (type: EntityType, tag: string) =>
   Selector.allEntities().type(type).tag(tag);
-const kill = (s: Selector) => () => s.kill();
+const kill = (selector: Selector) => () => selector.kill();
 
 test("an untyped tag selector takes the only type the pack pairs with that tag", () => {
   expect(
@@ -41,17 +41,17 @@ test("an untyped tag selector takes the only type the pack pairs with that tag",
 
 test("a summon counts as evidence", () => {
   expect(
-    build(kill(camp("m")), (c) =>
-      c.summon(Marker({ tags: ["m"] }), Pos(0, 0, 0)),
+    build(kill(camp("m")), (asCaller) =>
+      asCaller.summon(Marker({ tags: ["m"] }), Pos(0, 0, 0)),
     ),
   ).toBe("kill @e[tag=m,type=minecraft:marker]");
 });
 
 test("a tag seen with two types is left alone", () => {
   expect(
-    build(kill(camp("camp")), (c) => {
+    build(kill(camp("camp")), (asCaller) => {
       typed(EntityType.INTERACTION, "camp").kill();
-      c.summon(Marker({ tags: ["camp"] }), Pos(0, 0, 0));
+      asCaller.summon(Marker({ tags: ["camp"] }), Pos(0, 0, 0));
     }),
   ).toBe("kill @e[tag=camp]");
 });
@@ -66,14 +66,14 @@ test("tagging an untyped selector makes the tag unsure", () => {
 });
 
 test("one resolved tag is enough, but two that disagree are not", () => {
-  const g = () => {
+  const body = () => {
     typed(EntityType.INTERACTION, "a").kill();
     typed(EntityType.MARKER, "c").kill();
   };
-  expect(build(kill(camp("a", "b")), g)).toBe(
+  expect(build(kill(camp("a", "b")), body)).toBe(
     "kill @e[tag=a,tag=b,type=minecraft:interaction]",
   );
-  expect(build(kill(camp("a", "c")), g)).toBe("kill @e[tag=a,tag=c]");
+  expect(build(kill(camp("a", "c")), body)).toBe("kill @e[tag=a,tag=c]");
 });
 
 test("inferTypes: false turns it off", () => {
@@ -85,13 +85,13 @@ test("inferTypes: false turns it off", () => {
 });
 
 test("a grouped prefix gets the type in its caller", () => {
-  const f = (c: FunctionContext) => {
+  const body = (asCaller: FunctionContext) => {
     for (const y of [0, 1, 2])
-      c.execute()
+      asCaller.execute()
         .at(camp("camp"))
-        .run((b) => b.setblock(Pos.rel(0, y, 0), Block.STONE));
+        .run((asCallerThere) => asCallerThere.setblock(Pos.rel(0, y, 0), Block.STONE));
   };
-  expect(build(f, kill(typed(EntityType.INTERACTION, "camp")))).toBe(
+  expect(build(body, kill(typed(EntityType.INTERACTION, "camp")))).toBe(
     "execute at @e[tag=camp,type=minecraft:interaction] run function p:zzzprivate/f/group_0",
   );
 });

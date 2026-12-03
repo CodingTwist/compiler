@@ -21,23 +21,23 @@ export const IntProvider = {
       { since: "26.3" },
     ),
   /** `source`, clamped to `minInclusive..maxInclusive`. */
-  clamped: (f: {
+  clamped: (fields: {
     source: IntProvider;
     minInclusive: number;
     maxInclusive: number;
-  }) => make("clamped", f, flat),
+  }) => make("clamped", fields, flat),
   /** A normal distribution, clamped to `minInclusive..maxInclusive`. */
-  clampedNormal: (f: {
+  clampedNormal: (fields: {
     mean: number;
     deviation: number;
     minInclusive: number;
     maxInclusive: number;
-  }) => make("clamped_normal", f, flat),
+  }) => make("clamped_normal", fields, flat),
   /** Picks one of `distribution` by weight. */
   weightedList: (
     distribution: readonly { weight: number; data: IntProvider }[],
   ) => make("weighted_list", { distribution }, flat),
   /** Even odds across the middle `plateau`, falling off to `min` and `max`. */
-  trapezoid: (f: { min: number; max: number; plateau: number }) =>
-    make("trapezoid", f, { since: "26.1" }),
+  trapezoid: (fields: { min: number; max: number; plateau: number }) =>
+    make("trapezoid", fields, { since: "26.1" }),
 };

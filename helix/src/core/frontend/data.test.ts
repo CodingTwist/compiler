@@ -6,7 +6,7 @@ import { Nbt, Storage } from "../values";
 import { Selector } from "../frontend/nodes/selector";
 import { v1_21_4 } from "../../versions/profiles";
 
-function render(build: (ctx: FunctionContext) => void): string[] {
+function render(build: (asCaller: FunctionContext) => void): string[] {
   const dp = new Datapack("p", v1_21_4);
   dp.public("m").build(build);
   return buildDatapack(dp).get("data/p/function/m.mcfunction")!.split("\n");
@@ -14,13 +14,13 @@ function render(build: (ctx: FunctionContext) => void): string[] {
 
 describe("data facade (code-first NBT holders)", () => {
   it("renders reads, removes and whole-compound merge", () => {
-    const out = render((ctx) => {
-      ctx.storage(new Storage("example:state")).get("players");
-      ctx.storage(new Storage("example:state")).get("players", 100);
+    const out = render((asCaller) => {
+      asCaller.storage(new Storage("example:state")).get("players");
+      asCaller.storage(new Storage("example:state")).get("players", 100);
       Selector.self().data.get("Health");
-      ctx.block({ render: () => "~ ~ ~" } as never).get();
-      ctx.block({ render: () => "1 2 3" } as never).remove("Items[0]");
-      ctx.storage(new Storage("example:state")).mergeAll(Nbt({ wins: 0 }));
+      asCaller.block({ render: () => "~ ~ ~" } as never).get();
+      asCaller.block({ render: () => "1 2 3" } as never).remove("Items[0]");
+      asCaller.storage(new Storage("example:state")).mergeAll(Nbt({ wins: 0 }));
     });
     expect(out).toEqual([
       "data get storage example:state players",
@@ -33,8 +33,8 @@ describe("data facade (code-first NBT holders)", () => {
   });
 
   it("renders modify with value, from and string-slice sources", () => {
-    const out = render((ctx) => {
-      const state = ctx.storage(new Storage("example:state"));
+    const out = render((asCaller) => {
+      const state = asCaller.storage(new Storage("example:state"));
       const self = Selector.self().data;
       state.set("wins", Nbt(0));
       state.merge("players", self.at("SelectedItem"));

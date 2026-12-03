@@ -13,7 +13,7 @@ import type { PlayerMotionInternals } from "./context";
  * Launch functions: `main` (apply the saddle and trigger with a gamemode swap), `reset`,
  * `use_previous` (replay a cached vector) and `handle_polar/global` (straight-up case).
  */
-export function defineLaunch(I: PlayerMotionInternals): void {
+export function defineLaunch(internals: PlayerMotionInternals): void {
   const {
     ns,
     self,
@@ -30,10 +30,10 @@ export function defineLaunch(I: PlayerMotionInternals): void {
     sustain,
     prevLocal,
     fallingCreative,
-  } = I;
+  } = internals;
 
   // --- launch/main -------------------------------------------------
-  fLaunchMain.build((ctx) => {
+  fLaunchMain.build((asPlayer) => {
     // Apply the dummy saddle carrying the apply_impulse enchantment.
     const saddle = Item.SADDLE.set("equippable", {
       slot: "saddle",
@@ -47,48 +47,48 @@ export function defineLaunch(I: PlayerMotionInternals): void {
 
     // Sustained callers skip the gamemode swap. `return run` clears the flag and returns in
     // one command.
-    ctx
+    asPlayer
       .execute()
       .ifScoreMatches(sustain, new Range(1, 1))
-      .run((b) => b.returnRun(() => sustain.set(0)));
+      .run((asPlayerSustained) => asPlayerSustained.returnRun(() => sustain.set(0)));
 
     // Trigger location_changed by a gamemode swap, then restore the gamemode.
-    ctx
+    asPlayer
       .execute()
       .ifEntity(self().inGamemode(Gamemode.SURVIVAL))
       .run(() => gamemodeScore("#mode").set(2));
-    ctx
+    asPlayer
       .execute()
       .ifEntity(self().inGamemode(Gamemode.ADVENTURE))
       .run(() => gamemodeScore("#mode").set(3));
-    ctx
+    asPlayer
       .execute()
       .ifScoreMatches(gamemodeScore("#mode"), new Range(2, 3))
       .run(() => self().gamemode.set(Gamemode.SPECTATOR));
-    ctx
+    asPlayer
       .execute()
       .ifScoreMatches(gamemodeScore("#mode"), new Range(2, 2))
       .storeSuccessScore(gamemodeScore("#mode"))
-      .run((b) => b.returnRun(() => self().gamemode.set(Gamemode.SURVIVAL)));
-    ctx
+      .run((asPlayerWasSurvival) => asPlayerWasSurvival.returnRun(() => self().gamemode.set(Gamemode.SURVIVAL)));
+    asPlayer
       .execute()
       .ifScoreMatches(gamemodeScore("#mode"), new Range(3, 3))
       .storeSuccessScore(gamemodeScore("#mode"))
-      .run((b) => b.returnRun(() => self().gamemode.set(Gamemode.ADVENTURE)));
+      .run((asPlayerWasAdventure) => asPlayerWasAdventure.returnRun(() => self().gamemode.set(Gamemode.ADVENTURE)));
 
     // Creative players: pick spectator or (when falling) adventure for the swap.
     gamemodeScore("#falling").set(0);
-    ctx
+    asPlayer
       .execute()
       .ifPredicate(fallingCreative)
       .storeSuccessScore(gamemodeScore("#falling"))
       .run(() => self().gamemode.set(Gamemode.ADVENTURE));
-    ctx
+    asPlayer
       .execute()
       .ifScoreMatches(gamemodeScore("#falling"), new Range(0, 0))
       .run(() => self().gamemode.set(Gamemode.SPECTATOR));
 
-    ctx.returnRun(() => self().gamemode.set(Gamemode.CREATIVE));
+    asPlayer.returnRun(() => self().gamemode.set(Gamemode.CREATIVE));
   });
 
   // --- launch/reset ------------------------------------------------
@@ -97,35 +97,35 @@ export function defineLaunch(I: PlayerMotionInternals): void {
   });
 
   // --- launch/use_previous (reuse cached local vector) -------------
-  fUsePrevious.build((ctx) => {
+  fUsePrevious.build((asPlayer) => {
     work.assign(prevLocal);
-    ctx.returnRun(() => fLaunchMain.run());
+    asPlayer.returnRun(() => fLaunchMain.run());
   });
 
   // --- launch/handle_polar/global (pure scoreboard) ----------------
-  fPolarGlobal.build((ctx) => {
-    ctx
+  fPolarGlobal.build((asPlayer) => {
+    asPlayer
       .execute()
       .ifScoreMatches(work.x, new Range(0, 0))
       .ifScoreMatches(work.y, new Range(0, 0))
-      .run((b) => b.returnRun(() => fLaunchMain.run()));
+      .run((asPlayerNoXY) => asPlayerNoXY.returnRun(() => fLaunchMain.run()));
     work.y.swap(work.z);
     // Stored on its own chain: a multi-command negation runs as a function, whose success
     // `store success` can't rely on.
     const within90 = dummyScore("#y_abs_within_90");
-    ctx
+    asPlayer
       .execute()
       .storeSuccessScore(within90)
       .ifEntity(self().yRotation(new Range(90, -90)))
       .done();
-    ctx
+    asPlayer
       .execute()
       .ifScoreMatches(within90, new Range(1, 1))
       .run(() => math`-${work.x}`.into(work.x));
-    ctx
+    asPlayer
       .execute()
       .ifScoreMatches(within90, new Range(0, 0))
       .run(() => math`-${work.y}`.into(work.y));
-    ctx.returnRun(() => fLaunchMain.run());
+    asPlayer.returnRun(() => fLaunchMain.run());
   });
 }

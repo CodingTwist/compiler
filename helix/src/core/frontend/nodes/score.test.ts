@@ -39,8 +39,8 @@ describe("Score verbs", () => {
 
   it("refuses to enable a non-trigger objective", () => {
     const dp = new Datapack("p", v26_2);
-    const s = new Objective("s").score(ScoreTarget("#x"));
-    expect(() => dp.public("f").build(() => void s.enable())).toThrow(
+    const score = new Objective("s").score(ScoreTarget("#x"));
+    expect(() => dp.public("f").build(() => void score.enable())).toThrow(
       /trigger/,
     );
   });

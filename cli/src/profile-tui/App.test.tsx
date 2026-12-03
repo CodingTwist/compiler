@@ -4,7 +4,7 @@ import { App } from "./App.js";
 import { data } from "./fixture.test-data.js";
 import { root } from "./model.js";
 
-const tick = () => new Promise((r) => setTimeout(r, 20));
+const tick = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 describe("profile TUI screen", () => {
   it("lists functions per tick with the change since the previous dump", () => {
@@ -18,7 +18,7 @@ describe("profile TUI screen", () => {
     );
     const line = lastFrame()!
       .split("\n")
-      .find((l) => l.includes("▸ tick"))!;
+      .find((row) => row.includes("▸ tick"))!;
     expect(line.startsWith(">")).toBe(true);
     expect(line).toContain("   0.067"); // (6.6 + 0.1) ms over 100 ticks
     expect(line).toContain("-0.020");

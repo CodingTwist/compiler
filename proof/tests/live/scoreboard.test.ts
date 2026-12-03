@@ -13,12 +13,12 @@ const set = (holder: string, value: number) =>
   mc.cmd(`scoreboard players set ${holder} ${objective} ${value}`);
 
 async function operate(
-  a: number,
+  left: number,
   op: string,
-  b: number,
+  right: number,
 ): Promise<number | null> {
-  await set("#a", a);
-  await set("#b", b);
+  await set("#a", left);
+  await set("#b", right);
   await mc.cmd(
     `scoreboard players operation #a ${objective} ${op} #b ${objective}`,
   );

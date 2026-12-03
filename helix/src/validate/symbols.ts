@@ -27,8 +27,8 @@ export function declaredSymbols(files: Map<string, string>): Set<string> {
     const fn = /^data\/([^/]+)\/functions?\/(.+)\.mcfunction$/.exec(rel);
     if (!fn) continue;
     declared.add(`function ${fn[1]}:${fn[2]}`);
-    for (const m of content.matchAll(/scoreboard objectives add (\S+)/g)) {
-      declared.add(`objective ${m[1]}`);
+    for (const match of content.matchAll(/scoreboard objectives add (\S+)/g)) {
+      declared.add(`objective ${match[1]}`);
     }
   }
   return declared;
@@ -39,8 +39,8 @@ export function isDeclaredByPack(
   message: string,
   declared: Set<string>,
 ): boolean {
-  const m = /Cannot find (\S+) “(.+?)”/.exec(message);
-  return !!m && declared.has(`${m[1]} ${m[2]}`);
+  const match = /Cannot find (\S+) “(.+?)”/.exec(message);
+  return !!match && declared.has(`${match[1]} ${match[2]}`);
 }
 
 /** Is `rel` one of the pack's `dp.registryFile(...)` resources? */

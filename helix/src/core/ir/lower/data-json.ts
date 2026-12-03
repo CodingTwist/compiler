@@ -12,55 +12,55 @@ import { predicateJson } from "./predicate";
 import { atLeast } from "./since";
 
 const snake = (key: string) =>
-  key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+  key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
 
 /** Throws if `what` doesn't exist on `v`. */
-export function checkGate(gate: Gate, what: string, v: VersionProfile): void {
-  if (gate.since && !atLeast(v, gate.since)) unsupported(what, gate.since, v);
-  if (gate.until && atLeast(v, gate.until))
+export function checkGate(gate: Gate, what: string, version: VersionProfile): void {
+  if (gate.since && !atLeast(version, gate.since)) unsupported(what, gate.since, version);
+  if (gate.until && atLeast(version, gate.until))
     throw new Error(
-      `${what} is gone from ${gate.until}, so ${v.id} doesn't have it`,
+      `${what} is gone from ${gate.until}, so ${version.id} doesn't have it`,
     );
 }
 
 /** An object's fields as JSON, camelCase keys made snake_case unless `verbatim`; undefined ones left out. */
 export function fieldsJson(
   fields: object,
-  v: VersionProfile,
+  version: VersionProfile,
   verbatim = false,
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  for (const [k, x] of Object.entries(fields))
-    if (x !== undefined) out[verbatim ? k : snake(k)] = dataJson(x, v);
+  for (const [key, x] of Object.entries(fields))
+    if (x !== undefined) out[verbatim ? key : snake(key)] = dataJson(x, version);
   return out;
 }
 
 /**
- * `x` as data-resource JSON for `v`. A block is its block state, a particle its `{type, ...}`
+ * `x` as data-resource JSON for `version`. A block is its block state, a particle its `{type, ...}`
  * object, a predicate its condition, and any id its string.
  */
-export function dataJson(x: unknown, v: VersionProfile): unknown {
+export function dataJson(x: unknown, version: VersionProfile): unknown {
   if (x === null || typeof x !== "object") return x;
-  if (Array.isArray(x)) return x.map((e) => dataJson(e, v));
+  if (Array.isArray(x)) return x.map((element) => dataJson(element, version));
   if (x instanceof JsonValue) {
     const what = x.type ? `minecraft:${x.type}` : JSON.stringify(x.fields);
-    checkGate(x.gate, what, v);
+    checkGate(x.gate, what, version);
     const { byVersion, renamed, verbatim } = x.options;
-    const fields = byVersion ? byVersion((at) => atLeast(v, at)) : x.fields;
-    const type = renamed && atLeast(v, renamed.since) ? renamed.type : x.type;
+    const fields = byVersion ? byVersion((at) => atLeast(version, at)) : x.fields;
+    const type = renamed && atLeast(version, renamed.since) ? renamed.type : x.type;
     return {
       ...(type && { type: `minecraft:${type}` }),
-      ...fieldsJson(fields, v, verbatim),
+      ...fieldsJson(fields, version, verbatim),
     };
   }
-  if (x instanceof BlockValue) return blockStateJson(x, v);
-  if (x instanceof Predicate) return predicateJson(x, v);
+  if (x instanceof BlockValue) return blockStateJson(x, version);
+  if (x instanceof Predicate) return predicateJson(x, version);
   if (
     x instanceof ParticleOptionsValue ||
     (x instanceof ResourceId && x.registry === "minecraft:particle_type")
   )
-    return particleJson(x, v);
+    return particleJson(x, version);
   // Ids and function refs.
   if ("render" in x && typeof x.render === "function") return x.render();
-  return fieldsJson(x as Record<string, unknown>, v);
+  return fieldsJson(x as Record<string, unknown>, version);
 }

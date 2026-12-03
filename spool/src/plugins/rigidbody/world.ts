@@ -14,39 +14,39 @@ export const PASSTHROUGH = "rb/passthrough";
  * ponytail: vertex-into-block only. A block's corner poking into a cube face, or edge-on-edge,
  * is missed (SethBling's full SAT); add it if cubes visibly snag on block edges.
  */
-export function collideWorld(s: RigidState, ctx: FunctionContext): void {
-  const { pos } = s.body;
-  s.count("hits").set(0);
-  const h = [0, 1, 2].map((i) => s.vector(`h${i}`));
-  halfExtents(s, h);
+export function collideWorld(state: RigidState, asBody: FunctionContext): void {
+  const { pos } = state.body;
+  state.count("hits").set(0);
+  const halfEdges = [0, 1, 2].map((vertex) => state.vector(`h${vertex}`));
+  halfExtents(state, halfEdges);
 
-  for (let i = 0; i < VERTICES; i++) {
-    const c = s.contact(i);
-    const [sx, sy, sz] = [i & 1, i & 2, i & 4].map((b) => (b ? 1 : -1));
-    c.hit.set(0);
-    math`${pos} + ${sx} * ${h[0]} + ${sy} * ${h[1]} + ${sz} * ${h[2]}`.into(
-      c.point,
+  for (let vertex = 0; vertex < VERTICES; vertex++) {
+    const contact = state.contact(vertex);
+    const [sx, sy, sz] = [vertex & 1, vertex & 2, vertex & 4].map((bit) => (bit ? 1 : -1));
+    contact.hit.set(0);
+    math`${pos} + ${sx} * ${halfEdges[0]} + ${sy} * ${halfEdges[1]} + ${sz} * ${halfEdges[2]}`.into(
+      contact.point,
     );
-    s.locator.moveTo(ctx, c.point);
-    ctx
+    state.locator.moveTo(asBody, contact.point);
+    asBody
       .execute()
-      .at(s.locator.selector())
-      .unlessBlock(Pos.here(), Block.tag(`${s.dp.name}:${PASSTHROUGH}`))
-      .run(() => s.fn.detect[i].run());
+      .at(state.locator.selector())
+      .unlessBlock(Pos.here(), Block.tag(`${state.dp.name}:${PASSTHROUGH}`))
+      .run(() => state.fn.detect[vertex].run());
   }
 }
 
 /** The cube's three half-edge vectors in world space: the rotation matrix's columns x half. */
-export function halfExtents(s: RigidState, [h0, h1, h2]: ScoreVec3[]): void {
-  const { half, qw: w } = s.body;
-  const { x: i, y: j, z: k } = s.body.qv;
-  math`vec(1 - 2 * (${j} * ${j} + ${k} * ${k}), 2 * (${i} * ${j} + ${k} * ${w}), 2 * (${i} * ${k} - ${j} * ${w})) * ${half}`.into(
+export function halfExtents(state: RigidState, [h0, h1, h2]: ScoreVec3[]): void {
+  const { half, qw } = state.body;
+  const { x: qx, y: qy, z: qz } = state.body.qv;
+  math`vec(1 - 2 * (${qy} * ${qy} + ${qz} * ${qz}), 2 * (${qx} * ${qy} + ${qz} * ${qw}), 2 * (${qx} * ${qz} - ${qy} * ${qw})) * ${half}`.into(
     h0,
   );
-  math`vec(2 * (${i} * ${j} - ${k} * ${w}), 1 - 2 * (${i} * ${i} + ${k} * ${k}), 2 * (${j} * ${k} + ${i} * ${w})) * ${half}`.into(
+  math`vec(2 * (${qx} * ${qy} - ${qz} * ${qw}), 1 - 2 * (${qx} * ${qx} + ${qz} * ${qz}), 2 * (${qy} * ${qz} + ${qx} * ${qw})) * ${half}`.into(
     h1,
   );
-  math`vec(2 * (${i} * ${k} + ${j} * ${w}), 2 * (${j} * ${k} - ${i} * ${w}), 1 - 2 * (${i} * ${i} + ${j} * ${j})) * ${half}`.into(
+  math`vec(2 * (${qx} * ${qz} + ${qy} * ${qw}), 2 * (${qy} * ${qz} - ${qx} * ${qw}), 1 - 2 * (${qx} * ${qx} + ${qy} * ${qy})) * ${half}`.into(
     h2,
   );
 }
@@ -68,58 +68,58 @@ const FACES = [
  * sideways off it), then any open face, then straight up. Shallowest wins. Run as the body, at
  * the probe.
  */
-export function defineDetect(s: RigidState, t: RigidTuning, i: number): void {
-  const c = s.contact(i);
-  const open = Block.tag(`${s.dp.name}:${PASSTHROUGH}`);
-  s.fn.detect[i].build((ctx) => {
-    const frac = s.vector("frac");
-    const depth = s.scalar("face_d");
-    const best = c.depth;
+export function defineDetect(state: RigidState, tuning: RigidTuning, vertex: number): void {
+  const contact = state.contact(vertex);
+  const open = Block.tag(`${state.dp.name}:${PASSTHROUGH}`);
+  state.fn.detect[vertex].build((asBody) => {
+    const frac = state.vector("frac");
+    const depth = state.scalar("face_d");
+    const best = contact.depth;
     // Distance from the block's low corner, 0 to 1.
-    math`${c.point} - vec(floor(${c.point.x}), floor(${c.point.y}), floor(${c.point.z}))`.into(
+    math`${contact.point} - vec(floor(${contact.point.x}), floor(${contact.point.y}), floor(${contact.point.z}))`.into(
       frac,
     );
     best.set(NONE);
 
     // Each face's pick is built once, since both passes below try every face.
-    const pick = FACES.map((f, fi) => {
-      const ref = s.dp.createFunction(`contact/detect_${i}/face_${fi}`);
-      ref.build((d) => {
-        const along: Score = frac.components[f.axis];
-        if (f.sign > 0) math`1 - ${along}`.into(depth);
+    const pick = FACES.map((face, faceIndex) => {
+      const ref = state.dp.createFunction(`contact/detect_${vertex}/face_${faceIndex}`);
+      ref.build((asBody) => {
+        const along: Score = frac.components[face.axis];
+        if (face.sign > 0) math`1 - ${along}`.into(depth);
         else depth.assign(along);
-        d.if(depth.lessThan(best), (e) => {
-          best.assign(depth, e);
-          c.normal.components.forEach((n, axis) =>
-            n.set(axis === f.axis ? f.sign : 0, e),
+        asBody.if(depth.lessThan(best), (asBodyCloser) => {
+          best.assign(depth, asBodyCloser);
+          contact.normal.components.forEach((component, axis) =>
+            component.set(axis === face.axis ? face.sign : 0, asBodyCloser),
           );
         });
       });
       return ref;
     });
-    const tryFaces = (b: FunctionContext, movingIn: boolean) => {
-      FACES.forEach((f, fi) => {
-        const v = s.body.vel.components[f.axis];
-        b.if(
+    const tryFaces = (asBody: FunctionContext, movingIn: boolean) => {
+      FACES.forEach((face, faceIndex) => {
+        const velocity = state.body.vel.components[face.axis];
+        asBody.if(
           and(
-            Detect.block(Pos.rel(...f.off), open),
+            Detect.block(Pos.rel(...face.off), open),
             ...(movingIn
-              ? [f.sign > 0 ? v.lessThan(0) : v.greaterThan(0)]
+              ? [face.sign > 0 ? velocity.lessThan(0) : velocity.greaterThan(0)]
               : []),
           ),
-          () => pick[fi].run(),
+          () => pick[faceIndex].run(),
         );
       });
     };
-    tryFaces(ctx, true);
-    ctx.if(best.equal(NONE), (b) => tryFaces(b, false));
-    ctx.if(best.equal(NONE), (b) => {
+    tryFaces(asBody, true);
+    asBody.if(best.equal(NONE), (asBodyNoHit) => tryFaces(asBodyNoHit, false));
+    asBody.if(best.equal(NONE), (asBodyNoHit) => {
       math`1 - ${frac.y}`.into(best);
-      c.normal.components.forEach((n, axis) => n.set(axis === 1 ? 1 : 0, b));
+      contact.normal.components.forEach((component, axis) => component.set(axis === 1 ? 1 : 0, asBodyNoHit));
     });
-    c.hit.set(1);
-    s.count("hits").add(1);
-    prepareContact(s, t, ctx, i);
+    contact.hit.set(1);
+    state.count("hits").add(1);
+    prepareContact(state, tuning, asBody, vertex);
   });
 }
 

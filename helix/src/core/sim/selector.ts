@@ -5,17 +5,17 @@ import type { SimEntity, SimSource, V3 } from "./types";
 /** Canonical lowercase UUID text, so `7262-0-0-0-1` and its padded form compare equal. */
 export function canonicalUuid(text: string): string | undefined {
   const parts = text.split("-");
-  if (parts.length !== 5 || !parts.every((p) => /^[0-9a-f]{1,16}$/i.test(p)))
+  if (parts.length !== 5 || !parts.every((part) => /^[0-9a-f]{1,16}$/i.test(part)))
     return undefined;
   const widths = [8, 4, 4, 4, 12];
   return parts
-    .map((p, i) => BigInt(`0x${p}`).toString(16).padStart(widths[i], "0"))
+    .map((part, i) => BigInt(`0x${part}`).toString(16).padStart(widths[i], "0"))
     .join("-");
 }
 
 /** The UUID text for an NBT `[I; a, b, c, d]` array. */
 export function uuidFromInts(ints: number[]): string {
-  const hex = ints.map((n) => (n >>> 0).toString(16).padStart(8, "0")).join("");
+  const hex = ints.map((int) => (int >>> 0).toString(16).padStart(8, "0")).join("");
   return [
     hex.slice(0, 8),
     hex.slice(8, 12),
@@ -25,9 +25,9 @@ export function uuidFromInts(ints: number[]): string {
   ].join("-");
 }
 
-const distance = (e: SimEntity, at: V3) => {
-  const p = e.nbt.Pos as number[];
-  return Math.hypot(p[0] - at[0], p[1] - at[1], p[2] - at[2]);
+const distance = (entity: SimEntity, at: V3) => {
+  const pos = entity.nbt.Pos as number[];
+  return Math.hypot(pos[0] - at[0], pos[1] - at[1], pos[2] - at[2]);
 };
 
 /** Entities a selector, UUID or name picks, in the order the game would list them. */
@@ -39,12 +39,12 @@ export function select(
   if (sel === "@s") return src.self ? [src.self] : [];
   if (!sel.startsWith("@")) {
     const uuid = canonicalUuid(sel);
-    return uuid ? entities.filter((e) => e.uuid === uuid) : [];
+    return uuid ? entities.filter((entity) => entity.uuid === uuid) : [];
   }
   const base = sel[1];
-  let found = entities.filter((e) =>
+  let found = entities.filter((entity) =>
     base === "a" || base === "p" || base === "r"
-      ? e.type === "minecraft:player"
+      ? entity.type === "minecraft:player"
       : true,
   );
   let limit = base === "e" || base === "a" ? Infinity : 1;
@@ -56,30 +56,30 @@ export function select(
     const [key, raw] = [arg.slice(0, eq), arg.slice(eq + 1)];
     const not = raw.startsWith("!");
     const value = not ? raw.slice(1) : raw;
-    const keep = (test: (e: SimEntity) => boolean) =>
-      (found = found.filter((e) => test(e) !== not));
+    const keep = (test: (entity: SimEntity) => boolean) =>
+      (found = found.filter((entity) => test(entity) !== not));
     switch (key) {
       case "tag":
-        keep((e) => (value === "" ? e.tags.size > 0 : e.tags.has(value)));
+        keep((entity) => (value === "" ? entity.tags.size > 0 : entity.tags.has(value)));
         break;
       case "type":
         keep(
-          (e) =>
-            e.type === (value.includes(":") ? value : `minecraft:${value}`),
+          (entity) =>
+            entity.type === (value.includes(":") ? value : `minecraft:${value}`),
         );
         break;
       case "distance": {
         const inRange = parseRange(value);
-        keep((e) => inRange(distance(e, src.at)));
+        keep((entity) => inRange(distance(entity, src.at)));
         break;
       }
       case "scores":
         for (const pair of splitList(value.slice(1, -1))) {
           const [objective, range] = pair.split("=");
           const inRange = parseRange(range);
-          keep((e) => {
-            const v = src.sim.score(e.uuid, objective);
-            return v !== undefined && inRange(v);
+          keep((entity) => {
+            const score = src.sim.score(entity.uuid, objective);
+            return score !== undefined && inRange(score);
           });
         }
         break;
@@ -94,8 +94,8 @@ export function select(
     }
   }
   if (sort === "nearest")
-    found.sort((a, b) => distance(a, src.at) - distance(b, src.at));
+    found.sort((entity, other) => distance(entity, src.at) - distance(other, src.at));
   if (sort === "furthest")
-    found.sort((a, b) => distance(b, src.at) - distance(a, src.at));
+    found.sort((entity, other) => distance(other, src.at) - distance(entity, src.at));
   return found.slice(0, limit);
 }

@@ -107,8 +107,8 @@ function run(root: string): void {
 
   let stdout = "";
   let stderr = "";
-  child.stdout.on("data", (d) => (stdout += d));
-  child.stderr.on("data", (d) => (stderr += d));
+  child.stdout.on("data", (chunk) => (stdout += chunk));
+  child.stderr.on("data", (chunk) => (stderr += chunk));
   child.on("error", (err) => (stderr += String(err)));
   child.on("close", () => {
     if (running.get(root) !== child) return; // superseded by a newer run
@@ -140,22 +140,22 @@ function publish(root: string, report: ReportJson): void {
     code: string,
     severity = vscode.DiagnosticSeverity.Warning,
   ) => {
-    const d = new vscode.Diagnostic(
+    const diagnostic = new vscode.Diagnostic(
       new vscode.Range(line, col, line, 10_000),
       message,
       severity,
     );
-    d.source = "helix";
-    d.code = code;
-    byFile.set(file, [...(byFile.get(file) ?? []), d]);
+    diagnostic.source = "helix";
+    diagnostic.code = code;
+    byFile.set(file, [...(byFile.get(file) ?? []), diagnostic]);
   };
   const place = (
-    f: { source?: string },
+    finding: { source?: string },
     message: string,
     code: string,
     severity?: vscode.DiagnosticSeverity,
   ) => {
-    const loc = f.source && /^(.*):(\d+):(\d+)$/.exec(f.source);
+    const loc = finding.source && /^(.*):(\d+):(\d+)$/.exec(finding.source);
     // `@twine/...` is inside a library, not a file in the pack.
     if (loc && !loc[1].startsWith("@"))
       push(
@@ -171,7 +171,7 @@ function publish(root: string, report: ReportJson): void {
         configFile,
         0,
         0,
-        f.source ? `${message}\n(from ${f.source})` : message,
+        finding.source ? `${message}\n(from ${finding.source})` : message,
         code,
         severity,
       );
@@ -180,28 +180,28 @@ function publish(root: string, report: ReportJson): void {
   const multi = report.packs.length > 1;
   for (const pack of report.packs) {
     const target = multi ? `${pack.target}: ` : "";
-    for (const e of pack.errors ?? [])
+    for (const error of pack.errors ?? [])
       place(
-        e,
-        `${target}${e.message}`,
+        error,
+        `${target}${error.message}`,
         "build-error",
         vscode.DiagnosticSeverity.Error,
       );
-    for (const l of pack.lints)
-      place(l, `${target}${l.hint}${details(l)}`, l.rule ?? "lint");
-    for (const w of pack.warnings) {
+    for (const lint of pack.lints)
+      place(lint, `${target}${lint.hint}${details(lint)}`, lint.rule ?? "lint");
+    for (const warning of pack.warnings) {
       place(
-        w,
-        `${target}entity/block NBT read${details(w)}${w.hint ? `\n${w.hint}` : ""}`,
+        warning,
+        `${target}entity/block NBT read${details(warning)}${warning.hint ? `\n${warning.hint}` : ""}`,
         "nbt-read",
       );
     }
-    for (const s of pack.staleAllows) {
+    for (const stale of pack.staleAllows) {
       push(
         configFile,
         0,
         0,
-        `${target}dp.allow("${s.rule}", "${s.fn}") names no function - it silences nothing`,
+        `${target}dp.allow("${stale.rule}", "${stale.fn}") names no function - it silences nothing`,
         "stale-allow",
       );
     }
@@ -215,11 +215,11 @@ function publish(root: string, report: ReportJson): void {
 }
 
 /** Where the finding sits in the output: function, cadence, repeat count, rendered line. */
-function details(f: Finding): string {
+function details(finding: Finding): string {
   const every =
-    f.period === undefined
+    finding.period === undefined
       ? ""
-      : `, ${f.guarded ? "up to " : ""}every ${f.period} tick${f.period === 1 ? "" : "s"}`;
-  const count = f.count && f.count > 1 ? `, ×${f.count}` : "";
-  return ` (${f.fn}${every}${count})\n${f.line}`;
+      : `, ${finding.guarded ? "up to " : ""}every ${finding.period} tick${finding.period === 1 ? "" : "s"}`;
+  const count = finding.count && finding.count > 1 ? `, ×${finding.count}` : "";
+  return ` (${finding.fn}${every}${count})\n${finding.line}`;
 }

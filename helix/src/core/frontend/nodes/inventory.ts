@@ -16,55 +16,55 @@ import type { Pos } from "../../values";
  * Checks are detectors for `ctx.if`; changes emit into the ambient context.
  *
  *   players.inventory.give(Item.DIAMOND, 3);
- *   ctx.if(ctx.self.inventory.has(Item.STICK), () => ctx.self.inventory.clear(Item.STICK));
+ *   asCaller.if(asCaller.self.inventory.has(Item.STICK), () => asCaller.self.inventory.clear(Item.STICK));
  */
 export class InventoryRef {
   constructor(readonly target: Selector) {}
 
   /** `give`: adds `count` of `item`, or the item's own count (default 1). */
-  give(item: ItemLike, count?: number, ctx?: FunctionContext): this {
+  give(item: ItemLike, count?: number, asCaller?: FunctionContext): this {
     // Copied first, so the count never sticks to an item the caller uses elsewhere.
     const resolved =
       count === undefined ? asItem(item) : asItem(item).copy().count(count);
-    emitInto(ctx, "inventory").emit(
+    emitInto(asCaller, "inventory").emit(
       new PlayerGiveNode(this.target.buildPlayers("inventory.give"), resolved),
     );
     return this;
   }
 
   /** `loot give ... loot`: rolls `table` and gives what drops. */
-  giveLoot(table: LootTable, ctx?: FunctionContext): this {
+  giveLoot(table: LootTable, asCaller?: FunctionContext): this {
     this.target.buildPlayers("inventory.giveLoot");
-    emitInto(ctx, "inventory").loot().giveLoot(this.target, table);
+    emitInto(asCaller, "inventory").loot().giveLoot(this.target, table);
     return this;
   }
 
   /** `loot give ... kill`: gives what `victim` would drop if killed now. */
-  giveKill(victim: Selector, ctx?: FunctionContext): this {
+  giveKill(victim: Selector, asCaller?: FunctionContext): this {
     this.target.buildPlayers("inventory.giveKill");
-    emitInto(ctx, "inventory").loot().giveKill(this.target, victim);
+    emitInto(asCaller, "inventory").loot().giveKill(this.target, victim);
     return this;
   }
 
   /** `loot give ... mine`: gives what the block at `pos` would drop if mined with `tool`. */
-  giveMine(pos: Pos, tool?: ItemLike, ctx?: FunctionContext): this {
+  giveMine(pos: Pos, tool?: ItemLike, asCaller?: FunctionContext): this {
     this.target.buildPlayers("inventory.giveMine");
-    emitInto(ctx, "inventory").loot().giveMine(this.target, pos, tool);
+    emitInto(asCaller, "inventory").loot().giveMine(this.target, pos, tool);
     return this;
   }
 
   /** Holds when the hotbar or main inventory has `item`. Any entity works; armor and offhand are {@link Selector.slot}s. */
   has(item: ItemLike): Detector {
-    return (b) => void b.ifItems(this.target, "container.*", item);
+    return (chain) => void chain.ifItems(this.target, "container.*", item);
   }
 
   /** Holds when neither the hotbar nor main inventory has `item`. */
   lacks(item: ItemLike): Detector {
-    return (b) => void b.unlessItems(this.target, "container.*", item);
+    return (chain) => void chain.unlessItems(this.target, "container.*", item);
   }
 
   /** `clear`: removes `item` (default every item), at most `maxCount` of it. */
-  clear(item?: ItemLike, maxCount?: number, ctx?: FunctionContext): this {
+  clear(item?: ItemLike, maxCount?: number, asCaller?: FunctionContext): this {
     this.target.buildPlayers("inventory.clear");
     const node = new TreeCommandNode("clear", {
       effect: Effect.EDITS,
@@ -75,7 +75,7 @@ export class InventoryRef {
       parts.push(argPart(new ItemPredicateArg(asItem(item))));
     if (maxCount !== undefined) parts.push(argPart(maxCount));
     node.parts = parts;
-    emitInto(ctx, "inventory").emit(node);
+    emitInto(asCaller, "inventory").emit(node);
     return this;
   }
 }

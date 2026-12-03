@@ -14,25 +14,25 @@ export class PostEffectsRef {
   constructor(public readonly target: Selector) {}
 
   /** Shows only `effect`; clears first, since effects stack. */
-  set(effect: PostEffect, ctx?: FunctionContext): this {
-    return this.clear(ctx).add(effect, ctx);
+  set(effect: PostEffect, asCaller?: FunctionContext): this {
+    return this.clear(asCaller).add(effect, asCaller);
   }
 
   /** `posteffect add`: stacks `effect` on the ones already showing. */
-  add(effect: PostEffect, ctx?: FunctionContext): this {
-    emitInto(ctx, "postEffects").posteffect().add(this.target, effect);
+  add(effect: PostEffect, asCaller?: FunctionContext): this {
+    emitInto(asCaller, "postEffects").posteffect().add(this.target, effect);
     return this;
   }
 
   /** `posteffect remove`. */
-  remove(effect: PostEffect, ctx?: FunctionContext): this {
-    emitInto(ctx, "postEffects").posteffect().remove(this.target, effect);
+  remove(effect: PostEffect, asCaller?: FunctionContext): this {
+    emitInto(asCaller, "postEffects").posteffect().remove(this.target, effect);
     return this;
   }
 
   /** `posteffect clear`: removes every effect. */
-  clear(ctx?: FunctionContext): this {
-    emitInto(ctx, "postEffects").posteffect().clear(this.target);
+  clear(asCaller?: FunctionContext): this {
+    emitInto(asCaller, "postEffects").posteffect().clear(this.target);
     return this;
   }
 }

@@ -15,21 +15,21 @@ import { dataEffect, dataLocal } from "./effects";
 export class DataHandler extends CommandHandler<DataNode> {
   readonly type: DataNode["type"] = "data";
 
-  generate(node: DataNode, ctx: CodegenContext): void {
-    const v = ctx.version;
-    const a = node.args;
-    const A = (x: ArgInput) => arg(renderArg(x, v));
-    const opt = (x: ArgInput | undefined) => (x !== undefined ? [A(x)] : []);
+  generate(node: DataNode, codegen: CodegenContext): void {
+    const version = codegen.version;
+    const args = node.args;
+    const token = (x: ArgInput) => arg(renderArg(x, version));
+    const opt = (x: ArgInput | undefined) => (x !== undefined ? [token(x)] : []);
     let tokens: Token[];
-    switch (a.sub) {
+    switch (args.sub) {
       case "getBlock":
         tokens = [
           lit("data"),
           lit("get"),
           lit("block"),
-          A(a.targetPos),
-          ...opt(a.path),
-          ...opt(a.scale),
+          token(args.targetPos),
+          ...opt(args.path),
+          ...opt(args.scale),
         ];
         break;
       case "getEntity":
@@ -37,9 +37,9 @@ export class DataHandler extends CommandHandler<DataNode> {
           lit("data"),
           lit("get"),
           lit("entity"),
-          A(a.target),
-          ...opt(a.path),
-          ...opt(a.scale),
+          token(args.target),
+          ...opt(args.path),
+          ...opt(args.scale),
         ];
         break;
       case "getStorage":
@@ -47,9 +47,9 @@ export class DataHandler extends CommandHandler<DataNode> {
           lit("data"),
           lit("get"),
           lit("storage"),
-          A(a.target),
-          ...opt(a.path),
-          ...opt(a.scale),
+          token(args.target),
+          ...opt(args.path),
+          ...opt(args.scale),
         ];
         break;
       case "removeBlock":
@@ -57,8 +57,8 @@ export class DataHandler extends CommandHandler<DataNode> {
           lit("data"),
           lit("remove"),
           lit("block"),
-          A(a.targetPos),
-          A(a.path),
+          token(args.targetPos),
+          token(args.path),
         ];
         break;
       case "removeEntity":
@@ -66,8 +66,8 @@ export class DataHandler extends CommandHandler<DataNode> {
           lit("data"),
           lit("remove"),
           lit("entity"),
-          A(a.target),
-          A(a.path),
+          token(args.target),
+          token(args.path),
         ];
         break;
       case "removeStorage":
@@ -75,8 +75,8 @@ export class DataHandler extends CommandHandler<DataNode> {
           lit("data"),
           lit("remove"),
           lit("storage"),
-          A(a.target),
-          A(a.path),
+          token(args.target),
+          token(args.path),
         ];
         break;
       case "modifyStorageMergeFromEntity":
@@ -84,13 +84,13 @@ export class DataHandler extends CommandHandler<DataNode> {
           lit("data"),
           lit("modify"),
           lit("storage"),
-          A(a.target),
-          A(a.targetPath),
+          token(args.target),
+          token(args.targetPath),
           lit("merge"),
           lit("from"),
           lit("entity"),
-          A(a.source),
-          ...opt(a.sourcePath),
+          token(args.source),
+          ...opt(args.sourcePath),
         ];
         break;
       case "modifyEntitySetFromEntity":
@@ -98,13 +98,13 @@ export class DataHandler extends CommandHandler<DataNode> {
           lit("data"),
           lit("modify"),
           lit("entity"),
-          A(a.target),
-          A(a.targetPath),
+          token(args.target),
+          token(args.targetPath),
           lit("set"),
           lit("from"),
           lit("entity"),
-          A(a.source),
-          ...opt(a.sourcePath),
+          token(args.source),
+          ...opt(args.sourcePath),
         ];
         break;
       case "modifyEntitySetFromBlock":
@@ -112,13 +112,13 @@ export class DataHandler extends CommandHandler<DataNode> {
           lit("data"),
           lit("modify"),
           lit("entity"),
-          A(a.target),
-          A(a.targetPath),
+          token(args.target),
+          token(args.targetPath),
           lit("set"),
           lit("from"),
           lit("block"),
-          A(a.source),
-          ...opt(a.sourcePath),
+          token(args.source),
+          ...opt(args.sourcePath),
         ];
         break;
       case "modifyBlockSetFromEntity":
@@ -126,13 +126,13 @@ export class DataHandler extends CommandHandler<DataNode> {
           lit("data"),
           lit("modify"),
           lit("block"),
-          A(a.targetPos),
-          A(a.targetPath),
+          token(args.targetPos),
+          token(args.targetPath),
           lit("set"),
           lit("from"),
           lit("entity"),
-          A(a.source),
-          ...opt(a.sourcePath),
+          token(args.source),
+          ...opt(args.sourcePath),
         ];
         break;
       case "modifyBlockSetValue":
@@ -140,11 +140,11 @@ export class DataHandler extends CommandHandler<DataNode> {
           lit("data"),
           lit("modify"),
           lit("block"),
-          A(a.targetPos),
-          A(a.targetPath),
+          token(args.targetPos),
+          token(args.targetPath),
           lit("set"),
           lit("value"),
-          A(a.value),
+          token(args.value),
         ];
         break;
       case "mergeEntity":
@@ -152,8 +152,8 @@ export class DataHandler extends CommandHandler<DataNode> {
           lit("data"),
           lit("merge"),
           lit("entity"),
-          A(a.target),
-          A(a.value),
+          token(args.target),
+          token(args.value),
         ];
         break;
       case "mergeBlock":
@@ -161,8 +161,8 @@ export class DataHandler extends CommandHandler<DataNode> {
           lit("data"),
           lit("merge"),
           lit("block"),
-          A(a.targetPos),
-          A(a.value),
+          token(args.targetPos),
+          token(args.value),
         ];
         break;
       case "mergeStorage":
@@ -170,20 +170,20 @@ export class DataHandler extends CommandHandler<DataNode> {
           lit("data"),
           lit("merge"),
           lit("storage"),
-          A(a.target),
-          A(a.value),
+          token(args.target),
+          token(args.value),
         ];
         break;
       default: {
-        const _exhaustive: never = a;
+        const _exhaustive: never = args;
         throw new Error(
           `Incomplete \`data\` command: ${JSON.stringify(_exhaustive)}`,
         );
       }
     }
-    ctx.emit(
-      buildTokens(v, tokens),
-      commandLine(dataEffect(a, v), { local: dataLocal(a) }),
+    codegen.emit(
+      buildTokens(version, tokens),
+      commandLine(dataEffect(args, version), { local: dataLocal(args) }),
     );
   }
 }

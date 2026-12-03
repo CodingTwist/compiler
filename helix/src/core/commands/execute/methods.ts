@@ -16,7 +16,7 @@ import type { ItemLike } from "../../values/item/like";
 /** One {@link FunctionContext.dispatchScore} case: the range, and what runs in it. */
 export interface DispatchCase {
   range: Range;
-  fn: FunctionRef | ((ctx: FunctionContext) => void);
+  fn: FunctionRef | ((asCaller: FunctionContext) => void);
 }
 
 /** Cases per function before a dispatch splits in two. */
@@ -36,7 +36,7 @@ declare module "../../frontend/context" {
      */
     atEntity(
       selector: Selector,
-      build: (ctx: FunctionContext) => void,
+      build: (asCaller: FunctionContext) => void,
       align?: Swizzle,
     ): void;
     /**
@@ -47,11 +47,11 @@ declare module "../../frontend/context" {
       target: Selector,
       slot: ItemSlot,
       item: ItemLike,
-      build: (ctx: FunctionContext) => void,
+      build: (asCaller: FunctionContext) => void,
       mode?: Cond,
     ): void;
     /** `return run <command>` - return the result of running `build`'s command. */
-    returnRun(build: (ctx: FunctionContext) => void): void;
+    returnRun(build: (asCaller: FunctionContext) => void): void;
     /**
      * Score-range switch: the first matching range runs its case and returns its result.
      *
@@ -72,7 +72,7 @@ FunctionContext.prototype.execute = function (
 
 FunctionContext.prototype.returnRun = function (
   this: FunctionContext,
-  build: (ctx: FunctionContext) => void,
+  build: (asCaller: FunctionContext) => void,
 ): void {
   const node = new ReturnRunNode();
   this.emit(node);
@@ -84,7 +84,7 @@ FunctionContext.prototype.returnRun = function (
 FunctionContext.prototype.atEntity = function (
   this: FunctionContext,
   selector: Selector,
-  build: (ctx: FunctionContext) => void,
+  build: (asCaller: FunctionContext) => void,
   align?: Swizzle,
 ): void {
   const chain = this.execute().at(selector);
@@ -97,7 +97,7 @@ FunctionContext.prototype.whenItems = function (
   target: Selector,
   slot: ItemSlot,
   item: ItemLike,
-  build: (ctx: FunctionContext) => void,
+  build: (asCaller: FunctionContext) => void,
   mode: Cond = "if",
 ): void {
   notePlumbing(
@@ -120,11 +120,11 @@ FunctionContext.prototype.dispatchScore = function (
   score: Score,
   cases: readonly DispatchCase[],
 ): void {
-  const branch = (range: Range, build: (ctx: FunctionContext) => void) =>
+  const branch = (range: Range, build: (asCaller: FunctionContext) => void) =>
     this.execute().ifScoreMatches(score, range).returnRun(build);
   // Overlapping cases rely on first-match order, so only disjoint ones split; they can go in any order.
   const sorted = [...cases].sort(
-    (a, b) => (a.range.min ?? -Infinity) - (b.range.min ?? -Infinity),
+    (left, right) => (left.range.min ?? -Infinity) - (right.range.min ?? -Infinity),
   );
   if (cases.length <= DISPATCH_LEAF || !disjoint(sorted)) {
     for (const { range, fn } of cases)

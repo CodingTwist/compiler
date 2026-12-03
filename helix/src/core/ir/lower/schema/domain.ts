@@ -27,67 +27,67 @@ import type { ClickEvent } from "../../../frontend/nodes/click";
 import { atLeast } from "../since";
 
 /** Text as a component: a string, one span, or spans run together. */
-export function textLikeJson(t: TextLike, v: VersionProfile): unknown {
-  const ctx = { version: v };
-  if (typeof t === "string") return { text: t };
-  if (Array.isArray(t))
+export function textLikeJson(textLike: TextLike, version: VersionProfile): unknown {
+  const lowering = { version: version };
+  if (typeof textLike === "string") return { text: textLike };
+  if (Array.isArray(textLike))
     return {
       text: "",
-      extra: (t as readonly TellrawPart[]).map((p) => textJson(p, ctx)),
+      extra: (textLike as readonly TellrawPart[]).map((part) => textJson(part, lowering)),
     };
-  return textJson(t as TellrawPart, ctx);
+  return textJson(textLike as TellrawPart, lowering);
 }
 
 /** `x` as JSON for a domain kind; `undefined` when `s` isn't one. */
 export function domainJson(
-  s: Shape,
+  shape: Shape,
   x: unknown,
-  v: VersionProfile,
+  version: VersionProfile,
 ): { json: unknown } | undefined {
-  switch (s.k) {
+  switch (shape.k) {
     case "text":
-      return { json: textLikeJson(x as TextLike, v) };
+      return { json: textLikeJson(x as TextLike, version) };
     case "textString":
-      return { json: JSON.stringify(textLikeJson(x as TextLike, v)) };
+      return { json: JSON.stringify(textLikeJson(x as TextLike, version)) };
     case "click":
       return { json: dialogActionJson(x as ClickEvent) };
     case "stack":
-      return { json: stackJson(asItem(x as ItemLike).s, v) };
+      return { json: stackJson(asItem(x as ItemLike).state, version) };
     case "itemPredicate":
-      return { json: itemPredicate(asItem(x as ItemLike), v) };
+      return { json: itemPredicate(asItem(x as ItemLike), version) };
     case "components":
-      return { json: itemComponents(asItem(x as ItemLike), v) };
+      return { json: itemComponents(asItem(x as ItemLike), version) };
     case "entity":
-      return { json: renderEntitySpec(x as EntityPredicateSpec, v) };
+      return { json: renderEntitySpec(x as EntityPredicateSpec, version) };
     case "location":
-      return { json: renderLocation(x as LocationSpec, v) };
+      return { json: renderLocation(x as LocationSpec, version) };
     case "damageSource":
-      return { json: renderDamageSource(x as DamageSourceSpec, v) };
+      return { json: renderDamageSource(x as DamageSourceSpec, version) };
     case "block":
-      return { json: blockPredicate(x as BlockValue, v) };
+      return { json: blockPredicate(x as BlockValue, version) };
     case "condition":
-      return { json: predicateJson(x as Predicate, v) };
+      return { json: predicateJson(x as Predicate, version) };
     case "conditionList":
-      return { json: (x as Predicate[]).map((p) => predicateJson(p, v)) };
+      return { json: (x as Predicate[]).map((predicate) => predicateJson(predicate, version)) };
     case "conditions":
       // One condition from 26.3; a list of them before.
       return {
-        json: atLeast(v, "26.3")
-          ? predicateJson(x as Predicate, v)
-          : [predicateJson(x as Predicate, v)],
+        json: atLeast(version, "26.3")
+          ? predicateJson(x as Predicate, version)
+          : [predicateJson(x as Predicate, version)],
       };
     case "function":
-      return { json: lootFunctionJson(x as LootFunction, v) };
+      return { json: lootFunctionJson(x as LootFunction, version) };
     case "modifier":
       return {
         json: Array.isArray(x)
-          ? (x as LootFunction[]).map((f) => lootFunctionJson(f, v))
-          : lootFunctionJson(x as LootFunction, v),
+          ? (x as LootFunction[]).map((lootFunction) => lootFunctionJson(lootFunction, version))
+          : lootFunctionJson(x as LootFunction, version),
       };
     case "entry":
-      return { json: entryJson(x as LootEntry, v) };
+      return { json: entryJson(x as LootEntry, version) };
     case "snbt":
-      return { json: typeof x === "string" ? x : toSnbt(x as NbtInput, v) };
+      return { json: typeof x === "string" ? x : toSnbt(x as NbtInput, version) };
     default:
       return undefined;
   }

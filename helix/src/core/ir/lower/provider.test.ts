@@ -14,9 +14,9 @@ import { supportsCommand } from "../../../versions/capabilities";
 import { float32Text } from "./provider";
 
 const dummy = new Objective("d");
-const D = (n: string) => dummy.score(ScoreTarget(n));
+const dummyScore = (holder: string) => dummy.score(ScoreTarget(holder));
 
-function render(build: (ctx: any) => void, version = v26_3): string[] {
+function render(build: (asCaller: any) => void, version = v26_3): string[] {
   // Interning would swap repeated reads for ids; these tests check the lowering itself.
   const dp = new Datapack("t", version, undefined, {
     optimize: { internReads: false },
@@ -72,7 +72,7 @@ describe("context provider JSON", () => {
   });
 
   it("reads a score by its holder and objective", () => {
-    expect(renderValue(i.score(D("#vx")), v26_3)).toBe(
+    expect(renderValue(i.score(dummyScore("#vx")), v26_3)).toBe(
       '{"type":"score","target":{"type":"fixed","name":"#vx"},"score":"d"}',
     );
   });
@@ -90,7 +90,7 @@ describe("context provider JSON", () => {
   });
 
   it("carries a fallback only when one is given", () => {
-    expect(renderValue(i.score(D("#vx"), 0), v26_3)).toContain('"fallback":0');
+    expect(renderValue(i.score(dummyScore("#vx"), 0), v26_3)).toContain('"fallback":0');
   });
 
   it("keeps the int-only and float-only vocabularies apart", () => {
@@ -111,13 +111,13 @@ describe("context provider JSON", () => {
 describe("ctx.compute()", () => {
   it("stores a whole formula into a score in one command", () => {
     const speed = f.sqrt(
-      f.add(f.mul(f.fromInt(i.score(D("#vx"))), f.fromInt(i.score(D("#vx"))))),
+      f.add(f.mul(f.fromInt(i.score(dummyScore("#vx"))), f.fromInt(i.score(dummyScore("#vx"))))),
     );
-    const [line] = render((ctx) =>
-      ctx
+    const [line] = render((asCaller) =>
+      asCaller
         .execute()
-        .storeResultScore(D("#speed"))
-        .run((b: any) => b.compute().defaultFloat(speed, 100)),
+        .storeResultScore(dummyScore("#speed"))
+        .run((asCallerStoring: any) => asCallerStoring.compute().defaultFloat(speed, 100)),
     );
     expect(line).toBe(
       "execute store result score #speed d run compute default float " +
@@ -129,7 +129,7 @@ describe("ctx.compute()", () => {
 
   it("is rejected when the target version has no compute command", () => {
     expect(() =>
-      render((ctx) => ctx.compute().defaultInteger(i.add(1, 2)), v26_2),
+      render((asCaller) => asCaller.compute().defaultInteger(i.add(1, 2)), v26_2),
     ).toThrow();
   });
 });

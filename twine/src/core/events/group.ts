@@ -42,19 +42,19 @@ export abstract class HandlerGroup {
   protected on(
     key: string,
     detector: Detector,
-    fn: (c: FunctionContext) => void,
+    fn: (asCaller: FunctionContext) => void,
     opts?: OnOptions,
   ): void;
   protected on(
     detector: Detector,
-    fn: (c: FunctionContext) => void,
+    fn: (asCaller: FunctionContext) => void,
     opts: OnOptions & { once: false },
   ): void;
   protected on(...args: HandlerArgs): void {
     const handler = handlerOf(args);
     if (
       handler.method !== undefined &&
-      this.handlers.some((h) => h.method === handler.method)
+      this.handlers.some((known) => known.method === handler.method)
     ) {
       throw new Error(
         `duplicate handler key "${handler.method}" in group "${this.ns}"`,
@@ -66,7 +66,7 @@ export abstract class HandlerGroup {
   /** {@link Every} as a group method: run `fn` every `ticks` ticks. */
   protected every(
     ticks: number,
-    fn: (c: FunctionContext) => void,
+    fn: (asCaller: FunctionContext) => void,
     opts: Omit<OnOptions, "once" | "every"> = {},
   ): void {
     this.on(Detect.always(), fn, { ...opts, once: false, every: ticks });
@@ -74,7 +74,7 @@ export abstract class HandlerGroup {
 
   /** Re-arms this group's latched handlers in `keys`, or all of them if omitted. */
   protected rearm(
-    ctx: FunctionContext,
+    asCaller: FunctionContext,
     dp: Datapack,
     moduleName: string,
     keys?: readonly string[],
@@ -82,26 +82,26 @@ export abstract class HandlerGroup {
     this.ensureRegistered();
     // A mistyped key would otherwise re-arm nothing, silently.
     const unknown = keys?.filter(
-      (k) => !this.handlers.some((h) => h.method === k),
+      (key) => !this.handlers.some((known) => known.method === key),
     );
     if (unknown?.length)
       throw new Error(
-        `rearm: no handler ${unknown.map((k) => `"${k}"`).join(", ")} in group "${this.ns}"`,
+        `rearm: no handler ${unknown.map((key) => `"${key}"`).join(", ")} in group "${this.ns}"`,
       );
     const latches = new EventLatches(dp);
-    for (const h of this.handlers) {
-      if (h.opts.once === false) continue;
-      if (keys && !keys.includes(h.method!)) continue;
-      latches.score(moduleName, `${this.ns}/${h.method}`).set(0);
+    for (const handler of this.handlers) {
+      if (handler.opts.once === false) continue;
+      if (keys && !keys.includes(handler.method!)) continue;
+      latches.score(moduleName, `${this.ns}/${handler.method}`).set(0);
     }
   }
 
   /** This group's handlers, namespaced under {@link ns}. Registers them on first use. */
   collect(): EventHandler[] {
     this.ensureRegistered();
-    return this.handlers.map((h) => ({
-      ...h,
-      method: h.method === undefined ? undefined : `${this.ns}/${h.method}`,
+    return this.handlers.map((handler) => ({
+      ...handler,
+      method: handler.method === undefined ? undefined : `${this.ns}/${handler.method}`,
       group: this.ns,
     }));
   }

@@ -37,7 +37,7 @@ export class MobParts<S extends string> {
   /** The model riding each mob. */
   rig!: Rig;
   /** Runs in `summon` with the just-summoned mob, before it loses its `.new` tag. */
-  onSummon?: (ctx: FunctionContext, fresh: () => Selector) => void;
+  onSummon?: (asCaller: FunctionContext, fresh: () => Selector) => void;
 
   constructor(readonly def: MobDef<S>) {}
 
@@ -67,11 +67,11 @@ export class MobParts<S extends string> {
     return `${this.name}.finishing`;
   }
   /** Worn while a gesture is raised - cleared next tick, which starts the fall. */
-  gestureTag(g: ResolvedGesture<S>): string {
-    return `${this.name}.${g.name}`;
+  gestureTag(gesture: ResolvedGesture<S>): string {
+    return `${this.name}.${gesture.name}`;
   }
-  cooldown(g: ResolvedGesture<S>): Score {
-    return this.cooldowns.get(g.name)!.score(Selector.self());
+  cooldown(gesture: ResolvedGesture<S>): Score {
+    return this.cooldowns.get(gesture.name)!.score(Selector.self());
   }
 
   /** Records `fn` under `short` for {@link fnRef}. */
@@ -81,25 +81,25 @@ export class MobParts<S extends string> {
   }
 
   /** A function only this mob's own tick tree calls: no dimension wrap, since it inherits the caller's. */
-  internal(short: string, body: (ctx: FunctionContext) => void): FunctionRef {
+  internal(short: string, body: (asMob: FunctionContext) => void): FunctionRef {
     const fn = this.dp.createFunction(short);
     fn.build(body);
     return fn;
   }
 
-  /** Poses a gesture's members at `q`, or at rest when `q` is `undefined`. Run as the mob, or pass `self`. */
+  /** Poses a gesture's members at `orientation`, or at rest when `orientation` is `undefined`. Run as the mob, or pass `self`. */
   poseMembers(
-    ctx: FunctionContext,
+    asMob: FunctionContext,
     self: Selector | undefined,
-    g: ResolvedGesture<S>,
-    q: Quat | undefined,
+    gesture: ResolvedGesture<S>,
+    orientation: Quat | undefined,
     duration: number,
   ): void {
     this.rig.pose(
-      ctx,
+      asMob,
       self,
-      g.members,
-      (i) => memberPose(this.def.model, g, i, q),
+      gesture.members,
+      (member) => memberPose(this.def.model, gesture, member, orientation),
       duration,
     );
   }

@@ -7,24 +7,24 @@ import { emitInto } from "./item-slot";
 /**
  * The advancements of some players. Verbs emit into the ambient context; pass `ctx` to override.
  *
- *   ctx.self.advancements.revoke(dp.advancement("used_wand"));
+ *   asCaller.self.advancements.revoke(dp.advancement("used_wand"));
  */
 export class AdvancementsRef {
   constructor(readonly target: Selector) {}
 
   /** `advancement grant only`: one `criterion`, or the whole advancement. */
-  grant(adv: Advancement, criterion?: string, ctx?: FunctionContext): this {
+  grant(adv: Advancement, criterion?: string, asCaller?: FunctionContext): this {
     this.target.buildPlayers("advancements.grant");
-    emitInto(ctx, "advancements")
+    emitInto(asCaller, "advancements")
       .advancement()
       .grantOnly(this.target, adv, criterion);
     return this;
   }
 
   /** `advancement revoke only`: one `criterion`, or the whole advancement. */
-  revoke(adv: Advancement, criterion?: string, ctx?: FunctionContext): this {
+  revoke(adv: Advancement, criterion?: string, asCaller?: FunctionContext): this {
     this.target.buildPlayers("advancements.revoke");
-    emitInto(ctx, "advancements")
+    emitInto(asCaller, "advancements")
       .advancement()
       .revokeOnly(this.target, adv, criterion);
     return this;
@@ -32,6 +32,6 @@ export class AdvancementsRef {
 
   /** Holds when any matched player has completed `adv`. */
   has(adv: Advancement): Detector {
-    return (b) => void b.ifEntity(this.target.copy().advancement(adv));
+    return (chain) => void chain.ifEntity(this.target.copy().advancement(adv));
   }
 }

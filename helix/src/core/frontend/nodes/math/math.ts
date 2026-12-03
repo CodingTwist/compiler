@@ -55,7 +55,7 @@ export function math(
   strings: TemplateStringsArray,
   ...holes: Operand[]
 ): MathExpr {
-  const src = strings.reduce((s, part, idx) => s + `_${idx - 1}` + part);
+  const src = strings.reduce((joined, part, idx) => joined + `_${idx - 1}` + part);
   let tree: jsep.Expression;
   try {
     tree = jsep(src);
@@ -67,9 +67,9 @@ export function math(
 }
 
 /** Whether `e` reads the score slot `s`, whatever the scale. */
-const reads = (e: ExprNode, s: Score): boolean =>
-  (e.kind === "score" && e.score.sameSlot(s)) ||
-  (e.kind === "op" && e.args.some((a) => reads(a, s)));
+const reads = (expr: ExprNode, score: Score): boolean =>
+  (expr.kind === "score" && expr.score.sameSlot(score)) ||
+  (expr.kind === "op" && expr.args.some((arg) => reads(arg, score)));
 
 /** A parsed {@link math} formula, waiting for a destination. */
 export class MathExpr {
@@ -77,7 +77,7 @@ export class MathExpr {
   constructor(readonly val: Val) {}
 
   /** Emit `dest = <this>`. A vector formula needs a `ScoreVec3` destination. */
-  into(dest: Score | ScoreVec3, ctx?: FunctionContext): void {
+  into(dest: Score | ScoreVec3, asCaller?: FunctionContext): void {
     if (this.val.vec) {
       if (dest instanceof Score)
         throw new Error(
@@ -86,13 +86,13 @@ export class MathExpr {
       const axes = this.val.e;
       // Axes are written one at a time, so a later axis must not read an earlier written slot.
       dest.components.forEach((slot, i) => {
-        if (axes.some((e, j) => j > i && reads(e, slot)))
+        if (axes.some((expr, j) => j > i && reads(expr, slot)))
           throw new Error(
             "math``: this vector formula reads its own destination across axes (e.g. `cross(a, b)` into `a`) - write it into a scratch vector first.",
           );
       });
       dest.components.forEach((slot, axis) =>
-        emitScoreExpr(slot, axes[axis], ctx),
+        emitScoreExpr(slot, axes[axis], asCaller),
       );
       return;
     }
@@ -100,7 +100,7 @@ export class MathExpr {
       throw new Error(
         "math``: this formula is a scalar - `into()` needs a single Score destination, not a ScoreVec3.",
       );
-    emitScoreExpr(dest, this.val.e, ctx);
+    emitScoreExpr(dest, this.val.e, asCaller);
   }
 
   /**

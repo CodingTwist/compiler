@@ -21,13 +21,13 @@ export function allowLookup(dp: Datapack, roots: string[]) {
 export function packFacts(dp: Datapack, roots: string[]): PackFacts {
   const criteria = new Map<string, string>();
   for (const text of dp.files.values()) {
-    for (const m of text.matchAll(/^scoreboard objectives add (\S+) (\S+)/gm))
-      criteria.set(m[1], m[2]);
+    for (const match of text.matchAll(/^scoreboard objectives add (\S+) (\S+)/gm))
+      criteria.set(match[1], match[2]);
   }
 
   // Called behind `as @a...` and down through calls that keep `@s`.
   const perPlayer = new Set<string>();
-  const stack: [string, boolean][] = roots.map((r) => [r, false]);
+  const stack: [string, boolean][] = roots.map((root) => [root, false]);
   const visited = new Set<string>();
   while (stack.length > 0) {
     const [name, asPlayer] = stack.pop()!;
@@ -40,8 +40,8 @@ export function packFacts(dp: Datapack, roots: string[]): PackFacts {
       dp.name,
     )) {
       const rebinds = [...guard.matchAll(/\bas (@\w)/g)]
-        .map((m) => m[1])
-        .filter((k) => k !== "@s");
+        .map((match) => match[1])
+        .filter((argKey) => argKey !== "@s");
       stack.push([
         callee,
         rebinds.length ? rebinds[rebinds.length - 1] === "@a" : asPlayer,

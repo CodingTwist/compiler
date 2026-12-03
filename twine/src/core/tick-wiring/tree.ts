@@ -14,31 +14,31 @@ import { emitPresence } from "./presence";
  * gated block (while active).
  */
 export function wireTick(
-  w: Wiring,
+  wiring: Wiring,
   ref: ModuleRef,
-  ctx: FunctionContext,
+  asServer: FunctionContext,
   dim?: Dimension,
   gates: Score[] = [],
 ): void {
-  const node = w.graph.nodes.get(ref)!;
-  emitTick(w, node, ctx);
+  const node = wiring.graph.nodes.get(ref)!;
+  emitTick(wiring, node, asServer);
   for (const childRef of node.children) {
-    if (!w.needsTick(childRef)) continue; // nothing to run below -> emit nothing
-    const child = w.graph.nodes.get(childRef)!;
+    if (!wiring.needsTick(childRef)) continue; // nothing to run below -> emit nothing
+    const child = wiring.graph.nodes.get(childRef)!;
     if (child.meta.area) {
-      emitArea(w, childRef, ctx, dim, gates);
+      emitArea(wiring, childRef, asServer, dim, gates);
       continue;
     }
     // Its own `<name>/tick` behind its switch, so disabling it stops its whole subtree. A forwarder
     // shares its child's switch, which the child's call checks.
-    const tick = moduleTick(w, childRef, dim, (c) =>
-      wireTick(w, childRef, c, dim, gates),
+    const tick = moduleTick(wiring, childRef, dim, (asServer) =>
+      wireTick(wiring, childRef, asServer, dim, gates),
     );
-    if (w.forwards.has(childRef)) tick.run();
+    if (wiring.forwards.has(childRef)) tick.run();
     else
-      ctx
+      asServer
         .execute()
-        .unlessScoreMatches(w.switches.score(child.meta.name), Range.exactly(1))
+        .unlessScoreMatches(wiring.switches.score(child.meta.name), Range.exactly(1))
         .run(() => tick.run());
   }
 }
@@ -50,24 +50,24 @@ export function wireTick(
  * Used for child areas and for a root area, so both are gated the same way.
  */
 export function emitArea(
-  w: Wiring,
+  wiring: Wiring,
   ref: ModuleRef,
-  ctx: FunctionContext,
+  asServer: FunctionContext,
   dim?: Dimension,
   gates: Score[] = [],
 ): void {
-  const node = w.graph.nodes.get(ref)!;
+  const node = wiring.graph.nodes.get(ref)!;
   // Wrap in `execute in` only if the area's dimension differs from the one already in effect.
-  const areaDim = w.dims.get(ref) ?? dim;
+  const areaDim = wiring.dims.get(ref) ?? dim;
   const body = (host: FunctionContext) => {
-    if (node.meta.trigger) emitArm(w, ref, host, areaDim, gates); // only fires while inactive
-    const inside = [...gates, w.flags.score(node.meta.name)];
-    const tick = moduleTick(w, ref, areaDim, (inner) => {
-      wireTick(w, ref, inner, areaDim, inside);
-      if (node.meta.trigger) emitPresence(w, ref, inner);
+    if (node.meta.trigger) emitArm(wiring, ref, host, areaDim, gates); // only fires while inactive
+    const inside = [...gates, wiring.flags.score(node.meta.name)];
+    const tick = moduleTick(wiring, ref, areaDim, (asServerInside) => {
+      wireTick(wiring, ref, asServerInside, areaDim, inside);
+      if (node.meta.trigger) emitPresence(wiring, ref, asServerInside);
     });
-    host.if(w.flags.score(node.meta.name).equal(1), () => tick.run());
+    host.if(wiring.flags.score(node.meta.name).equal(1), () => tick.run());
   };
-  if (areaDim && areaDim !== dim) ctx.execute().in(areaDim).run(body);
-  else body(ctx);
+  if (areaDim && areaDim !== dim) asServer.execute().in(areaDim).run(body);
+  else body(asServer);
 }

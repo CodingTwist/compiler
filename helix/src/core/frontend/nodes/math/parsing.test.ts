@@ -9,8 +9,8 @@ import { ScoreTarget } from "../../../values/score_target";
 import { VersionProfile } from "../../../../versions/profile";
 
 const work = new Objective("work");
-const sc = (n: string) => work.score(ScoreTarget(`#${n}`));
-const vec = (n: string) => ScoreVec3.from((axis) => sc(`${n}_${axis}`));
+const sc = (label: string) => work.score(ScoreTarget(`#${label}`));
+const vec = (label: string) => ScoreVec3.from((axis) => sc(`${label}_${axis}`));
 
 /** Build one function body and return its rendered command lines. */
 function emit(build: () => void, version: VersionProfile = v1_21_4): string[] {
@@ -20,8 +20,8 @@ function emit(build: () => void, version: VersionProfile = v1_21_4): string[] {
   return dp.files.get("f")!.split("\n").filter(Boolean);
 }
 
-const op = (a: string, o: string, b: string) =>
-  `scoreboard players operation #${a} work ${o} #${b} work`;
+const op = (left: string, operator: string, right: string) =>
+  `scoreboard players operation #${left} work ${operator} #${right} work`;
 
 describe("math`` parsing", () => {
   it("respects precedence and parentheses", () => {
@@ -94,8 +94,8 @@ describe("math`` parsing", () => {
   });
 
   it("takes the same hole more than once", () => {
-    const a = sc("a");
-    expect(emit(() => math`${a} * ${a}`.into(sc("d")))).toEqual([
+    const score = sc("a");
+    expect(emit(() => math`${score} * ${score}`.into(sc("d")))).toEqual([
       op("d", "=", "a"),
       op("d", "*=", "a"),
     ]);
@@ -104,14 +104,14 @@ describe("math`` parsing", () => {
 
 describe("math`` types", () => {
   it("accepts a Score, a ScoreVec3, a number and another expression as holes", () => {
-    const e: unknown = math`${sc("a")} + ${1} + ${math`${sc("b")} * ${vec("v")} · ${vec("v")}`}`;
-    expect(e).toBeTruthy();
+    const expr: unknown = math`${sc("a")} + ${1} + ${math`${sc("b")} * ${vec("v")} · ${vec("v")}`}`;
+    expect(expr).toBeTruthy();
     // @ts-expect-error a string is not an operand
     expect(() => math`${"nope"} + 1`).toThrow();
   });
 
   it("keeps Score destinations typed", () => {
-    const d: Score = sc("d");
-    expect(() => emit(() => math`${sc("a")}`.into(d))).not.toThrow();
+    const score: Score = sc("d");
+    expect(() => emit(() => math`${sc("a")}`.into(score))).not.toThrow();
   });
 });

@@ -82,8 +82,8 @@ function pick(body: string, tag: "failure" | "skipped"): Partial<Result> {
   return found ? { [tag]: decode(found[1]) } : {};
 }
 
-const decode = (s: string) =>
-  s.replace(
+const decode = (text: string) =>
+  text.replace(
     /&(lt|gt|amp|quot|apos);/g,
-    (_, e) => ({ lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" })[e as "lt"],
+    (_, entity) => ({ lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" })[entity as "lt"],
   );

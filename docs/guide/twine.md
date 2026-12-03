@@ -6,7 +6,7 @@ switch features on and off.
 ```ts
 @Module({ name: "courtyard", area: true, imports: [FrostWand] })
 export class CourtyardArea {
-  onTick(ctx: FunctionContext) {}
+  onTick(asServer: FunctionContext) {}
 }
 
 const dp = DatapackFactory.create(RootModule, opts);
@@ -47,8 +47,8 @@ Behaviour goes in a module as a handler, gated by that module's area:
 @Module({ name: "courtyard", area: true, imports: [FrostWand] })
 export class CourtyardArea {
   @OnUse(FrostWand)
-  glow(ctx: FunctionContext) {
-    ctx.self.effects.give(MobEffect.GLOWING, 5);
+  glow(asPlayer: FunctionContext) {
+    asPlayer.self.effects.give(MobEffect.GLOWING, 5);
   }
 }
 ```

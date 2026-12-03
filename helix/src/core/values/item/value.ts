@@ -16,13 +16,13 @@ import { normalizeId } from "../../../versions/registry";
  *     .named("Excalibur").enchant("sharpness", 5).modelData(1234);
  *
  *   Selector.nearest().inventory.give(excalibur);           // give ...[components] 1
- *   ctx.if(predicateCheck(dp.predicate("excalibur",         // if predicate ... run ...
+ *   asCaller.if(predicateCheck(dp.predicate("excalibur",         // if predicate ... run ...
  *     Predicate.matchTool(excalibur))), ...);
  */
 export class ItemValue extends ItemBuilder {
   /** The normalized item id with no data/components (`minecraft:diamond`, `#minecraft:planks`). */
   baseId(): string {
-    return baseId(this.s);
+    return baseId(this.state);
   }
 
   /** A new item with only this one's id, dropping its data. */
@@ -32,37 +32,37 @@ export class ItemValue extends ItemBuilder {
 
   /** The `item_model` id set with {@link model}, if any (`minecraft:spyglass`). */
   modelId(): string | undefined {
-    const m = this.s.itemModel;
-    return typeof m === "string" ? normalizeId(m) : m?.id;
+    const model = this.state.itemModel;
+    return typeof model === "string" ? normalizeId(model) : model?.id;
   }
 
   /** A separate copy, so setting it up for one use leaves this item as it was. */
   copy(): ItemValue {
-    const c = new ItemValue(this.s.id);
-    const s = this.s;
-    Object.assign(c.s, s, {
-      enchantments: [...s.enchantments],
-      lore: [...s.lore],
-      canPlaceOn: [...s.canPlaceOn],
-      hiddenTooltips: [...s.hiddenTooltips],
-      extraComponents: [...s.extraComponents],
-      vanilla: [...s.vanilla],
-      removed: [...s.removed],
-      subPredicates: [...s.subPredicates],
-      present: [...s.present],
-      container: s.container && [...s.container],
+    const item = new ItemValue(this.state.id);
+    const state = this.state;
+    Object.assign(item.state, state, {
+      enchantments: [...state.enchantments],
+      lore: [...state.lore],
+      canPlaceOn: [...state.canPlaceOn],
+      hiddenTooltips: [...state.hiddenTooltips],
+      extraComponents: [...state.extraComponents],
+      vanilla: [...state.vanilla],
+      removed: [...state.removed],
+      subPredicates: [...state.subPredicates],
+      present: [...state.present],
+      container: state.container && [...state.container],
     });
-    return c;
+    return item;
   }
 
   /** The name it shows: its custom name, else its item name, if either is set. */
   displayName(): TextComponent | undefined {
-    return this.s.customName ?? this.s.itemName;
+    return this.state.customName ?? this.state.itemName;
   }
 
   /** The count set via {@link count}, if any. */
   getCount(): number | undefined {
-    return this.s.count;
+    return this.state.count;
   }
 
   /**

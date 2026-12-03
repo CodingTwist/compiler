@@ -115,29 +115,29 @@ export class Score<S extends number = number>
     // Scores are integers, so bounds round inward and strict bounds are one step in.
     // Snap float error first, so 0.049 at scale 1000 is 49, not 49.00000000000001.
     const raw = input * this.scale;
-    const v = Math.abs(raw - Math.round(raw)) < 1e-9 ? Math.round(raw) : raw;
-    if (op === "=" && !Number.isInteger(v))
+    const value = Math.abs(raw - Math.round(raw)) < 1e-9 ? Math.round(raw) : raw;
+    if (op === "=" && !Number.isInteger(value))
       throw new Error(
         `Score: ${input} isn't a whole unit at scale ${this.scale}, so it can never be equal - compare a range instead.`,
       );
     const min =
       op === ">"
-        ? Math.floor(v) + 1
+        ? Math.floor(value) + 1
         : op === "=" || op === ">="
-          ? Math.ceil(v)
+          ? Math.ceil(value)
           : undefined;
     const max =
       op === "<"
-        ? Math.ceil(v) - 1
+        ? Math.ceil(value) - 1
         : op === "=" || op === "<="
-          ? Math.floor(v)
+          ? Math.floor(value)
           : undefined;
     return new ScoreRangeNode(this.target, this.objective, new Range(min, max));
   }
 
   /** The explicit `ctx` if given, else the ambient one. */
-  private emitter(ctx?: FunctionContext): EmitContext {
-    const target = ctx ?? currentContext();
+  private emitter(asCaller?: FunctionContext): EmitContext {
+    const target = asCaller ?? currentContext();
     if (!target)
       throw new Error(
         "Score mutation has no active context: call it inside a build()/run()/if() callback, or pass ctx explicitly.",
@@ -149,63 +149,63 @@ export class Score<S extends number = number>
    * `scoreboard players set <this> <value>`, or, given a number view, reads it in at this
    * slot's scale.
    */
-  set(value: number | NbtView, ctx?: FunctionContext): this {
+  set(value: number | NbtView, asCaller?: FunctionContext): this {
     if (typeof value !== "number") {
-      (this.emitter(ctx) as FunctionContext)
+      (this.emitter(asCaller) as FunctionContext)
         .execute()
         .storeResultScore(this)
-        .run((c) =>
-          value.emitGet(c, this.scale === 1 ? undefined : this.scale),
+        .run((asCallerStoring) =>
+          value.emitGet(asCallerStoring, this.scale === 1 ? undefined : this.scale),
         );
       return this;
     }
     const stored = this.stored(value);
-    this.emitter(ctx).emit(scoreLitNode("set", this, stored));
+    this.emitter(asCaller).emit(scoreLitNode("set", this, stored));
     return this;
   }
 
   /** `scoreboard players add <this> <value>`. */
-  add(value: number, ctx?: FunctionContext): this {
+  add(value: number, asCaller?: FunctionContext): this {
     const stored = this.stored(value);
-    this.emitter(ctx).emit(scoreLitNode("add", this, stored));
+    this.emitter(asCaller).emit(scoreLitNode("add", this, stored));
     return this;
   }
 
   /** `scoreboard players remove <this> <value>`. */
-  remove(value: number, ctx?: FunctionContext): this {
+  remove(value: number, asCaller?: FunctionContext): this {
     const stored = this.stored(value);
-    this.emitter(ctx).emit(scoreLitNode("remove", this, stored));
+    this.emitter(asCaller).emit(scoreLitNode("remove", this, stored));
     return this;
   }
 
   /** Takes one off while above zero, for cooldowns and timers ticked down each tick. */
-  countDown(ctx?: FunctionContext): this {
-    (this.emitter(ctx) as FunctionContext)
+  countDown(asCaller?: FunctionContext): this {
+    (this.emitter(asCaller) as FunctionContext)
       .execute()
       .ifScoreMatches(this.unscaled(), Range.atLeast(1))
-      .run((c) => void this.unscaled().remove(1, c));
+      .run((asCallerIf) => void this.unscaled().remove(1, asCallerIf));
     return this;
   }
 
   /** `scoreboard players get <this>`: the score as the command's result. */
-  get(ctx?: FunctionContext): this {
-    this.emitter(ctx).emit(playersNode("get", this));
+  get(asCaller?: FunctionContext): this {
+    this.emitter(asCaller).emit(playersNode("get", this));
     return this;
   }
 
   /** `scoreboard players reset <this>` - un-set this holder's score entirely. */
-  reset(ctx?: FunctionContext): this {
-    this.emitter(ctx).emit(playersNode("reset", this));
+  reset(asCaller?: FunctionContext): this {
+    this.emitter(asCaller).emit(playersNode("reset", this));
     return this;
   }
 
   /** `scoreboard players enable <this>`: lets the holder run `/trigger` on this trigger objective once. */
-  enable(ctx?: FunctionContext): this {
+  enable(asCaller?: FunctionContext): this {
     if (this.objective.kind !== "trigger")
       throw new Error(
         `Objective "${this.objective.getName()}" must be trigger to enable`,
       );
-    this.emitter(ctx).emit(playersNode("enable", this));
+    this.emitter(asCaller).emit(playersNode("enable", this));
     return this;
   }
 
@@ -215,46 +215,46 @@ export class Score<S extends number = number>
    *
    * Emits into the ambient context; pass `ctx` to override. See {@link currentContext}.
    */
-  operation(op: ScoreOperator, other: Score<S>, ctx?: FunctionContext): this {
+  operation(op: ScoreOperator, other: Score<S>, asCaller?: FunctionContext): this {
     this.sameScale(other);
-    this.emitter(ctx).emit(scoreOpNode(this, op, other));
+    this.emitter(asCaller).emit(scoreOpNode(this, op, other));
     return this;
   }
 
   /** `this = other` (`scoreboard players operation ... =`). */
-  assign(other: Score<S>, ctx?: FunctionContext): this {
-    return this.operation("=", other, ctx);
+  assign(other: Score<S>, asCaller?: FunctionContext): this {
+    return this.operation("=", other, asCaller);
   }
   /** `this += other`. (`add` is taken for the literal `scoreboard players add`.) */
-  plus(other: Score<S>, ctx?: FunctionContext): this {
-    return this.operation("+=", other, ctx);
+  plus(other: Score<S>, asCaller?: FunctionContext): this {
+    return this.operation("+=", other, asCaller);
   }
   /** `this -= other`. (`remove` is taken for the literal `scoreboard players remove`.) */
-  minus(other: Score<S>, ctx?: FunctionContext): this {
-    return this.operation("-=", other, ctx);
+  minus(other: Score<S>, asCaller?: FunctionContext): this {
+    return this.operation("-=", other, asCaller);
   }
   /** `this *= other`. */
-  times(other: Score<S>, ctx?: FunctionContext): this {
-    return this.operation("*=", other, ctx);
+  times(other: Score<S>, asCaller?: FunctionContext): this {
+    return this.operation("*=", other, asCaller);
   }
   /** `this /= other` (integer division, floors toward -infinity). */
-  divide(other: Score<S>, ctx?: FunctionContext): this {
-    return this.operation("/=", other, ctx);
+  divide(other: Score<S>, asCaller?: FunctionContext): this {
+    return this.operation("/=", other, asCaller);
   }
   /** `this %= other`. */
-  modulo(other: Score<S>, ctx?: FunctionContext): this {
-    return this.operation("%=", other, ctx);
+  modulo(other: Score<S>, asCaller?: FunctionContext): this {
+    return this.operation("%=", other, asCaller);
   }
   /** `this = min(this, other)` (`<`). */
-  min(other: Score<S>, ctx?: FunctionContext): this {
-    return this.operation("<", other, ctx);
+  min(other: Score<S>, asCaller?: FunctionContext): this {
+    return this.operation("<", other, asCaller);
   }
   /** `this = max(this, other)` (`>`). */
-  max(other: Score<S>, ctx?: FunctionContext): this {
-    return this.operation(">", other, ctx);
+  max(other: Score<S>, asCaller?: FunctionContext): this {
+    return this.operation(">", other, asCaller);
   }
   /** Swap the two scores (`><`). */
-  swap(other: Score<S>, ctx?: FunctionContext): this {
-    return this.operation("><", other, ctx);
+  swap(other: Score<S>, asCaller?: FunctionContext): this {
+    return this.operation("><", other, asCaller);
   }
 }

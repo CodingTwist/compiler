@@ -23,8 +23,8 @@ describe("@On", () => {
     @Module({ name: "buttons" })
     class Buttons {
       @On(Detect.block(AT, PRESSED))
-      pressed(ctx: FunctionContext) {
-        ctx.say("hit");
+      pressed(asCaller: FunctionContext) {
+        asCaller.say("hit");
       }
     }
     @Module({ name: "root", imports: [Buttons] })
@@ -42,8 +42,8 @@ describe("@On", () => {
     @Module({ name: "hum" })
     class Hum {
       @On(Detect.entity(Selector.allPlayers()), { once: false })
-      ambience(ctx: FunctionContext) {
-        ctx.say("hum");
+      ambience(asCaller: FunctionContext) {
+        asCaller.say("hum");
       }
     }
     @Module({ name: "root", imports: [Hum] })
@@ -56,14 +56,14 @@ describe("@On", () => {
 
   it("takes any detector, including a hand-written one", () => {
     // The override point: the pack decides what detection costs, not twine.
-    const cheap: Detector = (c) =>
-      void c.ifEntity(Selector.allPlayers().tag("inside")).ifBlock(AT, PRESSED);
+    const cheap: Detector = (asCaller) =>
+      void asCaller.ifEntity(Selector.allPlayers().tag("inside")).ifBlock(AT, PRESSED);
 
     @Module({ name: "custom" })
     class Custom {
       @On(cheap, { once: false })
-      pressed(ctx: FunctionContext) {
-        ctx.say("hit");
+      pressed(asCaller: FunctionContext) {
+        asCaller.say("hit");
       }
     }
     @Module({ name: "root", imports: [Custom] })
@@ -78,11 +78,11 @@ describe("@On", () => {
     @Module({ name: "mixed", tickEvery: 5 })
     class Mixed {
       @On(Detect.entity(Selector.allPlayers()), { once: false, every: 40 })
-      slow(ctx: FunctionContext) {
-        ctx.say("slow");
+      slow(asCaller: FunctionContext) {
+        asCaller.say("slow");
       }
-      onTick(ctx: FunctionContext) {
-        ctx.say("fast");
+      onTick(asCaller: FunctionContext) {
+        asCaller.say("fast");
       }
     }
     @Module({ name: "root", imports: [Mixed] })
@@ -99,9 +99,9 @@ describe("@On", () => {
     @Module({ name: "named" })
     class Named {
       @On(Detect.block(AT, PRESSED), { own: true })
-      water(ctx: FunctionContext) {
-        ctx.say("one");
-        ctx.say("two");
+      water(asCaller: FunctionContext) {
+        asCaller.say("one");
+        asCaller.say("two");
       }
     }
     @Module({ name: "root", imports: [Named] })
@@ -118,26 +118,26 @@ describe("@On", () => {
     @Module({ name: "puzzle" })
     class Puzzle {
       @On(Detect.block(AT, PRESSED))
-      a(ctx: FunctionContext) {
-        ctx.say("a");
+      a(asCaller: FunctionContext) {
+        asCaller.say("a");
       }
       @On(Detect.block(AT, PRESSED))
-      b(ctx: FunctionContext) {
-        ctx.say("b");
+      b(asCaller: FunctionContext) {
+        asCaller.say("b");
       }
       @On(Detect.entity(Selector.allPlayers()), { once: false })
-      c(ctx: FunctionContext) {
-        ctx.say("c");
+      asCaller(asCaller: FunctionContext) {
+        asCaller.say("c");
       }
       register(dp: Datapack) {
-        dp.public("reset").build((ctx) => rearmEvents(ctx, dp, "puzzle", this));
+        dp.public("reset").build((asCaller) => rearmEvents(asCaller, dp, "puzzle", this));
       }
     }
     @Module({ name: "root", imports: [Puzzle] })
     class Root {}
 
     const { files } = compile(Root);
-    const reset = [...files].find(([p]) => p.endsWith("/reset.mcfunction"))![1];
+    const reset = [...files].find(([path]) => path.endsWith("/reset.mcfunction"))![1];
     expect(reset).toContain("scoreboard players set #puzzle.a events 0");
     expect(reset).toContain("scoreboard players set #puzzle.b events 0");
     // `once: false` allocated no latch, so there is nothing to clear.
@@ -148,8 +148,8 @@ describe("@On", () => {
     @Module({ name: "area", area: true })
     class Area {
       @On(Detect.block(AT, PRESSED))
-      pressed(ctx: FunctionContext) {
-        ctx.say("hit");
+      pressed(asCaller: FunctionContext) {
+        asCaller.say("hit");
       }
     }
     @Module({ name: "root", imports: [Area] })
@@ -168,7 +168,7 @@ describe("handler groups", () => {
       super();
     }
     registerHandlers() {
-      this.on("hit", Detect.block(AT, PRESSED), (c) => c.say(this.msg));
+      this.on("hit", Detect.block(AT, PRESSED), (asCaller) => asCaller.say(this.msg));
     }
   }
 
@@ -189,8 +189,8 @@ describe("handler groups", () => {
 
   it("rearm throws on a key the group has no handler for", () => {
     class Rearming extends Poll {
-      tryRearm(ctx: FunctionContext, dp: Datapack, keys: string[]) {
-        this.rearm(ctx, dp, "mod", keys);
+      tryRearm(asCaller: FunctionContext, dp: Datapack, keys: string[]) {
+        this.rearm(asCaller, dp, "mod", keys);
       }
     }
     const group = new Rearming("g", "x");
@@ -205,9 +205,9 @@ describe("handler groups", () => {
       readonly ns = "hum";
       registerHandlers() {
         // Two commands, since a one-command function is inlined.
-        const hum = (c: FunctionContext) => {
-          c.say("hmm");
-          c.say("mm");
+        const hum = (asCaller: FunctionContext) => {
+          asCaller.say("hmm");
+          asCaller.say("mm");
         };
         this.every(20, hum, { own: "hum" });
       }
@@ -232,20 +232,20 @@ describe("generated rearm", () => {
     @Module({ name: "puzzle" })
     class Puzzle {
       @On(Detect.block(AT, PRESSED))
-      solved(ctx: FunctionContext) {
-        ctx.say("solved");
+      solved(asCaller: FunctionContext) {
+        asCaller.say("solved");
       }
       @On(Detect.block(AT, PRESSED), { once: false })
-      polled(ctx: FunctionContext) {
-        ctx.say("polled");
+      polled(asCaller: FunctionContext) {
+        asCaller.say("polled");
       }
     }
     @Module({ name: "root", imports: [Puzzle] })
     class Root {}
 
     const { files } = compile(Root);
-    const rearm = [...files].find(([p]) =>
-      p.endsWith("puzzle/rearm.mcfunction"),
+    const rearm = [...files].find(([path]) =>
+      path.endsWith("puzzle/rearm.mcfunction"),
     )![1];
 
     expect(rearm).toContain("scoreboard players set #puzzle.solved events 0");
@@ -257,15 +257,15 @@ describe("generated rearm", () => {
     @Module({ name: "quiet" })
     class Quiet {
       @On(Detect.block(AT, PRESSED), { once: false })
-      polled(ctx: FunctionContext) {
-        ctx.say("polled");
+      polled(asCaller: FunctionContext) {
+        asCaller.say("polled");
       }
     }
     @Module({ name: "root", imports: [Quiet] })
     class Root {}
 
     expect(
-      [...compile(Root).files.keys()].some((p) => p.includes("quiet/rearm")),
+      [...compile(Root).files.keys()].some((path) => path.includes("quiet/rearm")),
     ).toBe(false);
   });
 });

@@ -20,10 +20,10 @@ export class ScoreVec3Ops<S extends number = number> {
   }
 
   /** `this = other` (component-wise `=`). */
-  assign(other: ScoreVec3Ops<S>, ctx?: FunctionContext): this {
-    this.x.assign(other.x, ctx);
-    this.y.assign(other.y, ctx);
-    this.z.assign(other.z, ctx);
+  assign(other: ScoreVec3Ops<S>, asCaller?: FunctionContext): this {
+    this.x.assign(other.x, asCaller);
+    this.y.assign(other.y, asCaller);
+    this.z.assign(other.z, asCaller);
     return this;
   }
 
@@ -31,47 +31,47 @@ export class ScoreVec3Ops<S extends number = number> {
   protected each(
     op: ExprOp,
     rhs: (axis: 0 | 1 | 2) => Score,
-    ctx?: FunctionContext,
+    asCaller?: FunctionContext,
   ): this {
-    this.components.forEach((c, axis) =>
-      emitScoreExpr(c, opE(op, scoreE(c), scoreE(rhs(axis as 0 | 1 | 2))), ctx),
+    this.components.forEach((score, axis) =>
+      emitScoreExpr(score, opE(op, scoreE(score), scoreE(rhs(axis as 0 | 1 | 2))), asCaller),
     );
     return this;
   }
 
   /** `k` as a score: itself, or a literal set once into `#_k` rather than per axis. */
-  protected slot(k: Score | number, ctx?: FunctionContext): Score {
-    if (typeof k !== "number") return k;
-    const s = this.x.objective.score(ScoreTarget("#_k"));
-    emitScoreExpr(s, litE(k), ctx);
-    return s;
+  protected slot(factor: Score | number, asCaller?: FunctionContext): Score {
+    if (typeof factor !== "number") return factor;
+    const score = this.x.objective.score(ScoreTarget("#_k"));
+    emitScoreExpr(score, litE(factor), asCaller);
+    return score;
   }
 
   /** `this += other`. */
-  add(other: ScoreVec3Ops, ctx?: FunctionContext): this {
-    return this.each("add", (axis) => other.components[axis], ctx);
+  add(other: ScoreVec3Ops, asCaller?: FunctionContext): this {
+    return this.each("add", (axis) => other.components[axis], asCaller);
   }
 
   /** `this -= other`. */
-  sub(other: ScoreVec3Ops, ctx?: FunctionContext): this {
-    return this.each("sub", (axis) => other.components[axis], ctx);
+  sub(other: ScoreVec3Ops, asCaller?: FunctionContext): this {
+    return this.each("sub", (axis) => other.components[axis], asCaller);
   }
 
   /** Scale every axis by `k` (`*=`). */
-  scale(k: Score | number, ctx?: FunctionContext): this {
-    const s = this.slot(k, ctx);
-    return this.each("mul", () => s, ctx);
+  scale(factor: Score | number, asCaller?: FunctionContext): this {
+    const score = this.slot(factor, asCaller);
+    return this.each("mul", () => score, asCaller);
   }
 
   /** Divide every axis by `k` (`/=`, integer floor). */
-  divide(k: Score | number, ctx?: FunctionContext): this {
-    const s = this.slot(k, ctx);
-    return this.each("div", () => s, ctx);
+  divide(divisor: Score | number, asCaller?: FunctionContext): this {
+    const score = this.slot(divisor, asCaller);
+    return this.each("div", () => score, asCaller);
   }
 
   /** Clamp every axis into `[lo, hi]` (`< hi` then `> lo`). */
-  clamp(lo: Score, hi: Score, ctx?: FunctionContext): this {
-    for (const c of this.components) clampScore(c, lo, hi, ctx);
+  clamp(lo: Score, hi: Score, asCaller?: FunctionContext): this {
+    for (const score of this.components) clampScore(score, lo, hi, asCaller);
     return this;
   }
 
@@ -79,22 +79,22 @@ export class ScoreVec3Ops<S extends number = number> {
    * Dot product into `out`, as one expression. Uses an internal temp, so no scratch slot
    * needed.
    */
-  dot(other: ScoreVec3Ops, out: Score, ctx?: FunctionContext): Score {
+  dot(other: ScoreVec3Ops, out: Score, asCaller?: FunctionContext): Score {
     emitScoreExpr(
       out,
       opE(
         "add",
-        ...this.components.map((c, axis) =>
-          opE("mul", scoreE(c), scoreE(other.components[axis])),
+        ...this.components.map((score, axis) =>
+          opE("mul", scoreE(score), scoreE(other.components[axis])),
         ),
       ),
-      ctx,
+      asCaller,
     );
     return out;
   }
 
   /** Squared length `|v|^2 = v·v` (into `out`). */
-  lengthSquared(out: Score, ctx?: FunctionContext): Score {
-    return this.dot(this, out, ctx);
+  lengthSquared(out: Score, asCaller?: FunctionContext): Score {
+    return this.dot(this, out, asCaller);
   }
 }

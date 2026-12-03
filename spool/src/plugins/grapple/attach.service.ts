@@ -24,42 +24,42 @@ interface AttachDeps {
  * length,
  * gives the player and anchor a shared id, and tags the player `grappling`.
  */
-export function createAttachService(d: AttachDeps) {
-  const scratch = swingScratch(d.scratch);
+export function createAttachService(deps: AttachDeps) {
+  const scratch = swingScratch(deps.scratch);
 
   return {
     /** Latches the executing player onto the fresh anchor. Run as and at the player. */
-    latch(ctx: FunctionContext): void {
+    latch(asPlayer: FunctionContext): void {
       // Fix the swing radius = current distance^2 to the anchor, seeding prev-pos.
-      d.repo.readPos(ctx, d.selectors.self(), scratch.pos);
-      fixRopeLength(d, scratch);
+      deps.repo.readPos(asPlayer, deps.selectors.self(), scratch.pos);
+      fixRopeLength(deps, scratch);
 
       // Stamp a fresh shared id on the player and its anchor.
-      d.consts.nextId.add(1);
-      d.repo.id.score(d.selectors.self()).assign(d.consts.nextId);
-      ctx
+      deps.consts.nextId.add(1);
+      deps.repo.id.score(deps.selectors.self()).assign(deps.consts.nextId);
+      asPlayer
         .execute()
-        .as(d.selectors.freshAnchor())
-        .run((a) => d.repo.id.score(a.self).assign(d.consts.nextId, a));
+        .as(deps.selectors.freshAnchor())
+        .run((asAnchor) => deps.repo.id.score(asAnchor.self).assign(deps.consts.nextId, asAnchor));
 
       // Tag the player, then clear the temporary summon tag. The swing service draws the
       // rope.
-      d.selectors.self().tags.add("grappling");
+      deps.selectors.self().tags.add("grappling");
       // Zero gravity while swinging (removed in `stop`). See `tuning.ts`.
       if (ZERO_GRAVITY) {
-        ctx
+        asPlayer
           .attribute()
           .modifierAddAddMultipliedTotal(
-            d.selectors.self(),
+            deps.selectors.self(),
             Attribute.GRAVITY,
             GRAVITY_MODIFIER_ID,
             -1,
           );
       }
-      d.selectors.freshAnchor().tags.remove("grapple._new");
+      deps.selectors.freshAnchor().tags.remove("grapple._new");
 
       if (DEBUG) {
-        d.selectors
+        deps.selectors
           .self()
           .sendMessage("[grapple] hooked - swinging (watch the action bar)");
       }

@@ -9,124 +9,124 @@ const AIR = Block.tag(BLOCK_TAGS.AIR);
 const PROBE_DEPTH = 5;
 
 /** Reads the executing body's position and yaw. */
-export function readBody(s: LimbState, ctx: FunctionContext): void {
-  s.body.set(ctx.self.pos, { ctx });
-  s.yaw.set(ctx.self.rotation.yaw, ctx);
-  math`sin(${s.yaw} * ${Math.PI / 180})`.into(s.sin, ctx);
-  math`cos(${s.yaw} * ${Math.PI / 180})`.into(s.cos, ctx);
+export function readBody(state: LimbState, asRoot: FunctionContext): void {
+  state.body.set(asRoot.self.pos, { ctx: asRoot });
+  state.yaw.set(asRoot.self.rotation.yaw, asRoot);
+  math`sin(${state.yaw} * ${Math.PI / 180})`.into(state.sin, asRoot);
+  math`cos(${state.yaw} * ${Math.PI / 180})`.into(state.cos, asRoot);
 }
 
 /** Writes the world point at `local` (like `^ ^ ^`) from the body into `into`. */
 export function toWorld(
-  s: LimbState,
-  ctx: FunctionContext,
+  state: LimbState,
+  asRoot: FunctionContext,
   [left, up, fwd]: Local,
   into: ScoreVec3,
 ): void {
-  math`${s.body.x} + ${s.cos} * ${left} - ${s.sin} * ${fwd}`.into(into.x, ctx);
-  math`${s.body.y} + ${up}`.into(into.y, ctx);
-  math`${s.body.z} + ${s.sin} * ${left} + ${s.cos} * ${fwd}`.into(into.z, ctx);
+  math`${state.body.x} + ${state.cos} * ${left} - ${state.sin} * ${fwd}`.into(into.x, asRoot);
+  math`${state.body.y} + ${up}`.into(into.y, asRoot);
+  math`${state.body.z} + ${state.sin} * ${left} + ${state.cos} * ${fwd}`.into(into.z, asRoot);
 }
 
-/** Writes world point `p` into {@link LimbState.local}: measured from the rig's seat, on world axes. */
-function toLocal(s: LimbState, ctx: FunctionContext, p: ScoreVec3): void {
-  math`${p} - ${s.body}`.into(s.local, ctx);
-  s.local.y.remove(s.opts.mountY ?? 0, ctx);
+/** Writes world point `point` into {@link LimbState.local}: measured from the rig's seat, on world axes. */
+function toLocal(state: LimbState, asRoot: FunctionContext, point: ScoreVec3): void {
+  math`${point} - ${state.body}`.into(state.local, asRoot);
+  state.local.y.remove(state.opts.mountY ?? 0, asRoot);
 }
 
 /** Counts each group's stepping legs and counts down their holds, for the gait gate. */
-export function countSteps(s: LimbState, ctx: FunctionContext): void {
-  s.stepping.forEach((g) => g.set(0, ctx));
-  s.held.forEach((h) => ctx.if(h.atLeast(1), (c) => h.remove(1, c)));
-  s.opts.legs.forEach((leg, i) =>
-    ctx.if(s.legs[i].clock.atLeast(1), (c) => s.stepping[leg.group].add(1, c)),
+export function countSteps(state: LimbState, asRoot: FunctionContext): void {
+  state.stepping.forEach((count) => count.set(0, asRoot));
+  state.held.forEach((hold) => asRoot.if(hold.atLeast(1), (asRootCounting) => hold.remove(1, asRootCounting)));
+  state.opts.legs.forEach((leg, legIndex) =>
+    asRoot.if(state.legs[legIndex].clock.atLeast(1), (asRootCounting) => state.stepping[leg.group].add(1, asRootCounting)),
   );
 }
 
 /** Puts every foot at its rest point, the first time a body is seen. */
-export function plant(s: LimbState, ctx: FunctionContext): void {
-  s.opts.legs.forEach((leg, i) => {
-    toWorld(s, ctx, leg.rest, s.legs[i].foot);
+export function plant(state: LimbState, asRoot: FunctionContext): void {
+  state.opts.legs.forEach((leg, legIndex) => {
+    toWorld(state, asRoot, leg.rest, state.legs[legIndex].foot);
     // Set, since an unset score fails `matches 0`.
-    s.legs[i].clock.set(0, ctx);
+    state.legs[legIndex].clock.set(0, asRoot);
   });
 }
 
 /**
  * `probe_<leg>`: finds the ground under the leg's rest point and starts a step there.
  * A rest point over a drop deeper than the probe starts nothing, so the foot stays put.
- * Called from {@link step}, which leaves the world rest point in `world` and the drift^2 in `w`.
+ * Called from {@link step}, which leaves the world rest point in `world` and the drift^2 in `scratch`.
  */
 export function buildProbe(
-  s: LimbState,
-  ctx: FunctionContext,
-  i: number,
+  state: LimbState,
+  asRoot: FunctionContext,
+  legIndex: number,
 ): void {
-  const { group } = s.opts.legs[i];
-  const leg = s.legs[i];
-  const loc = s.locator;
-  const reach = s.opts.overshoot ?? s.opts.stride ?? 0.9;
+  const { group } = state.opts.legs[legIndex];
+  const leg = state.legs[legIndex];
+  const loc = state.locator;
+  const reach = state.opts.overshoot ?? state.opts.stride ?? 0.9;
   // Past the rest point along the drift, or a walking body outruns feet that land where it was.
-  math`${s.world.x} + (${s.world.x} - ${leg.foot.x}) * ${reach} / sqrt(${s.w})`.into(
-    s.world.x,
-    ctx,
+  math`${state.world.x} + (${state.world.x} - ${leg.foot.x}) * ${reach} / sqrt(${state.scratch})`.into(
+    state.world.x,
+    asRoot,
   );
-  math`${s.world.z} + (${s.world.z} - ${leg.foot.z}) * ${reach} / sqrt(${s.w})`.into(
-    s.world.z,
-    ctx,
+  math`${state.world.z} + (${state.world.z} - ${leg.foot.z}) * ${reach} / sqrt(${state.scratch})`.into(
+    state.world.z,
+    asRoot,
   );
-  math`${s.body.y} + 2`.into(s.world.y, ctx);
-  loc.moveTo(ctx, s.world);
-  for (let n = 0; n < PROBE_DEPTH; n++)
-    ctx
+  math`${state.body.y} + 2`.into(state.world.y, asRoot);
+  loc.moveTo(asRoot, state.world);
+  for (let depth = 0; depth < PROBE_DEPTH; depth++)
+    asRoot
       .execute()
       .at(loc.selector())
       .ifBlock(Pos.rel(0, -1, 0), AIR)
       .run(() => void loc.selector().pos.set(Pos.rel(0, -1, 0)));
-  ctx
+  asRoot
     .execute()
     .at(loc.selector())
     .unlessBlock(Pos.rel(0, -1, 0), AIR)
-    .run((b) => {
-      loc.read(b, leg.to);
-      math`floor(${leg.to.y})`.into(leg.to.y, b);
-      leg.from.assign(leg.foot, b);
-      leg.clock.set(s.opts.stepPolls ?? 3, b);
-      s.stepping[group].add(1, b);
+    .run((asRootGrounded) => {
+      loc.read(asRootGrounded, leg.to);
+      math`floor(${leg.to.y})`.into(leg.to.y, asRootGrounded);
+      leg.from.assign(leg.foot, asRootGrounded);
+      leg.clock.set(state.opts.stepPolls ?? 3, asRootGrounded);
+      state.stepping[group].add(1, asRootGrounded);
     });
 }
 
 /** Starts the leg's step if its foot has drifted and the other group is planted, then moves a stepping foot. */
 export function step(
-  s: LimbState,
-  ctx: FunctionContext,
-  i: number,
+  state: LimbState,
+  asRoot: FunctionContext,
+  legIndex: number,
   probe: FunctionRef,
 ): void {
-  const { rest, group } = s.opts.legs[i];
-  const { foot, from, to, clock } = s.legs[i];
-  const stride = s.opts.stride ?? 0.9;
-  const polls = s.opts.stepPolls ?? 3;
-  const lift = s.opts.lift ?? 0.4;
-  toWorld(s, ctx, rest, s.world);
-  const { w } = s;
-  math`(${foot.x} - ${s.world.x}) * (${foot.x} - ${s.world.x}) + (${foot.z} - ${s.world.z}) * (${foot.z} - ${s.world.z})`.into(
-    w,
-    ctx,
+  const { rest, group } = state.opts.legs[legIndex];
+  const { foot, from, to, clock } = state.legs[legIndex];
+  const stride = state.opts.stride ?? 0.9;
+  const polls = state.opts.stepPolls ?? 3;
+  const lift = state.opts.lift ?? 0.4;
+  toWorld(state, asRoot, rest, state.world);
+  const { scratch } = state;
+  math`(${foot.x} - ${state.world.x}) * (${foot.x} - ${state.world.x}) + (${foot.z} - ${state.world.z}) * (${foot.z} - ${state.world.z})`.into(
+    scratch,
+    asRoot,
   );
   const free = and(
     clock.equal(0),
-    s.stepping[1 - group].equal(0),
-    not(s.held[group].atLeast(1)),
+    state.stepping[1 - group].equal(0),
+    not(state.held[group].atLeast(1)),
   );
-  ctx.if(and(free, w.greaterThan(stride * stride)), () => probe.run());
-  ctx.if(clock.atLeast(1), (c) => {
-    clock.remove(1, c);
-    math`(${polls} - ${clock}) / ${polls}`.into(w, c);
-    math`${from} + (${to} - ${from}) * ${w}`.into(foot, c);
-    math`${foot.y} + ${lift} * sin(${w} * ${Math.PI})`.into(foot.y, c);
+  asRoot.if(and(free, scratch.greaterThan(stride * stride)), () => probe.run());
+  asRoot.if(clock.atLeast(1), (asRootStepping) => {
+    clock.remove(1, asRootStepping);
+    math`(${polls} - ${clock}) / ${polls}`.into(scratch, asRootStepping);
+    math`${from} + (${to} - ${from}) * ${scratch}`.into(foot, asRootStepping);
+    math`${foot.y} + ${lift} * sin(${scratch} * ${Math.PI})`.into(foot.y, asRootStepping);
     // Landed: sit out the next poll, or this group, checked first, would always step again first.
-    c.if(clock.equal(0), (l) => s.held[group].set(2, l));
+    asRootStepping.if(clock.equal(0), (asRootLanded) => state.held[group].set(2, asRootLanded));
   });
-  toLocal(s, ctx, foot);
+  toLocal(state, asRoot, foot);
 }

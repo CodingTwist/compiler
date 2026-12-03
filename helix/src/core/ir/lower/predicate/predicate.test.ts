@@ -20,15 +20,15 @@ import { v1_20_1, v26_3 } from "../../../../versions/profiles";
 
 describe("Predicate builder", () => {
   it("renders scoreValue as value_check before 26.3 and int_value_check since", () => {
-    const p = Predicate.scoreValue(
+    const predicate = Predicate.scoreValue(
       new Objective("obj").score(ScoreTarget("#x")),
       1,
     );
-    expect(predicateJson(p, v1_21_4)).toMatchObject({
+    expect(predicateJson(predicate, v1_21_4)).toMatchObject({
       condition: "minecraft:value_check",
       range: 1,
     });
-    expect(predicateJson(p, v26_3)).toMatchObject({
+    expect(predicateJson(predicate, v26_3)).toMatchObject({
       type: "minecraft:int_value_check",
       test: 1,
     });
@@ -41,11 +41,11 @@ describe("Predicate builder", () => {
   });
 
   it("renders an entity_properties check with an embedded NBT match", () => {
-    const p = Predicate.entity({
+    const predicate = Predicate.entity({
       type: "zombie",
       nbt: Nbt({ SleepTimer: Short(100) }),
     });
-    expect(predicateJson(p, v1_21_4)).toEqual({
+    expect(predicateJson(predicate, v1_21_4)).toEqual({
       condition: "minecraft:entity_properties",
       entity: "this",
       predicate: {
@@ -77,8 +77,8 @@ describe("Predicate builder", () => {
   });
 
   it("renders entity_scores bounds", () => {
-    const p = Predicate.scores({ kills: { min: 5 }, deaths: 0 });
-    expect(predicateJson(p, v1_21_4)).toEqual({
+    const predicate = Predicate.scores({ kills: { min: 5 }, deaths: 0 });
+    expect(predicateJson(predicate, v1_21_4)).toEqual({
       condition: "minecraft:entity_scores",
       entity: "this",
       scores: { kills: { min: 5, max: undefined }, deaths: 0 },
@@ -176,8 +176,8 @@ describe("predicateCheck in ctx.if", () => {
   function env() {
     const dp = new Datapack("mypack", v1_21_4);
     const dispatcher = new Dispatcher(createHandlerMap());
-    const ctx = new CodegenContext(dp, dispatcher);
-    return { dp, dispatcher, ctx };
+    const codegen = new CodegenContext(dp, dispatcher);
+    return { dp, dispatcher, ctx: codegen };
   }
 
   it("compiles to `execute if predicate <id> run ...`", () => {

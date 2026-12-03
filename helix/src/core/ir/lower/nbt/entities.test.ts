@@ -109,11 +109,11 @@ describe("entity NBT schemas", () => {
   });
 
   it("renders a Display through the block_display schema, children as passengers", () => {
-    const d = Display(Block.STONE)
+    const display = Display(Block.STONE)
       .add(Block.OAK_PLANKS, { translation: [0, 1, 0] })
       .named("cog");
-    expect(d.toNbt().entity).toBe("minecraft:block_display");
-    expect(renderValue(d.toNbt(), v26_2)).toContain(
+    expect(display.toNbt().entity).toBe("minecraft:block_display");
+    expect(renderValue(display.toNbt(), v26_2)).toContain(
       `Tags:["cog","cog_0"],Passengers:[{block_state:`,
     );
   });
@@ -132,39 +132,39 @@ describe("entity NBT schemas", () => {
   });
 
   it("rides an interaction hitbox on the root, sized from the model bounds", () => {
-    const d = Display(Block.STONE)
+    const display = Display(Block.STONE)
       .add(Block.STONE, { translation: [0, 3, 2] })
       .named("boss")
       .hitbox();
     // bounds are 1 x 4 x 3 -> width = max(x,z) = 3, height = y = 4.
-    expect(renderValue(d.toNbt(), v26_2)).toContain(
+    expect(renderValue(display.toNbt(), v26_2)).toContain(
       `{width:3.0f,height:4.0f,response:1b,Tags:["boss","boss_hitbox"],id:"minecraft:interaction"}`,
     );
-    expect(d.hitboxSelector().toString()).toBe(
+    expect(display.hitboxSelector().toString()).toBe(
       "@e[tag=boss_hitbox,type=minecraft:interaction]",
     );
     // The hitbox is not an animatable member - only the two displays are.
-    expect(d.members()).toHaveLength(2);
+    expect(display.members()).toHaveLength(2);
   });
 
   it("limits the hitbox selector to an absolute summon position", () => {
-    const d = Display(Block.STONE)
+    const display = Display(Block.STONE)
       .named("boss")
       .hitbox(1, 1)
       .at(Pos(10.5, 64, 40.5));
-    expect(d.hitboxSelector().toString()).toBe(
+    expect(display.hitboxSelector().toString()).toBe(
       "@e[x=10.5,y=64,z=40.5,distance=..1,tag=boss_hitbox,type=minecraft:interaction]",
     );
   });
 
   it("kills every member with one typed kill per entity type", () => {
-    const d = Display.item(Item.NETHERITE_SWORD)
+    const display = Display.item(Item.NETHERITE_SWORD)
       .add(Block.STONE)
       .add(Block.DIRT)
       .named("rig")
       .hitbox(1, 1);
     const dp = new Datapack("p", v26_2);
-    dp.public("clear").build((c) => d.killAll(c));
+    dp.public("clear").build((asCaller) => display.killAll(asCaller));
     expect(buildDatapack(dp).get("data/p/function/clear.mcfunction")).toBe(
       [
         "kill @e[tag=rig,type=minecraft:item_display]",
@@ -172,33 +172,33 @@ describe("entity NBT schemas", () => {
         "kill @e[tag=rig,type=minecraft:interaction]",
       ].join("\n"),
     );
-    expect(d.notExist.selector.toString()).toBe(
+    expect(display.notExist.selector.toString()).toBe(
       "@e[tag=rig_0,type=minecraft:item_display]",
     );
   });
 
   it("shifts every member by the group offset, leaving the hitbox anchored", () => {
-    const d = Display(Block.STONE, { translation: [0, 0.5, 0] })
+    const display = Display(Block.STONE, { translation: [0, 0.5, 0] })
       .add(Block.STONE, { translation: [0, 2, 0] })
       .named("rig")
       .offset([0, -1.5, 0])
       .hitbox(1, 1);
-    const out = renderValue(d.toNbt(), v26_2);
+    const out = renderValue(display.toNbt(), v26_2);
     expect(out).toContain("translation:[0.0f,-1.0f,0.0f]"); // root: 0.5 - 1.5
     expect(out).toContain("translation:[0.0f,0.5f,0.0f]"); // child: 2 - 1.5
     expect(out).toContain("width:1.0f,height:1.0f");
   });
 
   it("carries interpolation defaults onto every display member", () => {
-    const d = Display(Block.STONE).interpolation(4).teleportDuration(6);
-    expect(renderValue(d.toNbt(), v26_2)).toContain(
+    const display = Display(Block.STONE).interpolation(4).teleportDuration(6);
+    expect(renderValue(display.toNbt(), v26_2)).toContain(
       "interpolation_duration:4,teleport_duration:6",
     );
   });
 
   it("Display.kill: one typed scan for the root, members killed as its passengers", () => {
     const dp = new Datapack("test", v1_21_4);
-    dp.public("f").build((ctx) => Display(Block.STONE).named("cog").kill(ctx));
+    dp.public("f").build((asCaller) => Display(Block.STONE).named("cog").kill(asCaller));
     dp.report();
     expect(dp.files.get("f")).toBe(
       "execute as @e[tag=cog_0,type=minecraft:block_display] run function test:zzzprivate/f/exec_0",
@@ -211,8 +211,8 @@ describe("entity NBT schemas", () => {
 
 describe("fields that moved to every entity", () => {
   it("keeps a marker's data on both sides of 1.21.5", () => {
-    const m = Marker({ data: { name: "x" } });
-    expect(renderValue(m, v1_21_4)).toBe('{data:{name:"x"}}');
-    expect(renderValue(m, v26_2)).toBe('{data:{name:"x"}}');
+    const marker = Marker({ data: { name: "x" } });
+    expect(renderValue(marker, v1_21_4)).toBe('{data:{name:"x"}}');
+    expect(renderValue(marker, v26_2)).toBe('{data:{name:"x"}}');
   });
 });

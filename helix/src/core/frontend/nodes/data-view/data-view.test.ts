@@ -66,13 +66,13 @@ describe("item lists", () => {
 
   it("reads and writes a block's items, and checks and stores into them", () => {
     const out = text(
-      pack((ctx) => {
-        const items = ctx.block(Pos.here()).items();
+      pack((asCaller) => {
+        const items = asCaller.block(Pos.here()).items();
         items.append(bag().mag);
         items.append(bag().mag.index(0));
-        ctx.if(
+        asCaller.if(
           items.slot(3).exists(),
-          () => void items.slot(3).count.set(ctx.let()),
+          () => void items.slot(3).count.set(asCaller.let()),
         );
       }),
     );
@@ -98,7 +98,7 @@ describe("held item data", () => {
     const out = text(
       pack(() =>
         Bow.in(Selector.self(), Slot.OFFHAND).edit(
-          (d) => void d.mag.slot(6).remove(),
+          (data) => void data.mag.slot(6).remove(),
         ),
       ),
     );
@@ -113,7 +113,7 @@ describe("held item data", () => {
   it("reads and writes an item in a container block's slot", () => {
     const out = text(
       pack(() =>
-        Bow.in(Pos.here(), Slot.container(10)).edit((d) => void d.pick.set(2)),
+        Bow.in(Pos.here(), Slot.container(10)).edit((data) => void data.pick.set(2)),
       ),
     );
     expect(out.split("\n")).toEqual([
@@ -138,8 +138,8 @@ describe("held item data", () => {
     const hand = Bow.in(Selector.self(), Slot.MAINHAND);
     const out = text(
       pack(
-        (ctx) =>
-          void ctx.if(hand.is({ pick: 1 }), () => void hand.set({ pick: 2 })),
+        (asCaller) =>
+          void asCaller.if(hand.is({ pick: 1 }), () => void hand.set({ pick: 2 })),
       ),
     );
     expect(out).toBe(
@@ -162,8 +162,8 @@ describe("item slots", () => {
     const hand = Selector.self().slot(Slot.MAINHAND);
     const out = text(
       pack(
-        (ctx) =>
-          void ctx.if(
+        (asCaller) =>
+          void asCaller.if(
             hand.lacks(Item.BOW),
             () => void hand.enchant(Id("t:x") as never, 2),
           ),
@@ -179,7 +179,7 @@ describe("item slots", () => {
     const hand = Selector.self().slot(Slot.MAINHAND);
     const out = text(
       pack(
-        (ctx) => void ctx.if(box.has(Item.ANY), () => void hand.replace(box)),
+        (asCaller) => void asCaller.if(box.has(Item.ANY), () => void hand.replace(box)),
       ),
     );
     expect(out).toBe(
@@ -197,15 +197,15 @@ describe("item slots", () => {
 describe("HeldData.switch", () => {
   it("checks every value but the first, which runs for no match", () => {
     const files = pack(() =>
-      Bow.in(Selector.self(), Slot.MAINHAND).switch("pick", [0, 1, 2], (k, c) =>
-        c.say(`k${k}`),
+      Bow.in(Selector.self(), Slot.MAINHAND).switch("pick", [0, 1, 2], (pick, asCaller) =>
+        asCaller.say(`k${pick}`),
       ),
     );
     const all = [...files.values()].join("\n");
     expect(all).toContain("custom_data~{pick:1}");
     expect(all).toContain("custom_data~{pick:2}");
     expect(all).not.toContain("custom_data~{pick:0}");
-    for (const k of [0, 1, 2]) expect(all).toContain(`say k${k}`);
+    for (const pick of [0, 1, 2]) expect(all).toContain(`say k${pick}`);
   });
 });
 
@@ -226,8 +226,8 @@ describe("nested fields and lists", () => {
   it("forEach runs the body once per element and leaves the list alone", () => {
     const sim = new Sim(
       pack(() =>
-        game().nums.forEach((c, n) =>
-          c.storage(new Storage("t:out")).append(NbtPath("seen"), n.ref()),
+        game().nums.forEach((asCaller, num) =>
+          asCaller.storage(new Storage("t:out")).append(NbtPath("seen"), num.ref()),
         ),
       ),
     );
@@ -241,14 +241,14 @@ describe("nested fields and lists", () => {
   it("nested forEach walks separate copies; elements have typed fields", () => {
     const out = [
       ...pack(() =>
-        game().players.forEach((_, p) => {
-          p.hp.set(20);
+        game().players.forEach((_, player) => {
+          player.hp.set(20);
           game().nums.forEach(() => {});
         }),
       ).entries(),
     ]
-      .filter(([k]) => k.endsWith(".mcfunction"))
-      .map(([, v]) => v)
+      .filter(([file]) => file.endsWith(".mcfunction"))
+      .map(([, content]) => content)
       .join("\n");
     expect(out).toContain("helix:each f_0");
     expect(out).toContain("helix:each f_1");

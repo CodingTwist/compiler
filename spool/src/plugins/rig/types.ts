@@ -11,7 +11,7 @@ import type {
 /** Creates and builds a function. */
 export type RigFn = (
   name: string,
-  body: (ctx: FunctionContext) => void,
+  body: (asCaller: FunctionContext) => void,
   opts?: { public?: boolean },
 ) => FunctionRef;
 
@@ -33,7 +33,7 @@ export interface Rig {
   readonly roots: Selector;
   /** Summons the model here and mounts it on `vehicle`, then runs `mounted` as the vehicle. */
   summonOn(
-    ctx: FunctionContext,
+    asCaller: FunctionContext,
     vehicle: () => Selector,
     mounted?: FunctionRef,
   ): void;
@@ -42,27 +42,27 @@ export interface Rig {
    *
    * Riders that aren't part of the model, like limb bones, move to the new root.
    */
-  replace(ctx: FunctionContext, mounted?: FunctionRef): void;
+  replace(asVehicle: FunctionContext, mounted?: FunctionRef): void;
   /** Turns the executing vehicle's rig to its yaw. Pitch is never copied, since it tilts the model. */
-  face(ctx: FunctionContext): void;
+  face(asVehicle: FunctionContext): void;
   /** Turns a hit on the executing vehicle's rig hitbox into damage on the vehicle. The model needs a hitbox. */
-  relayHits(ctx: FunctionContext, relay: Relay): void;
+  relayHits(asVehicle: FunctionContext, relay: Relay): void;
   /** Marks every rig as orphaned; {@link claim} clears live ones before {@link sweep}. */
-  markOrphans(ctx: FunctionContext): void;
+  markOrphans(asServer: FunctionContext): void;
   /** Clears the orphan mark on the executing vehicle's rig. */
-  claim(ctx: FunctionContext): void;
+  claim(asVehicle: FunctionContext): void;
   /** Kills every rig still marked orphaned. */
-  sweep(ctx: FunctionContext): void;
+  sweep(asServer: FunctionContext): void;
   /**
-   * Merges `pose(i)` onto each of `members`, interpolated over `duration` ticks.
+   * Merges `pose(member)` onto each of `members`, interpolated over `duration` ticks.
    *
    * Run as the vehicle, or pass `self` to pick vehicles. Walks passengers so only that rig is touched.
    */
   pose(
-    ctx: FunctionContext,
+    asVehicle: FunctionContext,
     self: Selector | undefined,
     members: readonly number[],
-    pose: (i: number) => Transform,
+    pose: (member: number) => Transform,
     duration: number,
   ): void;
 }

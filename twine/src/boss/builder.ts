@@ -10,7 +10,7 @@ import { defineModule } from "../core/module.decorator";
 import { BossModule } from "./module";
 
 /** Commands emitted into a generated function. */
-export type BossBody = (ctx: FunctionContext) => void;
+export type BossBody = (asCaller: FunctionContext) => void;
 
 /** The seven vanilla bossbar colours. */
 export type BossbarColor =
@@ -78,9 +78,9 @@ export interface Phase extends PhaseOpts {
  *     .arena({ kind: "region", center: [0, 70, 0], radius: 30 })
  *     .bossbar(Component("Bone King"), "purple")
  *     .phase("one")
- *       .ability("slam", { cooldown: 60, weight: 3, body: (ctx) => ... })
+ *       .ability("slam", { cooldown: 60, weight: 3, body: (asBoss) => ... })
  *     .phase("two", { at: 50, bar: { color: "red", name: Component("Enraged") } })
- *       .ability("beam", { cooldown: 40, body: (ctx) => ... })
+ *       .ability("beam", { cooldown: 40, body: (asBoss) => ... })
  *     .onVictory(() => Selector.allPlayers().sendMessage("Victory!"));
  *
  *   @Module({ name: "keep", imports: [king.toModule("bone_king")] })
@@ -113,7 +113,7 @@ export class BossBuilder {
 
   /** Declares a phase. The first one declared is where the fight starts. */
   phase(label: string, opts: PhaseOpts = {}): this {
-    if (this.phases.some((p) => p.label === label)) {
+    if (this.phases.some((known) => known.label === label)) {
       throw new Error(`Duplicate boss phase "${label}"`);
     }
     if (this.phases.length > 0 && opts.at === undefined) {
@@ -133,7 +133,7 @@ export class BossBuilder {
     const phase = this.phases[this.phases.length - 1];
     if (!phase)
       throw new Error(`Boss ability "${name}" declared before any phase`);
-    if (phase.abilities.some((a) => a.name === name)) {
+    if (phase.abilities.some((ability) => ability.name === name)) {
       throw new Error(
         `Duplicate ability "${name}" in boss phase "${phase.label}"`,
       );

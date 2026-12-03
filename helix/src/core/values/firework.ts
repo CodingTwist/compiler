@@ -42,12 +42,12 @@ export class FireworkValue extends NbtValue {
   constructor(input: FireworkInput) {
     const { flight, explosions = [] } = input;
     super({
-      explosions: explosions.map((e) => ({
-        shape: e.shape,
-        colors: IntArray(e.colors),
-        ...(e.fadeColors ? { fade_colors: IntArray(e.fadeColors) } : {}),
-        ...(e.trail !== undefined ? { has_trail: e.trail } : {}),
-        ...(e.twinkle !== undefined ? { has_twinkle: e.twinkle } : {}),
+      explosions: explosions.map((explosion) => ({
+        shape: explosion.shape,
+        colors: IntArray(explosion.colors),
+        ...(explosion.fadeColors ? { fade_colors: IntArray(explosion.fadeColors) } : {}),
+        ...(explosion.trail !== undefined ? { has_trail: explosion.trail } : {}),
+        ...(explosion.twinkle !== undefined ? { has_twinkle: explosion.twinkle } : {}),
       })),
       ...(flight !== undefined ? { flight_duration: Byte(flight) } : {}),
     });

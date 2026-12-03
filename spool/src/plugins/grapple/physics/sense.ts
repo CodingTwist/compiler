@@ -8,15 +8,15 @@ import type { PhysicsDeps } from "./types";
  * and stores what the next tick and release need.
  */
 export function senseSwingState(
-  d: PhysicsDeps,
+  deps: PhysicsDeps,
   scratch: SwingScratch,
-  ctx: FunctionContext,
+  asPlayer: FunctionContext,
 ): void {
-  d.repo.readPos(ctx, d.selectors.self(), scratch.pos);
-  measureVelocity(d, scratch);
-  d.repo.velVec().assign(scratch.velocity); // stash this tick's swing velocity for the release kick
-  d.repo.prevVec().assign(scratch.pos); // prev for next tick (after velocity has read the old prev)
-  vectorToAnchor(d, scratch);
+  deps.repo.readPos(asPlayer, deps.selectors.self(), scratch.pos);
+  measureVelocity(deps, scratch);
+  deps.repo.velVec().assign(scratch.velocity); // stash this tick's swing velocity for the release kick
+  deps.repo.prevVec().assign(scratch.pos); // prev for next tick (after velocity has read the old prev)
+  vectorToAnchor(deps, scratch);
   measureRadial(scratch);
 }
 
@@ -24,16 +24,16 @@ export function senseSwingState(
  * velocity = pos - prev: the actual movement last tick, including engine gravity and drag.
  * `pos` must hold this tick's position and `prev` last tick's.
  */
-function measureVelocity(d: PhysicsDeps, scratch: SwingScratch): void {
-  scratch.velocity.assign(scratch.pos).sub(d.repo.prevVec());
+function measureVelocity(deps: PhysicsDeps, scratch: SwingScratch): void {
+  scratch.velocity.assign(scratch.pos).sub(deps.repo.prevVec());
 }
 
 /** r = anchor - pos (the vector from the player to the anchor). */
 export function vectorToAnchor(
-  d: Pick<PhysicsDeps, "repo">,
+  deps: Pick<PhysicsDeps, "repo">,
   scratch: SwingScratch,
 ): void {
-  scratch.toAnchor.assign(d.repo.anchorVec()).sub(scratch.pos);
+  scratch.toAnchor.assign(deps.repo.anchorVec()).sub(scratch.pos);
 }
 
 /** `distSq = |r|^2` (taut when >= ropeLen^2) and `dot = v · r` (radial direction). No sqrt. */
@@ -47,10 +47,10 @@ function measureRadial(scratch: SwingScratch): void {
  * alike.
  */
 export function fixRopeLength(
-  d: Pick<PhysicsDeps, "repo">,
+  deps: Pick<PhysicsDeps, "repo">,
   scratch: SwingScratch,
 ): void {
-  d.repo.prevVec().assign(scratch.pos);
-  vectorToAnchor(d, scratch);
-  scratch.toAnchor.lengthSquared(d.repo.ropeLenSqOf());
+  deps.repo.prevVec().assign(scratch.pos);
+  vectorToAnchor(deps, scratch);
+  scratch.toAnchor.lengthSquared(deps.repo.ropeLenSqOf());
 }

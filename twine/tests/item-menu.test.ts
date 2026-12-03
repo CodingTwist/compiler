@@ -42,7 +42,7 @@ describe("item menu", () => {
       "dialog show @s test:items",
     );
     const labels = dialog("items").actions.map(
-      (a: { label: { text: string } }) => a.label.text,
+      (action: { label: { text: string } }) => action.label.text,
     );
     expect(labels).toEqual(["Materials (1)", "Traps (2)", "#upgrade (1)"]);
   });
@@ -59,7 +59,7 @@ describe("item menu", () => {
     });
     expect(dialog("items/tag_upgrade").actions[0].action).toEqual(scrap.action);
     const trap = dialog("items/traps").actions;
-    expect(trap.map((a: { label: { text: string } }) => a.label.text)).toEqual([
+    expect(trap.map((action: { label: { text: string } }) => action.label.text)).toEqual([
       "Trap I",
       "Trap II",
     ]);

@@ -15,7 +15,7 @@ import { v1_20_1 } from "../../versions/profiles";
 function buildAgainst(version: VersionProfile, nodes: ASTNode[]) {
   const dp = new Datapack("pack", version);
   const fn = new FunctionNode("main");
-  nodes.forEach((n) => fn.push(n));
+  nodes.forEach((node) => fn.push(node));
   dp.functions.set("main", fn);
   return buildDatapack(dp);
 }

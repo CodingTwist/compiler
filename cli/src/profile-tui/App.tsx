@@ -42,7 +42,7 @@ export function App({ data, status, state, onEffect }: AppProps) {
   // A new status (a new dump, an error) replaces the old note ("opened ...").
   useEffect(() => setNote(undefined), [data, status]);
 
-  const { now: d, prev } = data;
+  const { now: current, prev } = data;
   const page = listHeight(size.height);
   useInput((input, key) => {
     const name = key.upArrow
@@ -70,28 +70,28 @@ export function App({ data, status, state, onEffect }: AppProps) {
                           : key.tab
                             ? "tab"
                             : input;
-    const row = rowsOf(d, state)[here(state).sel];
-    const effect = press(state, name, d, page);
+    const row = rowsOf(current, state)[here(state).sel];
+    const effect = press(state, name, current, page);
     if (effect === "quit") return exit();
     if (effect) setNote(onEffect(effect, row) || undefined);
-    redraw((n) => n + 1);
+    redraw((count) => count + 1);
   });
 
   const screen = here(state);
-  const rows = rowsOf(d, state);
-  const was = prev && new Map(rowsOf(prev, state).map((r) => [r.key, r.ns]));
+  const rows = rowsOf(current, state);
+  const was = prev && new Map(rowsOf(prev, state).map((row) => [row.key, row.ns]));
   const sel = rows[screen.sel];
   const activity = screen.tab === "activity" && !screen.fn;
-  const w = size.width;
-  const avg = d.report.totalNs / Math.max(d.report.ticks, 1);
-  const worst = d.report.worstTick;
+  const columns = size.width;
+  const avg = current.report.totalNs / Math.max(current.report.ticks, 1);
+  const worst = current.report.worstTick;
 
   return (
-    <Box flexDirection="column" width={w} height={size.height}>
+    <Box flexDirection="column" width={columns} height={size.height}>
       <Text bold>
         {fit(
-          `helix profile  ${d.report.ticks} ticks over ${(d.report.wallNs / 1e9).toFixed(1)}s  (${d.report.mc})`,
-          w,
+          `helix profile  ${current.report.ticks} ticks over ${(current.report.wallNs / 1e9).toFixed(1)}s  (${current.report.mc})`,
+          columns,
         )}
       </Text>
       <Text>
@@ -111,8 +111,8 @@ export function App({ data, status, state, onEffect }: AppProps) {
         >{`${(worst.ns / 1e6).toFixed(3)} ms ${share(worst.ns)}`}</Text>{" "}
         (tick #{worst.index})
       </Text>
-      <Text dimColor>{fit(note ?? status, w)}</Text>
-      <Crumbs d={d} state={state} width={w} />
+      <Text dimColor>{fit(note ?? status, columns)}</Text>
+      <Crumbs d={current} state={state} width={columns} />
       <Text dimColor>
         {activity
           ? `${"avg ms".padStart(9)} ${"peak".padStart(8)} ${"tick".padStart(6)}  ${"ticks".padEnd(13)} what changed`
@@ -120,20 +120,20 @@ export function App({ data, status, state, onEffect }: AppProps) {
       </Text>
       <Box flexDirection="column" height={page}>
         {rows.length ? null : <Text dimColor> (nothing ran here)</Text>}
-        {rows.slice(screen.top, screen.top + page).map((r, i) => (
+        {rows.slice(screen.top, screen.top + page).map((row, i) => (
           <RowLine
-            key={r.key}
-            d={d}
-            r={r}
+            key={row.key}
+            d={current}
+            r={row}
             screen={screen}
-            was={was?.get(r.key)}
-            width={w}
+            was={was?.get(row.key)}
+            width={columns}
             on={screen.top + i === screen.sel}
             activity={activity}
           />
         ))}
       </Box>
-      <Detail d={d} r={sel} state={state} width={w} />
+      <Detail d={current} r={sel} state={state} width={columns} />
     </Box>
   );
 }

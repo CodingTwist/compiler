@@ -34,13 +34,13 @@ export function reaches(dp: Datapack): ReachOf {
     let low = Infinity;
     const reach = infos.reduce<Reach>(
       (acc, info) => {
-        const [r, l] = combine(info);
-        low = Math.min(low, l);
+        const [lineReach, lineLow] = combine(info);
+        low = Math.min(low, lineLow);
         return {
-          effect: worst(acc.effect, r.effect),
-          local: acc.local && r.local,
+          effect: worst(acc.effect, lineReach.effect),
+          local: acc.local && lineReach.local,
           // A called line's own clauses run in the caller's place too.
-          placed: acc.placed && r.placed && staysPut(info.clauses),
+          placed: acc.placed && lineReach.placed && staysPut(info.clauses),
         };
       },
       { effect: Effect.NONE, local: true, placed: true },
@@ -60,13 +60,13 @@ export function reaches(dp: Datapack): ReachOf {
     };
     let low = Infinity;
     for (const callee of info.calls) {
-      const [r, l] = visit(callee);
+      const [calleeReach, calleeLow] = visit(callee);
       reach = {
-        effect: worst(reach.effect, r.effect),
-        local: reach.local && r.local,
-        placed: reach.placed && r.placed,
+        effect: worst(reach.effect, calleeReach.effect),
+        local: reach.local && calleeReach.local,
+        placed: reach.placed && calleeReach.placed,
       };
-      low = Math.min(low, l);
+      low = Math.min(low, calleeLow);
     }
     return [reach, low];
   };

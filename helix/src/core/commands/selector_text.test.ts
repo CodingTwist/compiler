@@ -12,7 +12,7 @@ describe("selectorText", () => {
     const dp = new Datapack("t", v26_1_2);
     build(dp);
     const files = buildDatapack(dp);
-    return [...files.entries()].find(([p]) => p.endsWith("f.mcfunction"))![1];
+    return [...files.entries()].find(([file]) => file.endsWith("f.mcfunction"))![1];
   };
 
   it("renders a `selector` component carrying the built selector", () => {

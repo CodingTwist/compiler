@@ -11,50 +11,50 @@ import type {
 import { atLeast } from "../since";
 import { dropsSound } from "../sound";
 
-const sound = (s: ConsumeSound, num: (n: number) => NbtInput): NbtInput =>
-  "render" in s
-    ? s.render()
+const sound = (given: ConsumeSound, num: (value: number) => NbtInput): NbtInput =>
+  "render" in given
+    ? given.render()
     : ({
-        sound_id: s.id.render(),
-        range: s.range === undefined ? undefined : num(s.range),
+        sound_id: given.id.render(),
+        range: given.range === undefined ? undefined : num(given.range),
       } as NbtInput);
 
-function effect(e: EffectInstance): Record<string, NbtInput | undefined> {
+function effect(instance: EffectInstance): Record<string, NbtInput | undefined> {
   return {
-    id: e.id.render(),
-    amplifier: e.amplifier,
-    duration: e.duration,
-    ambient: e.ambient,
-    show_particles: e.showParticles,
-    show_icon: e.showIcon,
+    id: instance.id.render(),
+    amplifier: instance.amplifier,
+    duration: instance.duration,
+    ambient: instance.ambient,
+    show_particles: instance.showParticles,
+    show_icon: instance.showIcon,
   };
 }
 
 function consumeEffect(
-  e: ConsumeEffect,
+  onConsume: ConsumeEffect,
   version: VersionProfile,
-  num: (n: number) => NbtInput,
+  num: (value: number) => NbtInput,
 ): NbtInput {
-  const type = `minecraft:${e.type}`;
-  switch (e.type) {
+  const type = `minecraft:${onConsume.type}`;
+  switch (onConsume.type) {
     case "apply_effects":
       return {
         type,
-        effects: e.effects.map(effect) as NbtInput[],
+        effects: onConsume.effects.map(effect) as NbtInput[],
         probability:
-          e.probability === undefined ? undefined : num(e.probability),
+          onConsume.probability === undefined ? undefined : num(onConsume.probability),
       } as NbtInput;
     case "remove_effects":
-      return { type, effects: e.effects.map((x) => x.render()) };
+      return { type, effects: onConsume.effects.map((x) => x.render()) };
     case "teleport_randomly":
       return {
         type,
-        diameter: e.diameter === undefined ? undefined : num(e.diameter),
+        diameter: onConsume.diameter === undefined ? undefined : num(onConsume.diameter),
       } as NbtInput;
     case "play_sound":
-      if (dropsSound(e.sound, version))
+      if (dropsSound(onConsume.sound, version))
         throw new Error(`play_sound needs a sound on ${version.id}`);
-      return { type, sound: sound(e.sound, num) };
+      return { type, sound: sound(onConsume.sound, num) };
     default:
       return { type };
   }
@@ -62,14 +62,14 @@ function consumeEffect(
 
 /** The component's value. Throws before 1.21.2, and for an animation the version lacks. */
 export function consumableValue(
-  c: Consumable,
+  consumable: Consumable,
   version: VersionProfile,
-  num: (n: number) => NbtInput,
+  num: (value: number) => NbtInput,
 ): NbtInput {
   if (!atLeast(version, "1.21.2"))
     unsupported("Item.consumable()", "1.21.2", version);
   const newSpear = atLeast(version, "1.21.11");
-  let animation: string | undefined = c.animation;
+  let animation: string | undefined = consumable.animation;
   if (animation === "trident" && !newSpear) animation = "spear";
   else if (animation === "spear" && !newSpear)
     unsupported("ItemUseAnimation.SPEAR", "1.21.11", version);
@@ -77,18 +77,18 @@ export function consumableValue(
     unsupported("ItemUseAnimation.BUNDLE", "1.21.4", version);
   const out: Record<string, NbtInput | undefined> = {
     consume_seconds:
-      c.consumeSeconds === undefined ? undefined : num(c.consumeSeconds),
+      consumable.consumeSeconds === undefined ? undefined : num(consumable.consumeSeconds),
     animation,
     sound:
-      c.sound && !dropsSound(c.sound, version)
-        ? sound(c.sound, num)
+      consumable.sound && !dropsSound(consumable.sound, version)
+        ? sound(consumable.sound, num)
         : undefined,
-    has_consume_particles: c.hasConsumeParticles,
-    on_consume_effects: c.onConsumeEffects?.map((e) =>
-      consumeEffect(e, version, num),
+    has_consume_particles: consumable.hasConsumeParticles,
+    on_consume_effects: consumable.onConsumeEffects?.map((onConsume) =>
+      consumeEffect(onConsume, version, num),
     ),
   };
   return Object.fromEntries(
-    Object.entries(out).filter(([, v]) => v !== undefined),
+    Object.entries(out).filter(([, nbt]) => nbt !== undefined),
   ) as NbtInput;
 }

@@ -17,13 +17,13 @@ import type { Detector } from "@helix-mc/helix";
 /** One in-game test: do something, wait, then check the world says what it should. */
 export interface ProbeCase {
   /** Put the world into the state under test. Omit for a case that only observes. */
-  setup?(ctx: FunctionContext): void;
+  setup?(asCaller: FunctionContext): void;
   /** Ticks between `setup` and the check - long enough for whatever is being tested to happen. */
   after?: number;
   /** The condition that must hold. Any {@link Detector}, so `Detect.all(...)` composes. */
   expect: Detector;
   /** Undoes `setup`. Always runs after the check. */
-  teardown?(ctx: FunctionContext): void;
+  teardown?(asCaller: FunctionContext): void;
 }
 
 export interface ProbeOptions {
@@ -98,24 +98,24 @@ export class Suite {
       };
     });
 
-    fns.forEach((f, i) => {
-      f.setup.build((ctx) => {
-        f.spec.setup?.(ctx);
-        this.dp.after(ctx, Time(f.spec.after ?? 1), f.check);
+    fns.forEach((test, i) => {
+      test.setup.build((asCaller) => {
+        test.spec.setup?.(asCaller);
+        this.dp.after(asCaller, Time(test.spec.after ?? 1), test.check);
       });
 
-      f.check.build((ctx) => {
+      test.check.build((asCaller) => {
         // `store success` with no `run` gives both pass and fail from one detector, so no
         // negation is needed.
-        const chain = ctx.execute().storeSuccessScore(ok);
-        f.spec.expect(chain);
+        const chain = asCaller.execute().storeSuccessScore(ok);
+        test.spec.expect(chain);
         chain.done();
 
-        this.result(ctx, ok, passed, f.name);
-        f.spec.teardown?.(ctx);
+        this.result(asCaller, ok, passed, test.name);
+        test.spec.teardown?.(asCaller);
 
         const next = fns[i + 1]?.setup ?? report;
-        this.dp.after(ctx, Time(1), next);
+        this.dp.after(asCaller, Time(1), next);
       });
     });
 
@@ -128,19 +128,19 @@ export class Suite {
   }
 
   private result(
-    ctx: FunctionContext,
+    asCaller: FunctionContext,
     ok: Score,
     passed: Score,
     name: string,
   ): void {
-    detect(ctx, Detect.score(ok, Range.exactly(1)), () => {
+    detect(asCaller, Detect.score(ok, Range.exactly(1)), () => {
       Selector.allPlayers().sendMessage([
         text("[PASS] ").color(Color.GREEN),
         text(name),
       ]);
       passed.add(1);
     });
-    detect(ctx, Detect.score(ok, Range.exactly(0)), () => {
+    detect(asCaller, Detect.score(ok, Range.exactly(0)), () => {
       Selector.allPlayers().sendMessage([
         text("[FAIL] ").color(Color.RED),
         text(name),

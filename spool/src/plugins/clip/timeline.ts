@@ -10,11 +10,11 @@ import type { ClipState, Emit } from "./resolve";
 /** The setters of {@link Clip}; each returns the clip for chaining. */
 export class ClipTimeline {
   private readonly primary?: TransformTrack;
-  protected readonly s: ClipState;
+  protected readonly state: ClipState;
   private emitted = false;
 
   constructor(dp: Datapack, label: string, primary?: DisplayValue) {
-    this.s = {
+    this.state = {
       dp,
       label,
       // Functions go in the caller's group; the entity is still found by its model tag.
@@ -27,12 +27,12 @@ export class ClipTimeline {
     };
     if (primary) {
       this.primary = new TransformTrack(modelTarget(primary));
-      this.s.tracks.push(this.primary);
+      this.state.tracks.push(this.primary);
     }
     dp.onFinalize(() => {
       if (this.emitted) return;
       this.emitted = true;
-      compileClip(this.s);
+      compileClip(this.state);
     });
   }
 
@@ -40,7 +40,7 @@ export class ClipTimeline {
   private prim(): TransformTrack {
     if (!this.primary) {
       throw new Error(
-        `Clip "${this.s.label}" has no primary model track; use .track()/.nbt()/.tp().`,
+        `Clip "${this.state.label}" has no primary model track; use .track()/.nbt()/.tp().`,
       );
     }
     return this.primary;
@@ -60,9 +60,9 @@ export class ClipTimeline {
     this.prim().scale(to);
     return this;
   }
-  /** Set the primary model's orientation to `q` over the clip duration. */
-  rotateTo(q: Quat): this {
-    this.prim().rotateTo(q);
+  /** Set the primary model's orientation to `orientation` over the clip duration. */
+  rotateTo(orientation: Quat): this {
+    this.prim().rotateTo(orientation);
     return this;
   }
   /** Force per-tick baked frames for the primary model. */
@@ -79,9 +79,9 @@ export class ClipTimeline {
   // --- additional tracks -------------------------------------------------------
   /** Add another display-model transform track (chain `.move`/`.spin`/... on it). */
   track(model: DisplayValue): TransformTrack {
-    const t = new TransformTrack(modelTarget(model));
-    this.s.tracks.push(t);
-    return t;
+    const track = new TransformTrack(modelTarget(model));
+    this.state.tracks.push(track);
+    return track;
   }
   /** Animate an arbitrary NBT path on `selector` over keyframes (baked). */
   nbt(
@@ -89,7 +89,7 @@ export class ClipTimeline {
     path: string,
     keys: readonly Keyframe<NbtValue>[],
   ): this {
-    this.s.tracks.push(new NbtTrack(selector, path, keys));
+    this.state.tracks.push(new NbtTrack(selector, path, keys));
     return this;
   }
   /**
@@ -98,7 +98,7 @@ export class ClipTimeline {
    * tween between them (display entities only): fewer commands and smoother.
    */
   tp(selector: Selector, keys: readonly Keyframe<Vec3>[], glide = false): this {
-    this.s.tracks.push(new TpTrack(selector, keys, glide));
+    this.state.tracks.push(new TpTrack(selector, keys, glide));
     return this;
   }
 
@@ -107,7 +107,7 @@ export class ClipTimeline {
   over(ticks: number): this {
     if (!(ticks > 0))
       throw new Error(`clip duration must be > 0 ticks (got ${ticks}).`);
-    this.s.durationTicks = Math.round(ticks);
+    this.state.durationTicks = Math.round(ticks);
     return this;
   }
   /** Run for this many seconds. */
@@ -121,14 +121,14 @@ export class ClipTimeline {
   snap(degrees = 90): this {
     if (!(degrees > 0))
       throw new Error(`snap degrees must be > 0 (got ${degrees}).`);
-    this.s.snapDeg = degrees;
+    this.state.snapDeg = degrees;
     return this;
   }
-  /** Run `cb`'s commands at absolute tick `tick` (sound, particle, title, anything). */
-  at(tick: number, cb: Emit): this {
+  /** Run `event`'s commands at absolute tick `tick` (sound, particle, title, anything). */
+  at(tick: number, event: Emit): this {
     if (!(tick >= 0)) throw new Error(`event tick must be >= 0 (got ${tick}).`);
-    const t = Math.round(tick);
-    (this.s.events.get(t) ?? this.s.events.set(t, []).get(t)!).push(cb);
+    const at = Math.round(tick);
+    (this.state.events.get(at) ?? this.state.events.set(at, []).get(at)!).push(event);
     return this;
   }
 }

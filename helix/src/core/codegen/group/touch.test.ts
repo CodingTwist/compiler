@@ -13,7 +13,7 @@ import { v1_21_4 } from "../../../versions/profiles";
 import { buildDatapack } from "../codegen";
 
 /** Builds pack `p` with one function `f` and returns every function file. */
-function build(body: (c: FunctionContext) => void): Record<string, string> {
+function build(body: (asCaller: FunctionContext) => void): Record<string, string> {
   const dp = new Datapack("p", v1_21_4);
   dp.public("f").build(body);
   buildDatapack(dp);
@@ -21,32 +21,32 @@ function build(body: (c: FunctionContext) => void): Record<string, string> {
 }
 
 const camps = (...tags: string[]) => {
-  const s = Selector.allEntities().type(EntityType.INTERACTION).tag("camp");
-  for (const t of tags) s.tag(t);
-  return s;
+  const selector = Selector.allEntities().type(EntityType.INTERACTION).tag("camp");
+  for (const tag of tags) selector.tag(tag);
+  return selector;
 };
 const markers = () => Selector.allEntities().type(EntityType.MARKER);
 
 test("a fork folds when its lines never change what it picks", () => {
-  const files = build((c) => {
-    c.execute()
+  const files = build((asCaller) => {
+    asCaller.execute()
       .as(camps())
       .at(Selector.self())
       .ifBlock(Pos.here(), Block.STONE)
-      .run((b) => b.say("lit"));
-    c.execute()
+      .run((asTarget) => asTarget.say("lit"));
+    asCaller.execute()
       .as(camps())
       .at(Selector.self())
-      .run((b) => {
+      .run((asTarget) => {
         markers().distance(Range.atMost(1)).kill();
-        b.summon(Marker({ tags: ["memory"] }), Pos(0, 0, 0));
+        asTarget.summon(Marker({ tags: ["memory"] }), Pos(0, 0, 0));
         Selector.self().tags.add("seen");
       });
     // Narrowed to `if entity @s[tag=warp]` so it can join.
-    c.execute()
+    asCaller.execute()
       .as(camps("warp"))
       .at(Selector.self())
-      .run((b) => b.say("warp"));
+      .run((asTarget) => asTarget.say("warp"));
   });
   expect(files["f"]).toBe(
     "execute as @e[tag=camp,type=minecraft:interaction] at @s run function p:zzzprivate/f/group_0",
@@ -61,20 +61,20 @@ test("a fork folds when its lines never change what it picks", () => {
 });
 
 test("a line that changes the picked tag splits the fold", () => {
-  const files = build((c) => {
-    for (const s of ["a", "b"])
-      c.execute()
+  const files = build((asCaller) => {
+    for (const word of ["a", "b"])
+      asCaller.execute()
         .as(camps())
         .at(Selector.self())
-        .run((b) => b.say(s));
-    c.execute()
+        .run((asTarget) => asTarget.say(word));
+    asCaller.execute()
       .as(camps())
       .at(Selector.self())
       .run(() => Selector.allEntities().tags.remove("camp"));
-    c.execute()
+    asCaller.execute()
       .as(camps())
       .at(Selector.self())
-      .run((b) => b.say("c"));
+      .run((asTarget) => asTarget.say("c"));
   });
   // The split leaves `say c` alone, so it stays as written.
   expect(files["f"].split("\n").slice(1)).toEqual([
@@ -84,15 +84,15 @@ test("a line that changes the picked tag splits the fold", () => {
 });
 
 test("a narrowed line that ends up alone keeps its own selector", () => {
-  const files = build((c) => {
-    c.execute()
+  const files = build((asCaller) => {
+    asCaller.execute()
       .as(camps())
       .at(Selector.self())
       .run(() => Selector.allEntities().kill());
-    c.execute()
+    asCaller.execute()
       .as(camps("warp"))
       .at(Selector.self())
-      .run((b) => b.say("warp"));
+      .run((asTarget) => asTarget.say("warp"));
   });
   expect(files["f"]).toContain(
     "execute as @e[tag=camp,tag=warp,type=minecraft:interaction] at @s run say warp",
@@ -100,17 +100,17 @@ test("a narrowed line that ends up alone keeps its own selector", () => {
 });
 
 test("@s checks share their common tags, as or if entity", () => {
-  const files = build((c) => {
-    c.execute()
+  const files = build((asCaller) => {
+    asCaller.execute()
       .as(Selector.self().tag("spawn"))
       .ifEntity(markers().limit(1))
       .run(() => Selector.self().tags.add("burn"));
-    c.execute()
+    asCaller.execute()
       .as(Selector.self().tag("spawn").tag("burn"))
-      .run((b) => b.say("burn"));
-    c.execute()
+      .run((asTarget) => asTarget.say("burn"));
+    asCaller.execute()
       .ifEntity(Selector.self().tag("spawn").tag("!vessel"))
-      .run((b) => b.say("sync"));
+      .run((asCallerIf) => asCallerIf.say("sync"));
   });
   expect(files["f"]).toBe(
     "execute as @s[tag=spawn] run function p:zzzprivate/f/group_0",

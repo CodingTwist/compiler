@@ -84,8 +84,8 @@ export class Model {
   }
 
   /** Adds a cuboid; a model with elements draws them instead of its parent's. */
-  element(e: ModelElement): this {
-    this.elementList.push(e);
+  element(element: ModelElement): this {
+    this.elementList.push(element);
     return this;
   }
 
@@ -127,7 +127,7 @@ export class Model {
         ? { display: this.displayMap }
         : {}),
       ...(this.elementList.length
-        ? { elements: this.elementList.map((e) => renderElement(e, version)) }
+        ? { elements: this.elementList.map((element) => renderElement(element, version)) }
         : {}),
     };
   }

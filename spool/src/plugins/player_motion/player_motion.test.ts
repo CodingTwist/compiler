@@ -40,17 +40,17 @@ describe("dp.playerMotion (kit)", () => {
     const impulses = effects.slice(1);
     expect(impulses).toHaveLength(96);
     expect(
-      impulses.every((e) => e.effect.type === "minecraft:apply_impulse"),
+      impulses.every((entry) => entry.effect.type === "minecraft:apply_impulse"),
     ).toBe(true);
 
     // Bit 31 is the sign bit: magnitude -2^31/10000; bit 0 is +0.0001.
     const bit31x = impulses.find(
-      (e) => e.requirements?.value?.target?.name === "#x.31",
+      (entry) => entry.requirements?.value?.target?.name === "#x.31",
     )!;
     expect(bit31x.effect.magnitude).toBe(-214748.3648);
     expect(bit31x.effect.direction).toEqual([1, 0, 0]);
     const bit0z = impulses.find(
-      (e) => e.requirements?.value?.target?.name === "#z.0",
+      (entry) => entry.requirements?.value?.target?.name === "#z.0",
     )!;
     expect(bit0z.effect.magnitude).toBe(0.0001);
     expect(bit0z.effect.direction).toEqual([0, 0, 1]);
@@ -58,7 +58,7 @@ describe("dp.playerMotion (kit)", () => {
     // Every effect reads the shared store objective.
     expect(
       impulses.every(
-        (e) => e.requirements?.value?.score === "player_motion.internal.store",
+        (entry) => entry.requirements?.value?.score === "player_motion.internal.store",
       ),
     ).toBe(true);
   });
@@ -99,15 +99,15 @@ describe("dp.playerMotion (kit)", () => {
 
   it("launch_global_xyz takes the macro-free path and fails cleanly on large vectors", () => {
     const { dp } = build();
-    const g = dp.files.get("zzzplugin/player_motion/launch_global_xyz")!;
-    expect(g).toContain(
+    const launch = dp.files.get("zzzplugin/player_motion/launch_global_xyz")!;
+    expect(launch).toContain(
       "execute if predicate test:internal/large_global run return fail",
     );
-    expect(g).toContain(
+    expect(launch).toContain(
       "function test:zzzplugin/player_motion/math/global/convert_to_local",
     );
     expect(
-      g
+      launch
         .trimEnd()
         .endsWith(
           "return run function test:zzzplugin/player_motion/launch/main",
@@ -117,8 +117,8 @@ describe("dp.playerMotion (kit)", () => {
 
   it("launchLocal converts block/tick velocity to fixed-point and calls the local fn", () => {
     const { dp, pm } = build();
-    dp.public("demo/leap").build((ctx) => {
-      pm.launchLocal(ctx, { up: 0.8, forward: 1.2 }); // sideways defaults to 0
+    dp.public("demo/leap").build((asPlayer) => {
+      pm.launchLocal(asPlayer, { up: 0.8, forward: 1.2 }); // sideways defaults to 0
     });
     dp.report(); // re-populate dp.files now the demo function exists
     const lines = dp.files.get("demo/leap")!.trimEnd().split("\n");
@@ -132,8 +132,8 @@ describe("dp.playerMotion (kit)", () => {
 
   it("launchGlobal maps x/y/z world axes and calls the global fn", () => {
     const { dp, pm } = build();
-    dp.public("demo/shove").build((ctx) => {
-      pm.launchGlobal(ctx, { x: -1.5, z: 2 });
+    dp.public("demo/shove").build((asPlayer) => {
+      pm.launchGlobal(asPlayer, { x: -1.5, z: 2 });
     });
     dp.report(); // re-populate dp.files now the demo function exists
     const leap = dp.files.get("demo/shove")!;
@@ -164,10 +164,10 @@ describe("dp.playerMotion (kit)", () => {
     expect(main).toContain("gamemode spectator");
   });
 
-  it("applyGlobal(ctx) with no velocity sustains the current launchInput", () => {
+  it("applyGlobal(asPlayer) with no velocity sustains the current launchInput", () => {
     const { dp, pm } = build();
-    dp.public("demo/sustain").build((ctx) => {
-      pm.applyGlobal(ctx); // no velocity: drive whatever is already in launchInput
+    dp.public("demo/sustain").build((asPlayer) => {
+      pm.applyGlobal(asPlayer); // no velocity: drive whatever is already in launchInput
     });
     dp.report();
     const lines = dp.files.get("demo/sustain")!.trimEnd().split("\n");
@@ -179,8 +179,8 @@ describe("dp.playerMotion (kit)", () => {
 
   it("applyLocal sets the sustain flag, then the inputs, then calls the local fn", () => {
     const { dp, pm } = build();
-    dp.public("demo/thrust").build((ctx) => {
-      pm.applyLocal(ctx, { forward: 1.0 });
+    dp.public("demo/thrust").build((asPlayer) => {
+      pm.applyLocal(asPlayer, { forward: 1.0 });
     });
     dp.report();
     const lines = dp.files.get("demo/thrust")!.trimEnd().split("\n");
@@ -195,8 +195,8 @@ describe("dp.playerMotion (kit)", () => {
 
   it("is idempotent - a second call returns the same handle without re-registering", () => {
     const dp = new Datapack("test", v26_2);
-    const a = dp.playerMotion();
-    const b = dp.playerMotion();
-    expect(a).toBe(b);
+    const first = dp.playerMotion();
+    const second = dp.playerMotion();
+    expect(first).toBe(second);
   });
 });

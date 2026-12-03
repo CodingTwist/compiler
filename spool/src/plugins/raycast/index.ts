@@ -42,52 +42,52 @@ export interface RaycastOptions {
    */
   readonly stopAt?: Selector;
   /**
-   * Runs where {@link stopAt} matched. Ending it with `ctx.return_(1)` makes the whole ray
+   * Runs where {@link stopAt} matched. Ending it with `asCaller.return_(1)` makes the whole ray
    * return 1,
    * so `execute if function <ref>.cast` is a line-of-sight test.
    */
-  onReach?(ctx: FunctionContext): void;
+  onReach?(asCaller: FunctionContext): void;
   /**
    * Runs at the hit block (only matching blocks with `hitOn`). Optional for pure
    * line-of-sight rays.
    */
-  onHit?(ctx: FunctionContext): void;
+  onHit?(asCaller: FunctionContext): void;
 }
 
 export interface RaycastRef {
-  /** `raycast/<name>` - the raw marcher function, to `ctx.call` yourself if you seed steps by hand. */
+  /** `raycast/<name>` - the raw marcher function, to `asCaller.call` yourself if you seed steps by hand. */
   readonly cast: FunctionRef;
   /**
    * Fires the ray from the current context. The caller must set position and facing,
    * e.g. `execute at @s anchored eyes positioned ^ ^ ^ run ...`.
    */
-  fire(ctx: FunctionContext): void;
+  fire(asCaller: FunctionContext): void;
 }
 
 /** The per-`Datapack` shared raycast state (the `raycast.work` objective + load-init), built once. */
-const state = new WeakMap<Datapack, RaycastState>();
+const states = new WeakMap<Datapack, RaycastState>();
 
 function raycastState(dp: Datapack): RaycastState {
-  let s = state.get(dp.root);
-  if (!s) {
-    s = createRaycastState(dp.root.plugin("raycast"));
-    state.set(dp.root, s);
+  let shared = states.get(dp.root);
+  if (!shared) {
+    shared = createRaycastState(dp.root.plugin("raycast"));
+    states.set(dp.root, shared);
   }
-  return s;
+  return shared;
 }
 
 const lookRays = new WeakMap<Datapack, LookRay>();
 
 function defineRaycast(dp: Datapack, opts: RaycastOptions): RaycastRef {
-  const s = raycastState(dp);
+  const shared = raycastState(dp);
   const fn = dp.createFunction(opts.name);
   // Keyed by group too, so same-named rays in two groups keep separate budgets.
-  const steps = s.steps(dp.path ? `${dp.path}/${opts.name}` : opts.name);
+  const steps = shared.steps(dp.path ? `${dp.path}/${opts.name}` : opts.name);
   buildMarcher(dp, fn, steps, opts);
 
   return {
     cast: fn,
-    fire(ctx: FunctionContext): void {
+    fire(): void {
       steps.set(opts.maxSteps);
       fn.run();
     },

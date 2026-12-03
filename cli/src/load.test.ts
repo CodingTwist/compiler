@@ -10,7 +10,7 @@ import { runCli } from "./run.js";
 (globalThis as Record<string, unknown>).__fixtureVersion = v1_21_4;
 const roots: string[] = [];
 afterAll(() =>
-  roots.forEach((r) => fs.rmSync(r, { recursive: true, force: true })),
+  roots.forEach((root) => fs.rmSync(root, { recursive: true, force: true })),
 );
 
 function fixture(versionIn: "config" | "entry" | "both" = "config"): string {
@@ -59,7 +59,7 @@ describe("loadPack", () => {
       mode: "prod",
       target: "vanilla",
     });
-    expect(packs.map((p) => p.target)).toEqual(["vanilla"]);
+    expect(packs.map((pack) => pack.target)).toEqual(["vanilla"]);
     expect(packs[0].dp.debug).toEqual({});
   });
 
@@ -86,7 +86,7 @@ describe("helix report --json", () => {
     vi.spyOn(process, "cwd").mockReturnValue(root);
     const stdout: string[] = [];
     vi.spyOn(console, "log").mockImplementation(
-      (s: string) => void stdout.push(s),
+      (text: string) => void stdout.push(text),
     );
     vi.spyOn(console, "error").mockImplementation(() => {});
     try {

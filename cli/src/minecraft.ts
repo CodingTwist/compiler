@@ -14,8 +14,8 @@ export interface MinecraftTarget {
   world: string;
 }
 
-const expandHome = (p: string) =>
-  p === "~" || p.startsWith("~/") ? path.join(os.homedir(), p.slice(1)) : p;
+const expandHome = (file: string) =>
+  file === "~" || file.startsWith("~/") ? path.join(os.homedir(), file.slice(1)) : file;
 
 /** The `.minecraft` folder from the config, or undefined when unset (e.g. in CI). */
 export function minecraftDir(
@@ -47,7 +47,7 @@ export function minecraftTarget(
   const world = name && path.join(dir, "saves", name);
   if (!world || !fs.existsSync(world)) {
     const known = listWorlds(dir)
-      .map((w) => w.name)
+      .map((found) => found.name)
       .join(", ");
     throw new Error(
       `helix: ${name ? `no world "${name}"` : "no world set (minecraft.world or --world)"} - worlds: ${known}`,
@@ -90,7 +90,7 @@ export function listWorlds(
   if (!fs.existsSync(saves)) return [];
   return fs
     .readdirSync(saves)
-    .filter((n) => fs.existsSync(path.join(saves, n, "level.dat")))
+    .filter((folder) => fs.existsSync(path.join(saves, folder, "level.dat")))
     .map((name) => {
       const packs = path.join(saves, name, "datapacks");
       return {
@@ -99,7 +99,7 @@ export function listWorlds(
         datapacks: fs.existsSync(packs) ? fs.readdirSync(packs) : [],
       };
     })
-    .sort((a, b) => b.playedMs - a.playedMs);
+    .sort((left, right) => right.playedMs - left.playedMs);
 }
 
 /** One datapack load error from the game log. */
@@ -133,34 +133,34 @@ export function parseLog(text: string, { all = false } = {}): LogError[] {
       loads++;
       continue;
     }
-    const m = ENTRY.exec(lines[i]);
-    if (!m || !PACK_ERROR.test(m[2])) continue;
+    const match = ENTRY.exec(lines[i]);
+    if (!match || !PACK_ERROR.test(match[2])) continue;
     const body: string[] = [];
     for (let j = i + 1; j < lines.length && !lines[j].startsWith("["); j++) {
-      const l = lines[j].trim();
-      if (!l || l.startsWith("at ") || /^\.\.\. \d+ more$/.test(l)) continue;
+      const line = lines[j].trim();
+      if (!line || line.startsWith("at ") || /^\.\.\. \d+ more$/.test(line)) continue;
       // `java.lang.X: msg` / `Caused by: X: msg` -> msg
-      const msg = l.replace(
+      const msg = line.replace(
         /^(Caused by: )?(([\w$]+\.)+[\w$]+(Exception|Error): )+/,
         "",
       );
       if (!body.includes(msg)) body.push(msg);
     }
-    const fn = /^Failed to load function (\S+)/.exec(m[2])?.[1];
+    const fn = /^Failed to load function (\S+)/.exec(match[2])?.[1];
     const parsed = /Whilst parsing command on line (\d+): (.*)$/.exec(
       body.join("\n"),
     );
     found.push({
       load: fn ? loads : loads + 1,
-      time: m[1],
+      time: match[1],
       ...(fn && { fn }),
       ...(parsed && { line: Number(parsed[1]) }),
-      message: parsed ? parsed[2] : [m[2], ...body].join("\n"),
+      message: parsed ? parsed[2] : [match[2], ...body].join("\n"),
     });
   }
   // A clean last reload hides older errors; a failed one (no marker yet) counts as newer.
-  const last = Math.max(loads, ...found.map((e) => e.load));
+  const last = Math.max(loads, ...found.map((entry) => entry.load));
   return found
-    .filter((e) => all || e.load === last)
+    .filter((entry) => all || entry.load === last)
     .map(({ load: _, ...e }) => e);
 }

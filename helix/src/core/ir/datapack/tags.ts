@@ -79,8 +79,8 @@ export class DatapackTags extends DatapackFunctions {
   entityTypeTag(name: string, types: readonly EntityType[]): EntityType {
     const known = this.registryTags.get(`entity_type/${name}`)?.values ?? [];
     this.tag("entity_type", name, {
-      values: [...new Set(types.map((t) => t.render()))].filter(
-        (t) => !known.includes(t),
+      values: [...new Set(types.map((type) => type.render()))].filter(
+        (type) => !known.includes(type),
       ),
     });
     return EntityType(`#${this.name}:${name}`);
@@ -96,7 +96,7 @@ export class DatapackTags extends DatapackFunctions {
     opts: { replace?: boolean } = {},
   ): BlockValue {
     this.tag("block", name, {
-      values: blocks.map((b) => b.baseId()),
+      values: blocks.map((block) => block.baseId()),
       replace: opts.replace,
     });
     return Block.tag(`${this.name}:${name}`);

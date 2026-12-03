@@ -7,7 +7,7 @@ import type {
 } from "@helix-mc/helix";
 
 /** Code emitted at a state's enter / tick / exit point. */
-export type StateBody = (ctx: FunctionContext) => void;
+export type StateBody = (asCaller: FunctionContext) => void;
 
 /** One state's hooks, all optional. */
 export interface StateConfig {
@@ -87,21 +87,21 @@ export class StateMachine {
   }
 
   /** Set the state to `label` and run its `onEnter` (the shared "become this state" step). */
-  private enter(ctx: FunctionContext, label: string): void {
+  private enter(asCaller: FunctionContext, label: string): void {
     this.cur.set(this.id(label));
-    this.states.get(label)!.onEnter?.(ctx);
+    this.states.get(label)!.onEnter?.(asCaller);
   }
 
   /**
    * Jumps to `label` now: runs the current `onExit`, sets the state, runs `label`'s `onEnter`. For
    * event-driven jumps outside the dispatch.
    */
-  go(ctx: FunctionContext, label: string): void {
+  go(asCaller: FunctionContext, label: string): void {
     for (const from of this.order) {
       const onExit = this.states.get(from)!.onExit;
-      if (onExit) ctx.if(this.cur.equal(this.id(from)), onExit);
+      if (onExit) asCaller.if(this.cur.equal(this.id(from)), onExit);
     }
-    this.enter(ctx, label);
+    this.enter(asCaller, label);
   }
 
   /**
@@ -111,10 +111,10 @@ export class StateMachine {
   build(): FunctionRef {
     if (this.initialState) {
       const init = this.initialState;
-      this.dp.load((ctx) => this.enter(ctx, init));
+      this.dp.load((asServer) => this.enter(asServer, init));
     }
     const dispatch = this.dp.createFunction(`${this.name}/dispatch`);
-    dispatch.build((ctx) => this.dispatch(ctx));
+    dispatch.build((asCaller) => this.dispatch(asCaller));
     return dispatch;
   }
 
@@ -123,25 +123,25 @@ export class StateMachine {
    *
    * The chain stops at the first match, so a transition can't also run the new state this tick.
    */
-  private dispatch(ctx: FunctionContext): void {
+  private dispatch(asCaller: FunctionContext): void {
     const [first, ...rest] = this.order;
     if (first === undefined) return;
-    let chain = ctx.if(this.is(first), (sc) => this.runState(sc, first));
+    let chain = asCaller.if(this.is(first), (asCallerInState) => this.runState(asCallerInState, first));
     for (const from of rest)
-      chain = chain.elif(this.is(from), (sc) => this.runState(sc, from));
+      chain = chain.elif(this.is(from), (asCallerInState) => this.runState(asCallerInState, from));
   }
 
   /** The body for one state: its `onTick`, then its transitions (first match wins). */
-  private runState(ctx: FunctionContext, from: string): void {
+  private runState(asCaller: FunctionContext, from: string): void {
     const cfg = this.states.get(from)!;
-    cfg.onTick?.(ctx);
+    cfg.onTick?.(asCaller);
     const fire = (to: string) => (hit: FunctionContext) => {
       cfg.onExit?.(hit);
       this.enter(hit, to);
     };
-    const [first, ...rest] = this.transitions.filter((t) => t.from === from);
+    const [first, ...rest] = this.transitions.filter((transition) => transition.from === from);
     if (first === undefined) return;
-    let chain = ctx.if(first.when, fire(first.to));
-    for (const t of rest) chain = chain.elif(t.when, fire(t.to));
+    let chain = asCaller.if(first.when, fire(first.to));
+    for (const transition of rest) chain = chain.elif(transition.when, fire(transition.to));
   }
 }

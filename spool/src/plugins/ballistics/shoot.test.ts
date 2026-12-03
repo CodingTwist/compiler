@@ -5,11 +5,11 @@ import { shoot } from "./shoot";
 describe("shoot", () => {
   it("summons at the eyes, aims by the look angles read off the shot, sets the owner, then runs onShot before untagging", () => {
     const dp = new Datapack("t", v26_3);
-    dp.public("fire").build((ctx) => {
-      shoot(ctx, {
-        shell: (s) => Arrow({ ...s, crit: true }),
+    dp.public("fire").build((asCaller) => {
+      shoot(asCaller, {
+        shell: (shell) => Arrow({ ...shell, crit: true }),
         speed: 3,
-        onShot: (_, c) => c.say("shot"),
+        onShot: (_asProjectile, asShooter) => asShooter.say("shot"),
       });
     });
     dp.report();

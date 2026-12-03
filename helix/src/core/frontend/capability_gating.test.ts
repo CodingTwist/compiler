@@ -5,9 +5,9 @@ import { v1_21_4 } from "../../versions/profiles";
 
 // `random` needs 1.20.3+, so building it for an older target throws.
 describe("capability gating", () => {
-  const build = (v: typeof v1_21_4) => {
-    const dp = new Datapack("p", v);
-    dp.public("f").build((ctx) => ctx.emit(ctx.random(1, 6)));
+  const build = (version: typeof v1_21_4) => {
+    const dp = new Datapack("p", version);
+    dp.public("f").build((asCaller) => asCaller.emit(asCaller.random(1, 6)));
     return () => dp.report();
   };
 

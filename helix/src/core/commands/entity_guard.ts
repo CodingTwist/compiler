@@ -29,18 +29,18 @@ export class EntityGuardNode extends ASTNode {
 export class EntityGuardHandler extends CommandHandler<EntityGuardNode> {
   readonly type: EntityGuardNode["type"] = "entity_guard";
 
-  generate(node: EntityGuardNode, ctx: CodegenContext): void {
+  generate(node: EntityGuardNode, codegen: CodegenContext): void {
     const { cmd: command, info } = generateSingleNodeLine(
       node.command,
-      ctx.datapack,
-      ctx.dispatcher,
+      codegen.datapack,
+      codegen.dispatcher,
     );
-    ctx.emit(
-      buildTokens(ctx.version, [
+    codegen.emit(
+      buildTokens(codegen.version, [
         lit("execute"),
         lit(node.mode),
         lit("entity"),
-        arg(renderExistence(node.selector, ctx.version)),
+        arg(renderExistence(node.selector, codegen.version)),
         raw(runClause(command)),
       ]),
       chainLine([undefined], info),
@@ -63,7 +63,7 @@ declare module "../frontend/context" {
      */
     whenEntity(
       selector: Selector,
-      build: (ctx: FunctionContext) => void,
+      build: (asCaller: FunctionContext) => void,
       mode?: "if" | "unless",
     ): void;
   }
@@ -88,7 +88,7 @@ FunctionContext.prototype.summonIf = function (
 FunctionContext.prototype.whenEntity = function (
   this: FunctionContext,
   selector: Selector,
-  build: (ctx: FunctionContext) => void,
+  build: (asCaller: FunctionContext) => void,
   mode: "if" | "unless" = "if",
 ): void {
   // Capture the commands into a throwaway function, then re-emit each with the guard.

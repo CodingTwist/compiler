@@ -17,14 +17,14 @@ describe("locator", () => {
     const dp = new Datapack("test", v26_3);
     const loc = locator(dp);
     expect(locator(dp)).toBe(loc);
-    const point = ScoreVec3.from((a) =>
-      new Objective("work").score(ScoreTarget(`#p_${a}`)),
+    const point = ScoreVec3.from((axis) =>
+      new Objective("work").score(ScoreTarget(`#p_${axis}`)),
     ).scaled(1000);
-    dp.public("go").build((ctx) => {
+    dp.public("go").build((asCaller) => {
       math`vec(1.25, 70.5, -3)`.into(point);
-      loc.ensure(ctx);
-      loc.ensure(ctx);
-      loc.moveTo(ctx, point);
+      loc.ensure(asCaller);
+      loc.ensure(asCaller);
+      loc.moveTo(asCaller, point);
     });
     const sim = new Sim(buildDatapack(dp));
     sim.load();

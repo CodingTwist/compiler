@@ -93,8 +93,8 @@ export class ItemDataSchema<T extends object> {
     if (first === undefined)
       throw new Error("ItemData.switchModel: needs at least one value");
     return rest.reduceRight(
-      (fallback, v) =>
-        this.model({ [key]: v } as DataMatch<T>, model(v), fallback),
+      (fallback, value) =>
+        this.model({ [key]: value } as DataMatch<T>, model(value), fallback),
       model(first),
     );
   }

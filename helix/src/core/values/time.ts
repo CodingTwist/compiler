@@ -32,10 +32,10 @@ export const Time = Object.assign(
   (ticks: number): TimeValue => new TimeValue(ticks, "t"),
   {
     /** `n` ticks (20 per second). */
-    ticks: (n: number): TimeValue => new TimeValue(n, "t"),
+    ticks: (ticks: number): TimeValue => new TimeValue(ticks, "t"),
     /** `n` seconds (`5s`). */
-    seconds: (n: number): TimeValue => new TimeValue(n, "s"),
+    seconds: (seconds: number): TimeValue => new TimeValue(seconds, "s"),
     /** `n` in-game days (`1d`, 24000 ticks). */
-    days: (n: number): TimeValue => new TimeValue(n, "d"),
+    days: (days: number): TimeValue => new TimeValue(days, "d"),
   },
 );

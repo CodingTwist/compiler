@@ -2,21 +2,21 @@ import { FunctionContext, Id } from "@helix-mc/helix";
 import type { Selector, Pos } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
 
-// The builder `ctx.native(...)` returns, for chaining `.fallback(...)`.
+// The builder `asCaller.native(...)` returns, for chaining `.fallback(...)`.
 type NativeCall = ReturnType<FunctionContext["native"]>;
 
 /**
- * Typed commands of the companion Paper plugin, e.g. `ctx.paper().pathfind(target, to)`.
+ * Typed commands of the companion Paper plugin, e.g. `asCaller.paper().pathfind(target, to)`.
  *
  * Each returns a {@link NativeCall}, so you can add a `.fallback(...)` for vanilla builds.
  * Lives in spool because it's specific to one server plugin.
  */
 export class PaperOps {
-  constructor(private readonly ctx: FunctionContext) {}
+  constructor(private readonly asCaller: FunctionContext) {}
 
   /** Any plugin command without a named wrapper yet. Same as `ctx.native`. */
   call(...args: Parameters<FunctionContext["native"]>): NativeCall {
-    return this.ctx.native(...args);
+    return this.asCaller.native(...args);
   }
 
   /**
@@ -24,7 +24,7 @@ export class PaperOps {
    * `.fallback(...)`.
    */
   pathfind(target: Selector, to: Pos): NativeCall {
-    return this.ctx.native(Id("paper:pathfind"), target, to);
+    return this.asCaller.native(Id("paper:pathfind"), target, to);
   }
 }
 

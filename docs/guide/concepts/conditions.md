@@ -3,7 +3,7 @@
 `ctx.if(condition, body)` runs `body` when the condition holds. Chain `.elif` and `.else`.
 
 ```ts
-ctx.if(hp.atMost(4), (c) => c.say("low")).else((c) => c.say("ok"));
+asCaller.if(hp.atMost(4), (asCallerIf) => asCallerIf.say("low")).else((asCallerElse) => asCallerElse.say("ok"));
 ```
 
 | Condition                                                                          | Checks                      |
@@ -26,15 +26,15 @@ const dp = new Datapack("flow", v26_2);
 const hp = dp.objective("hp").score(Selector.self());
 const shield = dp.objective("shield").score(Selector.self());
 
-dp.createFunction("tick").build((ctx) => {
+dp.createFunction("tick").build((asServer) => {
   const nobodyNear = Detect.noEntity(
     Selector.allPlayers().distance(new Range(undefined, 8)),
   );
 
-  ctx
-    .if(and(hp.atMost(4), nobodyNear), (c) => c.say("fleeing"))
-    .elif(or(hp.lessThan(shield), shield.equal(0)), (c) => c.say("guarding"))
-    .else((c) => c.say("attacking"));
+  asServer
+    .if(and(hp.atMost(4), nobodyNear), (asServerIf) => asServerIf.say("fleeing"))
+    .elif(or(hp.lessThan(shield), shield.equal(0)), (asServerElif) => asServerElif.say("guarding"))
+    .else((asServerElse) => asServerElse.say("attacking"));
 });
 ```
 

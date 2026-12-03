@@ -47,15 +47,15 @@ export function toTellrawText(content: TellrawContent): TellrawText {
 export class TellrawCommand extends CommandHandler<TellrawNode> {
   readonly type: TellrawNode["type"] = "tellraw";
 
-  generate(node: TellrawNode, ctx: CodegenContext): void {
-    let target = generateSingleNode(node.target, ctx.datapack, ctx.dispatcher);
+  generate(node: TellrawNode, codegen: CodegenContext): void {
+    let target = generateSingleNode(node.target, codegen.datapack, codegen.dispatcher);
 
     const parts = node.message.parts.map((part) =>
-      this.generatePart(part, ctx),
+      this.generatePart(part, codegen),
     );
     const payload = parts.length === 1 ? parts[0] : parts;
-    ctx.emit(
-      buildCommand(ctx.version, ["tellraw"], {
+    codegen.emit(
+      buildCommand(codegen.version, ["tellraw"], {
         targets: target,
         message: JSON.stringify(payload),
       }),
@@ -63,7 +63,7 @@ export class TellrawCommand extends CommandHandler<TellrawNode> {
     );
   }
 
-  private generatePart(part: TellrawPart, ctx: CodegenContext): any {
-    return textJson(part, ctx);
+  private generatePart(part: TellrawPart, codegen: CodegenContext): any {
+    return textJson(part, codegen);
   }
 }

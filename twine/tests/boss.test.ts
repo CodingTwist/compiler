@@ -16,7 +16,7 @@ function compile(root: new () => object) {
   const files = buildDatapack(dp);
   return {
     all: [...files.values()].join("\n"),
-    file: (suffix: string) => [...files].find(([p]) => p.endsWith(suffix))?.[1],
+    file: (suffix: string) => [...files].find(([path]) => path.endsWith(suffix))?.[1],
   };
 }
 
@@ -29,17 +29,17 @@ const king = () =>
     .ability("slam", {
       cooldown: 60,
       weight: 3,
-      body: (ctx) => ctx.say("slam"),
+      body: (asCaller) => asCaller.say("slam"),
     })
     .phase("two", { at: 50, bar: { name: Component("Enraged"), color: "red" } })
     .ability("slam", {
       cooldown: 60,
       weight: 3,
-      body: (ctx) => ctx.say("slam"),
+      body: (asCaller) => asCaller.say("slam"),
     })
-    .ability("beam", { cooldown: 40, body: (ctx) => ctx.say("beam") })
-    .onVictory((ctx) => ctx.say("won"))
-    .onDefeat((ctx) => ctx.say("lost"));
+    .ability("beam", { cooldown: 40, body: (asCaller) => asCaller.say("beam") })
+    .onVictory((asCaller) => asCaller.say("won"))
+    .onDefeat((asCaller) => asCaller.say("lost"));
 
 function build() {
   @Module({ name: "root", imports: [king().toModule("king")] })

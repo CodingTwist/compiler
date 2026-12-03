@@ -8,14 +8,14 @@ type Contact = ReturnType<RigidState["contact"]>;
 
 /** Velocity of the contact point on this body, relative to the other body's for a paired slot. */
 function relativeVelocity(
-  s: RigidState,
-  c: Contact,
+  state: RigidState,
+  contact: Contact,
   paired: boolean,
 ): MathExpr {
-  const own = math`${s.body.vel} + cross(${s.body.spin}, ${c.r})`;
+  const own = math`${state.body.vel} + cross(${state.body.spin}, ${contact.r})`;
   if (!paired) return own;
-  const { vel, spin } = s.other;
-  return math`${own} - (${vel} + cross(${spin}, ${c.ro}))`;
+  const { vel, spin } = state.other;
+  return math`${own} - (${vel} + cross(${spin}, ${contact.ro}))`;
 }
 
 /**
@@ -25,20 +25,20 @@ function relativeVelocity(
  * each body - no contact-frame matrices needed.
  */
 function inverseMass(
-  s: RigidState,
-  c: Contact,
+  state: RigidState,
+  contact: Contact,
   dir: ScoreVec3,
   len: Score | number,
   paired: boolean,
 ): MathExpr {
-  const arm = s.vector("arm");
-  const { invMass: im, invInertia: ii } = s.body;
-  math`cross(${c.r}, ${dir}) / ${len}`.into(arm);
+  const arm = state.vector("arm");
+  const { invMass: im, invInertia: ii } = state.body;
+  math`cross(${contact.r}, ${dir}) / ${len}`.into(arm);
   const own = math`${im} + ${ii} * len2(${arm})`;
   if (!paired) return own;
-  const oarm = s.vector("oarm");
-  math`cross(${c.ro}, ${dir}) / ${len}`.into(oarm);
-  return math`${own} + ${c.oim} + ${c.oii} * len2(${oarm})`;
+  const oarm = state.vector("oarm");
+  math`cross(${contact.ro}, ${dir}) / ${len}`.into(oarm);
+  return math`${own} + ${contact.oim} + ${contact.oii} * len2(${oarm})`;
 }
 
 /**
@@ -46,100 +46,100 @@ function inverseMass(
  * target, and zeroed accumulated impulses. Run as the body, once the contact is found.
  */
 export function prepareContact(
-  s: RigidState,
-  t: RigidTuning,
-  ctx: FunctionContext,
-  i: number,
+  state: RigidState,
+  tuning: RigidTuning,
+  asBody: FunctionContext,
+  slot: number,
 ): void {
-  const c = s.contact(i);
-  const paired = isPaired(i);
-  const o = s.other;
-  const vn = s.scalar("vn");
-  math`${c.point} - ${s.body.pos}`.into(c.r);
-  if (paired) math`${c.point} - ${o.pos}`.into(c.ro);
-  math`${relativeVelocity(s, c, paired)} · ${c.normal}`.into(vn);
+  const contact = state.contact(slot);
+  const paired = isPaired(slot);
+  const other = state.other;
+  const vn = state.scalar("vn");
+  math`${contact.point} - ${state.body.pos}`.into(contact.r);
+  if (paired) math`${contact.point} - ${other.pos}`.into(contact.ro);
+  math`${relativeVelocity(state, contact, paired)} · ${contact.normal}`.into(vn);
 
   if (paired) {
-    const upward = c.normal.y.greaterThan(0.5);
-    c.oim.assign(o.invMass);
-    c.oii.assign(o.invInertia);
+    const upward = contact.normal.y.greaterThan(0.5);
+    contact.oim.assign(other.invMass);
+    contact.oii.assign(other.invInertia);
     // Resting on a grounded, sleeping or frozen body treats it as ground, or stacks sink and jitter.
-    ctx.if(or(o.sleeping.atLeast(1), and(o.support.atLeast(3), upward)), () => {
-      c.oim.set(0);
-      c.oii.set(0);
+    asBody.if(or(other.sleeping.atLeast(1), and(other.support.atLeast(3), upward)), () => {
+      contact.oim.set(0);
+      contact.oii.set(0);
     });
-    ctx.if(and(o.sleeping.equal(1), vn.lessThan(-t.bounceBelow)), () => {
-      c.oim.assign(o.invMass);
-      c.oii.assign(o.invInertia);
-      o.wake.set(1);
+    asBody.if(and(other.sleeping.equal(1), vn.lessThan(-tuning.bounceBelow)), () => {
+      contact.oim.assign(other.invMass);
+      contact.oii.assign(other.invInertia);
+      other.wake.set(1);
     });
-    ctx.if(upward, () => s.count("hits").add(1));
+    asBody.if(upward, () => state.count("hits").add(1));
   }
-  inverseMass(s, c, c.normal, 1, paired).into(c.kn);
+  inverseMass(state, contact, contact.normal, 1, paired).into(contact.kn);
 
   // Bounce only on real impacts, so resting contacts don't jitter.
-  c.target.set(0);
-  ctx.if(vn.lessThan(-t.bounceBelow), () =>
-    math`-${vn} * ${t.restitution}`.into(c.target),
+  contact.target.set(0);
+  asBody.if(vn.lessThan(-tuning.bounceBelow), () =>
+    math`-${vn} * ${tuning.restitution}`.into(contact.target),
   );
-  c.acc.set(0);
-  c.friction.components.forEach((f) => f.set(0));
+  contact.acc.set(0);
+  contact.friction.components.forEach((component) => component.set(0));
 }
 
 /**
- * Builds `contact/solve_<i>`: one sequential-impulse step for contact `i`.
+ * Builds `contact/solve_<slot>`: one sequential-impulse step for contact `slot`.
  *
  * The normal impulse accumulates and is clamped at zero (contacts push, never pull), and
  * friction accumulates and is clamped to u*that, so repeated passes converge on the answer
  * where all contacts share the load instead of the first one taking it all.
  */
-export function defineSolve(s: RigidState, t: RigidTuning, i: number): void {
-  const c = s.contact(i);
-  const paired = isPaired(i);
-  const { vel, spin, invMass: im, invInertia: ii } = s.body;
-  s.fn.solve[i].build((ctx) => {
-    const vp = s.vector("vp");
-    const vn = s.scalar("vn");
-    const old = s.scalar("acc_old");
-    const J = s.vector("J");
-    relativeVelocity(s, c, paired).into(vp);
-    math`${vp} · ${c.normal}`.into(vn);
+export function defineSolve(state: RigidState, tuning: RigidTuning, slot: number): void {
+  const contact = state.contact(slot);
+  const paired = isPaired(slot);
+  const { vel, spin, invMass: im, invInertia: ii } = state.body;
+  state.fn.solve[slot].build((asBody) => {
+    const vp = state.vector("vp");
+    const vn = state.scalar("vn");
+    const old = state.scalar("acc_old");
+    const impulse = state.vector("J");
+    relativeVelocity(state, contact, paired).into(vp);
+    math`${vp} · ${contact.normal}`.into(vn);
 
     // Normal: lambda = max(lambda + (target - vn)/K, 0), applying only the change.
-    old.assign(c.acc);
-    math`max(${c.acc} + (${c.target} - ${vn}) / ${c.kn}, 0)`.into(c.acc);
+    old.assign(contact.acc);
+    math`max(${contact.acc} + (${contact.target} - ${vn}) / ${contact.kn}, 0)`.into(contact.acc);
 
     // Friction: push the sliding velocity to zero, keeping |F| <= u*lambda.
-    const vt = s.vector("vt");
-    const tl = s.scalar("vt_len");
-    const prev = s.vector("f_old");
-    prev.assign(c.friction);
-    math`${vp} - ${c.normal} * ${vn}`.into(vt);
+    const vt = state.vector("vt");
+    const tl = state.scalar("vt_len");
+    const prev = state.vector("f_old");
+    prev.assign(contact.friction);
+    math`${vp} - ${contact.normal} * ${vn}`.into(vt);
     math`len(${vt})`.into(tl);
-    ctx.if(tl.greaterThan(0), () => {
-      math`${c.friction} - ${vt} / (${inverseMass(s, c, vt, tl, paired)})`.into(
-        c.friction,
+    asBody.if(tl.greaterThan(0), () => {
+      math`${contact.friction} - ${vt} / (${inverseMass(state, contact, vt, tl, paired)})`.into(
+        contact.friction,
       );
     });
-    const cap = s.scalar("f_cap");
-    const fl = s.scalar("f_len");
-    math`${c.acc} * ${t.friction}`.into(cap);
-    math`len(${c.friction})`.into(fl);
-    ctx.if(fl.greaterThan(cap), () =>
-      math`${c.friction} * ${cap} / ${fl}`.into(c.friction),
+    const cap = state.scalar("f_cap");
+    const fl = state.scalar("f_len");
+    math`${contact.acc} * ${tuning.friction}`.into(cap);
+    math`len(${contact.friction})`.into(fl);
+    asBody.if(fl.greaterThan(cap), () =>
+      math`${contact.friction} * ${cap} / ${fl}`.into(contact.friction),
     );
 
-    math`${c.normal} * (${c.acc} - ${old}) + ${c.friction} - ${prev}`.into(J);
-    math`${vel} + ${J} * ${im}`.into(vel);
-    math`${spin} + cross(${c.r}, ${J}) * ${ii}`.into(spin);
+    math`${contact.normal} * (${contact.acc} - ${old}) + ${contact.friction} - ${prev}`.into(impulse);
+    math`${vel} + ${impulse} * ${im}`.into(vel);
+    math`${spin} + cross(${contact.r}, ${impulse}) * ${ii}`.into(spin);
     if (paired) {
-      const o = s.other;
-      math`${o.vel} - ${J} * ${c.oim}`.into(o.vel);
-      math`${o.spin} - cross(${c.ro}, ${J}) * ${c.oii}`.into(o.spin);
+      const other = state.other;
+      math`${other.vel} - ${impulse} * ${contact.oim}`.into(other.vel);
+      math`${other.spin} - cross(${contact.ro}, ${impulse}) * ${contact.oii}`.into(other.spin);
     }
     // Converged once no impulse moves more than 2 mm/tick.
-    const moved = s.scalar("j_sq", 1e6);
-    math`len2(${J})`.into(moved);
-    ctx.if(moved.greaterThan(0.000004), () => s.count("applied").set(1));
+    const moved = state.scalar("j_sq", 1e6);
+    math`len2(${impulse})`.into(moved);
+    asBody.if(moved.greaterThan(0.000004), () => state.count("applied").set(1));
   });
 }

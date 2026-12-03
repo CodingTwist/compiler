@@ -25,12 +25,12 @@ function slugify(baseId: string): string {
 }
 
 /** Tiny deterministic (djb2) hash -> base36, for disambiguating exact-match slugs. */
-function shortHash(s: string): string {
-  let h = 5381;
-  for (let i = 0; i < s.length; i++) {
-    h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+function shortHash(text: string): string {
+  let hash = 5381;
+  for (let i = 0; i < text.length; i++) {
+    hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
   }
-  return h.toString(36);
+  return hash.toString(36);
 }
 
 /** The `zzz/holding/<slug>` predicate name for `item`, shared by spool and twine. */
@@ -45,8 +45,8 @@ export function holdingPredicateName(
     slugify(item.baseId()) +
     (opts.slot && opts.slot !== "mainhand" ? `_${opts.slot}` : "");
   // A matchByData item is told apart by its data, so it can't share the base id's file.
-  return opts.exact || item.s.matchByData
-    ? `zzz/holding/${base}_${shortHash(JSON.stringify(item.s))}`
+  return opts.exact || item.state.matchByData
+    ? `zzz/holding/${base}_${shortHash(JSON.stringify(item.state))}`
     : `zzz/holding/${base}`;
 }
 

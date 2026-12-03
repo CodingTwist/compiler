@@ -1,6 +1,6 @@
 // Hand-refined (see HAND_REFINED in scripts/gen-commands.mjs) -- not regenerated.
 //
-//   ctx.particle(Particle.CRIT, { at: Pos.rel(0, 1, 0), spread: [0.3, 0.4, 0.3], speed: 0.2, count: 12 });
+//   asCaller.particle(Particle.CRIT, { at: Pos.rel(0, 1, 0), spread: [0.3, 0.4, 0.3], speed: 0.2, count: 12 });
 import { CommandPart, TreeCommandNode } from "../ir/node";
 import { Effect } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
@@ -100,15 +100,15 @@ FunctionContext.prototype.particle = function (
   const parts: CommandPart[] = [litPart("particle")];
   if (name !== undefined) parts.push(argPart(name));
   if (pos !== undefined && !("render" in pos)) {
-    const o = pos;
+    const options = pos;
     parts.push(
-      argPart(o.at ?? Pos.here()),
-      argPart(Pos(...(o.spread ?? [0, 0, 0]))),
-      argPart(o.speed ?? 0),
-      argPart(o.count ?? 1),
+      argPart(options.at ?? Pos.here()),
+      argPart(Pos(...(options.spread ?? [0, 0, 0]))),
+      argPart(options.speed ?? 0),
+      argPart(options.count ?? 1),
     );
-    if (o.force || o.viewers) parts.push(litPart(o.force ? "force" : "normal"));
-    if (o.viewers) parts.push(argPart(o.viewers));
+    if (options.force || options.viewers) parts.push(litPart(options.force ? "force" : "normal"));
+    if (options.viewers) parts.push(argPart(options.viewers));
     node.parts = parts;
     return;
   }

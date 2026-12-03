@@ -66,14 +66,14 @@ export interface Mods {
   readonly conflicts: readonly (readonly [ModParts, ModParts])[];
   /** The mod with this id. Throws if there isn't one. */
   get(id: string): ModParts;
-  /** The bench slot `m` sits in. */
-  slotOf(m: ModParts): number;
-  /** Matches the base item with `m` installed. A fresh item each call. */
-  fitted(m: ModParts): Item;
+  /** The bench slot `mod` sits in. */
+  slotOf(mod: ModParts): number;
+  /** Matches the base item with `mod` installed. A fresh item each call. */
+  fitted(mod: ModParts): Item;
   /** The base item with these mods installed, as the bench leaves it: for gives and shops. Throws on a clashing pair. */
   stack(...ids: string[]): Item;
   /** One item-model layer per mod, drawn only while it's installed. */
-  overlays(model: (m: ModParts) => ItemModel): ItemModel[];
+  overlays(model: (mod: ModParts) => ItemModel): ItemModel[];
 }
 
 /** Options for {@link modBench}. */
@@ -104,7 +104,7 @@ export interface BenchCarry {
   readonly background?: string;
   readonly slots?: Record<string, SocketSlot | ButtonSlot>;
   /** Runs after the mods are put in their sockets. */
-  load?(ctx: FunctionContext, host: GuiHost, held: Held): void;
+  load?(asCart: FunctionContext, host: GuiHost, held: Held): void;
   /** Runs before the sockets are written back to the item. */
-  save?(ctx: FunctionContext, host: GuiHost, held: Held): void;
+  save?(asCart: FunctionContext, host: GuiHost, held: Held): void;
 }

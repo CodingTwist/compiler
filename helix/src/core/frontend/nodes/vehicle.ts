@@ -7,7 +7,7 @@ import { emitInto } from "./item-slot";
 /**
  * What one entity rides. Verbs emit into the ambient context; read it with `sel.on(Relation.VEHICLE, ...)`.
  *
- *   ctx.self.vehicle.set(bike());
+ *   asCaller.self.vehicle.set(bike());
  */
 export class VehicleRef {
   constructor(readonly target: Selector) {}

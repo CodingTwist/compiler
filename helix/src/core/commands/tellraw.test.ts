@@ -20,9 +20,9 @@ function createCommandTestEnv(version: VersionProfile = v1_21_4) {
   const dp = new Datapack("testpack", version);
 
   const dispatcher = new Dispatcher(createHandlerMap());
-  const ctx = new CodegenContext(dp, dispatcher);
+  const codegen = new CodegenContext(dp, dispatcher);
 
-  return { dp, dispatcher, ctx };
+  return { dp, dispatcher, ctx: codegen };
 }
 
 function buildTellraw(target: SelectorNode, value: string) {

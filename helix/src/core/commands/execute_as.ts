@@ -41,26 +41,26 @@ const BARE_SELF = /@s(?![\w[])/g;
 export class ExecuteAsHandler extends CommandHandler<ExecuteAsNode> {
   readonly type: ExecuteAsNode["type"] = "execute_as";
 
-  generate(node: ExecuteAsNode, ctx: CodegenContext): void {
+  generate(node: ExecuteAsNode, codegen: CodegenContext): void {
     const selector = generateSingleNode(
       node.selector,
-      ctx.datapack,
-      ctx.dispatcher,
+      codegen.datapack,
+      codegen.dispatcher,
     );
     const { cmd: command, info } = generateSingleNodeLine(
       node.command,
-      ctx.datapack,
-      ctx.dispatcher,
+      codegen.datapack,
+      codegen.dispatcher,
     );
 
     const folded = this.fold(command, selector);
     if (folded) {
-      ctx.emit(folded, info);
+      codegen.emit(folded, info);
       return;
     }
 
-    ctx.emit(
-      buildTokens(ctx.version, [
+    codegen.emit(
+      buildTokens(codegen.version, [
         lit("execute"),
         lit("as"),
         arg(selector),

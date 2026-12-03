@@ -90,13 +90,13 @@ export const providerE = (
  * @internal
  */
 export const opE = (op: ExprOp, ...args: ExprNode[]): ExprNode => {
-  const isLit = (e: ExprNode, v: number) => e.kind === "lit" && e.value === v;
+  const isLit = (expr: ExprNode, value: number) => expr.kind === "lit" && expr.value === value;
   if (args.length === 2) {
-    const [a, b] = args;
-    if ((op === "add" || op === "sub") && isLit(b, 0)) return a;
-    if (op === "add" && isLit(a, 0)) return b;
-    if (op === "mul" && isLit(b, 1)) return a;
-    if (op === "mul" && isLit(a, 1)) return b;
+    const [expr, other] = args;
+    if ((op === "add" || op === "sub") && isLit(other, 0)) return expr;
+    if (op === "add" && isLit(expr, 0)) return other;
+    if (op === "mul" && isLit(other, 1)) return expr;
+    if (op === "mul" && isLit(expr, 1)) return other;
   }
   const [first, ...rest] = args;
   if ((op === "add" || op === "mul") && first?.kind === "op" && first.op === op)

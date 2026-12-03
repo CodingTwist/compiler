@@ -38,27 +38,27 @@ export function solveLaunch(
   const [ux, uz] = range < 1e-9 ? [0, 0] : [dx / range, dz / range];
 
   // The basis only needs building once - it is a property of the projectile, not the shot.
-  const { A, Ay, G } = trajectoryBasis(profile, maxTicks);
+  const { dragBasis, dragBasisY, gravityBasis } = trajectoryBasis(profile, maxTicks);
 
-  let best: { t: number; v: Vec3; speed: number; score: number } | undefined;
+  let best: { time: number; velocity: Vec3; speed: number; score: number } | undefined;
   let closestSpeed = Infinity; // for the diagnostic when nothing fits the speed budget
   for (let i = minTicks * samples; i <= maxTicks * samples; i++) {
-    const t = i / samples;
-    const a = sampleAt(A, t);
-    const ay = sampleAt(Ay, t);
-    if (a <= 0 || ay <= 0) continue;
+    const time = i / samples;
+    const drag = sampleAt(dragBasis, time);
+    const dragY = sampleAt(dragBasisY, time);
+    if (drag <= 0 || dragY <= 0) continue;
 
-    // The exact inverse: horizontal displacement is v_h*A, vertical is v_y*Ay + G.
-    const vh = range / a;
-    const vy = (dy - sampleAt(G, t)) / ay;
-    const v: Vec3 = [vh * ux, vy, vh * uz];
+    // The exact inverse: horizontal displacement is v_h*dragBasis, vertical is v_y*dragBasisY + gravityBasis.
+    const vh = range / drag;
+    const vy = (dy - sampleAt(gravityBasis, time)) / dragY;
+    const velocity: Vec3 = [vh * ux, vy, vh * uz];
     const speed = Math.hypot(vh, vy);
 
     closestSpeed = Math.min(closestSpeed, speed);
     if (speed < minSpeed || speed > maxSpeed) continue;
     // Per-axis, because vanilla zeroes an axis over the limit rather than clamping it.
-    if (v.some((c) => Math.abs(c) > MOTION_AXIS_LIMIT)) continue;
-    const pitch = pitchOf(v);
+    if (velocity.some((component) => Math.abs(component) > MOTION_AXIS_LIMIT)) continue;
+    const pitch = pitchOf(velocity);
     if (
       opts.pitchRange &&
       (pitch < opts.pitchRange[0] || pitch > opts.pitchRange[1])
@@ -66,8 +66,8 @@ export function solveLaunch(
       continue;
 
     const score =
-      opts.prefer === "min-time" ? t : opts.prefer === "max-time" ? -t : speed;
-    if (!best || score < best.score) best = { t, v, speed, score };
+      opts.prefer === "min-time" ? time : opts.prefer === "max-time" ? -time : speed;
+    if (!best || score < best.score) best = { time, velocity, speed, score };
   }
 
   if (!best)
@@ -80,15 +80,15 @@ export function solveLaunch(
     });
 
   // Fly the solved velocity through the real integrator and measure the actual miss.
-  const path = simulate(from, best.v, profile, maxTicks);
+  const path = simulate(from, best.velocity, profile, maxTicks);
   const hit = closestApproach(path, to);
 
   return {
-    yaw: yawOf(best.v),
-    pitch: pitchOf(best.v),
+    yaw: yawOf(best.velocity),
+    pitch: pitchOf(best.velocity),
     speed: best.speed,
-    velocity: best.v,
-    ticks: best.t,
+    velocity: best.velocity,
+    ticks: best.time,
     impact: hit.point,
     impactTick: hit.tick,
     error: hit.distance,
@@ -98,14 +98,14 @@ export function solveLaunch(
 }
 
 /** `yaw = atan2(-x, z)`: the inverse of Minecraft's `(-sin y·cos p, -sin p, cos y·cos p)`. */
-function yawOf(v: Vec3): number {
-  const range = Math.hypot(v[0], v[2]);
-  return range < 1e-9 ? 0 : (Math.atan2(-v[0], v[2]) * 180) / Math.PI;
+function yawOf(velocity: Vec3): number {
+  const range = Math.hypot(velocity[0], velocity[2]);
+  return range < 1e-9 ? 0 : (Math.atan2(-velocity[0], velocity[2]) * 180) / Math.PI;
 }
 
 /** `pitch = atan2(-y, |horizontal|)`, so upward velocity gives a negative pitch. */
-function pitchOf(v: Vec3): number {
-  return (Math.atan2(-v[1], Math.hypot(v[0], v[2])) * 180) / Math.PI;
+function pitchOf(velocity: Vec3): number {
+  return (Math.atan2(-velocity[1], Math.hypot(velocity[0], velocity[2])) * 180) / Math.PI;
 }
 
 /** Say *which* constraint bit, not just "no solution" - the speed budget is the usual one. */
@@ -113,7 +113,7 @@ function noSolution(
   from: Vec3,
   to: Vec3,
   opts: LaunchOptions,
-  ctx: {
+  search: {
     minSpeed: number;
     maxSpeed: number;
     minTicks: number;
@@ -121,15 +121,15 @@ function noSolution(
     closestSpeed: number;
   },
 ): Error {
-  const reach = Number.isFinite(ctx.closestSpeed)
-    ? `the cheapest arc in ${ctx.minTicks}-${ctx.maxTicks} ticks needs ${ctx.closestSpeed.toFixed(3)} blocks/tick`
-    : `no flight time in ${ctx.minTicks}-${ctx.maxTicks} ticks reaches it`;
+  const reach = Number.isFinite(search.closestSpeed)
+    ? `the cheapest arc in ${search.minTicks}-${search.maxTicks} ticks needs ${search.closestSpeed.toFixed(3)} blocks/tick`
+    : `no flight time in ${search.minTicks}-${search.maxTicks} ticks reaches it`;
   const pitch = opts.pitchRange
     ? ` within pitch ${opts.pitchRange[0]}..${opts.pitchRange[1]}`
     : "";
   return new Error(
     `ballistics: no launch from [${from}] hits [${to}]${pitch} with speed in ` +
-      `${ctx.minSpeed}..${ctx.maxSpeed} blocks/tick - ${reach}. ` +
+      `${search.minSpeed}..${search.maxSpeed} blocks/tick - ${reach}. ` +
       `Raise maxSpeed/maxTicks, or move the target closer.`,
   );
 }

@@ -25,7 +25,7 @@ export function switchHooks(
   graph: Graph,
   gated: Set<ModuleRef>,
   switches: ModuleSwitches,
-): (ctx: FunctionContext, ref: ModuleRef, dir: SwitchDir) => void {
+): (asCaller: FunctionContext, ref: ModuleRef, dir: SwitchDir) => void {
   const one = Range.exactly(1);
   const off = (ref: ModuleRef) =>
     switches.score(graph.nodes.get(ref)!.meta.name);
@@ -41,20 +41,20 @@ export function switchHooks(
     if (made.has(key)) return made.get(key);
     const { instance, meta, children } = graph.nodes.get(ref)!;
     const own = dir === "disable" ? instance.onDisable : instance.onEnable;
-    const kids = children.flatMap((c) => {
-      const fn = hookFn(c, dir);
-      return fn ? [{ c, fn }] : [];
+    const kids = children.flatMap((child) => {
+      const fn = hookFn(child, dir);
+      return fn ? [{ child, fn }] : [];
     });
     let fn: FunctionRef | undefined;
     if (own || kids.length) {
       fn = dp.root.group("twine").createFunction(`${dir}/${meta.name}`);
-      fn.build((ctx) => {
-        own?.call(instance, ctx);
-        for (const { c, fn: kid } of kids) {
-          if (gated.has(c))
-            ctx
+      fn.build((asCaller) => {
+        own?.call(instance, asCaller);
+        for (const { child, fn: kid } of kids) {
+          if (gated.has(child))
+            asCaller
               .execute()
-              .unlessScoreMatches(off(c), one)
+              .unlessScoreMatches(off(child), one)
               .run(() => kid.run());
           else kid.run();
         }
@@ -64,15 +64,15 @@ export function switchHooks(
     return fn;
   };
 
-  return (ctx, ref, dir) => {
+  return (asCaller, ref, dir) => {
     const fn = hookFn(ref, dir);
     if (!fn) return;
     const above: Score[] = [];
     for (let at = parent.get(ref); at; at = parent.get(at))
       if (gated.has(at)) above.push(off(at));
     if (!above.length) return fn.run();
-    let ex = ctx.execute();
-    for (const s of above) ex = ex.unlessScoreMatches(s, one);
+    let ex = asCaller.execute();
+    for (const score of above) ex = ex.unlessScoreMatches(score, one);
     ex.run(() => fn.run());
   };
 }

@@ -49,32 +49,32 @@ export interface ItemState {
 }
 
 /** Whether any structured data/components have been defined. */
-export function hasStructuredData(s: ItemState): boolean {
+export function hasStructuredData(state: ItemState): boolean {
   return (
-    s.customName !== undefined ||
-    s.itemName !== undefined ||
-    s.customModelData !== undefined ||
-    s.itemModel !== undefined ||
-    s.enchantments.length > 0 ||
-    s.lore.length > 0 ||
-    s.canPlaceOn.length > 0 ||
-    s.hiddenTooltips.length > 0 ||
-    s.hideWholeTooltip !== undefined ||
-    s.container !== undefined ||
-    s.writtenBook !== undefined ||
-    s.consumable !== undefined ||
-    s.extraComponents.length > 0 ||
-    s.vanilla.length > 0 ||
-    s.removed.length > 0
+    state.customName !== undefined ||
+    state.itemName !== undefined ||
+    state.customModelData !== undefined ||
+    state.itemModel !== undefined ||
+    state.enchantments.length > 0 ||
+    state.lore.length > 0 ||
+    state.canPlaceOn.length > 0 ||
+    state.hiddenTooltips.length > 0 ||
+    state.hideWholeTooltip !== undefined ||
+    state.container !== undefined ||
+    state.writtenBook !== undefined ||
+    state.consumable !== undefined ||
+    state.extraComponents.length > 0 ||
+    state.vanilla.length > 0 ||
+    state.removed.length > 0
   );
 }
 
 /** The normalized item id with no data/components (`minecraft:diamond`, `#minecraft:planks`). */
-export function baseId(s: ItemState): string {
-  if (s.id === "*") return "*";
-  return s.id.startsWith("#")
-    ? "#" + normalizeId(s.id.slice(1))
-    : normalizeId(s.id);
+export function baseId(state: ItemState): string {
+  if (state.id === "*") return "*";
+  return state.id.startsWith("#")
+    ? "#" + normalizeId(state.id.slice(1))
+    : normalizeId(state.id);
 }
 
 /**

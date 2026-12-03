@@ -43,41 +43,41 @@ export type BossbarField = "value" | "max";
 
 /** One sub-command of an `execute` chain (context shift, store, or guard). */
 export type Clause =
-  | { k: "as"; sel: Selector }
-  | { k: "at"; sel: Selector }
-  | { k: "in"; dim: Id }
-  | { k: "positioned"; pos: Pos }
-  | { k: "positionedAs"; sel: Selector }
-  | { k: "positionedOver"; heightmap: Heightmap }
-  | { k: "rotated"; rot: Pos }
-  | { k: "rotatedAs"; sel: Selector }
-  | { k: "facing"; pos: Pos }
-  | { k: "facingEntity"; sel: Selector; anchor: EntityAnchor }
-  | { k: "anchored"; anchor: EntityAnchor }
-  | { k: "on"; relation: Relation }
-  | { k: "align"; axes: Swizzle }
-  | { k: "summon"; entity: EntityType }
-  | { k: "scoreMatches"; mode: Cond; score: Score; range: Range }
+  | { kind: "as"; sel: Selector }
+  | { kind: "at"; sel: Selector }
+  | { kind: "in"; dim: Id }
+  | { kind: "positioned"; pos: Pos }
+  | { kind: "positionedAs"; sel: Selector }
+  | { kind: "positionedOver"; heightmap: Heightmap }
+  | { kind: "rotated"; rot: Pos }
+  | { kind: "rotatedAs"; sel: Selector }
+  | { kind: "facing"; pos: Pos }
+  | { kind: "facingEntity"; sel: Selector; anchor: EntityAnchor }
+  | { kind: "anchored"; anchor: EntityAnchor }
+  | { kind: "on"; relation: Relation }
+  | { kind: "align"; axes: Swizzle }
+  | { kind: "summon"; entity: EntityType }
+  | { kind: "scoreMatches"; mode: Cond; score: Score; range: Range }
   | {
-      k: "scoreCompare";
+      kind: "scoreCompare";
       mode: Cond;
       a: Score;
       op: "<" | "<=" | "=" | ">=" | ">";
       b: Score;
     }
-  | { k: "entity"; mode: Cond; sel: Selector }
-  | { k: "items"; mode: Cond; sel: Selector; slot: ItemSlot; item: ItemValue }
-  | { k: "block"; mode: Cond; pos: Pos; block: Block }
-  | { k: "itemsBlock"; mode: Cond; pos: Pos; slot: ItemSlot; item: ItemValue }
-  | { k: "dimension"; mode: Cond; dim: Id }
-  | { k: "entityData"; mode: Cond; sel: Selector; path: NbtPath }
-  | { k: "storageData"; mode: Cond; id: Id; path: NbtPath }
-  | { k: "blockData"; mode: Cond; pos: Pos; path: NbtPath }
-  | { k: "predicate"; mode: Cond; id: string | Predicate }
-  | { k: "callFunction"; mode: Cond; fn: FunctionRef }
-  | { k: "storeScore"; mode: StoreMode; score: Score }
+  | { kind: "entity"; mode: Cond; sel: Selector }
+  | { kind: "items"; mode: Cond; sel: Selector; slot: ItemSlot; item: ItemValue }
+  | { kind: "block"; mode: Cond; pos: Pos; block: Block }
+  | { kind: "itemsBlock"; mode: Cond; pos: Pos; slot: ItemSlot; item: ItemValue }
+  | { kind: "dimension"; mode: Cond; dim: Id }
+  | { kind: "entityData"; mode: Cond; sel: Selector; path: NbtPath }
+  | { kind: "storageData"; mode: Cond; id: Id; path: NbtPath }
+  | { kind: "blockData"; mode: Cond; pos: Pos; path: NbtPath }
+  | { kind: "predicate"; mode: Cond; id: string | Predicate }
+  | { kind: "callFunction"; mode: Cond; fn: FunctionRef }
+  | { kind: "storeScore"; mode: StoreMode; score: Score }
   | {
-      k: "storeEntity";
+      kind: "storeEntity";
       mode: StoreMode;
       sel: Selector;
       path: NbtPath;
@@ -85,7 +85,7 @@ export type Clause =
       scale: number;
     }
   | {
-      k: "storeStorage";
+      kind: "storeStorage";
       mode: StoreMode;
       id: Id;
       path: NbtPath;
@@ -93,14 +93,14 @@ export type Clause =
       scale: number;
     }
   | {
-      k: "storeBlock";
+      kind: "storeBlock";
       mode: StoreMode;
       pos: Pos;
       path: NbtPath;
       type: StoreNumType;
       scale: number;
     }
-  | { k: "storeBossbar"; mode: StoreMode; id: Id; field: BossbarField };
+  | { kind: "storeBossbar"; mode: StoreMode; id: Id; field: BossbarField };
 
 export class ExecuteNode extends ASTNode {
   readonly type = "execute";

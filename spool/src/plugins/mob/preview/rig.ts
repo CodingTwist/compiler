@@ -42,20 +42,20 @@ export function mobPreview(
     tickEvery,
     offset: model.getOffset(),
     members,
-    gestures: gestures.map((g) => ({
-      name: g.name,
-      pivot: addVec3(g.pivot, model.getOffset()),
-      members: g.members,
-      steps: g.steps,
-      tilt: g.tilt,
-      rise: g.rise,
-      linger: g.linger,
-      fall: g.fall,
-      writes: g.schedule.map((w) => ({
-        tick: w.poll * tickEvery,
-        duration: w.duration,
+    gestures: gestures.map((gesture) => ({
+      name: gesture.name,
+      pivot: addVec3(gesture.pivot, model.getOffset()),
+      members: gesture.members,
+      steps: gesture.steps,
+      tilt: gesture.tilt,
+      rise: gesture.rise,
+      linger: gesture.linger,
+      fall: gesture.fall,
+      writes: gesture.schedule.map((write) => ({
+        tick: write.poll * tickEvery,
+        duration: write.duration,
         poses: Object.fromEntries(
-          g.members.map((i) => [i, memberPose(model, g, i, w.q)]),
+          gesture.members.map((member) => [member, memberPose(model, gesture, member, write.orientation)]),
         ),
       })),
     })),

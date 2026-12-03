@@ -21,31 +21,31 @@ function scoreHolderJson(holder: string): unknown {
   return { type: "fixed", name: holder };
 }
 
-const operandJson = (x: number | ProviderBase, v: VersionProfile): unknown =>
-  typeof x === "number" ? x : providerJson(x, v);
+const operandJson = (x: number | ProviderBase, version: VersionProfile): unknown =>
+  typeof x === "number" ? x : providerJson(x, version);
 
-function fieldJson(f: ProviderField, v: VersionProfile): unknown {
-  switch (f.kind) {
+function fieldJson(field: ProviderField, version: VersionProfile): unknown {
+  switch (field.kind) {
     case "json":
-      return f.value;
+      return field.value;
     case "operand":
-      return operandJson(f.value, v);
+      return operandJson(field.value, version);
     case "operands":
-      return f.value.map((x) => operandJson(x, v));
+      return field.value.map((x) => operandJson(x, version));
     case "holder":
-      return scoreHolderJson(renderValue(f.score.target, v));
+      return scoreHolderJson(renderValue(field.score.target, version));
   }
 }
 
 /**
- * The provider for `p` on `v` as command text.
+ * The provider for `provider` on `version` as command text.
  *
  * A whole number outside int range is written with `.0`: the game reads a bare one as an int
  * and rejects the command ("Expected literal ."). A fraction is written as the shortest
  * decimal with the same 32-bit float, since that's all `/compute` keeps.
  */
-export function providerText(p: ProviderBase, v: VersionProfile): string {
-  return toText(providerJson(p, v));
+export function providerText(provider: ProviderBase, version: VersionProfile): string {
+  return toText(providerJson(provider, version));
 }
 
 function toText(x: unknown): string {
@@ -60,8 +60,8 @@ function toText(x: unknown): string {
     return float32Text(x);
   if (Array.isArray(x)) return `[${x.map(toText).join(",")}]`;
   if (x !== null && typeof x === "object") {
-    const fields = Object.entries(x).filter(([, f]) => f !== undefined);
-    return `{${fields.map(([k, f]) => `${JSON.stringify(k)}:${toText(f)}`).join(",")}}`;
+    const fields = Object.entries(x).filter(([, field]) => field !== undefined);
+    return `{${fields.map(([key, field]) => `${JSON.stringify(key)}:${toText(field)}`).join(",")}}`;
   }
   return JSON.stringify(x);
 }
@@ -69,19 +69,19 @@ function toText(x: unknown): string {
 /** The shortest decimal that reads back as the same 32-bit float as `x`. */
 export function float32Text(x: number): string {
   // Search from the float itself: 9 digits of it always read back, so the loop always returns.
-  const f = Math.fround(x);
+  const float = Math.fround(x);
   for (let digits = 1; ; digits++) {
-    const s = +f.toPrecision(digits);
-    if (Math.fround(s) === f)
-      return Number.isInteger(s) && Math.abs(s) < 1e21 ? `${s}.0` : `${s}`;
+    const short = +float.toPrecision(digits);
+    if (Math.fround(short) === float)
+      return Number.isInteger(short) && Math.abs(short) < 1e21 ? `${short}.0` : `${short}`;
   }
 }
 
 /** The provider JSON for `p` on `v`. */
-export function providerJson(p: ProviderBase, v: VersionProfile): unknown {
-  const n = p.node;
-  if (n.kind === "raw") return n.json;
+export function providerJson(provider: ProviderBase, version: VersionProfile): unknown {
+  const providerNode = provider.node;
+  if (providerNode.kind === "raw") return providerNode.json;
   return Object.fromEntries(
-    Object.entries(n.fields).map(([k, f]) => [k, fieldJson(f, v)]),
+    Object.entries(providerNode.fields).map(([key, field]) => [key, fieldJson(field, version)]),
   );
 }

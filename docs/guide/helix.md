@@ -16,8 +16,8 @@ import { Datapack, v26_2 } from "@helix-mc/helix";
 
 const dp = new Datapack("mypack", v26_2);
 
-dp.createFunction("load").build((ctx) => {
-  ctx.say("loaded");
+dp.createFunction("load").build((asServer) => {
+  asServer.say("loaded");
 });
 ```
 
@@ -30,7 +30,7 @@ import { Datapack, v26_2, Selector, text, Color } from "@helix-mc/helix";
 
 const dp = new Datapack("mypack", v26_2);
 
-dp.createFunction("greet").build((ctx) => {
+dp.createFunction("greet").build((asCaller) => {
   const admins = Selector.allPlayers().tag("admin").limit(1);
   admins.sendMessage([
     text("Welcome back, ").color(Color.GRAY),
@@ -50,9 +50,9 @@ import { Datapack, v26_2, Pos, Block } from "@helix-mc/helix";
 
 const dp = new Datapack("mypack", v26_2);
 
-dp.createFunction("platform").build((ctx) => {
-  ctx.fill(Pos.rel(-2, 0, -2), Pos.rel(2, 0, 2), Block.STONE);
-  ctx.setblock(Pos.here().offset(0, 1, 0), Block.AIR);
+dp.createFunction("platform").build((asCaller) => {
+  asCaller.fill(Pos.rel(-2, 0, -2), Pos.rel(2, 0, 2), Block.STONE);
+  asCaller.setblock(Pos.here().offset(0, 1, 0), Block.AIR);
 });
 ```
 
@@ -67,10 +67,10 @@ import { Datapack, v26_2, ScoreTarget } from "@helix-mc/helix";
 const dp = new Datapack("mypack", v26_2);
 const score = dp.objective("score");
 
-dp.createFunction("reward").build((ctx) => {
+dp.createFunction("reward").build((asCaller) => {
   const points = score.score(ScoreTarget("total"));
-  ctx.if(points.greaterThan(9), (c) => {
-    c.say("high score!");
+  asCaller.if(points.greaterThan(9), (asCallerIf) => {
+    asCallerIf.say("high score!");
     points.set(0);
   });
 });

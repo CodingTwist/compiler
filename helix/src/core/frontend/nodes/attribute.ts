@@ -9,8 +9,8 @@ import {
 } from "../../values/attribute-modifier";
 
 /** The explicit `ctx` if given, else the ambient one. */
-function emitInto(ctx?: FunctionContext): FunctionContext {
-  const target = ctx ?? (currentContext() as FunctionContext | undefined);
+function emitInto(asCaller?: FunctionContext): FunctionContext {
+  const target = asCaller ?? (currentContext() as FunctionContext | undefined);
   if (!target)
     throw new Error(
       "attribute: no active function context - call it inside a build()/run()/if() callback, or pass ctx explicitly.",
@@ -18,8 +18,8 @@ function emitInto(ctx?: FunctionContext): FunctionContext {
   return target;
 }
 
-const idOf = (m: AttributeModifier | Id): Id =>
-  m instanceof AttributeModifierValue ? m.id : m;
+const idOf = (modifier: AttributeModifier | Id): Id =>
+  modifier instanceof AttributeModifierValue ? modifier.id : modifier;
 
 /**
  * One entity's attribute, like a {@link Score} for attributes.
@@ -36,39 +36,39 @@ export class AttributeRef {
   ) {}
 
   /** `attribute ... get`: the current value as the command's result, times `scale`. */
-  get(scale?: number, ctx?: FunctionContext): this {
-    emitInto(ctx).attribute().get(this.target, this.attribute, scale);
+  get(scale?: number, asCaller?: FunctionContext): this {
+    emitInto(asCaller).attribute().get(this.target, this.attribute, scale);
     return this;
   }
 
   /** `attribute ... base get`: the base value as the command's result, times `scale`. */
-  getBase(scale?: number, ctx?: FunctionContext): this {
-    emitInto(ctx).attribute().baseGet(this.target, this.attribute, scale);
+  getBase(scale?: number, asCaller?: FunctionContext): this {
+    emitInto(asCaller).attribute().baseGet(this.target, this.attribute, scale);
     return this;
   }
 
   /** `attribute ... base set`. */
-  setBase(value: number, ctx?: FunctionContext): this {
-    emitInto(ctx).attribute().baseSet(this.target, this.attribute, value);
+  setBase(value: number, asCaller?: FunctionContext): this {
+    emitInto(asCaller).attribute().baseSet(this.target, this.attribute, value);
     return this;
   }
 
   /** `attribute ... base reset`: back to the entity type's default. */
-  resetBase(ctx?: FunctionContext): this {
-    emitInto(ctx).attribute().baseReset(this.target, this.attribute);
+  resetBase(asCaller?: FunctionContext): this {
+    emitInto(asCaller).attribute().baseReset(this.target, this.attribute);
     return this;
   }
 
   /** `attribute ... modifier add`. Fails in game if the id is already there; see {@link apply}. */
-  add(mod: AttributeModifier, ctx?: FunctionContext): this {
-    const b = emitInto(ctx).attribute();
+  add(mod: AttributeModifier, asCaller?: FunctionContext): this {
+    const attribute = emitInto(asCaller).attribute();
     const { id, amount } = mod;
     if (mod.operation === "add_value")
-      b.modifierAddAddValue(this.target, this.attribute, id, amount);
+      attribute.modifierAddAddValue(this.target, this.attribute, id, amount);
     else if (mod.operation === "add_multiplied_base")
-      b.modifierAddAddMultipliedBase(this.target, this.attribute, id, amount);
+      attribute.modifierAddAddMultipliedBase(this.target, this.attribute, id, amount);
     else
-      b.modifierAddAddMultipliedTotal(this.target, this.attribute, id, amount);
+      attribute.modifierAddAddMultipliedTotal(this.target, this.attribute, id, amount);
     return this;
   }
 
@@ -77,13 +77,13 @@ export class AttributeRef {
    *
    * Removes first, since `modifier add` fails when the id is already there.
    */
-  apply(mod: AttributeModifier, ctx?: FunctionContext): this {
-    return this.remove(mod, ctx).add(mod, ctx);
+  apply(mod: AttributeModifier, asCaller?: FunctionContext): this {
+    return this.remove(mod, asCaller).add(mod, asCaller);
   }
 
   /** `attribute ... modifier remove`. */
-  remove(mod: AttributeModifier | Id, ctx?: FunctionContext): this {
-    emitInto(ctx)
+  remove(mod: AttributeModifier | Id, asCaller?: FunctionContext): this {
+    emitInto(asCaller)
       .attribute()
       .modifierRemove(this.target, this.attribute, idOf(mod));
     return this;
@@ -93,9 +93,9 @@ export class AttributeRef {
   getModifier(
     mod: AttributeModifier | Id,
     scale?: number,
-    ctx?: FunctionContext,
+    asCaller?: FunctionContext,
   ): this {
-    emitInto(ctx)
+    emitInto(asCaller)
       .attribute()
       .modifierValueGet(this.target, this.attribute, idOf(mod), scale);
     return this;

@@ -14,7 +14,7 @@ import type { FunctionContext, ItemSlot, ItemSlotRef, Score } from "@helix-mc/he
  *
  * Every slot read and write goes through the host, so the same GUI code runs in both.
  *
- *   ctx.if(host.slot(s.mod).has(modItem), () => host.slot(s.out).modify(multishot));
+ *   asHost.if(host.slot(slots.mod).has(modItem), () => host.slot(slots.out).modify(multishot));
  */
 export interface GuiHost {
   readonly name: "barrel" | "cart";
@@ -24,14 +24,14 @@ export interface GuiHost {
    * Saves the container's NBT at `path` as `data.out` on the GUI's memory entity, storing in
    * `changed` whether that changed anything.
    */
-  remember(ctx: FunctionContext, path: NbtPath, changed?: Score): void;
+  remember(asHost: FunctionContext, path: NbtPath, changed?: Score): void;
   /**
    * Runs `body` as each player using this GUI.
    *
    * For a barrel that is every player who opened it, including one who closed it while someone
    * else still has it open.
    */
-  viewers(ctx: FunctionContext, body: (ctx: FunctionContext) => void): void;
+  viewers(asHost: FunctionContext, body: (asViewer: FunctionContext) => void): void;
 }
 
 /** Tags the player whose cart is running, so the cart can reach their item. */
@@ -48,15 +48,15 @@ const viewer = () => VIEW.score(ScoreTarget("#viewer"));
 export const barrelHost: GuiHost = {
   name: "barrel",
   slot: (slot) => here.slot(slot),
-  remember: (ctx, path, changed) => {
-    const write = (b: FunctionContext) =>
-      self().data.set(OUT, b.block(here).at(path));
-    if (changed) ctx.execute().storeSuccessScore(changed).run(write);
-    else write(ctx);
+  remember: (asMarker, path, changed) => {
+    const write = (asMarkerStoring: FunctionContext) =>
+      self().data.set(OUT, asMarkerStoring.block(here).at(path));
+    if (changed) asMarker.execute().storeSuccessScore(changed).run(write);
+    else write(asMarker);
   },
-  viewers: (ctx, body) => {
+  viewers: (asMarker, body) => {
     viewer().assign(VIEW.score(self()));
-    ctx
+    asMarker
       .execute()
       .as(Selector.allPlayers())
       .ifScore(VIEW.score(self()), "=", viewer())
@@ -73,16 +73,16 @@ export const cartHost: GuiHost = {
   slot: (slot) => self().slot(slot),
   // The marker can't read the cart directly, so the slot goes through storage. Cleared first
   // so an empty slot leaves nothing behind, like the barrel's failed copy.
-  remember: (ctx, path, changed) => {
-    const scratch = ctx.storage(SCRATCH);
+  remember: (asCart, path, changed) => {
+    const scratch = asCart.storage(SCRATCH);
     scratch.remove(STAGED);
     scratch.set(STAGED, self().data.at(path));
-    const chain = ctx.execute();
+    const chain = asCart.execute();
     if (changed) chain.storeSuccessScore(changed);
     chain
       .on(Relation.PASSENGERS)
-      .run((b) => self().data.set(OUT, b.storage(SCRATCH).at(STAGED)));
+      .run((asMarker) => self().data.set(OUT, asMarker.storage(SCRATCH).at(STAGED)));
   },
-  viewers: (ctx, body) =>
-    ctx.execute().as(Selector.allPlayers().tag(HOLDER).limit(1)).run(body),
+  viewers: (asCart, body) =>
+    asCart.execute().as(Selector.allPlayers().tag(HOLDER).limit(1)).run(body),
 };

@@ -25,7 +25,7 @@ export interface SoundOptions {
  * @internal
  */
 export function emitPlaySound(
-  ctx: FunctionContext,
+  asCaller: FunctionContext,
   sound: SoundEvent,
   to: Selector,
   { source, at = Pos.here(), volume, pitch, minVolume }: SoundOptions,
@@ -49,5 +49,5 @@ export function emitPlaySound(
     placed: true,
   });
   node.parts = parts;
-  ctx.emit(node);
+  asCaller.emit(node);
 }

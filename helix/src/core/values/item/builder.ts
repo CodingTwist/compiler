@@ -46,11 +46,11 @@ export interface PotionContents {
 /** The setters of {@link ItemValue}; each returns the item for chaining. */
 export class ItemBuilder extends LoweredValue {
   /** The item's settings, read by the IR when it renders the item. */
-  readonly s: ItemState;
+  readonly state: ItemState;
 
   constructor(id: string) {
     super();
-    this.s = {
+    this.state = {
       id,
       enchantments: [],
       lore: [],
@@ -65,28 +65,28 @@ export class ItemBuilder extends LoweredValue {
   }
 
   /** Stack size carried with the item (used by `give`; a count range for predicates). */
-  count(n: number): this {
-    this.s.count = n;
+  count(count: number): this {
+    this.state.count = count;
     return this;
   }
 
   /** `custom_name` / `display.Name`. Accepts a plain string or a styled {@link TextComponent}. */
   named(name: TextComponent): this {
-    this.s.customName = name;
+    this.state.customName = name;
     return this;
   }
 
   /** `item_name`: the item's default name, which anvils can't rename and doesn't show in italics. */
   itemName(name: TextComponent): this {
-    this.s.itemName = name;
+    this.state.itemName = name;
     return this;
   }
 
   /**
    * Raw `custom_model_data` integer, for externally managed models. Prefer {@link model}.
    */
-  modelData(n: number): this {
-    this.s.customModelData = n;
+  modelData(value: number): this {
+    this.state.customModelData = value;
     return this;
   }
 
@@ -95,47 +95,47 @@ export class ItemBuilder extends LoweredValue {
    * older versions need the ref's legacy `custom_model_data` number or it throws.
    */
   model(handle: ModelRef | string): this {
-    this.s.itemModel = handle;
+    this.state.itemModel = handle;
     return this;
   }
 
   /** Add an enchantment + level (repeatable). */
   enchant(enchantment: Enchantment, level: number): this {
-    this.s.enchantments.push([enchantment, level]);
+    this.state.enchantments.push([enchantment, level]);
     return this;
   }
 
   /** Append lore lines (`lore` / `display.Lore`). Each line is a string or styled {@link TextComponent}. */
   lore(...lines: TextComponent[]): this {
-    this.s.lore.push(...lines);
+    this.state.lore.push(...lines);
     return this;
   }
 
   /** Replace all lore lines, e.g. on a copy that shouldn't keep the original's. */
   replaceLore(...lines: TextComponent[]): this {
-    this.s.lore.splice(0, Infinity, ...lines);
+    this.state.lore.splice(0, Infinity, ...lines);
     return this;
   }
 
   /** Remove components, e.g. ones a `set_components` shouldn't overwrite on a player's stack. */
   without(...components: DataComponentType[]): this {
-    const s = this.s;
-    for (const c of components) {
-      const id = c.render().replace(/^minecraft:/, "");
-      if (id === "custom_name") s.customName = undefined;
-      else if (id === "item_name") s.itemName = undefined;
-      else if (id === "custom_model_data") s.customModelData = undefined;
-      else if (id === "item_model") s.itemModel = undefined;
-      else if (id === "enchantments") s.enchantments = [];
-      else if (id === "lore") s.lore = [];
-      else if (id === "can_place_on") s.canPlaceOn = [];
+    const state = this.state;
+    for (const component of components) {
+      const id = component.render().replace(/^minecraft:/, "");
+      if (id === "custom_name") state.customName = undefined;
+      else if (id === "item_name") state.itemName = undefined;
+      else if (id === "custom_model_data") state.customModelData = undefined;
+      else if (id === "item_model") state.itemModel = undefined;
+      else if (id === "enchantments") state.enchantments = [];
+      else if (id === "lore") state.lore = [];
+      else if (id === "can_place_on") state.canPlaceOn = [];
       else if (id === "tooltip_display")
-        ((s.hiddenTooltips = []), (s.hideWholeTooltip = undefined));
-      else if (id === "container") s.container = undefined;
-      else if (id === "written_book_content") s.writtenBook = undefined;
-      else if (id === "consumable") s.consumable = undefined;
-      s.extraComponents = s.extraComponents.filter((e) => e.name !== id);
-      s.vanilla = s.vanilla.filter((e) => e.id !== id);
+        ((state.hiddenTooltips = []), (state.hideWholeTooltip = undefined));
+      else if (id === "container") state.container = undefined;
+      else if (id === "written_book_content") state.writtenBook = undefined;
+      else if (id === "consumable") state.consumable = undefined;
+      state.extraComponents = state.extraComponents.filter((extra) => extra.name !== id);
+      state.vanilla = state.vanilla.filter((entry) => entry.id !== id);
     }
     return this;
   }
@@ -146,7 +146,7 @@ export class ItemBuilder extends LoweredValue {
    */
   remove(...components: DataComponentType[]): this {
     this.without(...components);
-    this.s.removed.push(...components.map((c) => normalizeId(c.render())));
+    this.state.removed.push(...components.map((component) => normalizeId(component.render())));
     return this;
   }
 
@@ -157,9 +157,9 @@ export class ItemBuilder extends LoweredValue {
    * Renders as the `can_place_on` component on 1.20.5+, `CanPlaceOn` NBT before.
    */
   canPlaceOn(...blocks: (BlockValue | string)[]): this {
-    this.s.canPlaceOn.push(
-      ...blocks.map((b) =>
-        typeof b === "string" ? normalizeBlockRef(b) : b.baseId(),
+    this.state.canPlaceOn.push(
+      ...blocks.map((block) =>
+        typeof block === "string" ? normalizeBlockRef(block) : block.baseId(),
       ),
     );
     return this;
@@ -172,8 +172,8 @@ export class ItemBuilder extends LoweredValue {
    * partial match, or {@link matchByData}.
    */
   customData(value: NbtInput): this {
-    const old = this.s.extraComponents.find(
-      (c) => c.name === "custom_data",
+    const old = this.state.extraComponents.find(
+      (component) => component.name === "custom_data",
     )?.value;
     const nbt = mergeCompounds(old, Nbt(value));
     // JSON as its SNBT text, which keeps number types: a JSON `2` reads as `2b` and never
@@ -189,7 +189,7 @@ export class ItemBuilder extends LoweredValue {
    * stack still matches.
    */
   matchByData(): this {
-    this.s.matchByData = true;
+    this.state.matchByData = true;
     return this;
   }
 
@@ -198,7 +198,7 @@ export class ItemBuilder extends LoweredValue {
     const json = {
       ...(spec.color !== undefined && { custom_color: spec.color }),
       ...(spec.effects && {
-        custom_effects: spec.effects.map((e) => ({ ...e, id: e.id.render() })),
+        custom_effects: spec.effects.map((effect) => ({ ...effect, id: effect.id.render() })),
       }),
     };
     return this.raw("potion_contents", Nbt(json), {
@@ -209,7 +209,7 @@ export class ItemBuilder extends LoweredValue {
 
   /** `minecraft:container`: what a placed chest, barrel or shulker box holds, by slot. */
   container(slots: Record<number, ItemValue>): this {
-    this.s.container = Object.entries(slots).map(([k, v]) => [Number(k), v]);
+    this.state.container = Object.entries(slots).map(([slot, item]) => [Number(slot), item]);
     return this;
   }
 
@@ -219,15 +219,15 @@ export class ItemBuilder extends LoweredValue {
    * right-click item that's never eaten.
    */
   consumable(spec: Consumable): this {
-    this.s.consumable = spec;
+    this.state.consumable = spec;
     return this;
   }
 
   /** `minecraft:max_stack_size`: how many fit in one slot (1-99). */
-  maxStackSize(n: number): this {
-    return this.raw("max_stack_size", String(n), {
+  maxStackSize(size: number): this {
+    return this.raw("max_stack_size", String(size), {
       key: "minecraft:max_stack_size",
-      json: n,
+      json: size,
     });
   }
 
@@ -253,10 +253,10 @@ export class ItemBuilder extends LoweredValue {
    * versions.
    */
   hideTooltip(...components: (DataComponentType | string)[]): this {
-    if (components.length === 0) this.s.hideWholeTooltip = true;
-    this.s.hiddenTooltips.push(
-      ...components.map((c) =>
-        typeof c === "string" ? normalizeId(c) : c.render(),
+    if (components.length === 0) this.state.hideWholeTooltip = true;
+    this.state.hiddenTooltips.push(
+      ...components.map((component) =>
+        typeof component === "string" ? normalizeId(component) : component.render(),
       ),
     );
     return this;
@@ -274,7 +274,7 @@ export class ItemBuilder extends LoweredValue {
     pages: (TellrawPart | string | TellrawPart[])[],
     generation?: 0 | 1 | 2 | 3,
   ): this {
-    this.s.writtenBook = { title, author, pages, generation };
+    this.state.writtenBook = { title, author, pages, generation };
     return this;
   }
 
@@ -283,7 +283,7 @@ export class ItemBuilder extends LoweredValue {
    * render loaded.
    */
   chargedProjectiles(...items: ItemValue[]): this {
-    this.s.extraComponents.push({ name: "charged_projectiles", value: items });
+    this.state.extraComponents.push({ name: "charged_projectiles", value: items });
     return this;
   }
 
@@ -303,8 +303,8 @@ export class ItemBuilder extends LoweredValue {
   ): this {
     const bare = id.replace(/^minecraft:/, "");
     if (!(bare in COMPONENTS)) throw new Error(`no vanilla component ${id}`);
-    this.s.vanilla = this.s.vanilla.filter((c) => c.id !== bare);
-    this.s.vanilla.push({ id: bare, value: resolveItems(value) });
+    this.state.vanilla = this.state.vanilla.filter((component) => component.id !== bare);
+    this.state.vanilla.push({ id: bare, value: resolveItems(value) });
     return this;
   }
 
@@ -320,10 +320,10 @@ export class ItemBuilder extends LoweredValue {
     predicate?: { key: string; json: unknown },
   ): this {
     // A stack holds each component once, so setting one again replaces it.
-    this.s.extraComponents = this.s.extraComponents.filter(
-      (c) => c.name !== name,
+    this.state.extraComponents = this.state.extraComponents.filter(
+      (component) => component.name !== name,
     );
-    this.s.extraComponents.push({
+    this.state.extraComponents.push({
       name,
       value: stackValue,
       key: predicate?.key,
@@ -343,7 +343,7 @@ export class ItemBuilder extends LoweredValue {
    * Throws before 1.20.5.
    */
   subPredicate(type: string, json: unknown): this {
-    this.s.subPredicates.push({ type: normalizeId(type), json });
+    this.state.subPredicates.push({ type: normalizeId(type), json });
     return this;
   }
 
@@ -352,7 +352,7 @@ export class ItemBuilder extends LoweredValue {
    * Command item predicates only; JSON predicates can't say it. Throws before 1.20.5.
    */
   hasComponent(type: DataComponentType): this {
-    this.s.present.push(type.render());
+    this.state.present.push(type.render());
     return this;
   }
 

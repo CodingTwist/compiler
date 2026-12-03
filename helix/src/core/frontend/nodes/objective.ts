@@ -72,8 +72,8 @@ export class Objective {
    *
    * Objectives from `dp.objective` are already created at load; this is for ones built with `new`.
    */
-  init(ctx?: FunctionContext): this {
-    const target = ctx ?? currentContext();
+  init(asCaller?: FunctionContext): this {
+    const target = asCaller ?? currentContext();
     if (!target)
       throw new Error(
         "Objective.init has no active context: call it inside a build() callback, or pass ctx.",
@@ -83,9 +83,9 @@ export class Objective {
   }
 
   /** `scoreboard objectives remove`, into the ambient context or `ctx`. Clears every score. */
-  remove(ctx?: FunctionContext): this {
+  remove(asCaller?: FunctionContext): this {
     this.emitIn(
-      ctx,
+      asCaller,
       new ScoreboardNode(["objectives", "remove"], {
         objective: this.objective,
       }),
@@ -94,9 +94,9 @@ export class Objective {
   }
 
   /** `scoreboard objectives setdisplay <slot>`, e.g. `"sidebar"` or `"sidebar.team.green"`. */
-  setDisplay(slot: string, ctx?: FunctionContext): this {
+  setDisplay(slot: string, asCaller?: FunctionContext): this {
     this.emitIn(
-      ctx,
+      asCaller,
       new ScoreboardNode(["objectives", "setdisplay"], {
         slot,
         objective: this.objective,
@@ -105,8 +105,8 @@ export class Objective {
     return this;
   }
 
-  private emitIn(ctx: FunctionContext | undefined, node: ScoreboardNode): void {
-    const target = ctx ?? currentContext();
+  private emitIn(asCaller: FunctionContext | undefined, node: ScoreboardNode): void {
+    const target = asCaller ?? currentContext();
     if (!target)
       throw new Error(
         "Objective has no active context: call it inside a build() callback, or pass ctx.",

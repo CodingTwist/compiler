@@ -38,13 +38,13 @@ const fn = (files: Map<string, string>, name: string) =>
 describe("Clip: baked spin", () => {
   const dp = pack();
   const spin = dp.clip(cog()).spin("z", 90); // N = 4, step 90 deg
-  dp.load((ctx) => spin.play(ctx));
+  dp.load((asServer) => spin.play(asServer));
   const files = buildDatapack(dp);
 
   it("emits N = 4 frame functions (one revolution), no more", () => {
-    [0, 1, 2, 3].forEach((k) =>
+    [0, 1, 2, 3].forEach((frame) =>
       expect(
-        files.has(`data/anim/function/zzzprivate/cog/frame_${k}.mcfunction`),
+        files.has(`data/anim/function/zzzprivate/cog/frame_${frame}.mcfunction`),
       ).toBe(true),
     );
     expect(
@@ -62,14 +62,14 @@ describe("Clip: baked spin", () => {
     const idle = pack();
     idle.clip(cog()).spin("z", 90);
     const out = [...buildDatapack(idle).keys()];
-    expect(out.filter((p) => p.includes("zzzprivate/cog/"))).toEqual([]);
+    expect(out.filter((path) => path.includes("zzzprivate/cog/"))).toEqual([]);
   });
 });
 
 describe("Clip: slow spin keyframes", () => {
   const dp = pack();
-  const c = dp.clip(cog()).spin("z", 1).forSeconds(4.5); // 90 ticks, 1 deg/tick
-  dp.load((ctx) => c.play(ctx));
+  const spinner = dp.clip(cog()).spin("z", 1).forSeconds(4.5); // 90 ticks, 1 deg/tick
+  dp.load((asServer) => spinner.play(asServer));
   const files = buildDatapack(dp);
 
   // Radius 1 sags 1/32 block at ~28.7 deg, so one keyframe covers 28 ticks.
@@ -101,9 +101,9 @@ describe("Clip: slow spin keyframes", () => {
 
 describe("Clip: play / reverse fan-out", () => {
   const dp = pack();
-  const c = dp.clip(cog()).spin("z", 90);
-  dp.load((ctx) => c.play(ctx));
-  dp.public("close").build((ctx) => c.reverse(ctx));
+  const spinner = dp.clip(cog()).spin("z", 90);
+  dp.load((asServer) => spinner.play(asServer));
+  dp.public("close").build((asCaller) => spinner.reverse(asCaller));
   const files = buildDatapack(dp);
 
   it("play runs frame_0 now and schedules the rest one per tick (append)", () => {
@@ -132,8 +132,8 @@ describe("Clip: play / reverse fan-out", () => {
 
 describe("Clip: smooth move (native tween)", () => {
   const dp = pack();
-  const s = dp.clip(door()).move([0, -16, 0]).over(100);
-  dp.public("open").build((ctx) => s.play(ctx));
+  const slide = dp.clip(door()).move([0, -16, 0]).over(100);
+  dp.public("open").build((asCaller) => slide.play(asCaller));
   const files = buildDatapack(dp);
 
   it("emits one merge per member with the full-duration interpolation, no frames", () => {
@@ -150,10 +150,10 @@ describe("Clip: smooth move (native tween)", () => {
 
   it("rejects mixing a tween with a spin in one clip", () => {
     const bad = pack();
-    const c = bad.clip(cog());
-    c.move([0, -1, 0]); // smooth
-    c.track(cog().named("cog2")).spin("z", 90); // frame
-    bad.load((ctx) => c.play(ctx));
+    const spinner = bad.clip(cog());
+    spinner.move([0, -1, 0]); // smooth
+    spinner.track(cog().named("cog2")).spin("z", 90); // frame
+    bad.load((asServer) => spinner.play(asServer));
     expect(() => buildDatapack(bad)).toThrow(/mixes a native-tween track/);
   });
 
@@ -172,8 +172,8 @@ describe("Clip: smooth move (native tween)", () => {
 
 describe("Clip: continuous loop driver", () => {
   const dp = pack();
-  const l = dp.clip(cog()).spin("z", 90).forSeconds(1);
-  dp.load((ctx) => l.loop(ctx));
+  const looping = dp.clip(cog()).spin("z", 90).forSeconds(1);
+  dp.load((asServer) => looping.loop(asServer));
   const files = buildDatapack(dp);
 
   it("step cycles frames, advances + wraps the counter, ticks the countdown", () => {
@@ -209,8 +209,8 @@ describe("Clip: generic NBT track + timeline events", () => {
         { tick: 10, value: [2, 2, 2] },
       ],
     )
-    .at(5, (ctx) => ctx.say("halfway"));
-  dp.load((ctx) => scale.play(ctx));
+    .at(5, (asServer) => asServer.say("halfway"));
+  dp.load((asServer) => scale.play(asServer));
   const files = buildDatapack(dp);
 
   it("samples the path at each tick and merges it", () => {
@@ -240,7 +240,7 @@ describe("Clip: gliding tp track", () => {
     ],
     true,
   );
-  dp.load((ctx) => swoop.play(ctx));
+  dp.load((asServer) => swoop.play(asServer));
   const files = buildDatapack(dp);
 
   it("teleports only on keyframes, with the gap ahead as teleport_duration", () => {
@@ -260,8 +260,8 @@ describe("Clip: gliding tp track", () => {
   });
 
   it("emits nothing on the ticks between keyframes", () => {
-    [1, 2, 3, 4, 5, 7, 8, 9].forEach((f) =>
-      expect(fn(files, `zzzprivate/swoop/frame_${f}`).trim()).toBe(""),
+    [1, 2, 3, 4, 5, 7, 8, 9].forEach((frame) =>
+      expect(fn(files, `zzzprivate/swoop/frame_${frame}`).trim()).toBe(""),
     );
   });
 

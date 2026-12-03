@@ -32,25 +32,25 @@ export function defineRuntimeShot(
 
   // The same basis the compile-time solver inverts - sampled at the one chosen tick.
   const {
-    A: dragBasis,
-    Ay: dragBasisY,
-    G: gravityBasis,
+    dragBasis,
+    dragBasisY,
+    gravityBasis,
   } = trajectoryBasis(profile, ticks);
   const dragFixed = Math.round(dragBasis[ticks] * POS_SCALE);
   const dragFixedY = Math.round(dragBasisY[ticks] * POS_SCALE);
   const gravityFixed = Math.round(gravityBasis[ticks] * POS_SCALE);
   if (dragFixed <= 0 || dragFixedY <= 0)
     throw new Error(
-      `ballistics: A(${ticks}) is not positive - no shot exists.`,
+      `ballistics: dragBasis(${ticks}) is not positive - no shot exists.`,
     );
 
   const objective = dp.objective(OBJECTIVE);
   const scoreFor = (holder: string): Score =>
     objective.score(ScoreTarget(holder));
   /** The launch velocity being solved for, the launcher's position, the target's velocity. */
-  const velocity = ScoreVec3.from((a) => scoreFor(`#v${a}`));
-  const launcherPos = ScoreVec3.from((a) => scoreFor(`#p${a}`));
-  const targetVel = ScoreVec3.from((a) => scoreFor(`#l${a}`));
+  const velocity = ScoreVec3.from((axis) => scoreFor(`#v${axis}`));
+  const launcherPos = ScoreVec3.from((axis) => scoreFor(`#p${axis}`));
+  const targetVel = ScoreVec3.from((axis) => scoreFor(`#l${axis}`));
 
   // Velocity objectives read against the *target* - one row per tracked player.
   const tracker = opts.lead ? targetVelocity(dp) : undefined;
@@ -68,13 +68,13 @@ export function defineRuntimeShot(
   };
   // `motion` is zeroed rather than omitted: `store ... entity Motion[i]` below needs the
   // list to already exist.
-  let spawnShell = (c: FunctionContext) =>
-    summonShell(c, Pos.here(), { shell: opts.shell, ...shellSpec });
+  let spawnShell = (asLauncher: FunctionContext) =>
+    summonShell(asLauncher, Pos.here(), { shell: opts.shell, ...shellSpec });
 
   // Custom shell, see `shellFunction`.
   if (typeof opts.shellFunction === "function") {
     const build = opts.shellFunction;
-    spawnShell = (c) => build(c, shellSpec);
+    spawnShell = (asLauncher) => build(asLauncher, shellSpec);
   } else if (opts.shellFunction) {
     if (dp.functionRef(dp.functionName(opts.shellFunction, { public: true })))
       throw new Error(
@@ -87,13 +87,13 @@ export function defineRuntimeShot(
   }
 
   const shotFn = dp.createFunction(name);
-  shotFn.build((ctx) => {
+  shotFn.build((asCaller) => {
     if (tracker) {
       // Shooting at someone enrols them in tracking, so only targeted players cost
       // anything.
       // ponytail: the first shot of an engagement doesn't lead. Call `enroll` earlier if it
       // must.
-      ctx
+      asCaller
         .execute()
         .at(from)
         .as(to)
@@ -101,19 +101,19 @@ export function defineRuntimeShot(
     }
 
     // `at from` so `to` resolves from the thrower, not wherever the function runs.
-    velocity.scaled(POS_SCALE).set(to.pos, { at: from, ctx });
+    velocity.scaled(POS_SCALE).set(to.pos, { at: from, ctx: asCaller });
     // Their current velocity, for the `+ vel * ticks` lead term below.
     if (lead)
       // `at from` again - the velocity is read off the same entity `to` just resolved to.
       lead.components.forEach((vel, axis) =>
-        ctx
+        asCaller
           .execute()
           .at(from)
-          .run((c) => targetVel.components[axis].assign(vel, c)),
+          .run((asCallerAtLauncher) => targetVel.components[axis].assign(vel, asCallerAtLauncher)),
       );
-    launcherPos.scaled(POS_SCALE).set(from.pos, { ctx });
+    launcherPos.scaled(POS_SCALE).set(from.pos, { ctx: asCaller });
 
-    // Per axis: v = (target + vel*ticks - launcher - G) * V_SCALE / A
+    // Per axis: v = (target + vel*ticks - launcher - gravityBasis) * V_SCALE / dragBasis
     //
     // Multiply before dividing, since integer division would floor most of it away.
     const leadTicks =
@@ -126,24 +126,24 @@ export function defineRuntimeShot(
     const drop = gravityFixed
       ? math`${displacement(1)} - ${gravityFixed}`
       : displacement(1);
-    math`${displacement(0)} * ${V_SCALE} / ${dragFixed}`.into(velocity.x, ctx);
-    math`${drop} * ${V_SCALE} / ${dragFixedY}`.into(velocity.y, ctx);
-    math`${displacement(2)} * ${V_SCALE} / ${dragFixed}`.into(velocity.z, ctx);
+    math`${displacement(0)} * ${V_SCALE} / ${dragFixed}`.into(velocity.x, asCaller);
+    math`${drop} * ${V_SCALE} / ${dragFixedY}`.into(velocity.y, asCaller);
+    math`${displacement(2)} * ${V_SCALE} / ${dragFixed}`.into(velocity.z, asCaller);
 
     // Vanilla zeroes a Motion axis past +/-10, which would drop the shot on the thrower.
     // Return 0 instead.
     const limit = MOTION_AXIS_LIMIT * V_SCALE;
     for (const axis of velocity.components) {
-      ctx
+      asCaller
         .execute()
         .unlessScoreMatches(axis, new Range(-limit, limit))
-        .run((c) => c.return_(0));
+        .run((asCallerOutOfRange) => asCallerOutOfRange.return_(0));
     }
 
-    ctx.execute().at(from).run(spawnShell);
+    asCaller.execute().at(from).run(spawnShell);
     shotSelector().motion.set(velocity.scaled(V_SCALE));
     shotSelector().tags.remove(shotTag);
-    ctx.return_(1);
+    asCaller.return_(1);
   });
   return shotFn;
 }

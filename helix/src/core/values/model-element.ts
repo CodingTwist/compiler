@@ -56,21 +56,21 @@ function need(
 }
 
 function renderRotation(
-  r: ModelRotation,
+  rotation: ModelRotation,
   version?: VersionProfile,
 ): Record<string, unknown> {
-  const set = AXES.filter((a) => r[a] !== undefined);
+  const set = AXES.filter((axis) => rotation[axis] !== undefined);
   const base = {
-    origin: r.origin,
-    ...(r.rescale !== undefined ? { rescale: r.rescale } : {}),
+    origin: rotation.origin,
+    ...(rotation.rescale !== undefined ? { rescale: rotation.rescale } : {}),
   };
   if (!version || version.dataVersion >= DV["1.21.11"])
-    return { ...base, ...Object.fromEntries(set.map((a) => [a, r[a]])) };
+    return { ...base, ...Object.fromEntries(set.map((axis) => [axis, rotation[axis]])) };
   if (set.length !== 1)
     throw new Error(
       `Model element rotation needs exactly one axis before 1.21.11, but the pack targets ${version.id}`,
     );
-  return { ...base, axis: set[0], angle: r[set[0]] };
+  return { ...base, axis: set[0], angle: rotation[set[0]] };
 }
 
 /**
@@ -78,25 +78,25 @@ function renderRotation(
  * @internal
  */
 export function renderElement(
-  e: ModelElement,
+  element: ModelElement,
   version?: VersionProfile,
 ): Record<string, unknown> {
   if (version) {
-    if (e.shade !== undefined) need(version, "26.3", "shade", true);
-    if (e.shadeDirection !== undefined) need(version, "26.3", "shadeDirection");
-    if (e.lightEmission !== undefined) need(version, "1.21.2", "lightEmission");
+    if (element.shade !== undefined) need(version, "26.3", "shade", true);
+    if (element.shadeDirection !== undefined) need(version, "26.3", "shadeDirection");
+    if (element.lightEmission !== undefined) need(version, "1.21.2", "lightEmission");
   }
   return {
-    from: e.from,
-    to: e.to,
-    faces: e.faces,
-    ...(e.rotation ? { rotation: renderRotation(e.rotation, version) } : {}),
-    ...(e.shade !== undefined ? { shade: e.shade } : {}),
-    ...(e.shadeDirection !== undefined
-      ? { shade_direction_override: e.shadeDirection }
+    from: element.from,
+    to: element.to,
+    faces: element.faces,
+    ...(element.rotation ? { rotation: renderRotation(element.rotation, version) } : {}),
+    ...(element.shade !== undefined ? { shade: element.shade } : {}),
+    ...(element.shadeDirection !== undefined
+      ? { shade_direction_override: element.shadeDirection }
       : {}),
-    ...(e.lightEmission !== undefined
-      ? { light_emission: e.lightEmission }
+    ...(element.lightEmission !== undefined
+      ? { light_emission: element.lightEmission }
       : {}),
   };
 }

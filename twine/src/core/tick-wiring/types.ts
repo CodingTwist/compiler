@@ -7,7 +7,7 @@ import type { Room } from "../rooms";
 import type { EventLatches } from "../events";
 
 /** One thing a module contributes to a tick, already bound to its instance. */
-export type Emit = (ctx: FunctionContext) => void;
+export type Emit = (asServer: FunctionContext) => void;
 
 /** Everything the tick-tree walk needs threaded through it. */
 export interface Wiring {

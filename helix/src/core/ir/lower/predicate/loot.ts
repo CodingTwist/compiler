@@ -16,75 +16,75 @@ import type { VersionProfile } from "../../../../versions/profile";
 export const entity = (
   spec: EntityPredicateSpec,
   who: EntityTarget,
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => ({
-  ...conditionKey(v, "entity_properties"),
+  ...conditionKey(version, "entity_properties"),
   entity: who,
-  predicate: renderEntitySpec(spec, v),
+  predicate: renderEntitySpec(spec, version),
 });
 
 export const scores = (
-  s: Record<string, number | { min?: number; max?: number }>,
+  ranges: Record<string, number | { min?: number; max?: number }>,
   who: EntityTarget,
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => ({
-  ...conditionKey(v, "entity_scores"),
+  ...conditionKey(version, "entity_scores"),
   entity: who,
   scores: Object.fromEntries(
-    Object.entries(s).map(([obj, b]) => [
+    Object.entries(ranges).map(([obj, bound]) => [
       obj,
-      typeof b === "number" ? b : { min: b.min, max: b.max },
+      typeof bound === "number" ? bound : { min: bound.min, max: bound.max },
     ]),
   ),
 });
 
 export const killedByPlayer = (
   inverse: boolean | undefined,
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => ({
-  ...conditionKey(v, "killed_by_player"),
+  ...conditionKey(version, "killed_by_player"),
   ...(inverse === undefined ? {} : { inverse }),
 });
 
-export const survivesExplosion = (v: VersionProfile): PredicateJson =>
-  conditionKey(v, "survives_explosion");
+export const survivesExplosion = (version: VersionProfile): PredicateJson =>
+  conditionKey(version, "survives_explosion");
 
 export const tableBonus = (
   enchantment: string | Id,
   chances: number[],
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => ({
-  ...conditionKey(v, "table_bonus"),
+  ...conditionKey(version, "table_bonus"),
   enchantment: idStr(enchantment),
   chances,
 });
 
 export const damageSource = (
   spec: DamageSourceSpec,
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => ({
-  ...conditionKey(v, "damage_source_properties"),
-  predicate: renderDamageSource(spec, v),
+  ...conditionKey(version, "damage_source_properties"),
+  predicate: renderDamageSource(spec, version),
 });
 
 export const enchantmentActive = (
   active: boolean,
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => {
-  since(v, "1.21", "enchantmentActive");
-  return { ...conditionKey(v, "enchantment_active_check"), active };
+  since(version, "1.21", "enchantmentActive");
+  return { ...conditionKey(version, "enchantment_active_check"), active };
 };
 
 export const randomChanceWithBonus = (
   enchantment: string | Id,
   chance: number,
   perLevel: number,
-  v: VersionProfile,
+  version: VersionProfile,
 ): PredicateJson => {
   const id = idStr(enchantment);
-  if (atLeast(v, "1.21")) {
+  if (atLeast(version, "1.21")) {
     return {
-      ...conditionKey(v, "random_chance_with_enchanted_bonus"),
+      ...conditionKey(version, "random_chance_with_enchanted_bonus"),
       enchantment: id,
       unenchanted_chance: chance,
       enchanted_chance: {
@@ -99,12 +99,12 @@ export const randomChanceWithBonus = (
     unsupported(
       `Predicate randomChanceWithBonus for ${id}`,
       "1.21",
-      v,
+      version,
       "earlier versions only scale by looting",
     );
   }
   return {
-    ...conditionKey(v, "random_chance_with_looting"),
+    ...conditionKey(version, "random_chance_with_looting"),
     chance,
     looting_multiplier: perLevel,
   };

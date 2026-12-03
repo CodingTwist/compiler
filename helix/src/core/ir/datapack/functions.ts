@@ -88,16 +88,16 @@ export class DatapackFunctions extends DatapackCore {
    */
   fn<P extends Score[]>(
     name: string,
-    body: (ctx: FunctionContext, ...params: P) => Score | void,
+    body: (asCaller: FunctionContext, ...params: P) => Score | void,
     opts: { public?: boolean } = {},
   ): CallableFn<P> {
     const ref = opts.public ? this.public(name) : this.createFunction(name);
     const id = ref.getName();
     let params = [] as unknown as P;
     let returns = false;
-    ref.build((ctx) => {
-      params = Array.from({ length: body.length - 1 }, () => ctx.let()) as P;
-      const result = body(ctx, ...params);
+    ref.build((asCaller) => {
+      params = Array.from({ length: body.length - 1 }, () => asCaller.let()) as P;
+      const result = body(asCaller, ...params);
       if (!result) return;
       if (!supportsCommand(this.version, ["return", "run"])) {
         unsupported(
@@ -107,7 +107,7 @@ export class DatapackFunctions extends DatapackCore {
         );
       }
       returns = true;
-      ctx.returnRun(() => void result.get());
+      asCaller.returnRun(() => void result.get());
     });
     return new CallableFn(ref.node, params, returns);
   }
@@ -120,7 +120,7 @@ export class DatapackFunctions extends DatapackCore {
    */
   macro<A extends object>(
     name: string,
-    body: (ctx: FunctionContext, args: A) => void,
+    body: (asCaller: FunctionContext, args: A) => void,
     opts: { public?: boolean } = {},
   ): MacroFn<A> {
     const ref = opts.public ? this.public(name) : this.createFunction(name);
@@ -133,7 +133,7 @@ export class DatapackFunctions extends DatapackCore {
         return macroArg(key);
       },
     });
-    ref.build((ctx) => body(ctx, args));
+    ref.build((asCaller) => body(asCaller, args));
     return new MacroFn<A>(ref.node, params);
   }
 

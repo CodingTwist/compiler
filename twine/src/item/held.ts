@@ -37,10 +37,10 @@ export function buildHeld(
   checksOf: (ref: ModuleRef) => GateCheck[],
 ): void {
   if (!handlers.length) return;
-  const holding = handlers.map((h) =>
-    holdingPredicate(dp, h.item, { exact: h.exact }),
+  const holding = handlers.map((handler) =>
+    holdingPredicate(dp, handler.item, { exact: handler.exact }),
   );
-  const ids = [...new Set(handlers.map((h) => asItem(h.item).baseId()))];
+  const ids = [...new Set(handlers.map((handler) => asItem(handler.item).baseId()))];
   const held = dp.itemTag(
     "twine/held",
     ids.map((id) => Item.of(id)),
@@ -49,25 +49,25 @@ export function buildHeld(
   const twine = dp.root.group("twine");
   const route = twine
     .createFunction("held/route")
-    .build((ctx: FunctionContext) => {
-      handlers.forEach((h, i) => {
-        let run = ctx.execute().ifPredicate(holding[i]);
-        for (const { score, blockedAt1 } of checksOf(h.ref))
+    .build((asPlayer: FunctionContext) => {
+      handlers.forEach((handler, i) => {
+        let run = asPlayer.execute().ifPredicate(holding[i]);
+        for (const { score, blockedAt1 } of checksOf(handler.ref))
           run = blockedAt1
             ? run.unlessScoreMatches(score, one)
             : run.ifScoreMatches(score, one);
-        run.run(() => h.fn.run());
+        run.run(() => handler.fn.run());
       });
     });
-  twine.createFunction("held", "tick").build((ctx) =>
-    ctx
+  twine.createFunction("held", "tick").build((asServer) =>
+    asServer
       .execute()
       .as(Selector.allPlayers())
-      .run((b) =>
-        b.if(b.self.slot(Slot.MAINHAND).has(held), (c) =>
-          c
+      .run((asPlayer) =>
+        asPlayer.if(asPlayer.self.slot(Slot.MAINHAND).has(held), (asPlayerHolding) =>
+          asPlayerHolding
             .execute()
-            .at(c.self)
+            .at(asPlayerHolding.self)
             .run(() => route.run()),
         ),
       ),

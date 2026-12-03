@@ -21,7 +21,7 @@ function build(enabled: boolean): Map<string, string> {
   const dp = pack();
   const suite = dp.probe({ enabled });
   suite.case("tnt exists", {
-    setup: (ctx) => void ctx.summon(EntityType.TNT, Pos.here()),
+    setup: (asCaller) => void asCaller.summon(EntityType.TNT, Pos.here()),
     after: 40,
     expect: Detect.entity(Selector.allEntities().type(EntityType.TNT)),
     teardown: () => void Selector.allEntities().type(EntityType.TNT).kill(),
@@ -60,7 +60,7 @@ describe("probe", () => {
   });
 
   it("emits nothing when disabled", () => {
-    const files = [...build(false).keys()].filter((p) => p.includes("probe"));
+    const files = [...build(false).keys()].filter((path) => path.includes("probe"));
     expect(files).toEqual([]);
   });
 });

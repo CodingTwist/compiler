@@ -75,6 +75,10 @@ augmentation) and a `file:../<pkg>` devDependency (the local link). They consume
   sit beside the file they test. Generated files are exempt. Examples:
   `helix/src/core/report/cost/`, `helix/src/core/values/predicate/`, `twine/src/mob/`,
   `spool/src/plugins/<name>/`.
+- **No single-letter names.** A name says what the value is: `track`, `toFrog`, `asSpear`.
+  Only `i`/`j` as bare counters and `x`/`y`/`z` as coordinates may be one letter. Contexts
+  are `as<Who>[<Case>]`, never `ctx`/`c`/`b`; leave unused parameters out. Full table:
+  [lab STYLE.md](../compiler_projects/lab/STYLE.md#names).
 - **Tests are colocated `*.test.ts`** (vitest), excluded from the `tsc` build.
 - Don't commit unless asked.
 

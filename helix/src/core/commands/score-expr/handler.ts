@@ -30,34 +30,34 @@ const hasCompute = (version: VersionProfile): boolean =>
   supportsCommand(version, ["compute"]);
 
 /** Whether any node in `e` passes `test`. */
-const some = (e: ExprNode, test: (n: ExprNode) => boolean): boolean =>
-  test(e) || (e.kind === "op" && e.args.some((a) => some(a, test)));
+const some = (expr: ExprNode, test: (node: ExprNode) => boolean): boolean =>
+  test(expr) || (expr.kind === "op" && expr.args.some((arg) => some(arg, test)));
 
 /** Whether `e` has something only `/compute` can express. */
-const needsCompute = (e: ExprNode): boolean =>
+const needsCompute = (expr: ExprNode): boolean =>
   some(
-    e,
-    (n) =>
-      n.kind === "provider" ||
-      (n.kind === "lit" && !Number.isInteger(n.value)) ||
-      (n.kind === "op" && isComputeOnly(n.op)),
+    expr,
+    (node) =>
+      node.kind === "provider" ||
+      (node.kind === "lit" && !Number.isInteger(node.value)) ||
+      (node.kind === "op" && isComputeOnly(node.op)),
   );
 
 /** Whether `e` reads a score through a selector `/compute` can't resolve. */
-const readsSelector = (e: ExprNode, version: VersionProfile): boolean =>
+const readsSelector = (expr: ExprNode, version: VersionProfile): boolean =>
   some(
-    e,
-    (n) =>
-      n.kind === "score" &&
-      unreadableHolder(renderValue(n.score.target, version)),
+    expr,
+    (node) =>
+      node.kind === "score" &&
+      unreadableHolder(renderValue(node.score.target, version)),
   );
 
 export class ScoreExprCommand extends CommandHandler<ScoreExprNode> {
   readonly type: ScoreExprNode["type"] = "score-expr";
 
-  generate(node: ScoreExprNode, ctx: CodegenContext): void {
+  generate(node: ScoreExprNode, codegen: CodegenContext): void {
     const { dest, expr } = node;
-    const version = ctx.version;
+    const version = codegen.version;
     // `toScoreOps` throws for compute-only ops, so it's only called when the chain is allowed.
     const forced = !hasCompute(version) || readsSelector(expr, version);
     const chain =
@@ -65,7 +65,7 @@ export class ScoreExprCommand extends CommandHandler<ScoreExprNode> {
         ? toScoreOps(dest, expr, version)
         : undefined;
     if (chain && (forced || chain.length <= MAX_CHAIN)) {
-      for (const n of chain) ctx.dispatcher.dispatch(n, ctx);
+      for (const step of chain) codegen.dispatcher.dispatch(step, codegen);
       return;
     }
     // `compute` is validated alone; the `execute store ... run` head is raw because the
@@ -77,7 +77,7 @@ export class ScoreExprCommand extends CommandHandler<ScoreExprNode> {
       lit("integer"),
       arg(renderValue(provider, version), provider),
     ]);
-    ctx.emit(
+    codegen.emit(
       buildTokens(version, [
         lit("execute"),
         raw(

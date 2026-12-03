@@ -10,7 +10,7 @@ import { Item } from "./item";
 describe("dialogs", () => {
   it("writes a multi_action dialog whose buttons run functions and open dialogs", () => {
     const dp = new Datapack("t", v26_3);
-    const give = dp.public("give").build((ctx) => ctx.say("hi"));
+    const give = dp.public("give").build((asCaller) => asCaller.say("hi"));
     const home = dp.dialog("home", DialogDef.of("notice", { title: "Home" }));
     const page = dp.dialog(
       "page",

@@ -7,7 +7,7 @@
  *     background: "my_pack:gui/bench.png", // optional, 176x72
  *     filler: Item.GRAY_STAINED_GLASS_PANE.hideTooltip(),
  *     slots: { base: { at: 10, accepts: Item.CROSSBOW }, out: { at: 16, output: true } },
- *     preview: (ctx, s) => ctx.item().replaceBlockFromBlock(Pos.here(), s.out, Pos.here(), s.base),
+ *     preview: (asHost, slots) => asHost.item().replaceBlockFromBlock(Pos.here(), slots.out, Pos.here(), slots.base),
  *   });
  *   // hand out bench.placer, or set the block yourself
  *
@@ -92,65 +92,65 @@ function defineGui<K extends string>(
   name: string,
   spec: GuiSpec<K>,
 ): Gui<K> {
-  const s = guiState(dp);
+  const shared = guiState(dp);
   const layout = resolveLayout(name, spec);
-  const g = dp.group(name);
-  const id = g.path.replace(/\//g, ".");
+  const guiGroup = dp.group(name);
+  const id = guiGroup.path.replace(/\//g, ".");
   const tag = `gui.${id}`;
 
   // Marked as this GUI's so `clear` never takes a player's own items, and unstackable so
   // one can't be merged onto another without the filler count noticing.
   spec.filler.customData({ gui: id }).maxStackSize(1);
-  for (const b of layout.buttons)
-    b.button.customData({ gui: id }).maxStackSize(1);
+  for (const slot of layout.buttons)
+    slot.button.customData({ gui: id }).maxStackSize(1);
   spec.locked?.customData({ gui: id, locked: true }).maxStackSize(1);
 
   const slots = Object.fromEntries(
-    Object.entries<{ at: number }>(spec.slots).map(([k, v]) => [
-      k,
-      Slot.container(v.at),
+    Object.entries<{ at: number }>(spec.slots).map(([key, slot]) => [
+      key,
+      Slot.container(slot.at),
     ]),
   ) as Record<K, ItemSlot>;
 
   const markers = () =>
     Selector.allEntities().type(EntityType("minecraft:marker")).tag(tag);
 
-  const reconcile = buildReconcile(g, s, layout, spec, slots, barrelHost);
+  const reconcile = buildReconcile(guiGroup, shared, layout, spec, slots, barrelHost);
   if (spec.edit && layout.output)
     throw new Error(`gui "${name}": an edit barrel has no output slot`);
   const edit =
     spec.edit &&
     buildBarrelEdit(
-      g,
-      s,
+      guiGroup,
+      shared,
       layout,
       spec.edit,
       (spec.slots[spec.edit.show] as { at: number }).at,
     );
-  const close = g.createFunction("close").build((ctx) => {
-    reconcile.close(ctx);
-    edit?.close(ctx);
+  const close = guiGroup.createFunction("close").build((asMarker) => {
+    reconcile.close(asMarker);
+    edit?.close(asMarker);
     Selector.self().kill();
   });
-  g.allowNbtRead(close, "runs once as the barrel closes");
-  const tick = g.createFunction("tick").build((ctx) => {
+  guiGroup.allowNbtRead(close, "runs once as the barrel closes");
+  const tick = guiGroup.createFunction("tick").build((asMarker) => {
     // Closed or broken: the marker's job is done.
-    ctx
+    asMarker
       .execute()
       .unlessBlock(
         Pos.here(),
         Block("minecraft:barrel").state({ open: "true" }),
       )
-      .run((b) => b.returnRun(() => close.run()));
-    reconcile.run(ctx);
-    edit?.run(ctx);
+      .run((asMarkerClosed) => asMarkerClosed.returnRun(() => close.run()));
+    reconcile.run(asMarker);
+    edit?.run(asMarker);
   });
-  g.allowNbtRead(
+  guiGroup.allowNbtRead(
     tick,
     "reads the output slot only while a player has the GUI open",
   );
-  s.tick.build((ctx) =>
-    ctx
+  shared.tick.build((asServer) =>
+    asServer
       .execute()
       .as(markers())
       .at(Selector.self())
@@ -160,10 +160,10 @@ function defineGui<K extends string>(
   // Filler that gets past `broken` (into a hopper, say) is cleared when a player picks it up.
   const locked = [
     spec.filler,
-    ...layout.buttons.map((b) => b.button),
+    ...layout.buttons.map((slot) => slot.button),
     ...(spec.locked ? [spec.locked] : []),
   ];
-  g.event("stray", Trigger.inventoryChanged(...locked), () => {
+  guiGroup.event("stray", Trigger.inventoryChanged(...locked), () => {
     for (const item of locked) Selector.self().inventory.clear(item);
   });
 
@@ -188,15 +188,15 @@ function defineGui<K extends string>(
       scale: [1.002, 1.002, 1.002].map(Float),
     }),
   });
-  const toItems = (c: Record<number, Item>) =>
-    Object.entries(c).map(([slot, item]) => ({ slot: Number(slot), item }));
+  const toItems = (bySlot: Record<number, Item>) =>
+    Object.entries(bySlot).map(([slot, item]) => ({ slot: Number(slot), item }));
   const items = toItems(contents);
   const unfilled = Block("minecraft:barrel").data(
     Barrel({ components: Nbt({ "minecraft:custom_data": { gui: id } }) }),
   );
-  const anchor = g.createFunction("anchor").build((ctx) => {
+  const anchor = guiGroup.createFunction("anchor").build((asOpener) => {
     // Only when empty, so a player's own items are never wiped.
-    ctx
+    asOpener
       .execute()
       .ifBlock(Pos.here(), unfilled)
       .unlessItemsBlock(Pos.here(), "container.*", Item.ANY)
@@ -204,7 +204,7 @@ function defineGui<K extends string>(
         Pos.here().data.mergeAll(Barrel({ customName: title, items })),
       );
     const ours = () =>
-      ctx
+      asOpener
         .execute()
         .ifItemsBlock(Pos.here(), Slot.container(layout.idSlot), spec.filler);
     ours().run(() => Pos.here().data.mergeAll(Barrel({ customName: title })));
@@ -212,41 +212,41 @@ function defineGui<K extends string>(
       .align("xyz")
       .positioned(Pos.rel(0.5, 1.5, 0.5))
       .unlessEntity(skins().distance(Range.atMost(0.1)))
-      .run((b) => b.summon(skin, Pos.here()));
+      .run((asOpenerAtCentre) => asOpenerAtCentre.summon(skin, Pos.here()));
   });
-  s.placed.build(() => anchor.run());
+  shared.placed.build(() => anchor.run());
   // Only for this GUI's placer, so placing anything else costs nothing.
-  g.event(
+  guiGroup.event(
     "place",
     Trigger.placedBlock(
       Block("minecraft:barrel"),
       undefined,
       Item.BARREL.customData({ gui: id }),
     ),
-    (ctx) =>
-      ctx
+    (asPlayer) =>
+      asPlayer
         .execute()
         .anchored(EntityAnchor.EYES)
         .positioned(Pos.local(0, 0, 0))
-        .run(() => s.scan.run()),
+        .run(() => shared.scan.run()),
   );
   // Opening one too, so barrels placed before the display existed get one.
   // Before the marker check, so a bench opened before it was filled gets its marker now.
-  s.hit.build(() => anchor.run());
-  s.hit.build((ctx) =>
-    ctx
+  shared.hit.build(() => anchor.run());
+  shared.hit.build((asOpener) =>
+    asOpener
       .execute()
       .ifItemsBlock(Pos.here(), Slot.container(layout.idSlot), spec.filler)
       .align("xyz")
       .positioned(Pos.rel(0.5, 0.5, 0.5))
       .unlessEntity(markers().distance(Range.atMost(0.1)))
-      .run((b) => b.summon(Marker({ tags: [tag] }), Pos.here())),
+      .run((asOpenerAtCentre) => asOpenerAtCentre.summon(Marker({ tags: [tag] }), Pos.here())),
   );
   // Links the opener to this barrel's marker, so the GUI can reach whoever has it open.
-  s.hit.build((ctx) => {
+  shared.hit.build((asOpener) => {
     const marker = () => markers().distance(Range.atMost(0.1)).limit(1);
     const centre = () =>
-      ctx
+      asOpener
         .execute()
         .align("xyz")
         .positioned(Pos.rel(0.5, 0.5, 0.5));
@@ -263,30 +263,30 @@ function defineGui<K extends string>(
   });
 
   // Runs as each item near a broken barrel: its own drop keeps only its name, so it becomes the placer.
-  const spilled = g.createFunction("spilled").build((ctx) => {
-    ctx
+  const spilled = guiGroup.createFunction("spilled").build((asItem) => {
+    asItem
       .execute()
       .ifItems(Selector.self(), Slot.CONTENTS, Item.BARREL.named(title))
       .run(() => Selector.self().slot(Slot.CONTENTS).replace(placer));
     for (const item of locked)
-      ctx
+      asItem
         .execute()
         .ifItems(Selector.self(), Slot.CONTENTS, item)
         .run(() => Selector.self().kill());
   });
-  const broken = g.createFunction("broken").build((ctx) => {
+  const broken = guiGroup.createFunction("broken").build((asSkin) => {
     const near = Selector.allEntities()
       .type(EntityType.ITEM)
       .distance(Range.atMost(1.5));
-    ctx
+    asSkin
       .execute()
       .positioned(Pos.rel(0, -1, 0))
       .as(near)
       .run(() => spilled.run());
     Selector.self().kill();
   });
-  s.tick.build((ctx) =>
-    ctx
+  shared.tick.build((asServer) =>
+    asServer
       .execute()
       .as(skins())
       .at(Selector.self())
@@ -299,9 +299,9 @@ function defineGui<K extends string>(
   return {
     placer,
     slots,
-    place: (ctx) => void ctx.setblock(Pos.here(), block),
+    place: (asCaller) => void asCaller.setblock(Pos.here(), block),
     carry: (item, opts) => {
-      const cart = g.group("cart");
+      const cart = guiGroup.group("cart");
       const showAt =
         opts?.edit && (spec.slots[opts.edit.show] as { at: number }).at;
       const extra = Object.values(opts?.edit?.slots ?? {});
@@ -314,7 +314,7 @@ function defineGui<K extends string>(
         showAt === undefined ? spec : { ...spec, preview: undefined };
       const reconcile = buildReconcile(
         cart,
-        s,
+        shared,
         cartLayout,
         cartSpec,
         slots,
@@ -330,7 +330,7 @@ function defineGui<K extends string>(
       });
       return buildCarry(
         cart,
-        s,
+        shared,
         {
           id,
           title: cartTitle,

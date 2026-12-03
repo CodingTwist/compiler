@@ -9,12 +9,12 @@ export function ownerObjective(dp: Datapack): Objective {
   let owner = owners.get(dp.root);
   if (!owner) {
     owners.set(dp.root, (owner = new Objective("gui.owner")));
-    const o = owner;
+    const objective = owner;
     dp.root
       .plugin("gui")
       .createFunction("carry_init", "load")
       .build(() => {
-        o.init();
+        objective.init();
       });
   }
   return owner;

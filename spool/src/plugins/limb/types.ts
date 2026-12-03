@@ -49,5 +49,5 @@ export interface Limb {
   /** Summons the bones onto the body's rig on first use, then draws them from what {@link update} solved. */
   readonly pose: FunctionRef;
   /** Update then pose, as and at the body. Run every poll, before the rig's `face`. */
-  tick(ctx: FunctionContext): void;
+  tick(asRoot: FunctionContext): void;
 }

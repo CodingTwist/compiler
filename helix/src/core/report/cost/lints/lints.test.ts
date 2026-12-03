@@ -16,7 +16,7 @@ describe("wiki lints", () => {
     return analyzeCost(dp);
   };
   const rules = (files: Record<string, string>) =>
-    lintsOf(files).lints.map((l) => l.rule);
+    lintsOf(files).lints.map((lint) => lint.rule);
 
   it("duplicate-function: flags private copies, ignoring comments", () => {
     const found = lintsOf({
@@ -24,8 +24,8 @@ describe("wiki lints", () => {
       "zzz/a": "say x\nkill @s",
       "zzz/b": "# from b.ts\nsay x\nkill @s",
       pub: "say x\nkill @s",
-    }).lints.filter((l) => l.rule === "duplicate-function");
-    expect(found.map((l) => l.fn)).toEqual(["zzz/a"]);
+    }).lints.filter((lint) => lint.rule === "duplicate-function");
+    expect(found.map((lint) => lint.fn)).toEqual(["zzz/a"]);
     expect(found[0].hint).toContain("p:pub (2 copies)");
     expect(
       lintsOf({ "zzz/a": "say x", "zzz/b": "say x" }, [
@@ -73,11 +73,11 @@ describe("wiki lints", () => {
   });
 
   it("fold-into-selector: score and entity checks right after `as`", () => {
-    const r = lintsOf({
+    const report = lintsOf({
       tick: "execute as @a[tag=hider] if score @s timer matches 0.. run say x",
     });
-    expect(r.lints).toHaveLength(1);
-    expect(r.lints[0].hint).toContain("@a[tag=hider,scores={timer=0..}]");
+    expect(report.lints).toHaveLength(1);
+    expect(report.lints[0].hint).toContain("@a[tag=hider,scores={timer=0..}]");
     expect(
       lintsOf({
         tick: "execute as @e[type=zombie] if entity @s[tag=a] run say x",
@@ -104,11 +104,11 @@ describe("wiki lints", () => {
   });
 
   it("redundant-as: multi-target commands only", () => {
-    const r = lintsOf({
+    const report = lintsOf({
       tick: "execute as @a[tag=hider] run effect give @s glowing",
     });
-    expect(r.lints.map((l) => l.rule)).toEqual(["redundant-as"]);
-    expect(r.lints[0].hint).toContain("effect give @a[tag=hider] glowing");
+    expect(report.lints.map((lint) => lint.rule)).toEqual(["redundant-as"]);
+    expect(report.lints[0].hint).toContain("effect give @a[tag=hider] glowing");
     expect(
       rules({ tick: "execute as @a at @s run effect give @s glowing" }),
     ).toEqual([]);
@@ -137,7 +137,7 @@ describe("wiki lints", () => {
   });
 
   it("constant-condition: a fake-player score set earlier in the function", () => {
-    const r = lintsOf({
+    const report = lintsOf({
       tick: "say hi",
       other: [
         "scoreboard players set #done q 0",
@@ -146,12 +146,12 @@ describe("wiki lints", () => {
         "execute if score #done q matches 1.. run say c",
       ].join("\n"),
     });
-    expect(r.lints.map((l) => l.rule)).toEqual([
+    expect(report.lints.map((lint) => lint.rule)).toEqual([
       "constant-condition",
       "constant-condition",
       "constant-condition",
     ]);
-    expect(r.lints.map((l) => l.hint.includes("always passes"))).toEqual([
+    expect(report.lints.map((lint) => lint.hint.includes("always passes"))).toEqual([
       true,
       true,
       false,
@@ -159,15 +159,15 @@ describe("wiki lints", () => {
   });
 
   it("constant-condition: forgets the value after a write or a call", () => {
-    const r = (second: string) =>
+    const rulesFor = (second: string) =>
       rules({
         tick: "say hi",
         other: `scoreboard players set #a q 0\n${second}\nexecute if score #a q matches 0 run say x`,
       });
-    expect(r("scoreboard players add #a q 1")).toEqual([]);
-    expect(r("function p:elsewhere")).toEqual([]);
+    expect(rulesFor("scoreboard players add #a q 1")).toEqual([]);
+    expect(rulesFor("function p:elsewhere")).toEqual([]);
     expect(
-      r("execute store result score #a q run time query gametime"),
+      rulesFor("execute store result score #a q run time query gametime"),
     ).toEqual([]);
     expect(
       rules({
@@ -179,7 +179,7 @@ describe("wiki lints", () => {
   });
 
   it("group-execute: consecutive lines sharing a condition-free prefix", () => {
-    const r = lintsOf({
+    const report = lintsOf({
       tick: "say hi",
       other: [
         "# comment",
@@ -191,8 +191,8 @@ describe("wiki lints", () => {
         "execute on passengers run say x",
       ].join("\n"),
     });
-    expect(r.lints.map((l) => l.rule)).toEqual(["group-execute"]);
-    expect(r.lints[0].hint).toContain("3 lines");
+    expect(report.lints.map((lint) => lint.rule)).toEqual(["group-execute"]);
+    expect(report.lints[0].hint).toContain("3 lines");
     // Two lines only pay off when the prefix scans.
     expect(
       rules({
@@ -224,15 +224,15 @@ describe("wiki lints", () => {
   });
 
   it("repeated-selector: the same scan on two lines, compiler limit=1 ignored", () => {
-    const r = lintsOf({
+    const report = lintsOf({
       tick: [
         "execute as @e[type=marker,tag=a] run say 1",
         "execute if entity @e[type=marker,tag=a,limit=1] run say 2",
         "execute as @e[type=marker,tag=b] run say 3",
       ].join("\n"),
     });
-    expect(r.lints.map((l) => l.rule)).toEqual(["repeated-selector"]);
-    expect(r.lints[0].hint).toContain("2 lines");
+    expect(report.lints.map((lint) => lint.rule)).toEqual(["repeated-selector"]);
+    expect(report.lints[0].hint).toContain("2 lines");
   });
 
   it("repeated-selector: positional scans from different places aren't the same scan", () => {
@@ -256,10 +256,10 @@ describe("wiki lints", () => {
   });
 
   it("nbt-read hints if items for item NBT", () => {
-    const r = lintsOf({
+    const report = lintsOf({
       tick: 'execute as @a[nbt={SelectedItem:{id:"minecraft:apple"}}] run say x',
     });
-    expect(r.warnings[0].hint).toContain("if items");
+    expect(report.warnings[0].hint).toContain("if items");
   });
 
   it("nbt-write: only fields a command can set; slow clocks are fine", () => {
@@ -294,12 +294,12 @@ describe("wiki lints", () => {
   });
 
   it("guarded calls run 'up to' their period", () => {
-    const r = lintsOf({
+    const report = lintsOf({
       tick: "execute if score #near x matches 1 run function p:leave\nfunction p:always",
       leave: "kill @e[tag=a]",
       always: "kill @e[tag=b]",
     });
-    expect(r.lints.map((l) => [l.fn, !!l.guarded])).toEqual([
+    expect(report.lints.map((lint) => [lint.fn, !!lint.guarded])).toEqual([
       ["always", false],
       ["leave", true],
     ]);
@@ -313,25 +313,25 @@ describe("wiki lints", () => {
   });
 
   it("repeated-selector: when one line already calls a function as the scan, fold into it", () => {
-    const r = lintsOf({
+    const report = lintsOf({
       tick: "execute as @e[type=husk,tag=m] run function p:one\nexecute as @e[type=husk,tag=m] on passengers run tag @s remove o",
     });
-    expect(r.lints[0].hint).toContain("move the other scan(s) into `p:one`");
+    expect(report.lints[0].hint).toContain("move the other scan(s) into `p:one`");
   });
 
   it("identical nbt reads in one function print once with a count", () => {
-    const r = lintsOf({
+    const report = lintsOf({
       tick: "execute store result score #a x run data get entity @s Rotation[0]\nexecute store result score #a x run data get entity @s Rotation[0]",
     });
-    expect(r.warnings).toHaveLength(1);
-    expect(r.warnings[0].count).toBe(2);
+    expect(report.warnings).toHaveLength(1);
+    expect(report.warnings[0].count).toBe(2);
   });
 
   it("collapses identical findings in one function into a count", () => {
-    const r = lintsOf({
+    const report = lintsOf({
       tick: "kill @e[tag=a]\nkill @e[tag=a]\nkill @e[tag=a]",
     });
-    const missing = r.lints.filter((l) => l.rule === "missing-type");
+    const missing = report.lints.filter((lint) => lint.rule === "missing-type");
     expect(missing).toHaveLength(1);
     expect(missing[0].count).toBe(3);
   });
@@ -342,11 +342,11 @@ describe("wiki lints", () => {
       tick: "execute as @a run function p:per_player",
       per_player: "execute if score @s kills matches 1.. run say got one",
     };
-    const r = lintsOf(files);
-    expect(r.lints.map((l) => [l.rule, l.fn])).toEqual([
+    const report = lintsOf(files);
+    expect(report.lints.map((lint) => [lint.rule, lint.fn])).toEqual([
       ["poll-trigger", "per_player"],
     ]);
-    expect(r.lints[0].hint).toContain("player_killed_entity");
+    expect(report.lints[0].hint).toContain("player_killed_entity");
     expect(
       rules({ ...files, load: "scoreboard objectives add kills dummy" }),
     ).toEqual([]);
@@ -400,12 +400,12 @@ describe("wiki lints", () => {
   });
 
   it("flags a dp.allow naming a function the pack doesn't have", () => {
-    const r = lintsOf({ tick: "say hi" }, [
+    const report = lintsOf({ tick: "say hi" }, [
       "nbt-read",
       "mob/state/gone",
       "renamed",
     ]);
-    expect(r.staleAllows).toEqual([{ rule: "nbt-read", fn: "mob/state/gone" }]);
+    expect(report.staleAllows).toEqual([{ rule: "nbt-read", fn: "mob/state/gone" }]);
   });
 
   it("dp.allow silences a rule in a function and what it calls, and says so", () => {
@@ -414,10 +414,10 @@ describe("wiki lints", () => {
       hot: "kill @e[tag=a]\nfunction p:child",
       child: "kill @e[tag=b]",
     };
-    const r = lintsOf(files, ["missing-type", "hot", "tags span types"]);
-    expect(r.lints).toEqual([]);
-    expect(r.allowedLints.map((l) => l.fn)).toEqual(["child", "hot"]);
-    expect(r.allowedLints.map((l) => l.allowed)).toEqual([
+    const report = lintsOf(files, ["missing-type", "hot", "tags span types"]);
+    expect(report.lints).toEqual([]);
+    expect(report.allowedLints.map((lint) => lint.fn)).toEqual(["child", "hot"]);
+    expect(report.allowedLints.map((lint) => lint.allowed)).toEqual([
       "tags span types",
       "tags span types",
     ]);
@@ -429,12 +429,12 @@ describe("leaky-item", () => {
   const leaky = (line: string) => {
     const dp = new Datapack("p", v26_3);
     dp.files = new Map([["f", line]]);
-    return analyzeCost(dp).lints.filter((l) => l.rule === "leaky-item");
+    return analyzeCost(dp).lints.filter((lint) => lint.rule === "leaky-item");
   };
 
   it("flags pack data on a base vanilla uses", () => {
-    const [l] = leaky("give @s minecraft:iron_nugget[custom_data={trap:1}]");
-    expect(l.hint).toContain("vanilla recipes");
+    const [lint] = leaky("give @s minecraft:iron_nugget[custom_data={trap:1}]");
+    expect(lint.hint).toContain("vanilla recipes");
     expect(
       leaky(
         "execute as @a run give @s minecraft:ancient_debris[custom_data={a:1}]",

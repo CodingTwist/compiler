@@ -115,13 +115,13 @@ function build(dp: Datapack): Map<string, string> {
       : `${tag.registry}s`;
     const name = key.slice(tag.registry.length + 1);
     emit(tag, defPath(dp, `tags/${folder}`, name), () => {
-      for (const v of tag.values) {
-        const isTag = v.startsWith("#");
+      for (const value of tag.values) {
+        const isTag = value.startsWith("#");
         checkRegistryId(
           dp.version,
           isTag ? `tag/${tag.registry}` : tag.registry,
-          isTag ? v.slice(1) : v,
-          `"${v}" in tag ${key}`,
+          isTag ? value.slice(1) : value,
+          `"${value}" in tag ${key}`,
         );
       }
       return { replace: tag.replace, values: tag.values };
@@ -164,5 +164,5 @@ function defPath(dp: { name: string }, folder: string, name: string): string {
 }
 
 export function createHandlerMap(): Map<ASTNode["type"], CommandHandler> {
-  return new Map(createCommandHandlers().map((h) => [h.type, h]));
+  return new Map(createCommandHandlers().map((handler) => [handler.type, handler]));
 }

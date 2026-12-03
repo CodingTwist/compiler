@@ -9,16 +9,16 @@ import { getEventHandlers } from "./register";
  * Nothing re-arms by itself; the pack decides when (e.g. when a puzzle room is rebuilt).
  */
 export function rearmEvents(
-  ctx: FunctionContext,
+  asCaller: FunctionContext,
   dp: Datapack,
   moduleName: string,
   instance: object,
   methods?: readonly string[],
 ): void {
   const latches = new EventLatches(dp);
-  for (const h of getEventHandlers(instance)) {
-    if (h.opts.once === false) continue;
-    if (methods && !methods.includes(h.method!)) continue;
-    latches.score(moduleName, h.method!).set(0);
+  for (const handler of getEventHandlers(instance)) {
+    if (handler.opts.once === false) continue;
+    if (methods && !methods.includes(handler.method!)) continue;
+    latches.score(moduleName, handler.method!).set(0);
   }
 }

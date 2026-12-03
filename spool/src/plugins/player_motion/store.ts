@@ -12,25 +12,25 @@ import type { PlayerMotionInternals } from "./context";
  * Bit 31 is the sign: if negative, set it and add 2^31-1. Bits 30..1 are set by subtracting
  * 2^bit when the value is big enough. Bit 0 is what's left.
  */
-export function defineStore(I: PlayerMotionInternals): void {
-  const { storeBit, dummyScore, fStoreX, fStoreY, fStoreZ } = I;
+export function defineStore(internals: PlayerMotionInternals): void {
+  const { storeBit, dummyScore, fStoreX, fStoreY, fStoreZ } = internals;
 
   const defineAxis = (fn: FunctionRef, axis: string) => {
     const value = dummyScore(`#${axis}`);
-    fn.build((ctx) => {
+    fn.build((asPlayer) => {
       // Clear bits 0..30, set bit 31 = 0 (as the run target so it's one execute).
-      const clear = ctx.execute();
+      const clear = asPlayer.execute();
       for (let bit = 0; bit <= 30; bit++)
         clear.storeResultScore(storeBit(`#${axis}.${bit}`));
       clear.run(() => storeBit(`#${axis}.31`).set(0));
 
-      ctx
+      asPlayer
         .execute()
         .ifScoreMatches(value, new Range(0, 0))
-        .run((b) => b.return_(1));
+        .run((asPlayerZero) => asPlayerZero.return_(1));
 
       // Sign bit: if negative, flag bit 31 and add 2^31-1 to make it positive.
-      ctx
+      asPlayer
         .execute()
         .storeSuccessScore(storeBit(`#${axis}.31`))
         .ifScoreMatches(value, new Range(undefined, -1))
@@ -39,14 +39,14 @@ export function defineStore(I: PlayerMotionInternals): void {
       // Bits 30..1: subtract the power of two when present, recording the bit.
       for (let bit = 30; bit >= 1; bit--) {
         const pow = 2 ** bit;
-        ctx
+        asPlayer
           .execute()
           .storeSuccessScore(storeBit(`#${axis}.${bit}`))
           .ifScoreMatches(value, new Range(pow, undefined))
           .run(() => value.remove(pow));
       }
       // Bit 0: whatever remains (1) is the lowest bit.
-      ctx
+      asPlayer
         .execute()
         .ifScoreMatches(value, new Range(1, undefined))
         .run(() => storeBit(`#${axis}.0`).set(1));

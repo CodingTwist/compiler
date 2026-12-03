@@ -37,7 +37,7 @@ export interface SocketSlot {
 export interface ButtonSlot {
   readonly at: number;
   readonly button: Item;
-  onClick(ctx: FunctionContext, host: GuiHost, clicker: Selector): void;
+  onClick(asHost: FunctionContext, host: GuiHost, clicker: Selector): void;
 }
 
 /** The slot the result appears in; taking it uses one item from each socket. */
@@ -73,12 +73,12 @@ export interface GuiSpec<K extends string> {
    * result. Read and write slots through `host`, since the GUI may be a barrel or a minecart.
    */
   preview?(
-    ctx: FunctionContext,
+    asHost: FunctionContext,
     slots: Record<K, ItemSlot>,
     host: GuiHost,
   ): void;
   /** Runs after the result is taken and the sockets are used up. */
-  onTake?(ctx: FunctionContext, host: GuiHost): void;
+  onTake?(asHost: FunctionContext, host: GuiHost): void;
 }
 
 /**
@@ -90,16 +90,16 @@ export interface BarrelEdit<K extends string> {
   /** The socket the edited item goes in. */
   readonly show: K;
   /** Fills the sockets from the item, as it arrives. The sockets are empty. */
-  load(ctx: FunctionContext, host: GuiHost): void;
+  load(asHost: FunctionContext, host: GuiHost): void;
   /** Writes the sockets onto the item; runs every tick it's there, and once as the barrel closes. */
-  save(ctx: FunctionContext, host: GuiHost): void;
+  save(asHost: FunctionContext, host: GuiHost): void;
   /**
    * Empties what `item` stores. Runs on a dropped copy as the barrel breaks, since its sockets
    * spill beside it and would otherwise be doubled. `item` is the item entity's `contents`.
    */
-  unload(ctx: FunctionContext, item: Held): void;
+  unload(asItem: FunctionContext, item: Held): void;
   /** Runs after the item leaves (taken, swapped or given back), once the sockets are cleared. */
-  onLeave?(ctx: FunctionContext, host: GuiHost): void;
+  onLeave?(asHost: FunctionContext, host: GuiHost): void;
 }
 
 /** The handle `dp.gui(...)` returns. */
@@ -109,7 +109,7 @@ export interface Gui<K extends string> {
   /** Each named slot as a `container.<n>` slot. */
   readonly slots: Record<K, ItemSlot>;
   /** Sets this GUI's barrel down at the current position, replacing what's there. */
-  place(ctx: FunctionContext): void;
+  place(asCaller: FunctionContext): void;
   /**
    * Makes `item` open this GUI anywhere: right-click while holding it. `item` is matched as given,
    * so mark it yourself (e.g. `customData`) if other copies shouldn't open it. Call once.
@@ -150,10 +150,10 @@ export interface CarryEdit<K extends string> {
   /** Slots only the carried menu has, in slots the barrel fills or uses for output and buttons. */
   readonly slots?: Record<string, SocketSlot | ButtonSlot>;
   /** Fills the sockets from `held` as the menu opens. Runs as the cart. */
-  load(ctx: FunctionContext, host: GuiHost, held: Held): void;
+  load(asCart: FunctionContext, host: GuiHost, held: Held): void;
   /**
    * Writes the sockets onto `held`. Runs as the cart every tick it's held, and once on an item
    * swapped into the menu before it's pushed out, so whatever left the sockets also leaves it.
    */
-  save(ctx: FunctionContext, host: GuiHost, held: Held): void;
+  save(asCart: FunctionContext, host: GuiHost, held: Held): void;
 }

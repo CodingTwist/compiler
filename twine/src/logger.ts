@@ -25,9 +25,9 @@ const LEVEL_STYLE: Record<LogLevel, { label: string; color: Color }> = {
 
 /** Per-namespace handle handed back by {@link Logger.for} - the only thing call sites hold. */
 export interface NamespaceLogger {
-  debug(ctx: FunctionContext, message: string): void;
-  info(ctx: FunctionContext, message: string): void;
-  warn(ctx: FunctionContext, message: string): void;
+  debug(asPlayer: FunctionContext, message: string): void;
+  info(asPlayer: FunctionContext, message: string): void;
+  warn(asPlayer: FunctionContext, message: string): void;
 }
 
 /**
@@ -72,8 +72,8 @@ export class Logger {
     namespace: string,
     get: () => Logger | undefined,
   ): NamespaceLogger {
-    const at = (level: LogLevel) => (ctx: FunctionContext, message: string) =>
-      get()?.emit(ctx, level, namespace, message);
+    const at = (level: LogLevel) => (asPlayer: FunctionContext, message: string) =>
+      get()?.emit(asPlayer, level, namespace, message);
     return { debug: at("debug"), info: at("info"), warn: at("warn") };
   }
 
@@ -83,17 +83,17 @@ export class Logger {
     const set = (level: LogLevel) =>
       dp.root
         .public(`${path}/${level}`)
-        .build((ctx) => this.setLevel(ctx, level));
+        .build((asPlayer) => this.setLevel(asPlayer, level));
     set("debug");
     set("info");
     set("warn");
-    dp.root.public(`${path}/off`).build((ctx) => this.setLevel(ctx, "off"));
+    dp.root.public(`${path}/off`).build((asPlayer) => this.setLevel(asPlayer, "off"));
   }
 
-  private setLevel(ctx: FunctionContext, level: LogLevel | "off") {
+  private setLevel(asPlayer: FunctionContext, level: LogLevel | "off") {
     const rank = level === "off" ? OFF_RANK : SEVERITY[level];
-    this.objective!.score(ScoreTarget(ctx.self)).set(rank);
-    ctx.self.sendMessage(
+    this.objective!.score(ScoreTarget(asPlayer.self)).set(rank);
+    asPlayer.self.sendMessage(
       text(
         level === "off"
           ? "Logging disabled"
@@ -103,7 +103,7 @@ export class Logger {
   }
 
   private emit(
-    ctx: FunctionContext,
+    asPlayer: FunctionContext,
     level: LogLevel,
     namespace: string,
     message: string,

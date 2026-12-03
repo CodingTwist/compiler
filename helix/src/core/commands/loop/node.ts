@@ -43,52 +43,52 @@ export class LoopNode extends ASTNode {
 export class LoopHandler extends CommandHandler<LoopNode> {
   type = "loop";
 
-  generate(node: LoopNode, ctx: CodegenContext): void {
+  generate(node: LoopNode, codegen: CodegenContext): void {
     if (
       node.unroll &&
-      ctx.datapack.optimize.unroll !== false &&
-      emitUnrolled(node, ctx)
+      codegen.datapack.optimize.unroll !== false &&
+      emitUnrolled(node, codegen)
     )
       return;
     // Without `return run` the exit branch can't be skipped once a deeper pass has run.
-    if (!supportsCommand(ctx.version, ["return", "run"])) {
+    if (!supportsCommand(codegen.version, ["return", "run"])) {
       unsupported(
         "ctx.while (it needs `return run`)",
         COMMAND_SINCE["return run"],
-        ctx.version,
+        codegen.version,
       );
     }
-    for (const n of node.init) ctx.dispatcher.dispatch(n, ctx);
+    for (const init of node.init) codegen.dispatcher.dispatch(init, codegen);
     if (node.selfCall && !node.step.elseBody)
-      return this.selfCalling(node, node.selfCall, ctx);
+      return this.selfCalling(node, node.selfCall, codegen);
     const { name } = node.loop;
     // A body can be rendered more than once (folding tries it), but the function is written once.
-    if (!ctx.datapack.files.has(name))
+    if (!codegen.datapack.files.has(name))
       commitLines(
         name,
-        ctx.datapack,
-        new IfHandler().branchLines(node.step, ctx, true),
+        codegen.datapack,
+        new IfHandler().branchLines(node.step, codegen, true),
       );
-    ctx.emit(functionCall(ctx.datapack, name), callLine(name));
+    codegen.emit(functionCall(codegen.datapack, name), callLine(name));
   }
 
   /** `execute if <cond> run function pass`, the pass ending in a guarded call to itself. */
   private selfCalling(
     node: LoopNode,
     { enter, again }: NonNullable<LoopNode["selfCall"]>,
-    ctx: CodegenContext,
+    codegen: CodegenContext,
   ): void {
     const pass = node.step.thenBody;
-    if (!ctx.datapack.files.has(pass.name)) {
+    if (!codegen.datapack.files.has(pass.name)) {
       const nodes = [...pass.nodes.slice(0, -1), again];
       commitLines(
         pass.name,
-        ctx.datapack,
+        codegen.datapack,
         withNodes(pass, nodes, () =>
-          renderLines(pass, ctx.datapack, ctx.dispatcher),
+          renderLines(pass, codegen.datapack, codegen.dispatcher),
         ),
       );
     }
-    ctx.dispatcher.dispatch(enter, ctx);
+    codegen.dispatcher.dispatch(enter, codegen);
   }
 }

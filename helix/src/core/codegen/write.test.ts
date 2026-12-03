@@ -91,9 +91,9 @@ describe("writeDatapack sync", () => {
     ));
     const make = (...names: string[]) => {
       const dp = new Datapack("t", v1_21_4);
-      for (const n of names)
+      for (const file of names)
         dp.advancement(
-          n,
+          file,
           new AdvancementDef().criterion("t", Trigger.impossible()),
         );
       return dp;
@@ -101,7 +101,7 @@ describe("writeDatapack sync", () => {
     await make("keep", "old/gone").writeDatapack(dir);
     const kept = path.join(dir, "data/t/advancement/keep.json");
     const before = fs.statSync(kept).mtimeMs;
-    await new Promise((r) => setTimeout(r, 20));
+    await new Promise((resolve) => setTimeout(resolve, 20));
     await make("keep").writeDatapack(dir);
     expect(fs.statSync(kept).mtimeMs).toBe(before);
     expect(fs.existsSync(path.join(dir, "data/t/advancement/old"))).toBe(false);

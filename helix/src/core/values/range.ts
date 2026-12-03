@@ -30,8 +30,8 @@ export type NumRange = NumRangeValue;
 export const NumRange = Object.assign(
   (min?: number, max?: number): NumRangeValue => new NumRangeValue(min, max),
   {
-    exactly: (n: number): NumRangeValue => new NumRangeValue(n, n),
-    atLeast: (n: number): NumRangeValue => new NumRangeValue(n, undefined),
-    atMost: (n: number): NumRangeValue => new NumRangeValue(undefined, n),
+    exactly: (value: number): NumRangeValue => new NumRangeValue(value, value),
+    atLeast: (min: number): NumRangeValue => new NumRangeValue(min, undefined),
+    atMost: (max: number): NumRangeValue => new NumRangeValue(undefined, max),
   },
 );

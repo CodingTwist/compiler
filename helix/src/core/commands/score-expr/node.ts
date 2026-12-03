@@ -22,9 +22,9 @@ export class ScoreExprNode extends ASTNode {
 export function emitScoreExpr(
   dest: Score,
   expr: ExprNode,
-  ctx?: FunctionContext,
+  asCaller?: FunctionContext,
 ): void {
-  const target = ctx ?? currentContext();
+  const target = asCaller ?? currentContext();
   if (!target)
     throw new Error(
       "Score arithmetic has no active context: call it inside a build()/run()/if() callback, or pass ctx explicitly.",

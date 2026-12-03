@@ -88,7 +88,7 @@ describe("loot tables", () => {
     );
     const json = emitted(dp, "data/testpack/loot_table/named.json");
     const fn = json.pools[0].entries[0].functions.find(
-      (f: any) => f.function === "minecraft:set_components",
+      (entry: any) => entry.function === "minecraft:set_components",
     );
     expect(fn.components["minecraft:custom_name"]).toBeTruthy();
   });

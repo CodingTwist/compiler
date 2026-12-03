@@ -12,18 +12,18 @@ import type { ScoreRangeNode } from "../if";
 
 /** Runs `body` once as a tick on scores of objective `x`, and returns the sim and the rendered tick. */
 function run(
-  body: (s: (name: string) => Score) => void,
+  body: (named: (name: string) => Score) => void,
   version: VersionProfile = v26_3,
   seed: Record<string, number> = {},
 ) {
   const dp = new Datapack("test", version);
   const obj = dp.objective("x");
-  dp.tick(() => body((n) => obj.score(ScoreTarget(`#${n}`))));
+  dp.tick(() => body((label) => obj.score(ScoreTarget(`#${label}`))));
   const files = buildDatapack(dp);
   const sim = new Sim(files);
-  for (const [k, v] of Object.entries(seed)) sim.setScore(`#${k}`, "x", v);
+  for (const [label, value] of Object.entries(seed)) sim.setScore(`#${label}`, "x", value);
   sim.tick();
-  const read = (n: string) => sim.score(`#${n}`, "x");
+  const read = (label: string) => sim.score(`#${label}`, "x");
   const lines = [...dp.files.values()].join("\n");
   return { read, lines, errors: sim.errors };
 }
@@ -31,9 +31,9 @@ function run(
 describe("scaled scores", () => {
   it("keeps same-scale addition on the scoreboard, even without /compute", () => {
     const { read, lines } = run(
-      (s) =>
-        math`${s("p").scaled(1000)} + ${s("v").scaled(1000)} - 0.049`.into(
-          s("p").scaled(1000),
+      (named) =>
+        math`${named("p").scaled(1000)} + ${named("v").scaled(1000)} - 0.049`.into(
+          named("p").scaled(1000),
         ),
       v1_21_4,
       { p: 2500, v: 100 },
@@ -44,11 +44,11 @@ describe("scaled scores", () => {
 
   it("converts between scales through real values, rounding at the destination", () => {
     const { read, errors } = run(
-      (s) => {
-        math`${s("mm").scaled(1000)} * 0.995`.into(s("mm").scaled(1000));
-        math`${s("mm").scaled(1000)}`.into(s("cm").scaled(100));
-        math`len(vec(${s("a").scaled(1000)}, ${s("b").scaled(1000)}, 0))`.into(
-          s("len").scaled(1000),
+      (named) => {
+        math`${named("mm").scaled(1000)} * 0.995`.into(named("mm").scaled(1000));
+        math`${named("mm").scaled(1000)}`.into(named("cm").scaled(100));
+        math`len(vec(${named("a").scaled(1000)}, ${named("b").scaled(1000)}, 0))`.into(
+          named("len").scaled(1000),
         );
       },
       v26_3,
@@ -62,9 +62,9 @@ describe("scaled scores", () => {
 
   it("cancels matching scales instead of dividing each slot out", () => {
     const { read, lines } = run(
-      (s) =>
-        math`${s("a").scaled(1000)} * ${s("sign")} / ${s("h").scaled(1000)}`.into(
-          s("n").scaled(1000),
+      (named) =>
+        math`${named("a").scaled(1000)} * ${named("sign")} / ${named("h").scaled(1000)}`.into(
+          named("n").scaled(1000),
         ),
       v26_3,
       { a: 1500, sign: -1, h: 500 },
@@ -75,7 +75,7 @@ describe("scaled scores", () => {
 
   it("reads a scaled slot into a plain score as its truncated real value", () => {
     const { read } = run(
-      (s) => math`${s("mm").scaled(1000)} + 0.0`.into(s("n")),
+      (named) => math`${named("mm").scaled(1000)} + 0.0`.into(named("n")),
       v26_3,
       { mm: 2750 },
     );
@@ -83,11 +83,11 @@ describe("scaled scores", () => {
   });
 
   it("takes literals in real units for set and vectors", () => {
-    const { read, lines } = run((s) => {
-      s("d").scaled(1000).set(0.049);
-      s("q").scaled(10000).set(0.96592583);
+    const { read, lines } = run((named) => {
+      named("d").scaled(1000).set(0.049);
+      named("q").scaled(10000).set(0.96592583);
       math`vec(0.5, 1, -0.25)`.into(
-        ScoreVec3.from((a) => s(`v_${a}`)).scaled(1000),
+        ScoreVec3.from((axis) => named(`v_${axis}`)).scaled(1000),
       );
     });
     expect(read("d")).toBe(49);
@@ -97,14 +97,14 @@ describe("scaled scores", () => {
   });
 
   it("rounds comparison bounds inward", () => {
-    const d = new Datapack("t", v26_3)
+    const score = new Datapack("t", v26_3)
       .objective("x")
       .score(ScoreTarget("#d"))
       .scaled(1000);
-    const range = (n: unknown) => (n as ScoreRangeNode).range;
-    expect(range(d.greaterThan(0.0205))).toMatchObject({ min: 21 });
-    expect(range(d.lessThan(0.0205))).toMatchObject({ max: 20 });
-    expect(range(d.atLeast(0.049))).toMatchObject({ min: 49 });
+    const range = (node: unknown) => (node as ScoreRangeNode).range;
+    expect(range(score.greaterThan(0.0205))).toMatchObject({ min: 21 });
+    expect(range(score.lessThan(0.0205))).toMatchObject({ max: 20 });
+    expect(range(score.atLeast(0.049))).toMatchObject({ min: 49 });
   });
 
   it("refuses scoreboard operations and compares across scales", () => {
@@ -112,7 +112,7 @@ describe("scaled scores", () => {
     const mm = obj.score(ScoreTarget("#a")).scaled(1000);
     const cm = obj.score(ScoreTarget("#b")).scaled(100);
     expect(() => mm.lessThan(cm)).toThrow("scale 1000 with scale 100");
-    expect(() => run((s) => s("a").scaled(1000).assign(s("b")))).toThrow(
+    expect(() => run((named) => named("a").scaled(1000).assign(named("b")))).toThrow(
       "scale 1000 with scale 1",
     );
     expect(() => mm.equal(0.0005)).toThrow("isn't a whole unit");
@@ -121,7 +121,7 @@ describe("scaled scores", () => {
   it("needs /compute to convert scales on older versions", () => {
     expect(() =>
       run(
-        (s) => math`${s("a").scaled(1000)} * 0.5`.into(s("b").scaled(100)),
+        (named) => math`${named("a").scaled(1000)} * 0.5`.into(named("b").scaled(100)),
         v1_21_4,
       ),
     ).toThrow("26.3");

@@ -30,19 +30,19 @@ export class NbtValue extends LoweredValue {
 
   /** The top-level keys of a compound, or `undefined` for raw SNBT or anything else. */
   keys(): string[] | undefined {
-    const v = this.value;
+    const nbt = this.value;
     if (
-      typeof v !== "object" ||
-      v === null ||
-      Array.isArray(v) ||
-      v instanceof NbtNum ||
-      v instanceof NbtArray ||
-      v instanceof LoweredValue ||
-      isCommandValue(v)
+      typeof nbt !== "object" ||
+      nbt === null ||
+      Array.isArray(nbt) ||
+      nbt instanceof NbtNum ||
+      nbt instanceof NbtArray ||
+      nbt instanceof LoweredValue ||
+      isCommandValue(nbt)
     ) {
       return undefined;
     }
-    return Object.entries(v).flatMap(([k, x]) => (x === undefined ? [] : [k]));
+    return Object.entries(nbt).flatMap(([key, x]) => (x === undefined ? [] : [key]));
   }
 }
 

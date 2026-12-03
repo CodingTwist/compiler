@@ -9,8 +9,8 @@ import {
   Vec3,
 } from "./transform-math";
 
-const close = (v: Vec3, e: Vec3) =>
-  v.forEach((n, i) => expect(n).toBeCloseTo(e[i], 6));
+const close = (vec: Vec3, expected: Vec3) =>
+  vec.forEach((component, i) => expect(component).toBeCloseTo(expected[i], 6));
 
 describe("transform-math", () => {
   it("quat(0) is identity", () => {
@@ -18,8 +18,8 @@ describe("transform-math", () => {
   });
 
   it("quat(z,90) is [0,0,sin45,cos45]", () => {
-    const h = Math.SQRT1_2; // sin/cos of 45 deg
-    quat("z", 90).forEach((n, i) => expect(n).toBeCloseTo([0, 0, h, h][i], 6));
+    const half = Math.SQRT1_2; // sin/cos of 45 deg
+    quat("z", 90).forEach((component, i) => expect(component).toBeCloseTo([0, 0, half, half][i], 6));
   });
 
   it("rotates +90° about Z: [1,0,0] -> [0,1,0]", () => {
@@ -51,8 +51,8 @@ describe("transform-math", () => {
 
   it("quatFromTo is the axis-angle you'd have derived by hand", () => {
     // The sword's tilt: a blade pointing straight down, laid out front.
-    quatFromTo([0, -1, 0], [0, 0, 1]).forEach((n, i) =>
-      expect(n).toBeCloseTo(quat("x", -90)[i], 6),
+    quatFromTo([0, -1, 0], [0, 0, 1]).forEach((component, i) =>
+      expect(component).toBeCloseTo(quat("x", -90)[i], 6),
     );
   });
 
@@ -67,16 +67,16 @@ describe("transform-math", () => {
   it("quatFromTo still turns an antiparallel pair around", () => {
     // There's no single shortest rotation here, but the result must still be a unit
     // quaternion mapping `from` to `to`.
-    for (const v of [
+    for (const vec of [
       [0, 1, 0],
       [1, 0, 0],
       [0, 0, 1],
       [1, 1, 1],
     ] as Vec3[]) {
-      const flipped = v.map((n) => -n) as Vec3;
-      const q = quatFromTo(v, flipped);
-      expect(Math.hypot(...q)).toBeCloseTo(1, 6);
-      close(rotateVec(v, q), flipped);
+      const flipped = vec.map((component) => -component) as Vec3;
+      const quat = quatFromTo(vec, flipped);
+      expect(Math.hypot(...quat)).toBeCloseTo(1, 6);
+      close(rotateVec(vec, quat), flipped);
     }
   });
 

@@ -20,19 +20,19 @@ export function scopeFor(
     fn(fnName, body, opts) {
       const fn = opts?.public ? dp.public(fnName) : dp.createFunction(fnName);
       const dim = opts?.dimension ?? dimension;
-      fn.build((ctx) => {
-        if (dim) ctx.execute().in(dim).run(body);
-        else body(ctx);
+      fn.build((asCaller) => {
+        if (dim) asCaller.execute().in(dim).run(body);
+        else body(asCaller);
       });
       return fn;
     },
     whenOff(fnName, body) {
-      return this.fn(fnName, (ctx) => {
-        let none = ctx.execute();
+      return this.fn(fnName, (asCaller) => {
+        let none = asCaller.execute();
         for (const off of offs)
           none = none.unlessScoreMatches(off, Range.exactly(1));
-        none.run((b) => b.return_(0));
-        body(ctx);
+        none.run((asCallerOn) => asCallerOn.return_(0));
+        body(asCaller);
       });
     },
   };

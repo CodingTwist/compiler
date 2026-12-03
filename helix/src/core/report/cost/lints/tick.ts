@@ -29,21 +29,21 @@ export function collectScans(
   { line, i, sels }: LineCheck,
   state: FnState,
 ): void {
-  for (const s of sels) {
-    if (!/@[en]/.test(s.kind) || s.args.length === 0) continue;
-    const args = s.args
-      .filter(([k]) => k !== "limit" && k !== "sort")
-      .map(([k, v]) => `${k}=${v}`)
+  for (const selector of sels) {
+    if (!/@[en]/.test(selector.kind) || selector.args.length === 0) continue;
+    const args = selector.args
+      .filter(([argKey]) => argKey !== "limit" && argKey !== "sort")
+      .map(([argKey, value]) => `${argKey}=${value}`)
       .sort();
     // Positional selectors scan a different set per execute context, so the context is part of the key.
-    const where = s.args.some(([k]) => POSITIONAL.has(k))
+    const where = selector.args.some(([argKey]) => POSITIONAL.has(argKey))
       ? line
-          .slice(0, s.start)
+          .slice(0, selector.start)
           .replace(/\s*(as|at|if entity|unless entity)\s*$/, "")
       : "";
-    const key = `${where}|${s.kind}[${args.join(",")}]`;
+    const key = `${where}|${selector.kind}[${args.join(",")}]`;
     const entry = state.scans.get(key) ?? {
-      sel: s.text,
+      sel: selector.text,
       line,
       lines: new Set<number>(),
     };
@@ -80,21 +80,21 @@ export function pollTrigger(
   const asPlayer = perPlayer.has(fn) || /\bas @a\b/.test(line);
   const polled = [
     ...sels
-      .filter((s) => s.kind === "@a")
-      .flatMap((s) =>
-        s.args
-          .filter(([k]) => k === "scores")
-          .flatMap(([, v]) =>
-            splitTop(v.slice(1, -1)).map((kv) => kv.split("=")[0].trim()),
+      .filter((selector) => selector.kind === "@a")
+      .flatMap((selector) =>
+        selector.args
+          .filter(([key]) => key === "scores")
+          .flatMap(([, value]) =>
+            splitTop(value.slice(1, -1)).map((kv) => kv.split("=")[0].trim()),
           ),
       ),
     ...(asPlayer
-      ? [...line.matchAll(/if score @s (\S+) matches/g)].map((m) => m[1])
+      ? [...line.matchAll(/if score @s (\S+) matches/g)].map((match) => match[1])
       : []),
   ];
   const trigger = polled
     .map((obj) => criteria.get(obj))
-    .map((c) => c && STAT_TRIGGERS.find(([re]) => re.test(c)))
+    .map((criterion) => criterion && STAT_TRIGGERS.find(([re]) => re.test(criterion)))
     .find(Boolean);
   if (trigger) {
     add(
@@ -105,14 +105,14 @@ export function pollTrigger(
     );
   } else if (
     sels.some(
-      (s) =>
-        s.kind === "@a" &&
-        /(^|\s)as $/.test(line.slice(0, s.start)) &&
-        (["x", "y", "z"].some((k) => hasArg(s, k))
-          ? ["dx", "dy", "dz", "distance"].some((k) => hasArg(s, k))
-          : hasArg(s, "distance") &&
+      (selector) =>
+        selector.kind === "@a" &&
+        /(^|\s)as $/.test(line.slice(0, selector.start)) &&
+        (["x", "y", "z"].some((key) => hasArg(selector, key))
+          ? ["dx", "dy", "dz", "distance"].some((key) => hasArg(selector, key))
+          : hasArg(selector, "distance") &&
             /positioned -?[\d.]+ -?[\d.]+ -?[\d.]+ /.test(
-              line.slice(0, s.start),
+              line.slice(0, selector.start),
             )),
     )
   ) {

@@ -38,8 +38,8 @@ export interface RingOptions {
  * installKit([particles]);
  *
  * // A flat white ring at blade height, and a rising spiral of embers:
- * ctx.particleRing(Dust(0xffffff, 0.8), { radius: 1.2, y: 0.7, count: 20 });
- * ctx.particleRing(Particle.FLAME, { radius: 0.6, turns: 3, rise: 2, count: 24 });
+ * asCaller.particleRing(Dust(0xffffff, 0.8), { radius: 1.2, y: 0.7, count: 20 });
+ * asCaller.particleRing(Particle.FLAME, { radius: 0.6, turns: 3, rise: 2, count: 24 });
  * ```
  *
  * ponytail: `count` is the command cost every time; avoid large rings every tick.
@@ -74,11 +74,11 @@ export const particles: KitPlugin = {
       } = opts;
 
       for (let i = 0; i < count; i++) {
-        const t = i / count;
-        const angle = ((offset + t * 360 * turns) * Math.PI) / 180;
+        const progress = i / count;
+        const angle = ((offset + progress * 360 * turns) * Math.PI) / 180;
         const pos = Pos.rel(
           round6(Math.cos(angle) * radius),
-          round6(y + t * rise),
+          round6(y + progress * rise),
           round6(Math.sin(angle) * radius),
         );
         const spread = Pos(...delta);

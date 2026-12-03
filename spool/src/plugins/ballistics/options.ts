@@ -18,7 +18,7 @@ import type { ShellOptions, ShellSpec } from "./shell";
  * limit,
  * because vanilla zeroes it instead of clamping (the TNT would drop on the thrower).
  *
- * Unlike `ctx.ballistic()`, `ticks` is the only aiming option: shorter is flatter, longer
+ * Unlike `asCaller.ballistic()`, `ticks` is the only aiming option: shorter is flatter, longer
  * is a lob.
  */
 export interface RuntimeShotOptions extends ShellOptions {
@@ -49,7 +49,7 @@ export interface RuntimeShotOptions extends ShellOptions {
    */
   readonly shellFunction?:
     | string
-    | ((ctx: FunctionContext, spec: ShellSpec) => void);
+    | ((asLauncher: FunctionContext, spec: ShellSpec) => void);
   /**
    * Every type a callback `shellFunction` can summon, so finding the shot doesn't scan other
    * entities. Several types share one entity type tag.

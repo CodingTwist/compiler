@@ -25,8 +25,8 @@ export class LootPool {
   readonly functionsList: LootFunction[] = [];
 
   /** Number of times this pool is rolled (exact or a `{min,max}` range). */
-  rolls(n: NumberProvider): this {
-    this.rollsValue = n;
+  rolls(rolls: NumberProvider): this {
+    this.rollsValue = rolls;
     return this;
   }
 

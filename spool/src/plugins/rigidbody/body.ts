@@ -35,21 +35,21 @@ export interface SpawnOptions {
 
 /** Summons a body at the current position and seeds its state. */
 export function spawnBody(
-  s: RigidState,
-  ctx: FunctionContext,
-  o: SpawnOptions,
+  state: RigidState,
+  asCaller: FunctionContext,
+  options: SpawnOptions,
 ): void {
-  const size = o.size ?? 1;
-  const [x, y, z, w] = o.rotation ?? [0, 0, 0, 1];
-  ctx.summon(
+  const size = options.size ?? 1;
+  const [x, y, z, real] = options.rotation ?? [0, 0, 0, 1];
+  asCaller.summon(
     ItemDisplay({
-      item: o.item.stackNbt(),
+      item: options.item.stackNbt(),
       itemDisplay: "none",
-      tags: ["rb.body", "rb.new", ...(o.tags ?? [])],
+      tags: ["rb.body", "rb.new", ...(options.tags ?? [])],
       teleportDuration: 1,
       interpolationDuration: 1,
       transformation: Nbt({
-        left_rotation: [x, y, z, w].map(Float),
+        left_rotation: [x, y, z, real].map(Float),
         right_rotation: [0, 0, 0, 1].map(Float),
         translation: [0, 0, 0].map(Float),
         scale: [size, size, size].map(Float),
@@ -61,21 +61,21 @@ export function spawnBody(
     .type(EntityType.ITEM_DISPLAY)
     .tag("rb.new")
     .limit(1);
-  ctx
+  asCaller
     .execute()
     .as(fresh)
-    .run((b) => {
-      const { body } = s;
-      body.pos.set(b.self.pos, { ctx: b });
-      for (const v of [body.vel, body.spin])
-        v.components.forEach((c) => c.set(0, b));
-      body.qw.set(w, b);
-      [x, y, z].forEach((q, i) => body.qv.components[i].set(q, b));
-      body.half.set(size / 2, b);
-      body.invMass.set(o.invMass ?? 0.8, b);
-      body.invInertia.set(o.invInertia ?? 0.2, b);
-      wake(s, b);
-      b.self.tags.remove("rb.new");
+    .run((asBody) => {
+      const { body } = state;
+      body.pos.set(asBody.self.pos, { ctx: asBody });
+      for (const vector of [body.vel, body.spin])
+        vector.components.forEach((component) => component.set(0, asBody));
+      body.qw.set(real, asBody);
+      [x, y, z].forEach((part, axis) => body.qv.components[axis].set(part, asBody));
+      body.half.set(size / 2, asBody);
+      body.invMass.set(options.invMass ?? 0.8, asBody);
+      body.invInertia.set(options.invInertia ?? 0.2, asBody);
+      wake(state, asBody);
+      asBody.self.tags.remove("rb.new");
     });
 }
 
@@ -84,16 +84,16 @@ export function spawnBody(
  * executing body and wakes it.
  */
 export function defineImpulse(
-  s: RigidState,
+  state: RigidState,
   input: { point: ScoreVec3; impulse: ScoreVec3 },
 ): void {
-  const { pos, vel, spin, invMass: im, invInertia: ii } = s.body;
-  s.fn.impulse.build((ctx) => {
-    const r = s.vector("ir");
-    math`${input.point} - ${pos}`.into(r);
+  const { pos, vel, spin, invMass: im, invInertia: ii } = state.body;
+  state.fn.impulse.build((asBody) => {
+    const arm = state.vector("ir");
+    math`${input.point} - ${pos}`.into(arm);
     math`${vel} + ${input.impulse} * ${im}`.into(vel);
-    math`${spin} + cross(${r}, ${input.impulse}) * ${ii}`.into(spin);
-    wake(s, ctx);
+    math`${spin} + cross(${arm}, ${input.impulse}) * ${ii}`.into(spin);
+    wake(state, asBody);
   });
 }
 
@@ -101,30 +101,30 @@ export function defineImpulse(
 const FROZEN = 2;
 
 /** Clears the sleep flag and primes the motion sum so the body can't fall straight back asleep. */
-export function wake(s: RigidState, ctx: FunctionContext): void {
+export function wake(state: RigidState, asBody: FunctionContext): void {
   // A frozen body stays put until thawed.
-  ctx
+  asBody
     .execute()
-    .unlessScoreMatches(s.body.sleeping, Range.exactly(FROZEN))
-    .run((b) => {
-      s.body.motion.set(0.01, b);
-      s.body.sleeping.set(0, b);
+    .unlessScoreMatches(state.body.sleeping, Range.exactly(FROZEN))
+    .run((asBodyUnfrozen) => {
+      state.body.motion.set(0.01, asBodyUnfrozen);
+      state.body.sleeping.set(0, asBodyUnfrozen);
     });
 }
 
 /** Holds the executing body still, keeping its velocity for {@link thaw}. */
-export function freeze(s: RigidState, ctx: FunctionContext): void {
+export function freeze(state: RigidState, asBody: FunctionContext): void {
   // ponytail: a frozen body keeps its velocity, so a body resting on it feels that drift; zero it if that shows.
-  s.body.sleeping.set(FROZEN, ctx);
+  state.body.sleeping.set(FROZEN, asBody);
 }
 
 /** Lets a frozen body move again. */
-export function thaw(s: RigidState, ctx: FunctionContext): void {
-  ctx
+export function thaw(state: RigidState, asBody: FunctionContext): void {
+  asBody
     .execute()
-    .ifScoreMatches(s.body.sleeping, Range.exactly(FROZEN))
-    .run((b) => {
-      s.body.motion.set(0.01, b);
-      s.body.sleeping.set(0, b);
+    .ifScoreMatches(state.body.sleeping, Range.exactly(FROZEN))
+    .run((asBodyFrozen) => {
+      state.body.motion.set(0.01, asBodyFrozen);
+      state.body.sleeping.set(0, asBodyFrozen);
     });
 }

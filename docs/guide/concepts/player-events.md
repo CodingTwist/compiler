@@ -39,7 +39,7 @@ const wandAdv = dp.advancement(
     .reward("wand:wand/on_use"),
 );
 
-dp.createFunction("wand/on_use").build((ctx) => {
+dp.createFunction("wand/on_use").build((asCaller) => {
   Selector.self().sendMessage("✦ zap ✦");
   Selector.self().advancements.revoke(wandAdv);
 });

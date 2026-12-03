@@ -12,13 +12,13 @@ export const FloatProvider = {
   uniform: (minInclusive: number, maxExclusive: number) =>
     make("uniform", { minInclusive, maxExclusive }, flat),
   /** A normal distribution, clamped to `min..max`. */
-  clampedNormal: (f: {
+  clampedNormal: (fields: {
     mean: number;
     deviation: number;
     min: number;
     max: number;
-  }) => make("clamped_normal", f, flat),
+  }) => make("clamped_normal", fields, flat),
   /** Even odds across the middle `plateau`, falling off to `min` and `max`. */
-  trapezoid: (f: { min: number; max: number; plateau: number }) =>
-    make("trapezoid", f, flat),
+  trapezoid: (fields: { min: number; max: number; plateau: number }) =>
+    make("trapezoid", fields, flat),
 };

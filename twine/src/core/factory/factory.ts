@@ -112,12 +112,12 @@ export class DatapackFactory {
     );
     const areas = graph.order.filter((ref) => graph.nodes.get(ref)!.meta.area);
     if (loaders.length || areas.length) {
-      dp.load((ctx) => {
+      dp.load((asServer) => {
         for (const ref of areas) {
           const { meta } = graph.nodes.get(ref)!;
-          flags.setDefault(ctx, meta.name, meta.activeByDefault ?? false);
+          flags.setDefault(asServer, meta.name, meta.activeByDefault ?? false);
         }
-        for (const ref of loaders) graph.nodes.get(ref)!.instance.onLoad!(ctx);
+        for (const ref of loaders) graph.nodes.get(ref)!.instance.onLoad!(asServer);
       });
     }
 
@@ -143,9 +143,9 @@ export class DatapackFactory {
     // A module that ticks, answers an advancement or has a disable hook can be switched off in
     // game; a plain root can't, as it is the pack.
     const held = currentBuild().held;
-    const holds = (ref: ModuleRef) => held.some((h) => h.ref === ref);
+    const holds = (ref: ModuleRef) => held.some((handler) => handler.ref === ref);
     const usesPlugin = (ref: ModuleRef) =>
-      plugins.some((p) => p.users.includes(ref));
+      plugins.some((plugin) => plugin.users.includes(ref));
     const switched = graph.order.filter((ref) => {
       const { instance } = graph.nodes.get(ref)!;
       const has =
@@ -176,7 +176,7 @@ export class DatapackFactory {
     buildItemMenu(dp, currentBuild().parts);
     buildItemRefresh(dp, currentBuild().parts);
     buildMobMenu(dp, graph);
-    const w: Wiring = {
+    const wiring: Wiring = {
       graph,
       flags,
       switches,
@@ -198,11 +198,11 @@ export class DatapackFactory {
     // module.
     const tickChains = gateChains(graph, gated, switches, flags, () => true);
     if (plugins.length)
-      dp.tick((ctx) => emitPluginTicks(dp, plugins, tickChains, ctx));
-    if (w.needsTick(graph.root)) {
-      dp.tick((ctx) => {
-        if (rootIsArea) emitArea(w, graph.root, ctx);
-        else wireTick(w, graph.root, ctx);
+      dp.tick((asServer) => emitPluginTicks(dp, plugins, tickChains, asServer));
+    if (wiring.needsTick(graph.root)) {
+      dp.tick((asServer) => {
+        if (rootIsArea) emitArea(wiring, graph.root, asServer);
+        else wireTick(wiring, graph.root, asServer);
       });
     }
 

@@ -20,9 +20,9 @@ export class RandomValueNode extends ASTNode {
 }
 
 export class RandomCommand extends CommandHandler<RandomValueNode> {
-  generate(node: RandomValueNode, ctx: CodegenContext): void {
-    ctx.emit(
-      buildCommand(ctx.version, ["random", "value"], {
+  generate(node: RandomValueNode, codegen: CodegenContext): void {
+    codegen.emit(
+      buildCommand(codegen.version, ["random", "value"], {
         range: `${node.range}`,
       }),
       commandLine(Effect.NONE),
@@ -41,7 +41,7 @@ declare module "../frontend/context" {
     /**
      * Runs one of `cases` at random, each as likely as its weight.
      *
-     *   ctx.pick([[3, (c) => c.say("common")], [1, rareDrop]]);
+     *   asCaller.pick([[3, (asCallerCase) => asCallerCase.say("common")], [1, rareDrop]]);
      *
      * Rolls once and dispatches on the roll in a child function, so a case's `return` ends only
      * the pick. Weights are positive integers. Needs `random` (1.20.3+).
@@ -49,7 +49,7 @@ declare module "../frontend/context" {
     pick(
       cases: readonly (readonly [
         weight: number,
-        body: FunctionRef | ((ctx: FunctionContext) => void),
+        body: FunctionRef | ((asCaller: FunctionContext) => void),
       ])[],
     ): void;
   }
@@ -65,19 +65,19 @@ FunctionContext.prototype.random = function (
 
 FunctionContext.prototype.pick = function (this: FunctionContext, cases) {
   if (!cases.length) throw new Error("ctx.pick: needs at least one case");
-  if (cases.some(([w]) => !Number.isInteger(w) || w < 1))
+  if (cases.some(([weight]) => !Number.isInteger(weight) || weight < 1))
     throw new Error("ctx.pick: weights must be positive integers");
-  const total = cases.reduce((n, [w]) => n + w, 0);
-  this.execute().run((c) => {
-    const roll = c.let();
-    c.execute()
+  const total = cases.reduce((sum, [weight]) => sum + weight, 0);
+  this.execute().run((asCaller) => {
+    const roll = asCaller.let();
+    asCaller.execute()
       .storeResultScore(roll)
-      .run((b) => b.emit(b.random(0, total - 1)));
+      .run((asCallerStoring) => asCallerStoring.emit(asCallerStoring.random(0, total - 1)));
     let at = 0;
-    c.dispatchScore(
+    asCaller.dispatchScore(
       roll,
-      cases.map(([w, body]) => ({
-        range: new Range(at, (at += w) - 1),
+      cases.map(([weight, body]) => ({
+        range: new Range(at, (at += weight) - 1),
         fn: body,
       })),
     );

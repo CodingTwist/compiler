@@ -13,7 +13,7 @@ export class HelixBuildError extends Error {
     super(
       `${errors.length} build error${errors.length === 1 ? "" : "s"}:\n` +
         errors
-          .map((e) => `  ${e.message}${e.source ? `\n    ↳ ${e.source}` : ""}`)
+          .map((problem) => `  ${problem.message}${problem.source ? `\n    ↳ ${problem.source}` : ""}`)
           .join("\n"),
     );
     this.name = "HelixBuildError";
@@ -63,7 +63,7 @@ export function attempt<T>(
           ];
     let seen = byPack.get(dp);
     if (!seen) byPack.set(dp, (seen = new Map()));
-    for (const p of problems) seen.set(`${p.message}\0${p.source ?? ""}`, p);
+    for (const problem of problems) seen.set(`${problem.message}\0${problem.source ?? ""}`, problem);
     return undefined;
   }
 }

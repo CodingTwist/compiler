@@ -50,9 +50,9 @@ describe("entity vector views", () => {
 
   it("stores a scaled score into motion", () => {
     expect(
-      lines((c) => {
-        const s = c.let().scaled(1000);
-        self().motion.at(0).set(s, { scale: 0.5 });
+      lines((asCaller) => {
+        const score = asCaller.let().scaled(1000);
+        self().motion.at(0).set(score, { scale: 0.5 });
       }).at(-1),
     ).toMatch(
       /^execute store result entity @s Motion\[0\] double 0\.0005 run scoreboard players get /,
@@ -64,13 +64,13 @@ describe("entity vector views", () => {
       /^execute store result score \S+ helix\.var run data get entity @s Pos\[1\] 1000$/,
     );
     expect(
-      lines((c) => void c.let().scaled(100).set(self().rotation.yaw)).at(-1),
+      lines((asCaller) => void asCaller.let().scaled(100).set(self().rotation.yaw)).at(-1),
     ).toMatch(/run data get entity @s Rotation\[0\] 100$/);
   });
 
   it("reads a whole vector into new scores", () => {
     const out = lines(() => void self().pos.get(1000));
-    expect(out.map((l) => l.replace(/^.* run /, ""))).toEqual([
+    expect(out.map((line) => line.replace(/^.* run /, ""))).toEqual([
       "data get entity @s Pos[0] 1000",
       "data get entity @s Pos[1] 1000",
       "data get entity @s Pos[2] 1000",

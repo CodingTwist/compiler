@@ -1,7 +1,7 @@
 // `ctx.allow(rule, reason)`: silences a report lint for the function being built.
 //
-//   dp.function("mace/tick", (ctx) => {
-//     ctx.allow("nbt-read", "landing check, airborne only");
+//   dp.function("mace/tick", (asServer) => {
+//     asServer.allow("nbt-read", "landing check, airborne only");
 //   });
 import { FunctionContext } from "../frontend/context";
 import type { LintRule } from "../report/cost/types";

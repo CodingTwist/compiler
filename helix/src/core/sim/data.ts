@@ -29,46 +29,46 @@ export function dataTarget(
   throw new Error(`unsupported data target ${kind}`);
 }
 
-export function data(sim: Sim, t: string[], src: SimSource): number {
-  const verb = t[1];
-  const root = dataTarget(sim, t[2], t[3], src);
+export function data(sim: Sim, words: string[], src: SimSource): number {
+  const verb = words[1];
+  const root = dataTarget(sim, words[2], words[3], src);
   if (verb === "merge") {
-    const value = parseSnbt(t[4]) as Compound;
+    const value = parseSnbt(words[4]) as Compound;
     mergeInto(root, value);
     // Tags live in their own set, as `summon` reads them.
-    if (t[2] === "entity" && Array.isArray(value.Tags)) {
-      const tags = one(sim, t[3], src).tags;
+    if (words[2] === "entity" && Array.isArray(value.Tags)) {
+      const tags = one(sim, words[3], src).tags;
       tags.clear();
       for (const tag of value.Tags as string[]) tags.add(tag);
     }
     return 1;
   }
   if (verb === "get") {
-    const v = t[4] === undefined ? root : getPath(root, t[4]);
-    if (v === undefined) fail(`no data at ${t[4]}`);
-    if (typeof v === "string" || Array.isArray(v)) return v.length;
-    if (typeof v !== "number") return 1;
-    return Math.floor(v * (t[5] === undefined ? 1 : +t[5]));
+    const tag = words[4] === undefined ? root : getPath(root, words[4]);
+    if (tag === undefined) fail(`no data at ${words[4]}`);
+    if (typeof tag === "string" || Array.isArray(tag)) return tag.length;
+    if (typeof tag !== "number") return 1;
+    return Math.floor(tag * (words[5] === undefined ? 1 : +words[5]));
   }
   if (verb === "remove")
-    return removePath(root, t[4]) || fail(`no data at ${t[4]}`);
-  if (verb !== "modify") throw new Error(`unsupported: ${t.join(" ")}`);
+    return removePath(root, words[4]) || fail(`no data at ${words[4]}`);
+  if (verb !== "modify") throw new Error(`unsupported: ${words.join(" ")}`);
 
-  const [path, mode] = [t[4], t[5]];
+  const [path, mode] = [words[4], words[5]];
   let value: Tag | undefined;
-  if (t[6] === "value") value = parseSnbt(t.slice(7).join(" "));
-  else if (t[6] === "from")
+  if (words[6] === "value") value = parseSnbt(words.slice(7).join(" "));
+  else if (words[6] === "from")
     value =
-      getPath(dataTarget(sim, t[7], t[8], src), t[9] ?? "{}") ??
-      fail(`no data at ${t[9]}`);
-  else if (t[6] === "string") {
-    const text = getPath(dataTarget(sim, t[7], t[8], src), t[9] ?? "{}");
-    if (typeof text !== "string") return fail(`no string at ${t[9]}`);
+      getPath(dataTarget(sim, words[7], words[8], src), words[9] ?? "{}") ??
+      fail(`no data at ${words[9]}`);
+  else if (words[6] === "string") {
+    const text = getPath(dataTarget(sim, words[7], words[8], src), words[9] ?? "{}");
+    if (typeof text !== "string") return fail(`no string at ${words[9]}`);
     value = text.slice(
-      t[10] === undefined ? 0 : +t[10],
-      t[11] === undefined ? undefined : +t[11],
+      words[10] === undefined ? 0 : +words[10],
+      words[11] === undefined ? undefined : +words[11],
     );
-  } else throw new Error(`unsupported: ${t.join(" ")}`);
+  } else throw new Error(`unsupported: ${words.join(" ")}`);
 
   if (mode === "set") setPath(root, path, structuredClone(value));
   else if (mode === "merge") {
@@ -83,6 +83,6 @@ export function data(sim: Sim, t: string[], src: SimSource): number {
     if (!Array.isArray(list)) return fail(`${path} is not a list`);
     if (mode === "append") list.push(structuredClone(value));
     else list.unshift(structuredClone(value));
-  } else throw new Error(`unsupported: ${t.join(" ")}`);
+  } else throw new Error(`unsupported: ${words.join(" ")}`);
   return 1;
 }

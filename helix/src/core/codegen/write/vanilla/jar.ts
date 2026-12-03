@@ -41,7 +41,7 @@ export async function clientJar(versionId: string): Promise<string> {
   const manifest = (await getJson(MANIFEST)) as {
     versions: { id: string; url: string }[];
   };
-  const entry = manifest.versions.find((v) => v.id === versionId);
+  const entry = manifest.versions.find((version) => version.id === versionId);
   if (!entry)
     throw new Error(
       `no Minecraft version "${versionId}" in the Mojang manifest`,

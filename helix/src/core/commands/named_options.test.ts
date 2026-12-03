@@ -21,12 +21,12 @@ function build(
 
 describe("options overloads", () => {
   it("fills particle defaults and always writes the count", () => {
-    expect(build((ctx) => ctx.particle(Particle.CRIT, {}))).toBe(
+    expect(build((asCaller) => asCaller.particle(Particle.CRIT, {}))).toBe(
       "particle minecraft:crit ~ ~ ~ 0 0 0 0 1",
     );
     expect(
-      build((ctx) =>
-        ctx.particle(Particle.CRIT, {
+      build((asCaller) =>
+        asCaller.particle(Particle.CRIT, {
           at: Pos.rel(0, 1, 0),
           spread: [0.3, 0.4, 0.3],
           speed: 0.2,
@@ -39,15 +39,15 @@ describe("options overloads", () => {
 
   it("writes playsound arguments up to the last one given", () => {
     expect(
-      build((ctx) =>
-        ctx.playsound(SoundEvent.ITEM_MACE_SMASH_AIR, {
+      build((asCaller) =>
+        asCaller.playsound(SoundEvent.ITEM_MACE_SMASH_AIR, {
           source: SoundSource.HOSTILE,
         }),
       ),
     ).toBe("playsound minecraft:item.mace.smash_air hostile @a ~ ~ ~");
     expect(
-      build((ctx) =>
-        ctx.playsound(SoundEvent.ITEM_MACE_SMASH_AIR, {
+      build((asCaller) =>
+        asCaller.playsound(SoundEvent.ITEM_MACE_SMASH_AIR, {
           source: SoundSource.HOSTILE,
           pitch: 0.6,
         }),

@@ -8,13 +8,13 @@ import { ScoreboardNode } from "./nodes";
 export class ScoreboardCommand extends CommandHandler<ScoreboardNode> {
   readonly type: ScoreboardNode["type"] = "scoreboard";
 
-  generate(node: ScoreboardNode, ctx: CodegenContext): void {
+  generate(node: ScoreboardNode, codegen: CodegenContext): void {
     const args: Record<string, ArgValue> = {};
     for (const [name, value] of Object.entries(node.args)) {
-      args[name] = renderArg(value, ctx.version);
+      args[name] = renderArg(value, codegen.version);
     }
-    ctx.emit(
-      buildCommand(ctx.version, ["scoreboard", ...node.spine], args),
+    codegen.emit(
+      buildCommand(codegen.version, ["scoreboard", ...node.spine], args),
       commandLine(Effect.NONE),
     );
   }

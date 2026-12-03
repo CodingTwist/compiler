@@ -13,40 +13,40 @@ export interface ComputeSource {
 }
 
 /** A provider: a constant, an inline tree, or the id of a registered one. */
-export type Node = number | string | { type: string; [k: string]: unknown };
+export type Node = number | string | { type: string; [key: string]: unknown };
 
 const f32 = Math.fround;
 const fail = (why: string): never => {
   throw new CommandError(why);
 };
 /** Java's `longToIntSafe`: out of int range throws. */
-const exact = (v: number): number =>
-  Number.isSafeInteger(v) && v === (v | 0) ? v : fail(`int overflow: ${v}`);
+const exact = (value: number): number =>
+  Number.isSafeInteger(value) && value === (value | 0) ? value : fail(`int overflow: ${value}`);
 
 /** Parses a provider argument; like the game, a bare whole number outside int range fails. */
 export function parseProvider(text: string): Node {
-  for (const [n] of text.matchAll(/(?<=[:,[])-?\d+(?=[,\]}])/g))
-    if (+n !== (+n | 0)) fail(`Expected literal . after ${n}`);
+  for (const [number] of text.matchAll(/(?<=[:,[])-?\d+(?=[,\]}])/g))
+    if (+number !== (+number | 0)) fail(`Expected literal . after ${number}`);
   return JSON.parse(text);
 }
 
 /** Evaluates an int provider (`compute ... integer`). */
-export function evalInt(n: Node, src: ComputeSource): number {
-  if (typeof n === "number") return n;
-  if (typeof n === "string")
-    return evalInt(src.provider("context_int_provider", n), src);
-  const i = (k: string) => evalInt(n[k] as Node, src);
-  const all = () => (n.inputs as Node[]).map((x) => evalInt(x, src));
-  switch (n.type) {
+export function evalInt(node: Node, src: ComputeSource): number {
+  if (typeof node === "number") return node;
+  if (typeof node === "string")
+    return evalInt(src.provider("context_int_provider", node), src);
+  const i = (key: string) => evalInt(node[key] as Node, src);
+  const all = () => (node.inputs as Node[]).map((x) => evalInt(x, src));
+  switch (node.type) {
     case "constant":
-      return n.value as number;
+      return node.value as number;
     case "add":
-      return exact(all().reduce((a, b) => a + b, 0));
+      return exact(all().reduce((sum, value) => sum + value, 0));
     case "mul":
-      return exact(all().reduce((a, b) => Number(BigInt(a) * BigInt(b)), 1));
+      return exact(all().reduce((product, value) => Number(BigInt(product) * BigInt(value)), 1));
     case "avg": {
       const xs = all();
-      return exact(Math.trunc(xs.reduce((a, b) => a + b, 0) / xs.length));
+      return exact(Math.trunc(xs.reduce((sum, value) => sum + value, 0) / xs.length));
     }
     case "min":
       return Math.min(...all());
@@ -58,81 +58,81 @@ export function evalInt(n: Node, src: ComputeSource): number {
     case "floor_div":
     case "mod":
     case "floor_mod": {
-      const [a, b] = [i("left"), i("right")];
-      if (b === 0) fail("division by zero");
-      const q = n.type.startsWith("floor")
-        ? Math.floor(a / b)
-        : Math.trunc(a / b);
-      return n.type.endsWith("div") ? exact(q) : a - q * b;
+      const [left, right] = [i("left"), i("right")];
+      if (right === 0) fail("division by zero");
+      const quotient = node.type.startsWith("floor")
+        ? Math.floor(left / right)
+        : Math.trunc(left / right);
+      return node.type.endsWith("div") ? exact(quotient) : left - quotient * right;
     }
     case "negate":
       return exact(-i("input"));
     case "abs":
       return exact(Math.abs(i("input")));
     case "pow": {
-      const [a, b] = [i("base"), i("exponent")];
-      if (a === 0 && b === 0) fail("0 to the power of 0");
-      return exact(a ** b);
+      const [base, exponent] = [i("base"), i("exponent")];
+      if (base === 0 && exponent === 0) fail("0 to the power of 0");
+      return exact(base ** exponent);
     }
     case "uniform": {
       const [lo, hi] = [i("min"), i("max")];
       return lo + Math.floor(Math.random() * (hi - lo + 1));
     }
     case "from_float": {
-      const v = evalFloat(n.input as Node, src);
-      return Number.isFinite(v)
-        ? exact(Math.trunc(v))
-        : fail(`not finite: ${v}`);
+      const input = evalFloat(node.input as Node, src);
+      return Number.isFinite(input)
+        ? exact(Math.trunc(input))
+        : fail(`not finite: ${input}`);
     }
     case "score":
       return read(
-        n,
-        (h, o) => src.score(h, o),
+        node,
+        (holder, objective) => src.score(holder, objective),
         (x) => evalInt(x, src),
       );
     case "storage":
       return read(
-        n,
-        (id, p) => src.storage(id!, p),
+        node,
+        (id, path) => src.storage(id!, path),
         (x) => evalInt(x, src),
         Math.trunc,
       );
     default:
-      throw new Error(`unsupported int provider ${n.type}`);
+      throw new Error(`unsupported int provider ${node.type}`);
   }
 }
 
 /** Evaluates a float provider; every step is rounded to a Java float. */
-export function evalFloat(n: Node, src: ComputeSource): number {
-  if (typeof n === "number") return f32(n);
-  if (typeof n === "string")
-    return evalFloat(src.provider("context_float_provider", n), src);
-  const x = (k: string) => evalFloat(n[k] as Node, src);
-  const all = () => (n.inputs as Node[]).map((y) => evalFloat(y, src));
-  switch (n.type) {
+export function evalFloat(node: Node, src: ComputeSource): number {
+  if (typeof node === "number") return f32(node);
+  if (typeof node === "string")
+    return evalFloat(src.provider("context_float_provider", node), src);
+  const x = (key: string) => evalFloat(node[key] as Node, src);
+  const all = () => (node.inputs as Node[]).map((y) => evalFloat(y, src));
+  switch (node.type) {
     case "constant":
-      return f32(n.value as number);
+      return f32(node.value as number);
     case "add":
-      return all().reduce((a, b) => f32(a + b), 0);
+      return all().reduce((sum, value) => f32(sum + value), 0);
     case "mul":
-      return all().reduce((a, b) => f32(a * b), 1);
+      return all().reduce((product, value) => f32(product * value), 1);
     case "avg": {
       const xs = all();
-      return f32(xs.reduce((a, b) => f32(a + b), 0) / xs.length);
+      return f32(xs.reduce((sum, value) => f32(sum + value), 0) / xs.length);
     }
     case "min":
       return Math.min(...all());
     case "max":
       return Math.max(...all());
     case "length":
-      return f32(Math.sqrt(all().reduce((a, b) => f32(a + f32(b * b)), 0)));
+      return f32(Math.sqrt(all().reduce((sum, value) => f32(sum + f32(value * value)), 0)));
     case "sub":
       return f32(x("left") - x("right"));
     case "div":
       return f32(x("left") / x("right"));
     case "mod": {
-      const [a, b] = [x("left"), x("right")];
-      return b === 0 ? NaN : f32(((a % b) + b) % b);
+      const [left, right] = [x("left"), x("right")];
+      return right === 0 ? NaN : f32(((left % right) + right) % right);
     }
     case "negate":
       return -x("input");
@@ -160,41 +160,41 @@ export function evalFloat(n: Node, src: ComputeSource): number {
       return f32(lo + Math.random() * (hi - lo));
     }
     case "from_int":
-      return f32(evalInt(n.input as Node, src));
+      return f32(evalInt(node.input as Node, src));
     case "score":
       return f32(
         read(
-          n,
-          (h, o) => src.score(h, o),
+          node,
+          (holder, objective) => src.score(holder, objective),
           (y) => evalFloat(y, src),
         ),
       );
     case "storage":
       return f32(
         read(
-          n,
-          (id, p) => src.storage(id!, p),
+          node,
+          (id, path) => src.storage(id!, path),
           (y) => evalFloat(y, src),
         ),
       );
     default:
-      throw new Error(`unsupported float provider ${n.type}`);
+      throw new Error(`unsupported float provider ${node.type}`);
   }
 }
 
 /** A `score` or `storage` leaf: its value, else the fallback, else the command fails. */
 function read(
-  n: { [k: string]: unknown },
-  get: (a: string | null, b: string) => number | undefined,
+  leaf: { [key: string]: unknown },
+  get: (holder: string | null, key: string) => number | undefined,
   fallback: (x: Node) => number,
-  cast: (v: number) => number = (v) => v,
+  cast: (value: number) => number = (raw) => raw,
 ): number {
-  let v: number | undefined;
-  if (n.type === "score") {
-    const t = n.target as { type: string; name?: string };
-    v = get(t.type === "context" ? null : t.name!, n.score as string);
-  } else v = get(n.storage as string, n.path as string);
-  if (v !== undefined) return cast(v);
-  if (n.fallback !== undefined) return fallback(n.fallback as Node);
-  return fail(`no value for ${JSON.stringify(n)}`);
+  let value: number | undefined;
+  if (leaf.type === "score") {
+    const target = leaf.target as { type: string; name?: string };
+    value = get(target.type === "context" ? null : target.name!, leaf.score as string);
+  } else value = get(leaf.storage as string, leaf.path as string);
+  if (value !== undefined) return cast(value);
+  if (leaf.fallback !== undefined) return fallback(leaf.fallback as Node);
+  return fail(`no value for ${JSON.stringify(leaf)}`);
 }

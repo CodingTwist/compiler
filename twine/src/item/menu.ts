@@ -13,15 +13,15 @@ export function buildItemMenu(
   parts: ReadonlyMap<unknown, ItemParts>,
 ): void {
   const entries: MenuEntry[] = [];
-  for (const [cls, p] of parts) {
+  for (const [cls, itemParts] of parts) {
     const meta = declOf(cls)!.meta;
     if (meta.menu === false) continue;
     // One button per variant when it has them.
     const keys = Object.keys(("variants" in meta && meta.variants) || {});
-    for (const v of keys.length ? keys.map((k) => p.variant(k)) : [p])
+    for (const entry of keys.length ? keys.map((key) => itemParts.variant(key)) : [itemParts])
       entries.push({
-        label: (v.item.displayName() as TextLike) ?? titleCase(meta.name),
-        run: v.give,
+        label: (entry.item.displayName() as TextLike) ?? titleCase(meta.name),
+        run: entry.give,
         group: meta.group,
         tags: meta.tags,
         ...(meta.rarity && {

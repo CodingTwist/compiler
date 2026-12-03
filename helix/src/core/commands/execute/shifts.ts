@@ -8,7 +8,7 @@ import type { EntityType } from "../../values/resource.generated";
 /** Context-shift clauses of {@link ExecuteBuilder}; each adds a clause and returns the chain. */
 export class ExecuteShifts {
   constructor(
-    protected readonly ctx: FunctionContext,
+    protected readonly asCaller: FunctionContext,
     protected readonly node: ExecuteNode,
   ) {}
 
@@ -28,47 +28,47 @@ export class ExecuteShifts {
 
   /** Runs as each entity `sel` matches (`as`), without moving. */
   as(sel: Selector): this {
-    return this.push({ k: "as", sel });
+    return this.push({ kind: "as", sel });
   }
   /** Moves to each entity `sel` matches (`at`): position, rotation and dimension. */
   at(sel: Selector): this {
-    return this.push({ k: "at", sel });
+    return this.push({ kind: "at", sel });
   }
   /** Moves to the same coordinates in dimension `dim`. */
   in(dim: Id): this {
-    return this.push({ k: "in", dim });
+    return this.push({ kind: "in", dim });
   }
   /** Moves the execution position to `pos`. */
   positioned(pos: Pos): this {
-    return this.push({ k: "positioned", pos });
+    return this.push({ kind: "positioned", pos });
   }
   /** Moves to the entity's position, keeping rotation. */
   positionedAs(sel: Selector): this {
-    return this.push({ k: "positionedAs", sel });
+    return this.push({ kind: "positionedAs", sel });
   }
   /** `positioned over <heightmap>` - keep x/z, move y to the top of that heightmap. */
   positionedOver(heightmap: Heightmap): this {
-    return this.push({ k: "positionedOver", heightmap });
+    return this.push({ kind: "positionedOver", heightmap });
   }
   /** `rotated <yaw> <pitch>` - e.g. `Pos.rel(0, Pos.abs(0))` keeps yaw, levels pitch. */
   rotated(rot: Pos): this {
-    return this.push({ k: "rotated", rot });
+    return this.push({ kind: "rotated", rot });
   }
   /** Takes the entity's rotation, keeping position. */
   rotatedAs(sel: Selector): this {
-    return this.push({ k: "rotatedAs", sel });
+    return this.push({ kind: "rotatedAs", sel });
   }
   /** `facing <pos>` - rotate so `^`-local coords aim at `pos`. */
   facing(pos: Pos): this {
-    return this.push({ k: "facing", pos });
+    return this.push({ kind: "facing", pos });
   }
   /** `facing entity <sel> eyes|feet` - rotate so `^`-local coords aim at the entity. */
   facingEntity(sel: Selector, anchor: EntityAnchor = EntityAnchor.FEET): this {
-    return this.push({ k: "facingEntity", sel, anchor });
+    return this.push({ kind: "facingEntity", sel, anchor });
   }
   /** `anchored eyes|feet` - which point on the executor `^`-local coords pivot on. */
   anchored(anchor: EntityAnchor): this {
-    return this.push({ k: "anchored", anchor });
+    return this.push({ kind: "anchored", anchor });
   }
   /**
    * `on <relation>`: switch the executor to a related entity (target, vehicle, owner...)
@@ -78,14 +78,14 @@ export class ExecuteShifts {
    * fighting?".
    */
   on(relation: Relation): this {
-    return this.push({ k: "on", relation });
+    return this.push({ kind: "on", relation });
   }
   /** `align <axes>` - snap the position to the block grid on those axes (e.g. "xyz"). */
   align(axes: Swizzle): this {
-    return this.push({ k: "align", axes });
+    return this.push({ kind: "align", axes });
   }
   /** `summon <entity>`: summons one entity here and runs the rest of the chain as it. */
   summon(entity: EntityType): this {
-    return this.push({ k: "summon", entity });
+    return this.push({ kind: "summon", entity });
   }
 }

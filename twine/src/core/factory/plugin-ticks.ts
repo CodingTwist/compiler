@@ -6,7 +6,7 @@ import type { GateCheck } from "./switches";
 import type { PluginTick } from "./tick-owners";
 
 /**
- * Emits each plugin's tick into `ctx` as `twine/plugin/<name>`, behind its users' switches and areas.
+ * Emits each plugin's tick into `asServer` as `twine/plugin/<name>`, behind its users' switches and areas.
  *
  * Its own function, not part of a user's tick, so reports and profiles show it as the plugin's.
  */
@@ -14,7 +14,7 @@ export function emitPluginTicks(
   dp: Datapack,
   plugins: PluginTick[],
   chainsOf: (ref: ModuleRef) => GateCheck[][],
-  ctx: FunctionContext,
+  asServer: FunctionContext,
 ): void {
   const one = Range.exactly(1);
   for (const { name, ticks, users } of plugins) {
@@ -29,15 +29,15 @@ export function emitPluginTicks(
       .createFunction(`plugin/${name}`);
     fn.build(() => {
       ran?.set(1);
-      for (const t of ticks) t.run();
+      for (const tick of ticks) tick.run();
     });
-    if (gates.some((g) => !g.length)) {
+    if (gates.some((gate) => !gate.length)) {
       fn.run();
       continue;
     }
     ran?.set(0);
     for (const checks of gates) {
-      let run = ctx.execute();
+      let run = asServer.execute();
       // Outermost first, as the tick tree nests them.
       for (const { score, blockedAt1 } of [...checks].reverse())
         run = blockedAt1

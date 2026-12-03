@@ -49,10 +49,10 @@ import {
 const dp = new Datapack("helpers", v26_3);
 const owner = dp.objective("owner");
 
-dp.createFunction("place").build((ctx) => {
-  const me = ctx.let(owner.score(ctx.self)); // a fake player, so the body still sees it
-  ctx.summon(Interaction({ tags: ["box"] }), Pos.rel(0, 1, 0), (c) => {
-    owner.score(c.self).assign(me);
+dp.createFunction("place").build((asCaller) => {
+  const me = asCaller.let(owner.score(asCaller.self)); // a fake player, so the body still sees it
+  asCaller.summon(Interaction({ tags: ["box"] }), Pos.rel(0, 1, 0), (asSummoned) => {
+    owner.score(asSummoned.self).assign(me);
   });
   Selector.allEntities()
     .type(EntityType.ARMOR_STAND)

@@ -34,16 +34,16 @@ const FIRED = Range.exactly(1);
  * The flag is set before the body so a body that changes its own condition can't re-trigger.
  */
 export function emitHandler(
-  ctx: FunctionContext,
+  asParent: FunctionContext,
   handler: EventHandler,
   latch: Score | undefined,
-  body: (c: FunctionContext) => void,
+  body: (asCaller: FunctionContext) => void,
 ): void {
-  const chain = ctx.execute();
+  const chain = asParent.execute();
   if (latch) chain.unlessScoreMatches(latch, FIRED);
   handler.detector(chain);
-  chain.runOrInline((c) => {
+  chain.runOrInline((asCaller) => {
     latch?.set(1);
-    body(c);
+    body(asCaller);
   });
 }

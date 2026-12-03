@@ -23,7 +23,7 @@ export function entityField(
 }
 
 /** An advancement condition-list field: a list before 26.3, one condition since. */
-export function conditionField(p: Predicate, version: VersionProfile): unknown {
-  const json = predicateJson(p, version);
+export function conditionField(predicate: Predicate, version: VersionProfile): unknown {
+  const json = predicateJson(predicate, version);
   return singleCondition(version) ? json : [json];
 }

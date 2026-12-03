@@ -8,7 +8,7 @@ import { ContextFloat } from "../../../values/context-provider";
 import { VersionProfile } from "../../../../versions/profile";
 
 const work = new Objective("work");
-const sc = (n: string) => work.score(ScoreTarget(`#${n}`));
+const sc = (label: string) => work.score(ScoreTarget(`#${label}`));
 /** Build one function body and return its rendered command lines. */
 function emit(build: () => void, version: VersionProfile = v1_21_4): string[] {
   const dp = new Datapack("test", version);
@@ -17,8 +17,8 @@ function emit(build: () => void, version: VersionProfile = v1_21_4): string[] {
   return dp.files.get("f")!.split("\n").filter(Boolean);
 }
 
-const op = (a: string, o: string, b: string) =>
-  `scoreboard players operation #${a} work ${o} #${b} work`;
+const op = (left: string, operator: string, right: string) =>
+  `scoreboard players operation #${left} work ${operator} #${right} work`;
 
 describe("math`` as a scoreboard chain", () => {
   // The grapple rope constraint:
@@ -69,11 +69,11 @@ describe("math`` as a scoreboard chain", () => {
   });
 
   it("throws below 26.3, naming the op and the target version", () => {
-    const msg = (f: () => void) => {
+    const msg = (build: () => void) => {
       try {
-        f();
-      } catch (e) {
-        return (e as Error).message;
+        build();
+      } catch (error) {
+        return (error as Error).message;
       }
       throw new Error("expected this to be rejected on 1.21.4");
     };

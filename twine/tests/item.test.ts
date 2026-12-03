@@ -32,11 +32,11 @@ function compile(root: new () => object) {
   const files = buildDatapack(dp);
   // root tick + each module's own `<name>/tick`
   const tick = [...files]
-    .filter(([p]) => p.endsWith("/tick.mcfunction"))
-    .map(([, b]) => b)
+    .filter(([path]) => path.endsWith("/tick.mcfunction"))
+    .map(([, text]) => text)
     .join("\n");
   const file = (suffix: string) =>
-    [...files].find(([p]) => p.endsWith(suffix))?.[1];
+    [...files].find(([path]) => path.endsWith(suffix))?.[1];
   return { files, all: [...files.values()].join("\n"), tick, file };
 }
 
@@ -104,8 +104,8 @@ describe("CustomItem", () => {
       'give @s minecraft:iron_nugget[custom_data={smithed:{id:"test:trap"},lv:2}]',
     );
     expect(file("recipe/trap_2.json")).toContain("minecraft:iron_ingot");
-    const ok = [...files].find(([p]) =>
-      p.endsWith("advancement/zzzprivate/trap/2/crafted_ok.json"),
+    const ok = [...files].find(([path]) =>
+      path.endsWith("advancement/zzzprivate/trap/2/crafted_ok.json"),
     )?.[1];
     expect(ok).toContain('"recipes": "test:trap_2"');
     expect(ok).toContain("lv:1");
@@ -123,9 +123,9 @@ describe("CustomItem", () => {
     @Module({ name: "check" })
     class Check {
       register(dp: import("@helix-mc/helix").Datapack) {
-        dp.public("f").build((ctx) => {
-          ctx.self.inventory.clear(Scrap);
-          ctx.self.inventory.clear(AnyBow);
+        dp.public("f").build((asCaller) => {
+          asCaller.self.inventory.clear(Scrap);
+          asCaller.self.inventory.clear(AnyBow);
         });
       }
     }
@@ -163,10 +163,10 @@ describe("CustomItem", () => {
     @Module({ name: "shop" })
     class Shop {
       register(dp: import("@helix-mc/helix").Datapack) {
-        dp.public("sell").build((ctx) => {
-          ctx.self.inventory.give(withUpgrades(Bow, Scope, Stock));
-          ctx.self.inventory.give(Scope, 2);
-          ctx.self.inventory.give(FrostWand);
+        dp.public("sell").build((asCaller) => {
+          asCaller.self.inventory.give(withUpgrades(Bow, Scope, Stock));
+          asCaller.self.inventory.give(Scope, 2);
+          asCaller.self.inventory.give(FrostWand);
         });
       }
     }
@@ -188,7 +188,7 @@ describe("CustomItem", () => {
 
     const { files, file } = compile(Root);
     expect(
-      [...files.keys()].filter((p) => p.includes("enchantment/scope.json")),
+      [...files.keys()].filter((path) => path.includes("enchantment/scope.json")),
     ).toHaveLength(1);
     expect(JSON.parse(file("enchantment/scope.json")!).supported_items).toBe(
       "#test:scope_takers",
@@ -203,8 +203,8 @@ describe("CustomItem", () => {
     @Module({ name: "shop" })
     class Shop {
       register(dp: import("@helix-mc/helix").Datapack) {
-        dp.public("sell").build((ctx) =>
-          ctx.self.inventory.give(itemOf(FrostWand).item),
+        dp.public("sell").build((asCaller) =>
+          asCaller.self.inventory.give(itemOf(FrostWand).item),
         );
       }
     }
@@ -220,11 +220,11 @@ describe("item handlers", () => {
     @Module({ name: "courtyard", imports: [FrostWand] })
     class Courtyard {
       @OnUse(FrostWand)
-      glow(ctx: FunctionContext) {
+      glow() {
         Selector.self().sendMessage("use");
       }
       @OnAttack(FrostWand)
-      zap(ctx: FunctionContext) {
+      zap() {
         Selector.self().sendMessage("zap");
       }
     }
@@ -255,19 +255,19 @@ describe("item handlers", () => {
     @Module({ name: "chill", imports: [FrostWand] })
     class Chill {
       @WhileHeld(FrostWand)
-      chill(ctx: FunctionContext) {
-        ctx.say("cold");
+      chill(asCaller: FunctionContext) {
+        asCaller.say("cold");
       }
     }
     @Module({ name: "zone", area: true, imports: [Bow] })
     class Zone {
       @WhileHeld(Bow)
-      aim(ctx: FunctionContext) {
-        ctx.say("aim");
+      aim(asCaller: FunctionContext) {
+        asCaller.say("aim");
       }
       @WhileHeld(() => Item.SPYGLASS.named("Scoped"))
-      look(ctx: FunctionContext) {
-        ctx.say("look");
+      look(asCaller: FunctionContext) {
+        asCaller.say("look");
       }
     }
     @Module({ name: "root", imports: [Chill, Zone] })
@@ -305,11 +305,11 @@ describe("item handlers", () => {
     @Module({ name: "grapple", imports: [WebShooter, FrostWand] })
     class Grapple {
       @WhileHeld(FrostWand)
-      chill(ctx: FunctionContext) {
+      chill() {
         Selector.self().sendMessage("held");
       }
       @OnRightClick(WebShooter)
-      fire(ctx: FunctionContext) {
+      fire() {
         Selector.self().sendMessage("click");
         Selector.self().sendMessage("again"); // 2 cmds -> child fn, not inlined
       }
@@ -335,31 +335,31 @@ describe("item handlers", () => {
     @CustomItem({ name: "old", item: Item.CARROT_ON_A_STICK.named("Old") })
     class Old {}
     @Module({ name: "m", imports: [Old] })
-    class M {
+    class ModuleM {
       @OnRightClick(Old)
-      fire(ctx: FunctionContext) {
-        ctx.say("x");
+      fire(asCaller: FunctionContext) {
+        asCaller.say("x");
       }
     }
-    expect(() => compile(M)).toThrow(/declare it with `look`/);
+    expect(() => compile(ModuleM)).toThrow(/declare it with `look`/);
   });
 
   it("allows one @OnTap per item", () => {
     @Module({ name: "a", imports: [FrostWand] })
-    class A {
+    class ModuleA {
       @OnTap(FrostWand)
-      tap(ctx: FunctionContext) {
-        ctx.say("a");
+      tap(asCaller: FunctionContext) {
+        asCaller.say("a");
       }
     }
     @Module({ name: "b", imports: [FrostWand] })
-    class B {
+    class ModuleB {
       @OnTap(FrostWand)
-      tap(ctx: FunctionContext) {
-        ctx.say("b");
+      tap(asCaller: FunctionContext) {
+        asCaller.say("b");
       }
     }
-    @Module({ name: "root", imports: [A, B] })
+    @Module({ name: "root", imports: [ModuleA, ModuleB] })
     class Root {}
 
     expect(() => compile(Root)).toThrow(

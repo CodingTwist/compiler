@@ -24,10 +24,10 @@ export function nbtReadHint(line: string): string | undefined {
 /** Identical reads in one function (the same line twice) -> one entry with a count. */
 export function collapseReads(reads: NbtRead[]): NbtRead[] {
   const out = new Map<string, NbtRead>();
-  for (const r of reads) {
-    const seen = out.get(`${r.fn}|${r.line}`);
+  for (const read of reads) {
+    const seen = out.get(`${read.fn}|${read.line}`);
     if (seen) seen.count = (seen.count ?? 1) + 1;
-    else out.set(`${r.fn}|${r.line}`, { ...r });
+    else out.set(`${read.fn}|${read.line}`, { ...read });
   }
   return [...out.values()];
 }

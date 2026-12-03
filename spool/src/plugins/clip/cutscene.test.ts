@@ -35,8 +35,8 @@ describe("Cutscene: compose clips + camera + events on one timeline", () => {
       { tick: 0, value: [0, 100, 0] },
       { tick: 4, value: [8, 100, 0] },
     ])
-    .at(3, (c) => c.say("boom"));
-  dp2.public("go").build((ctx) => cs.play(ctx));
+    .at(3, (asScene) => asScene.say("boom"));
+  dp2.public("go").build((asCaller) => cs.play(asCaller));
   const files = buildDatapack(dp2);
 
   it("master play kicks the smooth sub-clip and fans the camera frames", () => {

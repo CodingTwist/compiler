@@ -32,38 +32,38 @@ interface Font {
 const fonts = new WeakMap<Datapack, Font>();
 
 function font(dp: Datapack): Font {
-  let f = fonts.get(dp.root);
-  if (!f)
+  let atlas = fonts.get(dp.root);
+  if (!atlas)
     fonts.set(
       dp.root,
-      (f = {
+      (atlas = {
         id: `${dp.root.name}:${FONT}`,
         bitmaps: new Map(),
         spaces: new Map(),
         next: 0xe000,
       }),
     );
-  return f;
+  return atlas;
 }
 
-const nextChar = (f: Font) => String.fromCharCode(f.next++);
+const nextChar = (atlas: Font) => String.fromCharCode(atlas.next++);
 
-function bitmap(f: Font, file: string, ascent: number, height: number): string {
+function bitmap(atlas: Font, file: string, ascent: number, height: number): string {
   const key = `${file}@${ascent}`;
-  let b = f.bitmaps.get(key);
-  if (!b)
-    f.bitmaps.set(
+  let provider = atlas.bitmaps.get(key);
+  if (!provider)
+    atlas.bitmaps.set(
       key,
-      (b = { type: "bitmap", file, ascent, height, chars: [nextChar(f)] }),
+      (provider = { type: "bitmap", file, ascent, height, chars: [nextChar(atlas)] }),
     );
-  return b.chars[0];
+  return provider.chars[0];
 }
 
-function space(f: Font, advance: number): string {
+function space(atlas: Font, advance: number): string {
   if (advance === 0) return "";
-  let c = f.spaces.get(advance);
-  if (!c) f.spaces.set(advance, (c = nextChar(f)));
-  return c;
+  let char = atlas.spaces.get(advance);
+  if (!char) atlas.spaces.set(advance, (char = nextChar(atlas)));
+  return char;
 }
 
 /** Where a socket's ghost comes from in the vanilla jar, or undefined for none. */
@@ -100,12 +100,12 @@ export function menuTitle(
   title: string | TellrawPart,
   opts: { background?: string; ghostOpacity?: number },
 ): TellrawPart[] {
-  const f = font(dp);
+  const atlas = font(dp);
   let x = TITLE_X;
   let art = "";
   if (opts.background) {
     // Ascent 13 lines the glyph's top up with the menu's top edge.
-    art = space(f, -x) + bitmap(f, opts.background, 13, 72);
+    art = space(atlas, -x) + bitmap(atlas, opts.background, 13, 72);
     x = BACKGROUND_ADVANCE;
   }
   let ghosts = "";
@@ -116,27 +116,27 @@ export function menuTitle(
     const row = Math.floor(slot.at / 9);
     const at = TITLE_X + 18 * (slot.at % 9);
     // Items draw 18px below the title line's top, one row every 18px.
-    ghosts += space(f, at - x) + bitmap(f, file, -5 - 18 * row, 16);
+    ghosts += space(atlas, at - x) + bitmap(atlas, file, -5 - 18 * row, 16);
     x = at + GHOST_ADVANCE;
   }
   const part = typeof title === "string" ? text(title) : title;
   if (!art && !ghosts) return [part];
-  ghosts += space(f, TITLE_X - x);
+  ghosts += space(atlas, TITLE_X - x);
 
   dp.root.resourceFile("font", FONT, {
     providers: [
       {
         type: "space",
-        advances: Object.fromEntries([...f.spaces].map(([a, c]) => [c, a])),
+        advances: Object.fromEntries([...atlas.spaces].map(([advance, char]) => [char, advance])),
       },
-      ...f.bitmaps.values(),
+      ...atlas.bitmaps.values(),
     ],
   });
   // White, or the title's default gray tints the art dark.
   return [
     text(""),
-    text(art).font(f.id).color(Color.WHITE),
-    text(ghosts).font(f.id).color(Color.WHITE),
+    text(art).font(atlas.id).color(Color.WHITE),
+    text(ghosts).font(atlas.id).color(Color.WHITE),
     part,
   ];
 }

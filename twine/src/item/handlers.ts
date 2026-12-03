@@ -57,58 +57,58 @@ export function wireItemHandlers(
   instance: object,
   ref: ModuleRef,
 ): void {
-  for (const h of getItemHandlers(instance)) {
+  for (const handler of getItemHandlers(instance)) {
     const method = (
       instance as Record<string | symbol, (...args: unknown[]) => unknown>
-    )[h.key].bind(instance);
-    const body = (ctx: FunctionContext) => void method(ctx);
+    )[handler.key].bind(instance);
+    const body = (asPlayer: FunctionContext) => void method(asPlayer);
     // A build-time item has no declaration, so it's named by its method.
-    if (h.kind === "held" && !declOf(h.item)) {
-      const fn = dp.createFunction(`${String(h.key)}_held`).build(body);
+    if (handler.kind === "held" && !declOf(handler.item)) {
+      const fn = dp.createFunction(`${String(handler.key)}_held`).build(body);
       currentBuild().held.push({
         ref,
-        item: (h.item as () => ItemLike)(),
+        item: (handler.item as () => ItemLike)(),
         exact: true,
         fn,
       });
       continue;
     }
-    const cls = h.item as ItemClassRef;
-    if (h.kind === "benchCarry") {
+    const cls = handler.item as ItemClassRef;
+    if (handler.kind === "benchCarry") {
       buildBench(cls, method() as Partial<CarryOptions>);
       continue;
     }
     const parts = ensureItem(cls);
     const name = itemName(cls);
     const item = parts.item;
-    if (h.kind === "use")
+    if (handler.kind === "use")
       dp.event(`${name}_use`, Trigger.usingItem(item), body);
-    if (h.kind === "attack")
+    if (handler.kind === "attack")
       dp.event(`${name}_attack`, Trigger.playerHurtEntity(item), body);
-    if (h.kind === "held")
+    if (handler.kind === "held")
       currentBuild().held.push({
         ref,
         item,
         fn: dp.createFunction(`${name}_held`).build(body),
       });
-    if (h.kind === "rightClick") {
-      once(h, name);
+    if (handler.kind === "rightClick") {
+      once(handler, name);
       rightClick(dp, name, item, body);
     }
-    if (h.kind === "tap") {
-      once(h, name);
+    if (handler.kind === "tap") {
+      once(handler, name);
       handSwap(dp, name, { item, onTap: body });
     }
   }
 }
 
 /** Throws for a second handler of an event that has one per item. */
-function once(h: ItemHandler, name: string): void {
-  const key = `${h.kind}:${name}`;
+function once(handler: ItemHandler, name: string): void {
+  const key = `${handler.kind}:${name}`;
   const { wired } = currentBuild();
   if (wired.has(key))
     throw new Error(
-      `${name} already has an @${h.kind === "tap" ? "OnTap" : "OnRightClick"} handler`,
+      `${name} already has an @${handler.kind === "tap" ? "OnTap" : "OnRightClick"} handler`,
     );
   wired.add(key);
 }
@@ -123,21 +123,21 @@ function rightClick(
   dp: Datapack,
   name: string,
   item: ItemLike,
-  body: (ctx: FunctionContext) => void,
+  body: (asPlayer: FunctionContext) => void,
 ): void {
   const last = new Objective(`rc_${name}`);
   dp.createFunction(`${name}_rc_load`, "load").build(() => last.init());
-  dp.event(`${name}_rc`, Trigger.usingItem(item), (ctx) => {
-    const now = ctx.let();
-    ctx
+  dp.event(`${name}_rc`, Trigger.usingItem(item), (asPlayer) => {
+    const now = asPlayer.let();
+    asPlayer
       .execute()
       .storeResultScore(now)
-      .run((b) => void b.time().queryGametime());
-    const mine = last.score(ctx.self);
+      .run((asPlayerNow) => void asPlayerNow.time().queryGametime());
+    const mine = last.score(asPlayer.self);
     // Also sets an unset score, so a player's first press counts.
     mine.add(1);
-    const next = ctx.let(mine);
+    const next = asPlayer.let(mine);
     mine.assign(now);
-    ctx.if(next.lessThan(now), (b) => body(b));
+    asPlayer.if(next.lessThan(now), (asPlayerPressed) => body(asPlayerPressed));
   });
 }

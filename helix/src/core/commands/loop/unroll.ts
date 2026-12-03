@@ -16,26 +16,26 @@ import type { LoopNode, Unroll } from "./node";
 const BUDGET = 64;
 
 /** Emits `node` as copies and returns true, or returns false to leave it a loop. */
-export function emitUnrolled(node: LoopNode, ctx: CodegenContext): boolean {
-  const u = node.unroll!;
+export function emitUnrolled(node: LoopNode, codegen: CodegenContext): boolean {
+  const unroll = node.unroll!;
   const pass = node.step.thenBody;
   // A skipped copy only stays skipped when nothing moves between copies and nothing runs after.
   if (
-    u.kind === "max" &&
-    (node.advanced || node.step.elseBody || toChains(u.condition).length !== 1)
+    unroll.kind === "max" &&
+    (node.advanced || node.step.elseBody || toChains(unroll.condition).length !== 1)
   )
     return false;
   return withNodes(pass, pass.nodes.slice(0, node.bodyEnd), () => {
-    const body = renderLines(pass, ctx.datapack, ctx.dispatcher);
+    const body = renderLines(pass, codegen.datapack, codegen.dispatcher);
     // A `return` would leave the caller, not the loop; macro and native lines need their own file.
     if (
       body.externalLines.size ||
-      body.lines.some((l) => l.startsWith("$") || /\breturn\b/.test(l))
+      body.lines.some((line) => line.startsWith("$") || /\breturn\b/.test(line))
     )
       return false;
-    return u.kind === "count"
-      ? counted(u, pass, body, ctx)
-      : guarded(u, pass, ctx);
+    return unroll.kind === "count"
+      ? counted(unroll, pass, body, codegen)
+      : guarded(unroll, pass, codegen);
   });
 }
 
@@ -44,31 +44,31 @@ function counted(
   { n, i }: Extract<Unroll, { kind: "count" }>,
   pass: FunctionNode,
   body: CodegenContext,
-  ctx: CodegenContext,
+  codegen: CodegenContext,
 ): boolean {
-  const set = (k: number) =>
+  const set = (index: number) =>
     generateSingleNodeLine(
-      scoreLitNode("set", i, k),
-      ctx.datapack,
-      ctx.dispatcher,
+      scoreLitNode("set", i, index),
+      codegen.datapack,
+      codegen.dispatcher,
     );
   const holder = set(0).cmd.split(" ").slice(3, 5).join(" ");
   // A called function may read `i` too.
   const readsI =
-    body.lines.some((l) => l.includes(holder)) ||
+    body.lines.some((line) => line.includes(holder)) ||
     body.infos.some((x) => x.calls.length);
   const copy = body.lines.length + (readsI ? 1 : 0);
   let emitBody: () => void;
   if (n * copy <= BUDGET) {
-    emitBody = () => body.lines.forEach((l, j) => replay(ctx, l, body, j));
+    emitBody = () => body.lines.forEach((line, j) => replay(codegen, line, body, j));
   } else if (n * (readsI ? 2 : 1) <= BUDGET) {
-    const call = commitLines(pass.name, ctx.datapack, body);
-    emitBody = () => ctx.emit(call.cmd, call.info);
+    const call = commitLines(pass.name, codegen.datapack, body);
+    emitBody = () => codegen.emit(call.cmd, call.info);
   } else return false;
-  for (let k = 0; k < n; k++) {
+  for (let index = 0; index < n; index++) {
     if (readsI) {
-      const s = set(k);
-      ctx.emit(s.cmd, s.info);
+      const setter = set(index);
+      codegen.emit(setter.cmd, setter.info);
     }
     emitBody();
   }
@@ -79,37 +79,37 @@ function counted(
 function guarded(
   { n, condition }: Extract<Unroll, { kind: "max" }>,
   pass: FunctionNode,
-  ctx: CodegenContext,
+  codegen: CodegenContext,
 ): boolean {
   if (n > BUDGET) return false;
-  for (let k = 0; k < n; k++)
-    ctx.dispatcher.dispatch(new IfElseNode(condition, pass), ctx);
+  for (let index = 0; index < n; index++)
+    codegen.dispatcher.dispatch(new IfElseNode(condition, pass), codegen);
   return true;
 }
 
 /** Emits line `j` of a rendered `body` into `ctx` under its own source. */
 function replay(
-  ctx: CodegenContext,
+  codegen: CodegenContext,
   line: string,
   body: CodegenContext,
   j: number,
 ): void {
-  const current = ctx.current;
-  ctx.current = body.sources[j];
-  ctx.emit(line, body.infos[j]);
-  ctx.current = current;
+  const current = codegen.current;
+  codegen.current = body.sources[j];
+  codegen.emit(line, body.infos[j]);
+  codegen.current = current;
 }
 
 /** Runs `f` with `fn` holding only `nodes`, so the body renders without the count and recursion. */
 export function withNodes<T>(
   fn: FunctionNode,
   nodes: ASTNode[],
-  f: () => T,
+  build: () => T,
 ): T {
   const all = fn.nodes;
   fn.nodes = nodes;
   try {
-    return f();
+    return build();
   } finally {
     fn.nodes = all;
   }

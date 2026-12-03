@@ -16,8 +16,8 @@ const hall = defineModule(
     trigger: { kind: "entrances", zones: [door(0), door(10)], group: "where" },
   },
   {
-    onEnter: (ctx: FunctionContext) => ctx.say("hi"),
-    onTick: (ctx: FunctionContext) => ctx.say("tick"),
+    onEnter: (asCaller: FunctionContext) => asCaller.say("hi"),
+    onTick: (asCaller: FunctionContext) => asCaller.say("tick"),
   },
 );
 const yard = defineModule(
@@ -36,7 +36,7 @@ const files = buildDatapack(
   DatapackFactory.create(Root as never, { name: "t" }),
 );
 const fn = (path: string) =>
-  [...files].find(([p]) => p.endsWith(`zzzprivate/${path}.mcfunction`))?.[1] ??
+  [...files].find(([file]) => file.endsWith(`zzzprivate/${path}.mcfunction`))?.[1] ??
   "";
 const all = [...files.values()].join("\n");
 
@@ -54,7 +54,7 @@ describe("entrances areas", () => {
     expect(fn("hall/enter")).toContain("scoreboard players set @s where 1");
     expect(fn("hall/enter")).toContain("say hi");
     expect(
-      [...files.keys()].some((p) => p.endsWith("zzzprivate/hall/enter_1.json")),
+      [...files.keys()].some((path) => path.endsWith("zzzprivate/hall/enter_1.json")),
     ).toBe(true);
   });
 
@@ -81,7 +81,7 @@ describe("entrances area names", () => {
       },
       {
         register: (dp) =>
-          dp.getOrCreateFunction("enter").build((ctx) => ctx.say("mine")),
+          dp.getOrCreateFunction("enter").build((asCaller) => asCaller.say("mine")),
       },
     );
     @Module({ name: "root2", imports: [clash] })

@@ -17,16 +17,16 @@ import { v1_21_4 } from "../../versions/profiles";
 
 describe("FunctionContext", () => {
   it("self is a fresh @s each read", () => {
-    const ctx = new FunctionContext(new FunctionNode("main"), v1_21_4);
-    expect(ctx.self).toEqual(Selector.self());
-    expect(ctx.self).not.toBe(ctx.self);
+    const asCaller = new FunctionContext(new FunctionNode("main"), v1_21_4);
+    expect(asCaller.self).toEqual(Selector.self());
+    expect(asCaller.self).not.toBe(asCaller.self);
   });
 
   it("say() pushes a SayNode", () => {
     const fn = new FunctionNode("main");
-    const ctx = new FunctionContext(fn, v1_21_4);
+    const asCaller = new FunctionContext(fn, v1_21_4);
 
-    ctx.say("hello");
+    asCaller.say("hello");
 
     expect(fn.nodes).toHaveLength(1);
     expect(fn.nodes[0]).toBeInstanceOf(SayNode);
@@ -35,10 +35,10 @@ describe("FunctionContext", () => {
 
   it("Objective.init() pushes the objectives-add command", () => {
     const fn = new FunctionNode("main");
-    const ctx = new FunctionContext(fn, v1_21_4);
+    const asCaller = new FunctionContext(fn, v1_21_4);
     const obj = new Objective("kills");
 
-    obj.init(ctx);
+    obj.init(asCaller);
 
     const node = fn.nodes[0] as ScoreboardNode;
     expect(node.spine).toEqual(["objectives", "add"]);
@@ -47,10 +47,10 @@ describe("FunctionContext", () => {
 
   it("Score.set() pushes the players-set command", () => {
     const fn = new FunctionNode("main");
-    const ctx = new FunctionContext(fn, v1_21_4);
+    const asCaller = new FunctionContext(fn, v1_21_4);
     const obj = new Objective("kills");
 
-    new Score(obj, "player").set(5, ctx);
+    new Score(obj, "player").set(5, asCaller);
 
     const node = fn.nodes[0] as ScoreboardNode;
     expect(node.spine).toEqual(["players", "set"]);
@@ -63,11 +63,11 @@ describe("FunctionContext", () => {
 
   it("sendMessage() pushes a TellrawNode", () => {
     const fn = new FunctionNode("main");
-    const ctx = new FunctionContext(fn, v1_21_4);
+    const asCaller = new FunctionContext(fn, v1_21_4);
     const text = new Text("hi");
     const message = new TellrawText([text]);
 
-    Selector.allPlayers().sendMessage(message, ctx);
+    Selector.allPlayers().sendMessage(message, asCaller);
 
     expect(fn.nodes[0]).toBeInstanceOf(TellrawNode);
     const node = fn.nodes[0] as TellrawNode;
@@ -77,9 +77,9 @@ describe("FunctionContext", () => {
 
   it("inventory.give() pushes a PlayerGiveNode", () => {
     const fn = new FunctionNode("main");
-    const ctx = new FunctionContext(fn, v1_21_4);
+    const asCaller = new FunctionContext(fn, v1_21_4);
 
-    Selector.allPlayers().inventory.give(Item.DIAMOND, 3, ctx);
+    Selector.allPlayers().inventory.give(Item.DIAMOND, 3, asCaller);
 
     expect(fn.nodes[0]).toBeInstanceOf(PlayerGiveNode);
     const node = fn.nodes[0] as PlayerGiveNode;
@@ -92,21 +92,21 @@ describe("FunctionContext", () => {
 
   it("if() builds IfElseNode with nested FunctionNode", () => {
     const fn = new FunctionNode("main");
-    const ctx = new FunctionContext(fn, v1_21_4);
+    const asCaller = new FunctionContext(fn, v1_21_4);
 
     // dummy ExpressionNode for test
     const cond: ExpressionNode = { type: "dummy" } as ExpressionNode;
 
-    ctx
-      .if(cond, (ctx) => {
-        ctx.say("inside if");
+    asCaller
+      .if(cond, (asCaller) => {
+        asCaller.say("inside if");
       })
-      .elif(cond, (ctx) => {
-        ctx.say("inside elif");
-        ctx.say("another value");
+      .elif(cond, (asCaller) => {
+        asCaller.say("inside elif");
+        asCaller.say("another value");
       })
-      .else((ctx) => {
-        ctx.say("inside else");
+      .else((asCaller) => {
+        asCaller.say("inside else");
       });
 
     expect(fn.nodes[0]).toBeInstanceOf(IfElseNode);

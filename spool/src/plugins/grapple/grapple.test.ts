@@ -10,15 +10,15 @@ installKit([playerMotion, raycast, grapple]);
 
 function build(opts?: Parameters<Datapack["grapple"]>[0]) {
   const dp = new Datapack("test", v26_2);
-  const g = dp.grapple(opts);
+  const grapple = dp.grapple(opts);
   dp.report(); // populate dp.files
-  return { dp, g };
+  return { dp, grapple };
 }
 
 /** The gated attach body lives in a generated child function; find it by content. */
 function attachBody(dp: Datapack): string {
-  const hit = [...dp.files.entries()].find(([, v]) =>
-    v.includes("tag @s add grappling"),
+  const hit = [...dp.files.entries()].find(([, text]) =>
+    text.includes("tag @s add grappling"),
   );
   if (!hit) throw new Error("attach child function not found");
   return hit[1];
@@ -26,21 +26,21 @@ function attachBody(dp: Datapack): string {
 
 describe("dp.grapple (kit)", () => {
   it("registers start/drive/constrain/tick/stop + the web ray, and tick-tags the loop", () => {
-    const { dp, g } = build();
-    for (const f of [
+    const { dp, grapple } = build();
+    for (const file of [
       "zzzplugin/grapple/start",
       "zzzplugin/grapple/drive",
       "zzzplugin/grapple/constrain",
       "zzzplugin/grapple/tick",
       "zzzplugin/grapple/stop",
     ]) {
-      expect(dp.files.has(f)).toBe(true);
+      expect(dp.files.has(file)).toBe(true);
     }
     // The web ray's loop is built by the `raycast` plugin; start runs it directly.
     expect(dp.files.has("zzzplugin/grapple/web/return_0/while_0")).toBe(true);
     expect(dp.tags.get("tick")?.has("zzzplugin/grapple/tick")).toBe(true);
-    expect(g.start.getName()).toBe("zzzplugin/grapple/start");
-    expect(g.stop.getName()).toBe("zzzplugin/grapple/stop");
+    expect(grapple.start.getName()).toBe("zzzplugin/grapple/start");
+    expect(grapple.stop.getName()).toBe("zzzplugin/grapple/stop");
   });
 
   it("pulls in player_motion (its api functions are present)", () => {
@@ -55,7 +55,7 @@ describe("dp.grapple (kit)", () => {
   const LOOP = "zzzplugin/grapple/web/return_0/while_0";
   const rayFiles = (dp: Datapack) =>
     [LOOP, `${LOOP}/pass_0`, `${LOOP}/else_0`]
-      .map((f) => dp.files.get(f) ?? "")
+      .map((file) => dp.files.get(file) ?? "")
       .join("\n");
 
   it("the web ray (raycast plugin) marches along ^ while air remains and anchors by summoning the marker", () => {
@@ -180,91 +180,91 @@ describe("dp.grapple (kit)", () => {
 
   it("constrain assigns the full radial cancel, a Baumgarte trim, and a tangential sustain into the launch input", () => {
     const { dp } = build();
-    const c = dp.files.get("zzzplugin/grapple/constrain")!;
+    const constrain = dp.files.get("zzzplugin/grapple/constrain")!;
     // The Baumgarte trim is a subexpression in the backend's temp (`#_t0`); below is the
     // pre-26.3 chain.
     // coef = -dot (cancel the radial velocity in either direction - rigid rope) ...
-    expect(c).toContain("scoreboard players set #coef grapple.work 0");
-    expect(c).toContain(
+    expect(constrain).toContain("scoreboard players set #coef grapple.work 0");
+    expect(constrain).toContain(
       "scoreboard players operation #coef grapple.work -= #dot grapple.work",
     );
     // ... + (dist_sq - rope_len_sq)/BAUMGARTE_DIV (Baumgarte position trim); no `max(0)` floor
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation #_t0 grapple.work = #dist_sq grapple.work",
     );
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation #_t0 grapple.work -= @s grapple.rope_len_sq",
     );
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation #_t0 grapple.work /= #baum_div grapple.const",
     );
     // ... capped at baumMax (the anti-fling bounce killer) before folding into coef
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation #_t0 grapple.work < #baum_max grapple.const",
     );
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation #coef grapple.work += #_t0 grapple.work",
     );
-    expect(c).not.toContain("#zero");
+    expect(constrain).not.toContain("#zero");
     // frac = coef * FRAC_SCALE / dist_sq
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation #frac grapple.work = #coef grapple.work",
     );
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation #frac grapple.work *= #frac_scale grapple.const",
     );
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation #frac grapple.work /= #dist_sq grapple.work",
     );
     // impulse = frac * r, written straight into player_motion's launch input
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation $x player_motion.api.launch = #to_anchor_x grapple.work",
     );
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation $x player_motion.api.launch *= #frac grapple.work",
     );
     // Tangential sustain: fracRad = dot * FRAC_SCALE / dist_sq, radial = fracRad * r,
     // tang = v*FRAC_SCALE - radial, divided by SUSTAIN_DIV and added back.
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation #frac_rad grapple.work = #dot grapple.work",
     );
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation #frac_rad grapple.work /= #dist_sq grapple.work",
     );
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation #rad_x grapple.work = #to_anchor_x grapple.work",
     );
-    expect(c).toContain(
+    expect(constrain).toContain(
       "scoreboard players operation #rad_x grapple.work *= #frac_rad grapple.work",
     );
     const tang = "#_t0 player_motion.api.launch"; // the temp on the launch input's objective
-    expect(c).toContain(
+    expect(constrain).toContain(
       `scoreboard players operation ${tang} = #vel_x grapple.work`,
     );
-    expect(c).toContain(
+    expect(constrain).toContain(
       `scoreboard players operation ${tang} -= #rad_x grapple.work`,
     );
-    expect(c).toContain(
+    expect(constrain).toContain(
       `scoreboard players operation ${tang} /= #sustain_div grapple.const`,
     );
-    expect(c).toContain(
+    expect(constrain).toContain(
       `scoreboard players operation $x player_motion.api.launch += ${tang}`,
     );
     // Radial overdamp is disabled (RADIAL_DAMP_DIV=0), so it emits nothing.
     if (RADIAL_DAMP_DIV > 0) {
-      expect(c).toContain(
+      expect(constrain).toContain(
         "scoreboard players operation #rad_x grapple.work /= #radial_damp_div grapple.const",
       );
-      expect(c).toContain(
+      expect(constrain).toContain(
         "scoreboard players operation $x player_motion.api.launch -= #rad_x grapple.work",
       );
     } else {
-      expect(c).not.toContain("#radial_damp_div");
+      expect(constrain).not.toContain("#radial_damp_div");
     }
     // clamp + sustain-flag are the caller's job (drive), not constrain's
-    expect(c).not.toContain("#impulse_max");
-    expect(c).not.toContain("#sustain player_motion.internal.dummy");
-    expect(c).not.toContain("launch_global_xyz");
+    expect(constrain).not.toContain("#impulse_max");
+    expect(constrain).not.toContain("#sustain player_motion.internal.dummy");
+    expect(constrain).not.toContain("launch_global_xyz");
   });
 
   it("drive zeroes the launch, gates the constraint on taut, then clamps and sustains (engine gravity falls)", () => {

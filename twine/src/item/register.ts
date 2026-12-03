@@ -73,7 +73,7 @@ const fail = (message: string): never => {
   throw new Error(message);
 };
 const giveFn = (dp: Datapack, item: Item) =>
-  dp.public("give").build((ctx) => ctx.self.inventory.give(item));
+  dp.public("give").build((asPlayer) => asPlayer.self.inventory.give(item));
 const holders = (dp: Datapack, item: Item, exact?: boolean) => () =>
   Selector.allPlayers().predicate(holdingPredicate(dp, item, { exact }));
 
@@ -101,8 +101,8 @@ const withRarity = (item: Item, rarity: Rarity): Item =>
 
 /** True if some module in the build has an item handler of `kind` for `cls`. */
 const hasHandler = (cls: ItemClassRef, kind: string) =>
-  [...currentBuild().graph.nodes.values()].some((n) =>
-    getItemHandlers(n.instance).some((h) => h.kind === kind && h.item === cls),
+  [...currentBuild().graph.nodes.values()].some((node) =>
+    getItemHandlers(node.instance).some((handler) => handler.kind === kind && handler.item === cls),
   );
 
 /** Base items whose own `use` ignores `consumable`, so `@OnRightClick` can't fire on them. */
@@ -143,16 +143,16 @@ function registerItem(
   // Each matches on its whole custom_data, so variants with different data stay apart.
   const variants = new Map<string, VariantParts>(
     Object.entries(meta.variants ?? {}).map(([key, make]) => {
-      const v = make(item.copy());
-      if (meta.rarity) withRarity(v, meta.rarity);
+      const made = make(item.copy());
+      if (meta.rarity) withRarity(made, meta.rarity);
       return [
         key,
         {
           get item() {
-            return v.copy();
+            return made.copy();
           },
-          give: giveFn(dp.group(key), v),
-          holders: holders(dp, v, true),
+          give: giveFn(dp.group(key), made),
+          holders: holders(dp, made, true),
         },
       ];
     }),
@@ -171,7 +171,7 @@ function registerItem(
             at: Number(at),
           })),
           conflicts: meta.conflicts?.map(
-            ([a, b]) => [itemName(a), itemName(b)] as const,
+            ([first, second]) => [itemName(first), itemName(second)] as const,
           ),
         })
       : undefined;
@@ -180,8 +180,8 @@ function registerItem(
   if (meta.craft)
     guardedRecipe(dp, meta.name, meta.craft.from, item, meta.craft.count);
   if (mods)
-    dp.public("give_upgrades").build((ctx) =>
-      mods.all.forEach((m) => ctx.self.inventory.give(m.item)),
+    dp.public("give_upgrades").build((asPlayer) =>
+      mods.all.forEach((mod) => asPlayer.self.inventory.give(mod.item)),
     );
   return {
     get item() {
@@ -255,9 +255,9 @@ function registerBench(
   if (meta.rarity) withRarity(placer, meta.rarity);
   if (meta.recipe) dp.recipe(meta.name, meta.recipe(placer));
   // A module adding to the carried menu builds it in its own register, once its parts exist.
-  const carried = [...currentBuild().graph.nodes.values()].some((n) =>
-    getItemHandlers(n.instance).some(
-      (h) => h.kind === "benchCarry" && h.item === cls,
+  const carried = [...currentBuild().graph.nodes.values()].some((node) =>
+    getItemHandlers(node.instance).some(
+      (handler) => handler.kind === "benchCarry" && handler.item === cls,
     ),
   );
   if (!carried) buildBench(cls, {});

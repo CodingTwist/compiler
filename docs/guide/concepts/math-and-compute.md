@@ -27,7 +27,7 @@ const dp = new Datapack("pythagoras-demo", v26_2);
 const stats = dp.objective("stats");
 
 const tick = dp.createFunction("tick");
-tick.build((ctx) => {
+tick.build((asServer) => {
   const a = stats.score(ScoreTarget("a"));
   const b = stats.score(ScoreTarget("b"));
 
@@ -53,7 +53,7 @@ const phys = dp.objective("phys");
 const cell = (name) => phys.score(ScoreTarget(name));
 
 const tick = dp.createFunction("tick");
-tick.build((ctx) => {
+tick.build((asServer) => {
   const vel = new ScoreVec3(cell("vx"), cell("vy"), cell("vz"));
 
   math`round(len(${vel}))`.into(cell("speed"));
@@ -78,7 +78,7 @@ const phys = dp.objective("phys");
 const cell = (name) => phys.score(ScoreTarget(name));
 
 const tick = dp.createFunction("tick");
-tick.build((ctx) => {
+tick.build((asServer) => {
   const vel = new ScoreVec3(cell("vx"), cell("vy"), cell("vz"));
   const gravity = cell("gravity");
 
@@ -106,7 +106,7 @@ const dp = new Datapack("ballistics-demo", v26_3);
 const shot = dp.objective("shot");
 
 const tick = dp.createFunction("tick");
-tick.build((ctx) => {
+tick.build((asServer) => {
   const t = shot.score(Selector.self());
   const spread = ContextFloat.uniform(-0.01, 0.01);
 
@@ -129,9 +129,9 @@ const phys = dp.objective("phys");
 const cell = (name) => phys.score(ScoreTarget(name));
 
 const tick = dp.createFunction("tick");
-tick.build((ctx) => {
+tick.build((asServer) => {
   const vel = new ScoreVec3(cell("vx"), cell("vy"), cell("vz"));
-  ctx
+  asServer
     .compute()
     .entityFloat(Selector.self(), math`len(${vel}) * 0.05`.floatProvider);
 });

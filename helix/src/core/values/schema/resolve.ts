@@ -16,7 +16,7 @@ export function resolveItems<T>(x: T): T {
     Object.getPrototypeOf(x) === Object.prototype
   )
     return Object.fromEntries(
-      Object.entries(x).map(([k, e]) => [k, resolveItems(e)]),
+      Object.entries(x).map(([key, element]) => [key, resolveItems(element)]),
     ) as T;
   return x;
 }

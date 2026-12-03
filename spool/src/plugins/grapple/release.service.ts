@@ -23,27 +23,27 @@ interface ReleaseDeps {
  * Releases the rope: flings the player, removes the `grappling` tag, restores gravity, and
  * kills their anchor.
  */
-export function createReleaseService(d: ReleaseDeps) {
-  const scratch = swingScratch(d.scratch);
+export function createReleaseService(deps: ReleaseDeps) {
+  const scratch = swingScratch(deps.scratch);
 
   return {
     /** Release the executing player. */
-    release(ctx: FunctionContext): void {
+    release(asPlayer: FunctionContext): void {
       // Fling first, while the stored velocity is intact. `at @s` because `applyLocal`
       // needs the
       // player's position and rotation.
-      ctx
+      asPlayer
         .execute()
-        .at(d.selectors.self())
-        .run((b) => releaseKick(d, scratch, b));
+        .at(deps.selectors.self())
+        .run((asPlayerAtSelf) => releaseKick(deps, scratch, asPlayerAtSelf));
 
-      d.selectors.self().tags.remove("grappling");
+      deps.selectors.self().tags.remove("grappling");
       // Restore gravity if we zeroed it on attach (exact restore - it's a removable modifier).
       if (ZERO_GRAVITY) {
-        ctx
+        asPlayer
           .attribute()
           .modifierRemove(
-            d.selectors.self(),
+            deps.selectors.self(),
             Attribute.GRAVITY,
             GRAVITY_MODIFIER_ID,
           );
@@ -51,13 +51,13 @@ export function createReleaseService(d: ReleaseDeps) {
 
       // Kill the anchor with this player's id. Removing the tag already stops the drive and
       // rope.
-      const stopId = d.scratch.scalar("stop_id");
-      stopId.assign(d.repo.id.score(d.selectors.self()));
-      ctx
+      const stopId = deps.scratch.scalar("stop_id");
+      stopId.assign(deps.repo.id.score(deps.selectors.self()));
+      asPlayer
         .execute()
-        .as(d.selectors.anchors())
-        .ifScore(d.repo.id.score(ctx.self), "=", stopId)
-        .run((b) => b.self.kill());
+        .as(deps.selectors.anchors())
+        .ifScore(deps.repo.id.score(asPlayer.self), "=", stopId)
+        .run((asAnchor) => asAnchor.self.kill());
     },
   };
 }

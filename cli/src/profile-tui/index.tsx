@@ -32,13 +32,13 @@ export async function profileTui(opts: {
     return { dump, report: dp.profileReport(dump), ns: dp.name };
   };
   let file = opts.file ? path.resolve(opts.file) : listProfiles(worldDir)[0]!;
-  const load = (f: string) => {
-    file = f;
+  const load = (dumpFile: string) => {
+    file = dumpFile;
     const all = listProfiles(worldDir);
-    const p = all.indexOf(f) >= 0 ? all[all.indexOf(f) + 1] : undefined;
+    const previous = all.indexOf(dumpFile) >= 0 ? all[all.indexOf(dumpFile) + 1] : undefined;
     return {
-      data: { now: read(f), prev: p ? read(p) : undefined },
-      status: `${dumpTime(f)}${p ? `, Δ vs ${dumpTime(p)}` : ", no earlier dump to compare"}`,
+      data: { now: read(dumpFile), prev: previous ? read(previous) : undefined },
+      status: `${dumpTime(dumpFile)}${previous ? `, Δ vs ${dumpTime(previous)}` : ", no earlier dump to compare"}`,
     };
   };
 
@@ -96,24 +96,24 @@ export async function profileTui(opts: {
 /** Opens the row's TS line in the editor; returns the status line. */
 function open(
   root: string,
-  r: Row | undefined,
+  row: Row | undefined,
   failed: (msg: string) => void,
 ): string {
-  const m = r?.source && /^(.*):(\d+):(\d+)$/.exec(r.source);
-  if (!m) return "no TS line for this row (build with debug.sources)";
+  const match = row?.source && /^(.*):(\d+):(\d+)$/.exec(row.source);
+  if (!match) return "no TS line for this row (build with debug.sources)";
   // `@twine/src/x.ts` is under that package's folder, linked into node_modules.
-  const pkg = /^@([^/]+)\/(.*)$/.exec(m[1]);
+  const pkg = /^@([^/]+)\/(.*)$/.exec(match[1]);
   const abs = pkg
     ? path.join(root, "node_modules", pkg[1], pkg[2])
-    : path.resolve(root, m[1]);
+    : path.resolve(root, match[1]);
   const editor = process.env.HELIX_EDITOR ?? "code";
-  spawn(editor, ["-g", `${abs}:${m[2]}:${m[3]}`], {
+  spawn(editor, ["-g", `${abs}:${match[2]}:${match[3]}`], {
     detached: true,
     stdio: "ignore",
   })
     .on("error", () =>
-      failed(`couldn't run ${editor} (set HELIX_EDITOR): ${abs}:${m[2]}`),
+      failed(`couldn't run ${editor} (set HELIX_EDITOR): ${abs}:${match[2]}`),
     )
     .unref();
-  return `opened ${abs}:${m[2]}`;
+  return `opened ${abs}:${match[2]}`;
 }

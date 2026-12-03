@@ -33,23 +33,23 @@ export class StackView extends NbtView {
   }
 
   /** Takes `n` from the stack, removing it once it's empty. Does nothing to a missing stack. */
-  take(n = 1): this {
+  take(count = 1): this {
     const left = this.count.get();
-    left.remove(n);
+    left.remove(count);
     this.count.set(left);
     this.whenAtMost(left, 0, () => this.remove());
     return this;
   }
 
   /** Adds `n` of `item` to the stack, starting a new one in this slot if there's none. */
-  put(item: ItemLike, n = 1): this {
+  put(item: ItemLike, count = 1): this {
     emitInto(undefined, "StackView")
-      .if(this.exists(), () => this.count.add(n))
+      .if(this.exists(), () => this.count.add(count))
       .else(() =>
         this.list.append(
           new SlottedStack({
             slot: this.at,
-            item: asItem(item).copy().count(n),
+            item: asItem(item).copy().count(count),
           }),
         ),
       );

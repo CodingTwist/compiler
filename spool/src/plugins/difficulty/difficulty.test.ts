@@ -8,7 +8,7 @@ describe("difficulty", () => {
     const dp = new Datapack("test", v26_3);
     difficulty(dp);
     difficulty(dp);
-    const fn = byDifficulty(dp, "hit", (c, level) => c.say(level));
+    const fn = byDifficulty(dp, "hit", (asCaller, level) => asCaller.say(level));
     dp.public("go").build(() => fn.run());
     const files = buildDatapack(dp);
     const text = (path: string) => String(files.get(`data/test/${path}`));

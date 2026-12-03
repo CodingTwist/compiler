@@ -17,26 +17,26 @@ export class PlayerGiveNode extends ASTNode {
   }
 }
 
-function resolveTarget(node: PlayerGiveNode, ctx: CodegenContext): string {
-  const scratch = new CodegenContext(ctx.datapack, ctx.dispatcher);
-  ctx.dispatcher.dispatch(node.target as ASTNode, scratch);
+function resolveTarget(node: PlayerGiveNode, codegen: CodegenContext): string {
+  const scratch = new CodegenContext(codegen.datapack, codegen.dispatcher);
+  codegen.dispatcher.dispatch(node.target as ASTNode, scratch);
   return scratch.lines[0];
 }
 
 export class PlayerGiveCommand extends CommandHandler<PlayerGiveNode> {
   readonly type: PlayerGiveNode["type"] = "player_give";
 
-  generate(node: PlayerGiveNode, ctx: CodegenContext): void {
+  generate(node: PlayerGiveNode, codegen: CodegenContext): void {
     const item = node.item;
     const id = validateRegistryId(
-      ctx.version,
-      ctx.version.registries.items,
+      codegen.version,
+      codegen.version.registries.items,
       "item",
       item.baseId(),
     );
-    const target = resolveTarget(node, ctx);
-    const data = renderData(item.s, ctx.version);
-    ctx.emit(
+    const target = resolveTarget(node, codegen);
+    const data = renderData(item.state, codegen.version);
+    codegen.emit(
       `give ${target} ${id}${data} ${item.getCount() ?? 1}`,
       commandLine(Effect.EDITS),
     );

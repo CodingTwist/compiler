@@ -12,21 +12,21 @@ interface InitDeps {
 }
 
 /** `grapple/init` (load): creates objectives and seeds constants from `tuning.ts`. */
-export function defineInit(d: InitDeps): void {
-  d.fn.init.build((ctx) => {
+export function defineInit(deps: InitDeps): void {
+  deps.fn.init.build((asServer) => {
     const objectives = [
-      d.scratch.work,
-      d.consts.objective,
-      ...d.repo.objectives,
+      deps.scratch.work,
+      deps.consts.objective,
+      ...deps.repo.objectives,
     ];
-    for (const o of objectives) o.init();
+    for (const objective of objectives) objective.init();
 
-    for (const [score, value] of d.consts.seeds) score.set(value);
+    for (const [score, value] of deps.consts.seeds) score.set(value);
 
     // Only seed the id counter if unset; reloads must not reset live anchors' ids.
-    ctx
+    asServer
       .execute()
-      .unlessScore(d.consts.nextId, "=", d.consts.nextId)
-      .run(() => d.consts.nextId.set(0));
+      .unlessScore(deps.consts.nextId, "=", deps.consts.nextId)
+      .run(() => deps.consts.nextId.set(0));
   });
 }

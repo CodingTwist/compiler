@@ -36,12 +36,12 @@ export class NbtTrack implements Track {
     return 1;
   }
 
-  emitFrame(ctx: FunctionContext, f: number): void {
-    const v = sample(this.keys, f, mixNbt);
+  emitFrame(asCaller: FunctionContext, frame: number): void {
+    const value = sample(this.keys, frame, mixNbt);
     const leaf =
-      typeof v === "number"
-        ? Float(round6(v))
-        : (v as Vec3).map((n) => Float(round6(n)));
+      typeof value === "number"
+        ? Float(round6(value))
+        : (value as Vec3).map((component) => Float(round6(component)));
     this.selector.data.mergeAll(Nbt(nest(this.path, leaf)));
   }
 
@@ -50,7 +50,7 @@ export class NbtTrack implements Track {
   }
 }
 
-function mixNbt(a: NbtValue, b: NbtValue, u: number): NbtValue {
-  if (typeof a === "number" && typeof b === "number") return a + (b - a) * u;
-  return lerpVec3(a as Vec3, b as Vec3, u);
+function mixNbt(from: NbtValue, to: NbtValue, progress: number): NbtValue {
+  if (typeof from === "number" && typeof to === "number") return from + (to - from) * progress;
+  return lerpVec3(from as Vec3, to as Vec3, progress);
 }

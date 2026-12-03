@@ -10,13 +10,13 @@ export const PROFILE_DIR = "helix-profile";
 export function listProfiles(worldDir: string): string[] {
   const dir = path.join(worldDir, PROFILE_DIR);
   if (!fs.existsSync(dir)) return [];
-  const stamp = (f: string) =>
-    Number(/^profile-(\d+)\.json$/.exec(f)?.[1] ?? -1);
+  const stamp = (file: string) =>
+    Number(/^profile-(\d+)\.json$/.exec(file)?.[1] ?? -1);
   return fs
     .readdirSync(dir)
-    .filter((f) => stamp(f) >= 0)
-    .sort((a, b) => stamp(b) - stamp(a))
-    .map((f) => path.join(dir, f));
+    .filter((file) => stamp(file) >= 0)
+    .sort((left, right) => stamp(right) - stamp(left))
+    .map((file) => path.join(dir, file));
 }
 
 /** The newest `profile-<ms>.json` for `worldDir`, or `undefined` if none. */

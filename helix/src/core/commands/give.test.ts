@@ -16,12 +16,12 @@ function ctxFor(version: VersionProfile): CodegenContext {
 }
 
 function give(version: VersionProfile, item: ItemValue): string {
-  const ctx = ctxFor(version);
+  const codegen = ctxFor(version);
   new PlayerGiveCommand().generate(
     new PlayerGiveNode(Selector.allPlayers().build(), item),
-    ctx,
+    codegen,
   );
-  return ctx.lines[0];
+  return codegen.lines[0];
 }
 
 describe("PlayerGiveCommand - registry validation", () => {

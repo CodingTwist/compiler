@@ -26,15 +26,15 @@ export function triggerZones(trigger: AreaTrigger): Zone[] {
  * A player in overlapping zones runs `body` once per zone, so `body` must be idempotent.
  */
 export function whenPlayerInZones(
-  ctx: FunctionContext,
+  asServer: FunctionContext,
   zones: Zone[],
-  body: (ctx: FunctionContext) => void,
+  body: (asServer: FunctionContext) => void,
 ): void {
   for (const zone of zones) {
     if (zone.shape === "sphere") {
-      ctx.whenPlayerNear(Pos(...zone.center), zone.radius, body);
+      asServer.whenPlayerNear(Pos(...zone.center), zone.radius, body);
     } else {
-      ctx.whenEntity(Selector.allPlayers().volume(zone.from, zone.to), body);
+      asServer.whenEntity(Selector.allPlayers().volume(zone.from, zone.to), body);
     }
   }
 }

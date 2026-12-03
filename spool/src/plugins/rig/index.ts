@@ -1,11 +1,11 @@
 /**
  * The `rig` plugin: a `Display` model riding an entity, kept facing its way and cleaned up when it dies.
  *
- *   const r = rig(dp.group("sentinel"), { name: "sentinel", model });
- *   r.summonOn(ctx, () => Selector.allEntities().tag("fresh").limit(1));  // at the vehicle
+ *   const sentinel = rig(dp.group("sentinel"), { name: "sentinel", model });
+ *   sentinel.summonOn(asVehicle, () => Selector.allEntities().tag("fresh").limit(1));  // at the vehicle
  *   // each poll, as the vehicle:
- *   r.face(ctx);
- *   r.relayHits(ctx, { damage: 4 });
+ *   sentinel.face(asVehicle);
+ *   sentinel.relayHits(asVehicle, { damage: 4 });
  *   // once a second: markOrphans, then claim as each live vehicle, then sweep
  *
  * Every member keeps its own rotation and a killed vehicle only dismounts its riders, which is
@@ -32,7 +32,7 @@ const shared = new WeakMap<Datapack, Map<string, FunctionRef>>();
 function sharedFn(
   dp: Datapack,
   key: string,
-  body: (ctx: FunctionContext) => void,
+  body: (asCaller: FunctionContext) => void,
 ): FunctionRef {
   let fns = shared.get(dp.root);
   if (!fns) shared.set(dp.root, (fns = new Map()));
@@ -52,8 +52,8 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
   model.named(group);
   const fn: RigFn =
     opts.fn ??
-    ((n, body, o) => {
-      const ref = o?.public ? dp.public(n) : dp.createFunction(n);
+    ((name, body, options) => {
+      const ref = options?.public ? dp.public(name) : dp.createFunction(name);
       ref.build(body);
       return ref;
     });
@@ -70,31 +70,31 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
 
   const faceOne = () =>
     once("face_one", () => {
-      const ref = fn("face_one", (c) => {
+      const ref = fn("face_one", (asRoot) => {
         if (byRotate) {
           // Facing a point straight ahead copies the yaw without reading NBT.
-          const turn = (b: FunctionContext) =>
-            b.self.rotation.face(Pos.local(0, 0, 1));
-          turn(c);
+          const turn = (asMember: FunctionContext) =>
+            asMember.self.rotation.face(Pos.local(0, 0, 1));
+          turn(asRoot);
           // Only its own members: other riders, like limb bones, keep their rotation.
-          c.execute()
+          asRoot.execute()
             .on(Relation.PASSENGERS)
-            .ifEntity(c.self.tag(group))
+            .ifEntity(asRoot.self.tag(group))
             .run(turn);
           return;
         }
         // The rig tags itself so it's still findable after `on vehicle` switches `@s`.
         const cur = `${name}.cur`;
         const me = roots().tag(cur).limit(1);
-        c.self.tags.add(cur);
-        c.execute()
+        asRoot.self.tags.add(cur);
+        asRoot.execute()
           .on(Relation.VEHICLE)
-          .run((b) => me.rotation.yaw.set(b.self.rotation.yaw));
-        c.execute()
+          .run((asVehicle) => me.rotation.yaw.set(asVehicle.self.rotation.yaw));
+        asRoot.execute()
           .on(Relation.PASSENGERS)
-          .ifEntity(c.self.tag(group))
-          .run((b) => b.self.rotation.yaw.set(me.rotation.yaw));
-        c.self.tags.remove(cur);
+          .ifEntity(asRoot.self.tag(group))
+          .run((asMember) => asMember.self.rotation.yaw.set(me.rotation.yaw));
+        asRoot.self.tags.remove(cur);
       });
       if (!byRotate) dp.allowNbtRead(ref, "rig yaw copy");
       return ref;
@@ -104,119 +104,119 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
     get roots() {
       return roots();
     },
-    summonOn(ctx, vehicle, mounted) {
+    summonOn(asCaller, vehicle, mounted) {
       const fresh = `${name}.new`;
-      ctx.summon(model.toNbt().tagged(fresh), Pos.rel(0, 0, 0));
-      ctx
+      asCaller.summon(model.toNbt().tagged(fresh), Pos.rel(0, 0, 0));
+      asCaller
         .execute()
         .as(roots().tag(fresh).distance(Range.atMost(1)))
-        .run((b) => b.self.vehicle.set(vehicle()));
+        .run((asRoot) => asRoot.self.vehicle.set(vehicle()));
       if (mounted)
-        ctx
+        asCaller
           .execute()
           .as(vehicle())
           .run(() => mounted.run());
       // Reached through the vehicle, since mounting may have moved it.
-      ctx
+      asCaller
         .execute()
         .as(vehicle())
         .on(Relation.PASSENGERS)
-        .run((b) => b.self.tags.remove(fresh));
+        .run((asRoot) => asRoot.self.tags.remove(fresh));
     },
-    replace(ctx, mounted) {
+    replace(asVehicle, mounted) {
       const [host, old, cur] = [`${name}.host`, `${name}.old`, `${name}.cur`];
       const near = Range.atMost(4);
       const oldRoot = () => roots().tag(old).distance(near).limit(1);
-      const rootOf = (c: FunctionContext) =>
-        c
+      const rootOf = (asVehicle: FunctionContext) =>
+        asVehicle
           .execute()
           .on(Relation.PASSENGERS)
-          .ifEntity(c.self.tag(`${group}_0`));
-      ctx.self.tags.add(host);
+          .ifEntity(asVehicle.self.tag(`${group}_0`));
+      asVehicle.self.tags.add(host);
       // Off first, since a mob seats one passenger.
-      rootOf(ctx).run((b) => {
-        b.self.tags.add(old);
-        b.self.vehicle.clear();
+      rootOf(asVehicle).run((asRoot) => {
+        asRoot.self.tags.add(old);
+        asRoot.self.vehicle.clear();
       });
       this.summonOn(
-        ctx,
+        asVehicle,
         () =>
           Selector.allEntities().tag(host).distance(Range.atMost(1)).limit(1),
         mounted,
       );
-      rootOf(ctx).run((b) => b.self.tags.add(cur));
-      ctx
+      rootOf(asVehicle).run((asRoot) => asRoot.self.tags.add(cur));
+      asVehicle
         .execute()
         .as(oldRoot())
         .on(Relation.PASSENGERS)
-        .unlessEntity(ctx.self.tag(group))
-        .run((b) => {
-          b.self.vehicle.clear();
-          b.self.vehicle.set(roots().tag(cur).limit(1));
+        .unlessEntity(asVehicle.self.tag(group))
+        .run((asRider) => {
+          asRider.self.vehicle.clear();
+          asRider.self.vehicle.set(roots().tag(cur).limit(1));
         });
       // Recursive, since hitboxes ride members that ride the root.
       oldRoot().killWithPassengers();
-      rootOf(ctx).run((b) => b.self.tags.remove(cur));
-      ctx.self.tags.remove(host);
+      rootOf(asVehicle).run((asRoot) => asRoot.self.tags.remove(cur));
+      asVehicle.self.tags.remove(host);
     },
-    face(ctx) {
+    face(asVehicle) {
       const one = faceOne();
-      const chain = ctx.execute();
+      const chain = asVehicle.execute();
       // `rotated as @s` rereads the yaw: the `at @s` one is from before this tick's hooks turned it.
-      if (byRotate) chain.rotatedAs(ctx.self).rotated(Pos.rel(0, Pos.abs(0)));
-      chain.on(Relation.PASSENGERS).ifEntity(ctx.self.tag(`${group}_0`));
-      if (byRotate) chain.positionedAs(ctx.self);
+      if (byRotate) chain.rotatedAs(asVehicle.self).rotated(Pos.rel(0, Pos.abs(0)));
+      chain.on(Relation.PASSENGERS).ifEntity(asVehicle.self.tag(`${group}_0`));
+      if (byRotate) chain.positionedAs(asVehicle.self);
       chain.run(() => one.run());
     },
-    relayHits(ctx, relay) {
+    relayHits(asVehicle, relay) {
       // `on attacker` finds the hitter without reading NBT.
-      const attacked = sharedFn(dp, "attacked", (c) =>
-        c
+      const attacked = sharedFn(dp, "attacked", (asHitbox) =>
+        asHitbox
           .execute()
           .on(Relation.ATTACKER)
-          .run((b) => b.return_(1)),
+          .run((asAttacker) => asAttacker.return_(1)),
       );
       const key =
         `relay_hit/${relay.damage}_${relay.type?.render() ?? "generic"}`.replace(
           /\W/g,
-          (ch) => (ch === "/" ? ch : "_"),
+          (char) => (char === "/" ? char : "_"),
         );
-      const hit = sharedFn(dp, key, (c) => {
-        c.execute()
+      const hit = sharedFn(dp, key, (asHitbox) => {
+        asHitbox.execute()
           .on(Relation.VEHICLE)
           .on(Relation.VEHICLE)
-          .run((b) => b.self.health.damage(relay.damage, relay.type));
+          .run((asVehicle) => asVehicle.self.health.damage(relay.damage, relay.type));
         // ponytail: one relayed hit per poll - the record only keeps the last one.
-        c.self.data.remove(NbtPath("attack"));
+        asHitbox.self.data.remove(NbtPath("attack"));
       });
-      ctx
+      asVehicle
         .execute()
         .on(Relation.PASSENGERS)
         .on(Relation.PASSENGERS)
-        .ifEntity(ctx.self.tag(`${group}_hitbox`))
+        .ifEntity(asVehicle.self.tag(`${group}_hitbox`))
         .ifFunction(attacked)
         .run(() => hit.run());
     },
     markOrphans: () => roots().tags.add(orphan),
-    claim: (ctx) =>
-      ctx
+    claim: (asVehicle) =>
+      asVehicle
         .execute()
         .on(Relation.PASSENGERS)
-        .run((b) => b.self.tags.remove(orphan)),
-    sweep(ctx) {
+        .run((asRoot) => asRoot.self.tags.remove(orphan)),
+    sweep() {
       roots().tag(orphan).killWithPassengers();
     },
-    pose(ctx, self, members, pose, duration) {
-      for (const i of members) {
-        const chain = ctx.execute();
+    pose(asVehicle, self, members, pose, duration) {
+      for (const member of members) {
+        const chain = asVehicle.execute();
         if (self) chain.as(self);
         // Member 0 is the root (one hop); the others ride the root (two hops).
         chain.on(Relation.PASSENGERS);
-        if (i !== 0) chain.on(Relation.PASSENGERS);
-        chain.run((b) =>
-          b.self
-            .tag(`${group}_${i}`)
-            .data.mergeAll(displayPose(pose(i), duration)),
+        if (member !== 0) chain.on(Relation.PASSENGERS);
+        chain.run((asMember) =>
+          asMember.self
+            .tag(`${group}_${member}`)
+            .data.mergeAll(displayPose(pose(member), duration)),
         );
       }
     },

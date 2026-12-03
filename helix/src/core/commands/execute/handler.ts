@@ -10,39 +10,39 @@ import { ExecuteNode } from "./types";
 export class ExecuteHandler extends CommandHandler<ExecuteNode> {
   readonly type: ExecuteNode["type"] = "execute";
 
-  generate(node: ExecuteNode, ctx: CodegenContext): void {
-    const v = ctx.version;
+  generate(node: ExecuteNode, codegen: CodegenContext): void {
+    const version = codegen.version;
     // A bare chain's result can be a count, so only chains that `run` may limit entity
     // tests to one.
     const existence = !!node.runBody;
-    const parts = node.clauses.map((c) =>
-      clause(c, v, ctx.datapack.name, existence),
+    const parts = node.clauses.map((part) =>
+      clause(part, version, codegen.datapack.name, existence),
     );
-    const shared = node.clauses.map((c, i) => sharedClause(c, parts[i]));
-    const own = worst(...node.clauses.map((c) => effect(c)));
-    const calls = node.clauses.flatMap((c) =>
-      c.k === "callFunction" ? [c.fn.getName()] : [],
+    const shared = node.clauses.map((clause, i) => sharedClause(clause, parts[i]));
+    const own = worst(...node.clauses.map((clause) => effect(clause)));
+    const calls = node.clauses.flatMap((clause) =>
+      clause.kind === "callFunction" ? [clause.fn.getName()] : [],
     );
     let body;
     if (node.runBody) {
       // An empty body is a no-op unless a `store` clause reads its result.
-      const keepEmpty = node.clauses.some((c) => c.k.startsWith("store"));
+      const keepEmpty = node.clauses.some((clause) => clause.kind.startsWith("store"));
       const target = generateRunTargetLine(
         node.runBody,
-        ctx.datapack,
-        ctx.dispatcher,
+        codegen.datapack,
+        codegen.dispatcher,
         { keepEmpty },
       );
       if (!target.cmd) return;
       // `execute run X` is just `X`.
-      if (!parts.length) return ctx.emit(target.cmd, target.info);
+      if (!parts.length) return codegen.emit(target.cmd, target.info);
       parts.push(runClause(target.cmd));
       body = target.info;
     }
     const cut = shared.indexOf(undefined);
     const placed = cut < 0 || node.clauses.slice(cut).every(staysPlaced);
-    ctx.emit(
-      buildTokens(v, [lit("execute"), raw(parts.join(" "))]),
+    codegen.emit(
+      buildTokens(version, [lit("execute"), raw(parts.join(" "))]),
       chainLine(shared, body, own, calls, placed),
     );
   }
@@ -57,15 +57,15 @@ export class ReturnRunNode extends ASTNode {
 export class ReturnRunHandler extends CommandHandler<ReturnRunNode> {
   readonly type: ReturnRunNode["type"] = "return_run";
 
-  generate(node: ReturnRunNode, ctx: CodegenContext): void {
+  generate(node: ReturnRunNode, codegen: CodegenContext): void {
     if (!node.runBody) throw new Error("returnRun() body was never built");
     const { cmd, info } = generateRunTargetLine(
       node.runBody,
-      ctx.datapack,
-      ctx.dispatcher,
+      codegen.datapack,
+      codegen.dispatcher,
       { keepEmpty: true },
     );
-    ctx.emit(buildTokens(ctx.version, [lit("return"), raw(`run ${cmd}`)]), {
+    codegen.emit(buildTokens(codegen.version, [lit("return"), raw(`run ${cmd}`)]), {
       ...info,
       clauses: [],
       open: false,

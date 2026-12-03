@@ -9,23 +9,23 @@ import {
 
 /** The colours that stay in `effects` on every version. */
 function tintJson(
-  s: EffectsState,
+  state: EffectsState,
   version: VersionProfile,
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  if (s.colors.water_color !== undefined)
-    out.water_color = s.colors.water_color;
-  if (s.colors.foliage_color !== undefined)
-    out.foliage_color = s.colors.foliage_color;
-  if (s.colors.grass_color !== undefined)
-    out.grass_color = s.colors.grass_color;
+  if (state.colors.water_color !== undefined)
+    out.water_color = state.colors.water_color;
+  if (state.colors.foliage_color !== undefined)
+    out.foliage_color = state.colors.foliage_color;
+  if (state.colors.grass_color !== undefined)
+    out.grass_color = state.colors.grass_color;
   if (
-    s.colors.dry_foliage_color !== undefined &&
+    state.colors.dry_foliage_color !== undefined &&
     version.dataVersion >= DRY_FOLIAGE_DATA_VERSION
   ) {
-    out.dry_foliage_color = s.colors.dry_foliage_color;
+    out.dry_foliage_color = state.colors.dry_foliage_color;
   }
-  if (s.grassModifier !== undefined) out.grass_color_modifier = s.grassModifier;
+  if (state.grassModifier !== undefined) out.grass_color_modifier = state.grassModifier;
   return out;
 }
 
@@ -40,56 +40,56 @@ function musicJson(entry: MusicEntry): Record<string, unknown> {
 
 /** The `effects` object for `version` (pre-1.21.11 shape includes ambience). */
 export function effectsJson(
-  s: EffectsState,
+  state: EffectsState,
   version: VersionProfile,
 ): Record<string, unknown> {
-  const out = tintJson(s, version);
+  const out = tintJson(state, version);
   if (version.dataVersion >= ATTRIBUTES_DATA_VERSION) return out;
 
   for (const key of ["sky_color", "fog_color", "water_fog_color"] as const) {
-    if (s.colors[key] !== undefined) out[key] = s.colors[key];
+    if (state.colors[key] !== undefined) out[key] = state.colors[key];
   }
-  if (s.particleSpec) {
+  if (state.particleSpec) {
     out.particle = {
-      options: s.particleSpec.options,
-      probability: s.particleSpec.probability,
+      options: state.particleSpec.options,
+      probability: state.particleSpec.probability,
     };
   }
-  if (s.ambient) {
+  if (state.ambient) {
     out.ambient_sound =
-      s.ambient.range === undefined
-        ? s.ambient.sound.render()
-        : { sound_id: s.ambient.sound.render(), range: s.ambient.range };
+      state.ambient.range === undefined
+        ? state.ambient.sound.render()
+        : { sound_id: state.ambient.sound.render(), range: state.ambient.range };
   }
-  if (s.mood) {
+  if (state.mood) {
     out.mood_sound = {
-      sound: s.mood.sound.render(),
-      tick_delay: s.mood.tickDelay,
-      block_search_extent: s.mood.blockSearchExtent,
-      offset: s.mood.offset,
+      sound: state.mood.sound.render(),
+      tick_delay: state.mood.tickDelay,
+      block_search_extent: state.mood.blockSearchExtent,
+      offset: state.mood.offset,
     };
   }
-  if (s.additions) {
+  if (state.additions) {
     out.additions_sound = {
-      sound: s.additions.sound.render(),
-      tick_chance: s.additions.tickChance,
+      sound: state.additions.sound.render(),
+      tick_chance: state.additions.tickChance,
     };
   }
-  if (s.musicList.length) {
+  if (state.musicList.length) {
     if (version.dataVersion >= MUSIC_LIST_DATA_VERSION) {
-      out.music = s.musicList.map((entry) => ({
+      out.music = state.musicList.map((entry) => ({
         weight: entry.weight ?? 1,
         data: musicJson(entry),
       }));
     } else {
-      out.music = musicJson(s.musicList[0]);
+      out.music = musicJson(state.musicList[0]);
     }
   }
   if (
-    s.volume !== undefined &&
+    state.volume !== undefined &&
     version.dataVersion >= MUSIC_LIST_DATA_VERSION
   ) {
-    out.music_volume = s.volume;
+    out.music_volume = state.volume;
   }
   return out;
 }
@@ -99,55 +99,55 @@ export function effectsJson(
  * has them.
  */
 export function attributesJson(
-  s: EffectsState,
+  state: EffectsState,
   version: VersionProfile,
 ): Record<string, unknown> {
   if (version.dataVersion < ATTRIBUTES_DATA_VERSION) return {};
   const out: Record<string, unknown> = {};
   const visual = {
-    fog_color: s.colors.fog_color,
-    sky_color: s.colors.sky_color,
-    water_fog_color: s.colors.water_fog_color,
+    fog_color: state.colors.fog_color,
+    sky_color: state.colors.sky_color,
+    water_fog_color: state.colors.water_fog_color,
   };
   for (const [name, value] of Object.entries(visual)) {
     if (value !== undefined) out[`minecraft:visual/${name}`] = value;
   }
-  if (s.particleSpec) {
+  if (state.particleSpec) {
     out["minecraft:visual/ambient_particles"] = [
       {
-        particle: s.particleSpec.options,
-        probability: s.particleSpec.probability,
+        particle: state.particleSpec.options,
+        probability: state.particleSpec.probability,
       },
     ];
   }
   const sounds: Record<string, unknown> = {};
-  if (s.ambient) {
+  if (state.ambient) {
     sounds.loop =
-      s.ambient.range === undefined
-        ? s.ambient.sound.render()
-        : { sound_id: s.ambient.sound.render(), range: s.ambient.range };
+      state.ambient.range === undefined
+        ? state.ambient.sound.render()
+        : { sound_id: state.ambient.sound.render(), range: state.ambient.range };
   }
-  if (s.mood) {
+  if (state.mood) {
     sounds.mood = {
-      sound: s.mood.sound.render(),
-      tick_delay: s.mood.tickDelay,
-      block_search_extent: s.mood.blockSearchExtent,
-      offset: s.mood.offset,
+      sound: state.mood.sound.render(),
+      tick_delay: state.mood.tickDelay,
+      block_search_extent: state.mood.blockSearchExtent,
+      offset: state.mood.offset,
     };
   }
-  if (s.additions) {
+  if (state.additions) {
     sounds.additions = {
-      sound: s.additions.sound.render(),
-      tick_chance: s.additions.tickChance,
+      sound: state.additions.sound.render(),
+      tick_chance: state.additions.tickChance,
     };
   }
   if (Object.keys(sounds).length)
     out["minecraft:audio/ambient_sounds"] = sounds;
-  if (s.musicList.length) {
+  if (state.musicList.length) {
     out["minecraft:audio/background_music"] = {
-      default: musicJson(s.musicList[0]),
+      default: musicJson(state.musicList[0]),
     };
   }
-  if (s.volume !== undefined) out["minecraft:audio/music_volume"] = s.volume;
+  if (state.volume !== undefined) out["minecraft:audio/music_volume"] = state.volume;
   return out;
 }

@@ -2,9 +2,9 @@
  * A marker for reaching positions held in scores, which no command takes without macros.
  *
  *   const loc = locator(dp);
- *   loc.ensure(ctx);
- *   loc.moveTo(ctx, point);                       // point: ScoreVec3.scaled(1000)
- *   ctx.execute().at(loc.selector()).run(...);
+ *   loc.ensure(asCaller);
+ *   loc.moveTo(asCaller, point);                       // point: ScoreVec3.scaled(1000)
+ *   asCaller.execute().at(loc.selector()).run(...);
  *
  * One per pack, moved and used within the same function, so callers can share it.
  */
@@ -26,13 +26,13 @@ export interface Locator {
   /** The marker, by UUID. */
   selector(): Selector;
   /** Summons the marker here if it's missing. */
-  ensure(ctx: FunctionContext): void;
+  ensure(asCaller: FunctionContext): void;
   /** Moves the marker to `point`, read at its scale: three storage stores and one entity write. */
-  moveTo(ctx: FunctionContext, point: ScoreVec3): void;
+  moveTo(asCaller: FunctionContext, point: ScoreVec3): void;
   /** Moves the marker to the executing entity's eyes. */
-  toEyes(ctx: FunctionContext): void;
+  toEyes(asCaller: FunctionContext): void;
   /** Reads the marker's position into `into`, at its scale. */
-  read(ctx: FunctionContext, into: ScoreVec3): void;
+  read(asCaller: FunctionContext, into: ScoreVec3): void;
 }
 
 const UUID = "6c6f63-0-0-0-1";
@@ -50,36 +50,36 @@ export function locator(dp: Datapack): Locator {
   dp.root
     .plugin("locator")
     .createFunction("init", "load")
-    .build((ctx) =>
-      ctx
+    .build((asCaller) =>
+      asCaller
         .storage(storage)
         .mergeAll(Nbt({ pos: [Double(0), Double(0), Double(0)] })),
     );
   const selector = () => Selector.uuid(UUID);
   const loc: Locator = {
     selector,
-    ensure: (ctx) =>
-      ctx
+    ensure: (asCaller) =>
+      asCaller
         .execute()
         .unlessEntity(selector())
-        .run((b) => b.summon(Marker({ uuid: UUID_INTS }), Pos.here())),
-    moveTo(ctx, point) {
+        .run((asCallerNoMarker) => asCallerNoMarker.summon(Marker({ uuid: UUID_INTS }), Pos.here())),
+    moveTo(asCaller, point) {
       const scale = point.x.scale;
       point.components.forEach((score, axis) =>
-        ctx
+        asCaller
           .execute()
           .storeResultStorage(storage, BUFFER.index(axis), "double", 1 / scale)
-          .run((c) => score.get(c)),
+          .run((asCallerStoring) => score.get(asCallerStoring)),
       );
-      selector().data.set(Path.Entity.Pos, ctx.storage(storage).at(BUFFER));
+      selector().data.set(Path.Entity.Pos, asCaller.storage(storage).at(BUFFER));
     },
-    toEyes: (ctx) =>
-      ctx
+    toEyes: (asCaller) =>
+      asCaller
         .execute()
         .anchored(EntityAnchor.EYES)
         .positioned(Pos.local(0, 0, 0))
         .run(() => void selector().pos.set(Pos.here())),
-    read: (ctx, into) => into.set(selector().pos, { ctx }),
+    read: (asCaller, into) => into.set(selector().pos, { ctx: asCaller }),
   };
   locators.set(dp.root, loc);
   return loc;

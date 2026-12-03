@@ -16,17 +16,17 @@ import { dp } from "./pack";
 import { common, rare, epic } from "./loot";
 
 // Drops a chest above the player and fills it from a random tier: 6 : 3 : 1.
-dp.public("drop").build((ctx) => {
+dp.public("drop").build((asCaller) => {
   const spot = Pos.rel(0, 1, 0);
-  ctx.setblock(spot, Block.CHEST);
-  ctx.pick([
-    [6, (c) => c.loot().insertLoot(spot, common)],
-    [3, (c) => c.loot().insertLoot(spot, rare)],
+  asCaller.setblock(spot, Block.CHEST);
+  asCaller.pick([
+    [6, (asCallerCase) => asCallerCase.loot().insertLoot(spot, common)],
+    [3, (asCallerCase) => asCallerCase.loot().insertLoot(spot, rare)],
     [
       1,
-      (c) => {
-        c.loot().insertLoot(spot, epic);
-        c.particle(Particle.TOTEM_OF_UNDYING, {
+      (asCallerCase) => {
+        asCallerCase.loot().insertLoot(spot, epic);
+        asCallerCase.particle(Particle.TOTEM_OF_UNDYING, {
           at: spot,
           spread: [0.5, 1, 0.5],
           count: 40,

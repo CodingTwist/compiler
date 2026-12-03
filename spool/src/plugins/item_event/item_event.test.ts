@@ -5,11 +5,11 @@ import { itemEvent } from ".";
 describe("itemEvent", () => {
   it("skips the body while it's already running", () => {
     const dp = new Datapack("test", v26_3);
-    itemEvent(dp, "bag", Trigger.inventoryChanged(Item.CROSSBOW), (ctx) =>
-      ctx.say("hi"),
+    itemEvent(dp, "bag", Trigger.inventoryChanged(Item.CROSSBOW), (asPlayer) =>
+      asPlayer.say("hi"),
     );
-    const fn = [...buildDatapack(dp).entries()].find(([p]) =>
-      p.endsWith("/bag.mcfunction"),
+    const fn = [...buildDatapack(dp).entries()].find(([file]) =>
+      file.endsWith("/bag.mcfunction"),
     )![1];
     expect(fn).toContain("execute unless entity @s[tag=test.bag.busy] run");
   });

@@ -17,8 +17,8 @@ export const isPlain = (x: unknown): x is Record<string, unknown> =>
   Object.getPrototypeOf(x) === Object.prototype;
 
 /** Whether `g` covers `v`. */
-export const active = (g: Gate, v: VersionProfile): boolean =>
-  (!g.since || atLeast(v, g.since)) && (!g.until || !atLeast(v, g.until));
+export const active = (gate: Gate, version: VersionProfile): boolean =>
+  (!gate.since || atLeast(version, gate.since)) && (!gate.until || !atLeast(version, gate.until));
 
 const bare = (id: string) => id.replace(/^minecraft:/, "");
 const rendered = (x: unknown) =>
@@ -28,12 +28,12 @@ const rendered = (x: unknown) =>
   !(x instanceof Predicate);
 
 /** The shape a `ref` names. */
-export const resolve = (s: Shape): Shape =>
-  s.k === "ref" ? resolve(SHAPES[s.n]!) : s;
+export const resolve = (shape: Shape): Shape =>
+  shape.k === "ref" ? resolve(SHAPES[shape.n]!) : shape;
 
 /** Whether `x` fits `s` on `v`. Structs only fit when every key is one of theirs. */
-export function accepts(s: Shape, x: unknown, v: VersionProfile): boolean {
-  switch (s.k) {
+export function accepts(shape: Shape, x: unknown, version: VersionProfile): boolean {
+  switch (shape.k) {
     case "num":
       return typeof x === "number";
     case "bool":
@@ -44,7 +44,7 @@ export function accepts(s: Shape, x: unknown, v: VersionProfile): boolean {
     case "snbt":
       return true;
     case "lit":
-      return typeof x === "string" && s.v.includes(bare(x));
+      return typeof x === "string" && shape.v.includes(bare(x));
     case "id":
     case "path":
       return typeof x === "string" || rendered(x);
@@ -52,28 +52,28 @@ export function accepts(s: Shape, x: unknown, v: VersionProfile): boolean {
     case "conditionList":
       return Array.isArray(x);
     case "arr":
-      return Array.isArray(x) && x.every((e) => typeof e === "number");
+      return Array.isArray(x) && x.every((element) => typeof element === "number");
     case "ref":
-      return accepts(resolve(s), x, v);
+      return accepts(resolve(shape), x, version);
     case "struct":
       return (
         isPlain(x) &&
-        (!!s.rest || Object.keys(x).every((k) => s.f.some((f) => f.n === k)))
+        (!!shape.rest || Object.keys(x).every((key) => shape.f.some((field) => field.n === key)))
       );
     case "dispatch": {
       if (!isPlain(x)) return false;
-      const id = x[s.key];
-      const c = typeof id === "string" ? s.c[bare(id)] : s.c["%none"];
-      if (!c) return false;
+      const id = x[shape.key];
+      const variant = typeof id === "string" ? shape.c[bare(id)] : shape.c["%none"];
+      if (!variant) return false;
       return (
-        !!s.rest ||
+        !!shape.rest ||
         Object.keys(x).every(
-          (k) => s.f.some((f) => f.n === k) || c.f.some((f) => f.n === k),
+          (key) => shape.f.some((field) => field.n === key) || variant.f.some((field) => field.n === key),
         )
       );
     }
     case "union":
-      return s.a.some((a) => active(a, v) && accepts(a.s, x, v));
+      return shape.a.some((arm) => active(arm, version) && accepts(arm.s, x, version));
     case "text":
     case "textString":
       return (

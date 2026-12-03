@@ -13,7 +13,7 @@ export interface FactoryOptions {
   /** Module names to build, with their imports and ancestors. Omit to build all. */
   only?: string[];
   /**
-   * Runtime target (`"vanilla"` | `"paper"`), for `ctx.native(...)`. Default `"vanilla"`.
+   * Runtime target (`"vanilla"` | `"paper"`), for `asCaller.native(...)`. Default `"vanilla"`.
    */
   target?: RuntimeTarget;
   /**

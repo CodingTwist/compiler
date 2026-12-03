@@ -43,11 +43,11 @@ export class Vec3View {
   /**
    * The vector in new local scores holding `scale` units per real unit.
    *
-   *   const from = ctx.self.pos.get(Unit.MM);
+   *   const from = asCaller.self.pos.get(Unit.MM);
    */
   get<K extends number = 1>(scale?: K): ScoreVec3<K> {
-    const c = emitInto(undefined, "Vec3View");
-    return ScoreVec3.from(() => c.let())
+    const asAmbient = emitInto(undefined, "Vec3View");
+    return ScoreVec3.from(() => asAmbient.let())
       .scaled((scale ?? 1) as K)
       .set(this);
   }
@@ -60,8 +60,8 @@ export class Vec3View {
   /**
    * Teleports the entities to `to`, which works on players too, optionally turning them.
    *
-   *   ctx.self.pos.set(Pos.local(0, 0, 1));
-   *   ctx.self.pos.set(Pos.here(), { facing: prey(), anchor: EntityAnchor.EYES });
+   *   asCaller.self.pos.set(Pos.local(0, 0, 1));
+   *   asCaller.self.pos.set(Pos.here(), { facing: prey(), anchor: EntityAnchor.EYES });
    */
   set(to: Pos, turn?: Turn): this;
   set(src: Vec3View | ScoreVec3 | Pos, opts?: ScaledSet | Turn): this {
@@ -149,7 +149,7 @@ export class RotationView {
   /**
    * Turns the entity to face a position, or another entity's `anchor` (feet by default).
    *
-   *   ctx.self.rotation.face(prey(), EntityAnchor.EYES)
+   *   asCaller.self.rotation.face(prey(), EntityAnchor.EYES)
    */
   face(at: Pos | Selector, anchor?: EntityAnchor): this {
     if (at instanceof PosValue) this.rotate([litPart("facing"), argPart(at)]);

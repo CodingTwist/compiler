@@ -5,7 +5,7 @@ import type { PlayerMotionInternals } from "./context";
  * `init` (load): creates objectives, forceloads chunk `0 0`, and
  * summons the dummy marker.
  */
-export function defineInit(I: PlayerMotionInternals): void {
+export function defineInit(internals: PlayerMotionInternals): void {
   const {
     fInit,
     marker,
@@ -18,10 +18,10 @@ export function defineInit(I: PlayerMotionInternals): void {
     prevIn,
     prevOut,
     prevMethod,
-  } = I;
+  } = internals;
 
-  fInit.build((ctx) => {
-    for (const o of [
+  fInit.build((asServer) => {
+    for (const objective of [
       api,
       dummy,
       math,
@@ -32,13 +32,13 @@ export function defineInit(I: PlayerMotionInternals): void {
       prevMethod,
       store,
     ])
-      o.init();
+      objective.init();
 
-    ctx.forceload().remove(Pos(0, 0));
-    ctx.forceload().add(Pos(0, 0));
+    asServer.forceload().remove(Pos(0, 0));
+    asServer.forceload().add(Pos(0, 0));
 
     marker().kill();
-    ctx.summon(
+    asServer.summon(
       Marker({
         uuid: [-725781337, 1317161479, -2007965756, -660627921],
         tags: ["smithed.strict", "smithed.entity"],

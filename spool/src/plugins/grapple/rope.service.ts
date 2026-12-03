@@ -23,16 +23,16 @@ interface RopeDeps {
 }
 
 /** Draws the visible rope as a line of particles from the hand to the anchor. */
-export function createRopeService(d: RopeDeps) {
+export function createRopeService(deps: RopeDeps) {
   // A particle a block toward the anchor until the aim is reached; the cap stops it if the aim is slightly off.
-  d.fn.rope.build(
-    (ctx) =>
-      void ctx.while(
-        not(Detect.entity(d.selectors.aimReached())),
-        (c) => c.particle(ROPE_PARTICLE, Pos.here(), Pos(0, 0, 0), 0, 1),
+  deps.fn.rope.build(
+    (asPlayer) =>
+      void asPlayer.while(
+        not(Detect.entity(deps.selectors.aimReached())),
+        (asPlayerStepping) => asPlayerStepping.particle(ROPE_PARTICLE, Pos.here(), Pos(0, 0, 0), 0, 1),
         {
-          max: d.config.maxSteps,
-          advance: (e) => e.positioned(Pos.local(0, 0, 1)),
+          max: deps.config.maxSteps,
+          advance: (chain) => chain.positioned(Pos.local(0, 0, 1)),
         },
       ),
   );
@@ -42,25 +42,25 @@ export function createRopeService(d: RopeDeps) {
      * Draws this player's rope for one tick. Run as and at the player.
      * Temporarily tags their anchor `grapple._aim` so `facing entity` can target it.
      */
-    draw(ctx: FunctionContext): void {
-      const ropeId = d.scratch.scalar("rope_id");
+    draw(asPlayer: FunctionContext): void {
+      const ropeId = deps.scratch.scalar("rope_id");
 
-      ropeId.assign(d.repo.id.score(d.selectors.self()));
-      ctx
+      ropeId.assign(deps.repo.id.score(deps.selectors.self()));
+      asPlayer
         .execute()
-        .as(d.selectors.anchors())
-        .ifScore(d.repo.id.score(ctx.self), "=", ropeId)
-        .run((b) => b.self.tags.add("grapple._aim"));
+        .as(deps.selectors.anchors())
+        .ifScore(deps.repo.id.score(asPlayer.self), "=", ropeId)
+        .run((asAnchor) => asAnchor.self.tags.add("grapple._aim"));
 
       // Start at the hand (`^-0.4 ^-0.4 ^1`) so particles don't cover the first-person
       // view.
-      ctx
+      asPlayer
         .execute()
         .anchored(EntityAnchor.EYES)
         .positioned(Pos.local(-0.4, -0.4, 1))
-        .facingEntity(d.selectors.aimTarget(), EntityAnchor.FEET)
-        .run(() => d.fn.rope.run());
-      d.selectors.aimTarget().tags.remove("grapple._aim");
+        .facingEntity(deps.selectors.aimTarget(), EntityAnchor.FEET)
+        .run(() => deps.fn.rope.run());
+      deps.selectors.aimTarget().tags.remove("grapple._aim");
     },
   };
 }

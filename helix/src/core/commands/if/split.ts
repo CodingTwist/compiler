@@ -15,7 +15,7 @@ export const SPLIT_MIN = 16;
 /** Most branches in one function of the search. */
 const LEAF = 8;
 
-type ScoreTest = Extract<Clause, { k: "scoreMatches" }>;
+type ScoreTest = Extract<Clause, { kind: "scoreMatches" }>;
 
 /**
  * The chain's branches sorted by range, when there are at least {@link SPLIT_MIN}, each is one
@@ -38,8 +38,8 @@ export function splitBranches(
     if (!test) return undefined;
     branches.push({ test, body });
   }
-  branches.sort((a, b) => lowest(a.test) - lowest(b.test));
-  const tests = branches.map((b) => b.test);
+  branches.sort((left, right) => lowest(left.test) - lowest(right.test));
+  const tests = branches.map((branch) => branch.test);
   return sameScore(tests, version) && disjoint(tests) ? branches : undefined;
 }
 
@@ -65,7 +65,7 @@ export function emitSearch(
         const sub = new CodegenContext(out.datapack, out.dispatcher);
         search(sub, half);
         const call = commitLines(`${name}_${count++}`, out.datapack, sub);
-        emitUnder(into, link(span(half.map((b) => b.test))), returnRun(call));
+        emitUnder(into, link(span(half.map((branch) => branch.test))), returnRun(call));
       }
     }
     if (orElse) into.emit(orElse.cmd, orElse.info);
@@ -80,14 +80,14 @@ function scoreTest(
   const chains = toChains(condition);
   const only =
     chains.length === 1 && chains[0].length === 1 ? chains[0][0] : undefined;
-  return only?.k === "scoreMatches" && only.mode === "if" ? only : undefined;
+  return only?.kind === "scoreMatches" && only.mode === "if" ? only : undefined;
 }
 
 /** Whether every test reads the same score. */
 function sameScore(tests: ScoreTest[], version: VersionProfile): boolean {
-  const key = (t: ScoreTest) =>
-    `${t.score.objective.objective} ${renderArg(t.score.target, version)}`;
-  return tests.every((t) => key(t) === key(tests[0]));
+  const key = (test: ScoreTest) =>
+    `${test.score.objective.objective} ${renderArg(test.score.target, version)}`;
+  return tests.every((test) => key(test) === key(tests[0]));
 }
 
 /** Whether each sorted range ends below where the next starts. */
@@ -109,7 +109,7 @@ const span = (sorted: ScoreTest[]): ScoreTest => ({
   range: new Range(sorted[0].range.min, sorted[sorted.length - 1].range.max),
 });
 
-const lowest = (t: ScoreTest) => t.range.min ?? -Infinity;
+const lowest = (test: ScoreTest) => test.range.min ?? -Infinity;
 const link = (test: ScoreTest): ChainLink[] => [
   { kind: "clauses", clauses: [test] },
 ];

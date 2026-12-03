@@ -13,13 +13,13 @@ describe("profile report", () => {
   });
   let sayHeavy = 0;
   const heavy = dp.public("heavy");
-  heavy.build((ctx) => {
+  heavy.build((asCaller) => {
     sayHeavy = here() + 1;
-    ctx.say("heavy");
-    ctx.say("second");
+    asCaller.say("heavy");
+    asCaller.say("second");
   });
-  dp.tick((ctx) => {
-    ctx.say("tick");
+  dp.tick((asServer) => {
+    asServer.say("tick");
     heavy.run();
   });
 
@@ -60,7 +60,7 @@ describe("profile report", () => {
     const report = dp.profileReport(raw);
     expect(report.totalNs).toBe(12_850);
     expect(report.worstCaseCommandsPerTick).toBe(4);
-    const byFn = Object.fromEntries(report.functions.map((f) => [f.fn, f]));
+    const byFn = Object.fromEntries(report.functions.map((profiled) => [profiled.fn, profiled]));
     expect(byFn.tick).toMatchObject({
       calls: 3,
       selfNs: 1_500,
@@ -89,7 +89,7 @@ describe("profile report", () => {
     });
     expect(hot.source).toMatch(new RegExp(`profile\\.test\\.ts:${sayHeavy}:`));
     expect(
-      report.commands.find((c) => c.fn === "other:thing")!.line,
+      report.commands.find((command) => command.fn === "other:thing")!.line,
     ).toBeUndefined();
     expect(report.worstTick.commands[0]).toMatchObject({
       fn: "heavy",
@@ -128,7 +128,7 @@ describe("profile report", () => {
       segments: [seg(0, 2, 200, []), seg(2, 4, 1600), seg(4, 5, 100, [])],
     });
     expect(
-      report.activity.map((s) => [s.from, s.to, s.avgNs, s.peakTick]),
+      report.activity.map((stretch) => [stretch.from, stretch.to, stretch.avgNs, stretch.peakTick]),
     ).toEqual([
       [0, 2, 100, 0],
       [2, 4, 800, 2],

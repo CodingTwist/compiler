@@ -52,19 +52,19 @@ export class SetblockBuilder extends CommandBuilder<SetblockNode> {
 export class SetblockHandler extends CommandHandler<SetblockNode> {
   readonly type: SetblockNode["type"] = "setblock";
 
-  generate(node: SetblockNode, ctx: CodegenContext): void {
-    const v = ctx.version;
-    const a = node.args;
-    ctx.emit(
+  generate(node: SetblockNode, codegen: CodegenContext): void {
+    const version = codegen.version;
+    const args = node.args;
+    codegen.emit(
       buildCommand(
-        v,
+        version,
         ["setblock"],
-        { pos: renderArg(a.pos, v), block: renderArg(a.block, v) },
-        a.mode ? [a.mode] : [],
+        { pos: renderArg(args.pos, version), block: renderArg(args.block, version) },
+        args.mode ? [args.mode] : [],
       ),
       // `destroy` drops items, which are entities.
       commandLine(Effect.EDITS, {
-        placed: isRelativePos(a.pos) && a.mode !== "destroy",
+        placed: isRelativePos(args.pos) && args.mode !== "destroy",
       }),
     );
   }

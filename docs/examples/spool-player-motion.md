@@ -28,12 +28,12 @@ const pm = dp.playerMotion();
 in blocks/tick - and must run positioned as the player:
 
 ```ts
-dp.createFunction("launch/jump_pad").build((ctx) => {
-  ctx
+dp.createFunction("launch/jump_pad").build((asCaller) => {
+  asCaller
     .execute()
     .as(Selector.allPlayers())
     .at(Selector.self())
-    .run((c) => pm.launchLocal(c, { up: 1.4, forward: 0.6 }));
+    .run((asTarget) => pm.launchLocal(asTarget, { up: 1.4, forward: 0.6 }));
 });
 ```
 

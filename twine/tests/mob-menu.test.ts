@@ -26,7 +26,7 @@ describe("mob menu", () => {
   const dialog = (name: string) =>
     JSON.parse(files.get(`data/test/dialog/${name}.json`)!);
   const labels = (name: string) =>
-    dialog(name).actions.map((a: { label: { text: string } }) => a.label.text);
+    dialog(name).actions.map((action: { label: { text: string } }) => action.label.text);
 
   it("lists groups, then tags, leaving out menu: false", () => {
     expect(files.get("data/test/function/mobs.mcfunction")).toContain(

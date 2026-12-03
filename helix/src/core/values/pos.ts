@@ -28,13 +28,13 @@ export class PosValue implements CommandValue {
 
   constructor(coords: CoordArg[], mode: Mode = "absolute") {
     // A `dp.macro` number arg isn't a Coord; it renders as its `$(name)` placeholder.
-    this.parts = coords.map((c) =>
-      typeof c === "number" || !("mode" in c) ? { n: c as number, mode } : c,
+    this.parts = coords.map((coord) =>
+      typeof coord === "number" || !("mode" in coord) ? { n: coord as number, mode } : coord,
     );
   }
 
   render(): string {
-    return this.parts.map((c) => component(c.n, c.mode)).join(" ");
+    return this.parts.map((coord) => component(coord.n, coord.mode)).join(" ");
   }
 
   /** A position names a block or spot every entity shares. */
@@ -46,7 +46,7 @@ export class PosValue implements CommandValue {
   isAbsolute(): boolean {
     return (
       this.parts.length === 3 &&
-      this.parts.every((c) => c.mode === "absolute" || c.mode === "exact")
+      this.parts.every((coord) => coord.mode === "absolute" || coord.mode === "exact")
     );
   }
 
@@ -54,7 +54,7 @@ export class PosValue implements CommandValue {
   isRelative(): boolean {
     return (
       this.parts.length === 3 &&
-      this.parts.every((c) => c.mode === "relative" || c.mode === "local")
+      this.parts.every((coord) => coord.mode === "relative" || coord.mode === "local")
     );
   }
 
@@ -63,18 +63,18 @@ export class PosValue implements CommandValue {
     if (!this.isAbsolute()) {
       throw new Error(`Pos "${this.render()}" has no absolute coordinates`);
     }
-    return this.parts.map((c) => c.n) as [number, number, number];
+    return this.parts.map((coord) => coord.n) as [number, number, number];
   }
 
   /** A new position shifted by `(dx, dy, dz)`, keeping each axis' mode. */
   offset(dx: number, dy: number, dz: number): PosValue {
-    const d = [dx, dy, dz];
-    if (this.parts.some((c) => typeof c.n !== "number"))
+    const deltas = [dx, dy, dz];
+    if (this.parts.some((coord) => typeof coord.n !== "number"))
       throw new Error(
         `Pos "${this.render()}" has a macro arg, so it can't be offset`,
       );
     return new PosValue(
-      this.parts.map((c, i) => ({ n: c.n + (d[i] ?? 0), mode: c.mode })),
+      this.parts.map((coord, i) => ({ n: coord.n + (deltas[i] ?? 0), mode: coord.mode })),
     );
   }
 
@@ -87,12 +87,12 @@ export class PosValue implements CommandValue {
   }
 }
 
-function component(n: number, mode: Mode): string {
-  if (mode === "absolute") return String(n);
+function component(value: number, mode: Mode): string {
+  if (mode === "absolute") return String(value);
   // Vanilla centres whole numbers in a vec3 (`0` means 0.5), so add `.0` to pin it.
-  if (mode === "exact") return Number.isInteger(n) ? `${n}.0` : String(n);
+  if (mode === "exact") return Number.isInteger(value) ? `${value}.0` : String(value);
   const prefix = mode === "relative" ? "~" : "^";
-  return n === 0 ? prefix : `${prefix}${n}`;
+  return value === 0 ? prefix : `${prefix}${value}`;
 }
 
 /**
@@ -117,8 +117,8 @@ class RawPos extends PosValue {
 export type Pos = PosValue;
 
 /** Whether `p` is a typed position with every axis `~` or `^`. Raw strings and macro args aren't. */
-export const isRelativePos = (p: unknown): boolean =>
-  p instanceof PosValue && p.isRelative();
+export const isRelativePos = (value: unknown): boolean =>
+  value instanceof PosValue && value.isRelative();
 
 /**
  * An absolute position, e.g. `Pos(10, 64, -3)`. `Pos.rel` gives `~`, `Pos.local` gives `^`,
@@ -136,11 +136,11 @@ export const Pos = Object.assign(
     /** `~ ~ ~` - the executor's own position. */
     here: (): PosValue => new PosValue([0, 0, 0], "relative"),
     /** One absolute axis (`0`) inside an otherwise relative/local vector. */
-    abs: (n: number): Coord => ({ n, mode: "absolute" }),
+    abs: (value: number): Coord => ({ n: value, mode: "absolute" }),
     /** One relative axis (`~n`) inside an otherwise absolute vector. */
-    tilde: (n: number): Coord => ({ n, mode: "relative" }),
+    tilde: (value: number): Coord => ({ n: value, mode: "relative" }),
     /** One local axis (`^n`). */
-    caret: (n: number): Coord => ({ n, mode: "local" }),
+    caret: (value: number): Coord => ({ n: value, mode: "local" }),
     /** Wrap a raw coordinate string (legacy escape hatch); renders verbatim. */
     raw: (text: string): PosValue => new RawPos(text),
   },

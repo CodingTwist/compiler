@@ -8,17 +8,17 @@ describe("generated verbs default their leading target to @s", () => {
     const dp = new Datapack("t", v26_3);
     const game = new Objective("game");
     dp.public("f").build(() => {
-      Selector.allPlayers().forEach((p) => {
+      Selector.allPlayers().forEach((asCaller) => {
         game.score(Selector.self()).add(1);
-        p.say("tick!");
-        p.advancement().grantEverything();
-        p.advancement().grantOnly(Advancement("t:a"), "c");
-        p.advancement().revokeEverything(Selector.allPlayers());
+        asCaller.say("tick!");
+        asCaller.advancement().grantEverything();
+        asCaller.advancement().grantOnly(Advancement("t:a"), "c");
+        asCaller.advancement().revokeEverything(Selector.allPlayers());
       });
     });
     const out = [...buildDatapack(dp)]
-      .filter(([k]) => k.endsWith(".mcfunction"))
-      .map(([, v]) => v)
+      .filter(([file]) => file.endsWith(".mcfunction"))
+      .map(([, text]) => text)
       .join("\n");
     expect(out).toContain("advancement grant @s everything");
     expect(out).toContain("advancement grant @s only t:a c");

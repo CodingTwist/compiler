@@ -1,6 +1,6 @@
 // `ctx.wait(time, body)`: runs `body` later, as and at the same entity.
 //
-//   ctx.wait(Time.seconds(2), (c) => c.say("two seconds later, here"));
+//   asCaller.wait(Time.seconds(2), (asCallerLater) => asCallerLater.say("two seconds later, here"));
 import { ASTNode, FunctionNode } from "../ir/node";
 import { CodegenContext, CommandHandler } from "../ir/commandhandler";
 import { generateFunction } from "../ir/generate";
@@ -22,9 +22,9 @@ export class WaitNode extends ASTNode {
 export class WaitHandler extends CommandHandler<WaitNode> {
   type = "wait";
 
-  generate(node: WaitNode, ctx: CodegenContext): void {
+  generate(node: WaitNode, codegen: CodegenContext): void {
     for (const fn of node.fns)
-      generateFunction(fn, ctx.datapack, ctx.dispatcher);
+      generateFunction(fn, codegen.datapack, codegen.dispatcher);
   }
 }
 
@@ -39,14 +39,14 @@ declare module "../frontend/context" {
      * wake later instead of adding a second one. Locals (`ctx.let`) don't carry over: keep per-entity state in
      * an entity score. Costs one objective and one tag per call site.
      */
-    wait(time: TimeValue, body: (ctx: FunctionContext) => void): void;
+    wait(time: TimeValue, body: (asCaller: FunctionContext) => void): void;
   }
 }
 
 FunctionContext.prototype.wait = function (
   this: FunctionContext,
   time: TimeValue,
-  body: (ctx: FunctionContext) => void,
+  body: (asCaller: FunctionContext) => void,
 ): void {
   const root = this.fn.root;
   const ns = root.namespace;
@@ -55,40 +55,40 @@ FunctionContext.prototype.wait = function (
   const name = `helix.wait.${root.name.replace(/[^\w.+-]/g, ".")}.${root.scratch++}`;
   root.objectives.add(name);
   const due = new Objective(name).score(Selector.self());
-  const fn = (suffix: string, build: (c: FunctionContext) => void) => {
-    const f = this.createChildFunction(suffix);
-    f.namespace = ns;
-    runInContext(new FunctionContext(f), build);
-    return f;
+  const fn = (suffix: string, build: (asCaller: FunctionContext) => void) => {
+    const child = this.createChildFunction(suffix);
+    child.namespace = ns;
+    runInContext(new FunctionContext(child), build);
+    return child;
   };
 
-  const wake = fn("wake", (c) => {
-    const now = c.let();
-    c.execute()
+  const wake = fn("wake", (asCaller) => {
+    const now = asCaller.let();
+    asCaller.execute()
       .storeResultScore(now)
-      .run((b) => void b.time().queryGametime());
-    c.execute()
+      .run((asCallerStoring) => void asCallerStoring.time().queryGametime());
+    asCaller.execute()
       .as(Selector.allEntities().tag(name))
       .ifScore(due, "<=", now)
       .at(Selector.self())
-      .run((b) => {
-        Selector.self().tags.remove(name, b);
-        body(b);
+      .run((asTarget) => {
+        Selector.self().tags.remove(name, asTarget);
+        body(asTarget);
       });
   });
   const plain = fn("wait", body);
-  const schedule = (f: FunctionNode) => (c: FunctionContext) =>
-    void c.schedule().functionAppend(FunctionId(`${ns}:${f.name}`), time);
+  const schedule = (target: FunctionNode) => (asCaller: FunctionContext) =>
+    void asCaller.schedule().functionAppend(FunctionId(`${ns}:${target.name}`), time);
 
   this.if(
-    (b) => void b.ifEntity(Selector.self()),
-    (c) => {
-      c.execute()
+    (chain) => void chain.ifEntity(Selector.self()),
+    (asCaller) => {
+      asCaller.execute()
         .storeResultScore(due)
-        .run((b) => void b.time().queryGametime());
-      due.add(time.ticks, c);
-      Selector.self().tags.add(name, c);
-      schedule(wake)(c);
+        .run((asCallerStoring) => void asCallerStoring.time().queryGametime());
+      due.add(time.ticks, asCaller);
+      Selector.self().tags.add(name, asCaller);
+      schedule(wake)(asCaller);
     },
   ).else(schedule(plain));
   this.emit(new WaitNode([wake, plain]));

@@ -2,7 +2,7 @@
 import type { Datapack, FunctionContext } from "@helix-mc/helix";
 import type { Track } from "./track";
 
-export type Emit = (ctx: FunctionContext) => void;
+export type Emit = (asCaller: FunctionContext) => void;
 
 /** The resolved timing of a clip. */
 export interface Resolved {
@@ -33,60 +33,60 @@ export interface ClipState {
 }
 
 /** The tracks that have anything to animate. */
-export function activeTracks(s: ClipState): Track[] {
-  return s.tracks.filter((t) => !t.empty());
+export function activeTracks(clip: ClipState): Track[] {
+  return clip.tracks.filter((track) => !track.empty());
 }
 
 /** Resolve the clip's duration, mode, and frame period (memoised). */
-export function resolve(s: ClipState): Resolved {
-  if (s.resolved) return s.resolved;
-  const tracks = activeTracks(s);
-  if (tracks.length === 0) throw new Error(`Clip "${s.label}" has no tracks.`);
+export function resolve(clip: ClipState): Resolved {
+  if (clip.resolved) return clip.resolved;
+  const tracks = activeTracks(clip);
+  if (tracks.length === 0) throw new Error(`Clip "${clip.label}" has no tracks.`);
 
-  const modes = new Set(tracks.map((t) => t.mode));
+  const modes = new Set(tracks.map((track) => track.mode));
   if (modes.has("smooth") && modes.has("frame")) {
     throw new Error(
-      `Clip "${s.label}" mixes a native-tween track with a baked one - split them ` +
+      `Clip "${clip.label}" mixes a native-tween track with a baked one - split them ` +
         `into separate clips (or a Cutscene).`,
     );
   }
   const mode = modes.has("frame") ? "frame" : "smooth";
 
-  const maxLen = Math.max(0, ...tracks.map((t) => t.length()));
+  const maxLen = Math.max(0, ...tracks.map((track) => track.length()));
   const pureSpinRev = tracks.length === 1 ? tracks[0].revolution() : undefined;
-  let duration = s.durationTicks ?? (maxLen > 0 ? maxLen : (pureSpinRev ?? 20));
+  let duration = clip.durationTicks ?? (maxLen > 0 ? maxLen : (pureSpinRev ?? 20));
   duration = Math.max(duration, maxLen, 1);
 
   // A pure spin can loop one revolution of frames; events need a full bake.
   const cycling =
-    mode === "frame" && pureSpinRev !== undefined && s.events.size === 0;
-  if (s.snapDeg !== undefined && pureSpinRev !== undefined) {
-    duration = snapDuration(s, duration, pureSpinRev);
+    mode === "frame" && pureSpinRev !== undefined && clip.events.size === 0;
+  if (clip.snapDeg !== undefined && pureSpinRev !== undefined) {
+    duration = snapDuration(clip, duration, pureSpinRev);
   }
   const period = cycling ? pureSpinRev! : duration;
   // Events fire inside frames, so they keep one frame per tick.
   const stride =
-    mode === "frame" && s.events.size === 0
-      ? Math.min(...tracks.map((t) => t.stride()))
+    mode === "frame" && clip.events.size === 0
+      ? Math.min(...tracks.map((track) => track.stride()))
       : 1;
-  s.resolved = { duration, mode, period, cycling, stride };
-  return s.resolved;
+  clip.resolved = { duration, mode, period, cycling, stride };
+  return clip.resolved;
 }
 
 /** Adjusts `duration` so a spin's last frame lands on a multiple of `snapDeg`. */
-function snapDuration(s: ClipState, duration: number, N: number): number {
-  const framesPerSnap = (s.snapDeg! * N) / 360;
+function snapDuration(clip: ClipState, duration: number, framesPerRev: number): number {
+  const framesPerSnap = (clip.snapDeg! * framesPerRev) / 360;
   if (
     !Number.isInteger(framesPerSnap) ||
     framesPerSnap <= 0 ||
-    N % framesPerSnap !== 0
+    framesPerRev % framesPerSnap !== 0
   ) {
     throw new Error(
-      `snap(${s.snapDeg}) doesn't divide the spin evenly (${360 / N}°/frame). Use a ` +
+      `snap(${clip.snapDeg}) doesn't divide the spin evenly (${360 / framesPerRev}°/frame). Use a ` +
         `snap that's a multiple of the per-frame step.`,
     );
   }
-  const rest = (((duration - 1) % N) + N) % N;
+  const rest = (((duration - 1) % framesPerRev) + framesPerRev) % framesPerRev;
   const snapped = Math.round(rest / framesPerSnap) * framesPerSnap;
   return Math.max(1, duration + (snapped - rest));
 }

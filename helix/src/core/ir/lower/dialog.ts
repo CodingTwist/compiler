@@ -6,11 +6,11 @@ import { checkGate } from "./data-json";
 import { schemaJson } from "./schema";
 
 /** The dialog file for `def` on `v`. */
-export function dialogJson(def: DialogDef, v: VersionProfile): unknown {
-  checkGate({ since: "1.21.6" }, "a dialog", v);
+export function dialogJson(def: DialogDef, version: VersionProfile): unknown {
+  checkGate({ since: "1.21.6" }, "a dialog", version);
   const what = `dialog minecraft:${def.type}`;
   return {
     type: `minecraft:${def.type}`,
-    ...schemaJson(DIALOGS[def.type], def.args, v, what),
+    ...schemaJson(DIALOGS[def.type], def.args, version, what),
   };
 }

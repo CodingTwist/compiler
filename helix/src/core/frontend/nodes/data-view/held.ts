@@ -33,7 +33,7 @@ const EQUIPMENT: readonly string[] = [
  * `container.<n>`; `write` works on any slot.
  *
  *   const bow = Crossbow.in(Selector.self(), Slot.MAINHAND);
- *   ctx.if(bow.is({ pick: 1 }), () => ...);
+ *   asCaller.if(bow.is({ pick: 1 }), () => ...);
  *   bow.switch("pick", [0, 1, 2], (k) => ...);
  *   bow.edit((data) => data.mag.slot(7).take(1));
  */
@@ -58,24 +58,24 @@ export class HeldData<T extends object> extends ItemSlotRef {
   switch<K extends keyof T & string>(
     key: K,
     values: readonly NonNullable<T[K]>[],
-    body: (value: NonNullable<T[K]>, ctx: FunctionContext) => void,
+    body: (value: NonNullable<T[K]>, asCaller: FunctionContext) => void,
   ): void {
-    const ctx = emitInto(undefined, "HeldData.switch");
+    const asAmbient = emitInto(undefined, "HeldData.switch");
     const [first, ...rest] = values;
     if (first === undefined)
       throw new Error("HeldData.switch: needs at least one value");
-    if (!rest.length) return body(first, ctx);
-    ctx
+    if (!rest.length) return body(first, asAmbient);
+    asAmbient
       .cases(
         rest.map(
-          (v) =>
+          (value) =>
             [
-              this.is({ [key]: v } as DataMatch<T>),
-              (c: FunctionContext) => body(v, c),
+              this.is({ [key]: value } as DataMatch<T>),
+              (asCaller: FunctionContext) => body(value, asCaller),
             ] as const,
         ),
       )
-      .else((c) => body(first, c));
+      .else((asCaller) => body(first, asCaller));
   }
 
   /** Merges `data` into the item's `custom_data`. */
@@ -143,19 +143,19 @@ export class HeldData<T extends object> extends ItemSlotRef {
       this.apply(
         LootFunction.copyCustomData(
           SCRATCH,
-          [...touched].map((k) => [ROOT.child(k), NbtPath("").child(k)]),
+          [...touched].map((key) => [ROOT.child(key), NbtPath("").child(key)]),
         ),
       );
   }
 
   private itemPath(): NbtPath {
     if (this.who instanceof PosValue) {
-      const n = /^container\.(\d+)$/.exec(this.slot)?.[1];
-      if (n === undefined)
+      const index = /^container\.(\d+)$/.exec(this.slot)?.[1];
+      if (index === undefined)
         throw new Error(
           `HeldData: can't read the item in a block's ${this.slot}; only container.<n> has a known path`,
         );
-      return NbtPath("Items").where({ Slot: Byte(Number(n)) });
+      return NbtPath("Items").where({ Slot: Byte(Number(index)) });
     }
     if (!EQUIPMENT.includes(this.slot))
       throw new Error(
@@ -168,9 +168,9 @@ export class HeldData<T extends object> extends ItemSlotRef {
   private read(): void {
     const scratch = emitInto(undefined, "HeldData").storage(SCRATCH);
     scratch.remove(ROOT);
-    const ctx = emitInto(undefined, "HeldData");
+    const asAmbient = emitInto(undefined, "HeldData");
     const holder =
-      this.who instanceof PosValue ? ctx.block(this.who) : this.who.data;
+      this.who instanceof PosValue ? asAmbient.block(this.who) : this.who.data;
     scratch.set(
       ROOT,
       holder.at(

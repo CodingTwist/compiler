@@ -8,60 +8,60 @@ import * as loot from "./loot";
 import * as world from "./world";
 
 /** The condition JSON for `p` on `v`. */
-export function predicateJson(p: Predicate, v: VersionProfile): PredicateJson {
-  const s = p.spec;
-  switch (s.kind) {
+export function predicateJson(predicate: Predicate, version: VersionProfile): PredicateJson {
+  const spec = predicate.spec;
+  switch (spec.kind) {
     case "vanilla":
       return {
-        ...conditionKey(v, s.id),
+        ...conditionKey(version, spec.id),
         ...schemaJson(
-          LOOT_CONDITIONS[s.id],
-          s.args,
-          v,
-          `condition minecraft:${s.id}`,
+          LOOT_CONDITIONS[spec.id],
+          spec.args,
+          version,
+          `condition minecraft:${spec.id}`,
         ),
       } as PredicateJson;
     case "entity":
-      return loot.entity(s.spec, s.who, v);
+      return loot.entity(spec.spec, spec.who, version);
     case "scores":
-      return loot.scores(s.scores, s.who, v);
+      return loot.scores(spec.scores, spec.who, version);
     case "score_value":
-      return world.scoreValue(s.name, s.objective, s.range, v);
+      return world.scoreValue(spec.name, spec.objective, spec.range, version);
     case "block_state":
-      return world.blockState(s.block, s.properties, v);
+      return world.blockState(spec.block, spec.properties, version);
     case "location":
-      return world.location(s.spec, s.offset, v);
+      return world.location(spec.spec, spec.offset, version);
     case "weather":
-      return world.weather(s.spec, v);
+      return world.weather(spec.spec, version);
     case "time_check":
-      return world.timeCheck(s, v);
+      return world.timeCheck(spec, version);
     case "environment_attribute":
-      return world.environmentAttribute(s.attribute, s.value, v);
+      return world.environmentAttribute(spec.attribute, spec.value, version);
     case "random_chance":
-      return world.randomChance(s.chance, v);
+      return world.randomChance(spec.chance, version);
     case "match_tool":
-      return world.matchTool(s.item, v);
+      return world.matchTool(spec.item, version);
     case "killed_by_player":
-      return loot.killedByPlayer(s.inverse, v);
+      return loot.killedByPlayer(spec.inverse, version);
     case "survives_explosion":
-      return loot.survivesExplosion(v);
+      return loot.survivesExplosion(version);
     case "table_bonus":
-      return loot.tableBonus(s.enchantment, s.chances, v);
+      return loot.tableBonus(spec.enchantment, spec.chances, version);
     case "damage_source":
-      return loot.damageSource(s.spec, v);
+      return loot.damageSource(spec.spec, version);
     case "enchantment_active":
-      return loot.enchantmentActive(s.active, v);
+      return loot.enchantmentActive(spec.active, version);
     case "random_chance_with_bonus":
-      return loot.randomChanceWithBonus(s.enchantment, s.chance, s.perLevel, v);
+      return loot.randomChanceWithBonus(spec.enchantment, spec.chance, spec.perLevel, version);
     case "reference":
-      return world.reference(s.ref, v);
+      return world.reference(spec.ref, version);
     case "all_of":
     case "any_of":
       return {
-        ...conditionKey(v, s.kind),
-        terms: s.terms.map((t) => predicateJson(t, v)),
+        ...conditionKey(version, spec.kind),
+        terms: spec.terms.map((term) => predicateJson(term, version)),
       };
     case "inverted":
-      return { ...conditionKey(v, "inverted"), term: predicateJson(s.term, v) };
+      return { ...conditionKey(version, "inverted"), term: predicateJson(spec.term, version) };
   }
 }

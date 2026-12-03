@@ -32,6 +32,6 @@ export function registerItemGiveCommands(
   for (const { name, item } of REGISTRY) {
     dp.root
       .public(`${path}/${name}`)
-      .build((ctx: FunctionContext) => ctx.self.inventory.give(item));
+      .build((asPlayer: FunctionContext) => asPlayer.self.inventory.give(item));
   }
 }

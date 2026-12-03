@@ -11,11 +11,11 @@ function compile(root: new () => object): { tick: string; clock: string } {
   });
   const files = buildDatapack(dp);
   const find = (suffix: string) =>
-    [...files].find(([p]) => p.endsWith(suffix))?.[1] ?? "";
+    [...files].find(([path]) => path.endsWith(suffix))?.[1] ?? "";
   // root tick + each module's own `<name>/tick`
   const tick = [...files]
-    .filter(([p]) => p.endsWith("/tick.mcfunction"))
-    .map(([, b]) => b)
+    .filter(([path]) => path.endsWith("/tick.mcfunction"))
+    .map(([, text]) => text)
     .join("\n");
   return { tick, clock: find("zzzprivate/helix/clock.mcfunction") };
 }
@@ -24,7 +24,7 @@ describe("tick throttling + staggering", () => {
   it("gates a tickEvery module's onTick behind the period counter", () => {
     @Module({ name: "slow", tickEvery: 20 })
     class Slow {
-      onTick(ctx: any) {
+      onTick() {
         Selector.allPlayers().sendMessage("slow");
       }
     }
@@ -40,18 +40,18 @@ describe("tick throttling + staggering", () => {
 
   it("auto-assigns distinct phases to siblings sharing a period", () => {
     @Module({ name: "a", tickEvery: 20 })
-    class A {
-      onTick(ctx: any) {
+    class ModuleA {
+      onTick() {
         Selector.allPlayers().sendMessage("a");
       }
     }
     @Module({ name: "b", tickEvery: 20 })
-    class B {
-      onTick(ctx: any) {
+    class ModuleB {
+      onTick() {
         Selector.allPlayers().sendMessage("b");
       }
     }
-    @Module({ imports: [A, B], name: "root" })
+    @Module({ imports: [ModuleA, ModuleB], name: "root" })
     class Root {}
 
     const { tick } = compile(Root);
@@ -63,7 +63,7 @@ describe("tick throttling + staggering", () => {
   it("leaves an un-throttled module running every tick", () => {
     @Module({ name: "fast" })
     class Fast {
-      onTick(ctx: any) {
+      onTick() {
         Selector.allPlayers().sendMessage("fast");
       }
     }

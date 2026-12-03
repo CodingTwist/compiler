@@ -38,13 +38,13 @@ export class NbtView {
   ) {}
 
   /** The holder the view lives in, in `ctx`. */
-  protected holder(ctx?: FunctionContext): NbtHolder {
-    return new NbtHolder(emitInto(ctx, "NbtView"), this.target);
+  protected holder(asCaller?: FunctionContext): NbtHolder {
+    return new NbtHolder(emitInto(asCaller, "NbtView"), this.target);
   }
 
   /** `data get` of this value times `scale`, as the command's result. @internal */
-  emitGet(ctx: FunctionContext, scale?: number): void {
-    this.holder(ctx).get(this.path, scale);
+  emitGet(asCaller: FunctionContext, scale?: number): void {
+    this.holder(asCaller).get(this.path, scale);
   }
 
   /** The field `key` of this compound. */
@@ -80,28 +80,28 @@ export class NbtView {
 
   /** Holds when the path matches anything. */
   exists(): Detector {
-    return (b) => void this.dataCheck(b, "if");
+    return (chain) => void this.dataCheck(chain, "if");
   }
 
   /** Holds when the path matches nothing. */
   missing(): Detector {
-    return (b) => void this.dataCheck(b, "unless");
+    return (chain) => void this.dataCheck(chain, "unless");
   }
 
-  private dataCheck(b: Parameters<Detector>[0], mode: "if" | "unless"): void {
+  private dataCheck(chain: Parameters<Detector>[0], mode: "if" | "unless"): void {
     const { kind, locator } = this.target;
     if (kind === "storage")
       void (mode === "if"
-        ? b.ifStorageData(locator as Storage, this.path)
-        : b.unlessStorageData(locator as Storage, this.path));
+        ? chain.ifStorageData(locator as Storage, this.path)
+        : chain.unlessStorageData(locator as Storage, this.path));
     else if (kind === "entity")
       void (mode === "if"
-        ? b.ifEntityData(locator as Selector, this.path)
-        : b.unlessEntityData(locator as Selector, this.path));
+        ? chain.ifEntityData(locator as Selector, this.path)
+        : chain.unlessEntityData(locator as Selector, this.path));
     else
       void (mode === "if"
-        ? b.ifBlockData(locator as Pos, this.path)
-        : b.unlessBlockData(locator as Pos, this.path));
+        ? chain.ifBlockData(locator as Pos, this.path)
+        : chain.unlessBlockData(locator as Pos, this.path));
   }
 
   /**
@@ -118,23 +118,23 @@ export class NbtView {
   set(value: ViewSource, opt?: StoreNumType | ScaledSet): this {
     const opts = typeof opt === "object" ? opt : undefined;
     const type = typeof opt === "string" ? opt : opts?.type;
-    const c = emitInto(undefined, "NbtView");
+    const asAmbient = emitInto(undefined, "NbtView");
     if (value instanceof Score) {
-      const t = type ?? this.num ?? (value.scale === 1 ? "int" : "double");
-      this.storeInto(c.execute(), t, (opts?.scale ?? 1) / value.scale).run(
+      const numType = type ?? this.num ?? (value.scale === 1 ? "int" : "double");
+      this.storeInto(asAmbient.execute(), numType, (opts?.scale ?? 1) / value.scale).run(
         () => void value.get(),
       );
       return this;
     }
     if (opts && value instanceof NbtView) {
-      const t = type ?? this.num ?? value.num;
-      if (t === undefined)
+      const numType = type ?? this.num ?? value.num;
+      if (numType === undefined)
         throw new Error(
           "NbtView.set: no known number type to store as; pass { type }",
         );
       const precision = opts.precision ?? 1000;
-      this.storeInto(c.execute(), t, (opts.scale ?? 1) / precision).run((b) =>
-        value.emitGet(b, precision),
+      this.storeInto(asAmbient.execute(), numType, (opts.scale ?? 1) / precision).run((asCaller) =>
+        value.emitGet(asCaller, precision),
       );
       return this;
     }
@@ -155,16 +155,16 @@ export class NbtView {
    *   const y = prey().pos.y.get(Unit.MM);
    */
   get<K extends number = 1>(scale?: K): Score<K> {
-    const c = emitInto(undefined, "NbtView");
-    const n = c.let().scaled((scale ?? 1) as K);
-    return n.set(this);
+    const asAmbient = emitInto(undefined, "NbtView");
+    const score = asAmbient.let().scaled((scale ?? 1) as K);
+    return score.set(this);
   }
 
   /** Adds `n` to a number. */
-  add(n: number): this {
-    const t = this.get();
-    t.add(n);
-    return this.set(t);
+  add(amount: number): this {
+    const score = this.get();
+    score.add(amount);
+    return this.set(score);
   }
 
   /** Turns a number into its text, e.g. for a lore line that shouldn't show the number colour. */
@@ -198,10 +198,10 @@ export class NbtView {
   }
 
   /** Runs `body` when the number is at most `n`. */
-  protected whenAtMost(score: Score, n: number, body: () => void): void {
+  protected whenAtMost(score: Score, max: number, body: () => void): void {
     emitInto(undefined, "NbtView")
       .execute()
-      .ifScoreMatches(score, Range.atMost(n))
+      .ifScoreMatches(score, Range.atMost(max))
       .run(() => body());
   }
 }
@@ -216,11 +216,11 @@ export function fields<V extends NbtView>(
   Child: FieldCtor = view.constructor as FieldCtor,
 ): V {
   return new Proxy(view, {
-    get: (t, key, recv) => {
+    get: (target, key, recv) => {
       // `then` must stay undefined, or awaiting a view would treat it as a promise.
-      if (typeof key !== "string" || key in t || key === "then")
-        return Reflect.get(t, key, recv);
-      return fields(new Child(t.target, t.path.child(key)), Child);
+      if (typeof key !== "string" || key in target || key === "then")
+        return Reflect.get(target, key, recv);
+      return fields(new Child(target.target, target.path.child(key)), Child);
     },
   });
 }

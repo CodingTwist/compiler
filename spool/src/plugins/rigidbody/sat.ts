@@ -21,32 +21,32 @@ interface Box {
 }
 
 /** The body being stepped; its axes are the ones world collision computed. */
-export const ownBox = (s: RigidState): Box => ({
-  centre: s.vector("a.p"),
-  axes: [0, 1, 2].map((k) => s.vector(`h${k}`)),
-  half: s.scalar("a.half"),
+export const ownBox = (state: RigidState): Box => ({
+  centre: state.vector("a.p"),
+  axes: [0, 1, 2].map((face) => state.vector(`h${face}`)),
+  half: state.scalar("a.half"),
   slots: VERTICES,
 });
 
 /** The other body of the pair, copied into scratch. */
-export const otherBox = (s: RigidState): Box => ({
-  centre: s.other.pos,
-  axes: s.other.axes,
-  half: s.other.half,
+export const otherBox = (state: RigidState): Box => ({
+  centre: state.other.pos,
+  axes: state.other.axes,
+  half: state.other.half,
   slots: 2 * VERTICES,
 });
 
-/** Axis `m`: the other body's face axes are 0-2, this body's 3-5. */
-const axisOf = (s: RigidState, m: number) => {
+/** Axis `satAxis`: the other body's face axes are 0-2, this body's 3-5. */
+const axisOf = (state: RigidState, satAxis: number) => {
   const [ref, inc] =
-    m < 3 ? [otherBox(s), ownBox(s)] : [ownBox(s), otherBox(s)];
+    satAxis < 3 ? [otherBox(state), ownBox(state)] : [ownBox(state), otherBox(state)];
   // `dot` is a centre offset times a half edge, so it's in blocks^2.
   return {
     ref,
     inc,
-    k: m % 3,
-    dot: s.scalar(`sat_d${m}`, 1e6),
-    overlap: s.scalar(`sat_o${m}`),
+    face: satAxis % 3,
+    dot: state.scalar(`sat_d${satAxis}`, 1e6),
+    overlap: state.scalar(`sat_o${satAxis}`),
   };
 };
 
@@ -57,116 +57,116 @@ const axisOf = (s: RigidState, m: number) => {
  * ponytail: face axes only, no edge-edge axes; two cubes crossing edge to edge are pushed apart
  * along a face instead of the true edge normal.
  */
-export function findContacts(s: RigidState, ctx: FunctionContext): void {
-  const d = math`${ownBox(s).centre} - ${otherBox(s).centre}`;
-  const best = s.scalar("sat_best");
-  const chosen = s.count("sat_axis");
-  for (let m = 0; m < 6; m++) {
-    const { ref, inc, k, dot, overlap } = axisOf(s, m);
-    const u = ref.axes[k];
-    math`${d} · ${u}`.into(dot);
-    math`${ref.half} + (abs(${inc.axes[0]} · ${u}) + abs(${inc.axes[1]} · ${u}) + abs(${inc.axes[2]} · ${u}) - abs(${dot})) / ${ref.half}`.into(
+export function findContacts(state: RigidState, asBody: FunctionContext): void {
+  const offset = math`${ownBox(state).centre} - ${otherBox(state).centre}`;
+  const best = state.scalar("sat_best");
+  const chosen = state.count("sat_axis");
+  for (let satAxis = 0; satAxis < 6; satAxis++) {
+    const { ref, inc, face, dot, overlap } = axisOf(state, satAxis);
+    const faceAxis = ref.axes[face];
+    math`${offset} · ${faceAxis}`.into(dot);
+    math`${ref.half} + (abs(${inc.axes[0]} · ${faceAxis}) + abs(${inc.axes[1]} · ${faceAxis}) + abs(${inc.axes[2]} · ${faceAxis}) - abs(${dot})) / ${ref.half}`.into(
       overlap,
     );
   }
-  const overlaps = Array.from({ length: 6 }, (_, m) => axisOf(s, m).overlap);
-  ctx.if(and(...overlaps.map((o) => o.greaterThan(0))), (b) => {
-    best.assign(overlaps[0], b);
-    chosen.set(0, b);
-    overlaps.slice(1).forEach((o, n) =>
-      b.if(o.lessThan(best), () => {
-        best.assign(o);
-        chosen.set(n + 1);
+  const overlaps = Array.from({ length: 6 }, (_, satAxis) => axisOf(state, satAxis).overlap);
+  asBody.if(and(...overlaps.map((candidate) => candidate.greaterThan(0))), (asBodyOverlapping) => {
+    best.assign(overlaps[0], asBodyOverlapping);
+    chosen.set(0, asBodyOverlapping);
+    overlaps.slice(1).forEach((candidate, index) =>
+      asBodyOverlapping.if(candidate.lessThan(best), () => {
+        best.assign(candidate);
+        chosen.set(index + 1);
       }),
     );
-    s.fn.pairAxes.forEach((fn, m) => b.if(chosen.equal(m), () => fn.run()));
+    state.fn.pairAxes.forEach((fn, satAxis) => asBodyOverlapping.if(chosen.equal(satAxis), () => fn.run()));
   });
 }
 
 /**
- * Builds `pair/axis_<m>`: contacts along axis `m`. Vertices of the other box that crossed the
+ * Builds `pair/axis_<satAxis>`: contacts along axis `satAxis`. Vertices of the other box that crossed the
  * reference face, and vertices of the reference box inside the other box, both within `slop` of
  * the edges, so boxes stacked edge to edge still touch.
  */
-export function defineAxes(s: RigidState, t: RigidTuning): void {
-  const hits = s.count("pair_hits");
-  const n = s.vector("sat_n");
-  // Records slot `i` at depth `deep`, built once since every axis records the same slots.
+export function defineAxes(state: RigidState, tuning: RigidTuning): void {
+  const hits = state.count("pair_hits");
+  const normal = state.vector("sat_n");
+  // Records `slot` at depth `deep`, built once since every axis records the same slots.
   const recorders = new Map<string, FunctionRef>();
-  const record = (i: number, deep: Score, label: string) => {
-    const key = `pair/hit_${i}_${label}`;
+  const record = (slot: number, deep: Score, label: string) => {
+    const key = `pair/hit_${slot}_${label}`;
     let ref = recorders.get(key);
     if (!ref) {
-      ref = s.dp.createFunction(key);
+      ref = state.dp.createFunction(key);
       ref.build(() => {
-        const c = s.contact(i);
-        c.hit.set(1);
-        c.normal.assign(n);
-        c.depth.assign(deep);
+        const contact = state.contact(slot);
+        contact.hit.set(1);
+        contact.normal.assign(normal);
+        contact.depth.assign(deep);
         hits.add(1);
       });
       recorders.set(key, ref);
     }
     return ref;
   };
-  s.fn.pairAxes.forEach((fn, m) =>
-    fn.build((ctx) => {
-      const { ref, inc, k, dot } = axisOf(s, m);
-      const sign = s.count("sat_sign");
-      const local = s.vector("sat_l");
-      const depth = s.scalar("sat_depth");
+  state.fn.pairAxes.forEach((fn, satAxis) =>
+    fn.build((asBody) => {
+      const { ref, inc, face, dot } = axisOf(state, satAxis);
+      const sign = state.count("sat_sign");
+      const local = state.vector("sat_l");
+      const depth = state.scalar("sat_depth");
       // The normal points from the other body toward this one, whichever box is the reference.
       sign.set(1);
-      ctx.if(dot.lessThan(0), () => sign.set(-1));
-      math`${ref.axes[k]} * ${sign} / ${ref.half}`.into(n);
+      asBody.if(dot.lessThan(0), () => sign.set(-1));
+      math`${ref.axes[face]} * ${sign} / ${ref.half}`.into(normal);
 
-      const hit = (i: number, deep: Score, label: string, extra: Condition[]) =>
-        ctx.if(and(deep.greaterThan(0), ...extra), () =>
-          record(i, deep, label).run(),
+      const hit = (slot: number, deep: Score, label: string, extra: Condition[]) =>
+        asBody.if(and(deep.greaterThan(0), ...extra), () =>
+          record(slot, deep, label).run(),
         );
       // How far inside each face of `box` the local point is, counting `slop` past the edge.
-      const room = s.vector("sat_room");
+      const room = state.vector("sat_room");
       const within = (box: Box) => {
-        const lim = math`${box.half} + ${t.slop}`;
+        const lim = math`${box.half} + ${tuning.slop}`;
         return math`vec(${lim} - abs(${local.x}), ${lim} - abs(${local.y}), ${lim} - abs(${local.z}))`;
       };
 
       for (let j = 0; j < VERTICES; j++) {
         // A vertex of the incident box: how far past the reference face, and inside its rim.
-        const i = inc.slots + j;
-        const p = s.contact(i).point;
-        math`vec((${p} - ${ref.centre}) · ${ref.axes[0]}, (${p} - ${ref.centre}) · ${ref.axes[1]}, (${p} - ${ref.centre}) · ${ref.axes[2]}) / ${ref.half}`.into(
+        const slot = inc.slots + j;
+        const vertex = state.contact(slot).point;
+        math`vec((${vertex} - ${ref.centre}) · ${ref.axes[0]}, (${vertex} - ${ref.centre}) · ${ref.axes[1]}, (${vertex} - ${ref.centre}) · ${ref.axes[2]}) / ${ref.half}`.into(
           local,
         );
         // This body lies along +n from the other, so its vertices cross the other's face going -n.
         const facing =
-          m < 3
-            ? math`${ref.half} - ${local.components[k]} * ${sign}`
-            : math`${ref.half} + ${local.components[k]} * ${sign}`;
+          satAxis < 3
+            ? math`${ref.half} - ${local.components[face]} * ${sign}`
+            : math`${ref.half} + ${local.components[face]} * ${sign}`;
         facing.into(depth);
         within(ref).into(room);
         hit(
-          i,
+          slot,
           depth,
           "crossed",
           [0, 1, 2]
-            .filter((a) => a !== k)
-            .map((a) => room.components[a].atLeast(0)),
+            .filter((side) => side !== face)
+            .map((side) => room.components[side].atLeast(0)),
         );
       }
       for (let j = 0; j < VERTICES; j++) {
         // A vertex of the reference box inside the incident box sinks by the full overlap.
-        const i = ref.slots + j;
-        const p = s.contact(i).point;
-        math`vec((${p} - ${inc.centre}) · ${inc.axes[0]}, (${p} - ${inc.centre}) · ${inc.axes[1]}, (${p} - ${inc.centre}) · ${inc.axes[2]}) / ${inc.half}`.into(
+        const slot = ref.slots + j;
+        const vertex = state.contact(slot).point;
+        math`vec((${vertex} - ${inc.centre}) · ${inc.axes[0]}, (${vertex} - ${inc.centre}) · ${inc.axes[1]}, (${vertex} - ${inc.centre}) · ${inc.axes[2]}) / ${inc.half}`.into(
           local,
         );
         within(inc).into(room);
         hit(
-          i,
-          s.scalar("sat_best"),
+          slot,
+          state.scalar("sat_best"),
           "inside",
-          room.components.map((r) => r.atLeast(0)),
+          room.components.map((slack) => slack.atLeast(0)),
         );
       }
     }),

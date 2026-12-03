@@ -30,12 +30,12 @@ describe("loot and world conditions", () => {
   });
 
   it("renders a damage source with tags and entities", () => {
-    const p = Predicate.damageSource({
+    const predicate = Predicate.damageSource({
       tags: [{ id: "#minecraft:is_fire", expected: true }],
       sourceEntity: { type: EntityType.BLAZE },
       isDirect: false,
     });
-    expect(predicateJson(p, v1_21_4)).toEqual({
+    expect(predicateJson(predicate, v1_21_4)).toEqual({
       condition: "minecraft:damage_source_properties",
       predicate: {
         tags: [{ id: "minecraft:is_fire", expected: true }],
@@ -43,10 +43,10 @@ describe("loot and world conditions", () => {
         is_direct: false,
       },
     });
-    expect(() => predicateJson(p, v1_20_1)).toThrow(
+    expect(() => predicateJson(predicate, v1_20_1)).toThrow(
       "isDirect isn't supported until Minecraft 1.21",
     );
-    expect((predicateJson(p, v26_3) as any).predicate.tags[0].id).toBe(
+    expect((predicateJson(predicate, v26_3) as any).predicate.tags[0].id).toBe(
       "#minecraft:is_fire",
     );
   });

@@ -11,18 +11,18 @@ const MAX_INT = 2147483647;
 export class BossAbilities extends BossFight {
   /** Sums the weights of ready abilities and calls the picker if any are ready. */
   protected rollAbility(
-    ctx: FunctionContext,
+    asBoss: FunctionContext,
     phase: Phase,
     pick: FunctionRef,
   ): void {
     const total = this.score("total");
     total.set(0);
-    for (const a of phase.abilities) {
-      ctx.if(this.cooldown(phase, a).matches(Range.atMost(0)), (ready) =>
-        total.add(a.weight ?? 1, ready),
+    for (const ability of phase.abilities) {
+      asBoss.if(this.cooldown(phase, ability).matches(Range.atMost(0)), (asBossReady) =>
+        total.add(ability.weight ?? 1, asBossReady),
       );
     }
-    ctx.if(total.matches(Range.atLeast(1)), () => pick.run());
+    asBoss.if(total.matches(Range.atLeast(1)), () => pick.run());
   }
 
   /**
@@ -35,31 +35,31 @@ export class BossAbilities extends BossFight {
     const roll = this.score("roll");
     const picked = this.score("pick");
 
-    const tries = phase.abilities.map((a) => {
-      const fire = scope.fn(`${phase.label}/${a.name}`, (ctx) => {
+    const tries = phase.abilities.map((ability) => {
+      const fire = scope.fn(`${phase.label}/${ability.name}`, (asBoss) => {
         picked.set(1);
-        this.cooldown(phase, a).set(a.cooldown);
-        a.body(ctx);
+        this.cooldown(phase, ability).set(ability.cooldown);
+        ability.body(asBoss);
       });
-      return scope.fn(`${phase.label}/try_${a.name}`, (ctx) => {
-        roll.remove(a.weight ?? 1);
-        ctx.if(roll.matches(Range.atMost(0)), () => fire.run());
+      return scope.fn(`${phase.label}/try_${ability.name}`, (asBoss) => {
+        roll.remove(ability.weight ?? 1);
+        asBoss.if(roll.matches(Range.atMost(0)), () => fire.run());
       });
     });
 
-    return scope.fn(`${phase.label}/pick`, (ctx) => {
-      ctx
+    return scope.fn(`${phase.label}/pick`, (asBoss) => {
+      asBoss
         .execute()
         .storeResultScore(roll)
-        .run((b) => b.emit(b.random(0, MAX_INT)));
+        .run((asBossRolling) => asBossRolling.emit(asBossRolling.random(0, MAX_INT)));
       // 1..total; each ability subtracts its weight in `try_*` until the roll hits zero.
-      math`${roll} % ${this.score("total")} + 1`.into(roll, ctx);
+      math`${roll} % ${this.score("total")} + 1`.into(roll, asBoss);
       picked.set(0);
-      phase.abilities.forEach((a, i) => {
-        ctx
+      phase.abilities.forEach((ability, i) => {
+        asBoss
           .execute()
           .ifScoreMatches(picked, Range.exactly(0))
-          .ifScoreMatches(this.cooldown(phase, a), Range.atMost(0))
+          .ifScoreMatches(this.cooldown(phase, ability), Range.atMost(0))
           .run(() => tries[i].run());
       });
     });

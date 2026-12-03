@@ -16,8 +16,8 @@ import { Datapack, v26_2, Pos, Pillager, Item, Enchantment } from "@helix-mc/hel
 
 const dp = new Datapack("mobs", v26_2);
 
-dp.createFunction("battery").build((ctx) => {
-  ctx.summon(
+dp.createFunction("battery").build((asCaller) => {
+  asCaller.summon(
     Pillager({
       persistenceRequired: true,
       tags: ["artillery"],
@@ -38,8 +38,8 @@ Fields take value objects: an equipment slot takes an `Item`, `blockState` takes
 Pass a body as the third argument; it runs as and at the new entity.
 
 ```ts
-ctx.summon(Interaction({ tags: ["box"] }), Pos.rel(0, 1, 0), (c) =>
-  c.say("spawned"),
+asCaller.summon(Interaction({ tags: ["box"] }), Pos.rel(0, 1, 0), (asSummoned) =>
+  asSummoned.say("spawned"),
 );
 ```
 

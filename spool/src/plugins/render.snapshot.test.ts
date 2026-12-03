@@ -24,7 +24,7 @@ it.each([
   dp.ballisticRuntime("fire", { ticks: 40, lead: true });
   dp.report(); // populates dp.files
   const body = [...dp.files.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([left], [right]) => left.localeCompare(right))
     .map(([path, text]) => `=== ${path}\n${text}`)
     .join("\n");
   await expect(body).toMatchFileSnapshot(`__snapshots__/pack.${id}.txt`);

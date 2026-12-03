@@ -33,16 +33,16 @@ function fire(name: string, opts: RuntimeShotOptions = {}): string[] {
  * Re-runs the emitted integer maths, truncation included, to test the pack's real answer.
  */
 function scoreboardVelocity(from: Vec3, to: Vec3, ticks: number): Vec3 {
-  const { A, G } = trajectoryBasis(TNT, ticks);
-  const aFixed = Math.round(A[ticks] * 100);
-  const gFixed = Math.round(G[ticks] * 100);
+  const { dragBasis, gravityBasis } = trajectoryBasis(TNT, ticks);
+  const aFixed = Math.round(dragBasis[ticks] * 100);
+  const gFixed = Math.round(gravityBasis[ticks] * 100);
   const centi = (x: number) => Math.trunc(x * 100); // `data get ... 100`
   return [0, 1, 2].map((axis) => {
-    let s = centi(to[axis]) - centi(from[axis]);
-    if (axis === 1) s -= gFixed;
-    s = Math.trunc((s * 10000) / aFixed); // `*= #v_scale ; /= #a`
-    expect(Math.abs(s)).toBeLessThan(2 ** 31);
-    return s / 10000;
+    let fixed = centi(to[axis]) - centi(from[axis]);
+    if (axis === 1) fixed -= gFixed;
+    fixed = Math.trunc((fixed * 10000) / aFixed); // `*= #v_scale ; /= #a`
+    expect(Math.abs(fixed)).toBeLessThan(2 ** 31);
+    return fixed / 10000;
   }) as unknown as Vec3;
 }
 
@@ -51,45 +51,45 @@ describe("runtime ballistics", () => {
     const lines = fire("fire/live", { ticks: 40 });
     // The basis at tick 40 is baked in as literals; older versions need scratch scores for
     // them.
-    const { A, G } = trajectoryBasis(TNT, 40);
+    const { dragBasis, gravityBasis } = trajectoryBasis(TNT, 40);
     expect(lines).toContain(
-      `scoreboard players set #_t0 ballistics ${Math.round(A[40] * 100)}`,
+      `scoreboard players set #_t0 ballistics ${Math.round(dragBasis[40] * 100)}`,
     );
     expect(lines).toContain(
       "scoreboard players operation #vx ballistics /= #_t0 ballistics",
     );
     expect(lines).toContain("scoreboard players set #_t0 ballistics 10000");
-    // Gravity comes out of the vertical axis before the divide; G(40) is negative.
-    expect(G[40]).toBeLessThan(0);
+    // Gravity comes out of the vertical axis before the divide; gravityBasis(40) is negative.
+    expect(gravityBasis[40]).toBeLessThan(0);
     expect(lines).toContain(
-      `scoreboard players add #vy ballistics ${-Math.round(G[40] * 100)}`,
+      `scoreboard players add #vy ballistics ${-Math.round(gravityBasis[40] * 100)}`,
     );
 
     for (const axis of [0, 1, 2]) {
-      const v = ["#vx", "#vy", "#vz"][axis];
+      const velocity = ["#vx", "#vy", "#vz"][axis];
       // The three `at` reads are grouped under one `at`.
       expect(lines).toContain(
-        `execute store result score ${v} ballistics run data get entity @e[tag=mark,limit=1] Pos[${axis}] 100`,
+        `execute store result score ${velocity} ballistics run data get entity @e[tag=mark,limit=1] Pos[${axis}] 100`,
       );
-      const p = ["#px", "#py", "#pz"][axis];
+      const position = ["#px", "#py", "#pz"][axis];
       expect(lines).toContain(
-        `execute store result score ${p} ballistics run data get entity @e[tag=gun,limit=1] Pos[${axis}] 100`,
+        `execute store result score ${position} ballistics run data get entity @e[tag=gun,limit=1] Pos[${axis}] 100`,
       );
       expect(lines).toContain(
         `execute store result entity @e[tag=art.shot,limit=1,type=minecraft:tnt] Motion[${axis}] double 0.0001 ` +
-          `run scoreboard players get ${v} ballistics`,
+          `run scoreboard players get ${velocity} ballistics`,
       );
     }
     // Summoned at the launcher, fused to airburst on arrival, tagged only long enough
     // to have its Motion written.
     expect(
-      lines.some((l) =>
-        l.startsWith(
+      lines.some((line) =>
+        line.startsWith(
           "execute at @e[tag=gun,limit=1] run summon minecraft:tnt ~ ~ ~ ",
         ),
       ),
     ).toBe(true);
-    expect(lines.some((l) => l.includes("fuse:40s"))).toBe(true);
+    expect(lines.some((line) => line.includes("fuse:40s"))).toBe(true);
     expect(lines).toContain(
       "tag @e[tag=art.shot,limit=1,type=minecraft:tnt] remove art.shot",
     );
@@ -105,7 +105,7 @@ describe("runtime ballistics", () => {
     dp.ballisticRuntime("throw");
     const lines = [...buildDatapack(dp)]
       .flatMap(([, body]) => body.split("\n"))
-      .filter((l) => l.length > 0);
+      .filter((line) => line.length > 0);
     // `at @s` first, so `@p` is the *thrower's* nearest player. The reads share one `at`.
     expect(lines).toContain(
       "execute at @s run function art:zzzprivate/throw/group_0",
@@ -113,7 +113,7 @@ describe("runtime ballistics", () => {
     expect(lines).toContain(
       "execute store result score #vx ballistics run data get entity @p Pos[0] 100",
     );
-    expect(lines.some((l) => l.startsWith("execute at @s run summon"))).toBe(
+    expect(lines.some((line) => line.startsWith("execute at @s run summon"))).toBe(
       true,
     );
   });
@@ -122,18 +122,18 @@ describe("runtime ballistics", () => {
     const dp = new Datapack("art", v1_21_4);
     dp.ballisticRuntime("a", { lead: true, ticks: 30 });
     dp.ballisticRuntime("b", { lead: true, ticks: 60 });
-    const files = [...buildDatapack(dp)].filter(([p]) =>
-      p.endsWith(".mcfunction"),
+    const files = [...buildDatapack(dp)].filter(([file]) =>
+      file.endsWith(".mcfunction"),
     );
     const lines = files
-      .flatMap(([, b]) => b.split("\n"))
-      .filter((l) => l.length > 0);
+      .flatMap(([, text]) => text.split("\n"))
+      .filter((line) => line.length > 0);
 
     // Emitted once, however many shots ask for it.
-    expect(files.filter(([p]) => p.includes("track_targets"))).toHaveLength(1);
+    expect(files.filter(([file]) => file.includes("track_targets"))).toHaveLength(1);
     expect(
-      lines.filter((l) =>
-        l.includes("run function art:zzzplugin/ballistics/track_targets"),
+      lines.filter((line) =>
+        line.includes("run function art:zzzplugin/ballistics/track_targets"),
       ),
     ).toHaveLength(1);
     // Only players under fire are diffed, and firing is what enrols them.
@@ -183,9 +183,9 @@ describe("runtime ballistics", () => {
       [[12.5, 71, -3.5], 20],
       [[300.5, 64, 300.5], 70],
     ] as const) {
-      const v = scoreboardVelocity(from, to as Vec3, ticks);
-      const hit = closestApproach(simulate(from, v, TNT, ticks), to as Vec3);
-      // Quantisation only: centi-block reads, 1e-4 velocities, centi-precision A(n).
+      const velocity = scoreboardVelocity(from, to as Vec3, ticks);
+      const hit = closestApproach(simulate(from, velocity, TNT, ticks), to as Vec3);
+      // Quantisation only: centi-block reads, 1e-4 velocities, centi-precision dragBasis(n).
       expect(hit.distance).toBeLessThan(0.25);
       expect(Math.abs(hit.tick - ticks)).toBeLessThan(1);
     }
@@ -212,7 +212,7 @@ it("a shellFunction callback places the shell and is given the shot's spec", () 
   let seen: unknown;
   dp.ballisticRuntime("throw", {
     ticks: 20,
-    shellFunction: (ctx, spec) => {
+    shellFunction: (asCaller, spec) => {
       seen = spec;
       Selector.allEntities().tag("ammo").limit(1).tags.add(spec.tags![0]);
     },

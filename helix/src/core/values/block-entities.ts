@@ -16,7 +16,7 @@ const warnedSites = new Set<string>();
 function callSite(): string {
   const frames = new Error().stack?.split("\n").slice(1) ?? [];
   const frame = frames.find(
-    (f) => !/[\\/](block-entities|block)\.[jt]s:/.test(f) && /:\d+:\d+/.test(f),
+    (stackLine) => !/[\\/](block-entities|block)\.[jt]s:/.test(stackLine) && /:\d+:\d+/.test(stackLine),
   );
   return frame?.trim().replace(/^at\s+/, "") ?? "<unknown>";
 }

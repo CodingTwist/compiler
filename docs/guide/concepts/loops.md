@@ -4,7 +4,7 @@
 holds.
 
 ```ts
-ctx.repeat(3, (c, i) => Selector.allPlayers().sendMessage([i]));
+asCaller.repeat(3, (_asCallerLoop, i) => Selector.allPlayers().sendMessage([i]));
 ```
 
 | Loop                                        | Runs                                                    |
@@ -44,8 +44,8 @@ import { Datapack, v26_2, Selector } from "@helix-mc/helix";
 
 const dp = new Datapack("flow", v26_2);
 
-dp.createFunction("count").build((ctx) => {
-  ctx.repeat(3, (c, i) => Selector.allPlayers().sendMessage([`pass ${i}`]), {
+dp.createFunction("count").build((asCaller) => {
+  asCaller.repeat(3, (_asCallerLoop, i) => Selector.allPlayers().sendMessage([`pass ${i}`]), {
     unroll: true,
   });
 });
@@ -64,12 +64,12 @@ import { Datapack, v26_2, Detect, Pos, Block, BLOCK_TAGS } from "@helix-mc/helix
 
 const dp = new Datapack("flow", v26_2);
 
-dp.createFunction("look").build((ctx) => {
-  ctx
+dp.createFunction("look").build((asCaller) => {
+  asCaller
     .while(Detect.block(Pos.here(), Block.tag(BLOCK_TAGS.AIR)), () => {}, {
       advance: (e) => e.positioned(Pos.local(0, 0, 0.5)),
     })
-    .else((c) => c.say("hit"));
+    .else((asCallerElse) => asCallerElse.say("hit"));
 });
 ```
 
@@ -83,9 +83,9 @@ import { Datapack, v26_2 } from "@helix-mc/helix";
 const dp = new Datapack("flow", v26_2);
 const applied = dp.objective("solver").score("#applied");
 
-dp.createFunction("solve").build((ctx) => {
+dp.createFunction("solve").build((asCaller) => {
   applied.set(1);
-  ctx.while(applied.equal(1), () => applied.set(0), { max: 4 });
+  asCaller.while(applied.equal(1), () => applied.set(0), { max: 4 });
 });
 ```
 
@@ -102,7 +102,7 @@ as `ctx.while` or `ctx.repeat` so helix can pick the cheapest form.
 const game = StorageData<{ players: { name: string; hp: number }[] }>(
   dp.storage("game"),
 );
-game.players.forEach((c, p) => c.if(p.hp.missing(), () => p.hp.set(20)));
+game.players.forEach((asCaller, player) => asCaller.if(player.hp.missing(), () => player.hp.set(20)));
 ```
 
 ## See also

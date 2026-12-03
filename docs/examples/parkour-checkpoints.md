@@ -43,19 +43,19 @@ function standingOn(pos: Pos) {
 dp.event(
   "plate",
   Trigger.enterBlock(Block.HEAVY_WEIGHTED_PRESSURE_PLATE),
-  (ctx) => {
-    ctx
+  (asPlayer) => {
+    asPlayer
       .if(standingOn(START), () => start.run())
-      .elif(and(standingOn(CHECKPOINT_1), checkpoint.equal(0)), (c) => {
+      .elif(and(standingOn(CHECKPOINT_1), checkpoint.equal(0)), (asCallerElif) => {
         checkpoint.set(1);
-        c.title().actionbar(
+        asCallerElif.title().actionbar(
           Selector.self(),
           Component(text("Checkpoint 1").color(Color.YELLOW)),
         );
       })
-      .elif(and(standingOn(CHECKPOINT_2), checkpoint.equal(1)), (c) => {
+      .elif(and(standingOn(CHECKPOINT_2), checkpoint.equal(1)), (asCallerElif) => {
         checkpoint.set(2);
-        c.title().actionbar(
+        asCallerElif.title().actionbar(
           Selector.self(),
           Component(text("Checkpoint 2").color(Color.YELLOW)),
         );
@@ -120,21 +120,21 @@ export const start = dp.createFunction("start").build(() => {
 });
 
 // Teleports the player back to the last checkpoint they reached.
-export const respawn = dp.createFunction("respawn").build((ctx) => {
-  ctx
-    .if(checkpoint.equal(0), (c) => c.teleport(Selector.self(), START))
-    .elif(checkpoint.equal(1), (c) => c.teleport(Selector.self(), CHECKPOINT_1))
-    .elif(checkpoint.equal(2), (c) =>
-      c.teleport(Selector.self(), CHECKPOINT_2),
+export const respawn = dp.createFunction("respawn").build((asCaller) => {
+  asCaller
+    .if(checkpoint.equal(0), (asCallerIf) => asCallerIf.teleport(Selector.self(), START))
+    .elif(checkpoint.equal(1), (asCallerElif) => asCallerElif.teleport(Selector.self(), CHECKPOINT_1))
+    .elif(checkpoint.equal(2), (asCallerElif) =>
+      asCallerElif.teleport(Selector.self(), CHECKPOINT_2),
     );
 });
 // @filename: finish.ts
 import { Selector, triggerCmd, text, Color, click, hover } from "@helix-mc/helix";
 import { dp, restartObj, checkpoint, timer, best } from "./pack";
 
-export const finish = dp.createFunction("finish").build((ctx) => {
+export const finish = dp.createFunction("finish").build((asCaller) => {
   // First run: no best yet, so take this time.
-  ctx.if(best.atLeast(1), () => best.min(timer)).else(() => best.assign(timer));
+  asCaller.if(best.atLeast(1), () => best.min(timer)).else(() => best.assign(timer));
 
   Selector.self().sendMessage([
     text("Finished in ").color(Color.GREEN),

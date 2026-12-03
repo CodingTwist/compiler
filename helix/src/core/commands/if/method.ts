@@ -21,39 +21,39 @@ declare module "../../frontend/context" {
      *
      * Takes a score check, a {@link Detector}, or `and`/`or`/`not` of them.
      */
-    if(condition: Condition, thenFn: (ctx: FunctionContext) => void): IfBuilder;
+    if(condition: Condition, thenFn: (asCaller: FunctionContext) => void): IfBuilder;
     /**
      * Runs the body of the first case whose condition holds; chain `.else(...)` for when none
      * does. `ctx.if` with an `elif` per case after the first.
      */
     cases(
-      cases: readonly (readonly [Condition, (ctx: FunctionContext) => void])[],
+      cases: readonly (readonly [Condition, (asCaller: FunctionContext) => void])[],
     ): IfBuilder;
   }
 }
 
 /** `c` with its detectors run into clause nodes; they run on a chain that is never emitted. */
 export function resolveCondition(
-  ctx: FunctionContext,
-  c: Condition,
+  asCaller: FunctionContext,
+  cond: Condition,
 ): ExpressionNode {
-  if (typeof c === "function") {
+  if (typeof cond === "function") {
     const chain = new ExecuteNode();
-    c(new ExecuteBuilder(ctx, chain));
+    cond(new ExecuteBuilder(asCaller, chain));
     return new ClausesNode(chain.clauses);
   }
-  if (c instanceof AndNode)
-    return new AndNode(c.conds.map((x) => resolveCondition(ctx, x)));
-  if (c instanceof OrNode)
-    return new OrNode(c.conds.map((x) => resolveCondition(ctx, x)));
-  if (c instanceof NotNode) return new NotNode(resolveCondition(ctx, c.cond));
-  return c;
+  if (cond instanceof AndNode)
+    return new AndNode(cond.conds.map((x) => resolveCondition(asCaller, x)));
+  if (cond instanceof OrNode)
+    return new OrNode(cond.conds.map((x) => resolveCondition(asCaller, x)));
+  if (cond instanceof NotNode) return new NotNode(resolveCondition(asCaller, cond.cond));
+  return cond;
 }
 
 FunctionContext.prototype.if = function (
   this: FunctionContext,
   condition: Condition,
-  thenFn: (ctx: FunctionContext) => void,
+  thenFn: (asCaller: FunctionContext) => void,
 ): IfBuilder {
   // A fully-composed child context over `fn`, carrying this context's version.
   const newChild = (fn: FunctionNode): FunctionContext =>
@@ -86,12 +86,12 @@ FunctionContext.prototype.if = function (
 
 FunctionContext.prototype.cases = function (
   this: FunctionContext,
-  cases: readonly (readonly [Condition, (ctx: FunctionContext) => void])[],
+  cases: readonly (readonly [Condition, (asCaller: FunctionContext) => void])[],
 ): IfBuilder {
   const [first, ...rest] = cases;
   if (!first) throw new Error("cases: needs at least one case");
   return rest.reduce(
-    (b, [cond, fn]) => b.elif(cond, fn),
+    (chain, [cond, fn]) => chain.elif(cond, fn),
     this.if(first[0], first[1]),
   );
 };

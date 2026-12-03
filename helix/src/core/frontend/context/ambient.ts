@@ -22,19 +22,19 @@ export function currentContext(): EmitContext | undefined {
 }
 
 /** True while one of `ctx`'s branches is being built, when writing to `ctx` itself is a mistake. */
-export function isBuildingInside(ctx: EmitContext): boolean {
-  const at = stack.lastIndexOf(ctx);
+export function isBuildingInside(asCaller: EmitContext): boolean {
+  const at = stack.lastIndexOf(asCaller);
   return at !== -1 && at < stack.length - 1;
 }
 
 /** Runs `body` with `ctx` as the current context, then restores the previous one. */
 export function runInContext<T extends EmitContext>(
-  ctx: T,
-  body: (ctx: T) => void,
+  asCaller: T,
+  body: (asInner: T) => void,
 ): void {
-  stack.push(ctx);
+  stack.push(asCaller);
   try {
-    body(ctx);
+    body(asCaller);
   } finally {
     stack.pop();
   }

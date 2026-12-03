@@ -31,12 +31,12 @@ export function groupExecutePrefixes(dp: Datapack): void {
     }
     const sources = dp.sourceMap.get(name);
     const lines = texts.map(
-      (t, i): Line => ({ text: t, source: sources?.[i], info: infos[i] }),
+      (lineText, i): Line => ({ text: lineText, source: sources?.[i], info: infos[i] }),
     );
 
-    let n = 0;
+    let runCount = 0;
     const call = (part: Run): Line[] => {
-      const lead = part.lines.findIndex((l) => !l.info.comment);
+      const lead = part.lines.findIndex((line) => !line.info.comment);
       const body = part.lines.slice(lead);
       const source = body[0].source;
       // The comment above the run stays in the caller, so the child restates it.
@@ -46,31 +46,31 @@ export function groupExecutePrefixes(dp: Datapack): void {
           source: undefined,
           info: COMMENT_LINE,
         });
-      const clauses = part.shared.map((c) => c.text);
+      const clauses = part.shared.map((clause) => clause.text);
       let child: string;
-      do child = privateChild(name, `group_${n++}`, dp.layout);
+      do child = privateChild(name, `group_${runCount++}`, dp.layout);
       while (dp.files.has(child) || dp.inlined.has(child));
 
       dp.files.set(
         child,
         body
-          .map((l) =>
-            l.info.comment ? l.text : withoutClauses(l.text, clauses),
+          .map((line) =>
+            line.info.comment ? line.text : withoutClauses(line.text, clauses),
           )
           .join("\n"),
       );
       dp.lineInfo.set(
         child,
-        body.map((l) =>
-          l.info.comment
-            ? l.info
-            : { ...l.info, clauses: l.info.clauses.slice(clauses.length) },
+        body.map((line) =>
+          line.info.comment
+            ? line.info
+            : { ...line.info, clauses: line.info.clauses.slice(clauses.length) },
         ),
       );
       if (sources)
         dp.sourceMap.set(
           child,
-          body.map((l) => l.source),
+          body.map((line) => line.source),
         );
       queue.push(child);
       const callText = underClauses(clauses, functionCall(dp, child));
@@ -85,21 +85,21 @@ export function groupExecutePrefixes(dp: Datapack): void {
         out.push(
           ...(worthGrouping(part)
             ? call(part)
-            : part.lines.map((l) => l.original ?? l)),
+            : part.lines.map((line) => line.original ?? line)),
         );
       }
     }
-    if (out.length === lines.length && out.every((l, i) => l === lines[i]))
+    if (out.length === lines.length && out.every((line, i) => line === lines[i]))
       continue;
-    dp.files.set(name, out.map((l) => l.text).join("\n"));
+    dp.files.set(name, out.map((line) => line.text).join("\n"));
     dp.lineInfo.set(
       name,
-      out.map((l) => l.info),
+      out.map((line) => line.info),
     );
     if (sources)
       dp.sourceMap.set(
         name,
-        out.map((l) => l.source),
+        out.map((line) => line.source),
       );
   }
 }

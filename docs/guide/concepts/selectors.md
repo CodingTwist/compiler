@@ -46,7 +46,7 @@ import {
 const dp = new Datapack("targets", v26_2);
 const game = dp.objective("game");
 
-dp.createFunction("reward_nearby").build((ctx) => {
+dp.createFunction("reward_nearby").build((asCaller) => {
   const winners = Selector.allPlayers()
     .inGamemode(Gamemode.SURVIVAL)
     .distance(new Range(undefined, 8))
@@ -75,7 +75,7 @@ const dp = new Datapack("targets", v26_2);
 dp.createFunction("warn_creepers").build(() => {
   Selector.allEntities()
     .type(EntityType.CREEPER)
-    .forEach((c) => c.say("hiss"));
+    .forEach((asTarget) => asTarget.say("hiss"));
 });
 ```
 

@@ -6,9 +6,9 @@ import { Selector } from "../../frontend/nodes/selector";
 describe("dp.variable", () => {
   it("names the holder and declares its objective once", () => {
     const dp = new Datapack("p", v1_21_4);
-    const a = dp.variable("door.open");
+    const score = dp.variable("door.open");
     dp.public("f").build(() => {
-      a.set(1);
+      score.set(1);
       dp.variable("door.open").add(2);
     });
     dp.report();
@@ -39,8 +39,8 @@ describe("function groups", () => {
       "door/zzz/slide",
     );
     let child = "";
-    dp.public("door/open").build((ctx) => {
-      child = ctx.createChildFunction("if").name;
+    dp.public("door/open").build((asCaller) => {
+      child = asCaller.createChildFunction("if").name;
     });
     expect(child).toBe("door/zzz/open/if_0");
   });
@@ -74,17 +74,17 @@ describe("function groups", () => {
 describe("control-flow child names", () => {
   it("keeps two builds of one function from sharing a child name", () => {
     const dp = new Datapack("p", v1_21_4);
-    const a = dp.objective("a").score(Selector.self());
+    const score = dp.objective("a").score(Selector.self());
     dp.tick(() =>
       Selector.allPlayers().forEach(() => {
-        a.add(1);
-        a.add(2);
+        score.add(1);
+        score.add(2);
       }),
     );
     dp.tick(() =>
       Selector.allPlayers().forEach(() => {
-        a.add(3);
-        a.add(4);
+        score.add(3);
+        score.add(4);
       }),
     );
     dp.report();

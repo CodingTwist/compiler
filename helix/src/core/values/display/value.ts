@@ -19,9 +19,9 @@ import { asItem, type ItemLike } from "../item/like";
  * A display group: a root plus child members as `Passengers`, each a block or item display,
  * with an optional `interaction` hitbox.
  *
- *   const d = Display(Block.POLISHED_BASALT.state({ axis: "x" }))
+ *   const pillar = Display(Block.POLISHED_BASALT.state({ axis: "x" }))
  *     .add(Block.WAXED_COPPER_BLOCK, { translation: [-0.5, -3.5, -0.5] });
- *   ctx.summon("minecraft:block_display", Pos.rel(0, 10, 0), d);
+ *   asCaller.summon("minecraft:block_display", Pos.rel(0, 10, 0), pillar);
  */
 export class DisplayValue extends DisplayBuilder {
   /** The entity id to summon this with (`ctx.summon(Display.id, ...)`). */
@@ -36,7 +36,7 @@ export class DisplayValue extends DisplayBuilder {
     const [bx, by, bz] = this.boundsSize();
     // ponytail: the box starts at the group origin, since passengers can't be offset.
     // Models not starting at the origin need explicit sizes.
-    this.s.hitbox = {
+    this.state.hitbox = {
       width: width ?? Math.max(bx, bz),
       height: height ?? by,
       response,
@@ -46,7 +46,7 @@ export class DisplayValue extends DisplayBuilder {
 
   /** A selector for the hitbox alone - what an attack-relay reads. */
   hitboxSelector(): Selector {
-    if (!this.s.hitbox)
+    if (!this.state.hitbox)
       throw new Error("Display has no hitbox - call .hitbox() first.");
     return this.nearPos(
       Selector.allEntities()
@@ -66,14 +66,14 @@ export class DisplayValue extends DisplayBuilder {
   }
 
   /** Summon the display at its {@link at} position. */
-  summon(ctx: FunctionContext): void {
+  summon(asCaller: FunctionContext): void {
     const pos = this.getPos();
-    ctx.summon(this.toNbt(), pos instanceof PosValue ? pos : Pos.raw(pos));
+    asCaller.summon(this.toNbt(), pos instanceof PosValue ? pos : Pos.raw(pos));
   }
 
   /** Summons the display only when `cond` holds, e.g. `cog.notExist`. */
-  summonIf(ctx: FunctionContext, cond: EntityCondition): void {
-    ctx.summonIf(cond, this);
+  summonIf(asCaller: FunctionContext, cond: EntityCondition): void {
+    asCaller.summonIf(cond, this);
   }
 
   /** `@e[type=<root type>,tag=<name>_0]` - the root member, typed so the scan skips other entities. */
@@ -108,15 +108,15 @@ export class DisplayValue extends DisplayBuilder {
   }
 
   /** Remove every member of the group: one typed scan for the root, the rest ride it. */
-  kill(ctx?: FunctionContext): void {
-    emitInto(ctx, "kill")
+  kill(asCaller?: FunctionContext): void {
+    emitInto(asCaller, "kill")
       .execute()
       .as(this.rootSelector())
-      .run((c) => {
-        c.execute()
+      .run((asTarget) => {
+        asTarget.execute()
           .on(Relation.PASSENGERS)
-          .run((p) => p.self.kill());
-        c.self.kill();
+          .run((asMember) => asMember.self.kill());
+        asTarget.self.kill();
       });
   }
 
@@ -124,13 +124,13 @@ export class DisplayValue extends DisplayBuilder {
    * Removes every member, riding or not, with one typed `kill` per entity type in the group.
    * For cleanup after a crash or `/reload`, when members may have come off the root.
    */
-  killAll(ctx?: FunctionContext): void {
-    const types = [...new Set(this.members().map((m) => m.content.kind))].map(
+  killAll(asCaller?: FunctionContext): void {
+    const types = [...new Set(this.members().map((child) => child.content.kind))].map(
       entityFor,
     );
-    if (this.s.hitbox) types.push(EntityType.INTERACTION);
+    if (this.state.hitbox) types.push(EntityType.INTERACTION);
     for (const type of types)
-      Selector.allEntities().type(type).tag(this.getName()).kill(ctx);
+      Selector.allEntities().type(type).tag(this.getName()).kill(asCaller);
   }
 
   /**
@@ -138,23 +138,23 @@ export class DisplayValue extends DisplayBuilder {
    * to align with real blocks.
    */
   boundsMin(): Vec3 {
-    const ts = this.members().map((m) => m.transform.translation ?? [0, 0, 0]);
-    return [0, 1, 2].map((a) => Math.min(...ts.map((t) => t[a]))) as Vec3;
+    const ts = this.members().map((child) => child.transform.translation ?? [0, 0, 0]);
+    return [0, 1, 2].map((axis) => Math.min(...ts.map((translation) => translation[axis]))) as Vec3;
   }
 
   /** The model's size in whole blocks per axis, e.g. `[2, 16, 7]`. */
   boundsSize(): Vec3 {
-    const ts = this.members().map((m) => m.transform.translation ?? [0, 0, 0]);
-    return [0, 1, 2].map((a) => {
-      const lo = Math.min(...ts.map((t) => t[a]));
-      const hi = Math.max(...ts.map((t) => t[a]));
+    const ts = this.members().map((child) => child.transform.translation ?? [0, 0, 0]);
+    return [0, 1, 2].map((axis) => {
+      const lo = Math.min(...ts.map((translation) => translation[axis]));
+      const hi = Math.max(...ts.map((translation) => translation[axis]));
       return Math.round(hi - lo) + 1;
     }) as Vec3;
   }
 
   /** The `block_display` NBT to summon, built through the entity schema. */
   toNbt(): IdentifiedEntityNbt {
-    return groupNbt(this.members(), this.s);
+    return groupNbt(this.members(), this.state);
   }
 }
 

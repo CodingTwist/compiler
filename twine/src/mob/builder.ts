@@ -35,19 +35,19 @@ export class MobBuilder<S extends string = never> extends SpoolMobBuilder<S> {
       register: (dp, scope) =>
         mob.register(
           dp,
-          (n, body, o) => scope.fn(n, body, o),
+          (fnName, body, opts) => scope.fn(fnName, body, opts),
           // A mob summoned while its module is off would otherwise walk around with a stalled rig.
-          (ctx, fresh) =>
+          (_asCaller, fresh) =>
             scope
-              .whenOff("freeze_new", (c) => {
-                c.allow("nbt-read", "once per summon, on the new mob only");
-                mob.freeze(c, fresh);
+              .whenOff("freeze_new", (asMob) => {
+                asMob.allow("nbt-read", "once per summon, on the new mob only");
+                mob.freeze(asMob, fresh);
               })
               .run(),
         ),
-      onTick: (ctx: FunctionContext) => mob.tick(ctx),
-      onDisable: (ctx: FunctionContext) => mob.freeze(ctx),
-      onEnable: (ctx: FunctionContext) => mob.thaw(ctx),
+      onTick: (asServer: FunctionContext) => mob.tick(asServer),
+      onDisable: (asCaller: FunctionContext) => mob.freeze(asCaller),
+      onEnable: (asCaller: FunctionContext) => mob.thaw(asCaller),
     };
     // On the shared clock, so each mob's scans get their own phase instead of all firing on one tick.
     every(module, TICKS_PER_SECOND, () => mob.wake.run());

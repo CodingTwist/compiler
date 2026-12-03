@@ -38,53 +38,53 @@ interface LineCost {
  * Approximate: an argument spelled like a keyword (an objective named `in`) counts too.
  */
 function clauseCount(prefix: string): number {
-  const t = splitArgs(prefix);
-  let n = 0;
-  for (let i = 1; i < t.length; i++) {
-    if (!CLAUSES.has(t[i])) continue;
-    if (t[i] === "as" && (t[i - 1] === "positioned" || t[i - 1] === "rotated"))
+  const words = splitArgs(prefix);
+  let count = 0;
+  for (let i = 1; i < words.length; i++) {
+    if (!CLAUSES.has(words[i])) continue;
+    if (words[i] === "as" && (words[i - 1] === "positioned" || words[i - 1] === "rotated"))
       continue;
-    n++;
+    count++;
   }
-  return n;
+  return count;
 }
 
 /** What one line costs, charged like the game: each clause, command and call is 1. */
 function lineCost(line: string, ns: string): LineCost {
   const fnRe = new RegExp(`function ${ns}:([\\w/.\\-]+)`, "g");
-  let s = line.startsWith("$") ? line.slice(1) : line;
+  let rest = line.startsWith("$") ? line.slice(1) : line;
   let cost = 0;
   let guarded = false;
   let calls: string[] = [];
-  if (s.startsWith("execute ")) {
-    const at = s.indexOf(" run ");
-    const prefix = at < 0 ? s : s.slice(0, at);
-    const n = clauseCount(prefix);
-    calls = [...prefix.matchAll(fnRe)].map((m) => m[1]); // `if function`
+  if (rest.startsWith("execute ")) {
+    const at = rest.indexOf(" run ");
+    const prefix = at < 0 ? rest : rest.slice(0, at);
+    const count = clauseCount(prefix);
+    calls = [...prefix.matchAll(fnRe)].map((match) => match[1]); // `if function`
     if (at < 0)
-      return { cost: Math.max(n, 1), calls, schedules: [], exit: "none" };
-    cost += n;
-    guarded = n > 0;
-    s = s.slice(at + 5);
+      return { cost: Math.max(count, 1), calls, schedules: [], exit: "none" };
+    cost += count;
+    guarded = count > 0;
+    rest = rest.slice(at + 5);
   }
   let exits = false;
-  while (s.startsWith("return run ")) {
+  while (rest.startsWith("return run ")) {
     exits = true;
-    s = s.slice("return run ".length);
+    rest = rest.slice("return run ".length);
   }
-  if (/^return\b/.test(s)) exits = true;
+  if (/^return\b/.test(rest)) exits = true;
   const exit = exits ? (guarded ? "guarded" : "always") : "none";
-  if (s.startsWith("schedule ")) {
-    const schedules = s.startsWith("schedule function ")
-      ? [...s.matchAll(fnRe)].map((m) => m[1])
+  if (rest.startsWith("schedule ")) {
+    const schedules = rest.startsWith("schedule function ")
+      ? [...rest.matchAll(fnRe)].map((match) => match[1])
       : [];
     return { cost: cost + 1, calls, schedules, exit };
   }
   // A `function` command costs only the call it makes, which the callee's cost counts.
-  const own = s.startsWith("function ") ? 0 : 1;
+  const own = rest.startsWith("function ") ? 0 : 1;
   return {
     cost: cost + own,
-    calls: [...calls, ...[...s.matchAll(fnRe)].map((m) => m[1])],
+    calls: [...calls, ...[...rest.matchAll(fnRe)].map((match) => match[1])],
     schedules: [],
     exit,
   };
@@ -105,7 +105,7 @@ export function chainLimit(
   for (const [fn, text] of dp.files)
     lines.set(
       fn,
-      indexedCommandLines(text).map(([l, i]) => [l, i, lineCost(l, dp.name)]),
+      indexedCommandLines(text).map(([line, i]) => [line, i, lineCost(line, dp.name)]),
     );
 
   const memo = new Map<string, number>();
@@ -115,16 +115,16 @@ export function chainLimit(
     memo.set(fn, NaN); // in progress: a recursive call adds nothing
     let acc = 1; // the call itself
     let best = 0;
-    for (const [, , l] of lines.get(fn) ?? []) {
-      const c = l.cost + l.calls.reduce((a, callee) => a + cost(callee), 0);
-      if (l.exit === "always") {
-        acc += c;
+    for (const [, , costed] of lines.get(fn) ?? []) {
+      const lineSum = costed.cost + costed.calls.reduce((sum, callee) => sum + cost(callee), 0);
+      if (costed.exit === "always") {
+        acc += lineSum;
         break;
       }
-      if (l.exit === "guarded") {
-        best = Math.max(best, acc + c);
-        acc += l.cost;
-      } else acc += c;
+      if (costed.exit === "guarded") {
+        best = Math.max(best, acc + lineSum);
+        acc += costed.cost;
+      } else acc += lineSum;
     }
     const total = Math.max(best, acc);
     memo.set(fn, total);
@@ -138,9 +138,9 @@ export function chainLimit(
     ...dp.publicNames,
   ]);
   for (const ls of lines.values())
-    for (const [, , l] of ls) {
-      l.calls.forEach((c) => called.add(c));
-      l.schedules.forEach((c) => roots.add(c));
+    for (const [, , costed] of ls) {
+      costed.calls.forEach((callee) => called.add(callee));
+      costed.schedules.forEach((scheduled) => roots.add(scheduled));
     }
   for (const fn of lines.keys()) if (!called.has(fn)) roots.add(fn);
 
@@ -150,7 +150,7 @@ export function chainLimit(
     if (total <= CHAIN_LIMIT) continue;
     const [line, i, heaviest] = lines
       .get(root)!
-      .reduce((a, b) => (lineTotal(b) > lineTotal(a) ? b : a));
+      .reduce((best, next) => (lineTotal(next) > lineTotal(best) ? next : best));
     const via = heaviest.calls.length
       ? `, most of it in ${dp.name}:${heaviest.calls[0]}`
       : "";
@@ -162,7 +162,7 @@ export function chainLimit(
     );
   }
 
-  function lineTotal([, , l]: [string, number, LineCost]): number {
-    return l.cost + l.calls.reduce((a, c) => a + cost(c), 0);
+  function lineTotal([, , costed]: [string, number, LineCost]): number {
+    return costed.cost + costed.calls.reduce((sum, callee) => sum + cost(callee), 0);
   }
 }

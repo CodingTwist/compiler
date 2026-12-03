@@ -16,79 +16,79 @@ const SELF_TAG = "rb.self";
  * after its world contacts are solved, so both kinds of contact are solved together.
  */
 export function collidePairs(
-  s: RigidState,
-  t: RigidTuning,
-  ctx: FunctionContext,
+  state: RigidState,
+  tuning: RigidTuning,
+  asBody: FunctionContext,
 ): void {
-  const self = ctx.self;
+  const self = asBody.self;
   // Cubes can touch while their centres are up to a diagonal apart, plus a tick of movement.
-  const reach = t.maxSize * Math.sqrt(3) + 0.5;
+  const reach = tuning.maxSize * Math.sqrt(3) + 0.5;
   self.tags.add(SELF_TAG);
-  ownBox(s).centre.assign(s.body.pos);
-  ownBox(s).half.assign(s.body.half);
-  ctx
+  ownBox(state).centre.assign(state.body.pos);
+  ownBox(state).half.assign(state.body.half);
+  asBody
     .execute()
-    .at(ctx.self)
-    .as(s.bodies().notTag(SELF_TAG).distance(Range.atMost(reach)))
-    .run(() => s.fn.pair.run());
-  ctx.self.tags.remove(SELF_TAG);
+    .at(asBody.self)
+    .as(state.bodies().notTag(SELF_TAG).distance(Range.atMost(reach)))
+    .run(() => state.fn.pair.run());
+  asBody.self.tags.remove(SELF_TAG);
 }
 
 /**
  * Builds `pair/check` (run as the other body) and `pair/solve` (run back as this body).
  */
-export function definePairs(s: RigidState, t: RigidTuning): void {
-  const o = s.other;
-  const hits = s.count("pair_hits");
-  defineAxes(s, t);
+export function definePairs(state: RigidState, tuning: RigidTuning): void {
+  const other = state.other;
+  const hits = state.count("pair_hits");
+  defineAxes(state, tuning);
 
-  s.fn.pair.build((ctx) => {
-    const { body } = s;
-    o.pos.assign(body.pos);
-    o.vel.assign(body.vel);
-    o.spin.assign(body.spin);
-    o.half.assign(body.half);
-    o.invMass.assign(body.invMass);
-    o.invInertia.assign(body.invInertia);
-    o.sleeping.assign(body.sleeping);
-    o.support.assign(body.support);
-    o.wake.set(0);
-    halfExtents(s, o.axes);
+  state.fn.pair.build((asOther) => {
+    const { body } = state;
+    other.pos.assign(body.pos);
+    other.vel.assign(body.vel);
+    other.spin.assign(body.spin);
+    other.half.assign(body.half);
+    other.invMass.assign(body.invMass);
+    other.invInertia.assign(body.invInertia);
+    other.sleeping.assign(body.sleeping);
+    other.support.assign(body.support);
+    other.wake.set(0);
+    halfExtents(state, other.axes);
     hits.set(0);
 
-    for (let j = 0; j < VERTICES; j++) {
-      const mine = s.contact(VERTICES + j);
-      const theirs = s.contact(2 * VERTICES + j);
-      const [sx, sy, sz] = [j & 1, j & 2, j & 4].map((b) => (b ? 1 : -1));
+    for (let vertex = 0; vertex < VERTICES; vertex++) {
+      const mine = state.contact(VERTICES + vertex);
+      const theirs = state.contact(2 * VERTICES + vertex);
+      const [sx, sy, sz] = [vertex & 1, vertex & 2, vertex & 4].map((bit) => (bit ? 1 : -1));
       mine.hit.set(0);
       theirs.hit.set(0);
-      mine.point.assign(s.contact(j).point);
-      math`${o.pos} + ${sx} * ${o.axes[0]} + ${sy} * ${o.axes[1]} + ${sz} * ${o.axes[2]}`.into(
+      mine.point.assign(state.contact(vertex).point);
+      math`${other.pos} + ${sx} * ${other.axes[0]} + ${sy} * ${other.axes[1]} + ${sz} * ${other.axes[2]}`.into(
         theirs.point,
       );
     }
-    findContacts(s, ctx);
+    findContacts(state, asOther);
 
-    ctx.if(hits.greaterThan(0), (b) => {
+    asOther.if(hits.greaterThan(0), (asOtherTouching) => {
       const me = Selector.allEntities()
         .type(EntityType.ITEM_DISPLAY)
         .tag(SELF_TAG)
         .limit(1);
-      b.execute()
+      asOtherTouching.execute()
         .as(me)
-        .run(() => s.fn.pairSolve.run());
-      body.pos.assign(o.pos, b);
-      body.vel.assign(o.vel, b);
-      body.spin.assign(o.spin, b);
-      b.if(o.wake.equal(1), (d) => wake(s, d));
+        .run(() => state.fn.pairSolve.run());
+      body.pos.assign(other.pos, asOtherTouching);
+      body.vel.assign(other.vel, asOtherTouching);
+      body.spin.assign(other.spin, asOtherTouching);
+      asOtherTouching.if(other.wake.equal(1), (asOtherWoken) => wake(state, asOtherWoken));
     });
   });
 
-  s.fn.pairSolve.build((ctx) => {
-    for (let i = VERTICES; i < 3 * VERTICES; i++) {
-      ctx.if(s.contact(i).hit.equal(1), (b) => prepareContact(s, t, b, i));
+  state.fn.pairSolve.build((asBody) => {
+    for (let slot = VERTICES; slot < 3 * VERTICES; slot++) {
+      asBody.if(state.contact(slot).hit.equal(1), (asBodyHit) => prepareContact(state, tuning, asBodyHit, slot));
     }
-    s.fn.pairPass.run();
-    resolvePairPenetration(s, t, ctx);
+    state.fn.pairPass.run();
+    resolvePairPenetration(state, tuning, asBody);
   });
 }

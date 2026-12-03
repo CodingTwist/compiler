@@ -25,7 +25,7 @@ export interface ModuleScope {
    */
   fn(
     name: string,
-    body: (ctx: FunctionContext) => void,
+    body: (asCaller: FunctionContext) => void,
     opts?: { public?: boolean; dimension?: Dimension },
   ): FunctionRef;
 
@@ -33,7 +33,7 @@ export interface ModuleScope {
    * Creates a private function that runs `body` only while this module, or a module above it, is
    * switched off in game. For things made outside the tick while off, e.g. freezing a new mob.
    */
-  whenOff(name: string, body: (ctx: FunctionContext) => void): FunctionRef;
+  whenOff(name: string, body: (asCaller: FunctionContext) => void): FunctionRef;
 }
 
 /**
@@ -53,16 +53,16 @@ export interface DatapackModule {
   register?(dp: Datapack, scope: ModuleScope): void;
 
   /** Added to the shared `load` function. Always runs; not gated by area flags. */
-  onLoad?(ctx: FunctionContext): void;
+  onLoad?(asServer: FunctionContext): void;
 
   /** Added to the shared tick, but only runs while every `area` ancestor is active. */
-  onTick?(ctx: FunctionContext): void;
+  onTick?(asServer: FunctionContext): void;
 
   /**
    * Runs once when this module's area becomes active, e.g. to summon its entities.
    * Emitted into `<name>/activate`.
    */
-  onActivate?(ctx: FunctionContext): void;
+  onActivate?(asServer: FunctionContext): void;
 
   /**
    * Creates the function `name` in `group` for an `@On({ own: true })` body. Override to apply your
@@ -71,29 +71,29 @@ export interface DatapackModule {
   defineFunction?(
     group: Datapack,
     name: string,
-    body: (ctx: FunctionContext) => void,
+    body: (asCaller: FunctionContext) => void,
   ): FunctionRef;
 
   /**
    * Runs as the player each time they walk into this area (`entrances` triggers only). Emitted
    * into `<name>/enter`; `<name>/place` moves a player in without it.
    */
-  onEnter?(ctx: FunctionContext): void;
+  onEnter?(asPlayer: FunctionContext): void;
 
   /**
    * Runs once when this module's area becomes inactive, e.g. to clean up. Emitted into
    * `<name>/deactivate`.
    */
-  onDeactivate?(ctx: FunctionContext): void;
+  onDeactivate?(asServer: FunctionContext): void;
 
   /**
    * Runs once when this module is switched off in game (`<name>/disable`), e.g. to freeze its
    * entities, since shared plugin ticks may still reach them.
    */
-  onDisable?(ctx: FunctionContext): void;
+  onDisable?(asCaller: FunctionContext): void;
 
   /** Runs once when this module is switched back on (`<name>/enable`), to undo {@link onDisable}. */
-  onEnable?(ctx: FunctionContext): void;
+  onEnable?(asCaller: FunctionContext): void;
 }
 
 /** A class implementing {@link DatapackModule}, decorated with {@link Module}. */

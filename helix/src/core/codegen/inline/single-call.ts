@@ -35,7 +35,7 @@ export function inlineSingleCallFunctions(
     "g",
   );
   for (const text of dp.files.values())
-    for (const m of text.matchAll(readRef)) resultRead.add(m[1]);
+    for (const match of text.matchAll(readRef)) resultRead.add(match[1]);
   const callerOf = new Map<string, string>();
   for (const [name, text] of dp.files)
     for (const line of text.split("\n")) {
@@ -55,8 +55,8 @@ export function inlineSingleCallFunctions(
     )
       continue;
     const lines = body ? body.split("\n") : [];
-    if (lines.some((l) => l.startsWith("$"))) continue;
-    if (lines.some((l) => /\breturn\b/.test(l))) {
+    if (lines.some((line) => line.startsWith("$"))) continue;
+    if (lines.some((line) => /\breturn\b/.test(line))) {
       const callerLines = dp.files.get(caller)!.split("\n");
       const last = callerLines[callerLines.length - 1] === `${call}${name}`;
       if (!last || resultRead.has(caller)) continue;

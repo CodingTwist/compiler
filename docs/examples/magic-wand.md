@@ -17,10 +17,10 @@ import { cast } from "./cast";
 
 const cooldown = dp.objective("wand_cd").score(Selector.self());
 
-dp.event("use_wand", Trigger.usingItem(wand), (ctx) => {
-  ctx
-    .if(cooldown.greaterThan(0), (c) =>
-      c
+dp.event("use_wand", Trigger.usingItem(wand), (asPlayer) => {
+  asPlayer
+    .if(cooldown.greaterThan(0), (asCallerIf) =>
+      asCallerIf
         .title()
         .actionbar(
           Selector.self(),
@@ -57,7 +57,7 @@ export const wand = Item.STICK.named(
   .customData({ smite_wand: true })
   .matchByData();
 
-dp.public("give").build((ctx) => ctx.self.inventory.give(wand));
+dp.public("give").build((asCaller) => asCaller.self.inventory.give(wand));
 // @filename: cast.ts
 import {
   Selector,
@@ -78,18 +78,18 @@ import { dp } from "./pack";
 const undead = EntityType.tag(ENTITY_TYPE_TAGS.UNDEAD);
 
 // Step forward through air until the ray reaches a block or an undead mob (24 blocks max).
-export const cast = dp.createFunction("cast").build((ctx) => {
+export const cast = dp.createFunction("cast").build((asCaller) => {
   const inAir = Detect.block(Pos.here(), Block.tag(BLOCK_TAGS.AIR));
   const noUndeadHere = Detect.noEntity(
     Selector.allEntities().type(undead).distance(Range.atMost(1)),
   );
 
-  ctx
+  asCaller
     .execute()
     .anchored(EntityAnchor.EYES)
     .positioned(Pos.local(0, 0, 0))
-    .run((c) => {
-      c.while(
+    .run((asCallerThere) => {
+      asCallerThere.while(
         and(inAir, noUndeadHere),
         (step) => step.particle(Dust(0xff55ff, 0.8), { count: 1 }),
         { advance: (e) => e.positioned(Pos.local(0, 0, 0.5)), max: 48 },

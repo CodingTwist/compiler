@@ -7,19 +7,19 @@ describe("handSwap", () => {
     const dp = new Datapack("test", v26_3);
     const swap = handSwap(dp.group("wand"), "wand", {
       item: Item.STICK,
-      beforeFlip: (ctx) => {
-        ctx.say("before");
+      beforeFlip: (asPlayer) => {
+        asPlayer.say("before");
         return "tap";
       },
-      onTap: (ctx, before) => ctx.say(before),
-      onChange: (ctx) => ctx.say("change"),
+      onTap: (asPlayer, before) => asPlayer.say(before),
+      onChange: (asPlayer) => asPlayer.say("change"),
     });
     dp.report();
     expect(swap.tag).toBe("wand.in_off");
     const flip = [...dp.files]
-      .find(([k]) => k.endsWith("wand/flip"))![1]
+      .find(([file]) => file.endsWith("wand/flip"))![1]
       .split("\n")
-      .filter((l) => !l.startsWith("#"));
+      .filter((line) => !line.startsWith("#"));
     expect(flip[0]).toBe("say before");
     expect(flip[1]).toBe(
       "item replace entity @s player.cursor from entity @s weapon.mainhand",

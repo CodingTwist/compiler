@@ -35,7 +35,7 @@ import { Datapack, v26_2, Selector, Item } from "@helix-mc/helix";
 
 const dp = new Datapack("welcome", v26_2);
 
-dp.createFunction("greet").build((ctx) => {
+dp.createFunction("greet").build((asCaller) => {
   const players = Selector.allPlayers();
   players.sendMessage("Welcome to the server!");
   players.inventory.give(Item.DIAMOND, 3);

@@ -2,7 +2,7 @@
  * F-key gestures for an item: tapping F flips it straight back to the main hand and runs `onTap`;
  * Sneak + F leaves it in the off hand, where the holder gets `tag` (for gui's `carry({ tag })`).
  *
- *   const swap = handSwap(dp, "wand", { item: Item.STICK, onTap: (ctx) => ... });
+ *   const swap = handSwap(dp, "wand", { item: Item.STICK, onTap: (asPlayer) => ... });
  *
  * The flip parks the main-hand item on the cursor, so it only runs while the cursor is empty.
  * Every body runs as the player. Needs no install.
@@ -16,11 +16,11 @@ export interface HandSwapOptions<B = void> {
   /** The item, as matched in the off hand. */
   readonly item: Item;
   /** Runs before the flip, while the item is still in the off hand. Its result goes to `onTap`. */
-  beforeFlip?(ctx: FunctionContext): B;
+  beforeFlip?(asPlayer: FunctionContext): B;
   /** Runs after the flip, with the item back in the main hand. `before` is what `beforeFlip` returned. */
-  onTap(ctx: FunctionContext, before: B): void;
+  onTap(asPlayer: FunctionContext, before: B): void;
   /** Runs on every inventory change of the item, after the flip and the tag are handled. */
-  onChange?(ctx: FunctionContext): void;
+  onChange?(asPlayer: FunctionContext): void;
 }
 
 export interface HandSwap {
@@ -36,19 +36,19 @@ export function handSwap<B = void>(
   const tag = `${name}.in_off`;
   const self = () => Selector.self();
   const [main, off, cursor] = [Slot.MAINHAND, Slot.OFFHAND, Slot.CURSOR].map(
-    (s) => self().slot(s),
+    (slot) => self().slot(slot),
   );
 
-  const flip = dp.createFunction("flip").build((ctx) => {
-    const before = opts.beforeFlip?.(ctx) as B;
+  const flip = dp.createFunction("flip").build((asPlayer) => {
+    const before = opts.beforeFlip?.(asPlayer) as B;
     cursor.replace(main);
     main.replace(off);
     off.replace(cursor);
     cursor.replace(Item.AIR);
-    opts.onTap(ctx, before);
+    opts.onTap(asPlayer, before);
   });
 
-  itemEvent(dp, `${name}_swap`, Trigger.inventoryChanged(opts.item), (ctx) => {
+  itemEvent(dp, `${name}_swap`, Trigger.inventoryChanged(opts.item), (asPlayer) => {
     // Only a fresh arrival flips back: the tag marks one that stayed.
     const fresh = and(
       off.has(opts.item),
@@ -56,10 +56,10 @@ export function handSwap<B = void>(
       Detect.noEntity(self().predicate(sneakingPredicate(dp))),
       cursor.lacks(Item.ANY),
     );
-    ctx.if(fresh, () => flip.run());
-    ctx.if(off.has(opts.item), () => self().tags.add(tag));
-    ctx.if(off.lacks(opts.item), () => self().tags.remove(tag));
-    opts.onChange?.(ctx);
+    asPlayer.if(fresh, () => flip.run());
+    asPlayer.if(off.has(opts.item), () => self().tags.add(tag));
+    asPlayer.if(off.lacks(opts.item), () => self().tags.remove(tag));
+    opts.onChange?.(asPlayer);
   });
   return { tag };
 }

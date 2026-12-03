@@ -24,12 +24,12 @@ const FLAG_SINCE: Partial<Record<keyof EntityFlags, Since>> = {
 
 /** Id-keyed item matches, for `equipment` and `slots`. */
 function items(
-  m: Record<string, ItemValue | undefined>,
+  slots: Record<string, ItemValue | undefined>,
   version: VersionProfile,
 ): PredicateJson | undefined {
   const out: PredicateJson = {};
-  for (const [k, item] of Object.entries(m)) {
-    if (item) out[k] = itemPredicate(item, version);
+  for (const [slot, item] of Object.entries(slots)) {
+    if (item) out[slot] = itemPredicate(item, version);
   }
   return Object.keys(out).length ? out : undefined;
 }
@@ -69,11 +69,11 @@ export function renderEntitySpec(
   if (spec.team !== undefined) out.team = spec.team;
   if (spec.flags) {
     const flags: PredicateJson = {};
-    for (const [k, val] of Object.entries(spec.flags)) {
+    for (const [key, val] of Object.entries(spec.flags)) {
       if (val === undefined) continue;
-      const from = FLAG_SINCE[k as keyof EntityFlags];
-      if (from) since(version, from, `flag ${k}`);
-      flags[k] = val;
+      const from = FLAG_SINCE[key as keyof EntityFlags];
+      if (from) since(version, from, `flag ${key}`);
+      flags[key] = val;
     }
     if (Object.keys(flags).length) out.flags = flags;
   }
@@ -105,8 +105,8 @@ export function renderEntitySpec(
   if (gate("1.21", "periodicTick", spec.periodicTick))
     out.periodic_tick = spec.periodicTick;
   if (gate("26.2", "entityTags", spec.entityTags)) {
-    const t = spec.entityTags!;
-    out.entity_tags = { any_of: t.anyOf, all_of: t.allOf, none_of: t.noneOf };
+    const tags = spec.entityTags!;
+    out.entity_tags = { any_of: tags.anyOf, all_of: tags.allOf, none_of: tags.noneOf };
   }
   if (gate("1.21.5", "components", spec.components))
     out.components = spec.components;

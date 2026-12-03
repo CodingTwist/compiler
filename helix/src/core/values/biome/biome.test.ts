@@ -30,8 +30,8 @@ const fullBiome = () =>
     .precipitation(true)
     .temperatureModifier(TemperatureModifier.FROZEN)
     .creatureSpawnProbability(0.07)
-    .effects((e) =>
-      e
+    .effects((effects) =>
+      effects
         .skyColor("#78a7ff")
         .fogColor(0xc0d8ff)
         .waterColor("#3f76e4")

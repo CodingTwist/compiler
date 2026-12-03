@@ -20,14 +20,14 @@ interface Reply {
 /** Connects to the agent's bridge on `port`. */
 export async function connect(port: number): Promise<Client> {
   const socket = await new Promise<net.Socket>((resolve, reject) => {
-    const s = net.createConnection({ port, host: "127.0.0.1" }, () =>
-      resolve(s),
+    const connection = net.createConnection({ port, host: "127.0.0.1" }, () =>
+      resolve(connection),
     );
-    s.once("error", reject);
+    connection.once("error", reject);
   });
   socket.setNoDelay(true);
 
-  const waiting = new Map<number, (r: Reply) => void>();
+  const waiting = new Map<number, (reply: Reply) => void>();
   let buffer = "";
   socket.on("data", (chunk) => {
     buffer += chunk.toString("utf8");
@@ -45,9 +45,9 @@ export async function connect(port: number): Promise<Client> {
   let id = 0;
   // The agent answers one request at a time, so they are queued rather than interleaved.
   let chain: Promise<unknown> = Promise.resolve();
-  const settle = (e: Error) => {
+  const settle = (error: Error) => {
     for (const resolve of waiting.values())
-      resolve({ id: -1, ok: false, error: e.message });
+      resolve({ id: -1, ok: false, error: error.message });
     waiting.clear();
   };
   socket.on("error", settle);
@@ -71,10 +71,10 @@ export async function connect(port: number): Promise<Client> {
               ),
             STALL,
           );
-          waiting.set(mine, (r) => {
+          waiting.set(mine, (reply) => {
             clearTimeout(stall);
-            if (r.ok) resolve(r.value);
-            else reject(new Error(`${op}: ${r.error}`));
+            if (reply.ok) resolve(reply.value);
+            else reject(new Error(`${op}: ${reply.error}`));
           });
           socket.write(`${line}\n`);
         });

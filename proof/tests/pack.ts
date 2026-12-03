@@ -59,7 +59,7 @@ export const triggerAdvancements = everyTrigger(dp);
 export const lootSchemas = everyLootSchema(dp);
 export const components = everyComponent(dp);
 const obj = dp.objective(objective);
-const s = (name: string) => obj.score(ScoreTarget(name));
+const scoreOf = (name: string) => obj.score(ScoreTarget(name));
 
 /** A minimal spool mob, so tests can summon one and watch it behave. */
 export const golem = defineMob(Husk({}), Display(Block.STONE))
@@ -67,52 +67,52 @@ export const golem = defineMob(Husk({}), Display(Block.STONE))
   .build("golem");
 golem.register(dp);
 
-dp.createFunction("tick", "tick").build((ctx) => golem.tick(ctx));
-dp.public("wake").build((ctx) => ctx.call(golem.wake));
+dp.createFunction("tick", "tick").build((asServer) => golem.tick(asServer));
+dp.public("wake").build((asCaller) => asCaller.call(golem.wake));
 
 dp.public("compute_float32").build(() => {
-  math`${s("#a")} * 1.5`.into(s("#out"));
+  math`${scoreOf("#a")} * 1.5`.into(scoreOf("#out"));
 });
 
-dp.public("compute_overflow").build((ctx) => {
-  ctx
+dp.public("compute_overflow").build((asCaller) => {
+  asCaller
     .execute()
-    .storeResultScore(s("#out"))
-    .run((c) =>
-      c.compute().defaultInteger(i.mul(i.score(s("#big")), i.score(s("#big")))),
+    .storeResultScore(scoreOf("#out"))
+    .run((asCallerStoring) =>
+      asCallerStoring.compute().defaultInteger(i.mul(i.score(scoreOf("#big")), i.score(scoreOf("#big")))),
     );
 });
 
 // A score read twice, so the build writes it as a registered provider and the line names it.
 dp.public("compute_interned").build(() => {
-  math`${s("#r")} * ${s("#r")} * 0.5 + ${s("#q")}`.into(s("#out"));
+  math`${scoreOf("#r")} * ${scoreOf("#r")} * 0.5 + ${scoreOf("#q")}`.into(scoreOf("#out"));
 });
 
 // Chains of known cost, to check where the game stops one against helix's Sim.
-const n = s("#n");
+const tally = scoreOf("#n");
 const add5 = dp.createFunction("chain/add5").build(() => {
-  for (let k = 0; k < 5; k++) n.add(1);
+  for (let step = 0; step < 5; step++) tally.add(1);
 });
 dp.public("chain/plain").build(() => {
-  for (let k = 0; k < 20; k++) n.add(1);
+  for (let step = 0; step < 20; step++) tally.add(1);
 });
-dp.public("chain/guarded").build((ctx) => {
-  for (let k = 0; k < 20; k++)
-    ctx
+dp.public("chain/guarded").build((asCaller) => {
+  for (let step = 0; step < 20; step++)
+    asCaller
       .execute()
-      .ifScoreMatches(n, Range.atLeast(0))
-      .run(() => n.add(1));
+      .ifScoreMatches(tally, Range.atLeast(0))
+      .run(() => tally.add(1));
 });
-dp.public("chain/nested").build((ctx) => {
-  for (let k = 0; k < 5; k++) ctx.call(add5);
+dp.public("chain/nested").build((asCaller) => {
+  for (let step = 0; step < 5; step++) asCaller.call(add5);
 });
 const forked = Selector.allEntities().type(EntityType.MARKER).tag("proof.fork");
-dp.public("chain/forked").build((ctx) => {
-  for (let k = 0; k < 5; k++)
-    ctx
+dp.public("chain/forked").build((asCaller) => {
+  for (let step = 0; step < 5; step++)
+    asCaller
       .execute()
       .as(forked)
-      .run(() => n.add(1));
+      .run(() => tally.add(1));
 });
 
 /** A spool GUI: a crossbow socket, a mod socket, an output and a button. */
@@ -138,23 +138,23 @@ const bench = dp.gui("bench", {
     ping: {
       at: 24,
       button: Item.BARRIER,
-      onClick: (ctx) => void ctx.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK),
+      onClick: (asCaller) => void asCaller.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK),
     },
   },
-  preview: (ctx, s, host) => {
-    host.slot(s.out).replace(host.slot(s.base));
-    ctx.if(host.slot(s.mod).has(modItem), () =>
-      host.slot(s.out).modify(multishot),
+  preview: (asCaller, slots, host) => {
+    host.slot(slots.out).replace(host.slot(slots.base));
+    asCaller.if(host.slot(slots.mod).has(modItem), () =>
+      host.slot(slots.out).modify(multishot),
     );
     // Marks whoever has it open, which the test reads back.
-    host.viewers(ctx, (v) => v.tag().add(Selector.self(), "gui.viewing"));
+    host.viewers(asCaller, (asViewer) => asViewer.tag().add(Selector.self(), "gui.viewing"));
   },
 });
-dp.public("gui/place").build((ctx) => bench.place(ctx));
+dp.public("gui/place").build((asCaller) => bench.place(asCaller));
 // What the empty placer leaves: a barrel whose only data is the item's custom data.
 dp.public("gui/place_empty").build(
-  (ctx) =>
-    void ctx.setblock(
+  (asCaller) =>
+    void asCaller.setblock(
       Pos.here(),
       Block("minecraft:barrel").data(
         Barrel({
@@ -164,7 +164,7 @@ dp.public("gui/place_empty").build(
     ),
 );
 dp.public("gui/break").build(
-  (ctx) => void ctx.setblock(Pos.here(), Block.AIR).destroy(),
+  (asCaller) => void asCaller.setblock(Pos.here(), Block.AIR).destroy(),
 );
 const unmultishot = dp.itemModifier(
   "gui_unmultishot",
@@ -207,7 +207,7 @@ function crossbow(): void {
   dp.createFunction("scope_tick", "tick").build(
     scope(dp, mods.get("scope"), mag, crossbowLooks(dp, mods)),
   );
-  dp.public("gui/give_fire").build((ctx) =>
+  dp.public("gui/give_fire").build((asCaller) =>
     Selector.nearest().inventory.give(AMMO[1].item, 4),
   );
   // An unloaded crossbow in the off hand opens the bench on itself: multishot shows as the mod.
@@ -216,35 +216,35 @@ function crossbow(): void {
     edit: {
       show: "base",
       slots: mag.slots,
-      load: (ctx, host, held) => {
-        ctx.if(held.who.slot(held.slot).has(multishotCrossbow), () =>
+      load: (asCaller, host, held) => {
+        asCaller.if(held.who.slot(held.slot).has(multishotCrossbow), () =>
           host.slot(bench.slots.mod).replace(modItem),
         );
-        mag.load(ctx, host, held);
+        mag.load(asCaller, host, held);
       },
-      save: (ctx, host, held) => {
-        mag.save(ctx, host, held);
+      save: (asCaller, host, held) => {
+        mag.save(asCaller, host, held);
         const item = held.who.slot(held.slot);
         const mod = host.slot(bench.slots.mod);
-        ctx.if(and(item.lacks(multishotCrossbow), mod.has(modItem)), () =>
+        asCaller.if(and(item.lacks(multishotCrossbow), mod.has(modItem)), () =>
           item.modify(multishot),
         );
-        ctx.if(and(item.has(multishotCrossbow), mod.lacks(modItem)), () =>
+        asCaller.if(and(item.has(multishotCrossbow), mod.lacks(modItem)), () =>
           item.modify(unmultishot),
         );
       },
     },
   });
 }
-dp.public("gui/give_mod").build((ctx) =>
+dp.public("gui/give_mod").build((asCaller) =>
   Selector.self().inventory.give(modItem),
 );
 // A sub-predicate in `execute if items`: marks the block below when slot 11 holds a multishot crossbow.
-dp.public("gui/mark_multishot").build((ctx) =>
-  ctx
+dp.public("gui/mark_multishot").build((asCaller) =>
+  asCaller
     .execute()
     .ifItemsBlock(here, "container.11", multishotCrossbow)
-    .run((b) => void b.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK)),
+    .run((asCallerIf) => void asCallerIf.setblock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK)),
 );
 
 /**
@@ -267,14 +267,14 @@ const editStick = (cores: number[]) =>
     })
     .customData({
       slots: 1,
-      cores: cores.map((n) => ({
-        Slot: Byte(n),
+      cores: cores.map((slot) => ({
+        Slot: Byte(slot),
         id: "minecraft:iron_nugget",
         count: 1,
       })),
     });
-const opens = (n: number) =>
-  editSlots.score(Selector.self()).matches(Range.atLeast(n));
+const opens = (count: number) =>
+  editSlots.score(Selector.self()).matches(Range.atLeast(count));
 const editor = dp.gui("editor", {
   title: "Editor",
   filler: Item.LIGHT_GRAY_STAINED_GLASS_PANE.hideTooltip(),
@@ -286,33 +286,33 @@ const editor = dp.gui("editor", {
   },
   edit: {
     show: "stick",
-    load: (ctx) =>
-      EditStick.in(here, Slot.container(10)).view((d) => {
-        editSlots.score(Selector.self()).assign(d.slots.get());
-        ctx.block(here).items().append(d.cores);
+    load: (asCaller) =>
+      EditStick.in(here, Slot.container(10)).view((data) => {
+        editSlots.score(Selector.self()).assign(data.slots.get());
+        asCaller.block(here).items().append(data.cores);
       }),
-    save: (ctx) =>
+    save: (asCaller) =>
       EditStick.in(here, Slot.container(10)).edit(
-        (d) =>
-          void d.cores
+        (data) =>
+          void data.cores
             .clear()
             .append(
-              ctx.block(here).items().where({ id: "minecraft:iron_nugget" }),
+              asCaller.block(here).items().where({ id: "minecraft:iron_nugget" }),
             ),
       ),
     unload: (_ctx, held) =>
-      EditStick.in(held.who, held.slot).write((d) => void d.cores.clear()),
+      EditStick.in(held.who, held.slot).write((data) => void data.cores.clear()),
     onLeave: () => void editSlots.score(Selector.self()).set(0),
   },
 });
 // Placed, then opened: the open state only comes from a player, so the block is set again with it.
-dp.public("gui/edit_place").build((ctx) => {
-  editor.place(ctx);
-  const keep = ctx.storage(Id("proof:edit"));
-  keep.set(NbtPath("items"), ctx.block(here).at(NbtPath("Items")));
-  ctx.setblock(here, Block("minecraft:barrel").state({ open: "true" }));
-  ctx.block(here).set(NbtPath("Items"), keep.at(NbtPath("items")));
-  ctx.call(dp.functionRef("zzzplugin/gui/hit")!);
+dp.public("gui/edit_place").build((asCaller) => {
+  editor.place(asCaller);
+  const keep = asCaller.storage(Id("proof:edit"));
+  keep.set(NbtPath("items"), asCaller.block(here).at(NbtPath("Items")));
+  asCaller.setblock(here, Block("minecraft:barrel").state({ open: "true" }));
+  asCaller.block(here).set(NbtPath("Items"), keep.at(NbtPath("items")));
+  asCaller.call(dp.functionRef("zzzplugin/gui/hit")!);
 });
 dp.public("gui/edit_put").build(
   () => void here.slot(Slot.container(10)).replace(editStick([3])),
@@ -321,13 +321,13 @@ dp.public("gui/edit_put").build(
 /** A twine module that counts its own ticks, so tests can switch it off and on in game. */
 export const counter = defineModule(
   { name: "counter" },
-  { onTick: () => s("#ticked").add(1) },
+  { onTick: () => scoreOf("#ticked").add(1) },
 );
 // Every arrow but the first (vanilla's) is a twine item, so a module; the parts register on the root pack.
 const crossbowModule = defineModule(
   {
     name: "crossbow",
-    imports: AMMO.slice(1).map((a) => a.constructor as ModuleRef),
+    imports: AMMO.slice(1).map((ammo) => ammo.constructor as ModuleRef),
   },
   { register: () => crossbow() },
 );
@@ -341,24 +341,24 @@ export const scrap = Item.RECOVERY_COMPASS.model("minecraft:ancient_debris")
   .itemName("Scrap")
   .customData({ smithed: { id: "proof:scrap" } })
   .matchByData();
-const furnaceWith = (input: Item) => (ctx: FunctionContext) => {
-  ctx.setblock(here, Block("minecraft:air"));
-  ctx.setblock(here, Block("minecraft:furnace"));
+const furnaceWith = (input: Item) => (asCaller: FunctionContext) => {
+  asCaller.setblock(here, Block("minecraft:air"));
+  asCaller.setblock(here, Block("minecraft:furnace"));
   here.slot(Slot.container(0)).replace(input);
   here.slot(Slot.container(1)).replace(Item.COAL);
 };
 // Renamed, to check the match ignores everything but the id.
 dp.public("scrap/smelt").build(furnaceWith(scrap.copy().named("Junk")));
 dp.public("scrap/smelt_debris").build(furnaceWith(Item.ANCIENT_DEBRIS));
-dp.public("scrap/check").build((ctx) => {
-  s("#scrap").set(0);
-  s("#smelted").set(0);
-  ctx.if(
+dp.public("scrap/check").build((asCaller) => {
+  scoreOf("#scrap").set(0);
+  scoreOf("#smelted").set(0);
+  asCaller.if(
     here.slot(Slot.container(0)).has(scrap),
-    () => void s("#scrap").set(1),
+    () => void scoreOf("#scrap").set(1),
   );
-  ctx.if(
+  asCaller.if(
     here.slot(Slot.container(2)).has(Item.NETHERITE_SCRAP),
-    () => void s("#smelted").set(1),
+    () => void scoreOf("#smelted").set(1),
   );
 });

@@ -18,7 +18,7 @@ import { moduleFn } from "../src/core/module-fn";
 /** Render a function node's body to joined command text. */
 function bodyOf(dp: Datapack, name: string): string {
   const all = buildDatapack(dp);
-  return [...all].find(([p]) => p.endsWith(`/${name}.mcfunction`))?.[1] ?? "";
+  return [...all].find(([path]) => path.endsWith(`/${name}.mcfunction`))?.[1] ?? "";
 }
 
 /** Compile a root module in-memory and join all generated files for matching. */
@@ -30,12 +30,12 @@ function compileRoot(
   const files = buildDatapack(dp);
   // root tick + each module's own `<name>/tick`
   const tick = [...files]
-    .filter(([p]) => p.endsWith("/tick.mcfunction"))
-    .map(([, b]) => b)
+    .filter(([path]) => path.endsWith("/tick.mcfunction"))
+    .map(([, text]) => text)
     .join("\n");
   const rootTick =
-    [...files].find(([p]) =>
-      /^data\/[^/]+\/[^/]+\/tick\.mcfunction$/.test(p),
+    [...files].find(([path]) =>
+      /^data\/[^/]+\/[^/]+\/tick\.mcfunction$/.test(path),
     )?.[1] ?? "";
   return { files, all: [...files.values()].join("\n"), tick, root: rootTick };
 }
@@ -44,7 +44,7 @@ describe("area gating", () => {
   it("gates an area module's tick behind its active flag", () => {
     @Module({ name: "zone", area: true })
     class Zone {
-      onTick(ctx: any) {
+      onTick() {
         Selector.allPlayers().sendMessage("tick");
       }
     }
@@ -55,17 +55,17 @@ describe("area gating", () => {
 
     expect(tick).toContain("if score #zone active matches 1");
     expect(
-      [...files.keys()].some((p) => p.endsWith("zone/activate.mcfunction")),
+      [...files.keys()].some((path) => path.endsWith("zone/activate.mcfunction")),
     ).toBe(true);
     expect(
-      [...files.keys()].some((p) => p.endsWith("zone/deactivate.mcfunction")),
+      [...files.keys()].some((path) => path.endsWith("zone/deactivate.mcfunction")),
     ).toBe(true);
   });
 
   it("does not gate a plain (non-area) module", () => {
     @Module({ name: "plain" })
     class Plain {
-      onLoad(ctx: any) {
+      onLoad() {
         Selector.allPlayers().sendMessage("hello");
       }
     }
@@ -75,7 +75,7 @@ describe("area gating", () => {
     const { all, files } = compileRoot(Root);
 
     expect(all).not.toContain("#plain active");
-    expect([...files.keys()].some((p) => p.includes("plain/activate"))).toBe(
+    expect([...files.keys()].some((path) => path.includes("plain/activate"))).toBe(
       false,
     );
   });
@@ -83,7 +83,7 @@ describe("area gating", () => {
   it("nests a child's tick inside its parent area's guard (one check skips the subtree)", () => {
     @Module({ name: "sensor" })
     class Sensor {
-      onTick(ctx: any) {
+      onTick() {
         Selector.allPlayers().sendMessage("near-check");
       }
     }
@@ -103,7 +103,7 @@ describe("tick consolidation", () => {
   it("leaves minecraft:tick with only the framework-owned tick entry", () => {
     @Module({ name: "mover" })
     class Mover {
-      onTick(ctx: any) {
+      onTick() {
         Selector.allPlayers().sendMessage("move");
       }
     }
@@ -116,15 +116,15 @@ describe("tick consolidation", () => {
 
   it("reparents self-tagged tick functions through the root tick body, idempotently", () => {
     const dp = new Datapack("test", v1_20_4);
-    dp.public("foo", "tick").build((c) => c.say("foo"));
-    dp.public("bar", "tick").build((c) => c.say("bar"));
+    dp.public("foo", "tick").build((asCaller) => asCaller.say("foo"));
+    dp.public("bar", "tick").build((asCaller) => asCaller.say("bar"));
 
     consolidateTick(dp);
     expect([...(dp.tags.get("tick") ?? [])]).toEqual(["tick"]);
 
     // Re-running after a late addition sweeps only the newcomer; foo/bar, already
     // reparented, are gone from the tag so they aren't dispatched twice.
-    dp.public("baz", "tick").build((c) => c.say("baz"));
+    dp.public("baz", "tick").build((asCaller) => asCaller.say("baz"));
     consolidateTick(dp);
     expect([...(dp.tags.get("tick") ?? [])]).toEqual(["tick"]);
 
@@ -142,14 +142,14 @@ describe("module-owned ticks", () => {
   const usePlugin = (dp: Datapack) => {
     const home = dp.root.plugin("fake");
     if (!dp.functionRef(home.functionName("tick")))
-      home.createFunction("tick", "tick").build((c) => c.say("plugin"));
+      home.createFunction("tick", "tick").build((asCaller) => asCaller.say("plugin"));
   };
 
   it("gates a tick function a module adds in its own group", () => {
     @Module({ name: "phys" })
     class Phys {
       register(dp: Datapack) {
-        dp.createFunction("raw", "tick").build((c) => c.say("raw"));
+        dp.createFunction("raw", "tick").build((asCaller) => asCaller.say("raw"));
       }
     }
     @Module({ name: "zone", area: true, imports: [Phys] })
@@ -170,7 +170,7 @@ describe("module-owned ticks", () => {
         dp.root
           .group("door/lobby")
           .createFunction("watch", "tick")
-          .build((c) => c.say("watch"));
+          .build((asCaller) => asCaller.say("watch"));
       }
     }
     @Module({ name: "zone", area: true, imports: [Door] })
@@ -188,10 +188,10 @@ describe("module-owned ticks", () => {
     @Module({ name: "phys" })
     class Phys {
       register(dp: Datapack) {
-        dp.createFunction("tick", "tick").build((c) => c.say("own"));
+        dp.createFunction("tick", "tick").build((asCaller) => asCaller.say("own"));
       }
-      onTick(ctx: any) {
-        ctx.say("hook");
+      onTick(asCaller: any) {
+        asCaller.say("hook");
       }
     }
     @Module({ name: "root", imports: [Phys] })
@@ -231,26 +231,26 @@ describe("module-owned ticks", () => {
 
   it("runs a shared plugin's tick once while any user is on", () => {
     @Module({ name: "a" })
-    class A {
+    class ModuleA {
       register(dp: Datapack) {
         usePlugin(dp);
       }
     }
     @Module({ name: "b" })
-    class B {
+    class ModuleB {
       register(dp: Datapack) {
         usePlugin(dp);
       }
     }
-    @Module({ name: "za", area: true, imports: [A] })
+    @Module({ name: "za", area: true, imports: [ModuleA] })
     class Za {}
-    @Module({ name: "zb", area: true, imports: [B] })
+    @Module({ name: "zb", area: true, imports: [ModuleB] })
     class Zb {}
     @Module({ name: "root", imports: [Za, Zb] })
     class Root {}
 
     const { root, all } = compileRoot(Root);
-    expect(root.split("\n").find((l) => l && !l.startsWith("#"))).toBe(
+    expect(root.split("\n").find((line) => line && !line.startsWith("#"))).toBe(
       "scoreboard players set #fake twine.ran 0",
     );
     const once =
@@ -290,8 +290,8 @@ describe("module-owned ticks", () => {
   it("leaves helix's clock in the root tick", () => {
     @Module({ name: "slow", area: true, tickEvery: 20 })
     class Slow {
-      onTick(ctx: any) {
-        ctx.say("slow");
+      onTick(asCaller: any) {
+        asCaller.say("slow");
       }
       register(dp: Datapack) {
         dp.timing.phaseGate(dp, 20, 0);
@@ -309,8 +309,8 @@ describe("in-game switches", () => {
   it("gives every ticking module disable/enable and checks it before its tick", () => {
     @Module({ name: "mover" })
     class Mover {
-      onTick(ctx: any) {
-        ctx.say("move");
+      onTick(asCaller: any) {
+        asCaller.say("move");
       }
     }
     @Module({ name: "quiet" })
@@ -338,8 +338,8 @@ describe("in-game switches", () => {
   it("gives a module that only forwards to one child that child's switch", () => {
     @Module({ name: "blade" })
     class Blade {
-      onTick(ctx: any) {
-        ctx.say("spin");
+      onTick(asCaller: any) {
+        asCaller.say("spin");
       }
     }
     @Module({ name: "blade_demo", imports: [Blade] })
@@ -361,11 +361,11 @@ describe("in-game switches", () => {
   it("runs onDisable / onEnable once per switch, even on a module that doesn't tick", () => {
     @Module({ name: "held" })
     class Held {
-      onDisable(ctx: any) {
-        ctx.say("frozen");
+      onDisable(asCaller: any) {
+        asCaller.say("frozen");
       }
-      onEnable(ctx: any) {
-        ctx.say("thawed");
+      onEnable(asCaller: any) {
+        asCaller.say("thawed");
       }
     }
     @Module({ name: "root", imports: [Held] })
@@ -383,17 +383,17 @@ describe("in-game switches", () => {
   it("runs the hooks of every module below a disabled parent, unless a module above is already off", () => {
     @Module({ name: "held" })
     class Held {
-      onDisable(ctx: any) {
-        ctx.say("frozen");
+      onDisable(asCaller: any) {
+        asCaller.say("frozen");
       }
-      onEnable(ctx: any) {
-        ctx.say("thawed");
+      onEnable(asCaller: any) {
+        asCaller.say("thawed");
       }
     }
     @Module({ name: "spin" })
     class Spin {
-      onTick(ctx: any) {
-        ctx.say("spin");
+      onTick(asCaller: any) {
+        asCaller.say("spin");
       }
     }
     @Module({ name: "group", imports: [Held, Spin] })
@@ -426,7 +426,7 @@ describe("in-game switches", () => {
         dp.event(
           "punch",
           Trigger.playerHurtEntityMatching({ type: "minecraft:interaction" }),
-          (ctx) => ctx.say("hit"),
+          (asCaller) => asCaller.say("hit"),
         );
       }
     }
@@ -456,7 +456,7 @@ describe("in-game switches", () => {
         dp.event(
           "punch",
           Trigger.playerHurtEntityMatching({ type: "minecraft:interaction" }),
-          (ctx) => ctx.say("hit"),
+          (asCaller) => asCaller.say("hit"),
         );
       }
     }
@@ -499,8 +499,8 @@ describe("in-game switches", () => {
       },
     })
     class Zone {
-      onTick(ctx: any) {
-        ctx.say("in");
+      onTick(asCaller: any) {
+        asCaller.say("in");
       }
     }
     @Module({ name: "root", imports: [Zone] })
@@ -521,14 +521,14 @@ describe("in-game switches", () => {
   it("gives an imports-only module its own switched tick over its children", () => {
     @Module({ name: "leaf" })
     class Leaf {
-      onTick(ctx: any) {
-        ctx.say("a");
+      onTick(asCaller: any) {
+        asCaller.say("a");
       }
     }
     @Module({ name: "leaf2" })
     class Leaf2 {
-      onTick(ctx: any) {
-        ctx.say("b");
+      onTick(asCaller: any) {
+        asCaller.say("b");
       }
     }
     @Module({ name: "group", imports: [Leaf, Leaf2] })
@@ -563,13 +563,13 @@ describe("triggers", () => {
 
     // Entry is a location advancement, not a per-tick poll: the tick only disarms.
     expect(tick).not.toContain("if score #vaultlike active matches 0");
-    const adv = [...files].find(([p]) =>
-      p.endsWith("zzzprivate/vaultlike/enter_0.json"),
+    const adv = [...files].find(([path]) =>
+      path.endsWith("zzzprivate/vaultlike/enter_0.json"),
     )![1];
     expect(JSON.parse(adv).criteria.trigger.trigger).toBe("minecraft:location");
     expect(adv).toContain('"min": -11');
-    const reward = [...files].find(([p]) =>
-      p.endsWith("zzzprivate/vaultlike/enter_0.mcfunction"),
+    const reward = [...files].find(([path]) =>
+      path.endsWith("zzzprivate/vaultlike/enter_0.mcfunction"),
     )![1];
     expect(reward).toContain(
       "if score #vaultlike active matches 0 positioned 1 2 3 if entity @s[distance=..12] run function test:zzzprivate/vaultlike/activate",
@@ -795,7 +795,7 @@ describe("triggers", () => {
     // plain module imported into *two* areas and left out of a *third*.
     @Module({ name: "lamp" })
     class Lamp {
-      onTick(ctx: any) {
+      onTick() {
         Selector.allPlayers().sendMessage("the lamp glows");
       }
     }
@@ -817,7 +817,7 @@ describe("triggers", () => {
     // doesn't import it). Walk every emitted line mentioning the lamp:
     const lampLines = all
       .split("\n")
-      .filter((l) => l.includes("the lamp glows"));
+      .filter((line) => line.includes("the lamp glows"));
     expect(lampLines.length).toBeGreaterThan(0);
     for (const line of lampLines) {
       // Each is reached only via cellar's or attic's flag (whether inlined into
@@ -866,10 +866,10 @@ describe("triggers", () => {
   it("runs onActivate/onDeactivate lifecycle inside the flag flip", () => {
     @Module({ name: "level", area: true })
     class Level {
-      onActivate(ctx: any) {
+      onActivate() {
         Selector.allPlayers().sendMessage("online");
       }
-      onDeactivate(ctx: any) {
+      onDeactivate() {
         Selector.allPlayers().sendMessage("offline");
       }
     }
@@ -877,11 +877,11 @@ describe("triggers", () => {
     class Root {}
 
     const { files } = compileRoot(Root);
-    const activate = [...files].find(([p]) =>
-      p.endsWith("level/activate.mcfunction"),
+    const activate = [...files].find(([path]) =>
+      path.endsWith("level/activate.mcfunction"),
     )![1];
-    const deactivate = [...files].find(([p]) =>
-      p.endsWith("level/deactivate.mcfunction"),
+    const deactivate = [...files].find(([path]) =>
+      path.endsWith("level/deactivate.mcfunction"),
     )![1];
 
     expect(activate).toContain("scoreboard players set #level active 1");
@@ -898,7 +898,7 @@ describe("env gating (dev/prod builds)", () => {
     register(dp: any) {
       this.obj = dp.objective("debug_marker");
     }
-    onLoad(ctx: any) {
+    onLoad() {
       this.obj.score("#x").set(1);
     }
   }
@@ -957,7 +957,7 @@ describe("configured modules (forFeature pattern)", () => {
       private ref: any;
       register(dp: any) {
         this.ref = dp.public(`widget/${config.id}/run`);
-        this.ref.build((ctx: any) =>
+        this.ref.build((asCaller: any) =>
           Selector.allPlayers().sendMessage(config.id),
         );
       }
@@ -976,13 +976,13 @@ describe("configured modules (forFeature pattern)", () => {
     const paths = [...files.keys()];
 
     for (const id of ["a", "b"]) {
-      expect(paths.some((p) => p.endsWith(`widget/${id}/run.mcfunction`))).toBe(
+      expect(paths.some((path) => path.endsWith(`widget/${id}/run.mcfunction`))).toBe(
         true,
       );
     }
     // Distinct instances are not de-duplicated into one.
     expect(
-      paths.filter((p) => p.endsWith("/run.mcfunction")).length,
+      paths.filter((path) => path.endsWith("/run.mcfunction")).length,
     ).toBeGreaterThanOrEqual(2);
   });
 });
@@ -991,13 +991,13 @@ describe("compile-time disable", () => {
   it("emits nothing for a module left out of imports", () => {
     @Module({ name: "timer", area: true })
     class Timer {
-      onTick(ctx: any) {
+      onTick() {
         Selector.allPlayers().sendMessage("count");
       }
     }
     @Module({ name: "plain" })
     class Plain {
-      onLoad(ctx: any) {
+      onLoad() {
         Selector.allPlayers().sendMessage("hi");
       }
     }
@@ -1007,7 +1007,7 @@ describe("compile-time disable", () => {
     const { all, files } = compileRoot(Root);
 
     expect(all).not.toContain("#timer active");
-    expect([...files.keys()].some((p) => p.includes("timer/activate"))).toBe(
+    expect([...files.keys()].some((path) => path.includes("timer/activate"))).toBe(
       false,
     );
   });
@@ -1024,7 +1024,7 @@ describe("root areas", () => {
       },
     })
     class Tunnel {
-      onTick(ctx: any) {
+      onTick() {
         Selector.allPlayers().sendMessage("inside");
       }
     }
@@ -1046,15 +1046,15 @@ describe("register scope", () => {
     @Module({ name: "end", area: true, dimension: Id("minecraft:the_end") })
     class End {
       register(_dp: any, scope: any) {
-        scope.fn("admin/goto", (ctx: any) =>
-          ctx.setblock(Pos(0, 64, 0), Block.STONE),
+        scope.fn("admin/goto", (asCaller: any) =>
+          asCaller.setblock(Pos(0, 64, 0), Block.STONE),
         );
       }
     }
 
     const { files } = compileRoot(End);
-    const admin = [...files].find(([p]) =>
-      p.endsWith("admin/goto.mcfunction"),
+    const admin = [...files].find(([path]) =>
+      path.endsWith("admin/goto.mcfunction"),
     )![1];
 
     expect(admin).toContain("in minecraft:the_end");
@@ -1067,15 +1067,15 @@ describe("register scope", () => {
       register(_dp: any, scope: any) {
         scope.fn(
           "plain/there",
-          (ctx: any) => ctx.setblock(Pos(0, 64, 0), Block.STONE),
+          (asCaller: any) => asCaller.setblock(Pos(0, 64, 0), Block.STONE),
           { dimension: Id("minecraft:the_nether") },
         );
       }
     }
 
     const { files } = compileRoot(Plain);
-    const there = [...files].find(([p]) =>
-      p.endsWith("plain/there.mcfunction"),
+    const there = [...files].find(([path]) =>
+      path.endsWith("plain/there.mcfunction"),
     )![1];
 
     expect(there).toContain("in minecraft:the_nether");
@@ -1085,8 +1085,8 @@ describe("register scope", () => {
     @Module({ name: "plain" })
     class Plain {
       register(_dp: any, scope: any) {
-        scope.fn("plain/thing", (ctx: any) =>
-          ctx.setblock(Pos(0, 64, 0), Block.STONE),
+        scope.fn("plain/thing", (asCaller: any) =>
+          asCaller.setblock(Pos(0, 64, 0), Block.STONE),
         );
       }
     }
@@ -1094,8 +1094,8 @@ describe("register scope", () => {
     class Root {}
 
     const { files } = compileRoot(Root);
-    const thing = [...files].find(([p]) =>
-      p.endsWith("plain/thing.mcfunction"),
+    const thing = [...files].find(([path]) =>
+      path.endsWith("plain/thing.mcfunction"),
     )![1];
 
     expect(thing).not.toContain("execute in");
@@ -1106,23 +1106,23 @@ describe("register scope", () => {
 describe("module folders", () => {
   it("nests a module under its only parent, but keeps shared and root-level ones at the top", () => {
     @Module({ name: "c" })
-    class C {
-      onTick(ctx: any) {
-        ctx.say("c");
+    class ModuleC {
+      onTick(asCaller: any) {
+        asCaller.say("c");
       }
     }
     @Module({ name: "b" })
-    class B {
-      onTick(ctx: any) {
-        ctx.say("b");
+    class ModuleB {
+      onTick(asCaller: any) {
+        asCaller.say("b");
       }
       register(dp: Datapack) {
-        moduleFn(B, "x", { public: true })(dp).build((ctx) => ctx.say("x"));
+        moduleFn(ModuleB, "x", { public: true })(dp).build((asCaller) => asCaller.say("x"));
       }
     }
-    @Module({ name: "a", imports: [B, C] })
-    class A {}
-    @Module({ name: "root", imports: [A, C] })
+    @Module({ name: "a", imports: [ModuleB, ModuleC] })
+    class ModuleA {}
+    @Module({ name: "root", imports: [ModuleA, ModuleC] })
     class Root {}
 
     const { files } = compileRoot(Root);

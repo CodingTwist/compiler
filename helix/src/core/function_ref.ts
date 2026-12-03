@@ -13,20 +13,20 @@ export class FunctionRef implements CommandValue {
   constructor(public node: FunctionNode) {}
 
   /** Appends `builder`'s commands to the function; returns the ref. */
-  build(builder: (ctx: FunctionContext) => void): this {
-    const ctx = new FunctionContext(this.node);
-    runInContext(ctx, builder);
+  build(builder: (asCaller: FunctionContext) => void): this {
+    const asCaller = new FunctionContext(this.node);
+    runInContext(asCaller, builder);
     return this;
   }
 
   /** Runs this function in the current context (`function <id>`). */
   run(): void {
-    const ctx = currentContext();
-    if (!ctx)
+    const current = currentContext();
+    if (!current)
       throw new Error(
         `${this.node.name}.run() has no active context: call it inside a build()/run()/if() callback.`,
       );
-    ctx.emit(this.node);
+    current.emit(this.node);
   }
 
   /** The function's output name, e.g. `zzzprivate/door/open`. */

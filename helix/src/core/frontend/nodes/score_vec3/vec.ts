@@ -28,7 +28,7 @@ export interface ScoreVec3NbtOptions {
  *
  * Arithmetic lowers per axis to `/compute` or `operation`. Holds references to existing
  * slots,
- * emits into the ambient context (or `ctx`), and chains: `v.assign(a).sub(b).scale(k)`.
+ * emits into the ambient context (or `ctx`), and chains: `vec.assign(start).sub(end).scale(factor)`.
  * Division floors toward -infinity.
  */
 export class ScoreVec3<S extends number = number> extends ScoreVec3Ops<S> {
@@ -56,16 +56,16 @@ export class ScoreVec3<S extends number = number> extends ScoreVec3Ops<S> {
   /**
    * Reads a 3-number view into this vector, at its scale:
    *
-   *   vec.set(ctx.self.pos)
+   *   vec.set(asCaller.self.pos)
    */
   set(src: Vec3View, opts: ScoreVec3NbtOptions = {}): this {
-    const ctx = emitInto(opts.ctx);
+    const asAmbient = emitInto(opts.ctx);
     this.components.forEach((score, axis) => {
-      const chain = ctx.execute();
+      const chain = asAmbient.execute();
       if (opts.at) chain.at(opts.at);
       chain
         .storeResultScore(score)
-        .run((c) => src.at(axis).emitGet(c, score.scale));
+        .run((asCaller) => src.at(axis).emitGet(asCaller, score.scale));
     });
     return this;
   }
@@ -82,13 +82,13 @@ export class ScoreVec3<S extends number = number> extends ScoreVec3Ops<S> {
     maybeOpts?: ScoreVec3NbtOptions,
   ): this {
     const [scale, opts] = split(scaleOrOpts, maybeOpts, this.x.scale);
-    const ctx = emitInto(opts.ctx);
+    const asAmbient = emitInto(opts.ctx);
     this.components.forEach((score, axis) => {
-      const chain = ctx.execute();
+      const chain = asAmbient.execute();
       if (opts.at) chain.at(opts.at);
       chain
         .storeResultScore(score)
-        .run((c) => c.storage(storage).get(path.index(axis), scale));
+        .run((asCaller) => asCaller.storage(storage).get(path.index(axis), scale));
     });
     return this;
   }
@@ -109,8 +109,8 @@ function split(
  * The context for NBT reads and writes, narrowed to `FunctionContext` since they build
  * `execute` chains.
  */
-function emitInto(ctx?: FunctionContext): FunctionContext {
-  const target = ctx ?? (currentContext() as FunctionContext | undefined);
+function emitInto(asCaller?: FunctionContext): FunctionContext {
+  const target = asCaller ?? (currentContext() as FunctionContext | undefined);
   if (!target)
     throw new Error(
       "ScoreVec3: no active function context - pass `{ ctx }` when emitting outside a builder callback.",

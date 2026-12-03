@@ -42,13 +42,13 @@ export interface EventHandler {
   readonly detector: Detector;
   readonly opts: OnOptions;
   /** The body, for handlers registered without a decorated method. */
-  readonly fn?: (c: FunctionContext) => void;
+  readonly fn?: (asCaller: FunctionContext) => void;
 }
 
 /** The arguments of {@link on} after the instance, keyed or not. */
 export type HandlerArgs =
-  | [string, Detector, (c: FunctionContext) => void, OnOptions?]
-  | [Detector, (c: FunctionContext) => void, OnOptions & { once: false }];
+  | [string, Detector, (asCaller: FunctionContext) => void, OnOptions?]
+  | [Detector, (asCaller: FunctionContext) => void, OnOptions & { once: false }];
 
 /** Builds a handler from {@link HandlerArgs}. */
 export function handlerOf(args: HandlerArgs): EventHandler {
@@ -56,14 +56,14 @@ export function handlerOf(args: HandlerArgs): EventHandler {
     const [method, detector, fn, opts = {}] = args as [
       string,
       Detector,
-      (c: FunctionContext) => void,
+      (asCaller: FunctionContext) => void,
       OnOptions?,
     ];
     return { method, detector, opts, fn };
   }
   const [detector, fn, opts] = args as [
     Detector,
-    (c: FunctionContext) => void,
+    (asCaller: FunctionContext) => void,
     OnOptions,
   ];
   return { detector, opts, fn };

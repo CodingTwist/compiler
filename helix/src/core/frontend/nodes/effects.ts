@@ -12,7 +12,7 @@ import { emitInto } from "./item-slot";
 /**
  * The status effects on some entities. Verbs emit into the ambient context; pass `ctx` to override.
  *
- *   ctx.self.effects.give(MobEffect.SPEED, 5, 1, true);
+ *   asCaller.self.effects.give(MobEffect.SPEED, 5, 1, true);
  */
 export class EffectsRef {
   constructor(readonly target: Selector) {}
@@ -23,14 +23,14 @@ export class EffectsRef {
     seconds?: number,
     amplifier?: number,
     hideParticles?: boolean,
-    ctx?: FunctionContext,
+    asCaller?: FunctionContext,
   ): this {
     const parts = this.giveParts(effect);
-    for (const p of [seconds, amplifier, hideParticles]) {
-      if (p === undefined) break;
-      parts.push(argPart(p));
+    for (const part of [seconds, amplifier, hideParticles]) {
+      if (part === undefined) break;
+      parts.push(argPart(part));
     }
-    return this.emit(parts, ctx);
+    return this.emit(parts, asCaller);
   }
 
   /** `effect give ... infinite`. */
@@ -38,21 +38,21 @@ export class EffectsRef {
     effect: MobEffect,
     amplifier?: number,
     hideParticles?: boolean,
-    ctx?: FunctionContext,
+    asCaller?: FunctionContext,
   ): this {
     const parts = [...this.giveParts(effect), litPart("infinite")];
-    for (const p of [amplifier, hideParticles]) {
-      if (p === undefined) break;
-      parts.push(argPart(p));
+    for (const part of [amplifier, hideParticles]) {
+      if (part === undefined) break;
+      parts.push(argPart(part));
     }
-    return this.emit(parts, ctx);
+    return this.emit(parts, asCaller);
   }
 
   /** `effect clear`: removes `effect`, or every effect. */
-  clear(effect?: MobEffect, ctx?: FunctionContext): this {
+  clear(effect?: MobEffect, asCaller?: FunctionContext): this {
     const parts = [litPart("effect"), litPart("clear"), argPart(this.target)];
     if (effect !== undefined) parts.push(argPart(effect));
-    return this.emit(parts, ctx);
+    return this.emit(parts, asCaller);
   }
 
   /**
@@ -63,9 +63,9 @@ export class EffectsRef {
     if (this.target.build().base !== SelectorBase.SELF)
       throw new Error("effects.has only checks @s; run it `as` the entity");
     const copy = this.target.copy();
-    return (b) => {
-      if (!copy.build().isBareSelf()) b.ifEntity(copy);
-      b.ifPredicate(Predicate.entity({ effects: [{ effect }] }));
+    return (chain) => {
+      if (!copy.build().isBareSelf()) chain.ifEntity(copy);
+      chain.ifPredicate(Predicate.entity({ effects: [{ effect }] }));
     };
   }
 
@@ -78,11 +78,11 @@ export class EffectsRef {
     ];
   }
 
-  private emit(parts: CommandPart[], ctx?: FunctionContext): this {
+  private emit(parts: CommandPart[], asCaller?: FunctionContext): this {
     // MOVES: instant damage or harming can kill.
     const node = new TreeCommandNode("effect", { effect: Effect.MOVES });
     node.parts = parts;
-    emitInto(ctx, "effects").emit(node);
+    emitInto(asCaller, "effects").emit(node);
     return this;
   }
 }

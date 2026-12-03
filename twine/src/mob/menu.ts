@@ -15,12 +15,12 @@ export function buildMobMenu(dp: Datapack, graph: Graph): void {
     "mobs",
     "Mobs",
     mobs
-      .filter((m) => m.menu.menu !== false)
-      .map((m) => ({
-        label: titleCase(m.metadata.name),
-        run: m.summon,
-        group: m.menu.group,
-        tags: m.menu.tags,
+      .filter((mob) => mob.menu.menu !== false)
+      .map((mob) => ({
+        label: titleCase(mob.metadata.name),
+        run: mob.summon,
+        group: mob.menu.group,
+        tags: mob.menu.tags,
       })),
   );
 }

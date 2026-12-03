@@ -35,12 +35,12 @@ export function pickArgChild(
 /** The ordered argument-slot names along a command's linear spine. */
 export function spineArgNames(node: BrigadierNode): string[] {
   const names: string[] = [];
-  let n: BrigadierNode | undefined = node;
-  while (n) {
-    const entry = argChildEntry(n);
+  let current: BrigadierNode | undefined = node;
+  while (current) {
+    const entry = argChildEntry(current);
     if (!entry) break;
     names.push(entry[0]);
-    n = entry[1];
+    current = entry[1];
   }
   return names;
 }

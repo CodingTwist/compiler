@@ -25,7 +25,7 @@ const dp = new Datapack("scores", v26_2);
 const game = dp.objective("game");
 
 const tick = dp.createFunction("tick");
-tick.build((ctx) => {
+tick.build((asServer) => {
   const score = game.score(ScoreTarget("score"));
   const bonus = game.score(ScoreTarget("bonus"));
 
@@ -51,9 +51,9 @@ const dp = new Datapack("scores", v26_2);
 const game = dp.objective("game");
 
 const tick = dp.createFunction("tick");
-tick.build((ctx) => {
+tick.build((asServer) => {
   const score = game.score(ScoreTarget("score"));
-  ctx.if(score.greaterThan(100), () => {
+  asServer.if(score.greaterThan(100), () => {
     score.set(0);
   });
 });

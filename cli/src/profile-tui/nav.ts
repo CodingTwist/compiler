@@ -22,12 +22,12 @@ export type Effect = "quit" | "open" | "reload" | undefined;
 export function press(
   state: ViewState,
   key: KeyName,
-  d: Data,
+  data: Data,
   page: number,
 ): Effect {
   const screen = here(state);
-  const rows = rowsOf(d, state);
-  const tabs: Screen["tab"][] = d.report.activity.length
+  const rows = rowsOf(data, state);
+  const tabs: Screen["tab"][] = data.report.activity.length
     ? ["functions", "commands", "activity"]
     : ["functions", "commands"];
   // Switching tabs only makes sense on a list; inside a function it would hide where you are.
@@ -63,11 +63,11 @@ export function press(
     case "return":
     case "right":
     case "l": {
-      const r = rows[screen.sel];
-      if (r?.stretch !== undefined)
-        state.stack.push({ tab: "functions", span: r.stretch, sel: 0, top: 0 });
-      else if (r?.drill)
-        state.stack.push({ ...screen, fn: r.drill, sel: 0, top: 0 });
+      const row = rows[screen.sel];
+      if (row?.stretch !== undefined)
+        state.stack.push({ tab: "functions", span: row.stretch, sel: 0, top: 0 });
+      else if (row?.drill)
+        state.stack.push({ ...screen, fn: row.drill, sel: 0, top: 0 });
       else return "open";
       break;
     }
@@ -92,7 +92,7 @@ export function press(
       break;
     case "a":
       // The activity list is the root's, so it is always one place to come back to.
-      if (!d.report.activity.length) break;
+      if (!data.report.activity.length) break;
       state.stack.length = 1;
       Object.assign(state.stack[0], {
         tab: "activity",
@@ -114,13 +114,13 @@ export function press(
           0,
           Math.min(
             screen.span + (key === "]" ? 1 : -1),
-            d.report.activity.length - 1,
+            data.report.activity.length - 1,
           ),
         );
       break;
   }
   const now = here(state);
-  now.sel = Math.max(0, Math.min(now.sel, rowsOf(d, state).length - 1));
+  now.sel = Math.max(0, Math.min(now.sel, rowsOf(data, state).length - 1));
   if (now.sel < now.top) now.top = now.sel;
   if (now.sel >= now.top + page) now.top = now.sel - page + 1;
   return undefined;

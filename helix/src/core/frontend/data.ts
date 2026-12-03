@@ -1,6 +1,6 @@
 // The `data` facade for storages and blocks; an entity's is `sel.data`.
 //
-//   const state = ctx.storage(dp.storage("state"));
+//   const state = asCaller.storage(dp.storage("state"));
 //   state.set("players", Selector.self().data.at("SelectedItem"));
 //   state.get("players");
 import { Storage } from "../values/storage";

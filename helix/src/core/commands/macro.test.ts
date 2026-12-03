@@ -18,26 +18,26 @@ import { Selector } from "../frontend/nodes/selector";
 import { v1_20_1, v1_21_4 } from "../../versions/profiles";
 
 const build = (
-  main: (ctx: FunctionContext, dp: Datapack) => void,
-  v = v1_21_4,
+  main: (asCaller: FunctionContext, dp: Datapack) => void,
+  version = v1_21_4,
 ) => {
-  const dp = new Datapack("p", v);
-  dp.public("m").build((ctx) => main(ctx, dp));
+  const dp = new Datapack("p", version);
+  dp.public("m").build((asCaller) => main(asCaller, dp));
   return buildDatapack(dp);
 };
-const lines = (main: (ctx: FunctionContext, dp: Datapack) => void) =>
+const lines = (main: (asCaller: FunctionContext, dp: Datapack) => void) =>
   build(main).get("data/p/function/m.mcfunction")!.split("\n");
 
 const place = (dp: Datapack) =>
   dp.macro(
     "place",
-    (ctx, a: { pos: Pos; block: Block }) => ctx.setblock(a.pos, a.block),
+    (asCaller, args: { pos: Pos; block: Block }) => asCaller.setblock(args.pos, args.block),
     { public: true },
   );
 
 describe("function macros", () => {
   it("leaves a literal $( in a plain function alone", () => {
-    expect(lines((ctx) => ctx.say("costs $(5)"))).toEqual(["say costs $(5)"]);
+    expect(lines((asCaller) => asCaller.say("costs $(5)"))).toEqual(["say costs $(5)"]);
   });
 
   it("prefixes a line reading an arg with $", () => {
@@ -49,7 +49,7 @@ describe("function macros", () => {
 
   it("puts the $ at the front of a composed execute line, not mid-command", () => {
     const dp = new Datapack("p", v1_21_4);
-    const ctx = new CodegenContext(dp, new Dispatcher(createHandlerMap()));
+    const codegen = new CodegenContext(dp, new Dispatcher(createHandlerMap()));
     const body = new FunctionNode("then");
     body.push(
       new SetblockNode({
@@ -60,9 +60,9 @@ describe("function macros", () => {
     const cond = new ScoreRangeNode("@s", new Objective("hp"), new Range(1, 1));
     const macro = { root: { macroParams: new Set(["pos"]) } };
     withMacroParams(macro, () =>
-      new IfHandler().generate(new IfElseNode(cond, body), ctx),
+      new IfHandler().generate(new IfElseNode(cond, body), codegen),
     );
-    expect(ctx.lines[0]).toBe(
+    expect(codegen.lines[0]).toBe(
       "$execute if score @s hp matches 1 run setblock $(pos) minecraft:stone",
     );
   });
@@ -71,8 +71,8 @@ describe("function macros", () => {
     const files = build((_, dp) => {
       dp.macro(
         "ahead",
-        (ctx, a: { dist: number }) =>
-          ctx.setblock(Pos.local(0, 0, a.dist), Block.STONE),
+        (asCaller, args: { dist: number }) =>
+          asCaller.setblock(Pos.local(0, 0, args.dist), Block.STONE),
         { public: true },
       );
     });
@@ -83,24 +83,24 @@ describe("function macros", () => {
 
   it("passes typed values inline", () => {
     expect(
-      lines((ctx, dp) =>
-        ctx.invoke(place(dp), { pos: Pos(1, 2, 3), block: Block.STONE }),
+      lines((asCaller, dp) =>
+        asCaller.invoke(place(dp), { pos: Pos(1, 2, 3), block: Block.STONE }),
       ),
     ).toEqual(['function p:place {pos:"1 2 3",block:"minecraft:stone"}']);
   });
 
   it("stages score args in storage, scaled ones as real values", () => {
     expect(
-      lines((ctx, dp) => {
+      lines((asCaller, dp) => {
         const height = dp.macro(
           "height",
-          (ctx, a: { y: number; block: Block }) =>
-            ctx.setblock(Pos.rel(0, a.y, 0), a.block),
+          (asMacro, args: { y: number; block: Block }) =>
+            asMacro.setblock(Pos.rel(0, args.y, 0), args.block),
           { public: true },
         );
         const hp = new Objective("hp").score(Selector.self());
-        ctx.invoke(height, { y: hp, block: Block.STONE });
-        ctx.invoke(height, { y: hp.scaled(10), block: Block.STONE });
+        asCaller.invoke(height, { y: hp, block: Block.STONE });
+        asCaller.invoke(height, { y: hp.scaled(10), block: Block.STONE });
       }),
     ).toEqual([
       'data modify storage helix:macro args set value {block:"minecraft:stone"}',
@@ -114,9 +114,9 @@ describe("function macros", () => {
 
   it("throws when an arg the body reads is missing", () => {
     expect(() =>
-      lines((ctx, dp) =>
+      lines((asCaller, dp) =>
         // @ts-expect-error - block is required
-        ctx.invoke(place(dp), { pos: Pos(1, 2, 3) }),
+        asCaller.invoke(place(dp), { pos: Pos(1, 2, 3) }),
       ),
     ).toThrow("place needs args: block");
   });
@@ -124,8 +124,8 @@ describe("function macros", () => {
   it("throws before 1.20.2, which has no macros", () => {
     expect(() =>
       build(
-        (ctx, dp) =>
-          ctx.invoke(place(dp), { pos: Pos(1, 2, 3), block: Block.STONE }),
+        (asCaller, dp) =>
+          asCaller.invoke(place(dp), { pos: Pos(1, 2, 3), block: Block.STONE }),
         v1_20_1,
       ),
     ).toThrow("until Minecraft 1.20.2");
@@ -135,8 +135,8 @@ describe("function macros", () => {
 describe("macro calls with NBT", () => {
   it("reads args from an entity", () => {
     expect(
-      lines((ctx, dp) =>
-        ctx.invoke(place(dp), Selector.nearest().limit(1).data.at()),
+      lines((asCaller, dp) =>
+        asCaller.invoke(place(dp), Selector.nearest().limit(1).data.at()),
       ),
     ).toEqual(["function p:place with entity @p[limit=1]"]);
   });

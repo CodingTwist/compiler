@@ -20,8 +20,8 @@ export interface Layout {
   readonly idSlot: number;
 }
 
-const isOutput = (s: GuiSlot): s is OutputSlot => "output" in s;
-const isButton = (s: GuiSlot): s is ButtonSlot => "button" in s;
+const isOutput = (slot: GuiSlot): slot is OutputSlot => "output" in slot;
+const isButton = (slot: GuiSlot): slot is ButtonSlot => "button" in slot;
 
 /** Sorts `spec.slots` by role. Throws on a slot outside 0-26, overlapping slots or two outputs. */
 export function resolveLayout<K extends string>(
@@ -51,7 +51,7 @@ export function resolveLayout<K extends string>(
     else sockets.push(slot);
   }
 
-  const fillers = [...Array(SIZE).keys()].filter((n) => !used.has(n));
+  const fillers = [...Array(SIZE).keys()].filter((index) => !used.has(index));
   if (!fillers.length)
     throw new Error(`gui "${name}": needs at least one filler slot`);
   return { fillers, sockets, buttons, output, idSlot: fillers[0] };
@@ -63,8 +63,8 @@ export function placerContents(
   filler: Item,
 ): Record<number, Item> {
   const out: Record<number, Item> = {};
-  for (const n of layout.fillers) out[n] = filler;
-  for (const b of layout.buttons) out[b.at] = b.button;
+  for (const slot of layout.fillers) out[slot] = filler;
+  for (const button of layout.buttons) out[button.at] = button.button;
   return out;
 }
 
@@ -78,7 +78,7 @@ export function editLayout(
   extra: (SocketSlot | ButtonSlot)[] = [],
 ): Layout {
   const freed = [
-    ...layout.buttons.map((b) => b.at),
+    ...layout.buttons.map((button) => button.at),
     ...(layout.output ? [layout.output.at] : []),
   ];
   const fillers = [...layout.fillers, ...freed];
@@ -87,7 +87,7 @@ export function editLayout(
       throw new Error(`gui carry: slot at ${slot.at} is taken`);
   const taken = new Set(extra.map((slot) => slot.at));
   return {
-    fillers: fillers.filter((n) => !taken.has(n)).sort((a, b) => a - b),
+    fillers: fillers.filter((index) => !taken.has(index)).sort((low, high) => low - high),
     sockets: [
       ...layout.sockets.filter((sock) => sock.at !== showAt),
       ...extra.filter((slot) => !isButton(slot)),

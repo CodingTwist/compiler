@@ -14,20 +14,20 @@ import { rig } from ".";
 describe("rig", () => {
   it("rides a vehicle and cleans up without a mob", () => {
     const dp = new Datapack("test", v26_3);
-    const r = rig(dp.group("cart"), {
+    const cartRig = rig(dp.group("cart"), {
       name: "cart",
       model: Display(Block.STONE).hitbox(1, 1),
     });
     const cart = () => Selector.allEntities().tag("cart").limit(1);
-    dp.public("spawn").build((ctx) => r.summonOn(ctx, cart));
-    dp.public("poll").build((ctx) => {
-      r.face(ctx);
-      r.face(ctx);
-      r.relayHits(ctx, { damage: 2 });
+    dp.public("spawn").build((asCaller) => cartRig.summonOn(asCaller, cart));
+    dp.public("poll").build((asCaller) => {
+      cartRig.face(asCaller);
+      cartRig.face(asCaller);
+      cartRig.relayHits(asCaller, { damage: 2 });
     });
-    dp.public("sweep").build((ctx) => {
-      r.markOrphans(ctx);
-      r.sweep(ctx);
+    dp.public("sweep").build((asCaller) => {
+      cartRig.markOrphans(asCaller);
+      cartRig.sweep(asCaller);
     });
     const files = buildDatapack(dp);
     const text = (name: string) =>
@@ -49,28 +49,28 @@ describe("rig", () => {
   it("shares helpers between rigs", () => {
     const dp = new Datapack("test", v26_3);
     for (const name of ["cart", "boat"]) {
-      const r = rig(dp.group(name), {
+      const cartRig = rig(dp.group(name), {
         name,
         model: Display(Block.STONE).hitbox(1, 1),
       });
-      dp.public(`${name}/poll`).build((ctx) => r.relayHits(ctx, { damage: 2 }));
-      dp.public(`${name}/sweep`).build((ctx) => r.sweep(ctx));
+      dp.public(`${name}/poll`).build((asCaller) => cartRig.relayHits(asCaller, { damage: 2 }));
+      dp.public(`${name}/sweep`).build((asCaller) => cartRig.sweep(asCaller));
     }
-    const names = [...buildDatapack(dp).keys()].filter((k) =>
-      k.includes("/rig/"),
+    const names = [...buildDatapack(dp).keys()].filter((path) =>
+      path.includes("/rig/"),
     );
-    expect(names.filter((k) => k.includes("relay_hit"))).toHaveLength(1);
+    expect(names.filter((path) => path.includes("relay_hit"))).toHaveLength(1);
   });
 
   it("keeps a relay per damage type", () => {
     const dp = new Datapack("test", v26_3);
-    const r = rig(dp.group("cart"), {
+    const cartRig = rig(dp.group("cart"), {
       name: "cart",
       model: Display(Block.STONE).hitbox(1, 1),
     });
-    dp.public("poll").build((ctx) => {
-      r.relayHits(ctx, { damage: 2, type: DamageType.PLAYER_ATTACK });
-      r.relayHits(ctx, { damage: 2, type: DamageType.MAGIC });
+    dp.public("poll").build((asCaller) => {
+      cartRig.relayHits(asCaller, { damage: 2, type: DamageType.PLAYER_ATTACK });
+      cartRig.relayHits(asCaller, { damage: 2, type: DamageType.MAGIC });
     });
     const files = buildDatapack(dp);
     expect(
@@ -81,7 +81,7 @@ describe("rig", () => {
       ),
     ).toContain("minecraft:magic");
     expect(
-      [...files.keys()].filter((k) => k.includes("relay_hit")),
+      [...files.keys()].filter((path) => path.includes("relay_hit")),
     ).toHaveLength(2);
   });
 });

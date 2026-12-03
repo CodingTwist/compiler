@@ -1,7 +1,7 @@
 // `ctx.ref(target, body)`: names an entity so it can be found again after `execute as` moves `@s`.
 //
-//   ctx.ref(Selector.self(), (c, mob) =>
-//     c.execute().as(Selector.allPlayers()).run((b) => b.self.health.damage(4, DamageType.MOB_ATTACK, { by: mob() })),
+//   asCaller.ref(Selector.self(), (asCallerRef, mob) =>
+//     asCallerRef.execute().as(Selector.allPlayers()).run((asTarget) => asTarget.self.health.damage(4, DamageType.MOB_ATTACK, { by: mob() })),
 //   );
 import { FunctionNode } from "../ir/node";
 import { FunctionContext } from "../frontend/context";
@@ -25,7 +25,7 @@ declare module "../frontend/context" {
      */
     ref(
       target: Selector,
-      body: (ctx: FunctionContext, ref: () => Selector) => void,
+      body: (asCaller: FunctionContext, ref: () => Selector) => void,
     ): void;
   }
 }
@@ -33,14 +33,14 @@ declare module "../frontend/context" {
 FunctionContext.prototype.ref = function (
   this: FunctionContext,
   target: Selector,
-  body: (ctx: FunctionContext, ref: () => Selector) => void,
+  body: (asCaller: FunctionContext, ref: () => Selector) => void,
 ): void {
   const tag = allocRefTag(this.fn);
   const self = target.reach() === "self";
   // `@s` is one entity, and removing from `@s` avoids scanning every entity again.
   const ref = () => {
-    const s = Selector.allEntities().typeOf(target).tag(tag);
-    return self ? s.limit(1) : s;
+    const selector = Selector.allEntities().typeOf(target).tag(tag);
+    return self ? selector.limit(1) : selector;
   };
   target.tags.add(tag, this);
   body(this, ref);

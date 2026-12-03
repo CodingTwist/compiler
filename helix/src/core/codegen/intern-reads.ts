@@ -22,8 +22,8 @@ export function internReads(dp: Datapack, files: Map<string, string>): void {
   }
 
   const ids = new Map<string, string>();
-  for (const [read, n] of counts) {
-    if (n < 2) continue;
+  for (const [read, count] of counts) {
+    if (count < 2) continue;
     const path = `zzz/${ids.size.toString(36)}`;
     ids.set(read, `"${dp.name}:${path}"`);
     const registry = read.startsWith('{"type":"from_int"')

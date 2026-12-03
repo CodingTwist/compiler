@@ -23,7 +23,7 @@ export function linkText(
     return nearLinkText(link, version);
   }
   // The chain always ends in `run`, so entity tests can stop at the first match.
-  return link.clauses.map((c) => clause(c, version, ns, true)).join(" ");
+  return link.clauses.map((part) => clause(part, version, ns, true)).join(" ");
 }
 
 function nearLinkText(
@@ -49,20 +49,20 @@ export type Line = { cmd: string; info: LineInfo };
 
 /** Emits `line` under the chain's links, or bare when they add no clauses. */
 export function emitUnder(
-  ctx: CodegenContext,
+  codegen: CodegenContext,
   chain: ChainLink[],
   line: Line,
 ): void {
   const links = chain
-    .map((link) => linkText(link, ctx.version, ctx.datapack.name))
+    .map((link) => linkText(link, codegen.version, codegen.datapack.name))
     .filter(Boolean);
-  if (!links.length) return void ctx.emit(line.cmd, line.info);
-  const text = buildTokens(ctx.version, [
+  if (!links.length) return void codegen.emit(line.cmd, line.info);
+  const text = buildTokens(codegen.version, [
     lit("execute"),
     raw(`${links.join(" ")} ${runClause(line.cmd)}`),
   ]);
   // Every chain starts with a condition, which can't be shared.
-  ctx.emit(text, chainLine([undefined], line.info));
+  codegen.emit(text, chainLine([undefined], line.info));
 }
 
 /** `line` behind `return run`, which ends the function it lands in. */

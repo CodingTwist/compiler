@@ -25,8 +25,8 @@ export function referenceCounts(
   const counts = new Map<string, number>();
   const ref = new RegExp(`${dp.name}:([\\w./-]+)`, "g");
   for (const text of [...dp.files.values(), ...otherFiles])
-    for (const m of text.matchAll(ref))
-      counts.set(m[1], (counts.get(m[1]) ?? 0) + 1);
+    for (const match of text.matchAll(ref))
+      counts.set(match[1], (counts.get(match[1]) ?? 0) + 1);
   return counts;
 }
 

@@ -17,15 +17,15 @@ describe("buildGraph", () => {
   it("visits a shared import once even when two parents both import it", () => {
     let builds = 0;
     const shared = defineModule({ name: "shared" }, (builds++, leaf()));
-    const a = defineModule({ name: "a", imports: [shared] }, leaf());
-    const b = defineModule({ name: "b", imports: [shared] }, leaf());
-    const root = defineModule({ name: "root", imports: [a, b] }, leaf());
+    const left = defineModule({ name: "a", imports: [shared] }, leaf());
+    const right = defineModule({ name: "b", imports: [shared] }, leaf());
+    const root = defineModule({ name: "root", imports: [left, right] }, leaf());
 
     const graph = buildGraph(root, "prod");
     expect(builds).toBe(1); // instance built once when the ref object is constructed once
-    expect(graph.nodes.size).toBe(4); // root, a, b, shared - not duplicated
-    expect(graph.nodes.get(a)!.children).toEqual([shared]);
-    expect(graph.nodes.get(b)!.children).toEqual([shared]);
+    expect(graph.nodes.size).toBe(4); // root, left, right, shared - not duplicated
+    expect(graph.nodes.get(left)!.children).toEqual([shared]);
+    expect(graph.nodes.get(right)!.children).toEqual([shared]);
   });
 
   it("prunes a module and its whole subtree when env excludes it", () => {
@@ -50,7 +50,7 @@ describe("buildGraph", () => {
     const root = defineModule({ name: "root", imports: [mid, other] }, leaf());
 
     const graph = buildGraph(root, "prod", ["picked"]);
-    expect([...graph.nodes.values()].map((n) => n.meta.name)).toEqual([
+    expect([...graph.nodes.values()].map((node) => node.meta.name)).toEqual([
       "gc",
       "picked",
       "mid",

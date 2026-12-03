@@ -39,27 +39,27 @@ export function lint(
   const allowedLints: Lint[] = [];
   const leakyBases = new Set<string>();
   const addFor = (fn: string): AddLint => {
-    const p = period.get(fn);
+    const every = period.get(fn);
     return (rule, line, i, hint, at) => {
       const source = at ?? dp.sourceMap.get(fn)?.[i];
       const allowed = allowedFor(rule, fn);
-      const l: Lint = {
+      const entry: Lint = {
         rule,
         fn,
         line,
         hint,
-        ...(p !== undefined && { period: linePeriod(line, p) }),
+        ...(every !== undefined && { period: linePeriod(line, every) }),
         ...(guarded.has(fn) && { guarded: true }),
         ...(allowed && { allowed }),
         ...(source && { source }),
       };
-      (allowed ? allowedLints : lints).push(l);
+      (allowed ? allowedLints : lints).push(entry);
     };
   };
-  for (const [fn, text] of [...dp.files].sort(([a], [b]) =>
-    a.localeCompare(b),
+  for (const [fn, text] of [...dp.files].sort(([left], [right]) =>
+    left.localeCompare(right),
   )) {
-    const p = period.get(fn);
+    const every = period.get(fn);
     const add = addFor(fn);
     const state: FnState = {
       known: new Map(),
@@ -69,26 +69,26 @@ export function lint(
 
     // Rule order is the order findings are listed in.
     for (const [line, i] of indexedCommandLines(text)) {
-      const c: LineCheck = {
+      const check: LineCheck = {
         fn,
         line,
         i,
         sels: selectorsIn(line),
-        period: p,
+        period: every,
         add,
       };
-      constantCondition(c, state);
-      groupExecute(c, state);
-      vacuousExecute(c);
-      foldIntoSelector(c);
-      redundantAs(c);
-      macroScoreSet(c);
-      missingType(c, state);
-      leakyItem(c, dp.version, leakyBases);
-      if (p === undefined) continue;
-      nbtWrite(c);
-      collectScans(c, state);
-      pollTrigger(c, facts);
+      constantCondition(check, state);
+      groupExecute(check, state);
+      vacuousExecute(check);
+      foldIntoSelector(check);
+      redundantAs(check);
+      macroScoreSet(check);
+      missingType(check, state);
+      leakyItem(check, dp.version, leakyBases);
+      if (every === undefined) continue;
+      nbtWrite(check);
+      collectScans(check, state);
+      pollTrigger(check, facts);
     }
 
     flushGroup(state, add);
@@ -104,12 +104,12 @@ export function lint(
 /** One entry per rule + function + hint (the first line), counting the rest. */
 function collapse(lints: Lint[]): Lint[] {
   const out = new Map<string, Lint>();
-  for (const l of lints) {
+  for (const found of lints) {
     // Each plumbing call is its own author line to fix.
-    const key = `${l.rule}|${l.fn}|${l.hint}|${l.rule === "plumbing" ? l.source : ""}`;
+    const key = `${found.rule}|${found.fn}|${found.hint}|${found.rule === "plumbing" ? found.source : ""}`;
     const seen = out.get(key);
     if (seen) seen.count = (seen.count ?? 1) + 1;
-    else out.set(key, { ...l });
+    else out.set(key, { ...found });
   }
   return [...out.values()];
 }

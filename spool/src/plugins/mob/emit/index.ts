@@ -25,20 +25,20 @@ export type { MobDef, MobFn, Relay } from "./types";
  * once a second and {@link tick} every `tickEvery` ticks.
  */
 export class Mob<S extends string = string> {
-  private readonly m: MobParts<S>;
+  private readonly parts: MobParts<S>;
 
   constructor(def: MobDef<S>) {
-    this.m = new MobParts(def);
+    this.parts = new MobParts(def);
   }
 
   /** The mob's name: its tag and function folder. */
   get name(): string {
-    return this.m.name;
+    return this.parts.name;
   }
 
   /** The generated function `short`. Throws before {@link register}. */
   fnRef(short: string): FunctionRef {
-    return this.m.fnRef(short);
+    return this.parts.fnRef(short);
   }
 
   /** `<name>/summon`: summons the mob wherever it is run. */
@@ -60,19 +60,19 @@ export class Mob<S extends string = string> {
   /** Each gesture's raise function, by name - call it *as* the mob. */
   get gestures(): Record<string, FunctionRef> {
     return Object.fromEntries(
-      this.m.def.gestures.map((g) => [g.name, this.fnRef(g.name)]),
+      this.parts.def.gestures.map((gesture) => [gesture.name, this.fnRef(gesture.name)]),
     );
   }
   /** Each state's enter function, by name - call it *as* the mob. */
   get states(): Record<string, FunctionRef> {
     return Object.fromEntries(
-      [...this.m.def.states.keys()].map((s) => [s, this.fnRef(`enter/${s}`)]),
+      [...this.parts.def.states.keys()].map((state) => [state, this.fnRef(`enter/${state}`)]),
     );
   }
 
   /** The model and gesture timelines as plain data - what `writeMobPreview` renders. */
   preview(): MobPreview {
-    const { model, gestures, tickEvery } = this.m.def;
+    const { model, gestures, tickEvery } = this.parts.def;
     return mobPreview(model, gestures, tickEvery);
   }
 
@@ -84,65 +84,65 @@ export class Mob<S extends string = string> {
    * e.g. to {@link freeze} it while the caller's mobs are switched off.
    */
   register(dp: Datapack, fn?: MobFn, onSummon?: MobParts<S>["onSummon"]): void {
-    const m = this.m;
-    m.dp = dp;
-    m.onSummon = onSummon;
-    m.fn =
+    const parts = this.parts;
+    parts.dp = dp;
+    parts.onSummon = onSummon;
+    parts.fn =
       fn ??
       ((name, body, opts) => {
         const ref = opts?.public ? dp.public(name) : dp.createFunction(name);
         ref.build(body);
         return ref;
       });
-    const { model, gestures, states } = m.def;
-    m.rig = rig(dp, { name: m.name, model, fn: m.fn });
+    const { model, gestures, states } = parts.def;
+    parts.rig = rig(dp, { name: parts.name, model, fn: parts.fn });
 
     // Before any author body is built: they all take the switch.
     if (states.size) {
-      m.stateObj = dp.objective(`${m.name}.state`);
-      m.stateClockObj = dp.objective(`${m.name}.state_t`);
-      for (const s of states.keys())
-        m.add(`enter/${s}`, dp.createFunction(`enter/${s}`));
+      parts.stateObj = dp.objective(`${parts.name}.state`);
+      parts.stateClockObj = dp.objective(`${parts.name}.state_t`);
+      for (const state of states.keys())
+        parts.add(`enter/${state}`, dp.createFunction(`enter/${state}`));
     }
-    m.handle = stateHandle(m);
+    parts.handle = stateHandle(parts);
 
-    m.awakeObj = dp.objective(`${m.name}.awake`);
-    m.verObj = dp.objective("mob.ver");
-    m.version = hashOf(
-      [m.def.nbt.entity, m.def.nbt, model.toNbt()]
+    parts.awakeObj = dp.objective(`${parts.name}.awake`);
+    parts.verObj = dp.objective("mob.ver");
+    parts.version = hashOf(
+      [parts.def.nbt.entity, parts.def.nbt, model.toNbt()]
         .map((x) => renderValue(x as never, dp.version))
         .join("\n"),
     );
-    registerSummon(m);
-    for (const g of gestures) registerGesture(m, dp, g);
-    if (m.def.tick) {
-      const body = m.def.tick;
-      m.add(
+    registerSummon(parts);
+    for (const gesture of gestures) registerGesture(parts, dp, gesture);
+    if (parts.def.tick) {
+      const body = parts.def.tick;
+      parts.add(
         "on_tick",
-        m.fn("on_tick", (ctx) => body(ctx, dp, m.handle)),
+        parts.fn("on_tick", (asMob) => body(asMob, dp, parts.handle)),
       );
     }
-    registerStates(m, dp);
+    registerStates(parts, dp);
 
-    m.add(
+    parts.add(
       "wake",
-      m.fn("wake", (ctx) => wakeBody(m, ctx)),
+      parts.fn("wake", (asMob) => wakeBody(parts, asMob)),
     );
-    m.add(
+    parts.add(
       "tick_one",
-      m.internal("tick_one", (ctx) => tickOneBody(m, ctx)),
+      parts.internal("tick_one", (asMob) => tickOneBody(parts, asMob)),
     );
   }
 
   /** The per-tick poll. While no mob is near a player this costs a score check; scans run in {@link wake}. */
-  tick(ctx: FunctionContext): void {
-    const m = this.m;
-    ctx
+  tick(asServer: FunctionContext): void {
+    const parts = this.parts;
+    asServer
       .execute()
-      .ifScoreMatches(m.awakeObj.score(ScoreTarget("#awake")), Range.atLeast(1))
-      .as(m.mobs.tag(m.awakeTag))
-      .at(ctx.self)
-      .run(() => m.fnRef("tick_one").run());
+      .ifScoreMatches(parts.awakeObj.score(ScoreTarget("#awake")), Range.atLeast(1))
+      .as(parts.mobs.tag(parts.awakeTag))
+      .at(asServer.self)
+      .run(() => parts.fnRef("tick_one").run());
   }
 
   /**
@@ -150,32 +150,32 @@ export class Mob<S extends string = string> {
    *
    * `who` narrows it to some of the mobs; it is a factory because selectors mutate in place.
    */
-  freeze(ctx: FunctionContext, who: () => Selector = () => this.m.mobs): void {
+  freeze(asCaller: FunctionContext, who: () => Selector = () => this.parts.mobs): void {
     // Tag the mobs already without AI (e.g. a state that set NoAI) so thaw leaves them alone.
-    ctx
+    asCaller
       .execute()
       .as(who().nbt(MobNbt({ noAI: true })))
-      .run((b) => b.self.tags.add(this.noAiTag));
-    ctx
+      .run((asMob) => asMob.self.tags.add(this.noAiTag));
+    asCaller
       .execute()
       .as(who())
-      .run((b) => b.self.data.mergeAll(MobNbt({ noAI: true })));
+      .run((asMob) => asMob.self.data.mergeAll(MobNbt({ noAI: true })));
   }
 
   /** Gives back the AI {@link freeze} took. */
-  thaw(ctx: FunctionContext): void {
-    const m = this.m;
-    ctx
+  thaw(asCaller: FunctionContext): void {
+    const parts = this.parts;
+    asCaller
       .execute()
-      .as(m.mobs.notTag(this.noAiTag))
-      .run((b) => b.self.data.mergeAll(MobNbt({ noAI: false })));
-    ctx
+      .as(parts.mobs.notTag(this.noAiTag))
+      .run((asMob) => asMob.self.data.mergeAll(MobNbt({ noAI: false })));
+    asCaller
       .execute()
-      .as(m.mobs)
-      .run((b) => b.self.tags.remove(this.noAiTag));
+      .as(parts.mobs)
+      .run((asMob) => asMob.self.tags.remove(this.noAiTag));
   }
 
   private get noAiTag(): string {
-    return `${this.m.name}.no_ai`;
+    return `${this.parts.name}.no_ai`;
   }
 }

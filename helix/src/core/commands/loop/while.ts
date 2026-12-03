@@ -10,7 +10,7 @@ import { buildLoop } from "./build";
 /** The `else` continuation returned by `ctx.while(...)`. */
 export interface LoopBuilder {
   /** Runs where the loop stopped, once its condition fails. A `return` in the body skips it. */
-  else(fn: (ctx: FunctionContext) => void): void;
+  else(fn: (asCaller: FunctionContext) => void): void;
 }
 
 /** Options for `ctx.while`. */
@@ -32,7 +32,7 @@ declare module "../../frontend/context" {
      */
     while(
       cond: Condition,
-      body: (ctx: FunctionContext) => void,
+      body: (asCaller: FunctionContext) => void,
       opts?: LoopOptions,
     ): LoopBuilder;
   }
@@ -41,7 +41,7 @@ declare module "../../frontend/context" {
 FunctionContext.prototype.while = function (
   this: FunctionContext,
   cond: Condition,
-  body: (ctx: FunctionContext) => void,
+  body: (asCaller: FunctionContext) => void,
   opts: LoopOptions = {},
 ): LoopBuilder {
   const { max, advance } = opts;
@@ -49,7 +49,7 @@ FunctionContext.prototype.while = function (
   const { step, child, loopCtx } = buildLoop(this, cond, body, {
     advance,
     init: counter ? [scoreLitNode("set", counter, max!)] : [],
-    tail: counter && ((c) => void counter.remove(1, c)),
+    tail: counter && ((asCaller) => void counter.remove(1, asCaller)),
     extra: counter?.atLeast(1),
     unroll: (condition) =>
       max === undefined || advance

@@ -21,19 +21,19 @@ function pull(rest: number) {
   const dp = new Datapack("test", v26_3);
   const rb = dp.rigidbody();
   const work = new Objective("rb.work");
-  const anchor = ScoreVec3.from((a) =>
-    work.score(ScoreTarget(`#anchor_${a}`)),
+  const anchor = ScoreVec3.from((axis) =>
+    work.score(ScoreTarget(`#anchor_${axis}`)),
   ).scaled(1000);
   const restScore = work.score(ScoreTarget("#rest")).scaled(1000);
-  dp.public("spawn").build((ctx) => rb.spawn(ctx, { item: Item.STONE }));
-  dp.public("pull").build((ctx) => {
+  dp.public("spawn").build((asCaller) => rb.spawn(asCaller, { item: Item.STONE }));
+  dp.public("pull").build((asCaller) => {
     math`vec(0.5, 80, 0.5)`.into(anchor);
     restScore.set(rest);
-    ctx
+    asCaller
       .execute()
       .as(rb.bodies())
-      .run((b) =>
-        rb.spring(b, {
+      .run((asBody) =>
+        rb.spring(asBody, {
           anchor,
           rest: restScore,
           stiffness: 0.1,
@@ -50,7 +50,7 @@ function pull(rest: number) {
   sim.run("function test:pull");
   expect(sim.errors).toEqual([]);
   const id = sim.entities[0].uuid;
-  return ["vx", "vy", "vz"].map((v) => sim.score(id, `rb.${v}`));
+  return ["vx", "vy", "vz"].map((axis) => sim.score(id, `rb.${axis}`));
 }
 
 describe("rb.spring", () => {

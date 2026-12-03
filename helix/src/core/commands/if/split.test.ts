@@ -11,21 +11,21 @@ function pack(
   const dp = new Datapack("p", v26_3, undefined, {
     optimize: opts.optimize ?? {},
   });
-  const o = dp.objective("o");
-  const x = o.score(ScoreTarget("#x"));
-  const hit = o.score(ScoreTarget("#hit"));
-  const other = o.score(ScoreTarget("#else"));
-  dp.public("f").build((ctx) => {
-    let chain = ctx.if(x.equal(values[0]), () => hit.set(values[0]));
-    for (const v of values.slice(1))
-      chain = chain.elif(x.equal(v), () => hit.set(v));
+  const objective = dp.objective("o");
+  const x = objective.score(ScoreTarget("#x"));
+  const hit = objective.score(ScoreTarget("#hit"));
+  const other = objective.score(ScoreTarget("#else"));
+  dp.public("f").build((asCaller) => {
+    let chain = asCaller.if(x.equal(values[0]), () => hit.set(values[0]));
+    for (const value of values.slice(1))
+      chain = chain.elif(x.equal(value), () => hit.set(value));
     if (opts.withElse) chain.else(() => other.add(1000));
   });
   return { dp, files: buildDatapack(dp) };
 }
 
 const fns = (files: Map<string, string>) =>
-  [...files.keys()].filter((p) => p.endsWith(".mcfunction"));
+  [...files.keys()].filter((file) => file.endsWith(".mcfunction"));
 // 20 branches with gaps (odd numbers missing), so some values fall between ranges.
 const EVENS = Array.from({ length: 20 }, (_, i) => i * 2);
 
@@ -36,21 +36,21 @@ describe("split if/elif chains", () => {
     expect(top).toMatch(
       /matches 0\.\.18 run return run function p:\S+_split_\d+/,
     );
-    for (let v = -2; v <= 42; v++) {
+    for (let value = -2; value <= 42; value++) {
       const sim = new Sim(files);
-      sim.setScore("#x", "o", v);
+      sim.setScore("#x", "o", value);
       sim.setScore("#hit", "o", -1);
       sim.setScore("#else", "o", 0);
       sim.run("function p:f");
-      const even = v >= 0 && v <= 38 && v % 2 === 0;
-      expect([v, sim.score("#hit", "o")]).toEqual([v, even ? v : -1]);
-      expect([v, sim.score("#else", "o")]).toEqual([v, even ? 0 : 1000]);
+      const even = value >= 0 && value <= 38 && value % 2 === 0;
+      expect([value, sim.score("#hit", "o")]).toEqual([value, even ? value : -1]);
+      expect([value, sim.score("#else", "o")]).toEqual([value, even ? 0 : 1000]);
     }
   });
 
   it("keeps a flat chain below 16 branches, with splitChains off, or when ranges overlap", () => {
     const flat = (files: Map<string, string>) =>
-      !fns(files).some((p) => p.includes("_split_"));
+      !fns(files).some((file) => file.includes("_split_"));
     expect(flat(pack(EVENS.slice(0, 15)).files)).toBe(true);
     expect(flat(pack(EVENS, { optimize: { splitChains: false } }).files)).toBe(
       true,

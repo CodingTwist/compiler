@@ -11,7 +11,7 @@ const EACH = new Storage("helix:each");
 /**
  * A list in NBT whose elements are `E`.
  *
- *   game.players.forEach((c, p) => c.if(p.hp.missing(), () => p.hp.set(20)));
+ *   game.players.forEach((asCaller, player) => asCaller.if(player.hp.missing(), () => player.hp.set(20)));
  */
 export class ListView<E> extends NbtView {
   /** Element `i`; negative counts from the end. */
@@ -29,11 +29,11 @@ export class ListView<E> extends NbtView {
    * Walks a copy, so `body` may change the list. Compiles to a `ctx.while`, so the command
    * chain limit caps how long a list it can walk in one tick.
    */
-  forEach(body: (ctx: FunctionContext, el: FieldView<E>) => void): void {
-    const c = emitInto(undefined, "ListView.forEach");
-    const root = c.fn.root;
+  forEach(body: (asCaller: FunctionContext, el: FieldView<E>) => void): void {
+    const asAmbient = emitInto(undefined, "ListView.forEach");
+    const root = asAmbient.fn.root;
     const Ctor = this.constructor as new (
-      ...a: ConstructorParameters<typeof NbtView>
+      ...args: ConstructorParameters<typeof NbtView>
     ) => ListView<E>;
     const copy = fields(
       new Ctor(
@@ -43,8 +43,8 @@ export class ListView<E> extends NbtView {
     );
     copy.set(this);
     const head = copy.index(0) as NbtView;
-    c.while(head.exists(), (b) => {
-      body(b, head as FieldView<E>);
+    asAmbient.while(head.exists(), (asCaller) => {
+      body(asCaller, head as FieldView<E>);
       head.remove();
     });
   }

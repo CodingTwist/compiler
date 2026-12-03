@@ -22,35 +22,35 @@ interface ControllerDeps {
  * - `tick` (tick): drive every grappling player.
  * - `stop` (public): release the executing player.
  */
-export function defineController(d: ControllerDeps): void {
+export function defineController(deps: ControllerDeps): void {
   // start, run as and at the player: cast from the eyes, latch on a hit, else
   // report a miss.
-  d.fn.start.build((ctx) => {
+  deps.fn.start.build((asPlayer) => {
     // Root the web at the eye position and fire the ray (seeds its reach + marches).
-    ctx
+    asPlayer
       .execute()
-      .at(d.selectors.self())
+      .at(deps.selectors.self())
       .anchored(EntityAnchor.EYES)
       .positioned(Pos.local(0, 0, 0))
-      .run((b) => d.ray.fire(b));
+      .run((asPlayerEyes) => deps.ray.fire(asPlayerEyes));
 
     // Only latch if the ray placed an anchor, so no stale rope length carries over.
-    ctx
+    asPlayer
       .execute()
-      .ifEntity(d.selectors.freshAnchor())
-      .run((b) => d.attach.latch(b));
+      .ifEntity(deps.selectors.freshAnchor())
+      .run((asPlayerHooked) => deps.attach.latch(asPlayerHooked));
 
     if (DEBUG) {
-      ctx
+      asPlayer
         .execute()
-        .unlessEntity(d.selectors.freshAnchor())
-        .run(() => d.selectors.self().sendMessage("[grapple] nothing to grab"));
+        .unlessEntity(deps.selectors.freshAnchor())
+        .run(() => deps.selectors.self().sendMessage("[grapple] nothing to grab"));
     }
   });
 
   // tick - fan the drive out over every grappling player.
-  d.fn.tick.build((ctx) => d.swing.driveAll(ctx));
+  deps.fn.tick.build((asServer) => deps.swing.driveAll(asServer));
 
   // stop - release the executing player.
-  d.fn.stop.build((ctx) => d.release.release(ctx));
+  deps.fn.stop.build((asPlayer) => deps.release.release(asPlayer));
 }

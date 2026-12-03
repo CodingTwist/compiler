@@ -21,14 +21,14 @@ import {
 
 /** The version proof runs. */
 const RUNS = [26, 3];
-const older = (v: string) => {
-  const p = v.split(".").map(Number);
-  for (let i = 0; i < Math.max(p.length, RUNS.length); i++)
-    if ((p[i] ?? 0) !== (RUNS[i] ?? 0)) return (p[i] ?? 0) < (RUNS[i] ?? 0);
+const older = (version: string) => {
+  const parts = version.split(".").map(Number);
+  for (let i = 0; i < Math.max(parts.length, RUNS.length); i++)
+    if ((parts[i] ?? 0) !== (RUNS[i] ?? 0)) return (parts[i] ?? 0) < (RUNS[i] ?? 0);
   return true;
 };
-const live = (g: Gate) =>
-  (!g.since || older(g.since)) && !(g.until && older(g.until));
+const live = (gate: Gate) =>
+  (!gate.since || older(gate.since)) && !(gate.until && older(gate.until));
 
 /** A real entry of each registry an id field names. */
 const IDS: Record<string, string> = {
@@ -103,11 +103,11 @@ const BY_PATH: Record<string, unknown> = {
 };
 
 /** A value that fits `s` on the version proof runs, or `undefined` when none can be made. */
-function sample(s: Shape, at: string): unknown {
+function sample(shape: Shape, at: string): unknown {
   if (at in BY_PATH) return BY_PATH[at];
   // Recursive types (a provider of providers) stop here; an optional field is then left out.
   if (at.split(/[.[]/).length > 10) return undefined;
-  switch (s.k) {
+  switch (shape.k) {
     case "num":
       return 1;
     case "bool":
@@ -121,32 +121,32 @@ function sample(s: Shape, at: string): unknown {
     case "any":
       return undefined;
     case "lit":
-      return s.v[0];
+      return shape.v[0];
     case "id":
-      return s.r ? IDS[s.r] : undefined;
+      return shape.r ? IDS[shape.r] : undefined;
     case "list": {
-      const one = sample(s.of, `${at}[]`);
+      const one = sample(shape.of, `${at}[]`);
       return one === undefined ? undefined : [one];
     }
     case "ref":
-      return sample(SHAPES[s.n]!, at);
+      return sample(SHAPES[shape.n]!, at);
     case "struct":
-      return fields(s.f, at);
+      return fields(shape.f, at);
     case "dispatch": {
-      for (const [id, c] of Object.entries(s.c)) {
-        if (id === "%none" || !live(c)) continue;
+      for (const [id, variant] of Object.entries(shape.c)) {
+        if (id === "%none" || !live(variant)) continue;
         const out = fields(
-          [...s.f, ...c.f].filter((f) => f.n !== s.key),
+          [...shape.f, ...variant.f].filter((field) => field.n !== shape.key),
           at,
         );
-        if (out) return { [s.key]: id, ...out };
+        if (out) return { [shape.key]: id, ...out };
       }
       return undefined;
     }
     case "union":
-      for (const a of s.a) {
-        if (!live(a)) continue;
-        const x = sample(a.s, at);
+      for (const arm of shape.a) {
+        if (!live(arm)) continue;
+        const x = sample(arm.s, at);
         if (x !== undefined) return x;
       }
       return undefined;
@@ -185,11 +185,11 @@ function fields(
   at: string,
 ): Record<string, unknown> | undefined {
   const out: Record<string, unknown> = {};
-  for (const f of fs) {
-    if (!live(f)) continue;
-    const x = sample(f.s, `${at}.${f.n}`);
-    if (x !== undefined) out[f.n] = x;
-    else if (!f.o) return undefined;
+  for (const field of fs) {
+    if (!live(field)) continue;
+    const x = sample(field.s, `${at}.${field.n}`);
+    if (x !== undefined) out[field.n] = x;
+    else if (!field.o) return undefined;
   }
   return out;
 }
@@ -257,7 +257,7 @@ export function everyComponent(dp: Datapack): {
       name,
       new ItemModifier().apply(LootFunction.setComponents(item())),
     );
-    dp.public(name).build((ctx) =>
+    dp.public(name).build((asCaller) =>
       Selector.allPlayers().inventory.give(item()),
     );
     modifiers.push(`${dp.name}:${name}`);

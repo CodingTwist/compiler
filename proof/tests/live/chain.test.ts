@@ -36,7 +36,7 @@ async function stopsAt(fn: string, limit: number) {
   const sim = new Sim(buildDatapack(dp), { commandLimit: limit });
   sim.setScore("#n", objective, 0);
   if (fn === "chain/forked")
-    for (let k = 0; k < 3; k++)
+    for (let step = 0; step < 3; step++)
       sim.summon("marker", [0, 0, 0], { Tags: ["proof.fork"] });
   sim.run(`function proof:${fn}`);
   return { game, sim: sim.score("#n", objective) };

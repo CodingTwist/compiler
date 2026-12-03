@@ -40,30 +40,30 @@ import { endRound } from "./end";
 
 // Runs once a second while a round is on.
 export const second = dp.createFunction("second");
-second.build((ctx) => {
+second.build((asCaller) => {
   seconds.countDown();
-  ctx.title().actionbar(everyone, Component([text("Time left: "), seconds]));
+  asCaller.title().actionbar(everyone, Component([text("Time left: "), seconds]));
 
-  ctx
+  asCaller
     .if(seconds.equal(0), () => endRound.run())
-    .elif(seconds.atMost(5), (c) =>
-      c.title().title(everyone, Component(seconds)),
+    .elif(seconds.atMost(5), (asCallerElif) =>
+      asCallerElif.title().title(everyone, Component(seconds)),
     )
-    .elif(seconds.equal(10), (c) =>
+    .elif(seconds.equal(10), (asCallerElif) =>
       everyone.sendMessage(text("10 seconds left!").color(Color.YELLOW)),
     );
 
-  ctx.if(running.equal(1), (c) =>
-    c.schedule().functionReplace(second, Time.seconds(1)),
+  asCaller.if(running.equal(1), (asCallerIf) =>
+    asCallerIf.schedule().functionReplace(second, Time.seconds(1)),
   );
 });
 // @filename: end.ts
 import { Selector, text, Color, Component } from "@helix-mc/helix";
 import { dp, running, kills, everyone } from "./pack";
 
-export const endRound = dp.createFunction("end").build((ctx) => {
+export const endRound = dp.createFunction("end").build((asCaller) => {
   running.set(0);
-  ctx.title().title(everyone, Component(text("Round over").color(Color.GOLD)));
+  asCaller.title().title(everyone, Component(text("Round over").color(Color.GOLD)));
   everyone.forEach((p) => {
     Selector.self().sendMessage([text("You got "), kills, text(" kills")]);
   });

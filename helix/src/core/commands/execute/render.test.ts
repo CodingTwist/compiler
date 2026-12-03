@@ -3,7 +3,7 @@ import { Datapack, Objective, ScoreTarget, Selector } from "../../../index";
 import { v26_2 } from "../../../versions/profiles";
 import { buildDatapack } from "../../codegen/codegen";
 
-function render(build: (ctx: any) => void): string[] {
+function render(build: (asCaller: any) => void): string[] {
   const dp = new Datapack("t", v26_2);
   dp.public("f").build(build);
   buildDatapack(dp);
@@ -11,19 +11,19 @@ function render(build: (ctx: any) => void): string[] {
 }
 
 const dummy = new Objective("d");
-const D = (n: string) => dummy.score(ScoreTarget(n));
+const dummyScore = (holder: string) => dummy.score(ScoreTarget(holder));
 
 describe("run-clause peepholes", () => {
   it("splices a nested execute body into the parent's clauses", () => {
-    const lines = render((ctx) =>
-      ctx
+    const lines = render((asCaller) =>
+      asCaller
         .execute()
         .as(Selector.allPlayers())
-        .run((b: any) =>
-          b
+        .run((asTarget: any) =>
+          asTarget
             .execute()
             .at(Selector.self())
-            .run((c: any) => c.say("x")),
+            .run((asTargetThere: any) => asTargetThere.say("x")),
         ),
     );
     expect(lines).toEqual(["execute as @a at @s run say x"]);
@@ -31,17 +31,17 @@ describe("run-clause peepholes", () => {
 
   it("drops the line for an empty body, unless a store clause reads its result", () => {
     expect(
-      render((ctx) =>
-        ctx
+      render((asCaller) =>
+        asCaller
           .execute()
           .as(Selector.allPlayers())
           .run(() => {}),
       ),
     ).toEqual([""]);
-    const [line] = render((ctx) =>
-      ctx
+    const [line] = render((asCaller) =>
+      asCaller
         .execute()
-        .storeSuccessScore(D("#ok"))
+        .storeSuccessScore(dummyScore("#ok"))
         .as(Selector.allPlayers())
         .run(() => {}),
     );
@@ -53,20 +53,20 @@ describe("run-clause peepholes", () => {
 
 describe("entity-test limit peephole", () => {
   it("clips an unbounded if/unless entity to limit=1 when the chain runs something", () => {
-    const [line] = render((ctx) =>
-      ctx
+    const [line] = render((asCaller) =>
+      asCaller
         .execute()
         .unlessEntity(Selector.allEntities().tag("x"))
-        .run((b: any) => b.say("none")),
+        .run((asCallerUnless: any) => asCallerUnless.say("none")),
     );
     expect(line).toBe("execute unless entity @e[tag=x,limit=1] run say none");
   });
 
   it("leaves a bare store+if entity chain alone - its result is the match count", () => {
-    const [line] = render((ctx) =>
-      ctx
+    const [line] = render((asCaller) =>
+      asCaller
         .execute()
-        .storeResultScore(D("#n"))
+        .storeResultScore(dummyScore("#n"))
         .ifEntity(Selector.allEntities().tag("x")),
     );
     expect(line).toBe("execute store result score #n d if entity @e[tag=x]");

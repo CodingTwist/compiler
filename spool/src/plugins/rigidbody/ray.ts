@@ -8,9 +8,9 @@ import { halfExtents } from "./world";
 /** No hit: further than any range, in blocks. */
 const MISS = 1e6;
 
-const rayOf = (s: RigidState): Ray => ({
-  origin: s.vector("ray_o"),
-  dir: s.vector("ray_d"),
+const rayOf = (state: RigidState): Ray => ({
+  origin: state.vector("ray_o"),
+  dir: state.vector("ray_d"),
 });
 
 /**
@@ -18,30 +18,30 @@ const rayOf = (s: RigidState): Ray => ({
  * in `point`. `dp.lookRay()` gives a ray along a player's view.
  */
 export function raycast(
-  s: RigidState,
-  ctx: FunctionContext,
+  state: RigidState,
+  asCaller: FunctionContext,
   ray: Ray,
   range: number,
-  onHit: (ctx: FunctionContext, point: ScoreVec3) => void,
+  onHit: (asHit: FunctionContext, point: ScoreVec3) => void,
 ): void {
-  const { origin, dir } = rayOf(s);
+  const { origin, dir } = rayOf(state);
   // Copied into scratch so the one `ray` function serves every caller's ray.
-  origin.assign(ray.origin, ctx);
-  dir.assign(ray.dir, ctx);
-  const best = s.scalar("ray_best");
+  origin.assign(ray.origin, asCaller);
+  dir.assign(ray.dir, asCaller);
+  const best = state.scalar("ray_best");
   best.set(range);
-  ctx
+  asCaller
     .execute()
-    .as(s.bodies())
-    .run(() => s.fn.ray.run());
-  ctx
+    .as(state.bodies())
+    .run(() => state.fn.ray.run());
+  asCaller
     .execute()
-    .as(s.bodies())
-    .ifScore(s.body.ray, "=", best)
-    .run((b) => {
-      const point = s.vector("ray_hit");
-      math`${origin} + ${dir} * ${best}`.into(point, b);
-      onHit(b, point);
+    .as(state.bodies())
+    .ifScore(state.body.ray, "=", best)
+    .run((asNearest) => {
+      const point = state.vector("ray_hit");
+      math`${origin} + ${dir} * ${best}`.into(point, asNearest);
+      onHit(asNearest, point);
     });
 }
 
@@ -49,31 +49,31 @@ export function raycast(
  * Builds `ray`: the slab test in the executing body's own frame. Writes the entry distance
  * to its `rb.ray` score, or {@link MISS}, and lowers `#ray_best` on a nearer hit.
  */
-export function defineRay(s: RigidState): void {
-  const { pos, half, ray } = s.body;
-  s.fn.ray.build((ctx) => {
-    const { origin, dir } = rayOf(s);
-    const h = [0, 1, 2].map((k) => s.vector(`h${k}`));
-    halfExtents(s, h);
-    const rel = s.vector("ray_rel");
-    const lo = [0, 1, 2].map((k) => s.scalar(`ray_lo${k}`));
-    const ld = [0, 1, 2].map((k) => s.scalar(`ray_ld${k}`));
+export function defineRay(state: RigidState): void {
+  const { pos, half, ray } = state.body;
+  state.fn.ray.build((asBody) => {
+    const { origin, dir } = rayOf(state);
+    const halfEdges = [0, 1, 2].map((axis) => state.vector(`h${axis}`));
+    halfExtents(state, halfEdges);
+    const rel = state.vector("ray_rel");
+    const lo = [0, 1, 2].map((axis) => state.scalar(`ray_lo${axis}`));
+    const ld = [0, 1, 2].map((axis) => state.scalar(`ray_ld${axis}`));
     math`${origin} - ${pos}`.into(rel);
-    for (let k = 0; k < 3; k++) {
-      math`${rel} · ${h[k]} / ${half}`.into(lo[k]);
-      math`${dir} · ${h[k]} / ${half}`.into(ld[k]);
+    for (let axis = 0; axis < 3; axis++) {
+      math`${rel} · ${halfEdges[axis]} / ${half}`.into(lo[axis]);
+      math`${dir} · ${halfEdges[axis]} / ${half}`.into(ld[axis]);
       // A zero would divide by zero; 0.001 is a twentieth of a degree off parallel.
-      ctx.if(ld[k].equal(0), (b) => ld[k].set(0.001, b));
+      asBody.if(ld[axis].equal(0), (asBodyParallel) => ld[axis].set(0.001, asBodyParallel));
     }
-    const slab = (k: number, near: boolean) => {
-      const [a, b] = [
-        math`(-${half} - ${lo[k]}) / ${ld[k]}`,
-        math`(${half} - ${lo[k]}) / ${ld[k]}`,
+    const slab = (axis: number, near: boolean) => {
+      const [toLow, toHigh] = [
+        math`(-${half} - ${lo[axis]}) / ${ld[axis]}`,
+        math`(${half} - ${lo[axis]}) / ${ld[axis]}`,
       ];
-      return near ? math`min(${a}, ${b})` : math`max(${a}, ${b})`;
+      return near ? math`min(${toLow}, ${toHigh})` : math`max(${toLow}, ${toHigh})`;
     };
-    const enter = s.scalar("ray_in");
-    const exit = s.scalar("ray_out");
+    const enter = state.scalar("ray_in");
+    const exit = state.scalar("ray_out");
     math`max(max(${slab(0, true)}, ${slab(1, true)}), ${slab(2, true)})`.into(
       enter,
     );
@@ -81,10 +81,10 @@ export function defineRay(s: RigidState): void {
       exit,
     );
     ray.set(MISS);
-    const best = s.scalar("ray_best");
-    ctx.if(and(enter.lessThan(exit), exit.greaterThan(0)), (b) => {
-      math`max(${enter}, 0)`.into(ray, b);
-      b.if(ray.lessThan(best), (c) => best.assign(ray, c));
+    const best = state.scalar("ray_best");
+    asBody.if(and(enter.lessThan(exit), exit.greaterThan(0)), (asBodyHit) => {
+      math`max(${enter}, 0)`.into(ray, asBodyHit);
+      asBodyHit.if(ray.lessThan(best), (asBodyNearer) => best.assign(ray, asBodyNearer));
     });
   });
 }

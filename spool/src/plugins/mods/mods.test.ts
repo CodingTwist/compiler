@@ -42,8 +42,8 @@ describe("defineMods", () => {
   it("stacks the base item with mods installed, and refuses a clashing pair", () => {
     const dp = new Datapack("test", v26_3);
     const mods = defineMods(dp, { ...spec, conflicts: [] });
-    dp.public("give").build((ctx) =>
-      ctx.self.inventory.give(mods.stack("scope", "split")),
+    dp.public("give").build((asCaller) =>
+      asCaller.self.inventory.give(mods.stack("scope", "split")),
     );
     dp.report();
     expect([...dp.files.values()].join("\n")).toMatch(
@@ -76,8 +76,8 @@ describe("defineMod / modSet", () => {
     expect(scope.enchantment.render()).toBe("test:scope");
     expect(bow.slotOf(scope)).toBe(4);
     expect(crossbow.slotOf(scope)).toBe(2);
-    dp.public("give").build((ctx) =>
-      ctx.self.inventory.give(bow.stack("scope")),
+    dp.public("give").build((asCaller) =>
+      asCaller.self.inventory.give(bow.stack("scope")),
     );
     dp.report();
     expect([...dp.files.values()].join("\n")).toMatch(
@@ -98,8 +98,8 @@ describe("modBench", () => {
     };
     const predicted = guiPlacer(dp, "bench", opts);
     const placer = modBench(dp, defineMods(dp, spec), opts).placer;
-    dp.public("a").build((ctx) => ctx.self.inventory.give(predicted));
-    dp.public("b").build((ctx) => ctx.self.inventory.give(placer));
+    dp.public("a").build((asCaller) => asCaller.self.inventory.give(predicted));
+    dp.public("b").build((asCaller) => asCaller.self.inventory.give(placer));
     dp.report();
     expect(dp.files.get("a")).toBe(dp.files.get("b"));
   });

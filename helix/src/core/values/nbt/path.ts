@@ -12,19 +12,19 @@ export type PlainNbt =
   | { [key: string]: PlainNbt | undefined };
 
 const BARE = /^[A-Za-z0-9_+-]+$/;
-const key = (k: string) => (BARE.test(k) ? k : JSON.stringify(k));
+const key = (field: string) => (BARE.test(field) ? field : JSON.stringify(field));
 
 /**
  * SNBT for a value that's the same on every version.
  * @internal
  */
-export function plainSnbt(v: PlainNbt): string {
-  if (v instanceof NbtNum) return v.render();
-  if (typeof v === "string") return JSON.stringify(v);
-  if (typeof v !== "object") return String(v);
-  if (Array.isArray(v)) return `[${v.map(plainSnbt).join(",")}]`;
-  const fields = Object.entries(v).filter(([, x]) => x !== undefined);
-  return `{${fields.map(([k, x]) => `${key(k)}:${plainSnbt(x!)}`).join(",")}}`;
+export function plainSnbt(nbt: PlainNbt): string {
+  if (nbt instanceof NbtNum) return nbt.render();
+  if (typeof nbt === "string") return JSON.stringify(nbt);
+  if (typeof nbt !== "object") return String(nbt);
+  if (Array.isArray(nbt)) return `[${nbt.map(plainSnbt).join(",")}]`;
+  const fields = Object.entries(nbt).filter(([, x]) => x !== undefined);
+  return `{${fields.map(([field, x]) => `${key(field)}:${plainSnbt(x!)}`).join(",")}}`;
 }
 
 /**

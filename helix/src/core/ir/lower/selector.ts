@@ -4,10 +4,10 @@ import type { SelectorNode } from "../../commands/selector";
 import { renderValue } from "./render";
 
 /** A selector string value, quoted when it holds characters an unquoted word can't. */
-function quoteWord(s: string): string {
-  return /^[0-9A-Za-z_\-.+]+$/.test(s)
-    ? s
-    : `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+function quoteWord(word: string): string {
+  return /^[0-9A-Za-z_\-.+]+$/.test(word)
+    ? word
+    : `"${word.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
 /**
@@ -48,9 +48,9 @@ export function renderSelector(
     );
 
   if (node.volume) {
-    const v = node.volume;
-    if (v.x !== undefined) args.push(`x=${v.x}`, `y=${v.y}`, `z=${v.z}`);
-    args.push(`dx=${v.dx}`, `dy=${v.dy}`, `dz=${v.dz}`);
+    const volume = node.volume;
+    if (volume.x !== undefined) args.push(`x=${volume.x}`, `y=${volume.y}`, `z=${volume.z}`);
+    args.push(`dx=${volume.dx}`, `dy=${volume.dy}`, `dz=${volume.dz}`);
   }
 
   if (node.distance) args.push(`distance=${node.distance}`);
@@ -61,7 +61,7 @@ export function renderSelector(
   if (node.yBand) args.push(`y=${node.yBand.y}`, `dy=${node.yBand.dy}`);
 
   if (node.advancements.size > 0) {
-    const done = [...node.advancements].map(([id, v]) => `${id}=${v}`);
+    const done = [...node.advancements].map(([id, isDone]) => `${id}=${isDone}`);
     args.push(`advancements={${done.join(",")}}`);
   }
   for (const tag of node.tags) args.push(`tag=${tag}`);

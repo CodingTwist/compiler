@@ -107,15 +107,15 @@ export function createState(dp: Datapack) {
     invInertia: scalar("o.ii"),
     sleeping: count("o.sleep"),
     support: count("o.support"),
-    axes: [0, 1, 2].map((k) => vector(`o.h${k}`)),
+    axes: [0, 1, 2].map((axis) => vector(`o.h${axis}`)),
     /** Set when a hard hit should wake the other body. */
     wake: count("o.wake"),
   };
 
   const objectives = [
     work,
-    ...[body.pos, body.vel, body.spin, body.qv].flatMap((v) =>
-      v.components.map((s) => s.objective),
+    ...[body.pos, body.vel, body.spin, body.qv].flatMap((vector) =>
+      vector.components.map((score) => score.objective),
     ),
     ...[
       body.qw,
@@ -126,7 +126,7 @@ export function createState(dp: Datapack) {
       body.motion,
       body.support,
       body.ray,
-    ].map((s) => s.objective),
+    ].map((score) => score.objective),
   ];
 
   const fn = {
@@ -140,8 +140,8 @@ export function createState(dp: Datapack) {
     pairPass: dp.createFunction("pair/pass"),
     ray: dp.createFunction("ray"),
     /** One per separating axis: the other body's 3 face axes, then this body's. */
-    pairAxes: Array.from({ length: 6 }, (_, m) =>
-      dp.createFunction(`pair/axis_${m}`),
+    pairAxes: Array.from({ length: 6 }, (_, axis) =>
+      dp.createFunction(`pair/axis_${axis}`),
     ),
     /** Builds world contacts; only world slots use it. */
     detect: Array.from({ length: VERTICES }, (_, i) =>

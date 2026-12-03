@@ -141,7 +141,7 @@ export function needsTickMemo(
       claimed(ref) ||
       getEventHandlers(node.instance).length > 0 ||
       Boolean(node.meta.area && node.meta.trigger) ||
-      node.children.some((c) => has(c));
+      node.children.some((child) => has(child));
     cache.set(ref, result);
     return result;
   };

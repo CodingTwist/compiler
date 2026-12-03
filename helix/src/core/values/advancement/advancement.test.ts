@@ -37,8 +37,8 @@ describe("Datapack.advancement registration", () => {
     const dp = new Datapack("mypack", v1_21_4);
     const { advancement, fn } = dp
       .group("exit")
-      .event("eat_chorus", Trigger.consumeItem(Item.CHORUS_FRUIT), (ctx) => {
-        ctx.say("out you go");
+      .event("eat_chorus", Trigger.consumeItem(Item.CHORUS_FRUIT), (asCaller) => {
+        asCaller.say("out you go");
       });
     const id = "mypack:zzzprivate/exit/eat_chorus";
     expect(advancement.render()).toBe(id);

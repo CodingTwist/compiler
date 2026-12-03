@@ -13,9 +13,9 @@ describe("function tags", () => {
 
   it("emits the tag JSON with member ids derived from the refs", () => {
     const files = build((dp) => {
-      const a = dp.public("area/a");
-      const b = dp.public("area/b");
-      dp.functionTag("entrance", { values: [a, b] });
+      const fn = dp.public("area/a");
+      const other = dp.public("area/b");
+      dp.functionTag("entrance", { values: [fn, other] });
     });
     expect(
       JSON.parse(files.get("data/pack/tags/function/entrance.json")!),
@@ -37,7 +37,7 @@ describe("function tags", () => {
       const tag = dp.functionTag("entrance", {
         values: [dp.public("a")],
       });
-      dp.public("caller").build((ctx) => ctx.callTag(tag));
+      dp.public("caller").build((asCaller) => asCaller.callTag(tag));
     });
     expect(files.get("data/pack/function/caller.mcfunction")!.trim()).toBe(
       "function #pack:entrance",
@@ -47,8 +47,8 @@ describe("function tags", () => {
   it("dp.idOf gives schedule a typed id instead of a hand-written string", () => {
     const files = build((dp) => {
       const target = dp.public("later");
-      dp.public("caller").build((ctx) => {
-        ctx.schedule().function_(dp.idOf(target), Time(20));
+      dp.public("caller").build((asCaller) => {
+        asCaller.schedule().function_(dp.idOf(target), Time(20));
       });
     });
     expect(files.get("data/pack/function/caller.mcfunction")!.trim()).toBe(

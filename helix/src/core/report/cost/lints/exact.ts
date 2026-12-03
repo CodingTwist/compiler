@@ -11,17 +11,17 @@ export function constantCondition(
   const { known } = state;
   const checks =
     /\b(if|unless) score ([^@\s$]\S*) (\S+) matches ([-\d.]+)(?=\s|$)/g;
-  for (const m of line.matchAll(checks)) {
-    const value = known.get(`${m[2]} ${m[3]}`);
+  for (const match of line.matchAll(checks)) {
+    const value = known.get(`${match[2]} ${match[3]}`);
     if (value === undefined) continue;
-    const passes = inRange(value, m[4]) === (m[1] === "if");
+    const passes = inRange(value, match[4]) === (match[1] === "if");
     add(
       "constant-condition",
       line,
       i,
       passes
-        ? `\`${m[2]} ${m[3]}\` is ${value} here (set earlier in this function), so \`${m[0]}\` always passes - drop it`
-        : `\`${m[2]} ${m[3]}\` is ${value} here (set earlier in this function), so \`${m[0]}\` never passes - this line never runs`,
+        ? `\`${match[2]} ${match[3]}\` is ${value} here (set earlier in this function), so \`${match[0]}\` always passes - drop it`
+        : `\`${match[2]} ${match[3]}\` is ${value} here (set earlier in this function), so \`${match[0]}\` never passes - this line never runs`,
     );
   }
   // Any call may change a score; any mention besides a `matches` check may write it.
@@ -78,20 +78,20 @@ export function vacuousExecute({ line, i, add }: LineCheck): void {
 
 /** `fold-into-selector`: `as <sel> if score|entity @s...` right after `as`. */
 export function foldIntoSelector({ line, i, sels, add }: LineCheck): void {
-  for (const s of sels) {
-    if (!/(^|\s)as $/.test(line.slice(0, s.start))) continue;
+  for (const selector of sels) {
+    if (!/(^|\s)as $/.test(line.slice(0, selector.start))) continue;
     // `limit`/`sort` pick before the check, so folding would change who matches.
-    if (hasArg(s, "limit") || hasArg(s, "sort") || /@[prn]/.test(s.kind))
+    if (hasArg(selector, "limit") || hasArg(selector, "sort") || /@[prn]/.test(selector.kind))
       continue;
-    const rest = line.slice(s.end);
+    const rest = line.slice(selector.end);
     const score = /^ if score @s (\S+) matches (\S+)/.exec(rest);
     if (score) {
-      if (hasArg(s, "scores")) continue; // merging into an existing scores={} is left to the author
+      if (hasArg(selector, "scores")) continue; // merging into an existing scores={} is left to the author
       add(
         "fold-into-selector",
         line,
         i,
-        `\`${renderSel(s.kind, [...s.args, ["scores", `{${score[1]}=${score[2]}}`]])}\` instead of \`as ${s.text}${score[0]}\``,
+        `\`${renderSel(selector.kind, [...selector.args, ["scores", `{${score[1]}=${score[2]}}`]])}\` instead of \`as ${selector.text}${score[0]}\``,
       );
       continue;
     }
@@ -101,7 +101,7 @@ export function foldIntoSelector({ line, i, sels, add }: LineCheck): void {
       const repeatable = new Set(["tag", "nbt", "predicate"]);
       if (
         self.args.some(
-          ([k, v]) => !repeatable.has(k) && !v.startsWith("!") && hasArg(s, k),
+          ([key, value]) => !repeatable.has(key) && !value.startsWith("!") && hasArg(selector, key),
         )
       )
         continue;
@@ -109,7 +109,7 @@ export function foldIntoSelector({ line, i, sels, add }: LineCheck): void {
         "fold-into-selector",
         line,
         i,
-        `\`as ${renderSel(s.kind, [...s.args, ...self.args])}\` instead of \`as ${s.text} if entity ${self.text}\``,
+        `\`as ${renderSel(selector.kind, [...selector.args, ...self.args])}\` instead of \`as ${selector.text} if entity ${self.text}\``,
       );
     }
   }
@@ -118,21 +118,21 @@ export function foldIntoSelector({ line, i, sels, add }: LineCheck): void {
 /** `redundant-as`: `execute as <sel> run <cmd @s>` for a command that takes the selector itself. */
 export function redundantAs({ line, i, sels, add }: LineCheck): void {
   if (!line.startsWith("execute as ")) return;
-  const s = sels[0];
+  const selector = sels[0];
   const run =
-    s && s.start === "execute as ".length
-      ? /^ run (.+)$/.exec(line.slice(s.end))
+    selector && selector.start === "execute as ".length
+      ? /^ run (.+)$/.exec(line.slice(selector.end))
       : null;
   if (
     run &&
     (run[1].match(/@s\b/g) ?? []).length === 1 &&
-    MULTI_TARGET.some((r) => r.test(run[1]))
+    MULTI_TARGET.some((pattern) => pattern.test(run[1]))
   ) {
     add(
       "redundant-as",
       line,
       i,
-      `\`${run[1].replace(/@s\b/, s.text)}\` - the command takes the selector directly`,
+      `\`${run[1].replace(/@s\b/, selector.text)}\` - the command takes the selector directly`,
     );
   }
 }
@@ -155,11 +155,11 @@ export function missingType(
   { line, i, sels, period, add }: LineCheck,
   state: FnState,
 ): void {
-  for (const s of sels) {
+  for (const selector of sels) {
     if (
-      /@[en]/.test(s.kind) &&
-      !hasArg(s, "type") &&
-      !(period !== undefined && state.unbounded.has(s.text))
+      /@[en]/.test(selector.kind) &&
+      !hasArg(selector, "type") &&
+      !(period !== undefined && state.unbounded.has(selector.text))
     ) {
       add(
         "missing-type",

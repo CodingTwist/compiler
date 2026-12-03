@@ -1,7 +1,7 @@
 /**
  * An advancement event that ignores itself: changes it makes to the player's items don't run it again.
  *
- *   itemEvent(dp, "magazine", Trigger.inventoryChanged(Item.CROSSBOW), (ctx) => { ... });
+ *   itemEvent(dp, "magazine", Trigger.inventoryChanged(Item.CROSSBOW), (asPlayer) => { ... });
  *
  * `item modify` inside an `inventory_changed` reward fires the trigger again at once, so without
  * the guard the body would run twice. Needs no install.
@@ -13,16 +13,16 @@ export function itemEvent(
   dp: Datapack,
   name: string,
   trigger: Trigger,
-  body: (ctx: FunctionContext) => void,
+  body: (asPlayer: FunctionContext) => void,
 ): FunctionRef {
   const busy = `${dp.name}.${name.replaceAll("/", ".")}.busy`;
-  return dp.event(name, trigger, (ctx) =>
-    ctx
+  return dp.event(name, trigger, (asPlayer) =>
+    asPlayer
       .execute()
       .unlessEntity(Selector.self().tag(busy))
-      .run((b) => {
+      .run((asPlayerFree) => {
         Selector.self().tags.add(busy);
-        body(b);
+        body(asPlayerFree);
         Selector.self().tags.remove(busy);
       }),
   ).fn;

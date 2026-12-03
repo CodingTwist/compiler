@@ -20,7 +20,7 @@ function fillParts(fill: ClearFill) {
   return {
     name: fill.baseId(),
     props: entries.length
-      ? Object.fromEntries(entries.map(([k, v]) => [k, String(v)]))
+      ? Object.fromEntries(entries.map(([key, value]) => [key, String(value)]))
       : undefined,
   };
 }
@@ -28,7 +28,7 @@ function fillParts(fill: ClearFill) {
 // 26.3 renamed the palette keys `Name`/`Properties` to `id`/`properties`; the derived
 // structure has to keep whichever spelling the source used or the game reads no blocks.
 function paletteKeys(palette: Tag[]): { name: string; props: string } {
-  const modern = palette.some((e) => comp(e).has("id"));
+  const modern = palette.some((tag) => comp(tag).has("id"));
   return modern
     ? { name: "id", props: "properties" }
     : { name: "Name", props: "Properties" };
@@ -61,8 +61,8 @@ export function deriveClearStructure(gz: Buffer, fill: ClearFill): Buffer {
     fillEntry.set(keys.props, {
       id: COMPOUND,
       v: new Map(
-        Object.entries(chosen.props).map(([k, val]) => [
-          k,
+        Object.entries(chosen.props).map(([key, val]) => [
+          key,
           { id: STRING, v: val } as Tag,
         ]),
       ),
@@ -76,16 +76,16 @@ export function deriveClearStructure(gz: Buffer, fill: ClearFill): Buffer {
   // Keep every non-air cell, repointed to the barrier palette (state 0), pos only.
   const srcBlocks = list(root.get("blocks")!);
   const keptBlocks: Tag[] = [];
-  for (const b of srcBlocks) {
-    const m = comp(b);
-    const state = m.get("state");
+  for (const block of srcBlocks) {
+    const fields = comp(block);
+    const state = fields.get("state");
     const stateIdx = state && state.id === INT ? state.v : 0;
     if (airIndex.has(stateIdx)) continue; // listed air -> leave the cell alone
     keptBlocks.push({
       id: COMPOUND,
       v: new Map<string, Tag>([
         ["state", { id: INT, v: 0 }],
-        ["pos", m.get("pos")!],
+        ["pos", fields.get("pos")!],
       ]),
     });
   }

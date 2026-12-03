@@ -7,13 +7,13 @@ describe("formatProfileReport", () => {
     debug: { sources: true },
   });
   const heavy = dp.public("heavy");
-  heavy.build((ctx) => {
-    ctx.say("heavy");
-    ctx.say("second");
+  heavy.build((asCaller) => {
+    asCaller.say("heavy");
+    asCaller.say("second");
   });
-  dp.tick((ctx) => {
-    ctx.say("tick");
-    ctx.call(heavy);
+  dp.tick((asServer) => {
+    asServer.say("tick");
+    asServer.call(heavy);
   });
 
   // A hand-written mod dump: tick calls heavy (2 of 3 ticks), plus another pack's function.

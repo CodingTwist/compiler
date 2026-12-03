@@ -12,17 +12,17 @@ import "../../../commands";
 
 /** Build one function body and return its rendered command lines. */
 function emit(
-  build: (vec: (p: string) => ScoreVec3, sc: (n: string) => any) => void,
+  build: (vec: (prefix: string) => ScoreVec3, sc: (label: string) => any) => void,
 ): string {
   const dp = new Datapack("test", v1_21_4);
   const work = new Objective("work");
-  const vec = (p: string) =>
+  const vec = (prefix: string) =>
     new ScoreVec3(
-      work.score(ScoreTarget(`#${p}_x`)),
-      work.score(ScoreTarget(`#${p}_y`)),
-      work.score(ScoreTarget(`#${p}_z`)),
+      work.score(ScoreTarget(`#${prefix}_x`)),
+      work.score(ScoreTarget(`#${prefix}_y`)),
+      work.score(ScoreTarget(`#${prefix}_z`)),
     );
-  const sc = (n: string) => work.score(ScoreTarget(`#${n}`));
+  const sc = (label: string) => work.score(ScoreTarget(`#${label}`));
   dp.public("f").build(() => build(vec, sc));
   dp.report();
   return [...dp.files.values()].join("\n");

@@ -77,7 +77,7 @@ describe("dp.raycast (kit)", () => {
       .group("raycast")
       .raycast({ name: "web", maxSteps: 60, onHit: () => {} });
     const fn = dp.public("probe");
-    fn.build((ctx) => ref.fire(ctx));
+    fn.build((asCaller) => ref.fire(asCaller));
     dp.report();
     const probe = dp.files.get("probe")!;
     expect(probe).toContain(
@@ -91,7 +91,7 @@ describe("dp.raycast stopAt (line of sight)", () => {
   it("ends the loop at the target and returns the reach body's result", () => {
     const { dp } = build({
       stopAt: Selector.nearest().distance(new Range(undefined, 2)),
-      onReach: (ctx) => ctx.return_(1),
+      onReach: (asCaller) => asCaller.return_(1),
     });
     // The target stops the loop, and is checked before the hit so its cell never counts as a block.
     expect(dp.files.get(LOOP)).toContain(

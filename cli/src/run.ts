@@ -20,11 +20,11 @@ import { listWorlds, parseLog } from "./minecraft.js";
 
 /** Looks up a known {@link VersionProfile} by its human id, e.g. "1.21.4". */
 function versionById(id: string): VersionProfile {
-  const found = knownVersions().find((p) => p.id === id);
+  const found = knownVersions().find((known) => known.id === id);
   if (!found) {
     throw new Error(
       `helix: unknown --version "${id}" - known versions: ${knownVersions()
-        .map((p) => p.id)
+        .map((known) => known.id)
         .join(", ")}`,
     );
   }
@@ -130,8 +130,8 @@ export async function runCli(argv: string[]): Promise<number> {
     const errorsOf = (err: unknown): BuildProblem[] => {
       failed = true;
       if (err instanceof HelixBuildError) return [...err.errors];
-      const e = err instanceof Error ? err : new Error(String(err));
-      return [{ message: e.message, source: authorFrame(e.stack ?? "") }];
+      const error = err instanceof Error ? err : new Error(String(err));
+      return [{ message: error.message, source: authorFrame(error.stack ?? "") }];
     };
     const empty = { lints: [], warnings: [], staleAllows: [] };
     let result;
@@ -175,7 +175,7 @@ export async function runCli(argv: string[]): Promise<number> {
 
   switch (command) {
     case "versions":
-      for (const p of knownVersions()) console.log(p.id);
+      for (const known of knownVersions()) console.log(known.id);
       return 0;
     case "build":
     case "dev":
@@ -184,10 +184,10 @@ export async function runCli(argv: string[]): Promise<number> {
       if (values.json) return reportJson(values.strict);
       let warned = false;
       for (const { dp } of (await load()).packs) {
-        const r = dp.report();
-        console.log(formatCostReport(r, { color }));
+        const report = dp.report();
+        console.log(formatCostReport(report, { color }));
         warned =
-          r.warnings.length + r.lints.length + r.staleAllows.length > 0 ||
+          report.warnings.length + report.lints.length + report.staleAllows.length > 0 ||
           warned;
       }
       return values.strict && warned ? 1 : 0;
@@ -268,7 +268,7 @@ async function validate({ packs }: LoadResult): Promise<number> {
   for (const { dp } of packs) {
     const problems = await validateDatapack(dp);
     console.log(formatMcdocDiagnostics(problems));
-    errors = problems.some((p) => p.severity === "error") || errors;
+    errors = problems.some((problem) => problem.severity === "error") || errors;
   }
   return errors ? 1 : 0;
 }
@@ -278,13 +278,13 @@ function worlds({ config, minecraft }: LoadResult): number {
     console.error("helix: worlds needs minecraft.dir in helix.config.ts");
     return 1;
   }
-  for (const w of listWorlds(minecraft.dir)) {
+  for (const world of listWorlds(minecraft.dir)) {
     const mark =
-      path.join(minecraft.dir, "saves", w.name) === minecraft.world ? "*" : " ";
-    const installed = w.datapacks.includes(config.name)
+      path.join(minecraft.dir, "saves", world.name) === minecraft.world ? "*" : " ";
+    const installed = world.datapacks.includes(config.name)
       ? `${config.name} installed, `
       : "";
-    console.log(`${mark} ${w.name}  (${installed}played ${ago(w.playedMs)})`);
+    console.log(`${mark} ${world.name}  (${installed}played ${ago(world.playedMs)})`);
   }
   return 0;
 }
@@ -308,8 +308,8 @@ function log({ config, minecraft, packs }: LoadResult, all?: boolean): number {
     return 1;
   }
   const color = !!process.stdout.isTTY && !process.env.NO_COLOR;
-  const paint = (code: string) => (s: string) =>
-    color ? `\x1b[${code}m${s}\x1b[0m` : s;
+  const paint = (code: string) => (text: string) =>
+    color ? `\x1b[${code}m${text}\x1b[0m` : text;
   const [red, cyan, dim, green] = ["31", "36", "2", "32"].map(paint);
   const errors = parseLog(fs.readFileSync(file, "utf8"), { all });
   if (!errors.length) {
@@ -326,17 +326,17 @@ function log({ config, minecraft, packs }: LoadResult, all?: boolean): number {
   } catch {
     // Built without debug sources: errors show without a TS line.
   }
-  for (const e of errors) {
-    const at = e.fn ? `${e.fn}${e.line ? `:${e.line}` : ""}` : "datapack";
-    console.log(`${dim(`[${e.time}]`)} ${cyan(at)}  ${red(e.message)}`);
-    if (!e.fn || !e.line) continue;
-    const [ns, fnPath] = e.fn.split(":");
+  for (const error of errors) {
+    const at = error.fn ? `${error.fn}${error.line ? `:${error.line}` : ""}` : "datapack";
+    console.log(`${dim(`[${error.time}]`)} ${cyan(at)}  ${red(error.message)}`);
+    if (!error.fn || !error.line) continue;
+    const [ns, fnPath] = error.fn.split(":");
     const mcf = path.join(pack, "data", ns, "function", `${fnPath}.mcfunction`);
     const command = fs.existsSync(mcf)
-      ? fs.readFileSync(mcf, "utf8").split(/\r?\n/)[e.line - 1]
+      ? fs.readFileSync(mcf, "utf8").split(/\r?\n/)[error.line - 1]
       : undefined;
     if (command) console.log(dim(`    ${command.trim()}`));
-    const source = ns === config.name ? sources[fnPath]?.[e.line] : undefined;
+    const source = ns === config.name ? sources[fnPath]?.[error.line] : undefined;
     if (source) console.log(dim(`    ↳ ${source}`));
   }
   return 1;

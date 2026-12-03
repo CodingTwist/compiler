@@ -21,7 +21,7 @@ export function buildMarcher(
   const reach = opts.stopAt
     ? dp.createFunction(`${opts.name}_reach`)
     : undefined;
-  reach?.build((ctx) => opts.onReach?.(ctx));
+  reach?.build((asCaller) => opts.onReach?.(asCaller));
 
   const open = and(
     Detect.block(Pos.here(), opts.through ?? AIR),
@@ -30,24 +30,24 @@ export function buildMarcher(
   );
 
   // `return run` so the loop's result is the ray's, for `execute if function <cast>`.
-  fn.build((ctx) =>
-    ctx.returnRun((r) =>
-      r
+  fn.build((asCaller) =>
+    asCaller.returnRun((asLoop) =>
+      asLoop
         .while(open, () => void steps.remove(1), {
-          advance: (e) => e.positioned(Pos.local(0, 0, stepBlocks)),
+          advance: (chain) => chain.positioned(Pos.local(0, 0, stepBlocks)),
         })
-        .else((c) => {
+        .else((asRayEnd) => {
           // Checked before the hit, so the target's own cell never counts as a block hit.
           if (reach)
-            c.execute()
+            asRayEnd.execute()
               .ifEntity(opts.stopAt!)
-              .run((b) => b.returnRun(() => reach.run()));
+              .run((asRayEndAtTarget) => asRayEndAtTarget.returnRun(() => reach.run()));
           if (!opts.onHit) return;
           if (opts.hitOn)
-            c.execute()
+            asRayEnd.execute()
               .ifBlock(Pos.here(), opts.hitOn)
-              .run((b) => opts.onHit!(b));
-          else opts.onHit(c);
+              .run((asRayEndOnBlock) => opts.onHit!(asRayEndOnBlock));
+          else opts.onHit(asRayEnd);
         }),
     ),
   );

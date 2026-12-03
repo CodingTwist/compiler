@@ -6,7 +6,7 @@
  * import { ContextFloat as f } from "@helix-mc/helix";
  *
  * const speed = f.sqrt(f.add(f.mul(vx, vx), f.mul(vy, vy), f.mul(vz, vz)));
- * ctx.execute().storeResultScore(out).run((b) => b.compute().defaultFloat(speed, 100));
+ * asCaller.execute().storeResultScore(out).run((asCallerStoring) => asCallerStoring.compute().defaultFloat(speed, 100));
  * ```
  *
  * Int and float are separate namespaces because their ops differ; convert with
@@ -48,8 +48,8 @@ export const ContextInt = {
   floorMod: intShared.bin("floor_mod"),
 
   /** `n` coin flips at probability `p`, counting successes. */
-  binomial: (n: IntRef, p: FloatRef): ContextIntProvider =>
-    int(fields({ type: lit("binomial"), n: op(n), p: op(p) })),
+  binomial: (trials: IntRef, chance: FloatRef): ContextIntProvider =>
+    int(fields({ type: lit("binomial"), n: op(trials), p: op(chance) })),
 
   /** Truncate a float expression to an int (rounds toward `0`). */
   fromFloat: (input: FloatRef): ContextIntProvider =>

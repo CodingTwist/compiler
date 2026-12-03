@@ -15,10 +15,10 @@ import { asItem, type ItemLike } from "../../values/item/like";
 
 /** The explicit `ctx` if given, else the ambient one. */
 export function emitInto(
-  ctx: FunctionContext | undefined,
+  asCaller: FunctionContext | undefined,
   what: string,
 ): FunctionContext {
-  const target = ctx ?? (currentContext() as FunctionContext | undefined);
+  const target = asCaller ?? (currentContext() as FunctionContext | undefined);
   if (!target)
     throw new Error(
       `${what}: no active function context - call it inside a build()/run()/if() callback, or pass ctx explicitly.`,
@@ -31,7 +31,7 @@ export function emitInto(
  * Checks are detectors for `ctx.if`; changes emit into the ambient context.
  *
  *   const hand = Selector.self().slot(Slot.MAINHAND);
- *   ctx.if(hand.has(Item.CROSSBOW), () => hand.enchant(fireBolts));
+ *   asCaller.if(hand.has(Item.CROSSBOW), () => hand.enchant(fireBolts));
  */
 export class ItemSlotRef {
   constructor(
@@ -42,46 +42,46 @@ export class ItemSlotRef {
   /** Holds when the slot has `item`. */
   has(item: ItemLike): Detector {
     const on = this.on;
-    return (b) =>
+    return (chain) =>
       void (on instanceof PosValue
-        ? b.ifItemsBlock(on, this.slot, item)
-        : b.ifItems(on, this.slot, item));
+        ? chain.ifItemsBlock(on, this.slot, item)
+        : chain.ifItems(on, this.slot, item));
   }
 
   /** Holds when the slot doesn't have `item`. */
   lacks(item: ItemLike): Detector {
     const on = this.on;
-    return (b) =>
+    return (chain) =>
       void (on instanceof PosValue
-        ? b.unlessItemsBlock(on, this.slot, item)
-        : b.unlessItems(on, this.slot, item));
+        ? chain.unlessItemsBlock(on, this.slot, item)
+        : chain.unlessItems(on, this.slot, item));
   }
 
   /** Runs `modifier` on the item. An unregistered {@link ItemModifier} is written into the command. */
   modify(
     modifier: ItemModifierRef | ItemModifier,
-    ctx?: FunctionContext,
+    asCaller?: FunctionContext,
   ): this {
-    const m =
+    const itemModifier =
       modifier instanceof ItemModifier
         ? new InlineItemModifier(modifier)
         : modifier;
-    const item = emitInto(ctx, "slot").item();
-    if (this.on instanceof PosValue) item.modifyBlock(this.on, this.slot, m);
-    else item.modifyEntity(this.on, this.slot, m);
+    const item = emitInto(asCaller, "slot").item();
+    if (this.on instanceof PosValue) item.modifyBlock(this.on, this.slot, itemModifier);
+    else item.modifyEntity(this.on, this.slot, itemModifier);
     return this;
   }
 
   /** Runs these loot functions on the item, in order. */
   apply(...fns: LootFunction[]): this {
-    const m = new ItemModifier();
-    for (const f of fns) m.apply(f);
-    return this.modify(m);
+    const modifier = new ItemModifier();
+    for (const lootFunction of fns) modifier.apply(lootFunction);
+    return this.modify(modifier);
   }
 
   /** Puts `source` in the slot: an item, or a copy of what another slot holds. */
-  replace(source: ItemLike | ItemSlotRef, ctx?: FunctionContext): this {
-    const item = emitInto(ctx, "slot").item();
+  replace(source: ItemLike | ItemSlotRef, asCaller?: FunctionContext): this {
+    const item = emitInto(asCaller, "slot").item();
     const [to, at] = [this.on, this.slot];
     if (source instanceof ItemSlotRef) {
       const [from, fromAt] = [source.on, source.slot];

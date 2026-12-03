@@ -19,44 +19,44 @@ import {
 function dispatchAll(
   dp: Datapack,
   fn: FunctionNode,
-  ctx: CodegenContext,
+  codegen: CodegenContext,
   dispatcher: Dispatcher,
 ): void {
   for (const node of fn.nodes) {
-    ctx.current = sourceOf(fn, node);
-    attempt(dp, ctx.current, () => dispatcher.dispatch(node, ctx));
+    codegen.current = sourceOf(fn, node);
+    attempt(dp, codegen.current, () => dispatcher.dispatch(node, codegen));
   }
-  ctx.current = undefined;
+  codegen.current = undefined;
 }
 
 /**
  * Validates and stores a function's lines. With debug sources, records sources and adds
  * `# <loc>` comments after validation.
  */
-function commit(fn: FunctionNode, dp: Datapack, ctx: CodegenContext): void {
+function commit(fn: FunctionNode, dp: Datapack, codegen: CodegenContext): void {
   // Validate every line for the target version, except native plugin calls.
-  ctx.lines.forEach((line, i) => {
-    if (!ctx.externalLines.has(i))
-      attempt(dp, ctx.sources[i], () => validateCommand(line, dp.version));
+  codegen.lines.forEach((line, i) => {
+    if (!codegen.externalLines.has(i))
+      attempt(dp, codegen.sources[i], () => validateCommand(line, dp.version));
   });
   const { sources, comments } = dp.debug;
-  let text = ctx.lines;
-  let lineSources = ctx.sources;
-  let infos = ctx.infos;
+  let text = codegen.lines;
+  let lineSources = codegen.sources;
+  let infos = codegen.infos;
   if (comments) {
     text = [];
     lineSources = [];
     infos = [];
-    ctx.lines.forEach((line, i) => {
-      const loc = ctx.sources[i];
-      if (loc && loc !== ctx.sources[i - 1]) {
+    codegen.lines.forEach((line, i) => {
+      const loc = codegen.sources[i];
+      if (loc && loc !== codegen.sources[i - 1]) {
         text.push(`# ${loc}`);
         lineSources.push(undefined);
         infos.push(COMMENT_LINE);
       }
       text.push(line);
       lineSources.push(loc);
-      infos.push(ctx.infos[i]);
+      infos.push(codegen.infos[i]);
     });
   }
   if (sources || comments) dp.sourceMap.set(fn.name, lineSources);
@@ -75,9 +75,9 @@ export function generateFunction(
     return "";
   }
 
-  const ctx = new CodegenContext(dp, dispatcher);
-  withMacroParams(fn, () => dispatchAll(dp, fn, ctx, dispatcher));
-  commit(fn, dp, ctx);
+  const codegen = new CodegenContext(dp, dispatcher);
+  withMacroParams(fn, () => dispatchAll(dp, fn, codegen, dispatcher));
+  commit(fn, dp, codegen);
   return functionCall(dp, fn.name);
 }
 
@@ -116,9 +116,9 @@ export const FORKS = /\s(as|at|on|summon)\s|facing entity/;
 export function commitLines(
   name: string,
   dp: Datapack,
-  ctx: CodegenContext,
+  codegen: CodegenContext,
 ): { cmd: string; info: LineInfo } {
-  commit(new FunctionNode(name), dp, ctx);
+  commit(new FunctionNode(name), dp, codegen);
   return { cmd: functionCall(dp, name), info: callLine(name) };
 }
 
@@ -146,9 +146,9 @@ export function renderLines(
   dp: Datapack,
   dispatcher: Dispatcher,
 ): CodegenContext {
-  const ctx = new CodegenContext(dp, dispatcher);
-  withMacroParams(fn, () => dispatchAll(dp, fn, ctx, dispatcher), true);
-  return ctx;
+  const codegen = new CodegenContext(dp, dispatcher);
+  withMacroParams(fn, () => dispatchAll(dp, fn, codegen, dispatcher), true);
+  return codegen;
 }
 
 /** {@link generateRunTarget}, plus what the returned command is. */
@@ -161,24 +161,24 @@ export function generateRunTargetLine(
     inline?: (cmd: string, info: LineInfo) => boolean;
   } = {},
 ): { cmd: string; info: LineInfo } {
-  const ctx = renderLines(fn, dp, dispatcher);
+  const codegen = renderLines(fn, dp, dispatcher);
 
   const inlinable =
-    ctx.lines.length === 1 &&
-    (opts.inline?.(ctx.lines[0], ctx.infos[0]) ?? true);
-  if (inlinable && ctx.externalLines.size === 0) {
+    codegen.lines.length === 1 &&
+    (opts.inline?.(codegen.lines[0], codegen.infos[0]) ?? true);
+  if (inlinable && codegen.externalLines.size === 0) {
     // A macro line's `$` must go at the front of the whole composed line, so drop it here.
-    if (ctx.lines[0].startsWith("$"))
-      return { cmd: ctx.lines[0].slice(1), info: ctx.infos[0] };
+    if (codegen.lines[0].startsWith("$"))
+      return { cmd: codegen.lines[0].slice(1), info: codegen.infos[0] };
     // Native calls aren't vanilla literals, so they can't follow `run` inline.
-    return { cmd: ctx.lines[0], info: ctx.infos[0] };
+    return { cmd: codegen.lines[0], info: codegen.infos[0] };
   }
   // An empty body returns `""` so the caller can drop the line, unless it needs a real
   // call.
-  if (ctx.lines.length === 0 && !opts.keepEmpty)
+  if (codegen.lines.length === 0 && !opts.keepEmpty)
     return { cmd: "", info: commandLine(Effect.NONE) };
 
-  commit(fn, dp, ctx);
+  commit(fn, dp, codegen);
   return { cmd: functionCall(dp, fn.name), info: callLine(fn.name) };
 }
 

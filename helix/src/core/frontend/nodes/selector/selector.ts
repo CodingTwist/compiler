@@ -193,9 +193,9 @@ export class Selector extends SelectorFilters {
   }
 
   /** `title actionbar`: shows `text` above these players' hotbar. */
-  sendActionbar(text: Component, ctx?: FunctionContext): void {
+  sendActionbar(text: Component, asCaller?: FunctionContext): void {
     this.buildPlayers("sendActionbar");
-    emitInto(ctx, "sendActionbar").title().actionbar(this, text);
+    emitInto(asCaller, "sendActionbar").title().actionbar(this, text);
   }
 
   /**
@@ -207,42 +207,42 @@ export class Selector extends SelectorFilters {
     title: Component,
     subtitle?: Component,
     times?: { fadeIn: Time; stay: Time; fadeOut: Time },
-    ctx?: FunctionContext,
+    asCaller?: FunctionContext,
   ): void {
     this.buildPlayers("sendTitle");
-    const c = emitInto(ctx, "sendTitle");
+    const asAmbient = emitInto(asCaller, "sendTitle");
     if (times !== undefined)
-      c.title().times(this, times.fadeIn, times.stay, times.fadeOut);
+      asAmbient.title().times(this, times.fadeIn, times.stay, times.fadeOut);
     // The subtitle only shows if it's set before the title.
-    if (subtitle !== undefined) c.title().subtitle(this, subtitle);
-    c.title().title(this, title);
+    if (subtitle !== undefined) asAmbient.title().subtitle(this, subtitle);
+    asAmbient.title().title(this, title);
   }
 
   /** `playsound`: plays `sound` to these players; options left out take their defaults. */
-  playSound(sound: SoundEvent, options: SoundOptions, ctx?: FunctionContext): void {
-    emitPlaySound(emitInto(ctx, "playSound"), sound, this, options);
+  playSound(sound: SoundEvent, options: SoundOptions, asCaller?: FunctionContext): void {
+    emitPlaySound(emitInto(asCaller, "playSound"), sound, this, options);
   }
 
   /** `dialog show`: opens `dialog` for these players. */
-  showDialog(dialog: Dialog, ctx?: FunctionContext): void {
+  showDialog(dialog: Dialog, asCaller?: FunctionContext): void {
     this.buildPlayers("showDialog");
-    emitInto(ctx, "showDialog").dialog().show(this, dialog);
+    emitInto(asCaller, "showDialog").dialog().show(this, dialog);
   }
 
   /** A separate copy with the same filters, since filter builders change a selector in place. */
   copy(): Selector {
-    const c = Object.assign(new Selector(this.base), this);
-    c.scores = new Map(this.scores);
-    c.tagFilters = [...this.tagFilters];
-    c.predicateIds = [...this.predicateIds];
-    c.notGamemodes = [...this.notGamemodes];
-    c.advancementMap = new Map(this.advancementMap);
-    return c;
+    const copy = Object.assign(new Selector(this.base), this);
+    copy.scores = new Map(this.scores);
+    copy.tagFilters = [...this.tagFilters];
+    copy.predicateIds = [...this.predicateIds];
+    copy.notGamemodes = [...this.notGamemodes];
+    copy.advancementMap = new Map(this.advancementMap);
+    return copy;
   }
 
   /** `tellraw`: sends `text` to these players' chat. */
-  sendMessage(text: TellrawContent, ctx?: FunctionContext): void {
-    emitInto(ctx, "sendMessage").emit(
+  sendMessage(text: TellrawContent, asCaller?: FunctionContext): void {
+    emitInto(asCaller, "sendMessage").emit(
       new TellrawNode(this.buildPlayers("sendMessage"), toTellrawText(text)),
     );
   }
@@ -261,31 +261,31 @@ export class Selector extends SelectorFilters {
   }
 
   /** Runs `body` as and at each matched entity. */
-  forEach(body: (ctx: FunctionContext) => void): void {
+  forEach(body: (asCaller: FunctionContext) => void): void {
     const chain = this.asThis();
     (this.reach() === "self" ? chain : chain.at(Selector.self())).run(body);
   }
 
   /** Runs `body` as each entity `relation` of the matched ones, without moving. */
-  on(relation: Relation, body: (ctx: FunctionContext) => void): void {
+  on(relation: Relation, body: (asCaller: FunctionContext) => void): void {
     this.asThis().on(relation).run(body);
   }
 
   /** `kill`: kills the matched entities. Their riders are only dismounted; see {@link killWithPassengers}. */
-  kill(ctx?: FunctionContext): void {
+  kill(asCaller?: FunctionContext): void {
     const node = new TreeCommandNode("kill", { effect: Effect.MOVES });
     node.parts = [litPart("kill"), argPart(this)];
-    emitInto(ctx, "kill").emit(node);
+    emitInto(asCaller, "kill").emit(node);
   }
 
   /** Kills the matched entities and everything riding them, since a killed vehicle only drops its passengers. */
   killWithPassengers(): void {
-    this.asThis().run((c) => {
+    this.asThis().run((asCaller) => {
       // `c.fn` is this body's own function, so this recurses down the stack of riders.
-      c.execute()
+      asCaller.execute()
         .on("passengers")
-        .run((b) => b.emit(c.fn));
-      c.self.kill();
+        .run((asTarget) => asTarget.emit(asCaller.fn));
+      asCaller.self.kill();
     });
   }
 
@@ -296,17 +296,17 @@ export class Selector extends SelectorFilters {
   }
 
   /** A body that runs `fn`'s commands as each matched entity, one `execute as` per command. */
-  run(fn: (ctx: FunctionContext) => void): (ctx: FunctionContext) => void {
-    return (ctx: FunctionContext) => {
+  run(fn: (asCaller: FunctionContext) => void): (asCaller: FunctionContext) => void {
+    return (asCaller: FunctionContext) => {
       // build a scratch function to capture the inner commands
       const inner = new FunctionNode(`__execute_as`);
-      inner.root = ctx.fn.root;
+      inner.root = asCaller.fn.root;
       const innerCtx = new FunctionContext(inner);
       runInContext(innerCtx, fn);
 
       // each inner node gets wrapped in execute as
       for (const node of inner.nodes) {
-        ctx.emit(new ExecuteAsNode(this.build(), node));
+        asCaller.emit(new ExecuteAsNode(this.build(), node));
       }
     };
   }

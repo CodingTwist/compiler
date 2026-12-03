@@ -68,20 +68,20 @@ export class Range extends ASTNode {
   // Named constructors, so call sites read as meaning rather than punctuation.
 
   /** `n` - exactly. */
-  static exactly(n: number) {
-    return new Range(n, n);
+  static exactly(value: number) {
+    return new Range(value, value);
   }
   /** `n..` - at least `n`. */
-  static atLeast(n: number) {
-    return new Range(n, undefined);
+  static atLeast(min: number) {
+    return new Range(min, undefined);
   }
   /** `..n` - at most `n`. */
-  static atMost(n: number) {
-    return new Range(undefined, n);
+  static atMost(max: number) {
+    return new Range(undefined, max);
   }
   /** `a..b` - inclusive band. */
-  static between(a: number, b: number) {
-    return new Range(a, b);
+  static between(min: number, max: number) {
+    return new Range(min, max);
   }
 
   toString() {
@@ -105,10 +105,10 @@ export class Range extends ASTNode {
  * For snapping a score to the nearest value with {@link FunctionContext.dispatchScore}.
  */
 export function bandsFromTargets(targets: readonly number[]): Range[] {
-  const mid = (a: number, b: number) => Math.floor((a + b) / 2);
-  return targets.map((t, i) => {
-    const from = i === 0 ? undefined : mid(targets[i - 1], t) + 1;
-    const upTo = i === targets.length - 1 ? undefined : mid(t, targets[i + 1]);
+  const mid = (low: number, high: number) => Math.floor((low + high) / 2);
+  return targets.map((target, i) => {
+    const from = i === 0 ? undefined : mid(targets[i - 1], target) + 1;
+    const upTo = i === targets.length - 1 ? undefined : mid(target, targets[i + 1]);
     return new Range(from, upTo);
   });
 }

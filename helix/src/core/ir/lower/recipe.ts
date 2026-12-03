@@ -13,33 +13,33 @@ export function ingredientId(ing: Ingredient): string {
 }
 
 /** One ingredient: a flat id string (1.20.5+) or a `{item|tag: id}` object (pre). */
-function ingredientJson(ing: Ingredient, v: VersionProfile): unknown {
+function ingredientJson(ing: Ingredient, version: VersionProfile): unknown {
   const id = ingredientId(ing);
-  if (v.dataVersion >= RECIPE_FLAT_DATA_VERSION) return id;
+  if (version.dataVersion >= RECIPE_FLAT_DATA_VERSION) return id;
   return id.startsWith("#") ? { tag: id.slice(1) } : { item: id };
 }
 
-function partJson(p: RecipePart, v: VersionProfile): unknown {
-  switch (p.kind) {
+function partJson(part: RecipePart, version: VersionProfile): unknown {
+  switch (part.kind) {
     case "json":
-      return p.value;
+      return part.value;
     case "ingredient":
-      return ingredientJson(p.ing, v);
+      return ingredientJson(part.ing, version);
     case "ingredients":
-      return p.list.map((ing) => ingredientJson(ing, v));
+      return part.list.map((ing) => ingredientJson(ing, version));
     case "key":
       return Object.fromEntries(
-        Object.entries(p.key).map(([k, ing]) => [k, ingredientJson(ing, v)]),
+        Object.entries(part.key).map(([key, ing]) => [key, ingredientJson(ing, version)]),
       );
     case "result": {
-      const key = v.dataVersion >= RECIPE_FLAT_DATA_VERSION ? "id" : "item";
+      const key = version.dataVersion >= RECIPE_FLAT_DATA_VERSION ? "id" : "item";
       const out: Record<string, unknown> = {
-        [key]: ingredientId(p.ing),
-        count: p.count,
+        [key]: ingredientId(part.ing),
+        count: part.count,
       };
       // A result built from a typed item keeps its components (1.20.5+).
-      if (p.ing instanceof ItemValue) {
-        const components = componentsJson(p.ing.s, v);
+      if (part.ing instanceof ItemValue) {
+        const components = componentsJson(part.ing.state, version);
         if (Object.keys(components).length) out.components = components;
       }
       return out;
@@ -49,10 +49,10 @@ function partJson(p: RecipePart, v: VersionProfile): unknown {
 
 /** The recipe JSON for `r` on `v`. */
 export function recipeJson(
-  r: RecipeDef,
-  v: VersionProfile,
+  recipe: RecipeDef,
+  version: VersionProfile,
 ): Record<string, unknown> {
   return Object.fromEntries(
-    Object.entries(r.parts).map(([k, p]) => [k, partJson(p, v)]),
+    Object.entries(recipe.parts).map(([key, part]) => [key, partJson(part, version)]),
   );
 }

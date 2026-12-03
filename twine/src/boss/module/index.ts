@@ -28,14 +28,14 @@ export class BossModule extends BossAbilities implements DatapackModule {
     const sm = new StateMachine(dp.root, this.name);
     for (const phase of this.opts.phases) {
       sm.state(phase.label, {
-        onEnter: (ctx) => {
-          if (phase.bar) this.styleBar(ctx, phase.bar);
-          phase.onEnter?.(ctx);
+        onEnter: (asBoss) => {
+          if (phase.bar) this.styleBar(asBoss, phase.bar);
+          phase.onEnter?.(asBoss);
         },
-        onTick: (ctx) => {
-          phase.onTick?.(ctx);
+        onTick: (asBoss) => {
+          phase.onTick?.(asBoss);
           const pick = pickers.get(phase);
-          if (pick) this.rollAbility(ctx, phase, pick);
+          if (pick) this.rollAbility(asBoss, phase, pick);
         },
         onExit: phase.onExit,
       });
@@ -51,80 +51,80 @@ export class BossModule extends BossAbilities implements DatapackModule {
       );
     }
     this.dispatch = sm.build();
-    this.enterFirst = scope.fn("enter_first", (ctx) =>
-      sm.go(ctx, this.opts.phases[0].label),
+    this.enterFirst = scope.fn("enter_first", (asBoss) =>
+      sm.go(asBoss, this.opts.phases[0].label),
     );
 
-    this.cleanupFn = scope.fn("cleanup", (ctx) => this.cleanup(ctx));
-    this.victoryFn = scope.fn("victory", (ctx) => {
-      if (this.opts.victory) this.asParticipants(ctx, this.opts.victory);
+    this.cleanupFn = scope.fn("cleanup", (asServer) => this.cleanup(asServer));
+    this.victoryFn = scope.fn("victory", (asServer) => {
+      if (this.opts.victory) this.asParticipants(asServer, this.opts.victory);
       this.cleanupFn.run();
     });
     if (this.opts.defeat) {
       const body = this.opts.defeat;
-      this.defeatFn = scope.fn("defeat", (ctx) => {
-        this.asParticipants(ctx, body);
+      this.defeatFn = scope.fn("defeat", (asServer) => {
+        this.asParticipants(asServer, body);
         this.cleanupFn.run();
       });
     }
   }
 
-  onActivate(ctx: FunctionContext): void {
+  onActivate(asServer: FunctionContext): void {
     this.cleanupFn.run(); // a fresh fight, whatever the last one left behind
     if (this.opts.bar) {
       // ponytail: a /reload mid-fight logs one "bossbar already exists" error on the next start.
-      ctx.bossbar().add(this.barId, this.opts.bar.name);
-      ctx.bossbar().setMax(this.barId, 100);
-      this.styleBar(ctx, this.opts.bar);
+      asServer.bossbar().add(this.barId, this.opts.bar.name);
+      asServer.bossbar().setMax(this.barId, 100);
+      this.styleBar(asServer, this.opts.bar);
     }
     // The framework tag makes the mob findable later; `tagged` keeps the author's tags.
-    ctx.summon(this.nbt.tagged(this.name), this.spawn);
+    asServer.summon(this.nbt.tagged(this.name), this.spawn);
     // Read max health from the mob itself, so it includes attribute modifiers.
-    ctx
+    asServer
       .execute()
       .storeResultScore(this.score("max"))
       .run(() => this.boss.data.get(Path.Entity.Health, 1));
     this.score("live").set(1);
-    ctx
+    asServer
       .execute()
       .as(this.boss)
-      .at(ctx.self)
+      .at(asServer.self)
       .run(() => this.enterFirst.run());
   }
 
-  onTick(ctx: FunctionContext): void {
-    ctx.if(this.score("live").equal(1), (live) => {
+  onTick(asServer: FunctionContext): void {
+    asServer.if(this.score("live").equal(1), (asServerLive) => {
       // One `if entity` for the whole body, so the entity scan is paid once.
-      live
+      asServerLive
         .execute()
         .ifEntity(this.boss)
-        .run((alive) => {
-          this.trackParticipants(alive);
-          this.mirrorHealth(alive);
+        .run((asServerBossAlive) => {
+          this.trackParticipants(asServerBossAlive);
+          this.mirrorHealth(asServerBossAlive);
           for (const phase of this.opts.phases) {
-            for (const a of phase.abilities) {
+            for (const ability of phase.abilities) {
               // ponytail: decay goes negative unguarded; `matches ..0` doesn't care and cleanup
               // resets it.
-              this.cooldown(phase, a).remove(this.tickEvery, alive);
+              this.cooldown(phase, ability).remove(this.tickEvery, asServerBossAlive);
             }
           }
-          alive
+          asServerBossAlive
             .execute()
             .as(this.boss)
-            .at(alive.self)
+            .at(asServerBossAlive.self)
             .run(() => this.dispatch.run());
         });
       // Death means the entity is gone, not health 0: a 5-tick poll can miss the health-0 tick.
-      live
+      asServerLive
         .execute()
         .unlessEntity(this.boss)
         .run(() => this.victoryFn.run());
     });
   }
 
-  onDeactivate(ctx: FunctionContext): void {
-    // `live == 0` here means the boss already died; players are just leaving.
+  onDeactivate(asServer: FunctionContext): void {
+    // `asServerLive == 0` here means the boss already died; players are just leaving.
     const lost = this.defeatFn ?? this.cleanupFn;
-    ctx.if(this.score("live").equal(1), () => lost.run());
+    asServer.if(this.score("live").equal(1), () => lost.run());
   }
 }

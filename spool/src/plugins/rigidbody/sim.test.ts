@@ -24,24 +24,24 @@ const WALL = 3;
 function world(...bodies: BodyInit[]) {
   const dp = new Datapack("test", v26_3);
   const rb = dp.rigidbody();
-  bodies.forEach((b, n) =>
+  bodies.forEach((body, index) =>
     dp
-      .public(`spawn_${n}`)
-      .build((ctx) =>
-        rb.spawn(ctx, { item: Item.STONE, rotation: b.rotation }),
+      .public(`spawn_${index}`)
+      .build((asCaller) =>
+        rb.spawn(asCaller, { item: Item.STONE, rotation: body.rotation }),
       ),
   );
-  dp.public("freeze").build((ctx) =>
-    ctx
+  dp.public("freeze").build((asCaller) =>
+    asCaller
       .execute()
       .as(rb.bodies())
-      .run((b) => rb.freeze(b)),
+      .run((asBody) => rb.freeze(asBody)),
   );
-  dp.public("thaw").build((ctx) =>
-    ctx
+  dp.public("thaw").build((asCaller) =>
+    asCaller
       .execute()
       .as(rb.bodies())
-      .run((b) => rb.thaw(b)),
+      .run((asBody) => rb.thaw(asBody)),
   );
   const sim = new Sim(buildDatapack(dp), {
     block: (x, y) =>
@@ -49,20 +49,20 @@ function world(...bodies: BodyInit[]) {
     blockTags: { "minecraft:air": ["minecraft:air"] },
   });
   sim.load();
-  const ids = bodies.map((b, n) => {
+  const ids = bodies.map((body, index) => {
     sim.run(
-      `execute positioned ${b.at.join(" ")} run function test:spawn_${n}`,
+      `execute positioned ${body.at.join(" ")} run function test:spawn_${index}`,
     );
-    const body = sim.entities.at(-1)!;
-    "xyz".split("").forEach((a, i) => {
-      sim.setScore(body.uuid, `rb.v${a}`, b.vel?.[i] ?? 0);
-      sim.setScore(body.uuid, `rb.w${a}`, b.spin?.[i] ?? 0);
+    const spawned = sim.entities.at(-1)!;
+    "xyz".split("").forEach((axis, i) => {
+      sim.setScore(spawned.uuid, `rb.v${axis}`, body.vel?.[i] ?? 0);
+      sim.setScore(spawned.uuid, `rb.w${axis}`, body.spin?.[i] ?? 0);
     });
-    return body.uuid;
+    return spawned.uuid;
   });
-  const get = (id: string, o: string) => sim.score(id, o) ?? 0;
+  const get = (id: string, objective: string) => sim.score(id, objective) ?? 0;
   const pos = (id: string) =>
-    ["px", "py", "pz"].map((a) => get(id, `rb.${a}`) / 1000) as V3;
+    ["px", "py", "pz"].map((axis) => get(id, `rb.${axis}`) / 1000) as V3;
   const asleep = () => ids.every((id) => get(id, "rb.sleep") === 1);
   const trace: V3[][] = [];
   const run = (ticks: number) => {
@@ -71,17 +71,17 @@ function world(...bodies: BodyInit[]) {
       trace.push(ids.map(pos));
     }
   };
-  const q = (n: number) =>
-    ["qw", "qx", "qy", "qz"].map((o) => get(ids[n], `rb.${o}`) / 10000);
-  return { sim, run, asleep, trace, q, pos: (n: number) => pos(ids[n]) };
+  const orientation = (index: number) =>
+    ["qw", "qx", "qy", "qz"].map((objective) => get(ids[index], `rb.${objective}`) / 10000);
+  return { sim, run, asleep, trace, orientation, pos: (index: number) => pos(ids[index]) };
 }
 
 /** How far the cube is from resting on a face: 0 when some local axis points straight up. */
-function tiltFromFlat([w, i, j, k]: number[]): number {
+function tiltFromFlat([qw, qx, qy, qz]: number[]): number {
   const up = [
-    2 * (i * j + k * w),
-    1 - 2 * (i * i + k * k),
-    2 * (j * k - i * w),
+    2 * (qx * qy + qz * qw),
+    1 - 2 * (qx * qx + qz * qz),
+    2 * (qy * qz - qx * qw),
   ];
   return 1 - Math.max(...up.map(Math.abs));
 }
@@ -90,110 +90,110 @@ const REST = FLOOR + 0.5;
 
 describe("rigidbody freeze (emitted commands, interpreted)", () => {
   it("holds a falling body in the air until thawed, then lets it land", () => {
-    const w = world({ at: [0.5, 68.5, 0.5] });
-    w.run(3);
-    w.sim.run("function test:freeze");
-    const held = w.pos(0);
-    w.run(20);
-    expect(w.pos(0)).toEqual(held);
-    w.sim.run("function test:thaw");
-    w.run(400);
-    expect(w.sim.errors).toEqual([]);
-    expect(w.asleep()).toBe(true);
-    expect(Math.abs(w.pos(0)[1] - REST)).toBeLessThanOrEqual(0.025);
+    const scene = world({ at: [0.5, 68.5, 0.5] });
+    scene.run(3);
+    scene.sim.run("function test:freeze");
+    const held = scene.pos(0);
+    scene.run(20);
+    expect(scene.pos(0)).toEqual(held);
+    scene.sim.run("function test:thaw");
+    scene.run(400);
+    expect(scene.sim.errors).toEqual([]);
+    expect(scene.asleep()).toBe(true);
+    expect(Math.abs(scene.pos(0)[1] - REST)).toBeLessThanOrEqual(0.025);
   });
 });
 
 describe("rigidbody on a flat floor (emitted commands, interpreted)", () => {
   it("lands a level cube on the floor and sleeps", () => {
-    const w = world({ at: [0.5, 66.5, 0.5] });
-    w.run(400);
-    expect(w.sim.errors).toEqual([]);
-    expect(w.asleep()).toBe(true);
-    expect(Math.abs(w.pos(0)[1] - REST)).toBeLessThanOrEqual(0.025);
+    const scene = world({ at: [0.5, 66.5, 0.5] });
+    scene.run(400);
+    expect(scene.sim.errors).toEqual([]);
+    expect(scene.asleep()).toBe(true);
+    expect(Math.abs(scene.pos(0)[1] - REST)).toBeLessThanOrEqual(0.025);
   });
 
   it("tumbles a tilted, spinning cube flat without sinking or exploding", () => {
-    const w = world({
+    const scene = world({
       at: [0.5, 67, 0.5],
       rotation: mul(quat("x", 35), quat("z", 20)),
       spin: [4000, 0, 2500],
     });
-    w.run(600);
-    expect(w.sim.errors).toEqual([]);
-    expect(Math.min(...w.trace.map((t) => t[0][1]))).toBeGreaterThan(
+    scene.run(600);
+    expect(scene.sim.errors).toEqual([]);
+    expect(Math.min(...scene.trace.map((frame) => frame[0][1]))).toBeGreaterThan(
       FLOOR + 0.4,
     );
-    expect(Math.hypot(...w.q(0))).toBeCloseTo(1, 2);
-    expect(w.asleep()).toBe(true);
-    expect(tiltFromFlat(w.q(0))).toBeLessThan(0.02);
-    expect(Math.abs(w.pos(0)[1] - REST)).toBeLessThanOrEqual(0.04);
+    expect(Math.hypot(...scene.orientation(0))).toBeCloseTo(1, 2);
+    expect(scene.asleep()).toBe(true);
+    expect(tiltFromFlat(scene.orientation(0))).toBeLessThan(0.02);
+    expect(Math.abs(scene.pos(0)[1] - REST)).toBeLessThanOrEqual(0.04);
   });
 
   it("slides to a stop on friction", () => {
-    const w = world({ at: [0.5, REST, 0.5], vel: [0, 0, 150] });
-    w.run(400);
-    expect(w.sim.errors).toEqual([]);
-    expect(w.asleep()).toBe(true);
-    expect(tiltFromFlat(w.q(0))).toBeLessThan(0.02);
-    expect(Math.abs(w.pos(0)[2] - 0.5)).toBeLessThan(3);
+    const scene = world({ at: [0.5, REST, 0.5], vel: [0, 0, 150] });
+    scene.run(400);
+    expect(scene.sim.errors).toEqual([]);
+    expect(scene.asleep()).toBe(true);
+    expect(tiltFromFlat(scene.orientation(0))).toBeLessThan(0.02);
+    expect(Math.abs(scene.pos(0)[2] - 0.5)).toBeLessThan(3);
   });
 
   it("bounces off a wall instead of passing through it", () => {
-    const w = world({ at: [0.5, REST, 0.5], vel: [800, 0, 0] });
-    w.run(400);
-    const xs = w.trace.map((t) => t[0][0]);
-    expect(w.sim.errors).toEqual([]);
+    const scene = world({ at: [0.5, REST, 0.5], vel: [800, 0, 0] });
+    scene.run(400);
+    const xs = scene.trace.map((frame) => frame[0][0]);
+    expect(scene.sim.errors).toEqual([]);
     // It reaches the wall, and its +x face never goes more than the slop past x = 3.
     expect(Math.max(...xs)).toBeGreaterThan(WALL - 0.7);
     expect(Math.max(...xs)).toBeLessThanOrEqual(WALL - 0.5 + 0.12);
-    expect(w.asleep()).toBe(true);
+    expect(scene.asleep()).toBe(true);
   });
 });
 
 describe("rigidbody against other bodies (emitted commands, interpreted)", () => {
   it("stacks a cube on another and both sleep", () => {
-    const w = world({ at: [0.5, REST, 0.5] }, { at: [0.5, REST + 1.5, 0.5] });
-    w.run(400);
-    expect(w.sim.errors).toEqual([]);
-    expect(w.asleep()).toBe(true);
-    expect(Math.abs(w.pos(0)[1] - REST)).toBeLessThanOrEqual(0.04);
-    expect(Math.abs(w.pos(1)[1] - (REST + 1))).toBeLessThanOrEqual(0.04);
-    expect(tiltFromFlat(w.q(1))).toBeLessThan(0.01);
+    const scene = world({ at: [0.5, REST, 0.5] }, { at: [0.5, REST + 1.5, 0.5] });
+    scene.run(400);
+    expect(scene.sim.errors).toEqual([]);
+    expect(scene.asleep()).toBe(true);
+    expect(Math.abs(scene.pos(0)[1] - REST)).toBeLessThanOrEqual(0.04);
+    expect(Math.abs(scene.pos(1)[1] - (REST + 1))).toBeLessThanOrEqual(0.04);
+    expect(tiltFromFlat(scene.orientation(1))).toBeLessThan(0.01);
   });
 
   it("drops a tilted cube onto another's corner without passing through", () => {
-    const w = world(
+    const scene = world(
       { at: [0.5, REST, 0.5] },
       { at: [1.1, REST + 2, 0.8], rotation: mul(quat("x", 35), quat("z", 20)) },
     );
-    w.run(600);
-    expect(w.sim.errors).toEqual([]);
-    expect(w.asleep()).toBe(true);
+    scene.run(600);
+    expect(scene.sim.errors).toEqual([]);
+    expect(scene.asleep()).toBe(true);
     // Settled cubes are nearly axis-aligned, so they overlap unless apart on some axis.
-    const gap = Math.max(...w.pos(0).map((p, i) => Math.abs(p - w.pos(1)[i])));
+    const gap = Math.max(...scene.pos(0).map((coord, i) => Math.abs(coord - scene.pos(1)[i])));
     expect(gap).toBeGreaterThan(0.9);
-    expect(tiltFromFlat(w.q(1))).toBeLessThan(0.02);
-    expect(Math.min(...w.trace.map((t) => t[1][1]))).toBeGreaterThan(
+    expect(tiltFromFlat(scene.orientation(1))).toBeLessThan(0.02);
+    expect(Math.min(...scene.trace.map((frame) => frame[1][1]))).toBeGreaterThan(
       FLOOR + 0.4,
     );
   });
 
   it("pushes a resting cube when another slides into it", () => {
-    const w = world(
+    const scene = world(
       { at: [0.5, REST, 0.5], vel: [300, 0, 0] },
       { at: [1.8, REST, 0.5] },
     );
-    w.run(400);
-    expect(w.sim.errors).toEqual([]);
-    expect(w.pos(1)[0]).toBeGreaterThan(1.9);
-    expect(w.pos(1)[0] - w.pos(0)[0]).toBeGreaterThan(0.9);
+    scene.run(400);
+    expect(scene.sim.errors).toEqual([]);
+    expect(scene.pos(1)[0]).toBeGreaterThan(1.9);
+    expect(scene.pos(1)[0] - scene.pos(0)[0]).toBeGreaterThan(0.9);
   });
 });
 
-function mul(a: number[], b: number[]): Quat {
-  const [ax, ay, az, aw] = a;
-  const [bx, by, bz, bw] = b;
+function mul(left: number[], right: number[]): Quat {
+  const [ax, ay, az, aw] = left;
+  const [bx, by, bz, bw] = right;
   return [
     aw * bx + ax * bw + ay * bz - az * by,
     aw * by - ax * bz + ay * bw + az * bx,

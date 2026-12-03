@@ -11,7 +11,7 @@
  *   // in game: /scoreboard players set #level twine.difficulty 3
  *
  *   byDifficulty(dp, "hit", (c, level) => Selector.nearest().health.damage(config[level].hitDamage)).run();
- *   when: (c) => c.unlessScoreMatches(DIFFICULTY, Range.exactly(DIFFICULTY_IDS.easy))
+ *   when: (asCaller) => asCaller.unlessScoreMatches(DIFFICULTY, Range.exactly(DIFFICULTY_IDS.easy))
  */
 import { Datapack, Objective, Range, ScoreTarget } from "@helix-mc/helix";
 import type { FunctionContext, FunctionRef, Score } from "@helix-mc/helix";
@@ -53,12 +53,12 @@ export function difficulty(dp: Datapack): void {
   seeded.add(dp);
   // Only while unset, so a level the pack chose survives /reload.
   dp.objective(DIFFICULTY.objective.getName());
-  dp.load((ctx) =>
-    ctx
+  dp.load((asServer) =>
+    asServer
       .execute()
       .unlessScoreMatches(DIFFICULTY, Range.atLeast(1))
       .storeResultScore(DIFFICULTY)
-      .run((b) => b.difficulty()),
+      .run((asServerUnset) => asServerUnset.difficulty()),
   );
 }
 
@@ -70,16 +70,16 @@ export function difficulty(dp: Datapack): void {
 export function byDifficulty(
   dp: Datapack,
   name: string,
-  body: (ctx: FunctionContext, level: Difficulty) => void,
+  body: (asCaller: FunctionContext, level: Difficulty) => void,
 ): FunctionRef {
-  const build = (fnName: string, b: (ctx: FunctionContext) => void) => {
+  const build = (fnName: string, contents: (asCaller: FunctionContext) => void) => {
     const fn = dp.createFunction(fnName);
-    fn.build(b);
+    fn.build(contents);
     return fn;
   };
   const cases = DIFFICULTIES.map((level) => ({
     range: Range.exactly(DIFFICULTY_IDS[level]),
-    fn: build(`${name}/${level}`, (c) => body(c, level)),
+    fn: build(`${name}/${level}`, (asCaller) => body(asCaller, level)),
   }));
-  return build(name, (c) => c.dispatchScore(DIFFICULTY, cases));
+  return build(name, (asCaller) => asCaller.dispatchScore(DIFFICULTY, cases));
 }

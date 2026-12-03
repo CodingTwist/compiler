@@ -39,8 +39,8 @@ export const SOURCE_MAP_FILE = "helix-sources.json";
 function sourceMapJson(dp: Datapack): string | undefined {
   if (!dp.debug.sources && !dp.debug.comments) return undefined;
   const out: Record<string, Record<string, string>> = {};
-  for (const [fn, locs] of [...dp.sourceMap].sort(([a], [b]) =>
-    a.localeCompare(b),
+  for (const [fn, locs] of [...dp.sourceMap].sort(([left], [right]) =>
+    left.localeCompare(right),
   )) {
     const lines: Record<string, string> = {};
     locs.forEach((loc, i) => {

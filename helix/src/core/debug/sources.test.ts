@@ -19,17 +19,17 @@ const here = () =>
 function pack(debug?: DebugOptions) {
   const dp = new Datapack("dbg", v1_21_4, undefined, { debug });
   const lines: Record<string, number> = {};
-  dp.tick((ctx) => {
+  dp.tick((asServer) => {
     const sel = Selector.allEntities()
       .tag("x")
       .nbt(Nbt({ OnGround: Byte(1) }));
     lines.a = here() + 1;
-    ctx.say("a");
+    asServer.say("a");
     lines.b = here() + 1;
-    ctx.say("b");
+    asServer.say("b");
     lines.read = here() + 1;
-    const asSel = ctx.execute().as(sel);
-    asSel.run((c) => c.say("hit"));
+    const asSel = asServer.execute().as(sel);
+    asSel.run((asServerRun) => asServerRun.say("hit"));
   });
   return { dp, lines };
 }
@@ -39,7 +39,7 @@ describe("debug source tracking", () => {
     const { dp } = pack();
     const plain = buildDatapack(dp);
     expect(dp.sourceMap.size).toBe(0);
-    expect([...plain.values()].some((t) => t.includes("# "))).toBe(false);
+    expect([...plain.values()].some((text) => text.includes("# "))).toBe(false);
     expect(plain).toEqual(buildDatapack(pack({}).dp));
   });
 
@@ -83,9 +83,9 @@ describe("debug source tracking", () => {
       'dp.tick((ctx) => {\n  ctx.say("a");\n  ctx.say("b");\n});',
     )(dp);
     buildDatapack(dp);
-    const [a, b] = dp.sourceMap.get("tick")!;
-    expect(a).toMatch(/:4:\d+$/);
-    expect(b).toMatch(/:5:\d+$/);
+    const [first, second] = dp.sourceMap.get("tick")!;
+    expect(first).toMatch(/:4:\d+$/);
+    expect(second).toMatch(/:5:\d+$/);
   });
 
   it("comments: writes # <loc> above each line, and the report still counts commands", () => {
@@ -102,17 +102,17 @@ describe("debug source tracking", () => {
     const dp = new Datapack("dbg", v1_21_4, undefined, {
       debug: { comments: true },
     });
-    let a = 0;
+    let count = 0;
     dp.createFunction("tick").build(() => {
-      a = here() + 1;
-      Selector.allPlayers().forEach((p) => p.say("a"));
-      Selector.allPlayers().forEach((p) => p.say("b"));
+      count = here() + 1;
+      Selector.allPlayers().forEach((asCaller) => asCaller.say("a"));
+      Selector.allPlayers().forEach((asCaller) => asCaller.say("b"));
     });
     const files = buildDatapack(dp);
     const group = [...files]
-      .find(([p]) => p.includes("group_0"))![1]
+      .find(([file]) => file.includes("group_0"))![1]
       .split("\n");
-    expect(group[0]).toMatch(new RegExp(`^# .*sources\\.test\\.ts:${a}:`));
+    expect(group[0]).toMatch(new RegExp(`^# .*sources\\.test\\.ts:${count}:`));
     expect(group[1]).toBe("say a");
   });
 
@@ -148,14 +148,14 @@ describe("debug source tracking", () => {
     });
     const hand = Selector.self().slot(Slot.MAINHAND);
     let raw = 0;
-    dp.createFunction("f").build((ctx) => {
-      ctx.if(hand.has(Item.STICK), (c) => c.say("verb"));
+    dp.createFunction("f").build((asCaller) => {
+      asCaller.if(hand.has(Item.STICK), (asCallerIf) => asCallerIf.say("verb"));
       // Kept short enough for one line: the lint points at the `ifItems` call itself.
-      const [chain, self] = [ctx.execute(), Selector.self()];
+      const [chain, self] = [asCaller.execute(), Selector.self()];
       raw = here() + 1;
-      chain.ifItems(self, Slot.MAINHAND, Item.STICK).run((c) => c.say("raw"));
+      chain.ifItems(self, Slot.MAINHAND, Item.STICK).run((asCallerIf) => asCallerIf.say("raw"));
     });
-    const found = dp.report().lints.filter((l) => l.rule === "plumbing");
+    const found = dp.report().lints.filter((lint) => lint.rule === "plumbing");
     expect(found).toHaveLength(1);
     expect(found[0].source).toMatch(new RegExp(`sources\\.test\\.ts:${raw}:`));
     expect(found[0].hint).toContain(".slot(slot)");

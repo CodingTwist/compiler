@@ -22,8 +22,8 @@ export async function writeVanillaTextures(
     let img: Rgba;
     try {
       img = readTexture(jar, def.from);
-    } catch (e) {
-      throw new Error(`vanillaTexture "${name}": ${(e as Error).message}`);
+    } catch (error) {
+      throw new Error(`vanillaTexture "${name}": ${(error as Error).message}`);
     }
     for (let i = 3; i < img.data.length; i += 4)
       img.data[i] = Math.round(img.data[i] * def.opacity);

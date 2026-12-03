@@ -55,27 +55,27 @@ export function buildSwitches(
     const off = switches.score(meta.name);
     const deactivate = deactivateOf.get(ref);
     const disable = make("disable");
-    disable.build((ctx) => {
-      ctx
+    disable.build((asCaller) => {
+      asCaller
         .execute()
         .ifScoreMatches(off, Range.exactly(1))
-        .run((b) => b.return_(0));
+        .run((asCallerOff) => asCallerOff.return_(0));
       off.set(1);
-      hooks(ctx, ref, "disable");
+      hooks(asCaller, ref, "disable");
       if (deactivate)
-        ctx
+        asCaller
           .execute()
           .ifScoreMatches(flags.score(meta.name), Range.exactly(1))
           .run(() => deactivate.run());
     });
     const enable = make("enable");
-    enable.build((ctx) => {
-      ctx
+    enable.build((asCaller) => {
+      asCaller
         .execute()
         .unlessScoreMatches(off, Range.exactly(1))
-        .run((b) => b.return_(0));
+        .run((asCallerOff) => asCallerOff.return_(0));
       off.set(0);
-      hooks(ctx, ref, "enable");
+      hooks(asCaller, ref, "enable");
     });
     made.set(ref, { disable, enable });
   }
@@ -96,7 +96,7 @@ export function findForwarders(
   const forwards = new Map<ModuleRef, ModuleRef>();
   for (const ref of switched) {
     const { instance, meta, children } = graph.nodes.get(ref)!;
-    const kids = children.filter((c) => on.has(c));
+    const kids = children.filter((child) => on.has(child));
     const own =
       meta.area ||
       ownWork(ref) ||
@@ -146,15 +146,15 @@ export function gateRewards(
         .createFunction(
           `reward/${path.startsWith(privateRoot) ? path.slice(privateRoot.length) : path}`,
         );
-      gate.build((ctx) => {
+      gate.build((asPlayer) => {
         for (const { score, blockedAt1 } of checks) {
-          const ex = ctx.execute();
+          const ex = asPlayer.execute();
           (blockedAt1
             ? ex.ifScoreMatches(score, one)
             : ex.unlessScoreMatches(score, one)
-          ).run((b) => b.self.advancements.revoke(advancement));
+          ).run((asPlayerBlocked) => asPlayerBlocked.self.advancements.revoke(advancement));
         }
-        let run = ctx.execute();
+        let run = asPlayer.execute();
         for (const { score, blockedAt1 } of checks)
           run = blockedAt1
             ? run.unlessScoreMatches(score, one)

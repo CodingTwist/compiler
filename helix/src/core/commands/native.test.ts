@@ -16,14 +16,14 @@ function build(target: RuntimeTarget, withFallback: boolean): string {
   const dp = new Datapack("testpack", v1_21_4, target);
   const dispatcher = new Dispatcher(createHandlerMap());
   const fn = new FunctionNode("main");
-  const ctx = new FunctionContext(fn, dp.version);
+  const asCaller = new FunctionContext(fn, dp.version);
 
-  const call = ctx.native(
+  const call = asCaller.native(
     Id("paper:pathfind"),
     Selector.allPlayers(),
     Pos(0, 64, 0),
   );
-  if (withFallback) call.fallback((c) => c.say("no server pathfinder"));
+  if (withFallback) call.fallback((asCaller) => asCaller.say("no server pathfinder"));
 
   generateFunction(fn, dp, dispatcher);
   return dp.files.get("main") ?? "";

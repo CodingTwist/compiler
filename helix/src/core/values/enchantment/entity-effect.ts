@@ -90,7 +90,7 @@ export interface ReplaceBlock {
 const make = jsonKind<"entity_effect">();
 const since1_21_11: Gate = { since: "1.21.11" };
 const ids = <T extends { render(): string }>(x: T | readonly T[]) =>
-  Array.isArray(x) ? x.map((t) => t.render()) : (x as T).render();
+  Array.isArray(x) ? x.map((value) => value.render()) : (x as T).render();
 
 /**
  * Each of vanilla's entity effects. Pass them to an enchantment's `hitBlock`, `postAttack`,
@@ -100,19 +100,19 @@ export const EntityEffect = {
   /** Runs each in order. */
   allOf: (effects: readonly EntityEffect[]) => make("all_of", { effects }),
   /** One of `toApply`, picked at random, for a random duration (seconds) and amplifier in range. */
-  applyMobEffect: (f: {
+  applyMobEffect: (fields: {
     toApply: MobEffect | readonly MobEffect[];
     minDuration: LevelBased;
     maxDuration: LevelBased;
     minAmplifier: LevelBased;
     maxAmplifier: LevelBased;
-  }) => make("apply_mob_effect", { ...f, toApply: ids(f.toApply) }),
+  }) => make("apply_mob_effect", { ...fields, toApply: ids(fields.toApply) }),
   /** Damage between `minDamage` and `maxDamage`. */
-  damageEntity: (f: {
+  damageEntity: (fields: {
     damageType: DamageType;
     minDamage: LevelBased;
     maxDamage: LevelBased;
-  }) => make("damage_entity", f),
+  }) => make("damage_entity", fields),
   /** Damages the enchanted item; negative repairs it. Not in creative. */
   changeItemDamage: (amount: LevelBased) =>
     make("change_item_damage", { amount }, { since: "1.21.2" }),
@@ -127,7 +127,7 @@ export const EntityEffect = {
         immuneBlocks:
           x.immuneBlocks &&
           (Array.isArray(x.immuneBlocks)
-            ? x.immuneBlocks.map((b) => b.baseId())
+            ? x.immuneBlocks.map((asCaller) => asCaller.baseId())
             : (x.immuneBlocks as Block).baseId()),
         smallParticle: x.smallParticle ?? Particle.EXPLOSION,
         largeParticle: x.largeParticle ?? Particle.EXPLOSION_EMITTER,
@@ -138,44 +138,44 @@ export const EntityEffect = {
   /** Sets it on fire for `duration` seconds. Flame uses 100. */
   ignite: (duration: LevelBased) => make("ignite", { duration }),
   /** One sound, or from 1.21.11 one picked at random from a list. */
-  playSound: (f: {
+  playSound: (fields: {
     sound: SoundRef | readonly SoundRef[];
     volume: FloatProvider;
     pitch: FloatProvider;
   }) =>
-    make("play_sound", f, Array.isArray(f.sound) ? { since: "1.21.11" } : {}),
-  replaceBlock: (f: ReplaceBlock) =>
-    make("replace_block", { ...f, blockState: stateProvider(f.blockState) }),
+    make("play_sound", fields, Array.isArray(fields.sound) ? { since: "1.21.11" } : {}),
+  replaceBlock: (fields: ReplaceBlock) =>
+    make("replace_block", { ...fields, blockState: stateProvider(fields.blockState) }),
   /** Places blocks in a cylinder `radius` wide and `height` tall. */
-  replaceDisk: (f: ReplaceBlock & { radius: LevelBased; height: LevelBased }) =>
-    make("replace_disk", { ...f, blockState: stateProvider(f.blockState) }),
+  replaceDisk: (fields: ReplaceBlock & { radius: LevelBased; height: LevelBased }) =>
+    make("replace_disk", { ...fields, blockState: stateProvider(fields.blockState) }),
   /** Runs a function as it, at it. Fine for events; too costly to run every tick. */
   runFunction: (fn: FunctionRef) => make("run_function", { function: fn }),
   /** Sets block-state properties on the block at it, e.g. `{ lit: "true" }`. */
-  setBlockProperties: (f: {
+  setBlockProperties: (fields: {
     properties: Readonly<Record<string, string>>;
     offset?: Xyz;
     triggerGameEvent?: GameEvent;
-  }) => make("set_block_properties", f),
-  spawnParticles: (f: {
+  }) => make("set_block_properties", fields),
+  spawnParticles: (fields: {
     particle: Particle;
     horizontalPosition: ParticlePosition;
     verticalPosition: ParticlePosition;
     horizontalVelocity: ParticleVelocity;
     verticalVelocity: ParticleVelocity;
     speed?: number;
-  }) => make("spawn_particles", f),
+  }) => make("spawn_particles", fields),
   /** Spawns an entity at it: one type, or one picked at random from a list or tag. */
-  summonEntity: (f: {
+  summonEntity: (fields: {
     entity: EntityType | readonly EntityType[];
     joinTeam?: boolean;
-  }) => make("summon_entity", { ...f, entity: ids(f.entity) }),
+  }) => make("summon_entity", { ...fields, entity: ids(fields.entity) }),
   /** Pushes it along `direction` (left, up, forward), scaled per world axis, times `magnitude`. */
-  applyImpulse: (f: {
+  applyImpulse: (fields: {
     direction: Xyz;
     coordinateScale: Xyz;
     magnitude: LevelBased;
-  }) => make("apply_impulse", f, since1_21_11),
+  }) => make("apply_impulse", fields, since1_21_11),
   /** Adds hunger exhaustion to a player. */
   applyExhaustion: (amount: LevelBased) =>
     make("apply_exhaustion", { amount }, since1_21_11),

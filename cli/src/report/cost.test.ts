@@ -17,14 +17,14 @@ const report = (over: Partial<CostReport>): CostReport => ({
 
 describe("formatCostReport", () => {
   it("prints an nbt read with its period, count and TS line", () => {
-    const w = {
+    const warning = {
       fn: "tick",
       period: 1,
       line: "data get entity @s Rotation[0]",
       count: 2,
       source: "src/a.ts:3:5",
     };
-    const text = formatCostReport(report({ warnings: [w], nbtReads: [w] }));
+    const text = formatCostReport(report({ warnings: [warning], nbtReads: [warning] }));
     expect(text).toContain("WARN nbt read every 1 tick(s) in tick");
     expect(text).toContain("(×2)");
     expect(text).toContain("↳ src/a.ts:3:5");

@@ -8,8 +8,8 @@ installKit([rigidbody]);
 function build() {
   const dp = new Datapack("test", v26_3);
   const rb = dp.rigidbody();
-  dp.public("drop").build((ctx) =>
-    rb.spawn(ctx, { item: Item.TARGET, size: 1.5, rotation: quat("x", 30) }),
+  dp.public("drop").build((asCaller) =>
+    rb.spawn(asCaller, { item: Item.TARGET, size: 1.5, rotation: quat("x", 30) }),
   );
   dp.report();
   return dp;
@@ -47,8 +47,8 @@ describe("dp.rigidbody", () => {
   it("seeds a spawned body's quaternion ×10000", () => {
     const drop = build().files;
     const all = [...drop.entries()]
-      .filter(([k]) => k.includes("drop"))
-      .map(([, v]) => v)
+      .filter(([file]) => file.includes("drop"))
+      .map(([, text]) => text)
       .join("\n");
     expect(all).toMatch(/scoreboard players set @s rb\.qw 9659/);
     expect(all).toMatch(/scoreboard players set @s rb\.half 750/);

@@ -22,7 +22,7 @@ export function compile(
   // The stamp holds the file list too, so deleting a source recompiles.
   const stamp = path.join(out, ".compiled");
   const list = files.sort().join("\n");
-  const newest = Math.max(...files.map((f) => fs.statSync(f).mtimeMs));
+  const newest = Math.max(...files.map((file) => fs.statSync(file).mtimeMs));
   if (
     fs.existsSync(stamp) &&
     fs.statSync(stamp).mtimeMs >= newest &&
@@ -51,6 +51,6 @@ export function compile(
 function javaFiles(dir: string): string[] {
   return fs
     .readdirSync(dir, { recursive: true, encoding: "utf8" })
-    .filter((f) => f.endsWith(".java"))
-    .map((f) => path.join(dir, f));
+    .filter((file) => file.endsWith(".java"))
+    .map((file) => path.join(dir, file));
 }

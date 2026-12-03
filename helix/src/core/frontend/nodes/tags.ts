@@ -10,26 +10,26 @@ import { emitInto } from "./item-slot";
  * The scoreboard tags on some entities.
  * Checks are detectors for `ctx.if`; changes emit into the ambient context.
  *
- *   ctx.if(not(ctx.self.tags.has("seen")), () => ctx.self.tags.add("seen"));
+ *   asCaller.if(not(asCaller.self.tags.has("seen")), () => asCaller.self.tags.add("seen"));
  */
 export class TagsRef {
   constructor(readonly target: Selector) {}
 
   /** `tag add`. */
-  add(name: string, ctx?: FunctionContext): this {
-    emitInto(ctx, "tags").emit(tagNode(this.target, "add", name));
+  add(name: string, asCaller?: FunctionContext): this {
+    emitInto(asCaller, "tags").emit(tagNode(this.target, "add", name));
     return this;
   }
 
   /** `tag remove`. */
-  remove(name: string, ctx?: FunctionContext): this {
-    emitInto(ctx, "tags").emit(tagNode(this.target, "remove", name));
+  remove(name: string, asCaller?: FunctionContext): this {
+    emitInto(asCaller, "tags").emit(tagNode(this.target, "remove", name));
     return this;
   }
 
   /** Holds when any matched entity has `name`. */
   has(name: string): Detector {
-    return (b) => void b.ifEntity(this.target.copy().tag(name));
+    return (chain) => void chain.ifEntity(this.target.copy().tag(name));
   }
 }
 

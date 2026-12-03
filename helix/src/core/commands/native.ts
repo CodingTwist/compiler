@@ -32,14 +32,14 @@ export class NativeCallNode extends ASTNode {
  */
 export class NativeCall {
   constructor(
-    private readonly ctx: FunctionContext,
+    private readonly asCaller: FunctionContext,
     private readonly node: NativeCallNode,
   ) {}
 
   /** Author the vanilla commands to run when this build isn't targeting Paper. */
-  fallback(builder: (ctx: FunctionContext) => void): this {
-    const body = this.ctx.createChildFunction("native");
-    const child = new (this.ctx.constructor as new (
+  fallback(builder: (asCaller: FunctionContext) => void): this {
+    const body = this.asCaller.createChildFunction("native");
+    const child = new (this.asCaller.constructor as new (
       fn: FunctionNode,
     ) => FunctionContext)(body);
     builder(child);
@@ -74,13 +74,13 @@ FunctionContext.prototype.native = function (
 export class NativeCallHandler extends CommandHandler<NativeCallNode> {
   readonly type: NativeCallNode["type"] = "native";
 
-  generate(node: NativeCallNode, ctx: CodegenContext): void {
-    if (ctx.target === "paper") {
+  generate(node: NativeCallNode, codegen: CodegenContext): void {
+    if (codegen.target === "paper") {
       const parts = [
-        renderArg(node.name, ctx.version),
-        ...node.args.map((a) => renderArg(a, ctx.version)),
-      ].filter((p) => p.length > 0);
-      ctx.emitExternal(parts.join(" "));
+        renderArg(node.name, codegen.version),
+        ...node.args.map((arg) => renderArg(arg, codegen.version)),
+      ].filter((part) => part.length > 0);
+      codegen.emitExternal(parts.join(" "));
       return;
     }
 
@@ -88,13 +88,13 @@ export class NativeCallHandler extends CommandHandler<NativeCallNode> {
     // fail if there's none.
     if (!node.fallback) {
       throw new Error(
-        `Native op "${renderArg(node.name, ctx.version)}" has no vanilla fallback; ` +
-          `it is server-only and cannot be compiled for target "${ctx.target}". ` +
+        `Native op "${renderArg(node.name, codegen.version)}" has no vanilla fallback; ` +
+          `it is server-only and cannot be compiled for target "${codegen.target}". ` +
           `Add a .fallback(...) or build with target "paper".`,
       );
     }
     for (const child of node.fallback.nodes) {
-      ctx.dispatcher.dispatch(child, ctx);
+      codegen.dispatcher.dispatch(child, codegen);
     }
   }
 }

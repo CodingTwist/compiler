@@ -4,8 +4,8 @@
 score can't hold.
 
 ```ts
-const clamp = dp.fn("clamp", (_ctx, v, hi) => v.min(hi));
-ctx.invoke(clamp, [hp, 20], hp);
+const clamp = dp.fn("clamp", (_asCaller, value, max) => value.min(max));
+asCaller.invoke(clamp, [hp, 20], hp);
 ```
 
 | Call                                      | Does                                      |
@@ -25,10 +25,10 @@ import { Datapack, v26_2, Selector } from "@helix-mc/helix";
 const dp = new Datapack("flow", v26_2);
 const hp = dp.objective("hp").score(Selector.self());
 
-const clamp = dp.fn("clamp", (_ctx, v, hi) => v.min(hi));
-dp.createFunction("heal").build((ctx) => {
+const clamp = dp.fn("clamp", (_asCaller, value, max) => value.min(max));
+dp.createFunction("heal").build((asCaller) => {
   hp.add(5);
-  ctx.invoke(clamp, [hp, 20], hp);
+  asCaller.invoke(clamp, [hp, 20], hp);
 });
 ```
 
@@ -38,10 +38,10 @@ Macro args are checked against the body's type. Constants pass inline; scores go
 storage.
 
 ```ts
-const mark = dp.macro("mark", (ctx, a: { dist: number }) => {
-  ctx.setblock(Pos.local(0, 0, a.dist), Block.GLOWSTONE); // $setblock ^ ^ ^$(dist) ...
+const mark = dp.macro("mark", (asMacro, args: { dist: number }) => {
+  asMacro.setblock(Pos.local(0, 0, args.dist), Block.GLOWSTONE); // $setblock ^ ^ ^$(dist) ...
 });
-ctx.invoke(mark, { dist: range });
+asCaller.invoke(mark, { dist: range });
 ```
 
 ::: tip

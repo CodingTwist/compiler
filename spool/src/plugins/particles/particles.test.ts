@@ -16,8 +16,8 @@ const build = (
 
 describe("ctx.particleRing (kit)", () => {
   it("unrolls a ring into one command per particle, around the run position", () => {
-    const out = build((ctx) =>
-      ctx.particleRing(Particle.FLAME, { radius: 2, count: 4, y: 1 }),
+    const out = build((asCaller) =>
+      asCaller.particleRing(Particle.FLAME, { radius: 2, count: 4, y: 1 }),
     );
     expect(out.trim().split("\n")).toEqual([
       "particle minecraft:flame ~2 ~1 ~ 0 0 0 0 1",
@@ -28,8 +28,8 @@ describe("ctx.particleRing (kit)", () => {
   });
 
   it("spirals with turns + rise, and carries a dust particle's options", () => {
-    const out = build((ctx) =>
-      ctx.particleRing(Dust(0xff0000), {
+    const out = build((asCaller) =>
+      asCaller.particleRing(Dust(0xff0000), {
         radius: 1,
         count: 2,
         turns: 2,
@@ -43,8 +43,8 @@ describe("ctx.particleRing (kit)", () => {
   });
 
   it("forces the draw for a chosen audience", () => {
-    const out = build((ctx) =>
-      ctx.particleRing(Particle.CRIT, { radius: 1, count: 1, force: true }),
+    const out = build((asCaller) =>
+      asCaller.particleRing(Particle.CRIT, { radius: 1, count: 1, force: true }),
     );
     expect(out.trim()).toBe("particle minecraft:crit ~1 ~ ~ 0 0 0 0 1 force");
   });

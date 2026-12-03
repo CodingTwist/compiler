@@ -60,8 +60,8 @@ export function idList(
   return idStr(x);
 }
 
-export function bound(b: Bound): unknown {
-  return typeof b === "number" ? b : { min: b.min, max: b.max };
+export function bound(given: Bound): unknown {
+  return typeof given === "number" ? given : { min: given.min, max: given.max };
 }
 
 /** Copies the set `keys` of `spec` (bounds or booleans) under their snake_case names. */
@@ -70,14 +70,14 @@ export function fields<T extends object>(
   keys: (keyof T)[],
 ): PredicateJson {
   const out: PredicateJson = {};
-  for (const k of keys) {
-    const v = spec[k] as Bound | boolean | undefined;
-    if (v === undefined) continue;
-    out[snake(k as string)] = typeof v === "boolean" ? v : bound(v);
+  for (const key of keys) {
+    const value = spec[key] as Bound | boolean | undefined;
+    if (value === undefined) continue;
+    out[snake(key as string)] = typeof value === "boolean" ? value : bound(value);
   }
   return out;
 }
 
 /** `horizontalSpeed` to `horizontal_speed`. */
-export const snake = (s: string): string =>
-  s.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+export const snake = (text: string): string =>
+  text.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);

@@ -18,12 +18,12 @@ export interface Track {
   stride(): number;
   /** Frame mode: emit the commands for frame index `f`, reached over `interp` ticks. */
   emitFrame(
-    ctx: FunctionContext,
-    f: number,
+    asCaller: FunctionContext,
+    frame: number,
     period: number,
     duration: number,
     interp: number,
   ): void;
   /** Smooth mode: emit the one-shot native tween toward the end pose (or base if `reverse`). */
-  emitSmooth(ctx: FunctionContext, duration: number, reverse: boolean): void;
+  emitSmooth(asCaller: FunctionContext, duration: number, reverse: boolean): void;
 }

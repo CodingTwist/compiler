@@ -40,12 +40,12 @@ export interface GlobalVelocity {
 /** Sets a player's velocity. Get it from `dp.playerMotion()`. */
 export interface PlayerMotion {
   /** Launches the executing player relative to their facing. Run as and at the player. */
-  launchLocal(ctx: FunctionContext, velocity: LocalVelocity): void;
+  launchLocal(asPlayer: FunctionContext, velocity: LocalVelocity): void;
   /**
    * Launches the executing player along world axes. Run at the player.
    * Values beyond +/-12398 per axis aren't supported and `return fail`.
    */
-  launchGlobal(ctx: FunctionContext, velocity: GlobalVelocity): void;
+  launchGlobal(asPlayer: FunctionContext, velocity: GlobalVelocity): void;
 
   /**
    * Like {@link launchLocal}, but for a per-tick sustained push (thrust, grapple, swing).
@@ -54,7 +54,7 @@ export interface PlayerMotion {
    * with
    * {@link launchLocal}. Omit `velocity` to use what's already in {@link launchInput}.
    */
-  applyLocal(ctx: FunctionContext, velocity?: LocalVelocity): void;
+  applyLocal(asPlayer: FunctionContext, velocity?: LocalVelocity): void;
   /**
    * Like {@link launchGlobal}, but sustained per tick. See {@link applyLocal}.
    *
@@ -62,12 +62,12 @@ export interface PlayerMotion {
    * launch.
    * Not an issue at per-tick speeds.
    */
-  applyGlobal(ctx: FunctionContext, velocity?: GlobalVelocity): void;
+  applyGlobal(asPlayer: FunctionContext, velocity?: GlobalVelocity): void;
 
   // --- Lower-level handles (for manual control / cross-referencing) -----------
-  /** `launch_local_xyz` - the raw function, to `ctx.call` yourself after setting {@link launchInput}. */
+  /** `launch_local_xyz` - the raw function, to `asPlayer.call` yourself after setting {@link launchInput}. */
   readonly launchLocalXyz: FunctionRef;
-  /** `launch_global_xyz` - the raw function, to `ctx.call` yourself after setting {@link launchInput}. */
+  /** `launch_global_xyz` - the raw function, to `asPlayer.call` yourself after setting {@link launchInput}. */
   readonly launchGlobalXyz: FunctionRef;
   /**
    * The `$x/$y/$z player_motion.api.launch` input scores, in fixed-point (10000 = 1
@@ -86,46 +86,46 @@ export interface PlayerMotion {
 const installed = new WeakMap<Datapack, PlayerMotion>();
 
 function definePlayerMotion(dp: Datapack): PlayerMotion {
-  const I = createInternals(dp);
-  defineInit(I);
-  defineStore(I);
-  defineLaunch(I);
-  defineMath(I);
-  defineApi(I);
-  const velocity = I.input.scaled(Unit.TEN_THOUSANDTHS); // blocks/tick
-  const setLocal = (ctx: FunctionContext, v: LocalVelocity): void => {
-    velocity.x.set(v.sideways ?? 0);
-    velocity.y.set(v.up ?? 0);
-    velocity.z.set(v.forward ?? 0);
+  const internals = createInternals(dp);
+  defineInit(internals);
+  defineStore(internals);
+  defineLaunch(internals);
+  defineMath(internals);
+  defineApi(internals);
+  const velocity = internals.input.scaled(Unit.TEN_THOUSANDTHS); // blocks/tick
+  const setLocal = (motion: LocalVelocity): void => {
+    velocity.x.set(motion.sideways ?? 0);
+    velocity.y.set(motion.up ?? 0);
+    velocity.z.set(motion.forward ?? 0);
   };
-  const setGlobal = (ctx: FunctionContext, v: GlobalVelocity): void => {
-    velocity.x.set(v.x ?? 0);
-    velocity.y.set(v.y ?? 0);
-    velocity.z.set(v.z ?? 0);
+  const setGlobal = (motion: GlobalVelocity): void => {
+    velocity.x.set(motion.x ?? 0);
+    velocity.y.set(motion.y ?? 0);
+    velocity.z.set(motion.z ?? 0);
   };
 
   return {
-    launchLocal(ctx: FunctionContext, v: LocalVelocity): void {
-      setLocal(ctx, v);
-      I.fLaunchLocal.run();
+    launchLocal(asPlayer: FunctionContext, motion: LocalVelocity): void {
+      setLocal(motion);
+      internals.fLaunchLocal.run();
     },
-    launchGlobal(ctx: FunctionContext, v: GlobalVelocity): void {
-      setGlobal(ctx, v);
-      I.fLaunchGlobal.run();
+    launchGlobal(asPlayer: FunctionContext, motion: GlobalVelocity): void {
+      setGlobal(motion);
+      internals.fLaunchGlobal.run();
     },
-    applyLocal(ctx: FunctionContext, v?: LocalVelocity): void {
-      I.sustain.set(1);
-      if (v) setLocal(ctx, v);
-      I.fLaunchLocal.run();
+    applyLocal(asPlayer: FunctionContext, motion?: LocalVelocity): void {
+      internals.sustain.set(1);
+      if (motion) setLocal(motion);
+      internals.fLaunchLocal.run();
     },
-    applyGlobal(ctx: FunctionContext, v?: GlobalVelocity): void {
-      I.sustain.set(1);
-      if (v) setGlobal(ctx, v);
-      I.fLaunchGlobal.run();
+    applyGlobal(asPlayer: FunctionContext, motion?: GlobalVelocity): void {
+      internals.sustain.set(1);
+      if (motion) setGlobal(motion);
+      internals.fLaunchGlobal.run();
     },
-    launchLocalXyz: I.fLaunchLocal,
-    launchGlobalXyz: I.fLaunchGlobal,
-    launchInput: I.input,
+    launchLocalXyz: internals.fLaunchLocal,
+    launchGlobalXyz: internals.fLaunchGlobal,
+    launchInput: internals.input,
     launchVelocity: velocity,
   };
 }

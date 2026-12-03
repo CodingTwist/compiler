@@ -7,8 +7,8 @@ import { Time } from "../values";
 describe("dp.after", () => {
   it("schedules an auto-named body instead of making the author name one", () => {
     const dp = new Datapack("mypack", v1_21_4);
-    dp.tick((ctx) => {
-      dp.after(ctx, Time.seconds(3), (c) => c.say("done"));
+    dp.tick((asServer) => {
+      dp.after(asServer, Time.seconds(3), (asServerLater) => asServerLater.say("done"));
     });
 
     const files = buildDatapack(dp);
@@ -22,8 +22,8 @@ describe("dp.after", () => {
 
   it("appends rather than replaces when asked", () => {
     const dp = new Datapack("mypack", v1_21_4);
-    dp.tick((ctx) => {
-      dp.after(ctx, Time(20), (c) => c.say("later"), true);
+    dp.tick((asServer) => {
+      dp.after(asServer, Time(20), (asServerLater) => asServerLater.say("later"), true);
     });
     expect(buildDatapack(dp).get("data/mypack/function/tick.mcfunction")).toBe(
       "schedule function mypack:zzzprivate/tick/after_0 20 append",
@@ -35,8 +35,8 @@ describe("dp.after", () => {
     const next = dp
       .group("door")
       .createFunction("next")
-      .build((c) => c.say("hi"));
-    dp.tick((ctx) => ctx.schedule().function_(next, Time(1)));
+      .build((asCaller) => asCaller.say("hi"));
+    dp.tick((asServer) => asServer.schedule().function_(next, Time(1)));
     expect(buildDatapack(dp).get("data/mypack/function/tick.mcfunction")).toBe(
       "schedule function mypack:zzzprivate/door/next 1",
     );
@@ -47,8 +47,8 @@ describe("dp.after", () => {
     const next = dp
       .group("door")
       .createFunction("next")
-      .build((c) => c.say("hi"));
-    dp.tick((ctx) => dp.after(ctx, Time(5), next));
+      .build((asCaller) => asCaller.say("hi"));
+    dp.tick((asServer) => dp.after(asServer, Time(5), next));
     const files = buildDatapack(dp);
     expect(files.get("data/mypack/function/tick.mcfunction")).toBe(
       "schedule function mypack:zzzprivate/door/next 5",

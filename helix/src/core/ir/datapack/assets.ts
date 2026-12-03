@@ -18,14 +18,14 @@ export interface ItemDefinition {
 
 /** Render an {@link ItemDefinition} to its `assets/<ns>/items/<name>.json` JSON. */
 export function serializeItemDef(def: ItemDefinition): Record<string, unknown> {
-  const o = def.options;
+  const options = def.options;
   return {
     model: def.model.toJson(),
-    ...(o?.handAnimationOnSwap !== undefined
-      ? { hand_animation_on_swap: o.handAnimationOnSwap }
+    ...(options?.handAnimationOnSwap !== undefined
+      ? { hand_animation_on_swap: options.handAnimationOnSwap }
       : {}),
-    ...(o?.oversizedInGui !== undefined
-      ? { oversized_in_gui: o.oversizedInGui }
+    ...(options?.oversizedInGui !== undefined
+      ? { oversized_in_gui: options.oversizedInGui }
       : {}),
   };
 }

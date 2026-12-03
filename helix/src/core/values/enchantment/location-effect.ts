@@ -24,5 +24,5 @@ const make = jsonKind<"location_effect">();
 export const LocationEffect = {
   /** Runs each in order. */
   allOf: (effects: readonly LocationEffect[]) => make("all_of", { effects }),
-  attribute: (a: AttributeEffect) => make("attribute", { ...a }),
+  attribute: (effect: AttributeEffect) => make("attribute", { ...effect }),
 };

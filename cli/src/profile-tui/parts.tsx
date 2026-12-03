@@ -12,10 +12,10 @@ import {
 export const ms = (ns: number) => (ns / 1e6).toFixed(3).padStart(8);
 export const heat = (ns: number) =>
   ns >= 0.1 * TICK_NS ? "red" : ns >= 0.02 * TICK_NS ? "yellow" : "green";
-export const fit = (s: string, n: number) =>
-  s.length > n ? `${s.slice(0, Math.max(n - 1, 0))}…` : s;
-export const local = (d: Data, fn: string) =>
-  fn.startsWith(`${d.ns}:`) ? fn.slice(d.ns.length + 1) : fn;
+export const fit = (text: string, width: number) =>
+  text.length > width ? `${text.slice(0, Math.max(width - 1, 0))}…` : text;
+export const local = (data: Data, fn: string) =>
+  fn.startsWith(`${data.ns}:`) ? fn.slice(data.ns.length + 1) : fn;
 
 /** The tabs, then each screen on the stack, so you can see where Esc goes. */
 export function Crumbs({
@@ -31,37 +31,37 @@ export function Crumbs({
   const tabs: Screen["tab"][] = d.report.activity.length
     ? ["functions", "commands", "activity"]
     : ["functions", "commands"];
-  const label = (s: Screen, i: number) => {
-    if (s.fn) return local(d, s.fn);
-    const a =
-      typeof s.span === "number" ? d.report.activity[s.span] : undefined;
-    if (a)
-      return `ticks ${a.from}–${a.to - 1} ${describeChanges(a) || "(start)"}`;
+  const label = (entry: Screen, i: number) => {
+    if (entry.fn) return local(d, entry.fn);
+    const stretch =
+      typeof entry.span === "number" ? d.report.activity[entry.span] : undefined;
+    if (stretch)
+      return `ticks ${stretch.from}–${stretch.to - 1} ${describeChanges(stretch) || "(start)"}`;
     // Alone, the root is already shown by the tabs; under other screens it names where Esc ends.
-    const name = state.stack.length > 1 ? s.tab : "";
-    return s.span === "worst" ? `${name} worst tick`.trim() : name;
+    const name = state.stack.length > 1 ? entry.tab : "";
+    return entry.span === "worst" ? `${name} worst tick`.trim() : name;
   };
   return (
     <Box width={width} overflow="hidden">
       {screen.fn
         ? null
-        : tabs.map((t) => (
+        : tabs.map((tab) => (
             <Text
-              key={t}
-              inverse={t === screen.tab}
-              dimColor={t !== screen.tab}
-            >{` ${t} `}</Text>
+              key={tab}
+              inverse={tab === screen.tab}
+              dimColor={tab !== screen.tab}
+            >{` ${tab} `}</Text>
           ))}
       <Text wrap="truncate-end">
         {"  "}
-        {state.stack.map((s, i) => (
+        {state.stack.map((entry, i) => (
           <Text
             key={i}
             color={i === state.stack.length - 1 ? "cyan" : undefined}
             dimColor={i < state.stack.length - 1}
           >
             {i ? " › " : ""}
-            {label(s, i)}
+            {label(entry, i)}
           </Text>
         ))}
         {screen.fn && screen.span === "worst" ? (
@@ -201,10 +201,10 @@ export function Detail({
         {lines[2]}
       </Text>
       <Text wrap="truncate-end">
-        {keys.map((k, i) => {
-          const [key, ...what] = k.split(" ");
+        {keys.map((binding, i) => {
+          const [key, ...what] = binding.split(" ");
           return (
-            <Text key={k}>
+            <Text key={binding}>
               {i ? "  " : ""}
               <Text bold>{key}</Text>
               <Text dimColor> {what.join(" ")}</Text>
@@ -217,14 +217,14 @@ export function Detail({
 }
 
 /** `+0.012` in red when slower, `-0.012` in green when faster, padded to `n`. */
-export function delta(now: number, was: number, n = 0) {
-  const d = (now - was) / 1e6;
-  const s = `${d >= 0 ? "+" : "-"}${Math.abs(d).toFixed(3)}`.padStart(n);
-  return d > 0.0005 ? (
-    <Text color="red">{s}</Text>
-  ) : d < -0.0005 ? (
-    <Text color="green">{s}</Text>
+export function delta(now: number, was: number, width = 0) {
+  const deltaMs = (now - was) / 1e6;
+  const text = `${deltaMs >= 0 ? "+" : "-"}${Math.abs(deltaMs).toFixed(3)}`.padStart(width);
+  return deltaMs > 0.0005 ? (
+    <Text color="red">{text}</Text>
+  ) : deltaMs < -0.0005 ? (
+    <Text color="green">{text}</Text>
   ) : (
-    <Text dimColor>{s}</Text>
+    <Text dimColor>{text}</Text>
   );
 }

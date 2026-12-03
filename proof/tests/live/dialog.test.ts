@@ -6,7 +6,7 @@ import { useServer, type Mc } from "../../src/live";
 const dp = new Datapack("proof", v26_3);
 const give = dp
   .public("dialog/give")
-  .build((ctx) => ctx.self.inventory.give(Item.DIAMOND));
+  .build((asCaller) => asCaller.self.inventory.give(Item.DIAMOND));
 const notice = dp.dialog(
   "notice",
   DialogDef.of("notice", {
@@ -61,7 +61,7 @@ const dialogs = [
       exitAction: back,
     }),
   ),
-].map((d) => d.render());
+].map((dialog) => dialog.render());
 
 let mc: Mc;
 beforeAll(async () => void (mc = await useServer(dp)), 300_000);

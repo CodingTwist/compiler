@@ -57,8 +57,8 @@ export abstract class SelectorFilters extends SelectorSource {
   }
 
   /** At most `n` entities (`limit=`). */
-  limit(n: number): this {
-    this.limitValue = n;
+  limit(count: number): this {
+    this.limitValue = count;
     return this;
   }
   /** Orders results (`sort=`). Prefer `Sort.NEAREST` over a string. */

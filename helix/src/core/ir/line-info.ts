@@ -75,7 +75,7 @@ const RANK: Record<Effect, number> = { none: 0, edits: 1, moves: 2 };
 /** The strongest of `effects`. */
 export function worst(...effects: Effect[]): Effect {
   return effects.reduce<Effect>(
-    (a, b) => (RANK[b] > RANK[a] ? b : a),
+    (worse, next) => (RANK[next] > RANK[worse] ? next : worse),
     Effect.NONE,
   );
 }
@@ -140,7 +140,7 @@ export function chainLine(
     exits: body?.exits ?? false,
     comment: false,
     // A condition, a store or another entity's clause reads or writes more than `@s`.
-    local: open && !!body?.local && lead.every((c) => c.kind !== "other"),
+    local: open && !!body?.local && lead.every((clause) => clause.kind !== "other"),
     // Body clauses outside `clauses` must stay put too.
     placed:
       ownPlaced && (!body || (body.placed && (open || staysPut(body.clauses)))),
@@ -163,7 +163,7 @@ export function spliceCall(
     clauses: open ? [...caller.clauses, ...body.clauses] : caller.clauses,
     open: open && body.open,
     effect: worst(caller.effect, body.effect),
-    calls: [...caller.calls.filter((c) => c !== callee), ...body.calls],
+    calls: [...caller.calls.filter((call) => call !== callee), ...body.calls],
     exits: caller.exits || body.exits || returns,
     comment: false,
     local: caller.local && body.local,
@@ -173,7 +173,7 @@ export function spliceCall(
 
 /** Whether none of `clauses` moves the position to a shared spot. */
 export const staysPut = (clauses: SharedClause[]): boolean =>
-  clauses.every((c) => !c.relocates);
+  clauses.every((clause) => !clause.relocates);
 
 /**
  * A clause that picks `sel` (`as`, `at`, `positioned as`, ...), or `undefined` when grouping
@@ -228,13 +228,13 @@ export const pureClause = (text: string): SharedClause => ({
 /** Whether a command's `args` point at nothing but the executing entity. */
 export const onlySelf = (args: ArgInput[]): boolean =>
   args.every(
-    (a) => typeof a !== "object" || (a as CommandValue).reach?.() !== "world",
+    (arg) => typeof arg !== "object" || (arg as CommandValue).reach?.() !== "world",
   );
 
 /** Effect of writing NBT `path` on an entity. A path that isn't a plain {@link NbtPathValue} may be anything. */
 export function entityWriteEffect(path: ArgInput): Effect {
   if (!(path instanceof NbtPathValue)) return Effect.MOVES;
-  return [Path.Entity.Pos, Path.Entity.Rotation].some((p) => path.within(p))
+  return [Path.Entity.Pos, Path.Entity.Rotation].some((field) => path.within(field))
     ? Effect.MOVES
     : Effect.EDITS;
 }
@@ -245,6 +245,6 @@ export function entityWriteEffect(path: ArgInput): Effect {
  */
 export function entityMergeEffect(keys: string[] | undefined): Effect {
   return keys
-    ? worst(...keys.map((k) => entityWriteEffect(NbtPath(k))))
+    ? worst(...keys.map((key) => entityWriteEffect(NbtPath(key))))
     : Effect.MOVES;
 }

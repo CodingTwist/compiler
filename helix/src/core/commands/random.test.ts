@@ -7,8 +7,8 @@ import { Sim } from "../sim";
 const hits = new Objective("hits");
 const pack = () => {
   const dp = new Datapack("t", v26_3);
-  dp.public("f").build((ctx) => {
-    ctx.pick([
+  dp.public("f").build((asCaller) => {
+    asCaller.pick([
       [3, () => void hits.score(ScoreTarget("#a")).add(1)],
       [1, () => void hits.score(ScoreTarget("#b")).add(1)],
     ]);
@@ -37,7 +37,7 @@ describe("ctx.pick", () => {
   it("rejects no cases and bad weights", () => {
     const build = (cases: [number, () => void][]) => () => {
       const dp = new Datapack("t", v26_3);
-      dp.public("f").build((ctx) => ctx.pick(cases));
+      dp.public("f").build((asCaller) => asCaller.pick(cases));
       buildDatapack(dp);
     };
     expect(build([])).toThrow("at least one case");

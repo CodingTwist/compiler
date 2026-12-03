@@ -2,30 +2,30 @@
 import jsep from "jsep";
 
 /** jsep carries no source spans, so quote the offending subexpression instead. */
-export function show(n: jsep.Expression): string {
-  switch (n.type) {
+export function show(node: jsep.Expression): string {
+  switch (node.type) {
     case "BinaryExpression": {
-      const b = n as jsep.BinaryExpression;
-      return `${show(b.left)} ${b.operator} ${show(b.right)}`;
+      const binary = node as jsep.BinaryExpression;
+      return `${show(binary.left)} ${binary.operator} ${show(binary.right)}`;
     }
     case "UnaryExpression": {
-      const u = n as jsep.UnaryExpression;
-      return `${u.operator}${show(u.argument)}`;
+      const unary = node as jsep.UnaryExpression;
+      return `${unary.operator}${show(unary.argument)}`;
     }
     case "CallExpression": {
-      const c = n as jsep.CallExpression;
-      return `${show(c.callee)}(${c.arguments.map(show).join(", ")})`;
+      const call = node as jsep.CallExpression;
+      return `${show(call.callee)}(${call.arguments.map(show).join(", ")})`;
     }
     case "MemberExpression": {
-      const m = n as jsep.MemberExpression;
-      return `${show(m.object)}.${show(m.property)}`;
+      const member = node as jsep.MemberExpression;
+      return `${show(member.object)}.${show(member.property)}`;
     }
     case "Identifier":
-      return (n as jsep.Identifier).name;
+      return (node as jsep.Identifier).name;
     case "Literal":
-      return String((n as jsep.Literal).raw ?? (n as jsep.Literal).value);
+      return String((node as jsep.Literal).raw ?? (node as jsep.Literal).value);
     default:
-      return n.type;
+      return node.type;
   }
 }
 

@@ -53,13 +53,13 @@ export const DEFAULT_SHELL: ShellFactory = (spec) => Tnt(spec);
 
 /** Emit the `/summon` for one shot. */
 export function summonShell(
-  ctx: FunctionContext,
+  asCaller: FunctionContext,
   pos: Pos,
   spec: ShellSpec & { readonly shell?: ShellFactory },
 ): void {
   const { shell = DEFAULT_SHELL, ...rest } = spec;
   // The shell's NBT decides the entity type.
-  ctx.summon(shell(rest), pos);
+  asCaller.summon(shell(rest), pos);
 }
 
 /** The fuse a shot gets: the caller's override, else the flight time, else vanilla's. */
