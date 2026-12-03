@@ -6,7 +6,7 @@ Right-click a custom stick to fire a ray that stops at the first block or undead
 | ------------------- | ------------------------------------------------------------------------------------------------------- |
 | Advancement event   | `main.ts`: `dp.event` + `Trigger.usingItem`, no tick polling                                            |
 | Usable custom item  | `wand.ts`: `consumable` makes the stick usable; `customData` + `matchByData` stop plain sticks matching |
-| Raycast loop        | `cast.ts`: `ctx.while` steps half a block forward from the eyes; `.else` runs at the hit point          |
+| Raycast loop        | `cast.ts`: `asCaller.while` steps half a block forward from the eyes; `.else` runs at the hit point     |
 | Per-player cooldown | `main.ts`: `cooldown.countDown()` in tick; the event checks it before casting                           |
 
 ```ts compile
@@ -89,19 +89,21 @@ export const cast = dp.createFunction("cast").build((asCaller) => {
     .anchored(EntityAnchor.EYES)
     .positioned(Pos.local(0, 0, 0))
     .run((asCallerThere) => {
-      asCallerThere.while(
-        and(inAir, noUndeadHere),
-        (step) => step.particle(Dust(0xff55ff, 0.8), { count: 1 }),
-        { advance: (e) => e.positioned(Pos.local(0, 0, 0.5)), max: 48 },
-      ).else((hit) => {
-        hit.particle(Particle.EXPLOSION, { count: 1 });
-        Selector.allEntities()
-          .type(undead)
-          .distance(Range.atMost(2))
-          .forEach((mob) => {
-            mob.damage(Selector.self(), 8);
-          });
-      });
+      asCallerThere
+        .while(
+          and(inAir, noUndeadHere),
+          (step) => step.particle(Dust(0xff55ff, 0.8), { count: 1 }),
+          { advance: (chain) => chain.positioned(Pos.local(0, 0, 0.5)), max: 48 },
+        )
+        .else((hit) => {
+          hit.particle(Particle.EXPLOSION, { count: 1 });
+          Selector.allEntities()
+            .type(undead)
+            .distance(Range.atMost(2))
+            .forEach(() => {
+              Selector.self().health.damage(8);
+            });
+        });
     });
 });
 ```

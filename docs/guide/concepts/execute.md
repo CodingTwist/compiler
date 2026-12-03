@@ -1,10 +1,10 @@
 # Execute chains
 
-`ctx.execute()` builds a raw `execute ... run ...` chain, one clause per method in call order.
+`asCaller.execute()` builds a raw `execute ... run ...` chain, one clause per method in call order.
 
 ::: tip
-Prefer `ctx.if`, `sel.forEach` and the other [helpers](/guide/concepts/helpers). Use
-`ctx.execute()` for ported packs or `store` maths.
+Prefer `asCaller.if`, `sel.forEach` and the other [helpers](/guide/concepts/helpers). Use
+`asCaller.execute()` for ported packs or `store` maths.
 :::
 
 | Context                                       | Clause                         |

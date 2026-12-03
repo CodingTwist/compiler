@@ -70,10 +70,10 @@ dp.event(
 dp.tick(() => {
   Selector.allPlayers()
     .score(checkpointObj, Range.atLeast(0))
-    .forEach((p) => {
+    .forEach((asPlayer) => {
       timer.add(1);
       // y=-64 up to y=58 counts as fallen.
-      p.if(Detect.entity(Selector.self().yBand(-64, 122)), () =>
+      asPlayer.if(Detect.entity(Selector.self().yBand(-64, 122)), () =>
         respawn.run(),
       );
     });
@@ -83,9 +83,9 @@ dp.tick(() => {
 dp.tick(() => {
   Selector.allPlayers()
     .score(restartObj, Range.atLeast(1))
-    .forEach((p) => {
+    .forEach(() => {
       restart.set(0);
-      p.teleport(Selector.self(), START);
+      Selector.self().pos.set(START);
       start.run();
     });
 });
@@ -122,10 +122,10 @@ export const start = dp.createFunction("start").build(() => {
 // Teleports the player back to the last checkpoint they reached.
 export const respawn = dp.createFunction("respawn").build((asCaller) => {
   asCaller
-    .if(checkpoint.equal(0), (asCallerIf) => asCallerIf.teleport(Selector.self(), START))
-    .elif(checkpoint.equal(1), (asCallerElif) => asCallerElif.teleport(Selector.self(), CHECKPOINT_1))
-    .elif(checkpoint.equal(2), (asCallerElif) =>
-      asCallerElif.teleport(Selector.self(), CHECKPOINT_2),
+    .if(checkpoint.equal(0), () => Selector.self().pos.set(START))
+    .elif(checkpoint.equal(1), () => Selector.self().pos.set(CHECKPOINT_1))
+    .elif(checkpoint.equal(2), () =>
+      Selector.self().pos.set(CHECKPOINT_2),
     );
 });
 // @filename: finish.ts

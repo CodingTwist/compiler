@@ -1,18 +1,20 @@
 # Loops
 
-`ctx.repeat` runs a body a fixed number of times; `ctx.while` runs it while a condition
+`asCaller.repeat` runs a body a fixed number of times; `asCaller.while` runs it while a condition
 holds.
 
 ```ts
-asCaller.repeat(3, (_asCallerLoop, i) => Selector.allPlayers().sendMessage([i]));
+asCaller.repeat(3, (_asCallerLoop, i) =>
+  Selector.allPlayers().sendMessage([i]),
+);
 ```
 
-| Loop                                        | Runs                                                    |
-| ------------------------------------------- | ------------------------------------------------------- |
-| `ctx.repeat(n, (ctx, i) => ...)`            | `n` times, `i` from 0                                   |
-| `ctx.repeat(n, body, { unroll: true })`     | `n` copies in place, `i` a number                       |
-| `ctx.while(cond, body, { advance?, max? })` | while `cond` holds, at most `max` passes; `.else` after |
-| `list.forEach((ctx, el) => ...)`            | once per element of a storage list                      |
+| Loop                                             | Runs                                                    |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| `asCaller.repeat(n, (asCaller, i) => ...)`       | `n` times, `i` from 0                                   |
+| `asCaller.repeat(n, body, { unroll: true })`     | `n` copies in place, `i` a number                       |
+| `asCaller.while(cond, body, { advance?, max? })` | while `cond` holds, at most `max` passes; `.else` after |
+| `list.forEach((asCaller, el) => ...)`            | once per element of a storage list                      |
 
 ::: warning
 A loop that stays a loop needs `return run` (1.20.2+), and `maxCommandChainLength` caps its
@@ -23,11 +25,11 @@ passes per tick. Unrolled loops need neither.
 
 helix writes a loop out in place when the pass count is fixed and the copies fit in 64 lines:
 
-| Loop                                 | Unrolled to                                                          |
-| ------------------------------------ | -------------------------------------------------------------------- |
-| `ctx.repeat(3, body)`                | the body 3 times, `i` set before each copy only if the body reads it |
-| `ctx.repeat(20, longBody)`           | 20 calls to the body's function                                      |
-| `ctx.while(cond, body, { max: 10 })` | 10 `execute if <cond> run ...` copies, no counter                    |
+| Loop                                      | Unrolled to                                                          |
+| ----------------------------------------- | -------------------------------------------------------------------- |
+| `asCaller.repeat(3, body)`                | the body 3 times, `i` set before each copy only if the body reads it |
+| `asCaller.repeat(20, longBody)`           | 20 calls to the body's function                                      |
+| `asCaller.while(cond, body, { max: 10 })` | 10 `execute if <cond> run ...` copies, no counter                    |
 
 It stays a loop when `n` is a score, the body has a `return`, or a `while` has `advance`,
 `.else` or an `or()` condition. A `while` with no `.else` is one function that calls itself:
@@ -45,9 +47,13 @@ import { Datapack, v26_2, Selector } from "@helix-mc/helix";
 const dp = new Datapack("flow", v26_2);
 
 dp.createFunction("count").build((asCaller) => {
-  asCaller.repeat(3, (_asCallerLoop, i) => Selector.allPlayers().sendMessage([`pass ${i}`]), {
-    unroll: true,
-  });
+  asCaller.repeat(
+    3,
+    (_asCallerLoop, i) => Selector.allPlayers().sendMessage([`pass ${i}`]),
+    {
+      unroll: true,
+    },
+  );
 });
 ```
 
@@ -60,7 +66,14 @@ dp.createFunction("count").build((asCaller) => {
 `advance` moves the context each pass. `.else` runs where the loop stopped.
 
 ```ts compile
-import { Datapack, v26_2, Detect, Pos, Block, BLOCK_TAGS } from "@helix-mc/helix";
+import {
+  Datapack,
+  v26_2,
+  Detect,
+  Pos,
+  Block,
+  BLOCK_TAGS,
+} from "@helix-mc/helix";
 
 const dp = new Datapack("flow", v26_2);
 
@@ -91,7 +104,7 @@ dp.createFunction("solve").build((asCaller) => {
 
 ::: tip
 `helix report` flags a function that calls itself behind an `if` as `hand-rolled-loop`: write it
-as `ctx.while` or `ctx.repeat` so helix can pick the cheapest form.
+as `asCaller.while` or `asCaller.repeat` so helix can pick the cheapest form.
 :::
 
 ## Loop over a storage list
@@ -102,7 +115,9 @@ as `ctx.while` or `ctx.repeat` so helix can pick the cheapest form.
 const game = StorageData<{ players: { name: string; hp: number }[] }>(
   dp.storage("game"),
 );
-game.players.forEach((asCaller, player) => asCaller.if(player.hp.missing(), () => player.hp.set(20)));
+game.players.forEach((asCaller, player) =>
+  asCaller.if(player.hp.missing(), () => player.hp.set(20)),
+);
 ```
 
 ## See also

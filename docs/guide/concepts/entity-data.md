@@ -9,7 +9,7 @@ Tnt({ fuse: 40, blockState: Block.SAND }).render(v1_20_1); // {Fuse:40s}
 
 ## Summon with data
 
-The factory names the entity, so `ctx.summon(data, pos)` needs no entity type.
+The factory names the entity, so `asCaller.summon(data, pos)` needs no entity type.
 
 ```ts compile
 import {

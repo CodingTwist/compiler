@@ -1,6 +1,6 @@
 # Locals
 
-`ctx.let(init?)` returns a scratch [`Score`](./scores) for the current function, so you
+`asCaller.let(init?)` returns a scratch [`Score`](./scores) for the current function, so you
 never pick holder names.
 
 ```ts
@@ -26,7 +26,7 @@ dp.createFunction("tick").build((asServer) => {
 
 ::: warning
 A recursive call reuses the caller's locals, and locals don't carry across
-[`ctx.wait`](./random-and-delays).
+[`asCaller.wait`](./random-and-delays).
 :::
 
 ## Pass a value into a summon
@@ -35,7 +35,9 @@ A local is a fake player, so it stays readable inside a body that runs as anothe
 
 ```ts
 const me = asCaller.let(owner.score(asCaller.self));
-asCaller.summon(Interaction({}), Pos.here(), (asSummoned) => owner.score(asSummoned.self).assign(me));
+asCaller.summon(Interaction({}), Pos.here(), (asSummoned) =>
+  owner.score(asSummoned.self).assign(me),
+);
 ```
 
 ## See also

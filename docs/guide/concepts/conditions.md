@@ -1,9 +1,11 @@
 # Conditions
 
-`ctx.if(condition, body)` runs `body` when the condition holds. Chain `.elif` and `.else`.
+`asCaller.if(condition, body)` runs `body` when the condition holds. Chain `.elif` and `.else`.
 
 ```ts
-asCaller.if(hp.atMost(4), (asCallerIf) => asCallerIf.say("low")).else((asCallerElse) => asCallerElse.say("ok"));
+asCaller
+  .if(hp.atMost(4), (asCallerIf) => asCallerIf.say("low"))
+  .else((asCallerElse) => asCallerElse.say("ok"));
 ```
 
 | Condition                                                                          | Checks                      |
@@ -20,7 +22,15 @@ asCaller.if(hp.atMost(4), (asCallerIf) => asCallerIf.say("low")).else((asCallerE
 Only one branch runs, even if a body changes the scores its condition read.
 
 ```ts compile
-import { Datapack, v26_2, Detect, Selector, Range, and, or } from "@helix-mc/helix";
+import {
+  Datapack,
+  v26_2,
+  Detect,
+  Selector,
+  Range,
+  and,
+  or,
+} from "@helix-mc/helix";
 
 const dp = new Datapack("flow", v26_2);
 const hp = dp.objective("hp").score(Selector.self());
@@ -32,15 +42,19 @@ dp.createFunction("tick").build((asServer) => {
   );
 
   asServer
-    .if(and(hp.atMost(4), nobodyNear), (asServerIf) => asServerIf.say("fleeing"))
-    .elif(or(hp.lessThan(shield), shield.equal(0)), (asServerElif) => asServerElif.say("guarding"))
+    .if(and(hp.atMost(4), nobodyNear), (asServerIf) =>
+      asServerIf.say("fleeing"),
+    )
+    .elif(or(hp.lessThan(shield), shield.equal(0)), (asServerElif) =>
+      asServerElif.say("guarding"),
+    )
     .else((asServerElse) => asServerElse.say("attacking"));
 });
 ```
 
 ## Match many values
 
-`ctx.cases([[cond, body], ...])` is a flat `elif` chain. `ctx.dispatchScore(score, ranges)`
+`asCaller.cases([[cond, body], ...])` is a flat `elif` chain. `asCaller.dispatchScore(score, ranges)`
 picks a body by a score's value, using a binary search past 8 cases.
 
 ## See also

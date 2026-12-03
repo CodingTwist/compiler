@@ -15,15 +15,15 @@ installKit([holding]);
 `installKit([...])` adds each plugin's methods to helix's classes (e.g.
 `dp.playerMotion`). It installs dependencies first and each plugin once.
 
-| Plugin          | Adds                                                        |
-| --------------- | ----------------------------------------------------------- |
-| `holding`       | held-item checks                                            |
-| `entity_set`    | `dp.entitySet(name)`, a tagged group so you skip `@e` scans |
-| `clip`          | cutscenes and keyframed animation                           |
-| `native`        | `ctx.native()`: Paper plugin calls with a vanilla fallback  |
-| `player_motion` | player impulses and velocity                                |
-| `raycast`       | raycasting                                                  |
-| `grapple`       | grapple swing, on `player_motion`                           |
+| Plugin          | Adds                                                            |
+| --------------- | --------------------------------------------------------------- |
+| `holding`       | held-item checks                                                |
+| `entity_set`    | `dp.entitySet(name)`, a tagged group so you skip `@e` scans     |
+| `clip`          | cutscenes and keyframed animation                               |
+| `native`        | `asCaller.native()`: Paper plugin calls with a vanilla fallback |
+| `player_motion` | player impulses and velocity                                    |
+| `raycast`       | raycasting                                                      |
+| `grapple`       | grapple swing, on `player_motion`                               |
 
 Import each from `spool/plugins/<name>`.
 

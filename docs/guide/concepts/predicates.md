@@ -23,12 +23,19 @@ const sneaking = dp.predicate(
 
 ## Make and use one
 
-Use the ref in `Selector.predicate(ref)` or `ctx.if(predicateCheck(ref), ...)`.
+Use the ref in `Selector.predicate(ref)` or `asCaller.if(predicateCheck(ref), ...)`.
 On 1.20.5+, `execute().ifPredicate(p)` and `Detect.predicate(p)` also take a `Predicate`
 directly and write it inline, with no file. Selectors can't, so `Selector.predicate` needs a ref.
 
 ```ts compile
-import { Datapack, v26_2, Selector, Predicate, Nbt, Short } from "@helix-mc/helix";
+import {
+  Datapack,
+  v26_2,
+  Selector,
+  Predicate,
+  Nbt,
+  Short,
+} from "@helix-mc/helix";
 
 const dp = new Datapack("checks", v26_2);
 
@@ -50,7 +57,14 @@ dp.createFunction("reward").build((asCaller) => {
 `Predicate.holding` takes the same `Item` you gave, so it always matches it.
 
 ```ts compile
-import { Datapack, v26_2, Selector, Item, Enchantment, Predicate } from "@helix-mc/helix";
+import {
+  Datapack,
+  v26_2,
+  Selector,
+  Item,
+  Enchantment,
+  Predicate,
+} from "@helix-mc/helix";
 
 const dp = new Datapack("checks", v26_2);
 const wand = Item.STICK.named("Wand").enchant(Enchantment.KNOCKBACK, 1);

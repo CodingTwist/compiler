@@ -64,6 +64,7 @@ export default defineConfig({
           {
             items: [
               { text: "Getting started", link: "/guide/getting-started" },
+            { text: "Best practices", link: "/guide/best-practices" },
               { text: "Architecture", link: "/guide/architecture" },
             ],
           },
@@ -96,6 +97,7 @@ export default defineConfig({
           text: "Guide",
           items: [
             { text: "Getting started", link: "/guide/getting-started" },
+            { text: "Best practices", link: "/guide/best-practices" },
             { text: "Build options", link: "/guide/build-options" },
             { text: "Architecture", link: "/guide/architecture" },
             { text: "Helix - the core compiler", link: "/guide/helix" },

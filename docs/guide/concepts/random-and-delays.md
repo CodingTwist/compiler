@@ -1,6 +1,6 @@
 # Random & delays
 
-`ctx.pick` runs one of several bodies at random; `ctx.wait` and `dp.after` run a body
+`asCaller.pick` runs one of several bodies at random; `asCaller.wait` and `dp.after` run a body
 later.
 
 ```ts
@@ -10,18 +10,20 @@ asCaller.pick([
 ]);
 ```
 
-| Call                         | Does                                         |
-| ---------------------------- | -------------------------------------------- |
-| `ctx.pick([[w, body], ...])` | runs one body, chance proportional to `w`    |
-| `ctx.wait(time, body)`       | runs `body` later, as and at the same entity |
-| `dp.after(ctx, time, body)`  | runs `body` later, as the server             |
+| Call                              | Does                                         |
+| --------------------------------- | -------------------------------------------- |
+| `asCaller.pick([[w, body], ...])` | runs one body, chance proportional to `w`    |
+| `asCaller.wait(time, body)`       | runs `body` later, as and at the same entity |
+| `dp.after(asCaller, time, body)`  | runs `body` later, as the server             |
 
 ## Delay per entity
 
 Each entity waits on its own timer.
 
 ```ts
-asCaller.wait(Time.seconds(2), (asCallerLater) => asCallerLater.particle(Particle.FLAME, Pos.here()));
+asCaller.wait(Time.seconds(2), (asCallerLater) =>
+  asCallerLater.particle(Particle.FLAME, Pos.here()),
+);
 ```
 
 ::: warning

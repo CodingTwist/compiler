@@ -119,10 +119,17 @@ tick.build((asServer) => {
 ## Write into entity or block data
 
 `.into()` only takes scores. For other targets, pass `.provider` (int) or `.floatProvider`
-(float) to `ctx.compute()`.
+(float) to `asCaller.compute()`.
 
 ```ts compile
-import { Datapack, v26_3, ScoreTarget, ScoreVec3, Selector, math } from "@helix-mc/helix";
+import {
+  Datapack,
+  v26_3,
+  ScoreTarget,
+  ScoreVec3,
+  Selector,
+  math,
+} from "@helix-mc/helix";
 
 const dp = new Datapack("compute-dest-demo", v26_3);
 const phys = dp.objective("phys");
@@ -137,13 +144,13 @@ tick.build((asServer) => {
 });
 ```
 
-| `ctx.compute()`                                       | Writes to               |
+| `asCaller.compute()`                                  | Writes to               |
 | ----------------------------------------------------- | ----------------------- |
 | `defaultFloat(p, scale?)` / `defaultInteger(p)`       | the context's objective |
 | `entityFloat(t, p, scale?)` / `entityInteger(t, p)`   | entity data             |
 | `blockFloat(pos, p, scale?)` / `blockInteger(pos, p)` | block data              |
 
-`ctx.compute()` is 26.3+ only, and both provider getters are scalar-only.
+`asCaller.compute()` is 26.3+ only, and both provider getters are scalar-only.
 
 ## See also
 

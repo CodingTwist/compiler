@@ -8,12 +8,12 @@ const clamp = dp.fn("clamp", (_asCaller, value, max) => value.min(max));
 asCaller.invoke(clamp, [hp, 20], hp);
 ```
 
-| Call                                      | Does                                      |
-| ----------------------------------------- | ----------------------------------------- |
-| `dp.fn(name, (ctx, ...params) => result)` | function with score parameters and result |
-| `dp.macro(name, (ctx, args) => ...)`      | macro function with typed arguments       |
-| `ctx.invoke(fn, args, into?)`             | calls it; stores the result in `into`     |
-| `dp.createFunction(name).build(...)`      | a plain function with no parameters       |
+| Call                                           | Does                                      |
+| ---------------------------------------------- | ----------------------------------------- |
+| `dp.fn(name, (asCaller, ...params) => result)` | function with score parameters and result |
+| `dp.macro(name, (asCaller, args) => ...)`      | macro function with typed arguments       |
+| `asCaller.invoke(fn, args, into?)`             | calls it; stores the result in `into`     |
+| `dp.createFunction(name).build(...)`           | a plain function with no parameters       |
 
 ## Return a score
 

@@ -6,7 +6,7 @@ A function that drops a chest and fills it from one of three loot tiers, picked 
 | -------------- | --------------------------------------------------------------------------------------------- |
 | Loot tables    | `loot.ts`: three `LootTableDef`s; rare and epic nest the tier below with `lootTable(...)`     |
 | Random rolls   | `loot.ts`: `rolls({ min, max })` renders as a uniform number provider for the target version  |
-| Weighted pick  | `main.ts`: `ctx.pick` rolls once and runs one case: 6 : 3 : 1                                 |
+| Weighted pick  | `main.ts`: `asCaller.pick` rolls once and runs one case: 6 : 3 : 1                            |
 | Items in loot  | `loot.ts`: named, enchanted items become `set_components` in the table, the same as in `give` |
 | Inline effects | `main.ts`: the epic case adds particles and a broadcast alongside the loot                    |
 
@@ -31,7 +31,8 @@ dp.public("drop").build((asCaller) => {
           spread: [0.5, 1, 0.5],
           count: 40,
         });
-        Selector.allPlayers().sendMessage(text("An epic supply drop has landed!").color(Color.GOLD).bold(),
+        Selector.allPlayers().sendMessage(
+          text("An epic supply drop has landed!").color(Color.GOLD).bold(),
         );
       },
     ],
