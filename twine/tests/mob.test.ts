@@ -17,7 +17,10 @@ import type { VersionProfile } from "@helix-mc/helix";
 import { Module } from "../src/core/module.decorator";
 import { DatapackFactory } from "../src/core/factory";
 import { defineMob } from "../src/mob/builder";
-import { DIFFICULTY_IDS, setDifficulty } from "@helix-mc/spool/plugins/difficulty";
+import {
+  DIFFICULTY_IDS,
+  setDifficulty,
+} from "@helix-mc/spool/plugins/difficulty";
 import type { Detector } from "@helix-mc/helix";
 
 function build(version?: VersionProfile) {
@@ -114,11 +117,12 @@ describe("defineMob", () => {
     expect(all).toContain(
       "execute on passengers run tag @s remove sentinel.orphan",
     );
-    expect(all).toContain(
-      "execute as @e[tag=sentinel_rig_0,tag=sentinel.orphan,type=minecraft:block_display] run function test:zzzplugin/rig/kill",
+    // The kill has one caller, so it may be inlined under a generated name.
+    expect(all).toMatch(
+      /execute as @e\[tag=sentinel_rig_0,tag=sentinel\.orphan,type=minecraft:block_display\] run function test:\S+/,
     );
     // The rig root's own passengers (children + hitbox) have to be killed first.
-    expect(all).toContain("execute on passengers run kill @s");
+    expect(all).toMatch(/execute on passengers run function test:\S+\nkill @s/);
   });
 
   it("relays a hit on the hitbox down onto the mob, and copies the mob's yaw up", () => {
@@ -135,7 +139,9 @@ describe("defineMob", () => {
     expect(
       all
         .split("\n")
-        .filter((line) => line.includes("nbt=") && !line.includes("sentinel.no_ai")),
+        .filter(
+          (line) => line.includes("nbt=") && !line.includes("sentinel.no_ai"),
+        ),
     ).toEqual([]);
     // Exactly the rig's own vehicle, and yaw only - a copied pitch tilts the model.
     expect(all).toContain(
@@ -171,7 +177,9 @@ describe("defineMob", () => {
         pivot: [0, 2, 0],
         rotate: quat("x", -90),
         when: (chain) =>
-          chain.ifEntity(Selector.allPlayers().distance(new Range(undefined, 3))),
+          chain.ifEntity(
+            Selector.allPlayers().distance(new Range(undefined, 3)),
+          ),
       })
       .toModule("sentinel");
 
@@ -277,7 +285,9 @@ describe("defineMob", () => {
       [...files.keys()].find((path) => path.endsWith("whirl.mcfunction")),
     ).toBeDefined();
     expect(
-      files.get([...files.keys()].find((path) => path.endsWith("whirl.mcfunction"))!),
+      files.get(
+        [...files.keys()].find((path) => path.endsWith("whirl.mcfunction"))!,
+      ),
     ).not.toContain("say hit");
   });
 
@@ -416,12 +426,14 @@ describe("mob preview", () => {
       .toModule("m", { tickEvery: 2 });
     const [gesture] = mob.preview().gestures;
     // hold = rise - 1 = 9 polls, so step 1 lands on poll 10 (tick 20).
-    expect(gesture.writes.map((write) => [write.tick, write.duration])).toEqual([
-      [0, 10],
-      [20, 2],
-      [22, 2],
-      [24, 6],
-    ]);
+    expect(gesture.writes.map((write) => [write.tick, write.duration])).toEqual(
+      [
+        [0, 10],
+        [20, 2],
+        [22, 2],
+        [24, 6],
+      ],
+    );
     expect(gesture.writes[3].poses[0]).toEqual({});
   });
 
@@ -430,7 +442,9 @@ describe("mob preview", () => {
       .gesture("jab", { members: [0], pivot: [0, 0, 0], rotate: quat("x", 45) })
       .toModule("m", { tickEvery: 2 });
     expect(
-      mob.preview().gestures[0].writes.map((write) => [write.tick, write.duration]),
+      mob
+        .preview()
+        .gestures[0].writes.map((write) => [write.tick, write.duration]),
     ).toEqual([
       [0, 0],
       [2, 4],
@@ -451,7 +465,9 @@ describe("mob preview", () => {
       .toModule("m", { tickEvery: 1 });
     // hold 4 + 1 step + linger 10: home on poll 15.
     expect(
-      mob.preview().gestures[0].writes.map((write) => [write.tick, write.duration]),
+      mob
+        .preview()
+        .gestures[0].writes.map((write) => [write.tick, write.duration]),
     ).toEqual([
       [0, 5],
       [15, 3],
@@ -467,7 +483,9 @@ describe("mob checks written once", () => {
       DatapackFactory.create(Root as never, { name: "test", env: "dev" }),
     );
     return (name: string) =>
-      out.get([...out.keys()].find((path) => path.endsWith(`/${name}.mcfunction`))!)!;
+      out.get(
+        [...out.keys()].find((path) => path.endsWith(`/${name}.mcfunction`))!,
+      )!;
   };
 
   it("puts every gesture trigger behind one finishing check", () => {

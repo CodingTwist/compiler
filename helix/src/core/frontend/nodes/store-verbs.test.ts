@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   Bossbar,
   BossbarColor,
+  bossbarCount,
   Component,
   Datapack,
   Detect,
@@ -137,7 +138,7 @@ describe("store verbs", () => {
         bar.value.set(dp.objective("o").score(ScoreTarget("#hp")));
         bar.color.set(BossbarColor.RED);
         bar.players.set(Selector.allPlayers());
-        bar.players.set(undefined);
+        bar.players.set();
         bar.visible.set(false);
         bar.remove();
       }),
@@ -150,6 +151,20 @@ describe("store verbs", () => {
       "bossbar set t:hp players",
       "bossbar set t:hp visible false",
       "bossbar remove t:hp",
+    ]);
+  });
+
+  it("reads a boss bar's players, visibility and the bar count", () => {
+    const out = lines(() => {
+      const bar = Bossbar(Id("t:hp"));
+      bar.players.get();
+      bar.visible.get();
+      bossbarCount();
+    });
+    expect(out.filter((line) => line.startsWith("execute"))).toEqual([
+      "execute store result score #f.0 helix.var run bossbar get t:hp players",
+      "execute store result score #f.1 helix.var run bossbar get t:hp visible",
+      "execute store result score #f.2 helix.var run bossbar list",
     ]);
   });
 });
