@@ -25,6 +25,8 @@ export type Scratch = ReturnType<typeof createScratch>;
  *   distSq   #dist_sq     |r|^2
  *   dot      #dot         v * r
  *   coef/frac/fracRad     constraint intermediates
+ *   impulse  #impulse_*   this tick's push (1/10000 block/tick)
+ *   kick     #kick        the release push forward (1/10000 block/tick)
  */
 export function swingScratch(scratch: Scratch) {
   return {
@@ -37,6 +39,8 @@ export function swingScratch(scratch: Scratch) {
     coef: scratch.scalar("coef"),
     frac: scratch.scalar("frac"),
     fracRad: scratch.scalar("frac_rad"),
+    impulse: scratch.vector("impulse"),
+    kick: scratch.scalar("kick"),
   };
 }
 export type SwingScratch = ReturnType<typeof swingScratch>;

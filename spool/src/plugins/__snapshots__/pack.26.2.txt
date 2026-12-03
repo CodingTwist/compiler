@@ -36,12 +36,12 @@ scoreboard players operation #coef grapple.work += #_t0 grapple.work
 scoreboard players operation #frac grapple.work = #coef grapple.work
 scoreboard players operation #frac grapple.work *= #frac_scale grapple.const
 scoreboard players operation #frac grapple.work /= #dist_sq grapple.work
-scoreboard players operation $x player_motion.api.launch = #to_anchor_x grapple.work
-scoreboard players operation $x player_motion.api.launch *= #frac grapple.work
-scoreboard players operation $y player_motion.api.launch = #to_anchor_y grapple.work
-scoreboard players operation $y player_motion.api.launch *= #frac grapple.work
-scoreboard players operation $z player_motion.api.launch = #to_anchor_z grapple.work
-scoreboard players operation $z player_motion.api.launch *= #frac grapple.work
+scoreboard players operation #impulse_x grapple.work = #to_anchor_x grapple.work
+scoreboard players operation #impulse_x grapple.work *= #frac grapple.work
+scoreboard players operation #impulse_y grapple.work = #to_anchor_y grapple.work
+scoreboard players operation #impulse_y grapple.work *= #frac grapple.work
+scoreboard players operation #impulse_z grapple.work = #to_anchor_z grapple.work
+scoreboard players operation #impulse_z grapple.work *= #frac grapple.work
 scoreboard players operation #frac_rad grapple.work = #dot grapple.work
 scoreboard players operation #frac_rad grapple.work *= #frac_scale grapple.const
 scoreboard players operation #frac_rad grapple.work /= #dist_sq grapple.work
@@ -51,21 +51,32 @@ scoreboard players operation #rad_y grapple.work = #to_anchor_y grapple.work
 scoreboard players operation #rad_y grapple.work *= #frac_rad grapple.work
 scoreboard players operation #rad_z grapple.work = #to_anchor_z grapple.work
 scoreboard players operation #rad_z grapple.work *= #frac_rad grapple.work
-scoreboard players operation #_t0 player_motion.api.launch = #vel_x grapple.work
-scoreboard players operation #_t0 player_motion.api.launch *= #frac_scale grapple.const
-scoreboard players operation #_t0 player_motion.api.launch -= #rad_x grapple.work
-scoreboard players operation #_t0 player_motion.api.launch /= #sustain_div grapple.const
-scoreboard players operation $x player_motion.api.launch += #_t0 player_motion.api.launch
-scoreboard players operation #_t0 player_motion.api.launch = #vel_y grapple.work
-scoreboard players operation #_t0 player_motion.api.launch *= #frac_scale grapple.const
-scoreboard players operation #_t0 player_motion.api.launch -= #rad_y grapple.work
-scoreboard players operation #_t0 player_motion.api.launch /= #sustain_div grapple.const
-scoreboard players operation $y player_motion.api.launch += #_t0 player_motion.api.launch
-scoreboard players operation #_t0 player_motion.api.launch = #vel_z grapple.work
-scoreboard players operation #_t0 player_motion.api.launch *= #frac_scale grapple.const
-scoreboard players operation #_t0 player_motion.api.launch -= #rad_z grapple.work
-scoreboard players operation #_t0 player_motion.api.launch /= #sustain_div grapple.const
-scoreboard players operation $z player_motion.api.launch += #_t0 player_motion.api.launch
+scoreboard players operation #_t0 grapple.work = #vel_x grapple.work
+scoreboard players operation #_t0 grapple.work *= #frac_scale grapple.const
+scoreboard players operation #_t0 grapple.work -= #rad_x grapple.work
+scoreboard players operation #_t0 grapple.work /= #sustain_div grapple.const
+scoreboard players operation #impulse_x grapple.work += #_t0 grapple.work
+scoreboard players operation #_t0 grapple.work = #vel_y grapple.work
+scoreboard players operation #_t0 grapple.work *= #frac_scale grapple.const
+scoreboard players operation #_t0 grapple.work -= #rad_y grapple.work
+scoreboard players operation #_t0 grapple.work /= #sustain_div grapple.const
+scoreboard players operation #impulse_y grapple.work += #_t0 grapple.work
+scoreboard players operation #_t0 grapple.work = #vel_z grapple.work
+scoreboard players operation #_t0 grapple.work *= #frac_scale grapple.const
+scoreboard players operation #_t0 grapple.work -= #rad_z grapple.work
+scoreboard players operation #_t0 grapple.work /= #sustain_div grapple.const
+scoreboard players operation #impulse_z grapple.work += #_t0 grapple.work
+scoreboard players operation #impulse_x grapple.work < #impulse_max grapple.const
+scoreboard players operation #impulse_x grapple.work > #impulse_min grapple.const
+scoreboard players operation #impulse_y grapple.work < #impulse_max grapple.const
+scoreboard players operation #impulse_y grapple.work > #impulse_min grapple.const
+scoreboard players operation #impulse_z grapple.work < #impulse_max grapple.const
+scoreboard players operation #impulse_z grapple.work > #impulse_min grapple.const
+scoreboard players set #sustain player_motion.internal.dummy 1
+scoreboard players operation $x player_motion.api.launch = #impulse_x grapple.work
+scoreboard players operation $y player_motion.api.launch = #impulse_y grapple.work
+scoreboard players operation $z player_motion.api.launch = #impulse_z grapple.work
+execute at @s run function test:zzzplugin/player_motion/launch_global_xyz
 === zzzplugin/grapple/drive
 execute store result score #pos_x grapple.work run data get entity @s Pos[0] 10
 execute store result score #pos_y grapple.work run data get entity @s Pos[1] 10
@@ -104,18 +115,7 @@ scoreboard players operation #dot grapple.work += #_t0 grapple.work
 scoreboard players operation #_t0 grapple.work = #vel_z grapple.work
 scoreboard players operation #_t0 grapple.work *= #to_anchor_z grapple.work
 scoreboard players operation #dot grapple.work += #_t0 grapple.work
-scoreboard players set $x player_motion.api.launch 0
-scoreboard players set $y player_motion.api.launch 0
-scoreboard players set $z player_motion.api.launch 0
 execute if score #dist_sq grapple.work >= @s grapple.rope_len_sq run function test:zzzplugin/grapple/constrain
-scoreboard players operation $x player_motion.api.launch < #impulse_max grapple.const
-scoreboard players operation $x player_motion.api.launch > #impulse_min grapple.const
-scoreboard players operation $y player_motion.api.launch < #impulse_max grapple.const
-scoreboard players operation $y player_motion.api.launch > #impulse_min grapple.const
-scoreboard players operation $z player_motion.api.launch < #impulse_max grapple.const
-scoreboard players operation $z player_motion.api.launch > #impulse_min grapple.const
-scoreboard players set #sustain player_motion.internal.dummy 1
-function test:zzzplugin/player_motion/launch_global_xyz
 scoreboard players operation #rope_id grapple.work = @s grapple.id
 execute as @e[tag=grapple.anchor,type=minecraft:marker] if score @s grapple.id = #rope_id grapple.work run tag @s add grapple._aim
 execute anchored eyes positioned ^-0.4 ^-0.4 ^1 facing entity @e[tag=grapple._aim,limit=1,type=minecraft:marker] feet run function test:zzzplugin/grapple/rope
@@ -184,11 +184,6 @@ execute as @e[tag=grapple._new,type=minecraft:marker] run scoreboard players ope
 tag @s add grappling
 tag @e[tag=grapple._new,type=minecraft:marker] remove grapple._new
 === zzzplugin/grapple/stop
-execute at @s run function test:zzzplugin/grapple/stop/exec_0
-tag @s remove grappling
-scoreboard players operation #stop_id grapple.work = @s grapple.id
-execute as @e[tag=grapple.anchor,type=minecraft:marker] if score @s grapple.id = #stop_id grapple.work run kill @s
-=== zzzplugin/grapple/stop/exec_0
 scoreboard players operation #frac grapple.work = @s grapple.vel_x
 scoreboard players operation #frac grapple.work *= @s grapple.vel_x
 scoreboard players operation #_t0 grapple.work = @s grapple.vel_y
@@ -197,13 +192,17 @@ scoreboard players operation #frac grapple.work += #_t0 grapple.work
 scoreboard players operation #_t0 grapple.work = @s grapple.vel_z
 scoreboard players operation #_t0 grapple.work *= @s grapple.vel_z
 scoreboard players operation #frac grapple.work += #_t0 grapple.work
+scoreboard players operation #kick grapple.work = #frac grapple.work
+scoreboard players operation #kick grapple.work *= #release_kick grapple.const
+scoreboard players operation #kick grapple.work < #release_kick_max grapple.const
+scoreboard players set #sustain player_motion.internal.dummy 1
 scoreboard players set $x player_motion.api.launch 0
 scoreboard players set $y player_motion.api.launch 0
-scoreboard players operation $z player_motion.api.launch = #frac grapple.work
-scoreboard players operation $z player_motion.api.launch *= #release_kick grapple.const
-scoreboard players operation $z player_motion.api.launch < #release_kick_max grapple.const
-scoreboard players set #sustain player_motion.internal.dummy 1
-function test:zzzplugin/player_motion/launch_local_xyz
+scoreboard players operation $z player_motion.api.launch = #kick grapple.work
+execute at @s run function test:zzzplugin/player_motion/launch_local_xyz
+tag @s remove grappling
+scoreboard players operation #stop_id grapple.work = @s grapple.id
+execute as @e[tag=grapple.anchor,type=minecraft:marker] if score @s grapple.id = #stop_id grapple.work run kill @s
 === zzzplugin/grapple/tick
 execute as @a[tag=grappling] at @s run function test:zzzplugin/grapple/drive
 === zzzplugin/grapple/web/return_0/while_0

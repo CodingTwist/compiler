@@ -28,12 +28,12 @@ execute if score @s ballistics.ttl matches ..0 run tag @s remove ballistics.trac
 === zzzplugin/grapple/constrain
 execute store result score #coef grapple.work run compute default integer {"type":"add","inputs":[{"type":"negate","input":"test:zzz/c"},{"type":"min","inputs":[{"type":"floor_div","left":{"type":"sub","left":"test:zzz/d","right":{"type":"score","target":{"type":"context","target":"this"},"score":"grapple.rope_len_sq"}},"right":{"type":"score","target":{"type":"fixed","name":"#baum_div"},"score":"grapple.const"}},{"type":"score","target":{"type":"fixed","name":"#baum_max"},"score":"grapple.const"}]}]}
 execute store result score #frac grapple.work run compute default integer {"type":"floor_div","left":{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#coef"},"score":"grapple.work"},"test:zzz/e"]},"right":"test:zzz/d"}
-scoreboard players operation $x player_motion.api.launch = #to_anchor_x grapple.work
-scoreboard players operation $x player_motion.api.launch *= #frac grapple.work
-scoreboard players operation $y player_motion.api.launch = #to_anchor_y grapple.work
-scoreboard players operation $y player_motion.api.launch *= #frac grapple.work
-scoreboard players operation $z player_motion.api.launch = #to_anchor_z grapple.work
-scoreboard players operation $z player_motion.api.launch *= #frac grapple.work
+scoreboard players operation #impulse_x grapple.work = #to_anchor_x grapple.work
+scoreboard players operation #impulse_x grapple.work *= #frac grapple.work
+scoreboard players operation #impulse_y grapple.work = #to_anchor_y grapple.work
+scoreboard players operation #impulse_y grapple.work *= #frac grapple.work
+scoreboard players operation #impulse_z grapple.work = #to_anchor_z grapple.work
+scoreboard players operation #impulse_z grapple.work *= #frac grapple.work
 execute store result score #frac_rad grapple.work run compute default integer {"type":"floor_div","left":{"type":"mul","inputs":["test:zzz/c","test:zzz/e"]},"right":"test:zzz/d"}
 scoreboard players operation #rad_x grapple.work = #to_anchor_x grapple.work
 scoreboard players operation #rad_x grapple.work *= #frac_rad grapple.work
@@ -41,9 +41,20 @@ scoreboard players operation #rad_y grapple.work = #to_anchor_y grapple.work
 scoreboard players operation #rad_y grapple.work *= #frac_rad grapple.work
 scoreboard players operation #rad_z grapple.work = #to_anchor_z grapple.work
 scoreboard players operation #rad_z grapple.work *= #frac_rad grapple.work
-execute store result score $x player_motion.api.launch run compute default integer {"type":"add","inputs":[{"type":"score","target":{"type":"fixed","name":"$x"},"score":"player_motion.api.launch"},{"type":"floor_div","left":{"type":"sub","left":{"type":"mul","inputs":["test:zzz/9","test:zzz/e"]},"right":{"type":"score","target":{"type":"fixed","name":"#rad_x"},"score":"grapple.work"}},"right":"test:zzz/f"}]}
-execute store result score $y player_motion.api.launch run compute default integer {"type":"add","inputs":[{"type":"score","target":{"type":"fixed","name":"$y"},"score":"player_motion.api.launch"},{"type":"floor_div","left":{"type":"sub","left":{"type":"mul","inputs":["test:zzz/a","test:zzz/e"]},"right":{"type":"score","target":{"type":"fixed","name":"#rad_y"},"score":"grapple.work"}},"right":"test:zzz/f"}]}
-execute store result score $z player_motion.api.launch run compute default integer {"type":"add","inputs":[{"type":"score","target":{"type":"fixed","name":"$z"},"score":"player_motion.api.launch"},{"type":"floor_div","left":{"type":"sub","left":{"type":"mul","inputs":["test:zzz/b","test:zzz/e"]},"right":{"type":"score","target":{"type":"fixed","name":"#rad_z"},"score":"grapple.work"}},"right":"test:zzz/f"}]}
+execute store result score #impulse_x grapple.work run compute default integer {"type":"add","inputs":[{"type":"score","target":{"type":"fixed","name":"#impulse_x"},"score":"grapple.work"},{"type":"floor_div","left":{"type":"sub","left":{"type":"mul","inputs":["test:zzz/9","test:zzz/e"]},"right":{"type":"score","target":{"type":"fixed","name":"#rad_x"},"score":"grapple.work"}},"right":"test:zzz/f"}]}
+execute store result score #impulse_y grapple.work run compute default integer {"type":"add","inputs":[{"type":"score","target":{"type":"fixed","name":"#impulse_y"},"score":"grapple.work"},{"type":"floor_div","left":{"type":"sub","left":{"type":"mul","inputs":["test:zzz/a","test:zzz/e"]},"right":{"type":"score","target":{"type":"fixed","name":"#rad_y"},"score":"grapple.work"}},"right":"test:zzz/f"}]}
+execute store result score #impulse_z grapple.work run compute default integer {"type":"add","inputs":[{"type":"score","target":{"type":"fixed","name":"#impulse_z"},"score":"grapple.work"},{"type":"floor_div","left":{"type":"sub","left":{"type":"mul","inputs":["test:zzz/b","test:zzz/e"]},"right":{"type":"score","target":{"type":"fixed","name":"#rad_z"},"score":"grapple.work"}},"right":"test:zzz/f"}]}
+scoreboard players operation #impulse_x grapple.work < #impulse_max grapple.const
+scoreboard players operation #impulse_x grapple.work > #impulse_min grapple.const
+scoreboard players operation #impulse_y grapple.work < #impulse_max grapple.const
+scoreboard players operation #impulse_y grapple.work > #impulse_min grapple.const
+scoreboard players operation #impulse_z grapple.work < #impulse_max grapple.const
+scoreboard players operation #impulse_z grapple.work > #impulse_min grapple.const
+scoreboard players set #sustain player_motion.internal.dummy 1
+scoreboard players operation $x player_motion.api.launch = #impulse_x grapple.work
+scoreboard players operation $y player_motion.api.launch = #impulse_y grapple.work
+scoreboard players operation $z player_motion.api.launch = #impulse_z grapple.work
+execute at @s run function test:zzzplugin/player_motion/launch_global_xyz
 === zzzplugin/grapple/drive
 execute store result score #pos_x grapple.work run data get entity @s Pos[0] 10
 execute store result score #pos_y grapple.work run data get entity @s Pos[1] 10
@@ -68,18 +79,7 @@ scoreboard players operation #to_anchor_y grapple.work -= #pos_y grapple.work
 scoreboard players operation #to_anchor_z grapple.work -= #pos_z grapple.work
 execute store result score #dist_sq grapple.work run compute default integer {"type":"add","inputs":[{"type":"mul","inputs":["test:zzz/6","test:zzz/6"]},{"type":"mul","inputs":["test:zzz/7","test:zzz/7"]},{"type":"mul","inputs":["test:zzz/8","test:zzz/8"]}]}
 execute store result score #dot grapple.work run compute default integer {"type":"add","inputs":[{"type":"mul","inputs":["test:zzz/9","test:zzz/6"]},{"type":"mul","inputs":["test:zzz/a","test:zzz/7"]},{"type":"mul","inputs":["test:zzz/b","test:zzz/8"]}]}
-scoreboard players set $x player_motion.api.launch 0
-scoreboard players set $y player_motion.api.launch 0
-scoreboard players set $z player_motion.api.launch 0
 execute if score #dist_sq grapple.work >= @s grapple.rope_len_sq run function test:zzzplugin/grapple/constrain
-scoreboard players operation $x player_motion.api.launch < #impulse_max grapple.const
-scoreboard players operation $x player_motion.api.launch > #impulse_min grapple.const
-scoreboard players operation $y player_motion.api.launch < #impulse_max grapple.const
-scoreboard players operation $y player_motion.api.launch > #impulse_min grapple.const
-scoreboard players operation $z player_motion.api.launch < #impulse_max grapple.const
-scoreboard players operation $z player_motion.api.launch > #impulse_min grapple.const
-scoreboard players set #sustain player_motion.internal.dummy 1
-function test:zzzplugin/player_motion/launch_global_xyz
 scoreboard players operation #rope_id grapple.work = @s grapple.id
 execute as @e[tag=grapple.anchor,type=minecraft:marker] if score @s grapple.id = #rope_id grapple.work run tag @s add grapple._aim
 execute anchored eyes positioned ^-0.4 ^-0.4 ^1 facing entity @e[tag=grapple._aim,limit=1,type=minecraft:marker] feet run function test:zzzplugin/grapple/rope
@@ -141,17 +141,16 @@ execute as @e[tag=grapple._new,type=minecraft:marker] run scoreboard players ope
 tag @s add grappling
 tag @e[tag=grapple._new,type=minecraft:marker] remove grapple._new
 === zzzplugin/grapple/stop
-execute at @s run function test:zzzplugin/grapple/stop/exec_0
+execute store result score #frac grapple.work run compute default integer {"type":"add","inputs":[{"type":"mul","inputs":["test:zzz/g","test:zzz/g"]},{"type":"mul","inputs":["test:zzz/h","test:zzz/h"]},{"type":"mul","inputs":["test:zzz/i","test:zzz/i"]}]}
+execute store result score #kick grapple.work run compute default integer {"type":"min","inputs":[{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#frac"},"score":"grapple.work"},{"type":"score","target":{"type":"fixed","name":"#release_kick"},"score":"grapple.const"}]},{"type":"score","target":{"type":"fixed","name":"#release_kick_max"},"score":"grapple.const"}]}
+scoreboard players set #sustain player_motion.internal.dummy 1
+scoreboard players set $x player_motion.api.launch 0
+scoreboard players set $y player_motion.api.launch 0
+scoreboard players operation $z player_motion.api.launch = #kick grapple.work
+execute at @s run function test:zzzplugin/player_motion/launch_local_xyz
 tag @s remove grappling
 scoreboard players operation #stop_id grapple.work = @s grapple.id
 execute as @e[tag=grapple.anchor,type=minecraft:marker] if score @s grapple.id = #stop_id grapple.work run kill @s
-=== zzzplugin/grapple/stop/exec_0
-execute store result score #frac grapple.work run compute default integer {"type":"add","inputs":[{"type":"mul","inputs":["test:zzz/g","test:zzz/g"]},{"type":"mul","inputs":["test:zzz/h","test:zzz/h"]},{"type":"mul","inputs":["test:zzz/i","test:zzz/i"]}]}
-scoreboard players set $x player_motion.api.launch 0
-scoreboard players set $y player_motion.api.launch 0
-execute store result score $z player_motion.api.launch run compute default integer {"type":"min","inputs":[{"type":"mul","inputs":[{"type":"score","target":{"type":"fixed","name":"#frac"},"score":"grapple.work"},{"type":"score","target":{"type":"fixed","name":"#release_kick"},"score":"grapple.const"}]},{"type":"score","target":{"type":"fixed","name":"#release_kick_max"},"score":"grapple.const"}]}
-scoreboard players set #sustain player_motion.internal.dummy 1
-function test:zzzplugin/player_motion/launch_local_xyz
 === zzzplugin/grapple/tick
 execute as @a[tag=grappling] at @s run function test:zzzplugin/grapple/drive
 === zzzplugin/grapple/web/return_0/while_0

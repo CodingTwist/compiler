@@ -1,9 +1,10 @@
+import { Unit } from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
 import { DEBUG, LOG } from "./tuning";
 import { senseSwingState, solveConstraint } from "./physics";
-import type { PlayerMotion } from "../player_motion";
 import type { DebugService } from "./debug.service";
 import type { RopeService } from "./rope.service";
+import type { PlayerMotion } from "../player_motion";
 import { swingScratch } from "./state";
 import type {
   Constants,
@@ -19,11 +20,11 @@ interface SwingDeps {
   config: GrappleConfig;
   consts: Constants;
   selectors: GrappleSelectors;
-  motion: PlayerMotion;
   scratch: Scratch;
   fn: GrappleFunctions;
   debug: DebugService;
   rope: RopeService;
+  motion: PlayerMotion;
 }
 
 /**
@@ -48,36 +49,23 @@ export function createSwingService(deps: SwingDeps) {
     if (DEBUG) deps.debug.readout(scratch, asPlayer);
     if (LOG) deps.debug.log(scratch, asPlayer);
 
-    applyRopeImpulse(asPlayer); // rope correction -> player_motion, if taut
-
-    deps.rope.draw(asPlayer); // the visible particle line
-  }
-
-  // constrain - the rigid-rope constraint for one taut tick (see physics).
-  deps.fn.constrain.build(() => solveConstraint(deps, scratch));
-
-  /**
-   * Builds and fires this tick's launch impulse. `applyGlobal` adds to velocity, so:
-   *
-   * - Start at zero, so a slack tick leaves the player to gravity.
-   * - When taut (dist^2 >= ropeLen^2), `constrain` writes the rope correction. Gate on
-   *   distance only, since the position trim must still run while moving inward.
-   * - Clamp per axis to cap the first yank, then sustain the impulse.
-   */
-  function applyRopeImpulse(asPlayer: FunctionContext): void {
-    const launch = deps.repo.launchVec();
-
-    launch.x.set(0);
-    launch.y.set(0);
-    launch.z.set(0);
-
+    // Gate on distance only: the position trim must still run while moving inward.
     asPlayer.if(scratch.distSq.atLeast(deps.repo.ropeLenSqOf()), () =>
       deps.fn.constrain.run(),
     );
 
-    launch.clamp(deps.consts.impulseMin, deps.consts.impulseMax);
-    deps.motion.applyGlobal(asPlayer);
+    deps.rope.draw(asPlayer); // the visible particle line
   }
+
+  // constrain - one taut tick: solve the rope, then push. The clamp caps the first yank.
+  deps.fn.constrain.build((asPlayer) => {
+    const impulse = solveConstraint(deps, scratch);
+    impulse.clamp(deps.consts.impulseMin, deps.consts.impulseMax);
+    deps.motion.applyGlobal(
+      asPlayer.self,
+      impulse.scaled(Unit.TEN_THOUSANDTHS),
+    );
+  });
 
   return {
     /** The tick-loop body: drive every grappling player, as + at each. */

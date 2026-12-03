@@ -6,15 +6,19 @@ import type { SwingScratch } from "../state";
 import type { PhysicsDeps } from "./types";
 
 /**
- * The rope constraint for one taut tick, written into player_motion's launch input.
+ * The rope constraint for one taut tick, as an impulse in 1/10000 block/tick.
  *
  * - {@link pullOntoRope}: keep the player on the rope.
  * - {@link sustainTangentialMomentum}: replace the swing speed drag removes.
  */
-export function solveConstraint(deps: PhysicsDeps, scratch: SwingScratch): void {
+export function solveConstraint(
+  deps: PhysicsDeps,
+  scratch: SwingScratch,
+): ScoreVec3 {
   pullOntoRope(deps, scratch);
   if (SUSTAIN_DIV > 0 || RADIAL_DAMP_DIV > 0)
     sustainTangentialMomentum(deps, scratch);
+  return scratch.impulse;
 }
 
 /**
@@ -53,8 +57,8 @@ function pullOntoRope(deps: PhysicsDeps, scratch: SwingScratch): void {
     );
   else math`-${scratch.dot}`.into(scratch.coef);
 
-  // impulse = (coef / |r|^2) * r, written straight into launchInput.
-  projectOntoRope(deps, scratch, scratch.coef, scratch.frac, deps.repo.launchVec());
+  // impulse = (coef / |r|^2) * r
+  projectOntoRope(deps, scratch, scratch.coef, scratch.frac, scratch.impulse);
 }
 
 /**
@@ -72,7 +76,7 @@ function sustainTangentialMomentum(
   scratch: SwingScratch,
 ): void {
   const consts = deps.consts;
-  const impulse = deps.repo.launchVec();
+  const impulse = scratch.impulse;
 
   // radVec = (dot / |r|^2) * r: the radial part of velocity.
   projectOntoRope(deps, scratch, scratch.dot, scratch.fracRad, scratch.radVec);

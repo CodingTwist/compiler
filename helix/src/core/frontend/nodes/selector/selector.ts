@@ -99,10 +99,7 @@ export class Selector extends SelectorFilters {
     return renderSelector(this.build());
   }
 
-  /**
-   * `self` for `@s`, whatever its filters, since it can only pick the executor.
-   * @internal
-   */
+  /** Whether this picks only the executor: `self` for `@s` (whatever its filters), else `world`. */
   reach(): "self" | "world" {
     return this.base === SelectorBase.SELF ? "self" : "world";
   }
@@ -264,13 +261,17 @@ export class Selector extends SelectorFilters {
     return node;
   }
 
-  /** Runs `body` as and at each matched entity; `{ at: false }` runs it as them without moving. */
+  /**
+   * Runs `body` as and at each matched entity; `{ at: false }` runs it as them without moving.
+   * A bare `@s` stays put unless `{ at: true }` asks for `at @s`.
+   */
   forEach(
     body: (asCaller: FunctionContext) => void,
     opts: { at?: boolean } = {},
   ): void {
     const chain = this.asThis();
-    const stay = opts.at === false || this.reach() === "self";
+    const stay =
+      opts.at === false || (opts.at === undefined && this.reach() === "self");
     (stay ? chain : chain.at(Selector.self())).run(body);
   }
 

@@ -38,7 +38,7 @@ export function defineGrapple(dp: Datapack, opts: GrappleOptions): Grapple {
   const scratch = createScratch();
   const consts = createConstants();
   const motion = dp.playerMotion();
-  const repo = createStateRepository({ selectors, motion });
+  const repo = createStateRepository({ selectors });
   const fn = createFunctions(dp);
 
   // --- Services --------------------------------------------------------------
@@ -51,18 +51,18 @@ export function defineGrapple(dp: Datapack, opts: GrappleOptions): Grapple {
     config,
     consts,
     selectors,
-    motion,
     scratch,
     fn,
     debug,
     rope,
+    motion,
   });
   const release = createReleaseService({
     repo,
     consts,
     selectors,
-    motion,
     scratch,
+    motion,
   });
 
   const ray = dp.raycast({

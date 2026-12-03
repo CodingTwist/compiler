@@ -22,8 +22,13 @@ export { EntitySet } from "./plugins/entity_set";
 // Type for `asCaller.paper()` results. Doesn't install the plugin.
 export { PaperOps } from "./plugins/native";
 
-// Type for `dp.playerMotion()` results. Doesn't install the plugin.
-export type { PlayerMotion } from "./plugins/player_motion";
+// Types for `dp.playerMotion()`. Doesn't install the plugin.
+export type {
+  PlayerMotion,
+  LocalVelocity,
+  GlobalVelocity,
+  Speed,
+} from "./plugins/player_motion";
 
 // Types for `dp.raycast()` results. Doesn't install the plugin.
 export type {

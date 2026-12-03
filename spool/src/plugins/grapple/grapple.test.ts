@@ -178,7 +178,7 @@ describe("dp.grapple (kit)", () => {
     );
   });
 
-  it("constrain assigns the full radial cancel, a Baumgarte trim, and a tangential sustain into the launch input", () => {
+  it("constrain assigns the full radial cancel, a Baumgarte trim, and a tangential sustain into the impulse, then clamps and launches", () => {
     const { dp } = build();
     const constrain = dp.files.get("zzzplugin/grapple/constrain")!;
     // The Baumgarte trim is a subexpression in the backend's temp (`#_t0`); below is the
@@ -216,12 +216,12 @@ describe("dp.grapple (kit)", () => {
     expect(constrain).toContain(
       "scoreboard players operation #frac grapple.work /= #dist_sq grapple.work",
     );
-    // impulse = frac * r, written straight into player_motion's launch input
+    // impulse = frac * r
     expect(constrain).toContain(
-      "scoreboard players operation $x player_motion.api.launch = #to_anchor_x grapple.work",
+      "scoreboard players operation #impulse_x grapple.work = #to_anchor_x grapple.work",
     );
     expect(constrain).toContain(
-      "scoreboard players operation $x player_motion.api.launch *= #frac grapple.work",
+      "scoreboard players operation #impulse_x grapple.work *= #frac grapple.work",
     );
     // Tangential sustain: fracRad = dot * FRAC_SCALE / dist_sq, radial = fracRad * r,
     // tang = v*FRAC_SCALE - radial, divided by SUSTAIN_DIV and added back.
@@ -237,7 +237,7 @@ describe("dp.grapple (kit)", () => {
     expect(constrain).toContain(
       "scoreboard players operation #rad_x grapple.work *= #frac_rad grapple.work",
     );
-    const tang = "#_t0 player_motion.api.launch"; // the temp on the launch input's objective
+    const tang = "#_t0 grapple.work";
     expect(constrain).toContain(
       `scoreboard players operation ${tang} = #vel_x grapple.work`,
     );
@@ -248,7 +248,7 @@ describe("dp.grapple (kit)", () => {
       `scoreboard players operation ${tang} /= #sustain_div grapple.const`,
     );
     expect(constrain).toContain(
-      `scoreboard players operation $x player_motion.api.launch += ${tang}`,
+      `scoreboard players operation #impulse_x grapple.work += ${tang}`,
     );
     // Radial overdamp is disabled (RADIAL_DAMP_DIV=0), so it emits nothing.
     if (RADIAL_DAMP_DIV > 0) {
@@ -256,49 +256,38 @@ describe("dp.grapple (kit)", () => {
         "scoreboard players operation #rad_x grapple.work /= #radial_damp_div grapple.const",
       );
       expect(constrain).toContain(
-        "scoreboard players operation $x player_motion.api.launch -= #rad_x grapple.work",
+        "scoreboard players operation #impulse_x grapple.work -= #rad_x grapple.work",
       );
     } else {
       expect(constrain).not.toContain("#radial_damp_div");
     }
-    // clamp + sustain-flag are the caller's job (drive), not constrain's
-    expect(constrain).not.toContain("#impulse_max");
-    expect(constrain).not.toContain("#sustain player_motion.internal.dummy");
-    expect(constrain).not.toContain("launch_global_xyz");
+    // then clamp per axis, copy into player_motion's input and sustain the push
+    expect(constrain).toContain(
+      "scoreboard players operation #impulse_x grapple.work < #impulse_max grapple.const",
+    );
+    expect(constrain).toContain(
+      "scoreboard players operation #impulse_x grapple.work > #impulse_min grapple.const",
+    );
+    expect(constrain).toContain(
+      "scoreboard players set #sustain player_motion.internal.dummy 1",
+    );
+    expect(constrain).toContain(
+      "scoreboard players operation $x player_motion.api.launch = #impulse_x grapple.work",
+    );
+    expect(constrain).toMatch(
+      /function test:zzzplugin\/player_motion\/launch_global_xyz$/,
+    );
   });
 
-  it("drive zeroes the launch, gates the constraint on taut, then clamps and sustains (engine gravity falls)", () => {
+  it("drive runs the constraint only when taut, so a slack tick leaves the player to gravity", () => {
     const { dp } = build();
     const drive = dp.files.get("zzzplugin/grapple/drive")!;
-    // Launch starts at zero each tick, so a slack tick adds nothing and gravity acts alone.
-    expect(drive).toContain(
-      "scoreboard players set $x player_motion.api.launch 0",
-    );
-    expect(drive).toContain(
-      "scoreboard players set $y player_motion.api.launch 0",
-    );
-    expect(drive).toContain(
-      "scoreboard players set $z player_motion.api.launch 0",
-    );
-    // constraint runs only when taut (dist^2 >= rope^2)
     expect(drive).toContain(
       "execute if score #dist_sq grapple.work >= @s grapple.rope_len_sq run function test:zzzplugin/grapple/constrain",
     );
-    // no simulated gravity is injected - the engine's own gravity does the falling
+    // no launch and no simulated gravity outside constrain
+    expect(drive).not.toContain("player_motion");
     expect(drive).not.toContain("#grav_impulse");
-    // then clamp per axis and sustain the impulse
-    expect(drive).toContain(
-      "scoreboard players operation $x player_motion.api.launch < #impulse_max grapple.const",
-    );
-    expect(drive).toContain(
-      "scoreboard players operation $x player_motion.api.launch > #impulse_min grapple.const",
-    );
-    expect(drive).toContain(
-      "scoreboard players set #sustain player_motion.internal.dummy 1",
-    );
-    expect(drive).toContain(
-      "function test:zzzplugin/player_motion/launch_global_xyz",
-    );
   });
 
   it("drive drives every grappling player; stop releases the tag and the player's anchor", () => {
@@ -343,21 +332,21 @@ describe("dp.grapple (kit)", () => {
     expect(all).toContain(
       "scoreboard players operation #frac grapple.work *= @s grapple.vel_x",
     );
-    // forward launch (local +z / line of sight) = speed^2 * release_kick, capped, sideways/up zeroed
+    // kick = speed^2 * release_kick, capped, launched forward with sideways/up zeroed
+    expect(all).toContain(
+      "scoreboard players operation #kick grapple.work = #frac grapple.work",
+    );
+    expect(all).toContain(
+      "scoreboard players operation #kick grapple.work *= #release_kick grapple.const",
+    );
+    expect(all).toContain(
+      "scoreboard players operation #kick grapple.work < #release_kick_max grapple.const",
+    );
     expect(all).toContain(
       "scoreboard players set $x player_motion.api.launch 0",
     );
     expect(all).toContain(
-      "scoreboard players set $y player_motion.api.launch 0",
-    );
-    expect(all).toContain(
-      "scoreboard players operation $z player_motion.api.launch = #frac grapple.work",
-    );
-    expect(all).toContain(
-      "scoreboard players operation $z player_motion.api.launch *= #release_kick grapple.const",
-    );
-    expect(all).toContain(
-      "scoreboard players operation $z player_motion.api.launch < #release_kick_max grapple.const",
+      "scoreboard players operation $z player_motion.api.launch = #kick grapple.work",
     );
     // launched in the LOCAL frame (look direction), not global
     expect(all).toContain(

@@ -1,13 +1,11 @@
 // Per-player grapple state that survives between ticks.
 import { Objective, ScoreVec3, Selector } from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
-import type { PlayerMotion } from "../../player_motion";
 import { POS_PER_BLOCK } from "../tuning";
 import type { GrappleSelectors } from "./selectors";
 
 interface StateRepositoryDeps {
   selectors: GrappleSelectors;
-  motion: PlayerMotion;
 }
 
 /**
@@ -46,13 +44,6 @@ export function createStateRepository(deps: StateRepositoryDeps) {
   const velVec = () => selfVec([velX, velY, velZ]);
   /** This player's fixed rope length^2, the constraint gates on. */
   const ropeLenSqOf = () => ropeLenSq.score(self());
-  /** player_motion's launch input, viewed as a vector the constraint writes into. */
-  const launchVec = () =>
-    new ScoreVec3(
-      deps.motion.launchInput.x,
-      deps.motion.launchInput.y,
-      deps.motion.launchInput.z,
-    );
 
   /** Reads an entity's position into a vector in decimetres. */
   const readPos = (
@@ -86,7 +77,6 @@ export function createStateRepository(deps: StateRepositoryDeps) {
     prevVec,
     velVec,
     ropeLenSqOf,
-    launchVec,
     readPos,
   };
 }

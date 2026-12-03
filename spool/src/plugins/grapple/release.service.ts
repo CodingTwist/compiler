@@ -15,8 +15,8 @@ interface ReleaseDeps {
   repo: StateRepository;
   consts: Constants;
   selectors: GrappleSelectors;
-  motion: PlayerMotion;
   scratch: Scratch;
+  motion: PlayerMotion;
 }
 
 /**
@@ -29,12 +29,8 @@ export function createReleaseService(deps: ReleaseDeps) {
   return {
     /** Release the executing player. */
     release(asPlayer: FunctionContext): void {
-      // Fling first, while the stored velocity is intact. `at @s` because `applyLocal`
-      // needs the
-      // player's position and rotation.
-      asPlayer.atEntity(deps.selectors.self(), (asPlayerAtSelf) =>
-        releaseKick(deps, scratch, asPlayerAtSelf),
-      );
+      // Fling first, while the stored velocity is intact.
+      releaseKick(deps, scratch, asPlayer);
 
       deps.selectors.self().tags.remove("grappling");
       // Restore gravity if we zeroed it on attach (exact restore - it's a removable modifier).
