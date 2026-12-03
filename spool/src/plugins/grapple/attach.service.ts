@@ -37,10 +37,15 @@ export function createAttachService(deps: AttachDeps) {
       // Stamp a fresh shared id on the player and its anchor.
       deps.consts.nextId.add(1);
       deps.repo.id.score(deps.selectors.self()).assign(deps.consts.nextId);
-      asPlayer
-        .execute()
-        .as(deps.selectors.freshAnchor())
-        .run((asAnchor) => deps.repo.id.score(asAnchor.self).assign(deps.consts.nextId, asAnchor));
+      deps.selectors
+        .freshAnchor()
+        .forEach(
+          (asAnchor) =>
+            deps.repo.id
+              .score(asAnchor.self)
+              .assign(deps.consts.nextId, asAnchor),
+          { at: false },
+        );
 
       // Tag the player, then clear the temporary summon tag. The swing service draws the
       // rope.

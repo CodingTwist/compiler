@@ -6,8 +6,13 @@
  * `item modify` inside an `inventory_changed` reward fires the trigger again at once, so without
  * the guard the body would run twice. Needs no install.
  */
-import { Selector } from "@helix-mc/helix";
-import type { Datapack, FunctionContext, FunctionRef, Trigger } from "@helix-mc/helix";
+import { Selector, Detect } from "@helix-mc/helix";
+import type {
+  Datapack,
+  FunctionContext,
+  FunctionRef,
+  Trigger,
+} from "@helix-mc/helix";
 
 export function itemEvent(
   dp: Datapack,
@@ -17,13 +22,10 @@ export function itemEvent(
 ): FunctionRef {
   const busy = `${dp.name}.${name.replaceAll("/", ".")}.busy`;
   return dp.event(name, trigger, (asPlayer) =>
-    asPlayer
-      .execute()
-      .unlessEntity(Selector.self().tag(busy))
-      .run((asPlayerFree) => {
-        Selector.self().tags.add(busy);
-        body(asPlayerFree);
-        Selector.self().tags.remove(busy);
-      }),
+    asPlayer.if(Detect.noEntity(Selector.self().tag(busy)), (asPlayerFree) => {
+      Selector.self().tags.add(busy);
+      body(asPlayerFree);
+      Selector.self().tags.remove(busy);
+    }),
   ).fn;
 }

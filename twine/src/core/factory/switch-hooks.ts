@@ -1,5 +1,5 @@
 // The `onDisable` / `onEnable` hooks a module switch runs, cascading to the modules below it.
-import { Range } from "@helix-mc/helix";
+import { Range, Detect } from "@helix-mc/helix";
 import type {
   Datapack,
   FunctionContext,
@@ -52,10 +52,7 @@ export function switchHooks(
         own?.call(instance, asCaller);
         for (const { child, fn: kid } of kids) {
           if (gated.has(child))
-            asCaller
-              .execute()
-              .unlessScoreMatches(off(child), one)
-              .run(() => kid.run());
+            asCaller.if(Detect.notScore(off(child), one), () => kid.run());
           else kid.run();
         }
       });

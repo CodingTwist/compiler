@@ -11,13 +11,13 @@
 import {
   Datapack,
   Double,
-  EntityAnchor,
   Marker,
   Nbt,
   NbtPath,
   Path,
   Pos,
   Selector,
+  Detect,
 } from "@helix-mc/helix";
 import type { FunctionContext, ScoreVec3 } from "@helix-mc/helix";
 
@@ -31,6 +31,8 @@ export interface Locator {
   moveTo(asCaller: FunctionContext, point: ScoreVec3): void;
   /** Moves the marker to the executing entity's eyes. */
   toEyes(asCaller: FunctionContext): void;
+  /** Moves the marker to the execution position, e.g. at the end of an `execute` aim chain. */
+  toHere(asCaller: FunctionContext): void;
   /** Reads the marker's position into `into`, at its scale. */
   read(asCaller: FunctionContext, into: ScoreVec3): void;
 }
@@ -59,10 +61,9 @@ export function locator(dp: Datapack): Locator {
   const loc: Locator = {
     selector,
     ensure: (asCaller) =>
-      asCaller
-        .execute()
-        .unlessEntity(selector())
-        .run((asCallerNoMarker) => asCallerNoMarker.summon(Marker({ uuid: UUID_INTS }), Pos.here())),
+      asCaller.if(Detect.noEntity(selector()), (asCallerNoMarker) =>
+        asCallerNoMarker.summon(Marker({ uuid: UUID_INTS }), Pos.here()),
+      ),
     moveTo(asCaller, point) {
       const scale = point.x.scale;
       point.components.forEach((score, axis) =>
@@ -71,14 +72,17 @@ export function locator(dp: Datapack): Locator {
           .storeResultStorage(storage, BUFFER.index(axis), "double", 1 / scale)
           .run((asCallerStoring) => score.get(asCallerStoring)),
       );
-      selector().data.set(Path.Entity.Pos, asCaller.storage(storage).at(BUFFER));
+      selector().data.set(
+        Path.Entity.Pos,
+        asCaller.storage(storage).at(BUFFER),
+      );
     },
     toEyes: (asCaller) =>
       asCaller
         .execute()
-        .anchored(EntityAnchor.EYES)
-        .positioned(Pos.local(0, 0, 0))
+        .eyes()
         .run(() => void selector().pos.set(Pos.here())),
+    toHere: () => void selector().pos.set(Pos.here()),
     read: (asCaller, into) => into.set(selector().pos, { ctx: asCaller }),
   };
   locators.set(dp.root, loc);

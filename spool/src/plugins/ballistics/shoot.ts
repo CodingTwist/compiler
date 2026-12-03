@@ -44,10 +44,12 @@ export function shoot(
   // Vanilla shoots from 0.1 below the eyes.
   asShooter
     .execute()
-    .anchored(EntityAnchor.EYES)
-    .positioned(Pos.local(0, 0, 0))
+    .eyes()
     .run((asShooterEyes) =>
-      asShooterEyes.summon(shell({ motion: [0, 0, 0], tags: [tag] }), Pos.rel(0, -0.1, 0)),
+      asShooterEyes.summon(
+        shell({ motion: [0, 0, 0], tags: [tag] }),
+        Pos.rel(0, -0.1, 0),
+      ),
     );
 
   // The look is copied onto the projectile and read back from there: reading a player's NBT saves the whole player.

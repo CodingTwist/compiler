@@ -63,7 +63,11 @@ export interface RigidBodies {
   /** Writes the executing body's three half-edge vectors into scratch and returns them. */
   halfAxes(): ScoreVec3[];
   /** Writes where `local` on the executing body is in the world. */
-  pointOnBody(asBody: FunctionContext, local: LocalPoint, into: ScoreVec3): void;
+  pointOnBody(
+    asBody: FunctionContext,
+    local: LocalPoint,
+    into: ScoreVec3,
+  ): void;
   /** Runs `onHit` as the nearest body `ray` meets within `range` blocks, with the hit point. */
   raycast(
     asCaller: FunctionContext,
@@ -103,15 +107,14 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
 
   state.fn.tick.build((asServer) => {
     // The locator follows the bodies; summon it next to one if it's missing.
-    asServer
-      .execute()
-      .as(state.bodies().limit(1))
-      .at(asServer.self)
-      .run((asBody) => state.locator.ensure(asBody));
-    asServer
-      .execute()
-      .as(state.bodies().score(state.body.sleeping.objective, new Range(0, 0)))
-      .run(() => state.fn.step.run());
+    state
+      .bodies()
+      .limit(1)
+      .forEach((asBody) => state.locator.ensure(asBody));
+    state
+      .bodies()
+      .score(state.body.sleeping.objective, new Range(0, 0))
+      .forEach(() => state.fn.step.run(), { at: false });
   });
 
   state.fn.step.build((asBody) => {
@@ -131,7 +134,8 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
     "locator move and render merge: one entity write each, no command form",
   );
 
-  for (let vertex = 0; vertex < VERTICES; vertex++) defineDetect(state, tuning, vertex);
+  for (let vertex = 0; vertex < VERTICES; vertex++)
+    defineDetect(state, tuning, vertex);
   for (let slot = 0; slot < SLOTS; slot++) defineSolve(state, tuning, slot);
   definePass(state, state.fn.solvePass, VERTICES, tuning.passes);
   definePass(state, state.fn.pairPass, SLOTS, tuning.passes);
@@ -144,14 +148,17 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
     freeze: (asBody) => freeze(state, asBody),
     thaw: (asBody) => thaw(state, asBody),
     impulse: () => state.fn.impulse.run(),
-    spring: (asBody, options) => spring(state, tuning.gravity, asBody, options, input),
+    spring: (asBody, options) =>
+      spring(state, tuning.gravity, asBody, options, input),
     halfAxes: () => {
       const halfEdges = [0, 1, 2].map((axis) => state.vector(`h${axis}`));
       halfExtents(state, halfEdges);
       return halfEdges;
     },
-    pointOnBody: (asBody, local, into) => pointOnBody(state, asBody, local, into),
-    raycast: (asCaller, ray, range, onHit) => raycast(state, asCaller, ray, range, onHit),
+    pointOnBody: (asBody, local, into) =>
+      pointOnBody(state, asBody, local, into),
+    raycast: (asCaller, ray, range, onHit) =>
+      raycast(state, asCaller, ray, range, onHit),
     input,
     bodies: state.bodies,
     body: state.body,

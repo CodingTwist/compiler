@@ -1,4 +1,4 @@
-import { Range } from "@helix-mc/helix";
+import { Range, Detect } from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
 import { triggers } from "./gestures";
 import type { MobParts } from "./parts";
@@ -12,22 +12,29 @@ export function tickOneBody<S extends string>(
   if (mob.def.tick) mob.fnRef("on_tick").run();
   // Then the state, if any: one check for a mob in none.
   if (mob.def.states.size) {
-    asMob
-      .execute()
-      .ifScoreMatches(mob.stateObj.score(asMob.self), Range.atLeast(1))
-      .run(() => mob.fnRef("state").run());
+    asMob.if(
+      Detect.score(mob.stateObj.score(asMob.self), Range.atLeast(1)),
+      () => mob.fnRef("state").run(),
+    );
   }
   for (const gesture of mob.def.gestures) {
     // The fall is emitted before the trigger, or a gesture started this tick would end immediately.
     if (!gesture.sequenced) {
-      mob.poseMembers(asMob, asMob.self.tag(mob.gestureTag(gesture)), gesture, undefined, gesture.fall);
-      asMob.self.tag(mob.gestureTag(gesture)).tags.remove(mob.gestureTag(gesture));
+      mob.poseMembers(
+        asMob,
+        asMob.self.tag(mob.gestureTag(gesture)),
+        gesture,
+        undefined,
+        gesture.fall,
+      );
+      asMob.self
+        .tag(mob.gestureTag(gesture))
+        .tags.remove(mob.gestureTag(gesture));
     }
     if (gesture.cooldown !== 0) {
-      asMob
-        .execute()
-        .ifScoreMatches(mob.cooldown(gesture), Range.atLeast(1))
-        .run(() => mob.fnRef(`${gesture.name}_clock`).run());
+      asMob.if(Detect.score(mob.cooldown(gesture), Range.atLeast(1)), () =>
+        mob.fnRef(`${gesture.name}_clock`).run(),
+      );
     }
   }
   triggers(mob, asMob);

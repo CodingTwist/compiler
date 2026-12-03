@@ -1,6 +1,13 @@
 // A shapeless recipe that undoes crafts made from the wrong items (vanilla recipes only match the
 // item id, so any custom item on the same base would do).
-import { Item, RecipeDef, Selector, Time, Trigger, asItem } from "@helix-mc/helix";
+import {
+  Item,
+  RecipeDef,
+  Selector,
+  Time,
+  Trigger,
+  asItem,
+} from "@helix-mc/helix";
 import type { Datapack, ItemLike, RecipeRef } from "@helix-mc/helix";
 
 /**
@@ -28,10 +35,8 @@ export function guardedRecipe(
   const left = pending.score(Selector.self());
   // ponytail: refunds bare base items, so a wrong custom input comes back plain; crafters skip the check.
   const check = dp.createFunction("check").build((asServer) =>
-    asServer
-      .execute()
-      .as(Selector.allPlayers())
-      .run((asPlayerEach) => {
+    Selector.allPlayers().forEach(
+      (asPlayerEach) => {
         left.minus(ok.score(asPlayerEach.self));
         asPlayerEach.while(left.greaterThan(0), (asPlayerOwed) => {
           asPlayerOwed.self.inventory.clear(out, count);
@@ -40,7 +45,9 @@ export function guardedRecipe(
         });
         left.reset();
         ok.score(asPlayerEach.self).reset();
-      }),
+      },
+      { at: false },
+    ),
   );
   dp.event("crafted", Trigger.recipeCrafted(recipe), (asPlayer) => {
     pending.score(asPlayer.self).add(1);

@@ -11,6 +11,7 @@ import {
   Slot,
   Storage,
   Trigger,
+  Detect,
 } from "@helix-mc/helix";
 import type {
   Datapack,
@@ -131,10 +132,7 @@ export function buildEdit(
       .storeSuccessScore(dirty)
       .on(Relation.PASSENGERS)
       .run((asMarker) => keep(asMarker));
-    asCart
-      .execute()
-      .ifScoreMatches(dirty, Range.exactly(1))
-      .run(() => save.run());
+    asCart.if(Detect.score(dirty, Range.exactly(1)), () => save.run());
   });
   // Reading the cart's NBT costs over a millisecond, so it only runs after a cheap sign of change:
   // the item count moved, the holder has an item on the cursor (a swap keeps the count), or the
@@ -168,17 +166,14 @@ export function buildEdit(
       .execute()
       .ifItems(held.who, Slot.CURSOR, ANY())
       .run(() => void dirty.set(1));
-    asCart
-      .execute()
-      .ifEntity(
+    asCart.if(
+      Detect.entity(
         Selector.allPlayers().tag(HOLDER).limit(1).score(inv, Range.atLeast(1)),
-      )
-      .run(() => void dirty.set(1));
+      ),
+      () => void dirty.set(1),
+    );
     inv.score(held.who).reset();
-    asCart
-      .execute()
-      .ifScoreMatches(dirty, Range.exactly(1))
-      .run(() => check.run());
+    asCart.if(Detect.score(dirty, Range.exactly(1)), () => check.run());
   });
   // ponytail: a shown copy dropped out of the menu lies on the ground until someone picks it up.
   cartGroup.event(

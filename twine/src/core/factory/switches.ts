@@ -1,5 +1,5 @@
 // Per-module `disable` / `enable` functions for switching a module off in game.
-import { Advancement, Range } from "@helix-mc/helix";
+import { Advancement, Range, Detect } from "@helix-mc/helix";
 import { advancementDefs } from "@helix-mc/helix/internal";
 import type { Datapack, FunctionRef, Score } from "@helix-mc/helix";
 import type { ModuleMetadata, ModuleRef } from "../module.interface";
@@ -56,24 +56,22 @@ export function buildSwitches(
     const deactivate = deactivateOf.get(ref);
     const disable = make("disable");
     disable.build((asCaller) => {
-      asCaller
-        .execute()
-        .ifScoreMatches(off, Range.exactly(1))
-        .run((asCallerOff) => asCallerOff.return_(0));
+      asCaller.if(Detect.score(off, Range.exactly(1)), (asCallerOff) =>
+        asCallerOff.return_(0),
+      );
       off.set(1);
       hooks(asCaller, ref, "disable");
       if (deactivate)
-        asCaller
-          .execute()
-          .ifScoreMatches(flags.score(meta.name), Range.exactly(1))
-          .run(() => deactivate.run());
+        asCaller.if(
+          Detect.score(flags.score(meta.name), Range.exactly(1)),
+          () => deactivate.run(),
+        );
     });
     const enable = make("enable");
     enable.build((asCaller) => {
-      asCaller
-        .execute()
-        .unlessScoreMatches(off, Range.exactly(1))
-        .run((asCallerOff) => asCallerOff.return_(0));
+      asCaller.if(Detect.notScore(off, Range.exactly(1)), (asCallerOff) =>
+        asCallerOff.return_(0),
+      );
       off.set(0);
       hooks(asCaller, ref, "enable");
     });
@@ -152,7 +150,9 @@ export function gateRewards(
           (blockedAt1
             ? ex.ifScoreMatches(score, one)
             : ex.unlessScoreMatches(score, one)
-          ).run((asPlayerBlocked) => asPlayerBlocked.self.advancements.revoke(advancement));
+          ).run((asPlayerBlocked) =>
+            asPlayerBlocked.self.advancements.revoke(advancement),
+          );
         }
         let run = asPlayer.execute();
         for (const { score, blockedAt1 } of checks)

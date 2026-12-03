@@ -85,10 +85,7 @@ export function buildReconcile<K extends string>(
     dp.createFunction(`press_${i}`).build((asHost) => {
       ejectVia(asHost, eject, btn.at);
       at(btn.at).replace(btn.button);
-      asHost
-        .execute()
-        .as(near())
-        .run(() => markClicker(dp, btn.button, i).run());
+      near().forEach(() => markClicker(dp, btn.button, i).run(), { at: false });
       near().inventory.clear(btn.button);
       btn.onClick(asHost, host, clicker());
       Selector.allPlayers().tag(CLICKER).tags.remove(CLICKER);
@@ -168,7 +165,9 @@ export function buildReconcile<K extends string>(
   const close = (asHost: FunctionContext) => {
     if (!result) return;
     checkTake(asHost);
-    asHost.if(and(ready.equal(1), result.has(ANY())), () => result.replace(AIR()));
+    asHost.if(and(ready.equal(1), result.has(ANY())), () =>
+      result.replace(AIR()),
+    );
   };
 
   const run = (asHost: FunctionContext) => {
@@ -185,7 +184,9 @@ export function buildReconcile<K extends string>(
     for (const [i, sock] of layout.sockets.entries()) {
       const lock = locks[i];
       if (!lock || !sock.open || !locked) continue;
-      asHost.if(and(not(sock.open), at(sock.at).lacks(locked)), () => lock.run());
+      asHost.if(and(not(sock.open), at(sock.at).lacks(locked)), () =>
+        lock.run(),
+      );
       asHost.if(and(sock.open, at(sock.at).has(locked)), () =>
         at(sock.at).replace(AIR()),
       );
@@ -206,7 +207,12 @@ export function buildReconcile<K extends string>(
     if (!out || !result || !take || !slotNbt) return;
 
     checkTake(asHost);
-    ejectVia(asHost, eject, out.at, and(not(ready.equal(1)), result.has(ANY())));
+    ejectVia(
+      asHost,
+      eject,
+      out.at,
+      and(not(ready.equal(1)), result.has(ANY())),
+    );
 
     result.replace(AIR());
     spec.preview?.(asHost, slots, host);

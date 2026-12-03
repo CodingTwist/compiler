@@ -77,9 +77,9 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
             asMember.self.rotation.face(Pos.local(0, 0, 1));
           turn(asRoot);
           // Only its own members: other riders, like limb bones, keep their rotation.
-          asRoot.execute()
-            .on(Relation.PASSENGERS)
-            .ifEntity(asRoot.self.tag(group))
+          asRoot
+            .execute()
+            .on(Relation.PASSENGERS, asRoot.self.tag(group))
             .run(turn);
           return;
         }
@@ -87,12 +87,13 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         const cur = `${name}.cur`;
         const me = roots().tag(cur).limit(1);
         asRoot.self.tags.add(cur);
-        asRoot.execute()
+        asRoot
+          .execute()
           .on(Relation.VEHICLE)
           .run((asVehicle) => me.rotation.yaw.set(asVehicle.self.rotation.yaw));
-        asRoot.execute()
-          .on(Relation.PASSENGERS)
-          .ifEntity(asRoot.self.tag(group))
+        asRoot
+          .execute()
+          .on(Relation.PASSENGERS, asRoot.self.tag(group))
           .run((asMember) => asMember.self.rotation.yaw.set(me.rotation.yaw));
         asRoot.self.tags.remove(cur);
       });
@@ -107,15 +108,11 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
     summonOn(asCaller, vehicle, mounted) {
       const fresh = `${name}.new`;
       asCaller.summon(model.toNbt().tagged(fresh), Pos.rel(0, 0, 0));
-      asCaller
-        .execute()
-        .as(roots().tag(fresh).distance(Range.atMost(1)))
-        .run((asRoot) => asRoot.self.vehicle.set(vehicle()));
-      if (mounted)
-        asCaller
-          .execute()
-          .as(vehicle())
-          .run(() => mounted.run());
+      roots()
+        .tag(fresh)
+        .distance(Range.atMost(1))
+        .forEach((asRoot) => asRoot.self.vehicle.set(vehicle()), { at: false });
+      if (mounted) vehicle().forEach(() => mounted.run(), { at: false });
       // Reached through the vehicle, since mounting may have moved it.
       asCaller
         .execute()
@@ -130,8 +127,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
       const rootOf = (asVehicle: FunctionContext) =>
         asVehicle
           .execute()
-          .on(Relation.PASSENGERS)
-          .ifEntity(asVehicle.self.tag(`${group}_0`));
+          .on(Relation.PASSENGERS, asVehicle.self.tag(`${group}_0`));
       asVehicle.self.tags.add(host);
       // Off first, since a mob seats one passenger.
       rootOf(asVehicle).run((asRoot) => {
@@ -163,8 +159,9 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
       const one = faceOne();
       const chain = asVehicle.execute();
       // `rotated as @s` rereads the yaw: the `at @s` one is from before this tick's hooks turned it.
-      if (byRotate) chain.rotatedAs(asVehicle.self).rotated(Pos.rel(0, Pos.abs(0)));
-      chain.on(Relation.PASSENGERS).ifEntity(asVehicle.self.tag(`${group}_0`));
+      if (byRotate)
+        chain.rotatedAs(asVehicle.self).level();
+      chain.on(Relation.PASSENGERS, asVehicle.self.tag(`${group}_0`));
       if (byRotate) chain.positionedAs(asVehicle.self);
       chain.run(() => one.run());
     },
@@ -182,18 +179,20 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
           (char) => (char === "/" ? char : "_"),
         );
       const hit = sharedFn(dp, key, (asHitbox) => {
-        asHitbox.execute()
+        asHitbox
+          .execute()
           .on(Relation.VEHICLE)
           .on(Relation.VEHICLE)
-          .run((asVehicle) => asVehicle.self.health.damage(relay.damage, relay.type));
+          .run((asVehicle) =>
+            asVehicle.self.health.damage(relay.damage, relay.type),
+          );
         // ponytail: one relayed hit per poll - the record only keeps the last one.
         asHitbox.self.data.remove(NbtPath("attack"));
       });
       asVehicle
         .execute()
         .on(Relation.PASSENGERS)
-        .on(Relation.PASSENGERS)
-        .ifEntity(asVehicle.self.tag(`${group}_hitbox`))
+        .on(Relation.PASSENGERS, asVehicle.self.tag(`${group}_hitbox`))
         .ifFunction(attacked)
         .run(() => hit.run());
     },

@@ -34,19 +34,20 @@ export function buildMarcher(
     asCaller.returnRun((asLoop) =>
       asLoop
         .while(open, () => void steps.remove(1), {
-          advance: (chain) => chain.positioned(Pos.local(0, 0, stepBlocks)),
+          advance: (chain) => chain.ahead(stepBlocks),
         })
         .else((asRayEnd) => {
           // Checked before the hit, so the target's own cell never counts as a block hit.
           if (reach)
-            asRayEnd.execute()
-              .ifEntity(opts.stopAt!)
-              .run((asRayEndAtTarget) => asRayEndAtTarget.returnRun(() => reach.run()));
+            asRayEnd.if(Detect.entity(opts.stopAt!), (asRayEndAtTarget) =>
+              asRayEndAtTarget.returnRun(() => reach.run()),
+            );
           if (!opts.onHit) return;
           if (opts.hitOn)
-            asRayEnd.execute()
-              .ifBlock(Pos.here(), opts.hitOn)
-              .run((asRayEndOnBlock) => opts.onHit!(asRayEndOnBlock));
+            asRayEnd.if(
+              Detect.block(Pos.here(), opts.hitOn),
+              (asRayEndOnBlock) => opts.onHit!(asRayEndOnBlock),
+            );
           else opts.onHit(asRayEnd);
         }),
     ),

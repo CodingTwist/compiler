@@ -59,7 +59,9 @@ export function definePairs(state: RigidState, tuning: RigidTuning): void {
     for (let vertex = 0; vertex < VERTICES; vertex++) {
       const mine = state.contact(VERTICES + vertex);
       const theirs = state.contact(2 * VERTICES + vertex);
-      const [sx, sy, sz] = [vertex & 1, vertex & 2, vertex & 4].map((bit) => (bit ? 1 : -1));
+      const [sx, sy, sz] = [vertex & 1, vertex & 2, vertex & 4].map((bit) =>
+        bit ? 1 : -1,
+      );
       mine.hit.set(0);
       theirs.hit.set(0);
       mine.point.assign(state.contact(vertex).point);
@@ -74,19 +76,21 @@ export function definePairs(state: RigidState, tuning: RigidTuning): void {
         .type(EntityType.ITEM_DISPLAY)
         .tag(SELF_TAG)
         .limit(1);
-      asOtherTouching.execute()
-        .as(me)
-        .run(() => state.fn.pairSolve.run());
+      me.forEach(() => state.fn.pairSolve.run(), { at: false });
       body.pos.assign(other.pos, asOtherTouching);
       body.vel.assign(other.vel, asOtherTouching);
       body.spin.assign(other.spin, asOtherTouching);
-      asOtherTouching.if(other.wake.equal(1), (asOtherWoken) => wake(state, asOtherWoken));
+      asOtherTouching.if(other.wake.equal(1), (asOtherWoken) =>
+        wake(state, asOtherWoken),
+      );
     });
   });
 
   state.fn.pairSolve.build((asBody) => {
     for (let slot = VERTICES; slot < 3 * VERTICES; slot++) {
-      asBody.if(state.contact(slot).hit.equal(1), (asBodyHit) => prepareContact(state, tuning, asBodyHit, slot));
+      asBody.if(state.contact(slot).hit.equal(1), (asBodyHit) =>
+        prepareContact(state, tuning, asBodyHit, slot),
+      );
     }
     state.fn.pairPass.run();
     resolvePairPenetration(state, tuning, asBody);

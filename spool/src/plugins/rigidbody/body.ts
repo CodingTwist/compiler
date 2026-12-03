@@ -8,6 +8,7 @@ import {
   Range,
   Selector,
   math,
+  Detect,
 } from "@helix-mc/helix";
 import type {
   FunctionContext,
@@ -61,22 +62,24 @@ export function spawnBody(
     .type(EntityType.ITEM_DISPLAY)
     .tag("rb.new")
     .limit(1);
-  asCaller
-    .execute()
-    .as(fresh)
-    .run((asBody) => {
+  fresh.forEach(
+    (asBody) => {
       const { body } = state;
       body.pos.set(asBody.self.pos, { ctx: asBody });
       for (const vector of [body.vel, body.spin])
         vector.components.forEach((component) => component.set(0, asBody));
       body.qw.set(real, asBody);
-      [x, y, z].forEach((part, axis) => body.qv.components[axis].set(part, asBody));
+      [x, y, z].forEach((part, axis) =>
+        body.qv.components[axis].set(part, asBody),
+      );
       body.half.set(size / 2, asBody);
       body.invMass.set(options.invMass ?? 0.8, asBody);
       body.invInertia.set(options.invInertia ?? 0.2, asBody);
       wake(state, asBody);
       asBody.self.tags.remove("rb.new");
-    });
+    },
+    { at: false },
+  );
 }
 
 /**
@@ -103,13 +106,13 @@ const FROZEN = 2;
 /** Clears the sleep flag and primes the motion sum so the body can't fall straight back asleep. */
 export function wake(state: RigidState, asBody: FunctionContext): void {
   // A frozen body stays put until thawed.
-  asBody
-    .execute()
-    .unlessScoreMatches(state.body.sleeping, Range.exactly(FROZEN))
-    .run((asBodyUnfrozen) => {
+  asBody.if(
+    Detect.notScore(state.body.sleeping, Range.exactly(FROZEN)),
+    (asBodyUnfrozen) => {
       state.body.motion.set(0.01, asBodyUnfrozen);
       state.body.sleeping.set(0, asBodyUnfrozen);
-    });
+    },
+  );
 }
 
 /** Holds the executing body still, keeping its velocity for {@link thaw}. */
@@ -120,11 +123,11 @@ export function freeze(state: RigidState, asBody: FunctionContext): void {
 
 /** Lets a frozen body move again. */
 export function thaw(state: RigidState, asBody: FunctionContext): void {
-  asBody
-    .execute()
-    .ifScoreMatches(state.body.sleeping, Range.exactly(FROZEN))
-    .run((asBodyFrozen) => {
+  asBody.if(
+    Detect.score(state.body.sleeping, Range.exactly(FROZEN)),
+    (asBodyFrozen) => {
       state.body.motion.set(0.01, asBodyFrozen);
       state.body.sleeping.set(0, asBodyFrozen);
-    });
+    },
+  );
 }

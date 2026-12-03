@@ -4,6 +4,7 @@ import os from "os";
 import path from "path";
 import { Datapack } from "../ir/datapack";
 import { Selector } from "../frontend/nodes/selector";
+import { Range } from "../ir/node";
 import { Nbt, Byte } from "../values/nbt";
 import { buildDatapack } from "../codegen/codegen";
 import { v1_21_4 } from "../../versions/profiles";
@@ -150,15 +151,41 @@ describe("debug source tracking", () => {
     let raw = 0;
     dp.createFunction("f").build((asCaller) => {
       asCaller.if(hand.has(Item.STICK), (asCallerIf) => asCallerIf.say("verb"));
-      // Kept short enough for one line: the lint points at the `ifItems` call itself.
+      // The lint points at the `ifItems` call itself, two lines down.
       const [chain, self] = [asCaller.execute(), Selector.self()];
-      raw = here() + 1;
-      chain.ifItems(self, Slot.MAINHAND, Item.STICK).run((asCallerIf) => asCallerIf.say("raw"));
+      raw = here() + 2;
+      chain
+        .ifItems(self, Slot.MAINHAND, Item.STICK)
+        .run((asCallerIf) => asCallerIf.say("raw"));
     });
     const found = dp.report().lints.filter((lint) => lint.rule === "plumbing");
     expect(found).toHaveLength(1);
     expect(found[0].source).toMatch(new RegExp(`sources\\.test\\.ts:${raw}:`));
     expect(found[0].hint).toContain(".slot(slot)");
+  });
+
+  it("warns on an execute chain that is only one condition", () => {
+    const dp = new Datapack("dbg", v1_21_4, undefined, {
+      debug: { sources: true },
+    });
+    const score = dp.objective("o").score(Selector.self());
+    dp.createFunction("f").build((asCaller) => {
+      asCaller.if(score.matches(Range.atLeast(1)), (asCallerIf) =>
+        asCallerIf.say("verb"),
+      );
+      asCaller
+        .execute()
+        .ifScoreMatches(score, Range.atLeast(1))
+        .run((asCallerIf) => asCallerIf.say("raw"));
+      asCaller
+        .execute()
+        .as(Selector.self())
+        .ifScoreMatches(score, Range.atLeast(1))
+        .run((asCallerIf) => asCallerIf.say("two"));
+    });
+    const found = dp.report().lints.filter((lint) => lint.rule === "plumbing");
+    expect(found).toHaveLength(1);
+    expect(found[0].hint).toContain("ctx.if");
   });
 });
 

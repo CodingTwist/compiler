@@ -40,7 +40,9 @@ export function buildHeld(
   const holding = handlers.map((handler) =>
     holdingPredicate(dp, handler.item, { exact: handler.exact }),
   );
-  const ids = [...new Set(handlers.map((handler) => asItem(handler.item).baseId()))];
+  const ids = [
+    ...new Set(handlers.map((handler) => asItem(handler.item).baseId())),
+  ];
   const held = dp.itemTag(
     "twine/held",
     ids.map((id) => Item.of(id)),
@@ -60,16 +62,17 @@ export function buildHeld(
       });
     });
   twine.createFunction("held", "tick").build((asServer) =>
-    asServer
-      .execute()
-      .as(Selector.allPlayers())
-      .run((asPlayer) =>
-        asPlayer.if(asPlayer.self.slot(Slot.MAINHAND).has(held), (asPlayerHolding) =>
-          asPlayerHolding
-            .execute()
-            .at(asPlayerHolding.self)
-            .run(() => route.run()),
+    Selector.allPlayers().forEach(
+      (asPlayer) =>
+        asPlayer.if(
+          asPlayer.self.slot(Slot.MAINHAND).has(held),
+          (asPlayerHolding) =>
+            asPlayerHolding
+              .execute()
+              .at(asPlayerHolding.self)
+              .run(() => route.run()),
         ),
-      ),
+      { at: false },
+    ),
   );
 }

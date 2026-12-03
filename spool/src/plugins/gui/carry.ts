@@ -13,6 +13,7 @@ import {
   Selector,
   Slot,
   holdingPredicate,
+  Detect,
 } from "@helix-mc/helix";
 import { Component } from "@helix-mc/helix";
 import type { Datapack, FunctionContext, TellrawPart } from "@helix-mc/helix";
@@ -108,7 +109,10 @@ export function buildCarry(
     if (edit) edit.sync.run();
     else parts.reconcile(asCart);
   });
-  cartGroup.allowNbtRead(carried, "runs only while a player holds the GUI item");
+  cartGroup.allowNbtRead(
+    carried,
+    "runs only while a player holds the GUI item",
+  );
 
   // Run as the cart while its menu may be open: leave it where the player opened it.
   const kept = cartGroup.createFunction("kept").build((asCart) => {
@@ -121,17 +125,16 @@ export function buildCarry(
   // Run as a sneak cart at the player's eyes. Opening a menu makes the client stop sneaking but
   // freezes the player's look, so while the look the marker kept still matches, the cart stays put.
   const owned = cartGroup.createFunction("owned").build((asCart) => {
-    asCart
-      .execute()
-      .ifScoreMatches(sneak, Range.exactly(1))
-      .run((asCartSneaking) => asCartSneaking.returnRun(() => carried.run()));
+    asCart.if(Detect.score(sneak, Range.exactly(1)), (asCartSneaking) =>
+      asCartSneaking.returnRun(() => carried.run()),
+    );
     asCart
       .execute()
       .on(Relation.PASSENGERS)
       .positionedAs(Selector.self())
-      .positioned(Pos.local(0, 0, 1))
+      .ahead(1)
       .rotatedAs(Selector.self())
-      .positioned(Pos.local(0, 0, -1))
+      .ahead(-1)
       .ifEntity(Selector.self().distance(Range.atMost(SAME_LOOK)))
       .on(Relation.VEHICLE)
       .at(Selector.self())
@@ -159,27 +162,27 @@ export function buildCarry(
       }),
       Pos.here(),
     );
-    asPlayer
-      .execute()
-      .as(carts().tag(NEW).limit(1))
-      .run((asNewCart) => {
-        mine.assign(me);
-        keepLook(asNewCart);
-        if (edit) edit.load.run();
-        Selector.self().tags.remove(NEW);
-      });
+    carts()
+      .tag(NEW)
+      .limit(1)
+      .forEach(
+        (asNewCart) => {
+          mine.assign(me);
+          keepLook(asNewCart);
+          if (edit) edit.load.run();
+          Selector.self().tags.remove(NEW);
+        },
+        { at: false },
+      );
   });
 
   // Run as the player.
   const carry = cartGroup.createFunction("carry").build((asPlayer) => {
     // Not `store result`: 26.3's `scoreboard players add` doesn't promise to return the new score.
-    asPlayer
-      .execute()
-      .unlessScoreMatches(mine, Range.atLeast(1))
-      .run(() => {
-        next.add(1);
-        mine.assign(next);
-      });
+    asPlayer.if(Detect.notScore(mine, Range.atLeast(1)), () => {
+      next.add(1);
+      mine.assign(next);
+    });
     me.assign(mine);
     found.set(0);
     Selector.self().tags.add(HOLDER);
@@ -218,10 +221,9 @@ export function buildCarry(
   // Run as each cart, after every player had their turn: an unheld cart gives its sockets back.
   const eject = shared.ejector(cartHost);
   const sweep = cartGroup.createFunction("sweep").build((asCart) => {
-    asCart
-      .execute()
-      .ifEntity(Selector.self().tag(HELD))
-      .run((asCartHeld) => asCartHeld.returnRun(() => Selector.self().tags.remove(HELD)));
+    asCart.if(Detect.entity(Selector.self().tag(HELD)), (asCartHeld) =>
+      asCartHeld.returnRun(() => Selector.self().tags.remove(HELD)),
+    );
     // An editor's sockets live on the held item, so only items swapped in go back out.
     if (edit) edit.rescue(asCart);
     else
@@ -241,16 +243,8 @@ export function buildCarry(
   });
 
   shared.tick.build((asServer) => {
-    asServer
-      .execute()
-      .as(holders)
-      .at(Selector.self())
-      .run(() => carry.run());
-    asServer
-      .execute()
-      .as(carts())
-      .at(Selector.self())
-      .run(() => sweep.run());
+    holders.forEach(() => carry.run());
+    carts().forEach(() => sweep.run());
   });
   cartGroup.allow(
     "poll-trigger",

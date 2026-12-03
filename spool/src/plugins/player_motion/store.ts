@@ -1,4 +1,4 @@
-import { Range } from "@helix-mc/helix";
+import { Range, Detect } from "@helix-mc/helix";
 import type { FunctionRef } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 
@@ -24,10 +24,9 @@ export function defineStore(internals: PlayerMotionInternals): void {
         clear.storeResultScore(storeBit(`#${axis}.${bit}`));
       clear.run(() => storeBit(`#${axis}.31`).set(0));
 
-      asPlayer
-        .execute()
-        .ifScoreMatches(value, new Range(0, 0))
-        .run((asPlayerZero) => asPlayerZero.return_(1));
+      asPlayer.if(Detect.score(value, new Range(0, 0)), (asPlayerZero) =>
+        asPlayerZero.return_(1),
+      );
 
       // Sign bit: if negative, flag bit 31 and add 2^31-1 to make it positive.
       asPlayer
@@ -46,10 +45,9 @@ export function defineStore(internals: PlayerMotionInternals): void {
           .run(() => value.remove(pow));
       }
       // Bit 0: whatever remains (1) is the lowest bit.
-      asPlayer
-        .execute()
-        .ifScoreMatches(value, new Range(1, undefined))
-        .run(() => storeBit(`#${axis}.0`).set(1));
+      asPlayer.if(Detect.score(value, new Range(1, undefined)), () =>
+        storeBit(`#${axis}.0`).set(1),
+      );
     });
   };
 

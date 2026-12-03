@@ -1,5 +1,5 @@
 // The cached world-to-local conversion at the end of `launch_global_xyz`.
-import { Pos, Id, Range, ScoreVec3, math } from "@helix-mc/helix";
+import { Pos, Id, Range, ScoreVec3, math, Detect } from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 import { VEC } from "./math";
@@ -40,14 +40,14 @@ export function globalConversionTail(
     .run(() => fStoreRefVectors.run());
 
   // Combine the vec_k components into one score for the reuse comparison.
-  const forwardRef = ScoreVec3.from((axis) => dummyScore(`#vec_k.${axis}`)).readStorage(
-    temp,
-    VEC.k,
-    10000,
-    { ctx: asPlayer },
-  );
+  const forwardRef = ScoreVec3.from((axis) =>
+    dummyScore(`#vec_k.${axis}`),
+  ).readStorage(temp, VEC.k, 10000, { ctx: asPlayer });
   const kCombined = dummyScore("#vec_k_combined");
-  math`${forwardRef.x} + ${forwardRef.y} + ${forwardRef.z}`.into(kCombined, asPlayer);
+  math`${forwardRef.x} + ${forwardRef.y} + ${forwardRef.z}`.into(
+    kCombined,
+    asPlayer,
+  );
 
   // Reuse the previous local vector if the inputs and orientation match.
   asPlayer
@@ -57,16 +57,17 @@ export function globalConversionTail(
     .ifScore(prevInput.x, "=", input.x)
     .ifScore(prevInput.y, "=", input.y)
     .ifScore(prevInput.z, "=", input.z)
-    .run((asPlayerUnchanged) => asPlayerUnchanged.returnRun(() => fUsePrevious.run()));
+    .run((asPlayerUnchanged) =>
+      asPlayerUnchanged.returnRun(() => fUsePrevious.run()),
+    );
 
   prevVecK.score(self()).assign(dummyScore("#vec_k_combined"));
   prevMethod.score(self()).set(method);
 
   // Large-vector conversion needs macros; unsupported in this build.
-  asPlayer
-    .execute()
-    .ifPredicate(largeGlobal)
-    .run((asPlayerLarge) => asPlayerLarge.return_().fail());
+  asPlayer.if(Detect.predicate(largeGlobal), (asPlayerLarge) =>
+    asPlayerLarge.return_().fail(),
+  );
   fConvertToLocal.run();
 
   prevInput.assign(input);

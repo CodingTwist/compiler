@@ -39,26 +39,31 @@ export function aimRotation(
   asRoot
     .if(scratch.greaterThan(0.001), (asRootAimed) => {
       const length = math`len(${direction.y}, ${direction.x}, ${scratch})`;
-      [math`-${direction.y} / ${length}`, math`${direction.x} / ${length}`, math`${scratch} / ${length}`].forEach(
-        (part, i) =>
-          asRootAimed
-            .execute()
-            .storeResultStorage(
-              storage,
-              NbtPath(`${path}[${stored[i]}]`),
-              "float",
-              1 / Unit.TEN_THOUSANDTHS,
-            )
-            .run((asStoring) =>
-              asStoring
-                .compute()
-                .defaultFloat(part.floatProvider, Unit.TEN_THOUSANDTHS),
-            ),
+      [
+        math`-${direction.y} / ${length}`,
+        math`${direction.x} / ${length}`,
+        math`${scratch} / ${length}`,
+      ].forEach((part, i) =>
+        asRootAimed
+          .execute()
+          .storeResultStorage(
+            storage,
+            NbtPath(`${path}[${stored[i]}]`),
+            "float",
+            1 / Unit.TEN_THOUSANDTHS,
+          )
+          .run((asStoring) =>
+            asStoring
+              .compute()
+              .defaultFloat(part.floatProvider, Unit.TEN_THOUSANDTHS),
+          ),
       );
     })
     // Pointing straight down -z, or no length at all: half a turn about y.
     .else((asRootDown) =>
-      asRootDown.storage(storage).set(NbtPath(path), Nbt([0, 1, 0, 0].map(Float))),
+      asRootDown
+        .storage(storage)
+        .set(NbtPath(path), Nbt([0, 1, 0, 0].map(Float))),
     );
 }
 
@@ -73,7 +78,9 @@ export function framesInit(state: LimbState) {
   };
   const all: Record<string, typeof frame> = {};
   state.opts.legs.forEach((_, leg) =>
-    state.opts.bones.forEach((_, bone) => (all[state.boneKey(leg, bone)] = frame)),
+    state.opts.bones.forEach(
+      (_, bone) => (all[state.boneKey(leg, bone)] = frame),
+    ),
   );
   return Nbt(all);
 }
@@ -99,7 +106,13 @@ export function storeFrames(
         .run((asRootStoring) => score.get(asRootStoring)),
     );
     math`${state.joints[bone + 1]} - ${from}`.into(state.direction, asRoot);
-    aimRotation(asRoot, state.frames, `${key}.transformation.left_rotation`, state.direction, state.scratch);
+    aimRotation(
+      asRoot,
+      state.frames,
+      `${key}.transformation.left_rotation`,
+      state.direction,
+      state.scratch,
+    );
   });
 }
 
@@ -137,20 +150,19 @@ export function summonBones(state: LimbState, asRoot: FunctionContext): void {
   const near = Range.atMost(2);
   // The root sits mountY up and the ride runs as a bone at the body's feet, so reach past the seat.
   const seat = Range.atMost((state.opts.mountY ?? 0) + 2);
-  asRoot
-    .execute()
-    .as(
-      Selector.allEntities()
-        .type(EntityType.BLOCK_DISPLAY)
-        .tag(fresh)
-        .distance(near),
-    )
-    .run((asBone) => {
-      asBone.self.vehicle.set(
-        Selector.allEntities().tag(root).distance(seat).limit(1),
-      );
-      asBone.self.tags.remove(fresh);
-    });
+  Selector.allEntities()
+    .type(EntityType.BLOCK_DISPLAY)
+    .tag(fresh)
+    .distance(near)
+    .forEach(
+      (asBone) => {
+        asBone.self.vehicle.set(
+          Selector.allEntities().tag(root).distance(seat).limit(1),
+        );
+        asBone.self.tags.remove(fresh);
+      },
+      { at: false },
+    );
   asRoot
     .execute()
     .on(Relation.PASSENGERS)
@@ -165,8 +177,7 @@ export function poseBones(state: LimbState, asRoot: FunctionContext): void {
       asRoot
         .execute()
         .on(Relation.PASSENGERS)
-        .on(Relation.PASSENGERS)
-        .ifEntity(asRoot.self.tag(state.boneTag(leg, bone)))
+        .on(Relation.PASSENGERS, asRoot.self.tag(state.boneTag(leg, bone)))
         // ponytail: one passenger scan per bone; one dispatch per passenger if legs get many bones.
         .run((asBone) =>
           asBone.self.data.merge(

@@ -15,6 +15,16 @@ Prefer `ctx.if`, `sel.forEach` and the other [helpers](/guide/concepts/helpers).
 | `.facing(pos)` / `.facingEntity(sel, anchor)` | `facing` / `facing entity`     |
 | `.anchored(EntityAnchor.EYES)`                | `anchored`                     |
 | `.in(dim)` / `.align(axes)`                   | `in` / `align`                 |
+| `.on(relation, where?)`                       | `on` (+ `if entity <where>`)   |
+
+| Aim and placement                     | Clauses                                    |
+| ------------------------------------- | ------------------------------------------ |
+| `.level()`                            | `rotated ~ 0`                              |
+| `.ahead(blocks)`                      | `positioned ^ ^ ^<blocks>`                 |
+| `.eyes()`                             | `anchored eyes positioned ^ ^ ^`           |
+| `.blockCenter(y?)`                    | `align xyz positioned ~0.5 ~<y> ~0.5`      |
+| `.turnToward(target, { maxDegrees })` | turns the level heading, at most that much |
+| `.ifFacing(target, { degrees })`      | passes when facing within that angle       |
 
 | Guard (each has an `unless...` twin) | Clause                  |
 | ------------------------------------ | ----------------------- |
@@ -48,6 +58,31 @@ dp.createFunction("standing_on_gold").build((asCaller) => {
     .ifBlock(Pos.rel(0, -1, 0), Block.GOLD_BLOCK)
     .ifScoreMatches(game.score(Selector.self()), new Range(1, undefined))
     .run((asTarget) => asTarget.say("standing on gold"));
+});
+```
+
+## Turn toward a target
+
+`turnToward` eases the heading round instead of snapping, and `ifFacing` checks it is lined up.
+Run both as and at the entity.
+
+```ts compile
+import { Datapack, v26_2, Selector, Pos } from "@helix-mc/helix";
+
+const dp = new Datapack("gameplay", v26_2);
+const nearest = () => Selector.allPlayers().limit(1);
+
+dp.createFunction("guard_tick").build((asGuard) => {
+  asGuard
+    .execute()
+    .turnToward(nearest(), { maxDegrees: 10 })
+    .run((asGuardTurned) =>
+      asGuardTurned.self.pos.set(Pos.here(), { rotation: Pos.rel(0, 0) }),
+    );
+  asGuard
+    .execute()
+    .ifFacing(nearest(), { degrees: 5 })
+    .run((asGuardAimed) => asGuardAimed.say("got you"));
 });
 ```
 

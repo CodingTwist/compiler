@@ -1,4 +1,4 @@
-import { Range } from "@helix-mc/helix";
+import { Range, Detect } from "@helix-mc/helix";
 import type { Datapack, FunctionContext, FunctionRef } from "@helix-mc/helix";
 import type { ResolvedGesture } from "../gesture";
 import type { MobParts } from "./parts";
@@ -14,7 +14,9 @@ export function registerGesture<S extends string>(
   if (gesture.fireAfter) {
     mob.add(
       `${gesture.name}_hit`,
-      mob.fn(`${gesture.name}_hit`, (asMob) => gesture.onFire?.(asMob, dp, mob.handle)),
+      mob.fn(`${gesture.name}_hit`, (asMob) =>
+        gesture.onFire?.(asMob, dp, mob.handle),
+      ),
     );
   }
   if (gesture.onRecover) {
@@ -31,7 +33,13 @@ export function registerGesture<S extends string>(
       (asMob) => {
         asMob.self.tags.add(mob.gestureTag(gesture));
         if (gesture.cooldown !== 0) mob.cooldown(gesture).set(gesture.cooldown);
-        mob.poseMembers(asMob, undefined, gesture, gesture.steps[0], gesture.rise);
+        mob.poseMembers(
+          asMob,
+          undefined,
+          gesture,
+          gesture.steps[0],
+          gesture.rise,
+        );
         if (!gesture.fireAfter) gesture.onFire?.(asMob, dp, mob.handle);
       },
       { public: true },
@@ -39,7 +47,11 @@ export function registerGesture<S extends string>(
   );
   // Cooldowns cap how often the gesture's bodies run, which the report can't see.
   if (gesture.when && gesture.cooldown >= 5) {
-    for (const fn of [gesture.name, `${gesture.name}_hit`, `${gesture.name}_recover`]) {
+    for (const fn of [
+      gesture.name,
+      `${gesture.name}_hit`,
+      `${gesture.name}_recover`,
+    ]) {
       if (mob.fns.has(fn))
         dp.allowNbtRead(
           mob.fns.get(fn)!,
@@ -66,12 +78,16 @@ function clockGesture<S extends string>(
   mob.cooldown(gesture).remove(1);
   // A beat on the clock: this mob, exactly `after` polls past its raise.
   const onBeat = (after: number, fn: string) =>
-    asMob
-      .execute()
-      .ifScoreMatches(mob.cooldown(gesture), Range.exactly(gesture.cooldown - after))
-      .run(() => mob.fnRef(fn).run());
+    asMob.if(
+      Detect.score(
+        mob.cooldown(gesture),
+        Range.exactly(gesture.cooldown - after),
+      ),
+      () => mob.fnRef(fn).run(),
+    );
   if (gesture.fireAfter) onBeat(gesture.fireAfter, `${gesture.name}_hit`);
-  if (gesture.onRecover) onBeat(gesture.recoverAfter, `${gesture.name}_recover`);
+  if (gesture.onRecover)
+    onBeat(gesture.recoverAfter, `${gesture.name}_recover`);
 
   // Sequences step down their own cooldown, so each mob animates independently. Slerp takes
   // the short way, so a sequence just short of a full turn still finishes forwards.
@@ -86,15 +102,26 @@ function clockGesture<S extends string>(
         steps.set(
           key,
           mob.internal(`${gesture.name}_step_${steps.size + 1}`, (asMob) => {
-            mob.poseMembers(asMob, undefined, gesture, entry.orientation, entry.duration);
+            mob.poseMembers(
+              asMob,
+              undefined,
+              gesture,
+              entry.orientation,
+              entry.duration,
+            );
             if (last) asMob.self.tags.remove(mob.gestureTag(gesture));
           }),
         );
-      return { range: Range.exactly(gesture.cooldown - entry.poll), fn: steps.get(key)! };
+      return {
+        range: Range.exactly(gesture.cooldown - entry.poll),
+        fn: steps.get(key)!,
+      };
     });
-    mob.internal(`${gesture.name}_pose`, (asMob) =>
-      asMob.dispatchScore(mob.cooldown(gesture), cases),
-    ).run();
+    mob
+      .internal(`${gesture.name}_pose`, (asMob) =>
+        asMob.dispatchScore(mob.cooldown(gesture), cases),
+      )
+      .run();
   }
 }
 
@@ -104,7 +131,11 @@ export function triggers<S extends string>(
   asMob: FunctionContext,
 ): void {
   const all = mob.def.gestures.filter((gesture) => gesture.when);
-  const fire = (asMob: FunctionContext, gesture: ResolvedGesture<S>, guard: boolean) => {
+  const fire = (
+    asMob: FunctionContext,
+    gesture: ResolvedGesture<S>,
+    guard: boolean,
+  ) => {
     const chain = asMob.execute();
     if (guard) chain.unlessEntity(asMob.self.tag(mob.finishingTag));
     if (gesture.cooldown !== 0)
@@ -118,9 +149,6 @@ export function triggers<S extends string>(
     const fn = mob.internal("triggers", (asMob) =>
       all.forEach((gesture) => fire(asMob, gesture, false)),
     );
-    asMob
-      .execute()
-      .unlessEntity(asMob.self.tag(mob.finishingTag))
-      .run(() => fn.run());
+    asMob.if(Detect.noEntity(asMob.self.tag(mob.finishingTag)), () => fn.run());
   }
 }

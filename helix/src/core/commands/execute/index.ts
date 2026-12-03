@@ -6,6 +6,7 @@
 // Registered via EXTRA_HANDLERS in scripts/gen-commands.mjs, never regenerated.
 export * from "./types";
 export * from "./shifts";
+export * from "./aim";
 export * from "./builder";
 export * from "./handler";
 // Must be `export *`: it carries the `ctx.execute()` augmentation, which consumers only see through the barrel.

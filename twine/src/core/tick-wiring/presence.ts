@@ -1,3 +1,4 @@
+import { Detect } from "@helix-mc/helix";
 // An area's leave check, run while it is active.
 import type { FunctionContext } from "@helix-mc/helix";
 import type { ModuleRef } from "../module.interface";
@@ -23,10 +24,10 @@ export function emitPresence(
   const deactivate = wiring.deactivateOf.get(ref)!;
   if (trigger.kind === "score") {
     if (trigger.latch !== false) return;
-    asServer
-      .execute()
-      .unlessScoreMatches(scoreOf(wiring, trigger), scoreRange(trigger))
-      .run(() => deactivate.run());
+    asServer.if(
+      Detect.notScore(scoreOf(wiring, trigger), scoreRange(trigger)),
+      () => deactivate.run(),
+    );
     return;
   }
   if (trigger.kind === "entrances") {

@@ -1,4 +1,4 @@
-import { Range, ScoreTarget, Selector } from "@helix-mc/helix";
+import { Range, ScoreTarget, Selector, Detect, not } from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
 import { DIFFICULTY } from "../../difficulty";
 import type { MobParts } from "./parts";
@@ -34,26 +34,24 @@ export function wakeBody<S extends string>(
   const one = mob.internal("wake_one", (asMob) => {
     self.tags.remove(mob.awakeTag);
     self.tags.remove(mob.finishingTag);
-    asMob.execute()
+    asMob
+      .execute()
       .unlessScoreMatches(mob.verObj.score(self), Range.exactly(mob.version))
       .at(self)
       .run(() => refresh.run());
     mob.rig.claim(asMob);
     // ponytail: one line per clock - fine at a handful; a shared "busy" score if a mob grows many.
     for (const obj of clocks) {
-      asMob.execute()
-        .ifScoreMatches(obj.score(self), Range.atLeast(1))
-        .run(() => finish!.run());
+      asMob.if(Detect.score(obj.score(self), Range.atLeast(1)), () =>
+        finish!.run(),
+      );
     }
   });
   const near = mob.internal("wake_near", () => {
     self.tags.add(mob.awakeTag);
     self.tags.remove(mob.finishingTag);
   });
-  asServer
-    .execute()
-    .as(mob.mobs)
-    .run(() => one.run());
+  mob.mobs.forEach(() => one.run(), { at: false });
   if (mob.def.onDifficulty) watchDifficulty(mob, asServer);
   asServer
     .execute()
@@ -76,13 +74,8 @@ function watchDifficulty<S extends string>(
 ): void {
   const applied = mob.awakeObj.score(ScoreTarget("#applied"));
   const rescale = mob.internal("rescale", (asServer) => {
-    asServer.execute()
-      .as(mob.mobs)
-      .run(() => onDifficultyFn(mob)!.run());
+    mob.mobs.forEach(() => onDifficultyFn(mob)!.run(), { at: false });
     applied.assign(DIFFICULTY, asServer);
   });
-  asServer
-    .execute()
-    .unlessScore(DIFFICULTY, "=", applied)
-    .run(() => rescale.run());
+  asServer.if(not(DIFFICULTY.equal(applied)), () => rescale.run());
 }

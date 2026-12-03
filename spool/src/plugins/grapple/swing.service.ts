@@ -36,7 +36,8 @@ export function createSwingService(deps: SwingDeps) {
   // drive - one grappling player's per-tick swing step (run as + at them).
   deps.fn.drive.build((asPlayer) => {
     const releaseWhen = deps.config.releaseWhen;
-    if (releaseWhen) asPlayer.if(releaseWhen, () => deps.fn.stop.run()).else(swingStep);
+    if (releaseWhen)
+      asPlayer.if(releaseWhen, () => deps.fn.stop.run()).else(swingStep);
     else swingStep(asPlayer);
   });
 
@@ -70,10 +71,9 @@ export function createSwingService(deps: SwingDeps) {
     launch.y.set(0);
     launch.z.set(0);
 
-    asPlayer
-      .execute()
-      .ifScore(scratch.distSq, ">=", deps.repo.ropeLenSqOf())
-      .run(() => deps.fn.constrain.run());
+    asPlayer.if(scratch.distSq.atLeast(deps.repo.ropeLenSqOf()), () =>
+      deps.fn.constrain.run(),
+    );
 
     launch.clamp(deps.consts.impulseMin, deps.consts.impulseMax);
     deps.motion.applyGlobal(asPlayer);

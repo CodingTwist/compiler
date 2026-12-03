@@ -7,6 +7,7 @@ import {
   Range,
   Selector,
   Trigger,
+  Detect,
 } from "@helix-mc/helix";
 import type { Datapack, FunctionRef, ModelRef } from "@helix-mc/helix";
 import { cartModel } from "./model";
@@ -95,10 +96,9 @@ export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
   );
   const draw = dp.createFunction("draw").build((asCart) => {
     for (const cart of CARTS)
-      asCart
-        .execute()
-        .ifEntity(Selector.self().type(EntityType(cart.type)))
-        .run(() =>
+      asCart.if(
+        Detect.entity(Selector.self().type(EntityType(cart.type))),
+        () =>
           Selector.self().data.mergeAll(
             Minecart({
               displayState: Block("minecraft:jigsaw").state({
@@ -106,7 +106,7 @@ export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
               }),
             }),
           ),
-        );
+      );
     Selector.self().tags.add(DRAWN);
   });
   const fresh = () =>
@@ -122,12 +122,11 @@ export function redrawCarts(dp: Datapack, hidden: string): FunctionRef {
         .run(() => draw.run()),
   );
   // ponytail: up to a second invisible for unplaced carts; a faster period if that shows.
-  return dp.createFunction("tick", "tick").build((asServer) =>
-    asServer.if(dp.timing.phaseGate(dp, 20), (cart) =>
-      cart
-        .execute()
-        .as(fresh())
-        .run(() => draw.run()),
-    ),
-  );
+  return dp
+    .createFunction("tick", "tick")
+    .build((asServer) =>
+      asServer.if(dp.timing.phaseGate(dp, 20), (cart) =>
+        fresh().forEach(() => draw.run(), { at: false }),
+      ),
+    );
 }

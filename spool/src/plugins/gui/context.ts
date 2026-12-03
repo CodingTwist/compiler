@@ -76,8 +76,7 @@ function createGuiState(home: Datapack): GuiState {
     VIEW.score(Selector.self()).reset();
     asPlayer
       .execute()
-      .anchored(EntityAnchor.EYES)
-      .positioned(Pos.local(0, 0, 0))
+      .eyes()
       .run((asPlayerEyes) => ray.fire(asPlayerEyes));
   });
 
@@ -98,11 +97,9 @@ function createGuiState(home: Datapack): GuiState {
   });
 
   const tick = home.createFunction("tick", "tick").build((asServer) =>
-    asServer
-      .execute()
-      .as(Selector.allPlayers().score(opened, Range.atLeast(1)))
-      .at(Selector.self())
-      .run(() => open.run()),
+    Selector.allPlayers()
+      .score(opened, Range.atLeast(1))
+      .forEach(() => open.run()),
   );
   home.allow(
     "poll-trigger",

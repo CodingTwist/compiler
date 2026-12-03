@@ -1,3 +1,4 @@
+import { Detect } from "@helix-mc/helix";
 /**
  * The `limb` plugin: legs of block displays that plant their feet on the ground and bend by FABRIK.
  *
@@ -39,13 +40,13 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
   update.build((asRoot) => {
     state.locator.ensure(asRoot);
     readBody(state, asRoot);
-    asRoot
-      .execute()
-      .unlessEntity(asRoot.self.tag(state.planted))
-      .run((asRootUnplanted) => {
+    asRoot.if(
+      Detect.noEntity(asRoot.self.tag(state.planted)),
+      (asRootUnplanted) => {
         plant(state, asRootUnplanted);
         asRootUnplanted.self.tags.add(state.planted);
-      });
+      },
+    );
     countSteps(state, asRoot);
     opts.legs.forEach((_, legIndex) => {
       step(state, asRoot, legIndex, probes[legIndex]);
@@ -68,10 +69,9 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
   );
   const pose = dp.createFunction("pose");
   pose.build((asRoot) => {
-    asRoot
-      .execute()
-      .unlessEntity(asRoot.self.tag(state.boned))
-      .run(() => summon.run());
+    asRoot.if(Detect.noEntity(asRoot.self.tag(state.boned)), () =>
+      summon.run(),
+    );
     poseBones(state, asRoot);
   });
 

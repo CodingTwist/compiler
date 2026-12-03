@@ -1,4 +1,4 @@
-import { Pos, EntityAnchor } from "@helix-mc/helix";
+import { Pos, EntityAnchor, Detect } from "@helix-mc/helix";
 import { DEBUG } from "./tuning";
 import type { RaycastRef } from "../raycast";
 import type { AttachService } from "./attach.service";
@@ -30,21 +30,18 @@ export function defineController(deps: ControllerDeps): void {
     asPlayer
       .execute()
       .at(deps.selectors.self())
-      .anchored(EntityAnchor.EYES)
-      .positioned(Pos.local(0, 0, 0))
+      .eyes()
       .run((asPlayerEyes) => deps.ray.fire(asPlayerEyes));
 
     // Only latch if the ray placed an anchor, so no stale rope length carries over.
-    asPlayer
-      .execute()
-      .ifEntity(deps.selectors.freshAnchor())
-      .run((asPlayerHooked) => deps.attach.latch(asPlayerHooked));
+    asPlayer.if(Detect.entity(deps.selectors.freshAnchor()), (asPlayerHooked) =>
+      deps.attach.latch(asPlayerHooked),
+    );
 
     if (DEBUG) {
-      asPlayer
-        .execute()
-        .unlessEntity(deps.selectors.freshAnchor())
-        .run(() => deps.selectors.self().sendMessage("[grapple] nothing to grab"));
+      asPlayer.if(Detect.noEntity(deps.selectors.freshAnchor()), () =>
+        deps.selectors.self().sendMessage("[grapple] nothing to grab"),
+      );
     }
   });
 

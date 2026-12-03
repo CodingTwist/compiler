@@ -17,7 +17,11 @@ export function buildTick(dp: Datapack, state: HudState): void {
     const self = Selector.self();
     // The empty root keeps its style off the parts after it.
     const line = (extra: TellrawPart[] = []) =>
-      Component([text(""), ...state.parts.map((part) => part.render()), ...extra]);
+      Component([
+        text(""),
+        ...state.parts.map((part) => part.render()),
+        ...extra,
+      ]);
     const left = state.msgTicks.score(self);
     self.tags.remove(SHOWN);
     asPlayer
@@ -39,9 +43,8 @@ export function buildTick(dp: Datapack, state: HudState): void {
     for (const part of state.parts) part.clear();
   });
   home.createFunction("tick", "tick").build((asPlayer) =>
-    asPlayer
-      .execute()
-      .as(Selector.allPlayers().tag(SHOWN))
-      .run(() => draw.run()),
+    Selector.allPlayers()
+      .tag(SHOWN)
+      .forEach(() => draw.run(), { at: false }),
   );
 }

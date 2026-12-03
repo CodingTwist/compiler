@@ -117,11 +117,11 @@ scoreboard players remove #zzzplugin/grapple/rope.0 helix.var 1
 execute positioned ^ ^ ^1 unless entity @e[distance=..0.6,tag=grapple._aim,limit=1,type=minecraft:marker] if score #zzzplugin/grapple/rope.0 helix.var matches 1.. run return run function test:zzzplugin/grapple/rope/while_0/pass_0
 === zzzplugin/grapple/start
 execute at @s anchored eyes positioned ^ ^ ^ run function test:zzzplugin/grapple/start/exec_0
-execute if entity @e[tag=grapple._new,limit=1,type=minecraft:marker] run function test:zzzplugin/grapple/start/exec_1
+execute if entity @e[tag=grapple._new,limit=1,type=minecraft:marker] run function test:zzzplugin/grapple/start/if_0
 === zzzplugin/grapple/start/exec_0
 scoreboard players set #zzzplugin_grapple_web_steps raycast.work 100
 return run function test:zzzplugin/grapple/web/return_0/while_0
-=== zzzplugin/grapple/start/exec_1
+=== zzzplugin/grapple/start/if_0
 execute store result score #pos_x grapple.work run data get entity @s Pos[0] 10
 execute store result score #pos_y grapple.work run data get entity @s Pos[1] 10
 execute store result score #pos_z grapple.work run data get entity @s Pos[2] 10
@@ -237,13 +237,13 @@ return fail
 execute if score #x player_motion.internal.dummy matches 0 if score #y player_motion.internal.dummy matches 0 run return run function test:zzzplugin/player_motion/launch/main
 scoreboard players operation #y player_motion.internal.dummy >< #z player_motion.internal.dummy
 execute store success score #y_abs_within_90 player_motion.internal.dummy if entity @s[y_rotation=90..-90]
-execute if score #y_abs_within_90 player_motion.internal.dummy matches 1 run function test:zzzplugin/player_motion/launch/handle_polar/global/exec_1
-execute if score #y_abs_within_90 player_motion.internal.dummy matches 0 run function test:zzzplugin/player_motion/launch/handle_polar/global/exec_2
+execute if score #y_abs_within_90 player_motion.internal.dummy matches 1 run function test:zzzplugin/player_motion/launch/handle_polar/global/if_0
+execute if score #y_abs_within_90 player_motion.internal.dummy matches 0 run function test:zzzplugin/player_motion/launch/handle_polar/global/if_1
 return run function test:zzzplugin/player_motion/launch/main
-=== zzzplugin/player_motion/launch/handle_polar/global/exec_1
+=== zzzplugin/player_motion/launch/handle_polar/global/if_0
 scoreboard players set #_t0 player_motion.internal.dummy -1
 scoreboard players operation #x player_motion.internal.dummy *= #_t0 player_motion.internal.dummy
-=== zzzplugin/player_motion/launch/handle_polar/global/exec_2
+=== zzzplugin/player_motion/launch/handle_polar/global/if_1
 scoreboard players set #_t0 player_motion.internal.dummy -1
 scoreboard players operation #y player_motion.internal.dummy *= #_t0 player_motion.internal.dummy
 === zzzplugin/player_motion/launch/main

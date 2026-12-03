@@ -30,10 +30,7 @@ export function raycast(
   dir.assign(ray.dir, asCaller);
   const best = state.scalar("ray_best");
   best.set(range);
-  asCaller
-    .execute()
-    .as(state.bodies())
-    .run(() => state.fn.ray.run());
+  state.bodies().forEach(() => state.fn.ray.run(), { at: false });
   asCaller
     .execute()
     .as(state.bodies())
@@ -63,14 +60,18 @@ export function defineRay(state: RigidState): void {
       math`${rel} · ${halfEdges[axis]} / ${half}`.into(lo[axis]);
       math`${dir} · ${halfEdges[axis]} / ${half}`.into(ld[axis]);
       // A zero would divide by zero; 0.001 is a twentieth of a degree off parallel.
-      asBody.if(ld[axis].equal(0), (asBodyParallel) => ld[axis].set(0.001, asBodyParallel));
+      asBody.if(ld[axis].equal(0), (asBodyParallel) =>
+        ld[axis].set(0.001, asBodyParallel),
+      );
     }
     const slab = (axis: number, near: boolean) => {
       const [toLow, toHigh] = [
         math`(-${half} - ${lo[axis]}) / ${ld[axis]}`,
         math`(${half} - ${lo[axis]}) / ${ld[axis]}`,
       ];
-      return near ? math`min(${toLow}, ${toHigh})` : math`max(${toLow}, ${toHigh})`;
+      return near
+        ? math`min(${toLow}, ${toHigh})`
+        : math`max(${toLow}, ${toHigh})`;
     };
     const enter = state.scalar("ray_in");
     const exit = state.scalar("ray_out");
@@ -84,7 +85,9 @@ export function defineRay(state: RigidState): void {
     const best = state.scalar("ray_best");
     asBody.if(and(enter.lessThan(exit), exit.greaterThan(0)), (asBodyHit) => {
       math`max(${enter}, 0)`.into(ray, asBodyHit);
-      asBodyHit.if(ray.lessThan(best), (asBodyNearer) => best.assign(ray, asBodyNearer));
+      asBodyHit.if(ray.lessThan(best), (asBodyNearer) =>
+        best.assign(ray, asBodyNearer),
+      );
     });
   });
 }

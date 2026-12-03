@@ -12,9 +12,12 @@ import { Predicate, PredicateRef } from "../../values/predicate";
 import type { FunctionRef } from "../../function_ref";
 import type { Detector } from "../../frontend/detect";
 import { notePlumbing } from "../../debug/sources";
-import { ExecuteShifts } from "./shifts";
+import { ExecuteAim } from "./aim";
 import type { BossbarField, PredicateLike, StoreNumType } from "./types";
 import { asItem, type ItemLike } from "../../values/item/like";
+
+/** Clause kinds `ctx.if` covers, so a chain of just one of them is plumbing. */
+const CONDITIONS = new Set(["scoreMatches", "scoreCompare", "entity", "predicate", "block"]);
 
 const USE_SLOT = "use on.slot(slot).has(item) or .lacks(item) as the condition";
 
@@ -31,7 +34,7 @@ function predicateId(ref: PredicateLike): string | Predicate {
  * An `execute` chain from `ctx.execute()`: each method adds a clause, and `run` ends it, e.g.
  * `ctx.execute().as(sel).at(Selector.self()).run((asTarget) => ...)`.
  */
-export class ExecuteBuilder extends ExecuteShifts {
+export class ExecuteBuilder extends ExecuteAim {
   /** Passes when `score` is in `range` (`if score ... matches`). */
   ifScoreMatches(score: Score, range: Range): this {
     return this.push({ kind: "scoreMatches", mode: "if", score, range });
@@ -295,6 +298,12 @@ export class ExecuteBuilder extends ExecuteShifts {
 
   /** Ends the chain with `run <body>`. One command inlines; more go in a child function. */
   run(build: (asCaller: FunctionContext) => void): void {
+    if (this.node.clauses.length === 1 && CONDITIONS.has(this.node.clauses[0].kind))
+      notePlumbing(
+        this.asCaller.fn,
+        "execute",
+        "a chain with one condition is ctx.if(...), which also takes .elif/.else",
+      );
     const body = this.asCaller.createChildFunction("exec");
     runInContext(new FunctionContext(body), build);
     this.node.runBody = body;

@@ -1,3 +1,4 @@
+import { not } from "@helix-mc/helix";
 // `grapple/init`: creates objectives and seeds constants.
 import type { GrappleFunctions } from "./functions";
 import type { Scratch } from "./scratch";
@@ -24,9 +25,8 @@ export function defineInit(deps: InitDeps): void {
     for (const [score, value] of deps.consts.seeds) score.set(value);
 
     // Only seed the id counter if unset; reloads must not reset live anchors' ids.
-    asServer
-      .execute()
-      .unlessScore(deps.consts.nextId, "=", deps.consts.nextId)
-      .run(() => deps.consts.nextId.set(0));
+    asServer.if(not(deps.consts.nextId.isSet()), () =>
+      deps.consts.nextId.set(0),
+    );
   });
 }

@@ -1,4 +1,4 @@
-import { Datapack, Range, ScoreVec3, Selector } from "@helix-mc/helix";
+import { Datapack, Range, ScoreVec3, Selector, Detect } from "@helix-mc/helix";
 import type { FunctionRef, Objective } from "@helix-mc/helix";
 import { AXES, OBJECTIVE, POS_SCALE } from "./constants";
 
@@ -47,10 +47,7 @@ export function targetVelocity(caller: Datapack): Tracker {
 
   const enroll = dp.createFunction("track_enroll");
   enroll.build((asTarget) => {
-    asTarget
-      .execute()
-      .unlessEntity(me().tag(TRACK_TAG))
-      .run(() => init.run());
+    asTarget.if(Detect.noEntity(me().tag(TRACK_TAG)), () => init.run());
     me().tags.add(TRACK_TAG);
     ttl.score(me()).set(TRACK_TTL);
   });
@@ -65,16 +62,14 @@ export function targetVelocity(caller: Datapack): Tracker {
     // Nobody has shot at them in a while - stop paying for them.
     const left = ttl.score(me());
     left.remove(1);
-    asTarget
-      .execute()
-      .ifScoreMatches(left, new Range(undefined, 0))
-      .run(() => me().tags.remove(TRACK_TAG));
+    asTarget.if(Detect.score(left, new Range(undefined, 0)), () =>
+      me().tags.remove(TRACK_TAG),
+    );
   });
   dp.tick((asServer) =>
-    asServer
-      .execute()
-      .as(Selector.allPlayers().tag(TRACK_TAG))
-      .run(() => track.run()),
+    Selector.allPlayers()
+      .tag(TRACK_TAG)
+      .forEach(() => track.run(), { at: false }),
   );
 
   const tracker: Tracker = { vel, enroll };

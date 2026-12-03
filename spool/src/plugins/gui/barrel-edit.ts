@@ -93,16 +93,17 @@ export function buildBarrelEdit(
       .as(Selector.allPlayers().distance(Range.atMost(8)))
       .ifScore(VIEW.score(Selector.self()), "=", viewer)
       .run(() => void Selector.self().tags.add(CLOSER));
-    asMarker
-      .execute()
-      .as(given())
-      .run((asGiven) => {
+    given().forEach(
+      (asGiven) => {
         Selector.self().slot(Slot.CONTENTS).replace(show);
-        asGiven.execute()
+        asGiven
+          .execute()
           .at(Selector.allPlayers().tag(CLOSER).sort(Sort.NEAREST).limit(1))
           .run(() => void Selector.self().pos.set(Pos.here()));
         Selector.self().tags.remove(GIVEN);
-      });
+      },
+      { at: false },
+    );
     show.replace(AIR());
     Selector.allPlayers().tag(CLOSER).tags.remove(CLOSER);
   });

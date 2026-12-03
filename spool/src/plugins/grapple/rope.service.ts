@@ -32,7 +32,7 @@ export function createRopeService(deps: RopeDeps) {
         (asPlayerStepping) => asPlayerStepping.particle(ROPE_PARTICLE, Pos.here(), Pos(0, 0, 0), 0, 1),
         {
           max: deps.config.maxSteps,
-          advance: (chain) => chain.positioned(Pos.local(0, 0, 1)),
+          advance: (chain) => chain.ahead(1),
         },
       ),
   );

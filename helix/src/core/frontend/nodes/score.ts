@@ -72,6 +72,11 @@ export class Score<S extends number = number>
     return new ScoreRangeNode(this.target, this.objective, range);
   }
 
+  /** True when the score holds a value (`if score <this> = <this>`), since an unset score fails every compare. */
+  isSet(): ExpressionNode {
+    return this.compare("=", this);
+  }
+
   /** `this = input`. */
   equal(input: number | Score<S>): ExpressionNode {
     return this.compare("=", input);
@@ -115,7 +120,8 @@ export class Score<S extends number = number>
     // Scores are integers, so bounds round inward and strict bounds are one step in.
     // Snap float error first, so 0.049 at scale 1000 is 49, not 49.00000000000001.
     const raw = input * this.scale;
-    const value = Math.abs(raw - Math.round(raw)) < 1e-9 ? Math.round(raw) : raw;
+    const value =
+      Math.abs(raw - Math.round(raw)) < 1e-9 ? Math.round(raw) : raw;
     if (op === "=" && !Number.isInteger(value))
       throw new Error(
         `Score: ${input} isn't a whole unit at scale ${this.scale}, so it can never be equal - compare a range instead.`,
@@ -155,7 +161,10 @@ export class Score<S extends number = number>
         .execute()
         .storeResultScore(this)
         .run((asCallerStoring) =>
-          value.emitGet(asCallerStoring, this.scale === 1 ? undefined : this.scale),
+          value.emitGet(
+            asCallerStoring,
+            this.scale === 1 ? undefined : this.scale,
+          ),
         );
       return this;
     }
@@ -215,7 +224,11 @@ export class Score<S extends number = number>
    *
    * Emits into the ambient context; pass `ctx` to override. See {@link currentContext}.
    */
-  operation(op: ScoreOperator, other: Score<S>, asCaller?: FunctionContext): this {
+  operation(
+    op: ScoreOperator,
+    other: Score<S>,
+    asCaller?: FunctionContext,
+  ): this {
     this.sameScale(other);
     this.emitter(asCaller).emit(scoreOpNode(this, op, other));
     return this;

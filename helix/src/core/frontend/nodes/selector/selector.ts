@@ -260,10 +260,14 @@ export class Selector extends SelectorFilters {
     return node;
   }
 
-  /** Runs `body` as and at each matched entity. */
-  forEach(body: (asCaller: FunctionContext) => void): void {
+  /** Runs `body` as and at each matched entity; `{ at: false }` runs it as them without moving. */
+  forEach(
+    body: (asCaller: FunctionContext) => void,
+    opts: { at?: boolean } = {},
+  ): void {
     const chain = this.asThis();
-    (this.reach() === "self" ? chain : chain.at(Selector.self())).run(body);
+    const stay = opts.at === false || this.reach() === "self";
+    (stay ? chain : chain.at(Selector.self())).run(body);
   }
 
   /** Runs `body` as each entity `relation` of the matched ones, without moving. */
@@ -289,10 +293,10 @@ export class Selector extends SelectorFilters {
     });
   }
 
-  /** `execute as <this>` in the ambient context, skipped for `@s`. */
+  /** `execute as <this>` in the ambient context, skipped for a bare `@s`; a filtered `@s[...]` keeps its `as`. */
   private asThis() {
     const chain = emitInto(undefined, "Selector").execute();
-    return this.reach() === "self" ? chain : chain.as(this);
+    return this.build().isBareSelf() ? chain : chain.as(this);
   }
 
   /** A body that runs `fn`'s commands as each matched entity, one `execute as` per command. */

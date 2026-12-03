@@ -7,6 +7,7 @@ import {
   ScoreVec3,
   Selector,
   math,
+  Detect,
 } from "@helix-mc/helix";
 import type { FunctionContext, FunctionRef, Score } from "@helix-mc/helix";
 import { DEFAULT_SHELL, shellFuse, summonShell } from "./shell";
@@ -31,11 +32,10 @@ export function defineRuntimeShot(
   const { from, to, profile, ticks } = resolveShotOptions(opts);
 
   // The same basis the compile-time solver inverts - sampled at the one chosen tick.
-  const {
-    dragBasis,
-    dragBasisY,
-    gravityBasis,
-  } = trajectoryBasis(profile, ticks);
+  const { dragBasis, dragBasisY, gravityBasis } = trajectoryBasis(
+    profile,
+    ticks,
+  );
   const dragFixed = Math.round(dragBasis[ticks] * POS_SCALE);
   const dragFixedY = Math.round(dragBasisY[ticks] * POS_SCALE);
   const gravityFixed = Math.round(gravityBasis[ticks] * POS_SCALE);
@@ -109,7 +109,9 @@ export function defineRuntimeShot(
         asCaller
           .execute()
           .at(from)
-          .run((asCallerAtLauncher) => targetVel.components[axis].assign(vel, asCallerAtLauncher)),
+          .run((asCallerAtLauncher) =>
+            targetVel.components[axis].assign(vel, asCallerAtLauncher),
+          ),
       );
     launcherPos.scaled(POS_SCALE).set(from.pos, { ctx: asCaller });
 
@@ -126,18 +128,24 @@ export function defineRuntimeShot(
     const drop = gravityFixed
       ? math`${displacement(1)} - ${gravityFixed}`
       : displacement(1);
-    math`${displacement(0)} * ${V_SCALE} / ${dragFixed}`.into(velocity.x, asCaller);
+    math`${displacement(0)} * ${V_SCALE} / ${dragFixed}`.into(
+      velocity.x,
+      asCaller,
+    );
     math`${drop} * ${V_SCALE} / ${dragFixedY}`.into(velocity.y, asCaller);
-    math`${displacement(2)} * ${V_SCALE} / ${dragFixed}`.into(velocity.z, asCaller);
+    math`${displacement(2)} * ${V_SCALE} / ${dragFixed}`.into(
+      velocity.z,
+      asCaller,
+    );
 
     // Vanilla zeroes a Motion axis past +/-10, which would drop the shot on the thrower.
     // Return 0 instead.
     const limit = MOTION_AXIS_LIMIT * V_SCALE;
     for (const axis of velocity.components) {
-      asCaller
-        .execute()
-        .unlessScoreMatches(axis, new Range(-limit, limit))
-        .run((asCallerOutOfRange) => asCallerOutOfRange.return_(0));
+      asCaller.if(
+        Detect.notScore(axis, new Range(-limit, limit)),
+        (asCallerOutOfRange) => asCallerOutOfRange.return_(0),
+      );
     }
 
     asCaller.execute().at(from).run(spawnShell);

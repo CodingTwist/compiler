@@ -60,13 +60,19 @@ export class Mob<S extends string = string> {
   /** Each gesture's raise function, by name - call it *as* the mob. */
   get gestures(): Record<string, FunctionRef> {
     return Object.fromEntries(
-      this.parts.def.gestures.map((gesture) => [gesture.name, this.fnRef(gesture.name)]),
+      this.parts.def.gestures.map((gesture) => [
+        gesture.name,
+        this.fnRef(gesture.name),
+      ]),
     );
   }
   /** Each state's enter function, by name - call it *as* the mob. */
   get states(): Record<string, FunctionRef> {
     return Object.fromEntries(
-      [...this.parts.def.states.keys()].map((state) => [state, this.fnRef(`enter/${state}`)]),
+      [...this.parts.def.states.keys()].map((state) => [
+        state,
+        this.fnRef(`enter/${state}`),
+      ]),
     );
   }
 
@@ -139,7 +145,10 @@ export class Mob<S extends string = string> {
     const parts = this.parts;
     asServer
       .execute()
-      .ifScoreMatches(parts.awakeObj.score(ScoreTarget("#awake")), Range.atLeast(1))
+      .ifScoreMatches(
+        parts.awakeObj.score(ScoreTarget("#awake")),
+        Range.atLeast(1),
+      )
       .as(parts.mobs.tag(parts.awakeTag))
       .at(asServer.self)
       .run(() => parts.fnRef("tick_one").run());
@@ -150,29 +159,30 @@ export class Mob<S extends string = string> {
    *
    * `who` narrows it to some of the mobs; it is a factory because selectors mutate in place.
    */
-  freeze(asCaller: FunctionContext, who: () => Selector = () => this.parts.mobs): void {
+  freeze(
+    asCaller: FunctionContext,
+    who: () => Selector = () => this.parts.mobs,
+  ): void {
     // Tag the mobs already without AI (e.g. a state that set NoAI) so thaw leaves them alone.
-    asCaller
-      .execute()
-      .as(who().nbt(MobNbt({ noAI: true })))
-      .run((asMob) => asMob.self.tags.add(this.noAiTag));
-    asCaller
-      .execute()
-      .as(who())
-      .run((asMob) => asMob.self.data.mergeAll(MobNbt({ noAI: true })));
+    who()
+      .nbt(MobNbt({ noAI: true }))
+      .forEach((asMob) => asMob.self.tags.add(this.noAiTag), { at: false });
+    who().forEach((asMob) => asMob.self.data.mergeAll(MobNbt({ noAI: true })), {
+      at: false,
+    });
   }
 
   /** Gives back the AI {@link freeze} took. */
   thaw(asCaller: FunctionContext): void {
     const parts = this.parts;
-    asCaller
-      .execute()
-      .as(parts.mobs.notTag(this.noAiTag))
-      .run((asMob) => asMob.self.data.mergeAll(MobNbt({ noAI: false })));
-    asCaller
-      .execute()
-      .as(parts.mobs)
-      .run((asMob) => asMob.self.tags.remove(this.noAiTag));
+    parts.mobs
+      .notTag(this.noAiTag)
+      .forEach((asMob) => asMob.self.data.mergeAll(MobNbt({ noAI: false })), {
+        at: false,
+      });
+    parts.mobs.forEach((asMob) => asMob.self.tags.remove(this.noAiTag), {
+      at: false,
+    });
   }
 
   private get noAiTag(): string {

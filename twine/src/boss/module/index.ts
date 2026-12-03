@@ -2,7 +2,7 @@
  * The module a {@link BossBuilder} compiles to: phases on a state machine, abilities, a bossbar
  * and victory/defeat.
  */
-import { Path, Range } from "@helix-mc/helix";
+import { Path, Range, Detect } from "@helix-mc/helix";
 import type { Datapack, FunctionContext, FunctionRef } from "@helix-mc/helix";
 import type { DatapackModule, ModuleScope } from "../../core/module.interface";
 import { StateMachine } from "../../state-machine";
@@ -85,40 +85,29 @@ export class BossModule extends BossAbilities implements DatapackModule {
       .storeResultScore(this.score("max"))
       .run(() => this.boss.data.get(Path.Entity.Health, 1));
     this.score("live").set(1);
-    asServer
-      .execute()
-      .as(this.boss)
-      .at(asServer.self)
-      .run(() => this.enterFirst.run());
+    this.boss.forEach(() => this.enterFirst.run());
   }
 
   onTick(asServer: FunctionContext): void {
     asServer.if(this.score("live").equal(1), (asServerLive) => {
       // One `if entity` for the whole body, so the entity scan is paid once.
-      asServerLive
-        .execute()
-        .ifEntity(this.boss)
-        .run((asServerBossAlive) => {
-          this.trackParticipants(asServerBossAlive);
-          this.mirrorHealth(asServerBossAlive);
-          for (const phase of this.opts.phases) {
-            for (const ability of phase.abilities) {
-              // ponytail: decay goes negative unguarded; `matches ..0` doesn't care and cleanup
-              // resets it.
-              this.cooldown(phase, ability).remove(this.tickEvery, asServerBossAlive);
-            }
+      asServerLive.if(Detect.entity(this.boss), (asServerBossAlive) => {
+        this.trackParticipants(asServerBossAlive);
+        this.mirrorHealth(asServerBossAlive);
+        for (const phase of this.opts.phases) {
+          for (const ability of phase.abilities) {
+            // ponytail: decay goes negative unguarded; `matches ..0` doesn't care and cleanup
+            // resets it.
+            this.cooldown(phase, ability).remove(
+              this.tickEvery,
+              asServerBossAlive,
+            );
           }
-          asServerBossAlive
-            .execute()
-            .as(this.boss)
-            .at(asServerBossAlive.self)
-            .run(() => this.dispatch.run());
-        });
+        }
+        this.boss.forEach(() => this.dispatch.run());
+      });
       // Death means the entity is gone, not health 0: a 5-tick poll can miss the health-0 tick.
-      asServerLive
-        .execute()
-        .unlessEntity(this.boss)
-        .run(() => this.victoryFn.run());
+      asServerLive.if(Detect.noEntity(this.boss), () => this.victoryFn.run());
     });
   }
 

@@ -1,5 +1,5 @@
 // Per-area `activate`/`deactivate` functions, and per-module `rearm` functions.
-import { Range } from "@helix-mc/helix";
+import { Range, Detect } from "@helix-mc/helix";
 import type {
   Datapack,
   FunctionContext,
@@ -62,19 +62,23 @@ export function buildLifecycle({
     const activate = make("activate");
     activate.build((asServer) => {
       // Every way in (trigger, advancement reward, room, by hand) ends here, so this holds it off.
-      asServer
-        .execute()
-        .ifScoreMatches(switches.score(meta.name), Range.exactly(1))
-        .run((asServerOff) => asServerOff.return_(0));
+      asServer.if(
+        Detect.score(switches.score(meta.name), Range.exactly(1)),
+        (asServerOff) => asServerOff.return_(0),
+      );
       flags.score(meta.name).set(1);
       if (instance.onActivate)
-        inDimension(ref, asServer, (asServerInDimension) => instance.onActivate!(asServerInDimension));
+        inDimension(ref, asServer, (asServerInDimension) =>
+          instance.onActivate!(asServerInDimension),
+        );
     });
     activateOf.set(ref, activate);
     const deactivate = make("deactivate");
     deactivate.build((asServer) => {
       if (instance.onDeactivate)
-        inDimension(ref, asServer, (asServerInDimension) => instance.onDeactivate!(asServerInDimension));
+        inDimension(ref, asServer, (asServerInDimension) =>
+          instance.onDeactivate!(asServerInDimension),
+        );
       flags.score(meta.name).set(0);
     });
     deactivateOf.set(ref, deactivate);
@@ -95,15 +99,17 @@ export function buildLifecycle({
     const place = own("place");
     place.build((asPlayer) => {
       room.objective.score(asPlayer.self).set(room.id);
-      asPlayer
-        .execute()
-        .ifScoreMatches(flags.score(meta.name), Range.exactly(0))
-        .run(() => activate.run());
+      asPlayer.if(Detect.score(flags.score(meta.name), Range.exactly(0)), () =>
+        activate.run(),
+      );
     });
     const enter = own("enter");
     enter.build((asPlayer) => {
       place.run();
-      if (instance.onEnter) inDimension(ref, asPlayer, (asPlayerInDimension) => instance.onEnter!(asPlayerInDimension));
+      if (instance.onEnter)
+        inDimension(ref, asPlayer, (asPlayerInDimension) =>
+          instance.onEnter!(asPlayerInDimension),
+        );
     });
     enterOf.set(ref, enter);
   }
@@ -118,7 +124,8 @@ export function buildLifecycle({
     );
     if (latched.length === 0) continue;
     dp.createFunction(`${graph.paths.get(ref)!}/rearm`).build(() => {
-      for (const handler of latched) latches.score(meta.name, handler.method!).set(0);
+      for (const handler of latched)
+        latches.score(meta.name, handler.method!).set(0);
     });
   }
 

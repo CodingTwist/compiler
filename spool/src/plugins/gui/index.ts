@@ -44,6 +44,7 @@ import {
   Range,
   ScoreTarget,
   Trigger,
+  Detect,
 } from "@helix-mc/helix";
 import type { ItemSlot } from "@helix-mc/helix";
 import type { KitPlugin } from "../../plugin";
@@ -115,7 +116,14 @@ function defineGui<K extends string>(
   const markers = () =>
     Selector.allEntities().type(EntityType("minecraft:marker")).tag(tag);
 
-  const reconcile = buildReconcile(guiGroup, shared, layout, spec, slots, barrelHost);
+  const reconcile = buildReconcile(
+    guiGroup,
+    shared,
+    layout,
+    spec,
+    slots,
+    barrelHost,
+  );
   if (spec.edit && layout.output)
     throw new Error(`gui "${name}": an edit barrel has no output slot`);
   const edit =
@@ -135,13 +143,13 @@ function defineGui<K extends string>(
   guiGroup.allowNbtRead(close, "runs once as the barrel closes");
   const tick = guiGroup.createFunction("tick").build((asMarker) => {
     // Closed or broken: the marker's job is done.
-    asMarker
-      .execute()
-      .unlessBlock(
+    asMarker.if(
+      Detect.notBlock(
         Pos.here(),
         Block("minecraft:barrel").state({ open: "true" }),
-      )
-      .run((asMarkerClosed) => asMarkerClosed.returnRun(() => close.run()));
+      ),
+      (asMarkerClosed) => asMarkerClosed.returnRun(() => close.run()),
+    );
     reconcile.run(asMarker);
     edit?.run(asMarker);
   });
@@ -149,13 +157,7 @@ function defineGui<K extends string>(
     tick,
     "reads the output slot only while a player has the GUI open",
   );
-  shared.tick.build((asServer) =>
-    asServer
-      .execute()
-      .as(markers())
-      .at(Selector.self())
-      .run(() => tick.run()),
-  );
+  shared.tick.build((asServer) => markers().forEach(() => tick.run()));
 
   // Filler that gets past `broken` (into a hopper, say) is cleared when a player picks it up.
   const locked = [
@@ -189,7 +191,10 @@ function defineGui<K extends string>(
     }),
   });
   const toItems = (bySlot: Record<number, Item>) =>
-    Object.entries(bySlot).map(([slot, item]) => ({ slot: Number(slot), item }));
+    Object.entries(bySlot).map(([slot, item]) => ({
+      slot: Number(slot),
+      item,
+    }));
   const items = toItems(contents);
   const unfilled = Block("minecraft:barrel").data(
     Barrel({ components: Nbt({ "minecraft:custom_data": { gui: id } }) }),
@@ -226,8 +231,7 @@ function defineGui<K extends string>(
     (asPlayer) =>
       asPlayer
         .execute()
-        .anchored(EntityAnchor.EYES)
-        .positioned(Pos.local(0, 0, 0))
+        .eyes()
         .run(() => shared.scan.run()),
   );
   // Opening one too, so barrels placed before the display existed get one.
@@ -237,10 +241,11 @@ function defineGui<K extends string>(
     asOpener
       .execute()
       .ifItemsBlock(Pos.here(), Slot.container(layout.idSlot), spec.filler)
-      .align("xyz")
-      .positioned(Pos.rel(0.5, 0.5, 0.5))
+      .blockCenter(0.5)
       .unlessEntity(markers().distance(Range.atMost(0.1)))
-      .run((asOpenerAtCentre) => asOpenerAtCentre.summon(Marker({ tags: [tag] }), Pos.here())),
+      .run((asOpenerAtCentre) =>
+        asOpenerAtCentre.summon(Marker({ tags: [tag] }), Pos.here()),
+      ),
   );
   // Links the opener to this barrel's marker, so the GUI can reach whoever has it open.
   shared.hit.build((asOpener) => {

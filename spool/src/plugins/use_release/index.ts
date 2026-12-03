@@ -62,19 +62,17 @@ export function useRelease(
     // A factory, since a Selector changes in place.
     tick: (asServer, who = Selector.allPlayers) => {
       const released = who().tag(using).notTag(now);
-      if (release)
-        asServer
-          .execute()
-          .as(released)
-          .run(() => release.run());
+      if (release) released.forEach(() => release.run(), { at: false });
       else released.tags.remove(using);
-      asServer
-        .execute()
-        .as(who().tag(now))
-        .run(() => {
-          Selector.self().tags.add(using);
-          Selector.self().tags.remove(now);
-        });
+      who()
+        .tag(now)
+        .forEach(
+          () => {
+            Selector.self().tags.add(using);
+            Selector.self().tags.remove(now);
+          },
+          { at: false },
+        );
     },
   };
 }

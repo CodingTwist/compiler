@@ -7,7 +7,12 @@ import {
   Selector,
   Storage,
 } from "@helix-mc/helix";
-import type { FunctionContext, ItemSlot, ItemSlotRef, Score } from "@helix-mc/helix";
+import type {
+  FunctionContext,
+  ItemSlot,
+  ItemSlotRef,
+  Score,
+} from "@helix-mc/helix";
 
 /**
  * Where a GUI's slots live: a barrel at the current position, or a chest minecart that is `@s`.
@@ -31,7 +36,10 @@ export interface GuiHost {
    * For a barrel that is every player who opened it, including one who closed it while someone
    * else still has it open.
    */
-  viewers(asHost: FunctionContext, body: (asViewer: FunctionContext) => void): void;
+  viewers(
+    asHost: FunctionContext,
+    body: (asViewer: FunctionContext) => void,
+  ): void;
 }
 
 /** Tags the player whose cart is running, so the cart can reach their item. */
@@ -81,8 +89,10 @@ export const cartHost: GuiHost = {
     if (changed) chain.storeSuccessScore(changed);
     chain
       .on(Relation.PASSENGERS)
-      .run((asMarker) => self().data.set(OUT, asMarker.storage(SCRATCH).at(STAGED)));
+      .run((asMarker) =>
+        self().data.set(OUT, asMarker.storage(SCRATCH).at(STAGED)),
+      );
   },
   viewers: (asCart, body) =>
-    asCart.execute().as(Selector.allPlayers().tag(HOLDER).limit(1)).run(body),
+    Selector.allPlayers().tag(HOLDER).limit(1).forEach(body, { at: false }),
 };

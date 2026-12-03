@@ -10,7 +10,7 @@
  * Each tick it adds 1 to every running entity's timer, runs the steps whose range matches (as
  * and at the entity), and reschedules itself while any entity is still running.
  */
-import { Selector, Time } from "@helix-mc/helix";
+import { Selector, Time, Detect } from "@helix-mc/helix";
 import type {
   Datapack,
   FunctionContext,
@@ -78,10 +78,9 @@ export function sequence(
     },
   };
   fn.build((asServer) => {
-    asServer
-      .execute()
-      .as(running())
-      .run(() => opts.timer.score(asServer.self).add(1));
+    running().forEach(() => opts.timer.score(asServer.self).add(1), {
+      at: false,
+    });
     for (const step of typeof steps === "function" ? steps(seq) : steps) {
       const who = step.who
         ? step.who()
@@ -96,10 +95,9 @@ export function sequence(
         );
       chain.run(step.run);
     }
-    asServer
-      .execute()
-      .ifEntity(running())
-      .run((asServerRunning) => asServerRunning.schedule().functionReplace(fn, Time(1)));
+    asServer.if(Detect.entity(running()), (asServerRunning) =>
+      asServerRunning.schedule().functionReplace(fn, Time(1)),
+    );
   });
   return seq;
 }

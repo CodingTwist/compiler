@@ -75,10 +75,11 @@ export class ExecuteShifts {
    * without moving.
    *
    * If there's no such entity the chain does nothing, so `on target` also tests "is it
-   * fighting?".
+   * fighting?". `where` keeps only related entities it matches, e.g. `Selector.self().tag(t)`.
    */
-  on(relation: Relation): this {
-    return this.push({ kind: "on", relation });
+  on(relation: Relation, where?: Selector): this {
+    this.push({ kind: "on", relation });
+    return where ? this.push({ kind: "entity", mode: "if", sel: where }) : this;
   }
   /** `align <axes>` - snap the position to the block grid on those axes (e.g. "xyz"). */
   align(axes: Swizzle): this {
