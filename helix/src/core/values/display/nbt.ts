@@ -3,6 +3,7 @@ import {
   BlockDisplay,
   DisplayBase,
   Interaction,
+  type DecomposedTransformationFields,
   ItemDisplay,
 } from "../entities.generated";
 import type { IdentifiedEntityNbt } from "../entity-nbt";
@@ -23,13 +24,12 @@ export const entityFor = (kind: DisplayContent["kind"]): EntityType =>
 const IDENTITY_QUAT: Quat = [0, 0, 0, 1];
 const UNIT_SCALE: Vec3 = [1, 1, 1];
 
-function transformNbt(transform: Transform): NbtInput {
-  const vec = (values: Vec3 | Quat) => values.map(Float);
+function transformNbt(transform: Transform): DecomposedTransformationFields {
   return {
-    left_rotation: vec(transform.leftRotation ?? IDENTITY_QUAT),
-    right_rotation: vec(transform.rightRotation ?? IDENTITY_QUAT),
-    scale: vec(transform.scale ?? UNIT_SCALE),
-    translation: vec(transform.translation ?? [0, 0, 0]),
+    leftRotation: transform.leftRotation ?? IDENTITY_QUAT,
+    rightRotation: transform.rightRotation ?? IDENTITY_QUAT,
+    scale: transform.scale ?? UNIT_SCALE,
+    translation: transform.translation ?? [0, 0, 0],
   };
 }
 

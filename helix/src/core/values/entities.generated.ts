@@ -216,6 +216,25 @@ export const CUSHION: EntityNbtSchema<CushionFields> = {
   color: field({ key: "color" }),
 };
 
+export interface DecomposedTransformationFields {
+  /** Translation in [x, y, z]. */
+  translation?: readonly number[];
+  /** Using this rotation is enough for most transformations. */
+  leftRotation?: readonly number[];
+  /** For more complex transformations. Applied **before** scaling. */
+  rightRotation?: readonly number[];
+  /** Scale in [x, y, z]. */
+  scale?: readonly number[];
+}
+
+/** @internal */
+export const DECOMPOSED_TRANSFORMATION: EntityNbtSchema<DecomposedTransformationFields> = {
+  translation: field({ key: "translation", encode: asFloats }),
+  leftRotation: field({ key: "left_rotation", encode: asFloats }),
+  rightRotation: field({ key: "right_rotation", encode: asFloats }),
+  scale: field({ key: "scale", encode: asFloats }),
+};
+
 export interface BrightnessFields {
   /** Value of skylight. */
   sky?: number;
@@ -231,7 +250,7 @@ export const BRIGHTNESS: EntityNbtSchema<BrightnessFields> = {
 
 export interface DisplayBaseFields extends EntityFields {
   /** Transformation applied to model (after normal entity orientation). Defaults to identity. Interpolated.  For an easy GUI, check out [Misode's tool](https://misode.github.io/transformation/).  The value is stored in decomposed object form for interpolation & ease-of-use,  Supports storing a [non-canonical matrix form](https://gist.github.com/MulverineX/f473dbfd7cc8dadb326074fef05ad76a) describing a row-major matrix, which is automatically decomposed by the game with a performance cost. */
-  transformation?: NbtInput;
+  transformation?: DecomposedTransformationFields;
   /** Size of shadow. Defaults to 0 (no shadow). Interpolated. */
   shadowRadius?: number;
   /** Strength of the shadow. Controls the opacity of the shadow as a function of distance to the block below. Defaults to 1. Interpolated. */
@@ -259,7 +278,7 @@ export interface DisplayBaseFields extends EntityFields {
 /** @internal */
 export const DISPLAY_BASE: EntityNbtSchema<DisplayBaseFields> = {
   ...ENTITY,
-  transformation: field({ key: "transformation" }),
+  transformation: field({ key: "transformation", encode: nested(DECOMPOSED_TRANSFORMATION) }),
   shadowRadius: field({ key: "shadow_radius", encode: Float }),
   shadowStrength: field({ key: "shadow_strength", encode: Float }),
   startInterpolation: field({ key: "start_interpolation" }),
@@ -271,25 +290,6 @@ export const DISPLAY_BASE: EntityNbtSchema<DisplayBaseFields> = {
   width: field({ key: "width", encode: Float }),
   height: field({ key: "height", encode: Float }),
   glowColorOverride: field({ key: "glow_color_override" }),
-};
-
-export interface DecomposedTransformationFields {
-  /** Translation in [x, y, z]. */
-  translation?: readonly number[];
-  /** Using this rotation is enough for most transformations. */
-  leftRotation?: NbtInput;
-  /** For more complex transformations. Applied **before** scaling. */
-  rightRotation?: NbtInput;
-  /** Scale in [x, y, z]. */
-  scale?: readonly number[];
-}
-
-/** @internal */
-export const DECOMPOSED_TRANSFORMATION: EntityNbtSchema<DecomposedTransformationFields> = {
-  translation: field({ key: "translation", encode: asFloats }),
-  leftRotation: field({ key: "left_rotation" }),
-  rightRotation: field({ key: "right_rotation" }),
-  scale: field({ key: "scale", encode: asFloats }),
 };
 
 export interface AxisAngleFields {
@@ -3626,6 +3626,9 @@ export const Mob = defineEntityNbt<MobFields>(MOB);
 
 /** Id-less: the fields of `DisplayBase` as a standalone compound - state the entity type explicitly. */
 export const DisplayBase = defineEntityNbt<DisplayBaseFields>(DISPLAY_BASE);
+
+/** Id-less: the fields of `ProjectileBase` as a standalone compound - state the entity type explicitly. */
+export const ProjectileBase = defineEntityNbt<ProjectileBaseFields>(PROJECTILE_BASE);
 
 /** Id-less: the fields of `DecomposedTransformation` as a standalone compound - state the entity type explicitly. */
 export const DecomposedTransformation = defineEntityNbt<DecomposedTransformationFields>(DECOMPOSED_TRANSFORMATION);

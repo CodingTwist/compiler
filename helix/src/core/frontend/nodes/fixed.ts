@@ -2,7 +2,7 @@ import { Score } from "./score";
 import type { FunctionContext } from "../context";
 import { currentContext } from "../context/ambient";
 import type { Selector } from "./selector";
-import type { NbtPath } from "../../values/nbt";
+import type { NbtView } from "./data-view/view";
 // Type-only, to avoid the import cycle (see CLAUDE.md).
 import type { StoreNumType } from "../../commands/execute";
 import { math } from "./math";
@@ -40,26 +40,25 @@ export class Fixed {
     return other instanceof Fixed ? other.score : other;
   }
 
-  /** Reads the number at `path` on `who` into this, at this scale. */
-  read(who: Selector, path: NbtPath, asCaller?: FunctionContext): this {
+  /** Reads the number in `view` into this, at this scale. */
+  read(view: NbtView, asCaller?: FunctionContext): this {
     emitInto(asCaller)
       .execute()
       .storeResultScore(this.score)
-      .run(() => who.data.get(path, this.scale));
+      .run((asCallerReading) => view.emitGet(asCallerReading, this.scale));
     return this;
   }
 
-  /** Writes this to `path` on `who` as a real number, times a unitless `factor`. */
+  /** Writes this to `view` as a real number, times a unitless `factor`. */
   store(
-    who: Selector,
-    path: NbtPath,
-    type: StoreNumType = "double",
+    view: NbtView,
+    type: StoreNumType = view.num ?? "double",
     factor = 1,
     asCaller?: FunctionContext,
   ): this {
     emitInto(asCaller)
       .execute()
-      .storeResultEntity(who, path, type, factor / this.scale)
+      .storeResult(view, { type, scale: factor / this.scale })
       .run((asCallerStoring) => this.score.get(asCallerStoring));
     return this;
   }

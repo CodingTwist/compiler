@@ -23,7 +23,10 @@ export class NbtRef extends TellrawPart {
     super();
   }
 
-  /** A path in storage `id`, outside any function: for text in data files such as lore. */
+  /**
+   * A path in storage `id`, outside any function: for text in data files such as lore.
+   * @internal
+   */
   static storage(id: Storage, path?: NbtPath): NbtRef {
     return new NbtRef({ kind: "storage", locator: id }, path);
   }

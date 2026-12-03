@@ -1,11 +1,12 @@
+import { NbtPath } from "./nbt/path";
+import { Path } from "./paths";
 import { describe, it, expect } from "vitest";
 import { renderValue } from "../ir/lower/render";
 import { v26_3 } from "../../versions/profiles";
 import { Item, ItemPredicateArg } from "./item";
 import { ItemData } from "./item-data";
 import { ItemModel } from "./item-model";
-import { Byte, NbtPath } from "./nbt";
-import { Path } from "./paths";
+import { Byte } from "./nbt";
 import { Slot } from "./enums";
 import { Enchantment, MobEffect } from "./resource.generated";
 

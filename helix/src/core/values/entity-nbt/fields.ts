@@ -1,11 +1,12 @@
 // Field specs: how one camelCase field maps to SNBT keys, and on which versions.
-import { Byte, Double, Float } from "../nbt";
+import { Byte, Double, Float, Long, Short } from "../nbt";
 import type { NbtInput } from "../nbt";
 import type { ItemValue } from "../item";
 import type { BlockValue } from "../block";
 import type { TextComponent } from "../item/state";
 import { LoweredValue } from "../value";
 import type { EntityNbtSchema } from "./define";
+import type { StoreNumType } from "../../commands/execute/types";
 // The versions the schemas mention. Generated with them.
 import type { DV } from "../entity-versions.generated";
 
@@ -96,13 +97,42 @@ export class NestedNbt extends LoweredValue {
 }
 
 /** @internal */
-export const nested =
-  <F extends object>(schema: EntityNbtSchema<F>) =>
-  (value: F): NbtInput =>
-    new NestedNbt(
-      schema as unknown as Record<string, FieldSpec<never>>,
-      value as Record<string, unknown>,
-    );
+export const nested = <F extends object>(schema: EntityNbtSchema<F>) =>
+  // The schema rides on the encoder so typed paths can descend into it.
+  Object.assign(
+    (value: F): NbtInput =>
+      new NestedNbt(
+        schema as unknown as Record<string, FieldSpec<never>>,
+        value as Record<string, unknown>,
+      ),
+    { schema: schema as unknown as Record<string, FieldSpec<never>> },
+  );
+
+/**
+ * The schema a field nests into, if it is a typed compound.
+ * @internal
+ */
+export const nestedSchema = (
+  spec: FieldSpec<never>,
+): Record<string, FieldSpec<never>> | undefined =>
+  (spec.encode as { schema?: Record<string, FieldSpec<never>> } | undefined)
+    ?.schema;
+
+/**
+ * The number type a field holds: its own for a scalar, its elements' for a number list.
+ * @internal
+ */
+export function numOf(spec: FieldSpec<never>): StoreNumType | undefined {
+  // A type that changed with a rename has no single answer at build time.
+  if (spec.was?.encode && spec.was.encode !== spec.encode) return undefined;
+  const encode = spec.encode as unknown;
+  if (encode === Float || encode === asFloats) return "float";
+  if (encode === Double || encode === asDoubles) return "double";
+  if (encode === Byte) return "byte";
+  if (encode === Short) return "short";
+  if (encode === Long) return "long";
+  return undefined;
+}
 
 /**
  * A block as a `block_state` compound: `{Name, Properties}`, or `{id, properties}` from 26.3.

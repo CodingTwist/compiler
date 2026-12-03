@@ -2,7 +2,8 @@
 import type { VersionProfile } from "../../../../versions/profile";
 import type { FieldSpec } from "../../../values/entity-nbt";
 import { NestedNbt } from "../../../values/entity-nbt";
-import type { NbtInput } from "../../../values/nbt";
+import type { NbtInput, NbtPathValue } from "../../../values/nbt";
+import { renderParts } from "../../../values/nbt/path";
 import { atLeast } from "../since";
 
 const isCompound = (x: unknown): x is Record<string, NbtInput> =>
@@ -21,16 +22,26 @@ function merge(
   return into;
 }
 
+/** A field's NBT key on `version`, or undefined when the field doesn't exist there. */
+export function keyFor(
+  spec: FieldSpec<never>,
+  version: VersionProfile,
+): string | undefined {
+  if (spec.since !== undefined && !atLeast(version, spec.since)) return undefined;
+  if (spec.until !== undefined && atLeast(version, spec.until)) return undefined;
+  const old = spec.was !== undefined && !atLeast(version, spec.was.until);
+  return old ? spec.was!.key : spec.key;
+}
+
 /** One field's keys on `version`: none if it doesn't exist there. */
 function fieldNbt(
   spec: FieldSpec<never>,
   value: unknown,
   version: VersionProfile,
 ): Record<string, NbtInput> {
-  if (spec.since !== undefined && !atLeast(version, spec.since)) return {};
-  if (spec.until !== undefined && atLeast(version, spec.until)) return {};
+  const key = keyFor(spec, version);
+  if (key === undefined) return {};
   const old = spec.was !== undefined && !atLeast(version, spec.was.until);
-  const key = old ? spec.was!.key : spec.key;
   const encode = old ? (spec.was!.encode ?? spec.encode) : spec.encode;
   const out = encode ? encode(value as never) : (value as NbtInput);
   // A nested compound is resolved here so sibling fields can merge into it.
@@ -55,4 +66,17 @@ export function renderFields(
     merge(out, fieldNbt(spec, value, version));
   }
   return out;
+}
+
+/** `path` on `version`, with each schema field's key for that version. */
+export function renderPath(path: NbtPathValue, version: VersionProfile): string {
+  return renderParts(path.parts, (spec) => {
+    const key = keyFor(spec, version);
+    if (key === undefined)
+      throw new Error(
+        `NBT field "${spec.key}" doesn't exist on ${version.id}` +
+          (spec.since ? ` (added in ${spec.since})` : ` (removed in ${spec.until})`),
+      );
+    return key;
+  });
 }

@@ -113,6 +113,7 @@ export class LootFunction {
   /**
    * `minecraft:copy_custom_data` from storage `id`: copies each `[from, to]` path into the
    * stack's `custom_data`. The only way to write a runtime value onto a player's item.
+   * @internal
    */
   static copyCustomData(
     id: Id,

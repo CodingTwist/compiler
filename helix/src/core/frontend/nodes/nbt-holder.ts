@@ -6,12 +6,16 @@ import {
   NbtTargetSpec,
 } from "../../commands/data_op";
 import type { ArgInput } from "../../values/value";
-import { Nbt, NbtPath } from "../../values";
+import { Nbt, NbtValue } from "../../values";
+import { NbtPath } from "../../values/nbt/path";
 import type { FunctionContext } from "../context";
 import { NbtRef } from "./nbt_ref";
 import { ItemListView } from "./data-view/items";
 import { NbtView } from "./data-view/view";
 import { RotationView, Vec3View } from "./data-view/vectors";
+import { dataView, schemaView, type DataView } from "./data-view/types";
+import type { NbtFactory } from "../../values/entity-nbt/define";
+import type { FieldSpec } from "../../values/entity-nbt/fields";
 import type { StoreNumType } from "../../commands/execute";
 import { emitInto } from "./item-slot";
 import { PosValue } from "../../values/pos";
@@ -40,32 +44,73 @@ export class NbtHolder {
     private readonly target: NbtTargetSpec,
   ) {}
 
-  /** A reference into this holder, for use as a copy source. */
-  at(path?: NbtPath): NbtRef {
-    return new NbtRef(this.target, opt(path));
+  /**
+   * This NBT's fields, named by an entity or block-entity factory:
+   *
+   *   display.data.as(ItemDisplay).transformation.translation.index(1).set(-2);
+   */
+  as<F>(factory: NbtFactory<F, unknown>): DataView<F> {
+    return schemaView<F>(
+      this.target,
+      NbtPath(""),
+      factory.schema as unknown as Record<string, FieldSpec<never>>,
+    );
   }
 
-  /** The item list at `path` (default `Items`), e.g. a container's contents. */
-  items(path: NbtPath = NbtPath("Items")): ItemListView {
-    return new ItemListView(this.target, path);
+  /**
+   * The fields of this NBT, typed by `T` but not checked against a schema. Prefer
+   * {@link as} when an entity or block-entity factory describes it.
+   */
+  fields<T extends object>(): DataView<T> {
+    return dataView<T>(this.target, NbtPath(""));
   }
 
-  /** The value at `path`, stored as `num` when it's a number. */
+  /** The whole NBT, as a copy source or macro arguments. */
+  at(): NbtRef {
+    return new NbtRef(this.target, undefined);
+  }
+
+  /**
+   * A reference into this holder at `path`.
+   * @internal
+   */
+  atPath(path: NbtPath): NbtRef {
+    return new NbtRef(this.target, path);
+  }
+
+  /** The container's `Items` list. */
+  items(): ItemListView {
+    return new ItemListView(this.target, NbtPath("Items"));
+  }
+
+  /**
+   * The value at `path`, stored as `num` when it's a number.
+   * @internal
+   */
   view(path: NbtPath, num?: StoreNumType): NbtView {
     return new NbtView(this.target, path, num);
   }
 
-  /** The 3-number list at `path` (like `Pos`), stored as `num`. */
+  /**
+   * The 3-number list at `path` (like `Pos`), stored as `num`.
+   * @internal
+   */
   vec3(path: NbtPath, num: StoreNumType): Vec3View {
     return new Vec3View(this.target, path, num);
   }
 
-  /** The yaw/pitch pair at `path` (like `Rotation`), stored as floats. */
+  /**
+   * The yaw/pitch pair at `path` (like `Rotation`), stored as floats.
+   * @internal
+   */
   rotation(path: NbtPath): RotationView {
     return new RotationView(this.target, path);
   }
 
-  /** `data get` - read a value (optionally scaled). */
+  /**
+   * `data get` - read a value (optionally scaled).
+   * @internal
+   */
   get(path?: NbtPath, scale?: number): void {
     emitInto(this.asCaller, "data").emit(
       new DataOpNode({
@@ -77,7 +122,10 @@ export class NbtHolder {
     );
   }
 
-  /** `data remove` - delete the value at a path. */
+  /**
+   * `data remove` - delete the value at a path.
+   * @internal
+   */
   remove(path: NbtPath): void {
     emitInto(this.asCaller, "data").emit(
       new DataOpNode({
@@ -88,8 +136,13 @@ export class NbtHolder {
     );
   }
 
-  /** `data merge` - merge a compound into the whole holder. */
-  mergeAll(value: Nbt): void {
+  /** `data merge` - merge a compound, or other NBT (a view or ref), into the whole holder. */
+  mergeAll(value: Nbt | NbtRef | NbtView): void {
+    if (!(value instanceof NbtValue)) {
+      // `{}` is the root compound: the only path `data modify` can merge other NBT into.
+      this.modify("merge", NbtPath("{}"), value instanceof NbtView ? value.ref() : value);
+      return;
+    }
     emitInto(this.asCaller, "data").emit(
       new DataOpNode({
         op: "mergeAll",
@@ -99,23 +152,38 @@ export class NbtHolder {
     );
   }
 
-  /** `data modify ... set` */
+  /**
+   * `data modify ... set`
+   * @internal
+   */
   set(path: NbtPath, source: DataSource): void {
     this.modify("set", path, source);
   }
-  /** `data modify ... merge` */
+  /**
+   * `data modify ... merge`
+   * @internal
+   */
   merge(path: NbtPath, source: DataSource): void {
     this.modify("merge", path, source);
   }
-  /** `data modify ... append` */
+  /**
+   * `data modify ... append`
+   * @internal
+   */
   append(path: NbtPath, source: DataSource): void {
     this.modify("append", path, source);
   }
-  /** `data modify ... prepend` */
+  /**
+   * `data modify ... prepend`
+   * @internal
+   */
   prepend(path: NbtPath, source: DataSource): void {
     this.modify("prepend", path, source);
   }
-  /** `data modify ... insert <index>` */
+  /**
+   * `data modify ... insert <index>`
+   * @internal
+   */
   insert(index: number, path: NbtPath, source: DataSource): void {
     this.modify("insert", path, source, index);
   }

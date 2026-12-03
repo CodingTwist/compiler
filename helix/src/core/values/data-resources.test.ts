@@ -1,3 +1,4 @@
+import { NbtPath } from "./nbt/path";
 import { describe, it, expect } from "vitest";
 import { Datapack } from "../ir/datapack";
 import { buildDatapack } from "../codegen/codegen";
@@ -11,7 +12,6 @@ import { RecipeDef, RecipeRef } from "./recipe";
 import { DataComponentType, Enchantment } from "./resource.generated";
 import { Id } from "./id";
 import { Storage } from "./storage";
-import { NbtPath } from "./nbt";
 import { NbtRef } from "../frontend/nodes/nbt_ref";
 import { text } from "../frontend/nodes/text";
 import { renderValue } from "../ir/lower/render";

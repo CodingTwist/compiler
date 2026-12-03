@@ -1,6 +1,7 @@
 // NBT paths (`Inventory[0].id`).
 import { CommandValue } from "../value";
 import { NbtNum } from "./numbers";
+import type { FieldSpec } from "../entity-nbt/fields";
 
 /** A value in a path filter or item-model match: primitives, typed numbers, lists and compounds. */
 export type PlainNbt =
@@ -28,47 +29,88 @@ export function plainSnbt(nbt: PlainNbt): string {
 }
 
 /**
- * An NBT path (`nbt_path`), rendered verbatim:
+ * One piece of a path: literal text (with its own `.`/`[...]`), or a schema field whose key
+ * the IR picks per version.
+ * @internal
+ */
+export type PathPart = string | FieldSpec<never>;
+
+/**
+ * An NBT path (`nbt_path`), such as `Inventory[0].id`.
  *
- *   NbtPath("Inventory[0].id")  -> "Inventory[0].id"
+ * Authors get one from a typed view (`sel.data.as(Entity).pos`), never from a string.
  */
 export class NbtPathValue implements CommandValue {
-  constructor(private readonly path: string) {}
-  render(): string {
-    return this.path;
+  /** @internal */
+  readonly parts: readonly PathPart[];
+  /** @internal */
+  constructor(path: string | readonly PathPart[]) {
+    this.parts = typeof path === "string" ? (path ? [path] : []) : path;
   }
 
-  /** Indexes into a list: `Path.Entity.Pos.index(1)` -> `Pos[1]`. Returns a new path. */
+  /** The path with each field's modern key. Commands render it per version instead. */
+  render(): string {
+    return renderParts(this.parts, (spec) => spec.key);
+  }
+
+  private with(part: PathPart): NbtPathValue {
+    return new NbtPathValue([...this.parts, part]);
+  }
+
+  /** Indexes into a list: `Pos` -> `Pos[1]`. Returns a new path. */
   index(i: number): NbtPathValue {
-    return new NbtPathValue(`${this.path}[${i}]`);
+    return this.with(`[${i}]`);
   }
 
   /** Descend into a compound tag: `Path.Player.abilities.child("mayfly")`. Quotes keys like `minecraft:custom_data`. */
   child(name: string): NbtPathValue {
-    return new NbtPathValue(
-      this.path ? `${this.path}.${key(name)}` : key(name),
-    );
+    return this.with(this.parts.length ? `.${key(name)}` : key(name));
   }
 
-  /** The list elements that match `filter`: `NbtPath("Items").where({ Slot: Byte(3) })` -> `Items[{Slot:3b}]`. */
+  /**
+   * Descend into a schema field, whose key can differ by version.
+   * @internal
+   */
+  childField(spec: FieldSpec<never>): NbtPathValue {
+    return this.with(spec);
+  }
+
+  /** The list elements that match `filter`: `Items` with `{ Slot: Byte(3) }` -> `Items[{Slot:3b}]`. */
   where(filter: { [key: string]: PlainNbt }): NbtPathValue {
-    return new NbtPathValue(`${this.path}[${plainSnbt(filter)}]`);
+    return this.with(`[${plainSnbt(filter)}]`);
   }
 
   /** Every element of the list: `Items[]`. */
   all(): NbtPathValue {
-    return new NbtPathValue(`${this.path}[]`);
+    return this.with("[]");
   }
 
   /** Whether this path is `other` or inside it: `Pos[1]` is within `Pos`. */
   within(other: NbtPathValue): boolean {
-    const rest = this.path.slice(other.path.length);
-    return (
-      this.path.startsWith(other.path) && (rest === "" || /^[.[{]/.test(rest))
-    );
+    const path = this.render();
+    const prefix = other.render();
+    const rest = path.slice(prefix.length);
+    return path.startsWith(prefix) && (rest === "" || /^[.[{]/.test(rest));
   }
 }
 
+/**
+ * Joins path parts, asking `keyOf` for each field's key.
+ * @internal
+ */
+export function renderParts(
+  parts: readonly PathPart[],
+  keyOf: (spec: FieldSpec<never>) => string,
+): string {
+  let out = "";
+  for (const part of parts) {
+    if (typeof part === "string") out += part;
+    else out += (out ? "." : "") + key(keyOf(part));
+  }
+  return out;
+}
+
+/** An NBT path, such as `Inventory[0].id`; authors reach one through a typed view. */
 export type NbtPath = NbtPathValue;
-/** An NBT path, e.g. `NbtPath("Inventory[0].id")`. `Path.Entity.*` has typed ones. */
+/** An NBT path from a string; exported only through `helix/internal`. */
 export const NbtPath = (path: string): NbtPathValue => new NbtPathValue(path);

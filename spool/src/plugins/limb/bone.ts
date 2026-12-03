@@ -5,31 +5,40 @@ import {
   EntityType,
   Float,
   Nbt,
-  NbtPath,
   Range,
   Relation,
   Selector,
+  StorageData,
   Unit,
   math,
 } from "@helix-mc/helix";
 import type {
   FunctionContext,
+  ListView,
   Score,
   ScoreVec3,
-  Storage,
 } from "@helix-mc/helix";
 import type { LimbState } from "./state";
 
+/** One bone's stored display NBT, merged onto it whole. */
+export interface BoneFrame {
+  transformation: { translation: number[]; left_rotation: number[] };
+  start_interpolation: number;
+}
+
+/** The solved bone frames, by bone key. */
+const frames = (state: LimbState) =>
+  StorageData<Record<string, BoneFrame>>(state.frames);
+
 /**
- * Writes the turn that points +z along `direction` into the `left_rotation` list at `path` in `storage`.
+ * Writes the turn that points +z along `direction` into the `left_rotation` list `rotation`.
  *
  * The shortest turn: axis +z x d, with |d| + d.z for the half angle, normalised. `scratch` holds working values.
  * The list must already hold four floats.
  */
 export function aimRotation(
   asRoot: FunctionContext,
-  storage: Storage,
-  path: string,
+  rotation: ListView<number>,
   direction: ScoreVec3,
   scratch: Score,
 ): void {
@@ -44,24 +53,17 @@ export function aimRotation(
         math`${direction.x} / ${length}`,
         math`${scratch} / ${length}`,
       ].forEach((part, i) =>
-        asRootAimed
-          .storage(storage)
-          .view(NbtPath(`${path}[${stored[i]}]`), "float")
-          .setResult(
-            (asStoring) =>
-              asStoring
-                .compute()
-                .defaultFloat(part.floatProvider, Unit.TEN_THOUSANDTHS),
-            { scale: 1 / Unit.TEN_THOUSANDTHS },
-          ),
+        rotation.index(stored[i]).setResult(
+          (asStoring) =>
+            asStoring
+              .compute()
+              .defaultFloat(part.floatProvider, Unit.TEN_THOUSANDTHS),
+          { type: "float", scale: 1 / Unit.TEN_THOUSANDTHS },
+        ),
       );
     })
     // Pointing straight down -z, or no length at all: half a turn about y.
-    .else((asRootDown) =>
-      asRootDown
-        .storage(storage)
-        .set(NbtPath(path), Nbt([0, 1, 0, 0].map(Float))),
-    );
+    .else(() => rotation.set([0, 1, 0, 0].map(Float)));
 }
 
 /** The frames' initial value, so the stores into them keep their types. */
@@ -89,22 +91,13 @@ export function storeFrames(
   leg: number,
 ): void {
   state.opts.bones.forEach((_, bone) => {
-    const key = state.boneKey(leg, bone);
+    const frame = frames(state)[state.boneKey(leg, bone)].transformation;
     const from = state.joints[bone];
     from.components.forEach((score, axis) =>
-      asRoot
-        .storage(state.frames)
-        .view(NbtPath(`${key}.transformation.translation[${axis}]`), "float")
-        .set(score),
+      frame.translation.index(axis).set(score, "float"),
     );
     math`${state.joints[bone + 1]} - ${from}`.into(state.direction, asRoot);
-    aimRotation(
-      asRoot,
-      state.frames,
-      `${key}.transformation.left_rotation`,
-      state.direction,
-      state.scratch,
-    );
+    aimRotation(asRoot, frame.left_rotation, state.direction, state.scratch);
   });
 }
 
@@ -127,13 +120,13 @@ export function summonBones(state: LimbState, asRoot: FunctionContext): void {
           tags: [fresh, state.boneTag(leg, bone)],
           teleportDuration: 2,
           interpolationDuration: 2,
-          transformation: Nbt({
-            left_rotation: [0, 0, 0, 1].map(Float),
-            right_rotation: [0, 0, 0, 1].map(Float),
-            translation: [0, 0, 0].map(Float),
+          transformation: {
+            leftRotation: [0, 0, 0, 1],
+            rightRotation: [0, 0, 0, 1],
+            translation: [0, 0, 0],
             // ponytail: the block's corner sits on the joint, so bones are off by half their width.
-            scale: [thickness, thickness, length].map(Float),
-          }),
+            scale: [thickness, thickness, length],
+          },
         }),
       ),
     ),
@@ -170,10 +163,7 @@ export function poseBones(state: LimbState, asRoot: FunctionContext): void {
         .on(Relation.PASSENGERS, asRoot.self.tag(state.boneTag(leg, bone)))
         // ponytail: one passenger scan per bone; one dispatch per passenger if legs get many bones.
         .run((asBone) =>
-          asBone.self.data.merge(
-            NbtPath("{}"),
-            asBone.storage(state.frames).at(NbtPath(state.boneKey(leg, bone))),
-          ),
+          asBone.self.data.mergeAll(frames(state)[state.boneKey(leg, bone)]),
         ),
     ),
   );

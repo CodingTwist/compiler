@@ -5,7 +5,11 @@ import { DataBuilder } from "./builders";
 
 declare module "../../frontend/context" {
   interface FunctionContext {
-    /** `data` - pick a sub-command: `.get()`, `.merge()`, `.modify()`, `.remove()`. */
+    /**
+     * `data` - pick a sub-command: `.get()`, `.merge()`, `.modify()`, `.remove()`.
+     * Authors use typed views instead: `sel.data.as(Factory)`, `StorageData<T>(id)`.
+     * @internal
+     */
     data(): DataBuilder;
   }
 }

@@ -1,12 +1,10 @@
 import {
   and,
   Block,
-  Byte,
   Detect,
   EntityType,
   Item,
   ItemEntity,
-  NbtPath,
   Pos,
   Range,
   ScoreTarget,
@@ -16,7 +14,7 @@ import {
 } from "@helix-mc/helix";
 import type { Datapack, FunctionContext } from "@helix-mc/helix";
 import type { GuiState } from "./context";
-import { barrelHost, VIEW } from "./host";
+import { barrelHost, out, VIEW } from "./host";
 import type { Layout } from "./layout";
 import type { BarrelEdit } from "./types";
 
@@ -51,7 +49,6 @@ export function buildBarrelEdit(
   const changed = shared.work.score(ScoreTarget("#changed"));
   // 1 while an item sits in `show`; the marker's own, since a barrel editor has no output to track.
   const held = shared.work.score(Selector.self());
-  const path = NbtPath("Items").where({ Slot: Byte(showAt) });
 
   const clear = () => {
     for (const sock of others) at(sock.at).replace(AIR());
@@ -70,7 +67,7 @@ export function buildBarrelEdit(
   // ponytail: saves every open tick; gate it on a change like the carried editor if benches get busy.
   const save = markerGroup.createFunction("save").build((asMarker) => {
     edit.save(asMarker, host);
-    host.remember(asMarker, path);
+    host.remember(showAt);
   });
 
   const viewer = VIEW.score(ScoreTarget("#viewer"));
@@ -127,11 +124,11 @@ export function buildBarrelEdit(
 
   return {
     run: (asMarker) => {
-      host.remember(asMarker, path, changed);
+      host.remember(showAt, changed);
       // An empty slot copies nothing, so it reads as unchanged; it's a change if something was there.
       asMarker.if(show.lacks(ANY()), () => {
         changed.assign(held);
-        Selector.self().data.remove(NbtPath("data.out"));
+        out().remove();
       });
       asMarker.if(and(changed.equal(1), held.equal(1)), () => leave.run());
       asMarker.if(and(changed.equal(1), show.has(accepts)), () => arrive.run());

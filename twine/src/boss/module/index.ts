@@ -2,7 +2,7 @@
  * The module a {@link BossBuilder} compiles to: phases on a state machine, abilities, a bossbar
  * and victory/defeat.
  */
-import { Path, Range, Detect } from "@helix-mc/helix";
+import { Range, Detect } from "@helix-mc/helix";
 import type { Datapack, FunctionContext, FunctionRef } from "@helix-mc/helix";
 import type { DatapackModule, ModuleScope } from "../../core/module.interface";
 import { StateMachine } from "../../state-machine";
@@ -79,7 +79,7 @@ export class BossModule extends BossAbilities implements DatapackModule {
     // The framework tag makes the mob findable later; `tagged` keeps the author's tags.
     asServer.summon(this.nbt.tagged(this.name), this.spawn);
     // Read max health from the mob itself, so it includes attribute modifiers.
-    this.score("max").set(this.boss.data.view(Path.Entity.Health));
+    this.score("max").set(this.boss.health.view);
     this.score("live").set(1);
     this.boss.forEach(() => this.enterFirst.run());
   }

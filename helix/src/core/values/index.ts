@@ -31,7 +31,7 @@ export * from "./effect";
 export * from "./attribute-modifier";
 export * from "./entities";
 export * from "./entities.generated";
-export * from "./paths";
+// `Path.*` constants are internal (`helix/internal`): authors reach fields through typed views.
 export * from "./function-tag";
 export * from "./time";
 export * from "./component";

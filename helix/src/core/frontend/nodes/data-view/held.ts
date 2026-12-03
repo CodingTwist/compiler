@@ -1,7 +1,8 @@
 import { Storage } from "../../../values/storage";
 import type { DataMatch, ItemDataSchema } from "../../../values/item-data";
 import { LootFunction } from "../../../values/loot-function";
-import { Byte, NbtPath } from "../../../values/nbt";
+import { Byte } from "../../../values/nbt";
+import { NbtPath } from "../../../values/nbt/path";
 import { PosValue, type Pos } from "../../../values/pos";
 import { Path, type EquipmentSlot } from "../../../values/paths";
 import { Slot, type ItemSlot } from "../../../values/enums";
@@ -173,7 +174,7 @@ export class HeldData<T extends object> extends ItemSlotRef {
       this.who instanceof PosValue ? asAmbient.block(this.who) : this.who.data;
     scratch.set(
       ROOT,
-      holder.at(
+      holder.atPath(
         this.itemPath().child("components").child("minecraft:custom_data"),
       ),
     );

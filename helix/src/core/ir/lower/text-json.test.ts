@@ -1,10 +1,11 @@
+import { NbtPath } from "../../values/nbt/path";
 import { Storage } from "../../values/storage";
 import { describe, expect, it } from "vitest";
 import { Component } from "../../values/component";
 import { text } from "../../frontend/nodes/text";
 import { Color } from "../../values/enums";
 import { componentString } from "./text-json";
-import { click, Datapack, Dialog, Id, NbtPath, Selector } from "../../../index";
+import { click, Datapack, Dialog, Id, Selector } from "../../../index";
 import { buildDatapack } from "../../codegen/codegen";
 import { v1_20_4, v26_3 } from "../../../versions/profiles";
 
@@ -41,7 +42,7 @@ describe("nbt components", () => {
       Selector.allPlayers().sendMessage(
         asCaller
           .storage(new Storage("t:out"))
-          .at(NbtPath("story[]"))
+          .atPath(NbtPath("story[]"))
           .interpret()
           .separator(text("")),
       ),

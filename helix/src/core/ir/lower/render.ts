@@ -9,6 +9,8 @@ import { SlottedStack } from "../../values/block-entity-nbt";
 import { blockString } from "./block";
 import { toSnbt } from "./nbt/snbt";
 import { lowerNbt } from "./nbt/values";
+import { renderPath } from "./nbt/fields";
+import { NbtPathValue } from "../../values/nbt";
 import { itemPredicateArg, itemStack, toStackNbt } from "./item/forms";
 import { ParticleOptionsValue } from "../../values/particle";
 import { particleString } from "./particle";
@@ -39,6 +41,7 @@ export function renderValue(
   if (x instanceof ItemPredicateArg) return itemPredicateArg(x.item, version);
   if (x instanceof BlockValue) return blockString(x, version);
   if (x instanceof SlottedStack) return slottedStack(x, version);
+  if (x instanceof NbtPathValue) return renderPath(x, version);
   const nbt = x instanceof LoweredValue ? lowerNbt(x, version) : undefined;
   if (nbt !== undefined) return toSnbt(nbt, version);
   if (x instanceof ProviderBase) return providerText(x, version);

@@ -7,12 +7,15 @@ import { ScoreVec3 } from "./vec";
 import { ScoreTarget } from "../../../values/score_target";
 import { Selector } from "../selector";
 import { Id } from "../../../values/id";
-import { NbtPath } from "../../../values/nbt";
 import "../../../commands";
+import { StorageData } from "../data-view/types";
 
 /** Build one function body and return its rendered command lines. */
 function emit(
-  build: (vec: (prefix: string) => ScoreVec3, sc: (label: string) => any) => void,
+  build: (
+    vec: (prefix: string) => ScoreVec3,
+    sc: (label: string) => any,
+  ) => void,
 ): string {
   const dp = new Datapack("test", v1_21_4);
   const work = new Objective("work");
@@ -98,7 +101,8 @@ describe("ScoreVec3", () => {
 
   it("reads a 3-element storage list into the components", () => {
     const out = emit((vec) => {
-      vec("k").readStorage(new Storage("test:temp"), NbtPath("vec_k"), 100000);
+      const temp = StorageData<{ vec_k: number[] }>(new Storage("test:temp"));
+      vec("k").set(temp.vec_k, { scale: 100000 });
     });
     expect(out).toContain(
       "execute store result score #k_y work run data get storage test:temp vec_k[1] 100000",

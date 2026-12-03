@@ -4,7 +4,6 @@ import { v1_21_4 } from "../../../versions/profiles";
 import { Objective } from "./objective";
 import { Fixed } from "./fixed";
 import { ScoreTarget } from "../../values/score_target";
-import { NbtPath } from "../../values/nbt";
 import { Selector } from "./selector";
 
 /** Build one function body and return its rendered command lines. */
@@ -21,12 +20,7 @@ describe("Fixed", () => {
   it("reads and stores entity NBT at its own scale", () => {
     const out = emit((sc) => {
       const y = new Fixed(sc("y"), 1000);
-      y.read(Selector.self(), NbtPath("Pos[1]")).store(
-        Selector.self(),
-        NbtPath("Motion[1]"),
-        "double",
-        2,
-      );
+      y.read(Selector.self().pos.y).store(Selector.self().motion.y, "double", 2);
     });
     expect(out).toContain(
       "execute store result score #y work run data get entity @s Pos[1] 1000",
@@ -56,7 +50,9 @@ describe("Fixed", () => {
     });
     // the *= scale must come before the /= divisor (this is the anti-truncation order)
     const lines = out.split("\n");
-    const mul = lines.findIndex((line) => line.includes("#frac work *= #scale work"));
+    const mul = lines.findIndex((line) =>
+      line.includes("#frac work *= #scale work"),
+    );
     const div = lines.findIndex((line) =>
       line.includes("#frac work /= #dist_sq work"),
     );

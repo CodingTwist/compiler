@@ -13,7 +13,16 @@ import type { FunctionRef } from "../../function_ref";
 import type { Detector } from "../../frontend/detect";
 import { notePlumbing } from "../../debug/sources";
 import { ExecuteAim } from "./aim";
-import type { BossbarField, PredicateLike, StoreNumType } from "./types";
+import type { BossbarField, Cond, PredicateLike, StoreMode, StoreNumType } from "./types";
+import type { NbtView } from "../../frontend/nodes/data-view/view";
+
+/** How a `store` into NBT writes its number. */
+export interface StoreOpts {
+  /** NBT number type. Defaults to the view's own type, else int. */
+  type?: StoreNumType;
+  /** Factor on the stored result. Default 1. */
+  scale?: number;
+}
 import { asItem, type ItemLike } from "../../values/item/like";
 
 /** Clause kinds `ctx.if` covers, so a chain of just one of them is plumbing. */
@@ -128,29 +137,84 @@ export class ExecuteBuilder extends ExecuteAim {
   /**
    * `if data entity <sel> <path>`: passes when `path` matches anything on the entity. Unlike
    * `data get`, it passes when the path matches several elements.
+   * @internal
    */
   ifEntityData(sel: Selector, path: NbtPath): this {
     return this.push({ kind: "entityData", mode: "if", sel, path });
   }
-  /** Passes when `path` matches nothing on the entity. */
+  /**
+   * Passes when `path` matches nothing on the entity.
+   * @internal
+   */
   unlessEntityData(sel: Selector, path: NbtPath): this {
     return this.push({ kind: "entityData", mode: "unless", sel, path });
   }
-  /** `if data storage <id> <path>`: passes when `path` matches anything in the storage. */
+  /**
+   * `if data storage <id> <path>`: passes when `path` matches anything in the storage.
+   * @internal
+   */
   ifStorageData(id: Storage, path: NbtPath): this {
     return this.push({ kind: "storageData", mode: "if", id, path });
   }
-  /** Passes when `path` matches nothing in the storage. */
+  /**
+   * Passes when `path` matches nothing in the storage.
+   * @internal
+   */
   unlessStorageData(id: Storage, path: NbtPath): this {
     return this.push({ kind: "storageData", mode: "unless", id, path });
   }
-  /** `if data block <pos> <path>`: passes when `path` matches anything in the block entity. */
+  /**
+   * `if data block <pos> <path>`: passes when `path` matches anything in the block entity.
+   * @internal
+   */
   ifBlockData(pos: Pos, path: NbtPath): this {
     return this.push({ kind: "blockData", mode: "if", pos, path });
   }
-  /** Passes when `path` matches nothing in the block entity. */
+  /**
+   * Passes when `path` matches nothing in the block entity.
+   * @internal
+   */
   unlessBlockData(pos: Pos, path: NbtPath): this {
     return this.push({ kind: "blockData", mode: "unless", pos, path });
+  }
+  /** Passes when `view` matches anything: `if data ...`. Unlike `data get`, several matches pass too. */
+  ifData(view: NbtView): this {
+    return this.dataCheck("if", view);
+  }
+  /** Passes when `view` matches nothing. */
+  unlessData(view: NbtView): this {
+    return this.dataCheck("unless", view);
+  }
+  private dataCheck(mode: Cond, view: NbtView): this {
+    const { kind, locator } = view.target;
+    const path = view.path;
+    if (kind === "entity")
+      return this.push({ kind: "entityData", mode, sel: locator as Selector, path });
+    if (kind === "storage")
+      return this.push({ kind: "storageData", mode, id: locator as Storage, path });
+    return this.push({ kind: "blockData", mode, pos: locator as Pos, path });
+  }
+  /**
+   * Stores the command's result in `view`, as its own number type (else an int) times `scale`.
+   * `scale` turns an integer result into the fractional value the field needs.
+   */
+  storeResult(view: NbtView, opts: StoreOpts = {}): this {
+    return this.storeData("result", view, opts);
+  }
+  /** Stores 1 or 0 for success in `view`. */
+  storeSuccess(view: NbtView, opts: StoreOpts = {}): this {
+    return this.storeData("success", view, opts);
+  }
+  private storeData(mode: StoreMode, view: NbtView, opts: StoreOpts): this {
+    const { kind, locator } = view.target;
+    const path = view.path;
+    const type = opts.type ?? view.num ?? "int";
+    const scale = opts.scale ?? 1;
+    if (kind === "entity")
+      return this.push({ kind: "storeEntity", mode, sel: locator as Selector, path, type, scale });
+    if (kind === "storage")
+      return this.push({ kind: "storeStorage", mode, id: locator as Storage, path, type, scale });
+    return this.push({ kind: "storeBlock", mode, pos: locator as Pos, path, type, scale });
   }
   /** `if dimension <dim>` - the execution position is in `dim`. */
   ifDimension(dim: Id): this {
@@ -180,6 +244,7 @@ export class ExecuteBuilder extends ExecuteAim {
    * `store <result|success> entity <sel> <path> <type> <scale>`: writes straight into
    * entity NBT.
    * `scale` turns an integer score into the fractional value the field needs.
+   * @internal
    */
   storeResultEntity(
     sel: Selector,
@@ -196,7 +261,10 @@ export class ExecuteBuilder extends ExecuteAim {
       scale,
     });
   }
-  /** Like {@link storeResultEntity}, but stores 1 or 0 for success. */
+  /**
+   * Like {@link storeResultEntity}, but stores 1 or 0 for success.
+   * @internal
+   */
   storeSuccessEntity(
     sel: Selector,
     path: NbtPath,
@@ -212,7 +280,10 @@ export class ExecuteBuilder extends ExecuteAim {
       scale,
     });
   }
-  /** Stores the result in storage `id` at `path`, as `type` times `scale`. */
+  /**
+   * Stores the result in storage `id` at `path`, as `type` times `scale`.
+   * @internal
+   */
   storeResultStorage(
     id: Storage,
     path: NbtPath,
@@ -228,7 +299,10 @@ export class ExecuteBuilder extends ExecuteAim {
       scale,
     });
   }
-  /** `store result block <pos> <path> <type> <scale>`: writes into a block entity's NBT. */
+  /**
+   * `store result block <pos> <path> <type> <scale>`: writes into a block entity's NBT.
+   * @internal
+   */
   storeResultBlock(
     pos: Pos,
     path: NbtPath,
@@ -244,7 +318,10 @@ export class ExecuteBuilder extends ExecuteAim {
       scale,
     });
   }
-  /** Like {@link storeResultBlock}, but stores 1 or 0 for success. */
+  /**
+   * Like {@link storeResultBlock}, but stores 1 or 0 for success.
+   * @internal
+   */
   storeSuccessBlock(
     pos: Pos,
     path: NbtPath,
@@ -260,7 +337,10 @@ export class ExecuteBuilder extends ExecuteAim {
       scale,
     });
   }
-  /** Stores 1 or 0 for success in storage `id` at `path`. */
+  /**
+   * Stores 1 or 0 for success in storage `id` at `path`.
+   * @internal
+   */
   storeSuccessStorage(
     id: Storage,
     path: NbtPath,

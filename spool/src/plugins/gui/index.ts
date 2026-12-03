@@ -32,7 +32,6 @@ import {
   Block,
   Datapack,
   EntityAnchor,
-  Float,
   Item,
   ItemDisplay,
   Marker,
@@ -184,12 +183,12 @@ function defineGui<K extends string>(
     ...(spec.look && { item: Item.BARREL.model(spec.look).stackNbt() }),
     itemDisplay: "none",
     tags: [skinTag],
-    transformation: Nbt({
-      left_rotation: [0, 0, 0, 1].map(Float),
-      right_rotation: [0, 0, 0, 1].map(Float),
-      translation: [0, -1, 0].map(Float),
-      scale: [1.002, 1.002, 1.002].map(Float),
-    }),
+    transformation: {
+      leftRotation: [0, 0, 0, 1],
+      rightRotation: [0, 0, 0, 1],
+      translation: [0, -1, 0],
+      scale: [1.002, 1.002, 1.002],
+    },
   });
   const toItems = (bySlot: Record<number, Item>) =>
     Object.entries(bySlot).map(([slot, item]) => ({

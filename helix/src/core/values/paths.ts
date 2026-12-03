@@ -4,7 +4,7 @@
 //   asCaller.block(here).remove(NbtPath("Items[0]"))  // free path, wrapped explicitly
 //
 // Some keys were renamed across versions (e.g. ActiveEffects -> active_effects in 1.20.5+).
-import { NbtPath } from "./nbt";
+import { NbtPath } from "./nbt/path";
 import { Slot } from "./enums";
 
 /** Equipment slots a player's NBT stores by name. */

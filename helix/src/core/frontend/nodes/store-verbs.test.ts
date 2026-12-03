@@ -1,3 +1,4 @@
+import { NbtPath } from "../../values/nbt/path";
 import { describe, it, expect } from "vitest";
 import {
   Bossbar,
@@ -7,7 +8,6 @@ import {
   Datapack,
   Detect,
   Id,
-  NbtPath,
   Range,
   Relation,
   ScoreTarget,

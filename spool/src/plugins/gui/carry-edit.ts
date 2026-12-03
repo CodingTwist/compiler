@@ -3,7 +3,7 @@ import {
   not,
   Item,
   LootFunction,
-  NbtPath,
+  Marker,
   Objective,
   Range,
   Relation,
@@ -11,6 +11,7 @@ import {
   Selector,
   Slot,
   Storage,
+  StorageData,
   Trigger,
   Detect,
 } from "@helix-mc/helix";
@@ -19,6 +20,7 @@ import type {
   FunctionContext,
   FunctionRef,
   ItemSlot,
+  StoredStack,
 } from "@helix-mc/helix";
 import { ejectVia } from "./eject";
 import type { GuiState } from "./context";
@@ -98,15 +100,13 @@ export function buildEdit(
   // Saving reads the cart's NBT, so it runs only when the cart's items changed. Tidying runs here
   // too: it only finds work after a change, and skipping it saves most of an idle tick.
   // The last synced items live on the cart's own marker, so carts never compare against each other.
-  const snap = NbtPath(id);
-  const items = NbtPath("data.items");
-  const copy = (asCart: FunctionContext) =>
-    asCart.storage(SNAP).set(snap, Selector.self().data.at(NbtPath("Items")));
-  const keep = (asMarker: FunctionContext) =>
-    Selector.self().data.set(items, asMarker.storage(SNAP).at(snap));
+  const snap = () => StorageData<Record<string, StoredStack[]>>(SNAP)[id];
+  const copy = () => snap().set(Selector.self().data.items());
+  const keep = () =>
+    Selector.self().data.as(Marker).data.child("items").set(snap());
   const snapshot = (asCart: FunctionContext) => {
-    copy(asCart);
-    asCart.self.on(Relation.PASSENGERS, (asMarker) => keep(asMarker));
+    copy();
+    asCart.self.on(Relation.PASSENGERS, () => keep());
   };
   const dirty = shared.work.score(ScoreTarget("#dirty"));
   const load = cartGroup.createFunction("load").build((asCart) => {
@@ -124,10 +124,8 @@ export function buildEdit(
     snapshot(asCart);
   });
   const check = cartGroup.createFunction("check").build((asCart) => {
-    copy(asCart);
-    dirty.setSuccess(() =>
-      Selector.self().on(Relation.PASSENGERS, (asMarker) => keep(asMarker)),
-    );
+    copy();
+    dirty.setSuccess(() => Selector.self().on(Relation.PASSENGERS, () => keep()));
     asCart.if(Detect.score(dirty, Range.exactly(1)), () => save.run());
   });
   // Reading the cart's NBT costs over a millisecond, so it only runs after a cheap sign of change:

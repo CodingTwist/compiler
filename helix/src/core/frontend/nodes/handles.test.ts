@@ -1,3 +1,4 @@
+import { NbtPath } from "../../values/nbt/path";
 import { describe, expect, it } from "vitest";
 import {
   Advancement,
@@ -15,7 +16,6 @@ import {
   Color,
   DamageType,
   Nbt,
-  NbtPath,
   SoundEvent,
   SoundSource,
   v26_3,
@@ -51,7 +51,9 @@ describe("selector handles", () => {
       asCaller.if(asCaller.self.advancements.has(Advancement("t:a")), () =>
         asCaller.self.advancements.revoke(Advancement("t:a")),
       );
-      asCaller.if(asCaller.self.team.is(Team.of("red")), () => asCaller.self.team.leave());
+      asCaller.if(asCaller.self.team.is(Team.of("red")), () =>
+        asCaller.self.team.leave(),
+      );
     });
     dp.report();
     const text = [...dp.files.values()].join("\n");
@@ -143,12 +145,16 @@ describe("selector handles", () => {
   it("declares teams at load", () => {
     const dp = new Datapack("t", v26_3);
     const red = dp.team("red", { color: Color.RED, collision: "never" });
-    expect(dp.team("red", { color: Color.RED, collision: "never" })).toEqual(red);
+    expect(dp.team("red", { color: Color.RED, collision: "never" })).toEqual(
+      red,
+    );
     expect(() => dp.team("red")).toThrow();
     dp.public("f").build((asCaller) => asCaller.self.team.join(red));
     dp.report();
     const text = [...dp.files.values()].join("\n");
-    expect(text).toContain("team add red\nteam modify red color red\nteam modify red collisionRule never");
+    expect(text).toContain(
+      "team add red\nteam modify red color red\nteam modify red collisionRule never",
+    );
     expect(text).toContain("team join red @s");
   });
 

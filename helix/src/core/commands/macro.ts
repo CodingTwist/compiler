@@ -8,7 +8,8 @@ import { CodegenContext, CommandHandler } from "../ir/commandhandler";
 import { buildTokens, lit, arg, renderArg } from "../ir/command-builder";
 import { callLine } from "../ir/line-info";
 import { FunctionContext } from "../frontend/context";
-import { Nbt, NbtPath, NbtValue, type NbtInput } from "../values/nbt";
+import { Nbt, NbtValue, type NbtInput } from "../values/nbt";
+import { NbtPath } from "../values/nbt/path";
 import { NbtRef } from "../frontend/nodes/nbt_ref";
 // Type-only, or it would close the command-file import cycle.
 import type { MacroFn } from "../function_ref";
@@ -116,5 +117,5 @@ export function invokeMacro(
       )
       .run((asCallerStoring) => void score.get(asCallerStoring));
   }
-  asCaller.emit(new MacroCallNode(name, staging.at(NbtPath("args"))));
+  asCaller.emit(new MacroCallNode(name, staging.atPath(NbtPath("args"))));
 }

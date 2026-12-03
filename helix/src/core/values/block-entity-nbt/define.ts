@@ -1,6 +1,7 @@
 // `defineBlockEntityNbt`: a typed block-entity NBT factory from a field schema.
 import { BlockEntityNbtValue } from "./value";
 import type { FieldSpec } from "./fields";
+import type { NbtFactory } from "../entity-nbt/define";
 
 /** One {@link FieldSpec} per author-facing field of `F`. */
 export type BlockEntityNbtSchema<F> = {
@@ -25,18 +26,19 @@ export interface IdentifiedBlockEntityNbt extends BlockEntityNbtValue {
 export function defineBlockEntityNbt<F extends object>(
   schema: BlockEntityNbtSchema<F>,
   blockEntityType: string,
-): (fields: F) => IdentifiedBlockEntityNbt;
+): NbtFactory<F, IdentifiedBlockEntityNbt>;
 export function defineBlockEntityNbt<F extends object>(
   schema: BlockEntityNbtSchema<F>,
-): (fields: F) => BlockEntityNbtValue;
+): NbtFactory<F, BlockEntityNbtValue>;
 export function defineBlockEntityNbt<F extends object>(
   schema: BlockEntityNbtSchema<F>,
   blockEntityType?: string,
-): (fields: F) => BlockEntityNbtValue {
-  return (fields) =>
+): NbtFactory<F, BlockEntityNbtValue> {
+  const build = (fields: F) =>
     new BlockEntityNbtValue(
       schema as unknown as Record<string, FieldSpec<never>>,
       fields as Record<string, unknown>,
       blockEntityType,
     );
+  return Object.assign(build, { schema });
 }

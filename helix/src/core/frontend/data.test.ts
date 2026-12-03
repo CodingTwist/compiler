@@ -1,3 +1,4 @@
+import { NbtPath } from "../values/nbt/path";
 import { describe, it, expect } from "vitest";
 import { Datapack } from "../ir/datapack";
 import { buildDatapack } from "../codegen/codegen";
@@ -37,9 +38,9 @@ describe("data facade (code-first NBT holders)", () => {
       const state = asCaller.storage(new Storage("example:state"));
       const self = Selector.self().data;
       state.set("wins", Nbt(0));
-      state.merge("players", self.at("SelectedItem"));
-      state.append("log", self.at("CustomName").slice(0, 10));
-      state.insert(0, "queue", self.at("Held"));
+      state.merge("players", self.atPath(NbtPath("SelectedItem")));
+      state.append("log", self.atPath(NbtPath("CustomName")).slice(0, 10));
+      state.insert(0, "queue", self.atPath(NbtPath("Held")));
     });
     expect(out).toEqual([
       "data modify storage example:state wins set value 0",

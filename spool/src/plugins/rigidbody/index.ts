@@ -123,7 +123,7 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
     state.fn.solvePass.run();
     collidePairs(state, tuning, asBody);
     resolvePenetration(state, tuning, asBody);
-    render(state, asBody);
+    render(state);
     checkSleep(state, tuning.sleepBelow, asBody);
   });
 

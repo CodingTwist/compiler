@@ -1,9 +1,7 @@
 // Spawning bodies and pushing them.
 import {
   EntityType,
-  Float,
   ItemDisplay,
-  Nbt,
   Pos,
   Range,
   Selector,
@@ -49,12 +47,12 @@ export function spawnBody(
       tags: ["rb.body", "rb.new", ...(options.tags ?? [])],
       teleportDuration: 1,
       interpolationDuration: 1,
-      transformation: Nbt({
-        left_rotation: [x, y, z, real].map(Float),
-        right_rotation: [0, 0, 0, 1].map(Float),
-        translation: [0, 0, 0].map(Float),
-        scale: [size, size, size].map(Float),
-      }),
+      transformation: {
+        leftRotation: [x, y, z, real],
+        rightRotation: [0, 0, 0, 1],
+        translation: [0, 0, 0],
+        scale: [size, size, size],
+      },
     }),
     Pos.here(),
   );

@@ -13,10 +13,9 @@ import {
   Double,
   Marker,
   Nbt,
-  NbtPath,
-  Path,
   Pos,
   Selector,
+  StorageData,
   Detect,
 } from "@helix-mc/helix";
 import type { FunctionContext, ScoreVec3 } from "@helix-mc/helix";
@@ -39,7 +38,6 @@ export interface Locator {
 
 const UUID = "6c6f63-0-0-0-1";
 const UUID_INTS: [number, number, number, number] = [0x6c6f63, 0, 0, 1];
-const BUFFER = NbtPath("pos");
 
 const locators = new WeakMap<Datapack, Locator>();
 
@@ -57,6 +55,8 @@ export function locator(dp: Datapack): Locator {
         .storage(storage)
         .mergeAll(Nbt({ pos: [Double(0), Double(0), Double(0)] })),
     );
+  /** Where `moveTo` assembles the position before one write to the marker. */
+  const buffer = () => StorageData<{ pos: number[] }>(storage).pos;
   const selector = () => Selector.uuid(UUID);
   const loc: Locator = {
     selector,
@@ -64,14 +64,11 @@ export function locator(dp: Datapack): Locator {
       asCaller.if(Detect.noEntity(selector()), (asCallerNoMarker) =>
         asCallerNoMarker.summon(Marker({ uuid: UUID_INTS }), Pos.here()),
       ),
-    moveTo(asCaller, point) {
+    moveTo(_asCaller, point) {
       point.components.forEach((score, axis) =>
-        asCaller.storage(storage).view(BUFFER.index(axis), "double").set(score),
+        buffer().index(axis).set(score, "double"),
       );
-      selector().data.set(
-        Path.Entity.Pos,
-        asCaller.storage(storage).at(BUFFER),
-      );
+      selector().pos.list.set(buffer());
     },
     toEyes: (asCaller) =>
       asCaller

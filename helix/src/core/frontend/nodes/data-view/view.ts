@@ -4,7 +4,17 @@ import { NbtHolder } from "../nbt-holder";
 import type { Detector } from "../../detect";
 import type { DataSourceSpec, NbtTargetSpec } from "../../../commands/data_op";
 import { Range } from "../../../ir/node";
-import { NbtPath, NbtValue, Nbt, type NbtInput } from "../../../values/nbt";
+import {
+  Byte,
+  Double,
+  Float,
+  Long,
+  NbtPath,
+  NbtValue,
+  Nbt,
+  Short,
+  type NbtInput,
+} from "../../../values/nbt";
 import { NbtRef } from "../nbt_ref";
 import { Score } from "../score";
 import type { Selector } from "../selector";
@@ -146,7 +156,7 @@ export class NbtView {
       ).run((asCaller) => value.emitGet(asCaller, precision));
       return this;
     }
-    this.holder().set(this.path, source(value));
+    this.holder().set(this.path, source(typed(value, this.num)));
     return this;
   }
 
@@ -253,6 +263,23 @@ export function fields<V extends NbtView>(
 
 /** A view class made from a holder and a path. @internal */
 export type FieldCtor = new (target: NbtTargetSpec, path: NbtPath) => NbtView;
+
+const NUMBERS: Partial<Record<StoreNumType, (value: number) => NbtInput>> = {
+  byte: Byte,
+  short: Short,
+  long: Long,
+  float: Float,
+  double: Double,
+};
+
+/** A plain number written as the view's number type, so a float field stays a float. */
+function typed(
+  value: NbtInput | NbtView,
+  num: StoreNumType | undefined,
+): NbtInput | NbtView {
+  const wrap = num && NUMBERS[num];
+  return typeof value === "number" && wrap ? wrap(value) : value;
+}
 
 /** A copy source for `data modify`. */
 export function source(

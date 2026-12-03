@@ -5,7 +5,6 @@ import {
   EntityType,
   Item,
   Marker,
-  NbtPath,
   Pos,
   Range,
   Relation,
@@ -229,7 +228,7 @@ export function buildCarry(
           sock.at,
           cartHost.slot(Slot.container(sock.at)).has(Item.ANY),
         );
-    Selector.self().data.remove(NbtPath("Items"));
+    Selector.self().data.items().remove();
     asCart.self.on(Relation.PASSENGERS, () => Selector.self().kill());
     Selector.self().kill();
   });

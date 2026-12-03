@@ -1,3 +1,4 @@
+import { NbtPath } from "../../values/nbt/path";
 import { describe, it, expect } from "vitest";
 import {
   Datapack,
@@ -5,7 +6,6 @@ import {
   ScoreTarget,
   Selector,
   Id,
-  NbtPath,
   Pos,
   Range,
   Block,
@@ -170,7 +170,9 @@ describe("ctx.execute() chain builder", () => {
   });
 
   it("swap emits the >< operator", () => {
-    const [line] = render((asCaller) => void dummyScore("#x").swap(dummyScore("#z"), asCaller));
+    const [line] = render(
+      (asCaller) => void dummyScore("#x").swap(dummyScore("#z"), asCaller),
+    );
     expect(line).toBe("scoreboard players operation #x d >< #z d");
   });
 

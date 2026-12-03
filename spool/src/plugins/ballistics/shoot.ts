@@ -1,6 +1,7 @@
 import {
-  Path,
+  Entity,
   Pos,
+  ProjectileBase,
   ScoreVec3,
   Selector,
   math,
@@ -65,7 +66,7 @@ export function shoot(
   // facing it. Projectiles measure both angles the opposite way to players.
   shot.rotation.yaw.set(yaw, { scale: -1 });
   shot.rotation.pitch.set(pitch, { scale: -1 });
-  shot.data.set(Path.Projectile.Owner, self.data.at(Path.Entity.UUID));
+  shot.data.as(ProjectileBase).owner.set(self.data.as(Entity).uuid);
   onShot?.(shot.copy(), asShooter);
   shot.tags.remove(tag);
 }

@@ -7,6 +7,11 @@ export type EntityNbtSchema<F> = {
   readonly [K in keyof F]-?: FieldSpec<NonNullable<F[K]>>;
 };
 
+/** A typed NBT factory that also carries its schema, so `holder.as(factory)` can name its fields. */
+export type NbtFactory<F, R> = ((fields: F) => R) & {
+  readonly schema: EntityNbtSchema<F>;
+};
+
 /** An {@link EntityNbtValue} whose schema named its entity, so `summon` can infer the type. */
 export interface IdentifiedEntityNbt extends EntityNbtValue {
   readonly entity: string;
@@ -24,18 +29,19 @@ export interface IdentifiedEntityNbt extends EntityNbtValue {
 export function defineEntityNbt<F extends object>(
   schema: EntityNbtSchema<F>,
   entity: string,
-): (fields: F) => IdentifiedEntityNbt;
+): NbtFactory<F, IdentifiedEntityNbt>;
 export function defineEntityNbt<F extends object>(
   schema: EntityNbtSchema<F>,
-): (fields: F) => EntityNbtValue;
+): NbtFactory<F, EntityNbtValue>;
 export function defineEntityNbt<F extends object>(
   schema: EntityNbtSchema<F>,
   entity?: string,
-): (fields: F) => EntityNbtValue {
-  return (fields) =>
+): NbtFactory<F, EntityNbtValue> {
+  const build = (fields: F) =>
     new EntityNbtValue(
       schema as unknown as Record<string, FieldSpec<never>>,
       fields as Record<string, unknown>,
       entity,
     );
+  return Object.assign(build, { schema });
 }

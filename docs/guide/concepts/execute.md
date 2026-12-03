@@ -35,11 +35,12 @@ Prefer `ctx.if`, `sel.forEach` and the other [helpers](/guide/concepts/helpers).
 | `.ifScore(a, op, b)`                 | `if score ... <op> ...` |
 | `.ifPredicate(ref)`                  | `if predicate`          |
 | `.ifItems(sel, slot, item)`          | `if items entity`       |
+| `.ifData(view)`                      | `if data ...`           |
 
-| Store                                                    | Clause                        |
-| -------------------------------------------------------- | ----------------------------- |
-| `.storeResultScore(score)` / `.storeSuccessScore(score)` | `store result\|success score` |
-| `.storeResultStorage(id, path, type, scale)`             | `store result storage`        |
+| Store                                                           | Clause                                         |
+| --------------------------------------------------------------- | ---------------------------------------------- |
+| `.storeResultScore(score)` / `.storeSuccessScore(score)`        | `store result\|success score`                  |
+| `.storeResult(view, { type?, scale? })` / `.storeSuccess(view)` | `store result\|success entity\|storage\|block` |
 
 ## Chain clauses
 

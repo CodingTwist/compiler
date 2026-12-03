@@ -39,3 +39,7 @@ export const hasAssets = (dp: Datapack): boolean =>
   dp.vanillaTextureDefs.size > 0;
 export { HelixBuildError, type BuildProblem } from "./core/ir/build-errors";
 export { authorFrame } from "./core/debug/sources";
+
+// NBT paths from strings. Authors get typed views instead (`sel.data.as(...)`, `StorageData`).
+export { NbtPath } from "./core/values/nbt/path";
+export { Path, type EquipmentSlot } from "./core/values/paths";

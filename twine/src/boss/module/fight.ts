@@ -1,5 +1,5 @@
 // The boss fight's per-poll upkeep: health mirroring, arena tracking and cleanup.
-import { Path, Pos, Range, Selector, math } from "@helix-mc/helix";
+import { Pos, Range, Selector, math } from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
 import type { Vec3 } from "../../core/module.interface";
 import { rearmEvents } from "../../core/events";
@@ -12,7 +12,7 @@ export class BossFight extends BossParts {
   protected mirrorHealth(asServer: FunctionContext): void {
     const hp = this.score("hp");
     // Read as hundredths, so the divide by max health gives a percentage.
-    hp.scaled(100).set(this.boss.data.view(Path.Entity.Health));
+    hp.scaled(100).set(this.boss.health.view);
     math`${hp} / ${this.score("max")}`.into(hp, asServer);
     if (this.opts.bar) this.bossbar.value.set(hp);
   }

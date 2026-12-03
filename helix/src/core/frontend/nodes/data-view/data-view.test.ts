@@ -1,3 +1,4 @@
+import { NbtPath } from "../../../values/nbt/path";
 import { Storage } from "../../../values/storage";
 import { describe, expect, it } from "vitest";
 import {
@@ -6,7 +7,6 @@ import {
   Id,
   Item,
   ItemData,
-  NbtPath,
   Pos,
   Selector,
   Slot,
@@ -113,7 +113,9 @@ describe("held item data", () => {
   it("reads and writes an item in a container block's slot", () => {
     const out = text(
       pack(() =>
-        Bow.in(Pos.here(), Slot.container(10)).edit((data) => void data.pick.set(2)),
+        Bow.in(Pos.here(), Slot.container(10)).edit(
+          (data) => void data.pick.set(2),
+        ),
       ),
     );
     expect(out.split("\n")).toEqual([
@@ -139,7 +141,10 @@ describe("held item data", () => {
     const out = text(
       pack(
         (asCaller) =>
-          void asCaller.if(hand.is({ pick: 1 }), () => void hand.set({ pick: 2 })),
+          void asCaller.if(
+            hand.is({ pick: 1 }),
+            () => void hand.set({ pick: 2 }),
+          ),
       ),
     );
     expect(out).toBe(
@@ -179,7 +184,8 @@ describe("item slots", () => {
     const hand = Selector.self().slot(Slot.MAINHAND);
     const out = text(
       pack(
-        (asCaller) => void asCaller.if(box.has(Item.ANY), () => void hand.replace(box)),
+        (asCaller) =>
+          void asCaller.if(box.has(Item.ANY), () => void hand.replace(box)),
       ),
     );
     expect(out).toBe(
@@ -197,8 +203,10 @@ describe("item slots", () => {
 describe("HeldData.switch", () => {
   it("checks every value but the first, which runs for no match", () => {
     const files = pack(() =>
-      Bow.in(Selector.self(), Slot.MAINHAND).switch("pick", [0, 1, 2], (pick, asCaller) =>
-        asCaller.say(`k${pick}`),
+      Bow.in(Selector.self(), Slot.MAINHAND).switch(
+        "pick",
+        [0, 1, 2],
+        (pick, asCaller) => asCaller.say(`k${pick}`),
       ),
     );
     const all = [...files.values()].join("\n");
@@ -227,7 +235,9 @@ describe("nested fields and lists", () => {
     const sim = new Sim(
       pack(() =>
         game().nums.forEach((asCaller, num) =>
-          asCaller.storage(new Storage("t:out")).append(NbtPath("seen"), num.ref()),
+          asCaller
+            .storage(new Storage("t:out"))
+            .append(NbtPath("seen"), num.ref()),
         ),
       ),
     );

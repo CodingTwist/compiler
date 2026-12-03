@@ -55,6 +55,7 @@ const BASE_FACTORIES = [
   "Living",
   "Mob",
   "DisplayBase",
+  "ProjectileBase",
   "DecomposedTransformation",
   // A mob's `attributes`/`active_effects` are lists of these compounds, so they are
   // written on their own rather than as a whole entity.
@@ -90,8 +91,19 @@ function parseFile(text) {
     /dispatch\s+minecraft:entity\[([^\]]*)\]\s+to\s+(?!struct\b)([A-Za-z_]\w*)/g;
   while ((m = ref.exec(text)))
     structs.push({ name: m[2], ids: idList(m[1]), entries: [] });
+  // `type X = ( #[canonical] Y | ... )`: a field typed `X` is written as its canonical form.
+  const alias = /type\s+([A-Za-z_]\w*)\s*=\s*\(/g;
+  while ((m = alias.exec(text))) {
+    const open = m.index + m[0].length - 1;
+    const body = text.slice(open + 1, matchBracket(text, open));
+    const canon = /#\[canonical\]\s*(struct\s+([A-Za-z_]\w*)|[^|]+)/.exec(body);
+    if (canon) CANONICAL.set(m[1], canon[2] ?? canon[1].trim());
+  }
   return structs;
 }
+
+/** Union alias name -> the type its `#[canonical]` member is written as. */
+const CANONICAL = new Map();
 
 // --- mcdoc type -> encoder ----------------------------------------------------------
 
@@ -205,6 +217,8 @@ function main(structs, dataVersions) {
       // opaque compound, which is how anything referencing it is already typed.
       if (e.kind !== "field" || e.key.startsWith("[")) continue;
       const name = camel(e.key);
+      const canon = CANONICAL.get(bare(e.type.replace(/#\[[^\]]*\]/g, " ").trim()));
+      if (canon) e.type = canon;
       const { enc, ts, uuid } = OVERRIDES[name] ?? encoderFor(e.type, e.key);
       if (e.since) gateVersions.add(e.since);
       if (e.until) gateVersions.add(e.until);

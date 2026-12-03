@@ -12,7 +12,7 @@
  * why facing and cleanup need commands at all.
  */
 import {
-  NbtPath,
+  Interaction,
   Pos,
   Range,
   Relation,
@@ -182,7 +182,7 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
             asVehicle.self.health.damage(relay.damage, relay.type),
           );
         // ponytail: one relayed hit per poll - the record only keeps the last one.
-        asHitbox.self.data.remove(NbtPath("attack"));
+        asHitbox.self.data.as(Interaction).attack.remove();
       });
       asVehicle
         .execute()

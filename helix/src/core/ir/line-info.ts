@@ -1,7 +1,7 @@
 // Facts each handler records about the lines it emits, for passes that rewrite rendered
 // output (grouping, inlining) without re-parsing command text.
 import type { SelectorNode } from "../commands/selector";
-import { NbtPath, NbtPathValue } from "../values/nbt";
+import { NbtPath, NbtPathValue } from "../values/nbt/path";
 import { Path } from "../values/paths";
 import type { ArgInput, CommandValue } from "../values/value";
 

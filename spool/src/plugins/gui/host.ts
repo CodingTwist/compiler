@@ -1,17 +1,21 @@
 import {
-  NbtPath,
+  Byte,
+  Marker,
   Objective,
   Pos,
   Relation,
   ScoreTarget,
   Selector,
   Storage,
+  StorageData,
 } from "@helix-mc/helix";
 import type {
   FunctionContext,
   ItemSlot,
   ItemSlotRef,
+  NbtView,
   Score,
+  StoredStack,
 } from "@helix-mc/helix";
 
 /**
@@ -26,10 +30,10 @@ export interface GuiHost {
   /** One of the container's slots. */
   slot(slot: ItemSlot): ItemSlotRef;
   /**
-   * Saves the container's NBT at `path` as `data.out` on the GUI's memory entity, storing in
-   * `changed` whether that changed anything.
+   * Saves the stack in container slot `slot` as `data.out` on the GUI's memory entity, storing
+   * in `changed` whether that changed anything.
    */
-  remember(asHost: FunctionContext, path: NbtPath, changed?: Score): void;
+  remember(slot: number, changed?: Score): void;
   /**
    * Runs `body` as each player using this GUI.
    *
@@ -49,18 +53,20 @@ export const VIEW = new Objective("gui.view");
 
 const here = Pos.here();
 const self = () => Selector.self();
-const OUT = NbtPath("data.out");
+/** The memory entity's copy of the watched stack. `@s` must be the GUI's marker. */
+export const out = (): NbtView => self().data.as(Marker).data.child("out");
+/** The stack in container slot `slot` of `items`. */
+const stackIn = (items: NbtView, slot: number) => items.where({ Slot: Byte(slot) });
 const viewer = () => VIEW.score(ScoreTarget("#viewer"));
 
 /** A barrel at the current position; the GUI's marker sits inside it as `@s`. */
 export const barrelHost: GuiHost = {
   name: "barrel",
   slot: (slot) => here.slot(slot),
-  remember: (asMarker, path, changed) => {
-    const write = (asMarkerStoring: FunctionContext) =>
-      self().data.set(OUT, asMarkerStoring.block(here).at(path));
+  remember: (slot, changed) => {
+    const write = () => out().set(stackIn(here.data.items(), slot));
     if (changed) changed.setSuccess(write);
-    else write(asMarker);
+    else write();
   },
   viewers: (asMarker, body) => {
     viewer().assign(VIEW.score(self()));
@@ -71,8 +77,7 @@ export const barrelHost: GuiHost = {
   },
 };
 
-const SCRATCH = new Storage("gui:cart");
-const STAGED = NbtPath("out");
+const scratch = () => StorageData<{ out: StoredStack }>(new Storage("gui:cart"));
 
 /** A chest minecart that is `@s`; its marker rides it. */
 export const cartHost: GuiHost = {
@@ -80,14 +85,11 @@ export const cartHost: GuiHost = {
   slot: (slot) => self().slot(slot),
   // The marker can't read the cart directly, so the slot goes through storage. Cleared first
   // so an empty slot leaves nothing behind, like the barrel's failed copy.
-  remember: (asCart, path, changed) => {
-    const scratch = asCart.storage(SCRATCH);
-    scratch.remove(STAGED);
-    scratch.set(STAGED, self().data.at(path));
+  remember: (slot, changed) => {
+    scratch().out.remove();
+    scratch().out.set(stackIn(self().data.items(), slot));
     const copy = () =>
-      self().on(Relation.PASSENGERS, (asMarker) =>
-        self().data.set(OUT, asMarker.storage(SCRATCH).at(STAGED)),
-      );
+      self().on(Relation.PASSENGERS, () => out().set(scratch().out));
     if (changed) changed.setSuccess(copy);
     else copy();
   },

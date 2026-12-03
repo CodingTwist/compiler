@@ -1,11 +1,10 @@
 // `ScoreVec3`: three score slots used as one vector, with NBT reads and writes.
-import { Storage } from "../../../values/storage";
 import { Score } from "../score";
 import { currentContext } from "../../context/ambient";
 import type { FunctionContext } from "../../context";
 import type { Selector } from "../selector";
-import type { NbtPath } from "../../../values/nbt";
 import type { Vec3View } from "../data-view/vectors";
+import type { ListView } from "../data-view/list";
 // Type-only, to avoid the import cycle (see CLAUDE.md).
 import { ScoreVec3Ops } from "./ops";
 
@@ -21,6 +20,8 @@ export interface ScoreVec3NbtOptions {
   readonly at?: Selector;
   /** Emit here instead of the ambient context, exactly like {@link Score}. */
   readonly ctx?: FunctionContext;
+  /** Units stored per real unit read. Defaults to the vector's own scale. */
+  readonly scale?: number;
 }
 
 /**
@@ -58,51 +59,21 @@ export class ScoreVec3<S extends number = number> extends ScoreVec3Ops<S> {
    *
    *   vec.set(asCaller.self.pos)
    */
-  set(src: Vec3View, opts: ScoreVec3NbtOptions = {}): this {
+  set(src: Vec3View | ListView<number>, opts: ScoreVec3NbtOptions = {}): this {
     const asAmbient = emitInto(opts.ctx);
     this.components.forEach((score, axis) => {
       const chain = asAmbient.execute();
       if (opts.at) chain.at(opts.at);
-      chain
-        .storeResultScore(score)
-        .run((asCaller) => src.at(axis).emitGet(asCaller, score.scale));
+      chain.storeResultScore(score).run((asCaller) =>
+        // A typed list view proxies unknown keys to children, so test for the method.
+        (typeof (src as Vec3View).at === "function"
+          ? (src as Vec3View).at(axis)
+          : (src as ListView<number>).index(axis)
+        ).emitGet(asCaller, opts.scale ?? score.scale),
+      );
     });
     return this;
   }
-
-  /**
-   * Reads a 3-element NBT list in `storage` into this vector, scaled to integers:
-   *
-   *   v.readStorage(dp.storage("temp"), NbtPath("vec_k"), 100000)
-   */
-  readStorage(
-    storage: Storage,
-    path: NbtPath,
-    scaleOrOpts?: number | ScoreVec3NbtOptions,
-    maybeOpts?: ScoreVec3NbtOptions,
-  ): this {
-    const [scale, opts] = split(scaleOrOpts, maybeOpts, this.x.scale);
-    const asAmbient = emitInto(opts.ctx);
-    this.components.forEach((score, axis) => {
-      const chain = asAmbient.execute();
-      if (opts.at) chain.at(opts.at);
-      chain
-        .storeResultScore(score)
-        .run((asCaller) => asCaller.storage(storage).get(path.index(axis), scale));
-    });
-    return this;
-  }
-}
-
-/** An NBT read/write's scale and options, the scale defaulting to the vector's own. */
-function split(
-  scaleOrOpts: number | ScoreVec3NbtOptions | undefined,
-  opts: ScoreVec3NbtOptions | undefined,
-  fallback: number,
-): [number, ScoreVec3NbtOptions] {
-  return typeof scaleOrOpts === "number"
-    ? [scaleOrOpts, opts ?? {}]
-    : [fallback, scaleOrOpts ?? {}];
 }
 
 /**

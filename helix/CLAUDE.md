@@ -242,6 +242,17 @@ pos, body)` is `execute summon` plus a `data merge` of the NBT, so it throws on 
   `ItemListView`s (`slot(at).take/put`, `append`); any view takes `index`/`all`/`where`/`append`, on storage, entity or block NBT. `ctx.cases([[cond, body], ...])` is `if` + `elif`s.
   `held.switch(key, values, body)` / `schema.switchModel(key, values, model)` branch on one key; the
   first value is the fallback, since neither an item check nor a model condition sees a missing key.
+- **Typed NBT paths** (`frontend/nodes/data-view/types.ts` `schemaView`, `values/nbt/path.ts`):
+  `holder.as(Factory)` (any entity or block-entity factory, which carries its `schema`) gives
+  `DataView`s whose keys are the schema's camelCase fields. A path segment keeps its `FieldSpec`,
+  so `renderValue` picks the key per version (`renamed`/`since`/`until`, via `keyFor` in
+  `ir/lower/nbt/fields.ts`); `num` comes from the encoder, so `set(2)` on a float field writes `2.0f`.
+  Typed compounds descend through `nested()`'s attached schema. mcdoc `#[canonical]` union members
+  are followed by the generator (display `transformation` is typed that way). `NbtPath(...)` and
+  `Path.*` are **internal** (`helix/internal`): every public API takes a view instead
+  (`ifData(view)`, `storeResult(view)`, `ScoreVec3.set(view, { scale })`, `Fixed.read(view)`,
+  `mergeAll(view)`); the raw path verbs on `NbtHolder`/`ExecuteBuilder` and `ctx.data()` are
+  `@internal`. Free-form storage uses `StorageData<T>` / `holder.fields<T>()`.
 - **Inlining** (`codegen/inline/`, end of `buildDatapack`): `single-command.ts`: a _private_
   (`zzzprivate/`, `zzz/` or `zzzplugin/`, and not in `publicNames`) function with one command is spliced into its `function` / `execute ... run function`
   / `return run function` call sites, and dropped if nothing else names it (tags, JSON,
@@ -502,7 +513,7 @@ rebuild the handler map per version.
 
 ### Division of responsibility
 
-- **Types / const namespaces** (e.g. `Blocks.stone`, `Path.Entity.Health`) = authoring ergonomics
+- **Types / const namespaces** (e.g. `Blocks.stone`, `ItemDisplay`) = authoring ergonomics
   (autocomplete), sourced from the newest supported version as a superset.
 - **Runtime registry validation** (`src/versions/registry.ts`, used in handlers like `give`) = the
   per-version correctness authority. Don't conflate the two.
@@ -578,7 +589,7 @@ rebuild the handler map per version.
 - **Target handles hang off the target.** If something can be both checked and changed, it's a
   noun handle on the `Selector` (or `Pos`): `ctx.self.slot(Slot.MAINHAND)`, `.attribute(attr)`,
   `.postEffects`, `.inventory`, `.tags`, `.effects`, `.gamemode`, `.advancements`, `.team`, `.recipes`, `.xp`, `.data`
-  (entity NBT; `Pos.data` for block entities, `data.view(path)` for one value), `.pos`/`.motion`/`.rotation`
+  (entity NBT; `Pos.data` for block entities, `data.as(Factory).field` for one value), `.pos`/`.motion`/`.rotation`
   (`pos.set(Pos, turn?)` is `teleport`, `rotation.set/face` is `rotate`), `.vehicle` (`ride`), `.health`
   (`damage`). Use a name that can't be read as a filter; the filters that clashed are
   `inGamemode`/`onTeam`. Checks (`has`/`is`) build on a `sel.copy()`, since filters change a selector in

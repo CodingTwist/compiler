@@ -1,9 +1,9 @@
+import { NbtPath } from "../../values/nbt/path";
 import { describe, it, expect } from "vitest";
 import { Datapack } from "../../ir/datapack";
 import { Objective } from "./objective";
 import { Selector } from "./selector";
 import { ScoreTarget } from "../../values/score_target";
-import { NbtPath } from "../../values/nbt";
 import { v26_2 } from "../../../versions/profiles";
 
 describe("Score verbs", () => {

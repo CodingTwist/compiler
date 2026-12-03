@@ -188,11 +188,11 @@ export function clause(
     case "dimension":
       return `${part.mode} dimension ${part.dim.render()}`;
     case "entityData":
-      return `${part.mode} data entity ${renderArg(part.sel, version)} ${part.path.render()}`;
+      return `${part.mode} data entity ${renderArg(part.sel, version)} ${renderArg(part.path, version)}`;
     case "storageData":
-      return `${part.mode} data storage ${part.id.render()} ${part.path.render()}`;
+      return `${part.mode} data storage ${part.id.render()} ${renderArg(part.path, version)}`;
     case "blockData":
-      return `${part.mode} data block ${renderArg(part.pos, version)} ${part.path.render()}`;
+      return `${part.mode} data block ${renderArg(part.pos, version)} ${renderArg(part.path, version)}`;
     case "predicate": {
       if (typeof part.id === "string") return `${part.mode} predicate ${part.id}`;
       if (!atLeast(version, "1.20.5")) unsupported("An inline predicate", "1.20.5", version);
@@ -203,11 +203,11 @@ export function clause(
     case "storeScore":
       return `store ${part.mode} score ${score(part.score, version)}`;
     case "storeEntity":
-      return `store ${part.mode} entity ${renderArg(part.sel, version)} ${part.path.render()} ${part.type} ${part.scale}`;
+      return `store ${part.mode} entity ${renderArg(part.sel, version)} ${renderArg(part.path, version)} ${part.type} ${part.scale}`;
     case "storeStorage":
-      return `store ${part.mode} storage ${part.id.render()} ${part.path.render()} ${part.type} ${part.scale}`;
+      return `store ${part.mode} storage ${part.id.render()} ${renderArg(part.path, version)} ${part.type} ${part.scale}`;
     case "storeBlock":
-      return `store ${part.mode} block ${renderArg(part.pos, version)} ${part.path.render()} ${part.type} ${part.scale}`;
+      return `store ${part.mode} block ${renderArg(part.pos, version)} ${renderArg(part.path, version)} ${part.type} ${part.scale}`;
     case "storeBossbar":
       return `store ${part.mode} bossbar ${part.id.render()} ${part.field}`;
   }

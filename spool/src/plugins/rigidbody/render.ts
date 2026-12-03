@@ -1,9 +1,15 @@
 // Draws the executing body: position and orientation onto its item_display.
-import { Byte, Double, Float, Nbt, NbtPath, and, math } from "@helix-mc/helix";
+import { Byte, Double, Float, Nbt, StorageData, and, math } from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
 import { type RigidState } from "./state";
 
-const FRAME = NbtPath("frame");
+/** The pose staged in storage, then merged onto the body whole. */
+interface Frame {
+  Pos: number[];
+  transformation: { left_rotation: number[] };
+  start_interpolation: number;
+}
+const frame = (state: RigidState) => StorageData<{ frame: Frame }>(state.render).frame;
 
 /** The render buffer's initial value, written once at load so the stores keep their types. */
 export const RENDER_INIT = Nbt({
@@ -15,24 +21,17 @@ export const RENDER_INIT = Nbt({
 });
 
 /** Writes this tick's pose into storage, then merges it into the body in one entity write. */
-export function render(state: RigidState, asBody: FunctionContext): void {
+export function render(state: RigidState): void {
   const { pos, qv, qw } = state.body;
+  const staged = frame(state);
   pos.components.forEach((score, axis) =>
-    asBody
-      .storage(state.render)
-      .view(NbtPath(`frame.Pos[${axis}]`), "double")
-      .set(score),
+    staged.Pos.index(axis).set(score, "double"),
   );
   // `left_rotation` is [x, y, z, w].
   [...qv.components, qw].forEach((score, axis) =>
-    asBody
-      .storage(state.render)
-      .view(NbtPath(`frame.transformation.left_rotation[${axis}]`), "float")
-      .set(score),
+    staged.transformation.left_rotation.index(axis).set(score, "float"),
   );
-  state
-    .self()
-    .data.merge(NbtPath("{}"), asBody.storage(state.render).at(FRAME));
+  state.self().data.mergeAll(staged);
 }
 
 /**

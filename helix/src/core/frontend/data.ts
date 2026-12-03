@@ -1,8 +1,8 @@
 // The `data` facade for storages and blocks; an entity's is `sel.data`.
 //
-//   const state = asCaller.storage(dp.storage("state"));
-//   state.set("players", Selector.self().data.at("SelectedItem"));
-//   state.get("players");
+//   const state = asCaller.storage(dp.storage("state")).fields<{ wins: number }>();
+//   state.wins.set(0);
+//   Selector.self().data.as(Zombie).isBaby.set(true);
 import { Storage } from "../values/storage";
 import { Pos } from "../values";
 import { FunctionContext } from "./context";
@@ -13,9 +13,9 @@ export { NbtHolder, type DataSource } from "./nodes/nbt-holder";
 
 declare module "./context" {
   interface FunctionContext {
-    /** Command storage as an NBT holder: `ctx.storage(dp.storage("state")).set(...)`. */
+    /** Command storage as an NBT holder: `ctx.storage(dp.storage("state")).fields<T>()`. */
     storage(id: Storage): NbtHolder;
-    /** A block's NBT as a holder: `ctx.block(Pos.here()).remove("Items[0]")`. */
+    /** A block's NBT as a holder: `ctx.block(Pos.here()).as(Chest).items`. */
     block(pos: Pos): NbtHolder;
   }
 }

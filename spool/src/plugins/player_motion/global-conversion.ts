@@ -2,7 +2,7 @@
 import { Pos, Id, Range, ScoreVec3, math, Detect, and } from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
-import { VEC } from "./math";
+import { refVectors } from "./math";
 
 /**
  * Tail of `launch_global_xyz`: reads reference vectors, reuses the cached result if nothing
@@ -42,7 +42,7 @@ export function globalConversionTail(
   // Combine the vec_k components into one score for the reuse comparison.
   const forwardRef = ScoreVec3.from((axis) =>
     dummyScore(`#vec_k.${axis}`),
-  ).readStorage(temp, VEC.k, 10000, { ctx: asPlayer });
+  ).set(refVectors(temp).vec_k, { scale: 10000, ctx: asPlayer });
   const kCombined = dummyScore("#vec_k_combined");
   math`${forwardRef.x} + ${forwardRef.y} + ${forwardRef.z}`.into(
     kCombined,

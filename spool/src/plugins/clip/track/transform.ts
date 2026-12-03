@@ -1,8 +1,6 @@
 // The display-model transform track: move, scale, rotateTo and spin.
 import {
-  DecomposedTransformation,
   DisplayBase,
-  Float,
   quat,
   rotateAboutPivot,
   round6,
@@ -29,15 +27,13 @@ function transformNbt(
   left: Quat,
   interpDuration: number,
 ) {
-  const toFloat = (value: number) => Float(round6(value));
   return DisplayBase({
-    // Rotations are plain lists in the schema, so they need their own `f` suffix.
-    transformation: DecomposedTransformation({
-      leftRotation: left.map(toFloat),
-      rightRotation: IDENTITY_QUAT.map(toFloat),
+    transformation: {
+      leftRotation: left.map(round6),
+      rightRotation: IDENTITY_QUAT.map(round6),
       scale: scale.map(round6),
       translation: translation.map(round6),
-    }),
+    },
     startInterpolation: 0,
     interpolationDuration: interpDuration,
   });

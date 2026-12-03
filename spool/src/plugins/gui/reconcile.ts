@@ -1,8 +1,6 @@
 import {
   and,
-  Byte,
   Item,
-  NbtPath,
   not,
   Range,
   ScoreTarget,
@@ -154,10 +152,10 @@ export function buildReconcile<K extends string>(
     });
 
   // The marker keeps a copy of the result it wrote; a copy that changes nothing means untouched.
-  const slotNbt = out && NbtPath("Items").where({ Slot: Byte(out.at) });
+  const outSlot = out?.at;
   const checkTake = (asHost: FunctionContext) => {
-    if (!result || !take || !slotNbt) return;
-    host.remember(asHost, slotNbt, changed);
+    if (!result || !take || outSlot === undefined) return;
+    host.remember(outSlot, changed);
     asHost.if(result.lacks(ANY()), () => changed.set(1));
     asHost.if(and(ready.equal(1), changed.equal(1)), () => take.run());
   };
@@ -200,7 +198,7 @@ export function buildReconcile<K extends string>(
       const trim = excess[i];
       if (trim) asHost.if(at(sock.at).has(STACKED()), () => trim.run());
     }
-    if (!out || !result || !take || !slotNbt) return;
+    if (!out || !result || !take) return;
 
     checkTake(asHost);
     ejectVia(
@@ -213,7 +211,7 @@ export function buildReconcile<K extends string>(
     result.replace(AIR());
     spec.preview?.(asHost, slots, host);
     ready.set(result.has(ANY()));
-    host.remember(asHost, slotNbt);
+    host.remember(out.at);
   };
   return { run, close };
 }

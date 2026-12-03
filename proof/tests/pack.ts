@@ -28,7 +28,6 @@ import {
   Id,
   ItemData,
   ItemUseAnimation,
-  NbtPath,
   Objective,
   Slot,
   SoundEvent,
@@ -308,10 +307,10 @@ const editor = dp.gui("editor", {
 // Placed, then opened: the open state only comes from a player, so the block is set again with it.
 dp.public("gui/edit_place").build((asCaller) => {
   editor.place(asCaller);
-  const keep = asCaller.storage(Id("proof:edit"));
-  keep.set(NbtPath("items"), asCaller.block(here).at(NbtPath("Items")));
+  const keep = asCaller.storage(Id("proof:edit")).fields<{ items: StoredStack[] }>();
+  keep.items.set(here.data.items());
   asCaller.setblock(here, Block("minecraft:barrel").state({ open: "true" }));
-  asCaller.block(here).set(NbtPath("Items"), keep.at(NbtPath("items")));
+  here.data.items().set(keep.items);
   asCaller.call(dp.functionRef("zzzplugin/gui/hit")!);
 });
 dp.public("gui/edit_put").build(

@@ -1,5 +1,6 @@
+import { NbtPath } from "../../values/nbt/path";
 import { describe, it, expect } from "vitest";
-import { Datapack, NbtPath, Pos, Selector } from "../../../index";
+import { Datapack, Pos, Selector } from "../../../index";
 import { v26_2 } from "../../../versions/profiles";
 import { buildDatapack } from "../../codegen/codegen";
 

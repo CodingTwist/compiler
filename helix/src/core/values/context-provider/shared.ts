@@ -2,7 +2,7 @@
 import { Storage } from "../storage";
 import { PredicateRef } from "../predicate";
 import { Id } from "../id";
-import { NbtPath } from "../nbt";
+import type { NbtView } from "../../frontend/nodes/data-view/view";
 import type { Score } from "../../frontend/nodes/score";
 import { fields, lit, op, type ProviderBase, type ProviderNode } from "./types";
 
@@ -92,16 +92,20 @@ export function sharedOps<P extends ProviderBase, R extends number | P>(
         }),
       ),
 
-    /** Read a number out of command storage. */
-    storage: (storage: Storage, path: NbtPath | string, fallback?: R): P =>
-      wrap(
+    /** Read a number out of command storage: `storage(StorageData<T>(id).speed)`. */
+    storage: (view: NbtView, fallback?: R): P => {
+      const { kind, locator } = view.target;
+      if (kind !== "storage")
+        throw new Error("A storage provider reads command storage only");
+      return wrap(
         fields({
           type: lit("storage"),
-          storage: lit(storage.render()),
-          path: lit(typeof path === "string" ? path : path.render()),
+          storage: lit((locator as Storage).render()),
+          path: lit(view.path.render()),
           fallback: fallback === undefined ? undefined : op(fallback),
         }),
-      ),
+      );
+    },
 
     /** Escape hatch for providers not modelled yet, or one referenced by id. */
     raw: (json: unknown): P => wrap({ kind: "raw", json }),

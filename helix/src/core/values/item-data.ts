@@ -1,11 +1,10 @@
 // `ItemData`: one typed schema for an item's `custom_data`, for predicates, modifiers, paths and models.
+import { NbtPath, plainSnbt } from "./nbt/path";
 import type { ItemValue } from "./item";
 import { LootFunction } from "./loot-function";
 import { CONDITION_PROPERTIES, ItemModel } from "./item-model";
 import {
   NbtNum,
-  NbtPath,
-  plainSnbt,
   type NbtInput,
   type PlainNbt,
 } from "./nbt";
@@ -48,12 +47,18 @@ export class ItemDataSchema<T extends object> {
     return LootFunction.setCustomData(data as NbtInput);
   }
 
-  /** `key` inside `custom_data`, as for storage that `copy_custom_data` reads from. */
+  /**
+   * `key` inside `custom_data`, as for storage that `copy_custom_data` reads from.
+   * @internal
+   */
   key(key: keyof T & string): NbtPath {
     return NbtPath("").child(key);
   }
 
-  /** `key` in the `custom_data` of the item at `item`, e.g. `Path.Player.held(Slot.OFFHAND)`. */
+  /**
+   * `key` in the `custom_data` of the item at `item`, e.g. `Path.Player.held(Slot.OFFHAND)`.
+   * @internal
+   */
   on(item: NbtPath, key: keyof T & string): NbtPath {
     return item.child("components").child("minecraft:custom_data").child(key);
   }

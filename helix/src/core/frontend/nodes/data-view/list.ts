@@ -1,5 +1,5 @@
 import { Storage } from "../../../values/storage";
-import { NbtPath } from "../../../values/nbt";
+import { NbtPath } from "../../../values/nbt/path";
 import type { FunctionContext } from "../../context";
 import { emitInto } from "../item-slot";
 import type { FieldView } from "./types";
@@ -18,7 +18,7 @@ export class ListView<E> extends NbtView {
   override index(i: number): FieldView<E> {
     // A plain view, so `append(list.index(0))` adds one element, not every element of it.
     return fields(
-      new NbtView(this.target, this.path.index(i)),
+      new NbtView(this.target, this.path.index(i), this.num),
       this.constructor as FieldCtor,
     ) as unknown as FieldView<E>;
   }
