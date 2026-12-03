@@ -8,7 +8,7 @@ import type { Selector } from "../selector/selector";
 import { argPart, litPart, single } from "../../../commands/base";
 import { TreeCommandNode, type CommandPart } from "../../../ir/node";
 import { Effect } from "../../../ir/line-info";
-import { PosValue, type Pos } from "../../../values/pos";
+import { Pos, PosValue } from "../../../values/pos";
 import type { EntityAnchor } from "../../../values/enums";
 
 /** A 3-number NBT list such as `Pos` or `Motion`, with a view per axis. */
@@ -64,9 +64,22 @@ export class Vec3View {
    *   asCaller.self.pos.set(Pos.here(), { facing: prey(), anchor: EntityAnchor.EYES });
    */
   set(to: Pos, turn?: Turn): this;
-  set(src: Vec3View | ScoreVec3 | Pos, opts?: ScaledSet | Turn): this {
+  /**
+   * Teleports the entities to one entity, taking its rotation too.
+   *
+   *   Selector.self().pos.set(anchor())
+   */
+  set(to: Selector): this;
+  set(
+    src: Vec3View | ScoreVec3 | Pos | Selector,
+    opts?: ScaledSet | Turn,
+  ): this {
     if (src instanceof PosValue) {
       this.teleport(src, opts as Turn | undefined);
+      return this;
+    }
+    if (!(src instanceof Vec3View) && !(src instanceof ScoreVec3)) {
+      this.teleport(single(src as Selector, "pos.set"));
       return this;
     }
     const scaled = opts as ScaledSet | undefined;
@@ -80,7 +93,7 @@ export class Vec3View {
     return this;
   }
 
-  private teleport(to: Pos, turn?: Turn): void {
+  private teleport(to: Pos | Selector, turn?: Turn): void {
     const target = this.list.target;
     if (target.kind !== "entity")
       throw new Error("pos.set: only entities can be teleported");
@@ -135,14 +148,31 @@ export class RotationView {
   }
 
   /**
-   * Copies `src` exactly, or turns the entity to a rotation with `rotate`, which works on
-   * players too.
+   * Turns the entity to a rotation, or to another entity's rotation, with `rotate`, which works
+   * on players too and reads no NBT. For an NBT copy, use `list.set`.
    *
    *   shot().rotation.set(Pos.rel(0, 0))   // the executing rotation
+   *   shot().rotation.set(Selector.self().rotation)
    */
   set(src: RotationView | Pos): this {
-    if (src instanceof RotationView) this.list.set(src.list);
-    else this.rotate([argPart(src)]);
+    if (!(src instanceof RotationView)) {
+      this.rotate([argPart(src)]);
+      return this;
+    }
+    emitInto(undefined, "rotation")
+      .execute()
+      .rotatedAs(single(src.entity(), "rotation.set"))
+      .run(() => this.rotate([argPart(Pos.rel(0, 0))]));
+    return this;
+  }
+
+  /** Keeps the yaw and levels the pitch (`execute rotated as <e> run rotate <e> ~ 0`). */
+  level(): this {
+    // `rotated as`, or `~` is the run's yaw, not the entity's.
+    emitInto(undefined, "rotation")
+      .execute()
+      .rotatedAs(single(this.entity(), "rotation.level"))
+      .run(() => this.rotate([argPart(Pos.rel(0, Pos.abs(0)))]));
     return this;
   }
 

@@ -1,5 +1,4 @@
 import {
-  EntityAnchor,
   Path,
   Pos,
   ScoreVec3,
@@ -53,10 +52,7 @@ export function shoot(
     );
 
   // The look is copied onto the projectile and read back from there: reading a player's NBT saves the whole player.
-  asShooter
-    .execute()
-    .rotatedAs(self)
-    .run(() => void shot.rotation.set(Pos.rel(0, 0)));
+  shot.rotation.set(self.rotation);
   const yaw = shot.rotation.yaw.get(1000);
   const pitch = shot.rotation.pitch.get(1000);
   const motion = ScoreVec3.from(() => asShooter.let()).scaled(1000);

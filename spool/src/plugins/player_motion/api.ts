@@ -1,4 +1,4 @@
-import { Pos, Range, Detect } from "@helix-mc/helix";
+import { Range, Detect } from "@helix-mc/helix";
 import type { PlayerMotionInternals } from "./context";
 import { globalConversionTail } from "./global-conversion";
 
@@ -47,10 +47,7 @@ export function defineApi(internals: PlayerMotionInternals): void {
     dummyScore("#equal_context").set(0);
     asPlayer
       .execute()
-      .ahead(1)
-      .rotatedAs(self())
-      .ahead(-1)
-      .ifEntity(self().distance(new Range(undefined, 0.00001)))
+      .ifRotationMatches({ degrees: 0.000573 })
       .run(() => dummyScore("#equal_context").set(1));
 
     // Common fast path: context matches and not looking straight up - launch directly.

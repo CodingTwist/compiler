@@ -65,20 +65,30 @@ export class ExecuteAim extends ExecuteShifts {
     target: Selector | Pos,
     opts: { degrees: number; anchor?: EntityAnchor },
   ): this {
-    // Step out toward the target and back along the heading: the gap is the chord between them.
-    const chord = round4(2 * Math.sin(radians(opts.degrees) / 2));
-    this.aimAt(target, opts.anchor)
+    return this.aimAt(target, opts.anchor)
       .level()
-      .ahead(1)
-      .rotatedAs(Selector.self())
-      .level()
-      .ahead(-1);
+      .ifRotationMatches({ degrees: opts.degrees, level: true })
+      .positionedAs(Selector.self());
+  }
+
+  /**
+   * Passes when the chain's rotation is within `degrees` of `@s`'s, both levelled with `level`.
+   *
+   * Run at the entity. Leaves the chain facing `@s`'s rotation.
+   */
+  ifRotationMatches(opts: { degrees: number; level?: boolean }): this {
+    // Step out along one rotation and back along the other: the gap is the chord between them.
+    // 4 significant figures, since a tiny tolerance would round to 0 at 4 places.
+    const chord = Number((2 * Math.sin(radians(opts.degrees) / 2)).toPrecision(4));
+    this.ahead(1).rotatedAs(Selector.self());
+    if (opts.level) this.level();
+    this.ahead(-1);
     this.push({
       kind: "entity",
       mode: "if",
       sel: Selector.self().distance(Range.atMost(chord)),
     });
-    return this.positionedAs(Selector.self());
+    return this;
   }
 
   private aimAt(

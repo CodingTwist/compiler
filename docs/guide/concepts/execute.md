@@ -25,6 +25,7 @@ Prefer `ctx.if`, `sel.forEach` and the other [helpers](/guide/concepts/helpers).
 | `.blockCenter(y?)`                    | `align xyz positioned ~0.5 ~<y> ~0.5`      |
 | `.turnToward(target, { maxDegrees })` | turns the level heading, at most that much |
 | `.ifFacing(target, { degrees })`      | passes when facing within that angle       |
+| `.ifRotationMatches({ degrees })`     | passes when the run faces like `@s`        |
 
 | Guard (each has an `unless...` twin) | Clause                  |
 | ------------------------------------ | ----------------------- |

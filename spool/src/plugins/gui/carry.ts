@@ -31,8 +31,8 @@ const HELD = "gui.held";
 const NEW = "gui.new";
 /** A cart minecart is 0.7 tall; this centres it on the eyes. */
 const HALF_HEIGHT = 0.35;
-/** How far apart two look points one block out may be and still count as one look. */
-const SAME_LOOK = 0.001;
+/** How far apart two looks may be, in degrees, and still count as one. */
+const SAME_LOOK_DEGREES = 0.0573;
 
 export interface CarryParts {
   readonly id: string;
@@ -132,10 +132,7 @@ export function buildCarry(
       .execute()
       .on(Relation.PASSENGERS)
       .positionedAs(Selector.self())
-      .ahead(1)
-      .rotatedAs(Selector.self())
-      .ahead(-1)
-      .ifEntity(Selector.self().distance(Range.atMost(SAME_LOOK)))
+      .ifRotationMatches({ degrees: SAME_LOOK_DEGREES })
       .on(Relation.VEHICLE)
       .at(Selector.self())
       .run(() => kept.run());

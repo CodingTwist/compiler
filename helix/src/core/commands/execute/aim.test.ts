@@ -73,6 +73,38 @@ describe("execute aim clauses", () => {
     );
   });
 
+  it("checks the run's rotation against @s, keeping a tiny tolerance", () => {
+    expect(
+      line((asCaller) =>
+        asCaller
+          .execute()
+          .ifRotationMatches({ degrees: 0.000573 })
+          .run((asInside: any) => asInside.say("x")),
+      ),
+    ).toBe(
+      "execute positioned ^ ^ ^1 rotated as @s positioned ^ ^ ^-1 if entity @s[distance=..0.00001] run say x",
+    );
+  });
+
+  it("teleports to an entity", () => {
+    expect(
+      line(() => Selector.self().pos.set(prey())),
+    ).toBe("teleport @s @a[limit=1]");
+  });
+
+  it("levels and copies rotation with rotate", () => {
+    const dp = new Datapack("t", v26_2);
+    dp.public("f").build(() => {
+      Selector.self().rotation.level();
+      Selector.allEntities().tag("shot").limit(1).rotation.set(Selector.self().rotation);
+    });
+    buildDatapack(dp);
+    expect(dp.files.get("f")!.split("\n").slice(0, 2)).toEqual([
+      "execute rotated as @s run rotate @s ~ 0",
+      "execute rotated as @s run rotate @e[tag=shot,limit=1] ~ ~",
+    ]);
+  });
+
   it("filters related entities in on", () => {
     expect(
       line((asCaller) =>
