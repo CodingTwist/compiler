@@ -377,7 +377,7 @@ export interface EndCrystalFields extends EntityFields {
 export const END_CRYSTAL: EntityNbtSchema<EndCrystalFields> = {
   ...ENTITY,
   showBottom: field({ key: "ShowBottom", encode: asByte }),
-  beamTarget: field({ key: "beam_target", encode: IntArray, since: "1.20.5", until: "1.20.5" }),
+  beamTarget: field({ key: "beam_target", encode: IntArray, since: "1.20.5" }),
 };
 
 export interface BeamTargetFields {
@@ -1096,8 +1096,8 @@ export interface BeeFields extends BreedableFields, NeutralMobFields {
 export const BEE: EntityNbtSchema<BeeFields> = {
   ...BREEDABLE,
   ...NEUTRAL_MOB,
-  hivePos: field({ key: "hive_pos", encode: IntArray, since: "1.20.5", until: "1.20.5" }),
-  flowerPos: field({ key: "flower_pos", encode: IntArray, since: "1.20.5", until: "1.20.5" }),
+  hivePos: field({ key: "hive_pos", encode: IntArray, since: "1.20.5" }),
+  flowerPos: field({ key: "flower_pos", encode: IntArray, since: "1.20.5" }),
   hasNectar: field({ key: "HasNectar", encode: asByte }),
   hasStung: field({ key: "HasStung", encode: asByte }),
   ticksSincePollination: field({ key: "TicksSincePollination" }),
@@ -1707,7 +1707,7 @@ export const WANDERING_TRADER: EntityNbtSchema<WanderingTraderFields> = {
   ...MOB,
   ...VILLAGER_BASE,
   despawnDelay: field({ key: "DespawnDelay" }),
-  wanderTarget: field({ key: "wander_target", encode: IntArray, since: "1.20.5", until: "1.20.5" }),
+  wanderTarget: field({ key: "wander_target", encode: IntArray, since: "1.20.5" }),
 };
 
 export interface WanderTargetFields {
@@ -2406,7 +2406,7 @@ export const RAIDER_BASE: EntityNbtSchema<RaiderBaseFields> = {
   ...MOB,
   patrolling: field({ key: "Patrolling", encode: asByte }),
   patrolLeader: field({ key: "PatrolLeader", encode: asByte }),
-  patrolTarget: field({ key: "patrol_target", encode: IntArray, since: "1.20.5", until: "1.20.5" }),
+  patrolTarget: field({ key: "patrol_target", encode: IntArray, since: "1.20.5" }),
   canJoinRaid: field({ key: "CanJoinRaid", encode: asByte, since: "1.16" }),
   raidId: field({ key: "RaidId" }),
   wave: field({ key: "Wave" }),

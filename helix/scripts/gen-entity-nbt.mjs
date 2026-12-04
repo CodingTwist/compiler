@@ -243,8 +243,9 @@ function main(structs, dataVersions) {
         prior.rename = f;
         prior.ts = f.ts;
       } else {
-        // Keep the modern shape; the legacy one is unreachable through this field.
-        Object.assign(prior, f, { legacy: prior.key });
+        // Keep the modern shape; the legacy one is unreachable through this field. Its gate
+        // replaces the legacy one's, or the field would be gated on both ends.
+        Object.assign(prior, f, { since: f.since, until: f.until, legacy: prior.key });
       }
     }
     return out;

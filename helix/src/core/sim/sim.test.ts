@@ -30,6 +30,14 @@ function tickOnce(
 }
 
 describe("Sim", () => {
+  it("measures distance from a selector's own x/y/z", () => {
+    const sim = new Sim(new Map());
+    sim.run("summon minecraft:marker 10 0 0 {Tags:[\"far\"]}");
+    sim.run("summon minecraft:marker 0 0 0");
+    expect(sim.run("execute if entity @e[distance=..1,x=10,y=0,z=0,tag=far]")).toBe(1);
+    expect(sim.run("execute if entity @e[x=0,y=0,z=0,distance=..1,tag=far]")).toBe(0);
+  });
+
   it("stops a chain at commandLimit, charging per command, clause and call like the game", () => {
     // `f` costs 1 (the call) + 3 (say) = 4; `execute if ... run function t:f` adds 1 for the clause.
     const files = new Map([

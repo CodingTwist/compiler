@@ -1,5 +1,4 @@
-import type { Datapack } from "../../ir/datapack";
-import { CLOCK_GATE, directCallSites, linePeriod } from "./lines";
+import { CLOCK_GATE, linePeriod, type PackLines } from "./lines";
 
 /**
  * Finds each function's slowest guaranteed period by walking from the roots through clock
@@ -7,7 +6,7 @@ import { CLOCK_GATE, directCallSites, linePeriod } from "./lines";
  * An allow covers the allowed function's callees unless they're reached faster elsewhere.
  */
 export function cadence(
-  dp: Datapack,
+  pack: PackLines,
   roots: string[],
   allows: Map<string, string> | undefined,
 ) {
@@ -30,10 +29,7 @@ export function cadence(
       continue;
     period.set(name, every);
     allowedBy.set(name, allowed);
-    for (const { callee, guard } of directCallSites(
-      dp.files.get(name) ?? "",
-      dp.name,
-    )) {
+    for (const { callee, guard } of pack.callSites(name)) {
       work.push([callee, linePeriod(guard, every), allowed]);
     }
   }
@@ -42,7 +38,7 @@ export function cadence(
 
 /** Tick functions only called behind `if`/`unless`, so they run at most that often. */
 export function guardedFns(
-  dp: Datapack,
+  pack: PackLines,
   roots: string[],
   period: Map<string, number>,
 ): Set<string> {
@@ -52,10 +48,7 @@ export function guardedFns(
     const name = stack.pop()!;
     if (free.has(name)) continue;
     free.add(name);
-    for (const { callee, guard } of directCallSites(
-      dp.files.get(name) ?? "",
-      dp.name,
-    )) {
+    for (const { callee, guard } of pack.callSites(name)) {
       if (!/\b(if|unless)\b/.test(guard.replace(CLOCK_GATE, "")))
         stack.push(callee);
     }

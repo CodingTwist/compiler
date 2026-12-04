@@ -12,12 +12,7 @@ import type {
   NbtRead,
   TickRootCost,
 } from "./types";
-import {
-  directCallSites,
-  indexedCommandLines,
-  linePeriod,
-  unboundedScansIn,
-} from "./lines";
+import { PackLines, linePeriod, unboundedScansIn } from "./lines";
 import {
   NBT_READ,
   NBT_READ_MIN_PERIOD,
@@ -28,7 +23,7 @@ import { cadence, guardedFns } from "./cadence";
 import { lint } from "./lints";
 
 /** Per-function costs and the call graph, from rendered text. */
-function analyseFunctions(dp: Datapack): {
+function analyseFunctions(dp: Datapack, pack: PackLines): {
   costs: Map<string, FunctionCost>;
   calls: Map<string, string[]>;
 } {
@@ -36,8 +31,8 @@ function analyseFunctions(dp: Datapack): {
   const calls = new Map<string, string[]>();
   const callRe = new RegExp(`function ${dp.name}:([\\w/.\\-]+)`, "g");
 
-  for (const [name, text] of dp.files) {
-    const lines = indexedCommandLines(text);
+  for (const name of pack.names()) {
+    const lines = pack.of(name);
     const unboundedScans: string[] = [];
     const scanSources: (SourceLoc | undefined)[] = [];
     const callees: string[] = [];
@@ -87,7 +82,8 @@ function attributeSubtree(
 
 /** Static per-tick cost analysis. Needs `dp.files`; use {@link Datapack.report}. */
 export function analyzeCost(dp: Datapack): CostReport {
-  const { costs, calls } = analyseFunctions(dp);
+  const pack = new PackLines(dp.files, dp.name);
+  const { costs, calls } = analyseFunctions(dp, pack);
   const tickRoots = [...(dp.tags.get("tick") ?? [])];
 
   const reachableFromTick = new Set<string>();
@@ -117,10 +113,7 @@ export function analyzeCost(dp: Datapack): CostReport {
     const claimed = new Set<string>([root]);
     const seen = new Set<string>();
     const breakdown: CallSiteCost[] = [];
-    for (const { callee, guard } of directCallSites(
-      dp.files.get(root) ?? "",
-      dp.name,
-    )) {
+    for (const { callee, guard } of pack.callSites(root)) {
       if (seen.has(callee)) continue; // one row per callee; first guard wins
       seen.add(callee);
       const { commands, functions } = attributeSubtree(
@@ -144,14 +137,14 @@ export function analyzeCost(dp: Datapack): CostReport {
   }
 
   const { period, allowedBy } = cadence(
-    dp,
+    pack,
     tickRoots,
     dp.allowed.get("nbt-read"),
   );
-  const guarded = guardedFns(dp, tickRoots, period);
+  const guarded = guardedFns(pack, tickRoots, period);
   const nbtReads: NbtRead[] = [];
   for (const [fn, every] of [...period].sort(([left], [right]) => left.localeCompare(right))) {
-    for (const [line, i] of indexedCommandLines(dp.files.get(fn) ?? "")) {
+    for (const [line, i] of pack.of(fn)) {
       if (!NBT_READ.test(line)) continue;
       const source = dp.sourceMap.get(fn)?.[i];
       const hint = nbtReadHint(line);
@@ -167,7 +160,7 @@ export function analyzeCost(dp: Datapack): CostReport {
     }
   }
 
-  const { lints, allowedLints } = lint(dp, tickRoots, period, guarded, costs);
+  const { lints, allowedLints } = lint(dp, pack, tickRoots, period, guarded, costs);
 
   const unboundedScanners: FunctionCost[] = [];
   for (const name of reachableFromTick) {

@@ -9,9 +9,12 @@ export function constantCondition(
   state: FnState,
 ): void {
   const { known } = state;
+  const set = /^scoreboard players set ([^@\s$]\S*) (\S+) (-?\d+)$/.exec(line);
+  // Nothing known means nothing to check or forget: most lines of generated code stop here.
+  if (known.size === 0 && !set) return;
   const checks =
     /\b(if|unless) score ([^@\s$]\S*) (\S+) matches ([-\d.]+)(?=\s|$)/g;
-  for (const match of line.matchAll(checks)) {
+  for (const match of line.includes(" matches ") ? line.matchAll(checks) : []) {
     const value = known.get(`${match[2]} ${match[3]}`);
     if (value === undefined) continue;
     const passes = inRange(value, match[4]) === (match[1] === "if");
@@ -26,10 +29,10 @@ export function constantCondition(
   }
   // Any call may change a score; any mention besides a `matches` check may write it.
   if (/\bfunction /.test(line)) known.clear();
-  const writes = line.replace(checks, "");
-  for (const key of known.keys())
-    if (writes.includes(` ${key}`)) known.delete(key);
-  const set = /^scoreboard players set ([^@\s$]\S*) (\S+) (-?\d+)$/.exec(line);
+  // Look up each adjacent word pair, not each known key: a 60k-line function would be quadratic.
+  const words = line.replace(checks, "").split(/\s+/);
+  for (let k = 1; k < words.length - 1; k++)
+    known.delete(`${words[k]} ${words[k + 1]}`);
   if (set) known.set(`${set[1]} ${set[2]}`, Number(set[3]));
 }
 
@@ -81,7 +84,11 @@ export function foldIntoSelector({ line, i, sels, add }: LineCheck): void {
   for (const selector of sels) {
     if (!/(^|\s)as $/.test(line.slice(0, selector.start))) continue;
     // `limit`/`sort` pick before the check, so folding would change who matches.
-    if (hasArg(selector, "limit") || hasArg(selector, "sort") || /@[prn]/.test(selector.kind))
+    if (
+      hasArg(selector, "limit") ||
+      hasArg(selector, "sort") ||
+      /@[prn]/.test(selector.kind)
+    )
       continue;
     const rest = line.slice(selector.end);
     const score = /^ if score @s (\S+) matches (\S+)/.exec(rest);
@@ -101,7 +108,10 @@ export function foldIntoSelector({ line, i, sels, add }: LineCheck): void {
       const repeatable = new Set(["tag", "nbt", "predicate"]);
       if (
         self.args.some(
-          ([key, value]) => !repeatable.has(key) && !value.startsWith("!") && hasArg(selector, key),
+          ([key, value]) =>
+            !repeatable.has(key) &&
+            !value.startsWith("!") &&
+            hasArg(selector, key),
         )
       )
         continue;

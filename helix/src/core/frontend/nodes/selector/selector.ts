@@ -20,6 +20,7 @@ import { XpRef } from "../xp";
 import { VehicleRef } from "../vehicle";
 import { HealthRef } from "../health";
 import { NbtHolder } from "../nbt-holder";
+import { single } from "../../../commands/base";
 import type { RotationView, Vec3View } from "../data-view/vectors";
 import { Path } from "../../../values/paths";
 import {
@@ -169,24 +170,29 @@ export class Selector extends SelectorFilters {
     return new HealthRef(this);
   }
 
-  /** This entity's NBT, read and written with `data`. */
+  /** This entity's NBT, read and written with `data`. Throws unless the selector picks one entity. */
   get data(): NbtHolder {
+    return single(this, "data").anyNbt;
+  }
+
+  /** The NBT holder without the one-entity check: teleports and rotates take many entities. */
+  private get anyNbt(): NbtHolder {
     return new NbtHolder(undefined, { kind: "entity", locator: this });
   }
 
   /** This entity's position (`Pos`), in blocks. Move players with `set(Pos)`. */
   get pos(): Vec3View {
-    return this.data.vec3(Path.Entity.Pos, "double");
+    return this.anyNbt.vec3(Path.Entity.Pos, "double");
   }
 
   /** This entity's velocity (`Motion`), in blocks per tick. Players' can be read but not written. */
   get motion(): Vec3View {
-    return this.data.vec3(Path.Entity.Motion, "double");
+    return this.anyNbt.vec3(Path.Entity.Motion, "double");
   }
 
   /** This entity's facing (`Rotation`), in degrees. Turn players with `set(Pos)` or `face`. */
   get rotation(): RotationView {
-    return this.data.rotation(Path.Entity.Rotation);
+    return this.anyNbt.rotation(Path.Entity.Rotation);
   }
 
   /** `title actionbar`: shows `text` above these players' hotbar. */

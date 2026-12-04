@@ -1,6 +1,6 @@
 // The `hand-rolled-loop` rule: a function that calls itself behind a condition, a loop helix can't see.
 import type { Datapack } from "../../../ir/datapack";
-import { indexedCommandLines } from "../lines";
+import type { PackLines } from "../lines";
 import type { AddLint } from "./types";
 
 const HINT =
@@ -9,17 +9,18 @@ const HINT =
 /** Flags each `execute if|unless ... run function <self>` line; unguarded recursion walks a tree instead. */
 export function handRolledLoop(
   dp: Datapack,
+  pack: PackLines,
   addFor: (fn: string) => AddLint,
 ): void {
-  for (const [fn, text] of dp.files) {
+  for (const fn of pack.names()) {
     // helix's own `ctx.while` pass calls itself the same way.
     if (/(^|\/)while_\d+\/pass_\d+$/.test(fn)) continue;
-    const self = new RegExp(
-      `^\\$?execute .*\\b(if|unless)\\b.* function ${dp.name}:${escape(fn)}$`,
-    );
-    for (const [line, i] of indexedCommandLines(text))
-      if (self.test(line)) addFor(fn)("hand-rolled-loop", line, i, HINT);
+    const call = ` function ${dp.name}:${fn}`;
+    for (const [line, i] of pack.of(fn)) {
+      // The cheap suffix test first: the guard regex backtracks on long lines.
+      if (!line.endsWith(call) || !/^\$?execute .*\b(if|unless)\b/.test(line.slice(0, -call.length)))
+        continue;
+      addFor(fn)("hand-rolled-loop", line, i, HINT);
+    }
   }
 }
-
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

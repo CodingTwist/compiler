@@ -4,6 +4,7 @@ import { Block } from "../../../values/block";
 import { Item } from "../../../values/item";
 import {
   Blaze,
+  EndCrystal,
   Marker,
   Tnt,
   Villager,
@@ -77,6 +78,12 @@ describe("entity NBT schemas", () => {
     );
     expect(renderValue(Tnt({ fallDistance: 3 }), v26_2)).toBe(
       "{fall_distance:3.0d}",
+    );
+  });
+
+  it("keeps a field whose shape changed at a version, from that version on", () => {
+    expect(renderValue(EndCrystal({ beamTarget: [1, 2, 3] }), v26_3)).toBe(
+      "{beam_target:[I;1,2,3]}",
     );
   });
 

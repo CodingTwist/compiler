@@ -2,7 +2,7 @@
 // the game allows (`maxCommandChainLength`); past it the game stops silently.
 import type { Datapack } from "../../../ir/datapack";
 import { splitArgs } from "../../../sim/tokens";
-import { indexedCommandLines } from "../lines";
+import type { PackLines } from "../lines";
 import type { AddLint } from "./types";
 
 /** The game's default `maxCommandChainLength`. */
@@ -49,9 +49,20 @@ function clauseCount(prefix: string): number {
   return count;
 }
 
+/** Shared costs for lines that only run commands, so a huge pack doesn't hold one object per line. */
+const PLAIN: LineCost[] = [];
+const plain = (cost: number): LineCost =>
+  (PLAIN[cost] ??= { cost, calls: [], schedules: [], exit: "none" });
+
 /** What one line costs, charged like the game: each clause, command and call is 1. */
-function lineCost(line: string, ns: string): LineCost {
-  const fnRe = new RegExp(`function ${ns}:([\\w/.\\-]+)`, "g");
+function lineCost(line: string, fnRe: RegExp): LineCost {
+  const costed = ownCost(line, fnRe);
+  return costed.calls.length || costed.schedules.length || costed.exit !== "none"
+    ? costed
+    : plain(costed.cost);
+}
+
+function ownCost(line: string, fnRe: RegExp): LineCost {
   let rest = line.startsWith("$") ? line.slice(1) : line;
   let cost = 0;
   let guarded = false;
@@ -99,13 +110,15 @@ function lineCost(line: string, ns: string): LineCost {
  */
 export function chainLimit(
   dp: Datapack,
+  pack: PackLines,
   addFor: (fn: string) => AddLint,
 ): void {
-  const lines = new Map<string, [string, number, LineCost][]>();
-  for (const [fn, text] of dp.files)
+  const fnRe = new RegExp(`function ${dp.name}:([\\w/.\\-]+)`, "g");
+  const lines = new Map<string, LineCost[]>();
+  for (const fn of pack.names())
     lines.set(
       fn,
-      indexedCommandLines(text).map(([line, i]) => [line, i, lineCost(line, dp.name)]),
+      pack.of(fn).map(([line]) => lineCost(line, fnRe)),
     );
 
   const memo = new Map<string, number>();
@@ -115,7 +128,7 @@ export function chainLimit(
     memo.set(fn, NaN); // in progress: a recursive call adds nothing
     let acc = 1; // the call itself
     let best = 0;
-    for (const [, , costed] of lines.get(fn) ?? []) {
+    for (const costed of lines.get(fn) ?? []) {
       const lineSum = costed.cost + costed.calls.reduce((sum, callee) => sum + cost(callee), 0);
       if (costed.exit === "always") {
         acc += lineSum;
@@ -138,7 +151,7 @@ export function chainLimit(
     ...dp.publicNames,
   ]);
   for (const ls of lines.values())
-    for (const [, , costed] of ls) {
+    for (const costed of ls) {
       costed.calls.forEach((callee) => called.add(callee));
       costed.schedules.forEach((scheduled) => roots.add(scheduled));
     }
@@ -148,9 +161,13 @@ export function chainLimit(
     if (!lines.has(root)) continue;
     const total = cost(root);
     if (total <= CHAIN_LIMIT) continue;
-    const [line, i, heaviest] = lines
-      .get(root)!
-      .reduce((best, next) => (lineTotal(next) > lineTotal(best) ? next : best));
+    const costs = lines.get(root)!;
+    const at = costs.reduce(
+      (best, next, k) => (lineTotal(next) > lineTotal(costs[best]) ? k : best),
+      0,
+    );
+    const heaviest = costs[at];
+    const [line, i] = pack.of(root)[at];
     const via = heaviest.calls.length
       ? `, most of it in ${dp.name}:${heaviest.calls[0]}`
       : "";
@@ -162,7 +179,7 @@ export function chainLimit(
     );
   }
 
-  function lineTotal([, , costed]: [string, number, LineCost]): number {
+  function lineTotal(costed: LineCost): number {
     return costed.cost + costed.calls.reduce((sum, callee) => sum + cost(callee), 0);
   }
 }

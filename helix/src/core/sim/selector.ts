@@ -51,6 +51,12 @@ export function select(
   let sort = base === "p" || base === "n" ? "nearest" : "arbitrary";
 
   const args = sel.length > 2 ? splitList(sel.slice(3, -1)) : [];
+  // `x`/`y`/`z` move the origin `distance` and `sort` measure from, wherever they're written.
+  const at: V3 = [...src.at];
+  for (const arg of args) {
+    const axis = ["x", "y", "z"].indexOf(arg.slice(0, arg.indexOf("=")));
+    if (axis >= 0) at[axis] = +arg.slice(arg.indexOf("=") + 1);
+  }
   for (const arg of args) {
     const eq = arg.indexOf("=");
     const [key, raw] = [arg.slice(0, eq), arg.slice(eq + 1)];
@@ -70,9 +76,13 @@ export function select(
         break;
       case "distance": {
         const inRange = parseRange(value);
-        keep((entity) => inRange(distance(entity, src.at)));
+        keep((entity) => inRange(distance(entity, at)));
         break;
       }
+      case "x":
+      case "y":
+      case "z":
+        break;
       case "scores":
         for (const pair of splitList(value.slice(1, -1))) {
           const [objective, range] = pair.split("=");
@@ -94,8 +104,8 @@ export function select(
     }
   }
   if (sort === "nearest")
-    found.sort((entity, other) => distance(entity, src.at) - distance(other, src.at));
+    found.sort((entity, other) => distance(entity, at) - distance(other, at));
   if (sort === "furthest")
-    found.sort((entity, other) => distance(other, src.at) - distance(entity, src.at));
+    found.sort((entity, other) => distance(other, at) - distance(entity, at));
   return found.slice(0, limit);
 }

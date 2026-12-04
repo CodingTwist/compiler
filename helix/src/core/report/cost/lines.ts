@@ -24,39 +24,69 @@ export function unboundedScansIn(line: string): string[] {
   return out;
 }
 
-/** Bare command/call lines of a function (blank lines and `#` comments dropped). */
-export function commandLines(text: string): string[] {
-  return indexedCommandLines(text).map(([line]) => line);
-}
-
 /** Command lines paired with their line index in the file - the index `dp.sourceMap` uses. */
 export function indexedCommandLines(text: string): [string, number][] {
-  return text
-    .split("\n")
-    .map((line, i): [string, number] => [line.trim(), i])
-    .filter(([line]) => line.length > 0 && !line.startsWith("#"));
+  const out: [string, number][] = [];
+  const raw = text.split("\n");
+  for (let i = 0; i < raw.length; i++) {
+    const line = raw[i].trim();
+    if (line.length > 0 && !line.startsWith("#")) out.push([line, i]);
+  }
+  return out;
+}
+
+/** A direct call and the `execute` guard before it (`""` if none). */
+export interface CallSite {
+  callee: string;
+  guard: string;
 }
 
 /**
- * Direct call sites in body order, each with the `execute` guard before it (`""` if none).
+ * A pack's rendered functions, split into command lines once for every pass to share.
+ *
+ * Re-splitting each file per pass is what made reports on big generated packs slow.
  */
-export function directCallSites(
-  text: string,
-  dpName: string,
-): { callee: string; guard: string }[] {
-  const out: { callee: string; guard: string }[] = [];
-  const callRe = new RegExp(`function ${dpName}:([\\w/.\\-]+)`);
-  for (const line of commandLines(text)) {
-    const match = callRe.exec(line);
-    if (!match) continue;
-    const guard = line
-      .slice(0, match.index)
-      .replace(/^execute\s+/, "")
-      .replace(/\s*run\s*$/, "")
-      .trim();
-    out.push({ callee: match[1], guard });
+export class PackLines {
+  private readonly lines = new Map<string, [string, number][]>();
+  private readonly sites = new Map<string, CallSite[]>();
+  private readonly callRe: RegExp;
+
+  constructor(
+    readonly files: Map<string, string>,
+    ns: string,
+  ) {
+    this.callRe = new RegExp(`function ${ns}:([\\w/.\\-]+)`);
+    for (const [fn, text] of files) this.lines.set(fn, indexedCommandLines(text));
   }
-  return out;
+
+  /** Function names, in `dp.files` order. */
+  names(): IterableIterator<string> {
+    return this.lines.keys();
+  }
+
+  /** Command lines of `fn`, empty if it has no file. */
+  of(fn: string): [string, number][] {
+    return this.lines.get(fn) ?? [];
+  }
+
+  /** Direct call sites of `fn` in body order, one per line. */
+  callSites(fn: string): CallSite[] {
+    let out = this.sites.get(fn);
+    if (out) return out;
+    out = [];
+    for (const [line] of this.of(fn)) {
+      const match = this.callRe.exec(line);
+      if (!match) continue;
+      const guard = line
+        .slice(0, match.index)
+        .replace(/^execute\s+/, "")
+        .replace(/\s*run\s*$/, "")
+        .trim();
+      out.push({ callee: match[1], guard });
+    }
+    this.sites.set(fn, out);
+    return out;
+  }
 }
 
 /** A gate on the line itself (`execute if score t20 ... run data get ...`) slows it further. */

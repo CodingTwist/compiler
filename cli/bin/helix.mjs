@@ -4,6 +4,7 @@
 // `dev` is `build` under `tsx watch`, which re-runs on any file the pack imports.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
+import { totalmem } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
@@ -17,7 +18,11 @@ if (process.env.HELIX_CLI_CHILD) {
     args[0] === "dev"
       ? [tsx, "watch", "--clear-screen=false", self, "build", ...args.slice(1)]
       : [tsx, self, ...args];
-  const child = spawn(process.execPath, argv, {
+  // Big generated packs need more than Node's default ~4 GB heap; past it, GC takes most of the run.
+  const heap = /max-old-space-size/.test(process.env.NODE_OPTIONS ?? "")
+    ? []
+    : [`--max-old-space-size=${Math.floor(totalmem() / 2 / 2 ** 20)}`];
+  const child = spawn(process.execPath, [...heap, ...argv], {
     stdio: "inherit",
     env: { ...process.env, HELIX_CLI_CHILD: "1" },
   });

@@ -151,11 +151,21 @@ describe("wiki lints", () => {
       "constant-condition",
       "constant-condition",
     ]);
-    expect(report.lints.map((lint) => lint.hint.includes("always passes"))).toEqual([
-      true,
-      true,
-      false,
-    ]);
+    expect(
+      report.lints.map((lint) => lint.hint.includes("always passes")),
+    ).toEqual([true, true, false]);
+  });
+
+  // Generated packs have functions this long; a quadratic rule took minutes on one.
+  it("stays linear on a 60,000-line function", { timeout: 10_000 }, () => {
+    const lines = Array.from({ length: 30_000 }, (_, k) => [
+      `scoreboard players set #k${k} q 1`,
+      `execute if score #k${k} q matches 1 run scoreboard players add @s q 1`,
+    ]).flat();
+    const found = rules({ tick: "say hi", big: lines.join("\n") });
+    expect(found.filter((rule) => rule === "constant-condition")).toHaveLength(
+      30_000,
+    );
   });
 
   it("constant-condition: forgets the value after a write or a call", () => {
@@ -231,7 +241,9 @@ describe("wiki lints", () => {
         "execute as @e[type=marker,tag=b] run say 3",
       ].join("\n"),
     });
-    expect(report.lints.map((lint) => lint.rule)).toEqual(["repeated-selector"]);
+    expect(report.lints.map((lint) => lint.rule)).toEqual([
+      "repeated-selector",
+    ]);
     expect(report.lints[0].hint).toContain("2 lines");
   });
 
@@ -316,7 +328,9 @@ describe("wiki lints", () => {
     const report = lintsOf({
       tick: "execute as @e[type=husk,tag=m] run function p:one\nexecute as @e[type=husk,tag=m] on passengers run tag @s remove o",
     });
-    expect(report.lints[0].hint).toContain("move the other scan(s) into `p:one`");
+    expect(report.lints[0].hint).toContain(
+      "move the other scan(s) into `p:one`",
+    );
   });
 
   it("identical nbt reads in one function print once with a count", () => {
@@ -405,7 +419,9 @@ describe("wiki lints", () => {
       "mob/state/gone",
       "renamed",
     ]);
-    expect(report.staleAllows).toEqual([{ rule: "nbt-read", fn: "mob/state/gone" }]);
+    expect(report.staleAllows).toEqual([
+      { rule: "nbt-read", fn: "mob/state/gone" },
+    ]);
   });
 
   it("dp.allow silences a rule in a function and what it calls, and says so", () => {
@@ -416,7 +432,10 @@ describe("wiki lints", () => {
     };
     const report = lintsOf(files, ["missing-type", "hot", "tags span types"]);
     expect(report.lints).toEqual([]);
-    expect(report.allowedLints.map((lint) => lint.fn)).toEqual(["child", "hot"]);
+    expect(report.allowedLints.map((lint) => lint.fn)).toEqual([
+      "child",
+      "hot",
+    ]);
     expect(report.allowedLints.map((lint) => lint.allowed)).toEqual([
       "tags span types",
       "tags span types",

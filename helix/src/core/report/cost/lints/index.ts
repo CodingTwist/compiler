@@ -3,7 +3,7 @@
 // Silence one with `dp.allow(rule, fn, why)`.
 import type { Datapack } from "../../../ir/datapack";
 import type { FunctionCost, Lint } from "../types";
-import { indexedCommandLines, linePeriod } from "../lines";
+import { linePeriod, type PackLines } from "../lines";
 import { selectorsIn } from "../selectors";
 import { allowLookup, packFacts } from "./context";
 import {
@@ -27,13 +27,14 @@ import type { AddLint, FnState, LineCheck } from "./types";
 /** Runs every lint over the pack, splitting findings into open and `dp.allow`-ed. */
 export function lint(
   dp: Datapack,
+  pack: PackLines,
   roots: string[],
   period: Map<string, number>,
   guarded: Set<string>,
   costs: Map<string, FunctionCost>,
 ): { lints: Lint[]; allowedLints: Lint[] } {
-  const allowedFor = allowLookup(dp, roots);
-  const facts = packFacts(dp, roots);
+  const allowedFor = allowLookup(dp, pack, roots);
+  const facts = packFacts(pack, roots);
 
   const lints: Lint[] = [];
   const allowedLints: Lint[] = [];
@@ -56,9 +57,7 @@ export function lint(
       (allowed ? allowedLints : lints).push(entry);
     };
   };
-  for (const [fn, text] of [...dp.files].sort(([left], [right]) =>
-    left.localeCompare(right),
-  )) {
+  for (const fn of [...pack.names()].sort((left, right) => left.localeCompare(right))) {
     const every = period.get(fn);
     const add = addFor(fn);
     const state: FnState = {
@@ -68,12 +67,12 @@ export function lint(
     };
 
     // Rule order is the order findings are listed in.
-    for (const [line, i] of indexedCommandLines(text)) {
+    for (const [line, i] of pack.of(fn)) {
       const check: LineCheck = {
         fn,
         line,
         i,
-        sels: selectorsIn(line),
+        sels: line.includes("@") ? selectorsIn(line) : [],
         period: every,
         add,
       };
@@ -94,10 +93,10 @@ export function lint(
     flushGroup(state, add);
     repeatedSelector(state, add);
   }
-  duplicateFunctions(dp, addFor);
-  chainLimit(dp, addFor);
+  duplicateFunctions(dp, pack, addFor);
+  chainLimit(dp, pack, addFor);
   plumbing(dp, addFor);
-  handRolledLoop(dp, addFor);
+  handRolledLoop(dp, pack, addFor);
   return { lints: collapse(lints), allowedLints: collapse(allowedLints) };
 }
 

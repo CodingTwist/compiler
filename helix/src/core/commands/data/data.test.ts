@@ -46,3 +46,10 @@ describe("data modify entity/block cross-transfer", () => {
     );
   });
 });
+
+describe("sel.data", () => {
+  it("throws on a selector that can pick more than one entity", () => {
+    expect(() => Selector.allEntities().tag("x").data).toThrow(/takes one entity/);
+    expect(() => Selector.allEntities().tag("x").limit(1).data).not.toThrow();
+  });
+});
