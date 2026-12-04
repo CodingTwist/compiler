@@ -21,8 +21,10 @@ function scoreHolderJson(holder: string): unknown {
   return { type: "fixed", name: holder };
 }
 
-const operandJson = (x: number | ProviderBase, version: VersionProfile): unknown =>
-  typeof x === "number" ? x : providerJson(x, version);
+const operandJson = (
+  x: number | ProviderBase,
+  version: VersionProfile,
+): unknown => (typeof x === "number" ? x : providerJson(x, version));
 
 function fieldJson(field: ProviderField, version: VersionProfile): unknown {
   switch (field.kind) {
@@ -44,20 +46,49 @@ function fieldJson(field: ProviderField, version: VersionProfile): unknown {
  * and rejects the command ("Expected literal ."). A fraction is written as the shortest
  * decimal with the same 32-bit float, since that's all `/compute` keeps.
  */
-export function providerText(provider: ProviderBase, version: VersionProfile): string {
-  return toText(providerJson(provider, version));
+export function providerText(
+  provider: ProviderBase,
+  version: VersionProfile,
+): string {
+  // Written directly rather than through providerJson: big packs render millions of these.
+  const providerNode = provider.node;
+  if (providerNode.kind === "raw") return toText(providerNode.json);
+  let text = "{";
+  for (const key in providerNode.fields) {
+    const field = fieldText(providerNode.fields[key], version);
+    if (field === undefined) continue;
+    text += `${text.length > 1 ? "," : ""}${JSON.stringify(key)}:${field}`;
+  }
+  return `${text}}`;
 }
 
+function fieldText(
+  field: ProviderField,
+  version: VersionProfile,
+): string | undefined {
+  switch (field.kind) {
+    case "json":
+      return field.value === undefined ? undefined : toText(field.value);
+    case "operand":
+      return operandText(field.value, version);
+    case "operands":
+      return `[${field.value.map((x) => operandText(x, version)).join(",")}]`;
+    case "holder":
+      return toText(scoreHolderJson(renderValue(field.score.target, version)));
+  }
+}
+
+const operandText = (
+  x: number | ProviderBase,
+  version: VersionProfile,
+): string => (typeof x === "number" ? toText(x) : providerText(x, version));
+
 function toText(x: unknown): string {
-  if (
-    typeof x === "number" &&
-    Number.isInteger(x) &&
-    (x | 0) !== x &&
-    Math.abs(x) < 1e21
-  )
-    return `${x}.0`;
-  if (typeof x === "number" && Number.isFinite(x) && !Number.isInteger(x))
-    return float32Text(x);
+  if (typeof x === "number") {
+    if (Number.isInteger(x))
+      return (x | 0) !== x && Math.abs(x) < 1e21 ? `${x}.0` : `${x}`;
+    return Number.isFinite(x) ? float32Text(x) : "null";
+  }
   if (Array.isArray(x)) return `[${x.map(toText).join(",")}]`;
   if (x !== null && typeof x === "object") {
     const fields = Object.entries(x).filter(([, field]) => field !== undefined);
@@ -73,15 +104,23 @@ export function float32Text(x: number): string {
   for (let digits = 1; ; digits++) {
     const short = +float.toPrecision(digits);
     if (Math.fround(short) === float)
-      return Number.isInteger(short) && Math.abs(short) < 1e21 ? `${short}.0` : `${short}`;
+      return Number.isInteger(short) && Math.abs(short) < 1e21
+        ? `${short}.0`
+        : `${short}`;
   }
 }
 
 /** The provider JSON for `p` on `v`. */
-export function providerJson(provider: ProviderBase, version: VersionProfile): unknown {
+export function providerJson(
+  provider: ProviderBase,
+  version: VersionProfile,
+): unknown {
   const providerNode = provider.node;
   if (providerNode.kind === "raw") return providerNode.json;
   return Object.fromEntries(
-    Object.entries(providerNode.fields).map(([key, field]) => [key, fieldJson(field, version)]),
+    Object.entries(providerNode.fields).map(([key, field]) => [
+      key,
+      fieldJson(field, version),
+    ]),
   );
 }

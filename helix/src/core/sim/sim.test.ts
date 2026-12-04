@@ -31,6 +31,15 @@ function tickOnce(
 }
 
 describe("Sim", () => {
+  it("filters @s[...] on the executor only, not on other entities", () => {
+    const sim = new Sim(new Map());
+    sim.run('summon minecraft:marker 0 0 0 {Tags:["a"]}');
+    sim.run('summon minecraft:marker 0 0 0 {Tags:["b"]}');
+    const [first] = sim.entities;
+    expect(sim.run("execute if entity @s[tag=b]", { self: first })).toBe(0);
+    expect(sim.run("execute if entity @s[tag=a]", { self: first })).toBe(1);
+  });
+
   it("measures distance from a selector's own x/y/z", () => {
     const sim = new Sim(new Map());
     sim.run('summon minecraft:marker 10 0 0 {Tags:["far"]}');

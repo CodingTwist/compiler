@@ -5,7 +5,10 @@ import type { SimEntity, SimSource, V3 } from "./types";
 /** Canonical lowercase UUID text, so `7262-0-0-0-1` and its padded form compare equal. */
 export function canonicalUuid(text: string): string | undefined {
   const parts = text.split("-");
-  if (parts.length !== 5 || !parts.every((part) => /^[0-9a-f]{1,16}$/i.test(part)))
+  if (
+    parts.length !== 5 ||
+    !parts.every((part) => /^[0-9a-f]{1,16}$/i.test(part))
+  )
     return undefined;
   const widths = [8, 4, 4, 4, 12];
   return parts
@@ -15,7 +18,9 @@ export function canonicalUuid(text: string): string | undefined {
 
 /** The UUID text for an NBT `[I; a, b, c, d]` array. */
 export function uuidFromInts(ints: number[]): string {
-  const hex = ints.map((int) => (int >>> 0).toString(16).padStart(8, "0")).join("");
+  const hex = ints
+    .map((int) => (int >>> 0).toString(16).padStart(8, "0"))
+    .join("");
   return [
     hex.slice(0, 8),
     hex.slice(8, 12),
@@ -42,11 +47,17 @@ export function select(
     return uuid ? entities.filter((entity) => entity.uuid === uuid) : [];
   }
   const base = sel[1];
-  let found = entities.filter((entity) =>
-    base === "a" || base === "p" || base === "r"
-      ? entity.type === "minecraft:player"
-      : true,
-  );
+  // `@s[...]` filters only the executor, never the other entities.
+  let found =
+    base === "s"
+      ? src.self
+        ? [src.self]
+        : []
+      : entities.filter((entity) =>
+          base === "a" || base === "p" || base === "r"
+            ? entity.type === "minecraft:player"
+            : true,
+        );
   let limit = base === "e" || base === "a" ? Infinity : 1;
   let sort = base === "p" || base === "n" ? "nearest" : "arbitrary";
 
@@ -66,12 +77,15 @@ export function select(
       (found = found.filter((entity) => test(entity) !== not));
     switch (key) {
       case "tag":
-        keep((entity) => (value === "" ? entity.tags.size > 0 : entity.tags.has(value)));
+        keep((entity) =>
+          value === "" ? entity.tags.size > 0 : entity.tags.has(value),
+        );
         break;
       case "type":
         keep(
           (entity) =>
-            entity.type === (value.includes(":") ? value : `minecraft:${value}`),
+            entity.type ===
+            (value.includes(":") ? value : `minecraft:${value}`),
         );
         break;
       case "distance": {
