@@ -120,9 +120,12 @@ const CLICK_FIELD: Record<ClickEvent["action"], string> = {
   copy_to_clipboard: "value",
   show_dialog: "dialog",
   change_page: "page",
+  "dynamic/run_command": "template",
 };
 
 function clickJson(event: ClickEvent, text?: TextContext): any {
+  if (event.action === "dynamic/run_command")
+    throw new Error("click.macro only works on a dialog button, not in text");
   const payload =
     typeof event.value === "string"
       ? event.value

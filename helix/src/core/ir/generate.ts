@@ -39,6 +39,17 @@ function commit(fn: FunctionNode, dp: Datapack, codegen: CodegenContext): void {
     if (!codegen.externalLines.has(i))
       attempt(dp, codegen.sources[i], () => validateCommand(line, dp.version));
   });
+  // Only the macro function itself is called with the args; a branch or loop body of it isn't.
+  const ownsArgs = fn === fn.root && fn.macroParams !== undefined;
+  codegen.lines.forEach((line, i) => {
+    if (line.startsWith("$") && !ownsArgs && !codegen.externalLines.has(i))
+      attempt(dp, codegen.sources[i], () => {
+        throw new Error(
+          `a macro arg is read inside a branch or loop body, which runs without the args: ${line}. ` +
+            "Read it in the macro body itself (copy it to storage or a score), then branch on that.",
+        );
+      });
+  });
   const { sources, comments } = dp.debug;
   let text = codegen.lines;
   let lineSources = codegen.sources;

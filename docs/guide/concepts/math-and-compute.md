@@ -87,6 +87,16 @@ tick.build((asServer) => {
 });
 ```
 
+## Work with long lists
+
+`math.sum`, `math.max`, `math.min` and `math.dot` take a list of any length and build one flat
+formula, so a 128-term dot product is one `/compute`.
+
+```ts
+math.dot(inputs, weights).into(out); // weights can be plain numbers
+math.max(scores).into(best);
+```
+
 ## Use random, storage or conditional values
 
 `ContextInt` and `ContextFloat` build values a formula can't spell. Drop them in as holes;

@@ -267,3 +267,25 @@ describe("nested fields and lists", () => {
     );
   });
 });
+
+describe("string slices", () => {
+  type Input = { text: string; first: string };
+  const input = () => StorageData<Input>(new Storage("t:in"));
+
+  it("set a value to part of a string", () => {
+    const files = pack(() => {
+      input().first.set(input().text.slice(0, 1));
+      input().text.set(input().text.slice(1));
+    });
+    expect(text(files)).toBe(
+      [
+        "data modify storage t:in first set string storage t:in text 0 1",
+        "data modify storage t:in text set string storage t:in text 1",
+      ].join("\n"),
+    );
+    const sim = new Sim(files);
+    sim.run('data modify storage t:in text set value "hey"');
+    sim.run("function t:f");
+    expect(sim.errors).toEqual([]);
+  });
+});

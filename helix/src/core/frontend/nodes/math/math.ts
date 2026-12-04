@@ -14,6 +14,7 @@ import {
 } from "../../../commands/score-expr";
 import type { FunctionContext } from "../../context";
 import { convert } from "./convert";
+import { dot, max, min, sum } from "./reduce";
 import { fail } from "./errors";
 import type { Operand, Val } from "./types";
 
@@ -31,6 +32,9 @@ jsep.addBinaryOp("·", 10);
  * ```
  *
  * Holes are `Score`, `ScoreVec3`, numbers or other `math` expressions.
+ *
+ * Lists of any length: `math.sum(xs)`, `math.max(xs)`, `math.min(xs)`, `math.dot(xs, weights)`,
+ * each one flat node.
  *
  * Everywhere: `+ - * / %`, unary `-`, `min`, `max`, `abs`, `dot`, `cross`, `len2`, `vec`.
  * `/` and `%` floor like the scoreboard. Vector holes apply per axis.
@@ -65,6 +69,12 @@ export function math(
   }
   return new MathExpr(convert(tree, src, holes));
 }
+
+// List forms, for lists too long to write out: `math.dot(xs, weights).into(out)`.
+math.sum = sum;
+math.max = max;
+math.min = min;
+math.dot = dot;
 
 /** Whether `e` reads the score slot `s`, whatever the scale. */
 const reads = (expr: ExprNode, score: Score): boolean =>

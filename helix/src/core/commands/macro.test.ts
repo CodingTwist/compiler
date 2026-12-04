@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { ScoreTarget } from "../values/score_target";
 import { Datapack } from "../ir/datapack";
 import { buildDatapack, createHandlerMap } from "../codegen/codegen";
 import { FunctionContext } from "../frontend";
@@ -15,7 +16,7 @@ import { SetblockNode } from "./setblock";
 import { FunctionNode } from "../ir/node";
 import { Objective } from "../frontend";
 import { Selector } from "../frontend/nodes/selector";
-import { v1_20_1, v1_21_4 } from "../../versions/profiles";
+import { v1_20_1, v1_21_4, v26_3 } from "../../versions/profiles";
 
 const build = (
   main: (asCaller: FunctionContext, dp: Datapack) => void,
@@ -139,5 +140,19 @@ describe("macro calls with NBT", () => {
         asCaller.invoke(place(dp), Selector.nearest().limit(1).data.at()),
       ),
     ).toEqual(["function p:place with entity @p[limit=1]"]);
+  });
+});
+
+describe("macro args in branches", () => {
+  it("refuse an arg read inside an if body, which runs without the args", () => {
+    const dp = new Datapack("t", v26_3);
+    const flag = dp.objective("flag").score(ScoreTarget("#on"));
+    dp.macro("say", (asSay, args: { text: string }) => {
+      asSay.if(flag.equal(1), (asOn) => {
+        asOn.say(args.text);
+        asOn.say("twice");
+      });
+    });
+    expect(() => buildDatapack(dp)).toThrow(/macro arg is read inside a branch/);
   });
 });

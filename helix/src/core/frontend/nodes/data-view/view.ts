@@ -22,8 +22,14 @@ import type { Pos } from "../../../values/pos";
 import { emitInto } from "../item-slot";
 import type { StoreNumType } from "../../../commands/execute";
 
-/** What a view can be set to: a value, another view, or a score. */
-export type ViewSource = NbtInput | NbtView | Score;
+/** Part of a string value, from {@link NbtView.slice}; a view can be set to it. */
+export class ViewSlice {
+  /** @internal */
+  constructor(readonly spec: DataSourceSpec) {}
+}
+
+/** What a view can be set to: a value, another view, part of a string, or a score. */
+export type ViewSource = NbtInput | NbtView | ViewSlice | Score;
 
 /** How a number is scaled when one view or score is stored into another. */
 export interface ScaledSet {
@@ -178,6 +184,15 @@ export class NbtView {
     return this;
   }
 
+  /**
+   * Characters `start` up to `end` of this string (negative counts from the end), for `set`:
+   *
+   *   input.first.set(input.text.slice(0, 1));
+   */
+  slice(start?: number, end?: number): ViewSlice {
+    return new ViewSlice(this.ref().slice(start, end));
+  }
+
   /** Removes the value. */
   remove(): this {
     this.holder().remove(this.path);
@@ -273,18 +288,19 @@ const NUMBERS: Partial<Record<StoreNumType, (value: number) => NbtInput>> = {
 };
 
 /** A plain number written as the view's number type, so a float field stays a float. */
-function typed(
-  value: NbtInput | NbtView,
+function typed<V extends NbtInput | NbtView | ViewSlice>(
+  value: V,
   num: StoreNumType | undefined,
-): NbtInput | NbtView {
+): V | NbtInput {
   const wrap = num && NUMBERS[num];
   return typeof value === "number" && wrap ? wrap(value) : value;
 }
 
 /** A copy source for `data modify`. */
 export function source(
-  value: NbtInput | NbtView,
+  value: NbtInput | NbtView | ViewSlice,
 ): Nbt | NbtRef | DataSourceSpec {
   if (value instanceof NbtView) return value.ref();
+  if (value instanceof ViewSlice) return value.spec;
   return value instanceof NbtValue ? value : Nbt(value);
 }

@@ -8,6 +8,21 @@ import { DialogDef } from "./dialog";
 import { Item } from "./item";
 
 describe("dialogs", () => {
+  it("sends a dialog's inputs to a macro", () => {
+    const dp = new Datapack("t", v26_3);
+    const say = dp.macro("say", (asMacro, args: { text: string }) => asMacro.say(args.text), { public: true });
+    dp.dialog(
+      "chat",
+      DialogDef.of("notice", {
+        title: "Chat",
+        inputs: [{ type: "text", key: "text", label: "Say" }],
+        action: { label: "Send", action: click.macro(say) },
+      }),
+    );
+    const json = JSON.parse(buildDatapack(dp).get("data/t/dialog/chat.json")!);
+    expect(json.action.action).toEqual({ type: "dynamic/run_command", template: 'function t:say {text:"$(text)"}' });
+  });
+
   it("writes a multi_action dialog whose buttons run functions and open dialogs", () => {
     const dp = new Datapack("t", v26_3);
     const give = dp.public("give").build((asCaller) => asCaller.say("hi"));
