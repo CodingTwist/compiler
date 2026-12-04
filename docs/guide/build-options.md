@@ -96,6 +96,35 @@ execute if score #x o matches 50..99 run return run function p:zzzprivate/f/if_0
 Times are per call, on a 26.3 server. Chains under 16 branches stay flat, since they're as fast
 that way. Turn it off if nearly every call matches one of the first few branches.
 
+## Build more than one pack
+
+`packs` adds packs that build beside the main one, each with its own entry and namespace.
+Mark tools you don't ship (build helpers, test rigs) `dev`.
+
+```ts
+export default defineConfig({
+  name: "game",
+  version: v26_3,
+  entry: "src/pack.ts",
+  packs: [{ name: "game_tools", entry: "src/tools.ts", dev: true }],
+});
+```
+
+| Field          | Does                                                           |
+| -------------- | -------------------------------------------------------------- |
+| `name`         | Namespace and folder name. Must differ from every other pack's |
+| `entry`        | Module whose default export is a `definePack(...)`             |
+| `dev`          | Left out of `helix build --prod`                               |
+| `out.datapack` | Folder for this pack. Default: `<name>` beside the main pack   |
+
+`helix build --pack game_tools` builds only that pack, so editing a tool skips the main pack.
+With several packs, `--out <dir>` writes each to `<dir>/<name>`.
+
+::: warning
+Each pack is its own `Datapack`. A tool pack can't reach the main pack's functions or scores
+through helix values, so keep tool packs self-contained.
+:::
+
 ## Set them without a config
 
 Pass the same options as the fourth `Datapack` argument: `new Datapack(name, version,

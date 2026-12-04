@@ -28,9 +28,15 @@ export function scoreboard(sim: Sim, words: string[], src: SimSource): number {
       case "reset":
         sim.resetScore(target, objective);
         break;
+      case "enable":
+        // The game creates the score at 0 when it unlocks it; which players may /trigger isn't modelled.
+        if (sim.score(target, objective) === undefined)
+          sim.setScore(target, objective, 0);
+        break;
       case "get":
         return (
-          sim.score(target, objective) ?? fail(`no score ${objective} for ${holder}`)
+          sim.score(target, objective) ??
+          fail(`no score ${objective} for ${holder}`)
         );
       case "operation":
         for (const source of holders(sim, words[6], src)) {
@@ -41,13 +47,16 @@ export function scoreboard(sim: Sim, words: string[], src: SimSource): number {
             "+=": () => int(left + right),
             "-=": () => int(left - right),
             "*=": () => Math.imul(left, right),
-            "/=": () => (right === 0 ? undefined : int(Math.floor(left / right))),
-            "%=": () => (right === 0 ? undefined : left - Math.floor(left / right) * right),
+            "/=": () =>
+              right === 0 ? undefined : int(Math.floor(left / right)),
+            "%=": () =>
+              right === 0 ? undefined : left - Math.floor(left / right) * right,
             "<": () => Math.min(left, right),
             ">": () => Math.max(left, right),
             "><": () => (sim.setScore(source, words[7], left), right),
           };
-          if (!ops[words[5]]) throw new Error(`unsupported operation ${words[5]}`);
+          if (!ops[words[5]])
+            throw new Error(`unsupported operation ${words[5]}`);
           const result = ops[words[5]]() ?? left;
           sim.setScore(target, objective, (last = result));
         }

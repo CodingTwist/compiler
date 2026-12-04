@@ -21,6 +21,7 @@ export {
   defineConfig,
   definePack,
   type HelixConfig,
+  type ExtraPack,
   type PackEntry,
   type PackOptions,
   type BuildInfo,

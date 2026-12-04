@@ -313,6 +313,23 @@ describe("Sim", () => {
     expect(sim.errors).toEqual([]);
   });
 
+  it("enables a trigger, creating the score at 0", () => {
+    const sim = new Sim(new Map());
+    sim.run("scoreboard players enable #p t");
+    sim.run("scoreboard players set #q t 3");
+    sim.run("scoreboard players enable #q t");
+    expect([sim.score("#p", "t"), sim.score("#q", "t")]).toEqual([0, 3]);
+    expect(sim.errors).toEqual([]);
+  });
+
+  it("turns an int into its text with set string", () => {
+    const sim = new Sim(new Map());
+    sim.run("data modify storage t:s n set value 15");
+    sim.run("data modify storage t:s n set string storage t:s n");
+    expect(sim.storage("t:s")).toMatchObject({ n: "15" });
+    expect(sim.errors).toEqual([]);
+  });
+
   it("fills macro lines from inline or stored arguments, and fails a call missing one", () => {
     const sim = new Sim(
       new Map([

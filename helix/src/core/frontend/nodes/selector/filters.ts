@@ -46,13 +46,14 @@ export abstract class SelectorFilters extends SelectorSource {
 
   /** Matches entities with a tag (`tag=name`). Repeat to require several. */
   tag(name: string): this {
-    this.tagFilters.push(name);
+    // A leading `!` negates, as notTag does.
+    this.tagFilters.push(checkTag(name, true));
     return this;
   }
 
   /** Excludes entities with a tag (`tag=!name`). Repeat to exclude several. */
   notTag(name: string): this {
-    this.tagFilters.push(`!${name}`);
+    this.tagFilters.push(`!${checkTag(name)}`);
     return this;
   }
 
@@ -200,4 +201,15 @@ export abstract class SelectorFilters extends SelectorSource {
 function predicateId(ref: PredicateRef | Id | string): string {
   if (ref instanceof PredicateRef) return ref.id;
   return typeof ref === "string" ? Id(ref).render() : ref.render();
+}
+
+/** Returns `name`, or throws if a selector's `tag=` can't hold it (only letters, digits and `_-.+`). */
+function checkTag(name: string, negatable = false): string {
+  // A macro line fills `$(name)` in at run time, so it can stand for any part.
+  const filled = name.replace(/\$\(\w+\)/g, "_");
+  if (!(negatable ? /^!?[\w.+-]*$/ : /^[\w.+-]*$/).test(filled))
+    throw new Error(
+      `Tag "${name}" can't go in a selector: use only letters, digits and _ - . +`,
+    );
+  return name;
 }

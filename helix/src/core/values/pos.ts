@@ -29,7 +29,9 @@ export class PosValue implements CommandValue {
   constructor(coords: CoordArg[], mode: Mode = "absolute") {
     // A `dp.macro` number arg isn't a Coord; it renders as its `$(name)` placeholder.
     this.parts = coords.map((coord) =>
-      typeof coord === "number" || !("mode" in coord) ? { n: coord as number, mode } : coord,
+      typeof coord === "number" || !("mode" in coord)
+        ? { n: coord as number, mode }
+        : coord,
     );
   }
 
@@ -46,7 +48,9 @@ export class PosValue implements CommandValue {
   isAbsolute(): boolean {
     return (
       this.parts.length === 3 &&
-      this.parts.every((coord) => coord.mode === "absolute" || coord.mode === "exact")
+      this.parts.every(
+        (coord) => coord.mode === "absolute" || coord.mode === "exact",
+      )
     );
   }
 
@@ -54,7 +58,9 @@ export class PosValue implements CommandValue {
   isRelative(): boolean {
     return (
       this.parts.length === 3 &&
-      this.parts.every((coord) => coord.mode === "relative" || coord.mode === "local")
+      this.parts.every(
+        (coord) => coord.mode === "relative" || coord.mode === "local",
+      )
     );
   }
 
@@ -74,7 +80,10 @@ export class PosValue implements CommandValue {
         `Pos "${this.render()}" has a macro arg, so it can't be offset`,
       );
     return new PosValue(
-      this.parts.map((coord, i) => ({ n: coord.n + (deltas[i] ?? 0), mode: coord.mode })),
+      this.parts.map((coord, i) => ({
+        n: coord.n + (deltas[i] ?? 0),
+        mode: coord.mode,
+      })),
     );
   }
 
@@ -88,11 +97,18 @@ export class PosValue implements CommandValue {
 }
 
 function component(value: number, mode: Mode): string {
-  if (mode === "absolute") return String(value);
+  if (mode === "absolute") return decimal(value);
   // Vanilla centres whole numbers in a vec3 (`0` means 0.5), so add `.0` to pin it.
-  if (mode === "exact") return Number.isInteger(value) ? `${value}.0` : String(value);
+  if (mode === "exact")
+    return Number.isInteger(value) ? `${value}.0` : decimal(value);
   const prefix = mode === "relative" ? "~" : "^";
-  return value === 0 ? prefix : `${prefix}${value}`;
+  return value === 0 ? prefix : `${prefix}${decimal(value)}`;
+}
+
+/** `value` without an exponent, which coordinates can't parse (`3.3e-15` is `0.0000000000000033`). */
+function decimal(value: number): string {
+  const text = String(value);
+  return /e/i.test(text) ? value.toFixed(20).replace(/\.?0+$/, "") : text;
 }
 
 /**

@@ -14,10 +14,12 @@ npx vitest run       # load, minecraft, world-load and TUI tests
 ```
 
 Packs don't create or write a Datapack themselves. A pack has a `helix.config.ts`
-(`defineConfig({ name, version, entry, targets?, out: { datapack, resourcePack? }, world?, debug? })`)
+(`defineConfig({ name, version, entry, targets?, out: { datapack, resourcePack? }, world?, debug?, packs? })`)
 and an entry whose default export is `definePack((dp, build) => ...)`. `loadPack` (`src/load.ts`) loads
-`.env` beside the config, imports both, and creates one `Datapack` per target (`-<target>` output
-suffix for non-vanilla; an `out.datapack` ending in `.zip` is zipped; `debug` only in dev). Commands (`src/run.ts`, flags via `util.parseArgs`):
+`.env` beside the config, imports both, and creates one `Datapack` per pack per target (`-<target>` output
+suffix for non-vanilla; an `out.datapack` ending in `.zip` is zipped; `debug` only in dev). `packs` are
+extra packs with their own `name` (namespace) and `entry`, written beside the main one with no resource
+pack; `dev` ones are skipped in prod, and `--pack <name>` builds only the named ones. Commands (`src/run.ts`, flags via `util.parseArgs`):
 `build [--prod]`, `dev` (build under `tsx watch`), `report [--strict] [--json]` (`--json` forces `debug.sources`, prints `{ root, packs: [{ target,
 errors, lints, warnings, staleAllows }] }` as the only stdout line - pack `console.log`s go to stderr - for
 the `vscode/` extension; a failed build still prints, with each `errors` entry's `source` line, and exits 1), `profile [dump.json]`

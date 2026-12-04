@@ -55,6 +55,7 @@ const USAGE = `usage: helix <command> [options]
   --out <path>            write the datapack here instead (CI); .zip zips
   --world <name>          build into this world of minecraft.dir instead of the config's
   --target <t>            build only this runtime target
+  --pack <name>           build only this pack (the config's name or one of its packs); repeatable
   --only <name>           passed to the pack as build.only (twine: build only these modules); repeatable
   --prod                  prod mode (debug off, twine prunes dev modules)
   --version <id>          force a Minecraft version, e.g. "1.21.4" (overrides the config)
@@ -75,6 +76,7 @@ export async function runCli(argv: string[]): Promise<number> {
       json: { type: "boolean" },
       target: { type: "string" },
       only: { type: "string", multiple: true },
+      pack: { type: "string", multiple: true },
       version: { type: "string" },
       "no-inline": { type: "boolean" },
       "no-group": { type: "boolean" },
@@ -116,7 +118,7 @@ export async function runCli(argv: string[]): Promise<number> {
       ? { sources: false, comments: false }
       : undefined;
   const only = values.only;
-  const where = { out: values.out, world: values.world };
+  const where = { out: values.out, world: values.world, pack: values.pack };
   const load = () =>
     loadPack({ mode, target, version, optimize, debug, only, ...where });
   // Source tracking is forced on so every finding carries its TS line.
@@ -147,14 +149,14 @@ export async function runCli(argv: string[]): Promise<number> {
       });
       result = {
         root,
-        packs: packs.map(({ target, dp }) => {
+        packs: packs.map(({ name, target, dp }) => {
           try {
             const { lints, warnings, staleAllows } = dp.report();
             warned =
               warnings.length + lints.length + staleAllows.length > 0 || warned;
-            return { target, errors: [], lints, warnings, staleAllows };
+            return { name, target, errors: [], lints, warnings, staleAllows };
           } catch (err) {
-            return { target, errors: errorsOf(err), ...empty };
+            return { name, target, errors: errorsOf(err), ...empty };
           }
         }),
       };
@@ -206,8 +208,8 @@ export async function runCli(argv: string[]): Promise<number> {
   }
 }
 
-async function build({ config, packs }: LoadResult): Promise<number> {
-  for (const { target, dp, out } of packs) {
+async function build({ packs }: LoadResult): Promise<number> {
+  for (const { name, target, dp, out } of packs) {
     const zip = out.datapack.endsWith(".zip");
     const before = zip ? undefined : worldLoadFiles(out.datapack);
     await dp.writeDatapack(out.datapack, { zip });
@@ -216,14 +218,14 @@ async function build({ config, packs }: LoadResult): Promise<number> {
       : [];
     if (changed.length) {
       console.warn(
-        `[${config.name}:${target}] ${changed.join(", ")} changed - /reload can't load these, rejoin the world`,
+        `[${name}:${target}] ${changed.join(", ")} changed - /reload can't load these, rejoin the world`,
       );
     }
     if (out.resourcePack) await dp.writeResourcePack(out.resourcePack);
     const rp = out.resourcePack
       ? `  (+ resource pack -> ${out.resourcePack})`
       : "";
-    console.log(`[${config.name}:${target}] datapack -> ${out.datapack}${rp}`);
+    console.log(`[${name}:${target}] datapack -> ${out.datapack}${rp}`);
   }
   return 0;
 }
@@ -273,7 +275,7 @@ async function validate({ packs }: LoadResult): Promise<number> {
   return errors ? 1 : 0;
 }
 
-function worlds({ config, minecraft }: LoadResult): number {
+function worlds({ minecraft, packs }: LoadResult): number {
   if (!minecraft) {
     console.error("helix: worlds needs minecraft.dir in helix.config.ts");
     return 1;
@@ -281,9 +283,9 @@ function worlds({ config, minecraft }: LoadResult): number {
   for (const world of listWorlds(minecraft.dir)) {
     const mark =
       path.join(minecraft.dir, "saves", world.name) === minecraft.world ? "*" : " ";
-    const installed = world.datapacks.includes(config.name)
-      ? `${config.name} installed, `
-      : "";
+    const names = [...new Set(packs.map((pack) => pack.name))];
+    const found = names.filter((name) => world.datapacks.includes(name));
+    const installed = found.length ? `${found.join(", ")} installed, ` : "";
     console.log(`${mark} ${world.name}  (${installed}played ${ago(world.playedMs)})`);
   }
   return 0;
@@ -297,7 +299,7 @@ function ago(ms: number): string {
 }
 
 /** Prints the game's datapack load errors, each with its command and TS line; exits 1 on any. */
-function log({ config, minecraft, packs }: LoadResult, all?: boolean): number {
+function log({ minecraft, packs }: LoadResult, all?: boolean): number {
   if (!minecraft) {
     console.error("helix: log needs minecraft.dir in helix.config.ts");
     return 1;
@@ -316,27 +318,32 @@ function log({ config, minecraft, packs }: LoadResult, all?: boolean): number {
     console.log(green(`no datapack errors${all ? "" : " in the last load"}`));
     return 0;
   }
-  // Read the installed pack, not a rebuild: line numbers are from what the game loaded.
-  const pack = packs[0].out.datapack;
-  let sources: Record<string, Record<string, string>> = {};
-  try {
-    sources = JSON.parse(
-      fs.readFileSync(path.join(pack, "helix-sources.json"), "utf8"),
-    );
-  } catch {
-    // Built without debug sources: errors show without a TS line.
-  }
+  // Read the installed packs, not a rebuild: line numbers are from what the game loaded.
+  const sourceMaps = new Map<string, Record<string, Record<string, string>>>();
+  const sourcesOf = (pack: string) => {
+    if (!sourceMaps.has(pack)) {
+      try {
+        sourceMaps.set(pack, JSON.parse(fs.readFileSync(path.join(pack, "helix-sources.json"), "utf8")));
+      } catch {
+        sourceMaps.set(pack, {}); // built without debug sources: errors show without a TS line
+      }
+    }
+    return sourceMaps.get(pack)!;
+  };
   for (const error of errors) {
     const at = error.fn ? `${error.fn}${error.line ? `:${error.line}` : ""}` : "datapack";
     console.log(`${dim(`[${error.time}]`)} ${cyan(at)}  ${red(error.message)}`);
     if (!error.fn || !error.line) continue;
     const [ns, fnPath] = error.fn.split(":");
+    // A pack's namespace is its name; an error elsewhere is looked up in the main pack.
+    const pack = (packs.find(({ dp }) => dp.name === ns) ?? packs[0]).out.datapack;
     const mcf = path.join(pack, "data", ns, "function", `${fnPath}.mcfunction`);
     const command = fs.existsSync(mcf)
       ? fs.readFileSync(mcf, "utf8").split(/\r?\n/)[error.line - 1]
       : undefined;
     if (command) console.log(dim(`    ${command.trim()}`));
-    const source = ns === config.name ? sources[fnPath]?.[error.line] : undefined;
+    const owner = packs.some(({ dp }) => dp.name === ns);
+    const source = owner ? sourcesOf(pack)[fnPath]?.[error.line] : undefined;
     if (source) console.log(dim(`    ↳ ${source}`));
   }
   return 1;

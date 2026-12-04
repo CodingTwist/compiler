@@ -4,6 +4,18 @@ import { PredicateRef } from "../../../values/predicate";
 import { Id } from "../../../values/id";
 
 describe("SelectorFilters", () => {
+  it("refuses a tag a selector can't hold", () => {
+    expect(() => Selector.allEntities().tag("bar#")).toThrow(
+      /can't go in a selector/,
+    );
+    expect(() => Selector.allEntities().notTag("a b")).toThrow(
+      /can't go in a selector/,
+    );
+    expect(() =>
+      Selector.allEntities().tag("llm_bar+").tag("x-1.y").tag("chip$(pos)"),
+    ).not.toThrow();
+  });
+
   it("normalizes volume corners given in any order, including negative and fractional ones", () => {
     expect(
       Selector.allEntities().volume([1, 5, -3], [-2.5, 10, 3]).toString(),

@@ -22,6 +22,8 @@ interface Finding {
 
 interface ReportJson {
   packs: {
+    /** The pack's name; older CLIs leave it out. */
+    name?: string;
     target: string;
     /** Build errors (unsupported features, bad ids); the build produced nothing. */
     errors?: { message: string; source?: string }[];
@@ -179,7 +181,9 @@ function publish(root: string, report: ReportJson): void {
 
   const multi = report.packs.length > 1;
   for (const pack of report.packs) {
-    const target = multi ? `${pack.target}: ` : "";
+    const target = multi
+      ? `${pack.name ? `${pack.name}:` : ""}${pack.target}: `
+      : "";
     for (const error of pack.errors ?? [])
       place(
         error,

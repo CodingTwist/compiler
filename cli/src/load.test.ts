@@ -13,7 +13,10 @@ afterAll(() =>
   roots.forEach((root) => fs.rmSync(root, { recursive: true, force: true })),
 );
 
-function fixture(versionIn: "config" | "entry" | "both" = "config"): string {
+function fixture(
+  versionIn: "config" | "entry" | "both" = "config",
+  packs = "",
+): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "helix-cli-"));
   roots.push(root);
   fs.writeFileSync(
@@ -23,6 +26,7 @@ function fixture(versionIn: "config" | "entry" | "both" = "config"): string {
   targets: ["vanilla", "paper"],
   out: { datapack: "saves/w/datapacks/fixture" },
   debug: { comments: true },
+  ${packs}
 };`,
   );
   fs.mkdirSync(path.join(root, "src"));
@@ -69,6 +73,46 @@ describe("loadPack", () => {
     await expect(
       loadPack({ root: fixture("both"), mode: "prod" }),
     ).rejects.toThrow(/both/);
+  });
+});
+
+describe("extra packs", () => {
+  const tools = `packs: [{ name: "tools", entry: "src/pack.ts", dev: true }, { name: "extra", entry: "src/pack.ts", out: { datapack: "elsewhere/extra" } }],`;
+  const names = (packs: { name: string; target: string }[]) =>
+    packs.filter((pack) => pack.target === "vanilla").map((pack) => pack.name);
+
+  it("builds each beside the main pack, under its own name", async () => {
+    const root = fixture("config", tools);
+    const { packs } = await loadPack({ root, mode: "dev" });
+    expect(names(packs)).toEqual(["Fixture", "tools", "extra"]);
+    const [tool, toolPaper] = packs.filter((pack) => pack.name === "tools");
+    expect(tool.dp.name).toBe("tools");
+    expect(tool.out.datapack).toBe(path.join(root, "saves/w/datapacks/tools"));
+    expect(toolPaper.out.datapack).toBe(path.join(root, "saves/w/datapacks/tools-paper"));
+    expect(packs.find((pack) => pack.name === "extra")!.out.datapack).toBe(
+      path.join(root, "elsewhere/extra"),
+    );
+    expect(tool.out.resourcePack).toBeUndefined();
+  });
+
+  it("leaves dev packs out of prod", async () => {
+    const { packs } = await loadPack({ root: fixture("config", tools), mode: "prod" });
+    expect(names(packs)).toEqual(["Fixture", "extra"]);
+  });
+
+  it("--pack builds only the named ones; --out then gets a folder per pack", async () => {
+    const root = fixture("config", tools);
+    const only = await loadPack({ root, mode: "dev", pack: ["tools"], out: "/ci/out" });
+    expect(names(only.packs)).toEqual(["tools"]);
+    expect(only.packs[0].out.datapack).toBe("/ci/out");
+    const both = await loadPack({ root, mode: "dev", pack: ["tools", "extra"], out: "/ci/out" });
+    expect(both.packs[0].out.datapack).toBe("/ci/out/tools");
+    await expect(loadPack({ root, mode: "dev", pack: ["nope"] })).rejects.toThrow(/unknown --pack/);
+  });
+
+  it("refuses two packs with one name", async () => {
+    const root = fixture("config", `packs: [{ name: "Fixture", entry: "src/pack.ts" }],`);
+    await expect(loadPack({ root, mode: "dev" })).rejects.toThrow(/two packs/);
   });
 });
 

@@ -48,6 +48,23 @@ export interface HelixConfig {
   optimize?: OptimizeOptions;
   /** Where private functions go: one `zzzprivate/` tree (`split`, default) or `<owner>/zzz/` (`beside`). */
   layout?: FunctionLayout;
+  /**
+   * Extra packs built beside this one, each with its own entry and namespace. They share every
+   * other setting. `dev` packs are left out of `--prod` builds, so they never ship.
+   */
+  packs?: ExtraPack[];
+}
+
+/** A second pack in the same project, e.g. build tools that aren't shipped. */
+export interface ExtraPack {
+  /** The pack's namespace and folder name; must differ from every other pack's. */
+  name: string;
+  /** Module (relative to the config) whose default export is a {@link PackEntry}. */
+  entry: string;
+  /** Skip this pack in `--prod` builds. */
+  dev?: boolean;
+  /** Datapack folder, relative to the config. Default: `<name>` beside the main pack's folder. */
+  out?: { datapack?: string };
 }
 
 export interface BuildInfo {
@@ -81,5 +98,8 @@ export function definePack(
 ): PackEntry {
   if (typeof first === "function") return first;
   // A copy, so one body can be defined for several versions.
-  return Object.assign((dp: Datapack, build: BuildInfo) => entry!(dp, build), first);
+  return Object.assign(
+    (dp: Datapack, build: BuildInfo) => entry!(dp, build),
+    first,
+  );
 }

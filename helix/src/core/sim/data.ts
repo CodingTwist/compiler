@@ -62,7 +62,10 @@ export function data(sim: Sim, words: string[], src: SimSource): number {
       getPath(dataTarget(sim, words[7], words[8], src), words[9] ?? "{}") ??
       fail(`no data at ${words[9]}`);
   else if (words[6] === "string") {
-    const text = getPath(dataTarget(sim, words[7], words[8], src), words[9] ?? "{}");
+    const found = getPath(dataTarget(sim, words[7], words[8], src), words[9] ?? "{}");
+    // The game turns a number into its SNBT. Numbers aren't typed here, so this is an int's text;
+    // a float or byte would get a suffix in game.
+    const text = typeof found === "number" ? String(found) : found;
     if (typeof text !== "string") return fail(`no string at ${words[9]}`);
     value = text.slice(
       words[10] === undefined ? 0 : +words[10],

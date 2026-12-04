@@ -6,6 +6,10 @@ describe("Pos", () => {
     expect(Pos(10, 4, 5).render()).toBe("10 4 5");
     expect(Pos.rel(0, 1, 0).render()).toBe("~ ~1 ~");
     expect(Pos.local(0, 0, 2).render()).toBe("^ ^ ^2");
+    // Coordinates can't parse an exponent.
+    expect(Pos.exact(3.3306690738754696e-15, 1, 2).render()).toBe(
+      "0.00000000000000333067 1.0 2.0",
+    );
     expect(Pos.here().render()).toBe("~ ~ ~");
   });
 
