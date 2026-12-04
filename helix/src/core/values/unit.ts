@@ -8,6 +8,8 @@ export const Unit = {
   CM: 100,
   /** Millimetres: 1000 per block. */
   MM: 1000,
+  /** Milliseconds: 1000 per second. */
+  MS: 1000,
   /** Thousandths, for values with no unit. */
   THOUSANDTHS: 1000,
   /** Ten-thousandths, for values with no unit. */

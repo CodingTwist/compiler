@@ -6,6 +6,7 @@ import { FunctionRef } from "../../function_ref";
 import type { FunctionContext } from "../../frontend/context";
 import { Time } from "../../values/time";
 import { Team } from "../../values/team";
+import { Stopwatch } from "../../frontend/nodes/stopwatch";
 import type { TeamColor } from "../../values/enums";
 import type { Component } from "../../values/component";
 
@@ -32,6 +33,24 @@ import { DatapackAssets } from "./assets";
 
 export class DatapackEntry extends DatapackAssets {
   private teams = new Map<string, string>();
+  private stopwatches = new Set<string>();
+
+  /**
+   * A real-time stopwatch, created at load: `dp.stopwatch("tick")` is `<ns>:tick`. The same name
+   * returns the same stopwatch.
+   *
+   *   watch.restart();
+   *   elapsed.scaled(Unit.MS).set(watch);
+   */
+  stopwatch(name: string): Stopwatch {
+    const id = name.includes(":") ? name : `${this.name}:${name}`;
+    const watch = new Stopwatch(id);
+    if (this.stopwatches.has(id)) return watch;
+    this.stopwatches.add(id);
+    // After a reload it exists already, and create fails without harm.
+    this.load((asServer) => void asServer.stopwatch().create(watch));
+    return watch;
+  }
 
   /**
    * Declares a team, created and set up at load. The same name with different options throws.

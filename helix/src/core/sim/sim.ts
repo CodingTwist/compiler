@@ -13,6 +13,11 @@ export interface SimOptions {
   readonly blockTags?: Readonly<Record<string, readonly string[]>>;
   /** The game's `maxCommandChainLength`; one chain stops after this many commands. */
   readonly commandLimit?: number;
+  /**
+   * Milliseconds each command adds to the stopwatch clock, which also gains 50 per tick.
+   * Defaults to 0, so a stopwatch only moves between ticks.
+   */
+  readonly msPerCommand?: number;
 }
 
 /** Thrown when a chain runs out of commands; unwinds to where the chain started. */
@@ -50,6 +55,15 @@ export class Sim {
   private readonly scheduled: { id: string; at: number }[] = [];
   /** Commands the running chain has left, as the game counts them; unlimited outside one. */
   private quota = Infinity;
+  /** Commands charged so far, for the stopwatch clock. */
+  private charged = 0;
+  /** Each stopwatch's start, on the {@link millis} clock. */
+  readonly stopwatches = new Map<string, number>();
+
+  /** The clock stopwatches read, in milliseconds: 50 per tick plus `msPerCommand` per command. */
+  get millis(): number {
+    return this.time * 50 + this.charged * (this.options.msPerCommand ?? 0);
+  }
 
   constructor(
     readonly files: ReadonlyMap<string, string>,
@@ -122,6 +136,7 @@ export class Sim {
    * run (per source), each `execute` clause, and each function call cost 1.
    */
   charge(): void {
+    this.charged++;
     if (--this.quota < 0) throw new ChainLimit();
   }
 

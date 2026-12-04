@@ -4,6 +4,7 @@ import { buildDatapack } from "../codegen/codegen";
 import { v1_21_4, v26_3 } from "../../versions/profiles";
 import type { VersionProfile } from "../../versions/profile";
 import { ScoreTarget } from "../values/score_target";
+import { Unit } from "../values/unit";
 import { math } from "../frontend/nodes/math";
 import type { Score } from "../frontend/nodes/score";
 import { ContextInt as i } from "../values/context-provider";
@@ -32,10 +33,14 @@ function tickOnce(
 describe("Sim", () => {
   it("measures distance from a selector's own x/y/z", () => {
     const sim = new Sim(new Map());
-    sim.run("summon minecraft:marker 10 0 0 {Tags:[\"far\"]}");
+    sim.run('summon minecraft:marker 10 0 0 {Tags:["far"]}');
     sim.run("summon minecraft:marker 0 0 0");
-    expect(sim.run("execute if entity @e[distance=..1,x=10,y=0,z=0,tag=far]")).toBe(1);
-    expect(sim.run("execute if entity @e[x=0,y=0,z=0,distance=..1,tag=far]")).toBe(0);
+    expect(
+      sim.run("execute if entity @e[distance=..1,x=10,y=0,z=0,tag=far]"),
+    ).toBe(1);
+    expect(
+      sim.run("execute if entity @e[x=0,y=0,z=0,distance=..1,tag=far]"),
+    ).toBe(0);
   });
 
   it("stops a chain at commandLimit, charging per command, clause and call like the game", () => {
@@ -71,6 +76,25 @@ describe("Sim", () => {
     sim.tick();
     expect(sim.said).toEqual(["a", "b", "a", "b"]);
     expect(sim.errors).toEqual([]);
+  });
+
+  it("reads a stopwatch in seconds at a score's scale, on 50 ms a tick plus msPerCommand", () => {
+    const dp = new Datapack("t", v26_3);
+    const watch = dp.stopwatch("w");
+    const elapsed = dp.objective("x").score(ScoreTarget("#ms")).scaled(Unit.MS);
+    dp.public("restart").build(() => watch.restart());
+    dp.public("read").build(() => void elapsed.set(watch));
+    const sim = new Sim(buildDatapack(dp), { msPerCommand: 0.5 });
+    sim.load();
+    sim.run("function t:restart");
+    sim.tick();
+    sim.run("function t:read");
+    // 50 for the tick, then the call and the read before the query: 2 commands at 0.5 ms.
+    expect(sim.score("#ms", "x")).toBe(51);
+    sim.run("stopwatch create t:w");
+    expect(sim.errors).toEqual([
+      "stopwatch create t:w: stopwatch t:w already exists",
+    ]);
   });
 
   it("runs scheduled functions on the tick they're due, replacing by default", () => {
@@ -124,11 +148,36 @@ describe("Sim", () => {
       [7, -3, (score, other) => math`${score} * ${other} + 2`, -19],
       [-7, 2, (score, other) => math`${score} / ${other}`, -4],
       [-7, 2, (score, other) => math`${score} % ${other}`, 1],
-      [9, 4, (score, other) => math`min(${score}, ${other}) - abs(${other} - ${score})`, -1],
+      [
+        9,
+        4,
+        (score, other) =>
+          math`min(${score}, ${other}) - abs(${other} - ${score})`,
+        -1,
+      ],
     ];
     for (const [left, right, formula, want] of cases) {
       expect(tickOnce(v1_21_4, left, right, formula).out).toBe(want);
       expect(tickOnce(v26_3, left, right, formula).out).toBe(want);
+    }
+  });
+
+  it("computes exp, tanh, sigmoid and clamp, without overflow at large inputs", () => {
+    const cases: [number, (score: Score) => ReturnType<typeof math>, number][] =
+      [
+        [1000, (score) => math`round(1000 * exp(${score} * 0.001))`, 2718],
+        [500, (score) => math`round(1000 * tanh(${score} * 0.001))`, 462],
+        [-500, (score) => math`round(1000 * tanh(${score} * 0.001))`, -462],
+        [1000, (score) => math`round(1000 * sigmoid(${score} * 0.001))`, 731],
+        [200, (score) => math`round(1000 * tanh(${score}))`, 1000],
+        [-200, (score) => math`round(1000 * sigmoid(${score}))`, 0],
+        [5, (score) => math`clamp(${score}, 0, 3)`, 3],
+        [-5, (score) => math`clamp(${score}, 0, 3)`, 0],
+      ];
+    for (const [input, formula, want] of cases) {
+      const { sim, out } = tickOnce(v26_3, input, 0, formula);
+      expect(sim.errors).toEqual([]);
+      expect(out).toBe(want);
     }
   });
 
@@ -142,7 +191,11 @@ describe("Sim", () => {
       asServer
         .execute()
         .storeResultScore(out)
-        .run((asServerStoring) => asServerStoring.compute().defaultInteger(i.mul(i.score(score), i.score(score))));
+        .run((asServerStoring) =>
+          asServerStoring
+            .compute()
+            .defaultInteger(i.mul(i.score(score), i.score(score))),
+        );
     });
     const sim = new Sim(buildDatapack(dp));
     sim.tick();
@@ -155,9 +208,9 @@ describe("Sim", () => {
 
   it("does /compute float maths in 32-bit floats", () => {
     // 16777217 isn't a float, so it rounds to 16777216 on the way in: 25165824, not 25165825.
-    expect(tickOnce(v26_3, 16777217, 0, (score) => math`${score} * 1.5`).out).toBe(
-      25165824,
-    );
+    expect(
+      tickOnce(v26_3, 16777217, 0, (score) => math`${score} * 1.5`).out,
+    ).toBe(25165824);
   });
 
   it("runs execute as/at, tags, selectors, stores and block tags", () => {

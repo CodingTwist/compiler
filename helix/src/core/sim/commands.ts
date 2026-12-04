@@ -177,6 +177,8 @@ export function runCommand(sim: Sim, line: string, src: SimSource): number {
       if (words[1] !== "query" || words[2] !== "gametime")
         throw new Error(`unsupported: ${line}`);
       return sim.gametime;
+    case "stopwatch":
+      return stopwatch(sim, words);
     case "say":
       sim.said.push(line.slice(4));
       return 1;
@@ -228,3 +230,20 @@ const computeSource = (sim: Sim, src: SimSource) => ({
       : parseProvider(json);
   },
 });
+
+/** `stopwatch create|restart|query|remove <id> [scale]`, failing like the game on a missing or duplicate id. */
+function stopwatch(sim: Sim, words: string[]): number {
+  const [, action, id, scale] = words;
+  const start = sim.stopwatches.get(id);
+  if (action === "create") {
+    if (start !== undefined) fail(`stopwatch ${id} already exists`);
+    sim.stopwatches.set(id, sim.millis);
+    return 1;
+  }
+  if (start === undefined) fail(`no stopwatch ${id}`);
+  if (action === "restart") sim.stopwatches.set(id, sim.millis);
+  else if (action === "remove") sim.stopwatches.delete(id);
+  else if (action === "query") return Math.trunc(((sim.millis - start!) / 1000) * Number(scale ?? 1));
+  else throw new Error(`unsupported: stopwatch ${action}`);
+  return 1;
+}

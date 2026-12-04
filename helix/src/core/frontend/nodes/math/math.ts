@@ -36,10 +36,10 @@ jsep.addBinaryOp("·", 10);
  * Lists of any length: `math.sum(xs)`, `math.max(xs)`, `math.min(xs)`, `math.dot(xs, weights)`,
  * each one flat node.
  *
- * Everywhere: `+ - * / %`, unary `-`, `min`, `max`, `abs`, `dot`, `cross`, `len2`, `vec`.
+ * Everywhere: `+ - * / %`, unary `-`, `min`, `max`, `clamp`, `abs`, `dot`, `cross`, `len2`, `vec`.
  * `/` and `%` floor like the scoreboard. Vector holes apply per axis.
  *
- * 26.3+ only (throws on older targets): `sqrt`, `sin`, `cos`, `pow`, `avg`, `round`,
+ * 26.3+ only (throws on older targets): `sqrt`, `sin`, `cos`, `pow`, `exp`, `tanh`, `sigmoid`, `avg`, `round`,
  * `floor`, `ceil`, `len`, fractional literals, and `ContextInt`/`ContextFloat` providers:
  *
  * ```ts

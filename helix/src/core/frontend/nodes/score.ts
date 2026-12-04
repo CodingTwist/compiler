@@ -19,6 +19,7 @@ import { Objective } from "./objective";
 import { FunctionContext } from "../context";
 import { ScoreTarget } from "../../values/score_target";
 import type { NbtView } from "./data-view/view";
+import type { Stopwatch } from "./stopwatch";
 
 /** A scoreboard slot; `S` is its {@link Score.scale}, so hovers and mismatched ops show the units. */
 export class Score<S extends number = number>
@@ -159,11 +160,12 @@ export class Score<S extends number = number>
 
   /**
    * `scoreboard players set <this> <value>`; given a number view, reads it in at this slot's
-   * scale; given a condition (as `ctx.if` takes), 1 when it holds and 0 when not.
+   * scale; given a stopwatch, its seconds at this slot's scale; given a condition (as `ctx.if`
+   * takes), 1 when it holds and 0 when not.
    *
    *   sneaking.set(Detect.entity(Selector.self().predicate(sneak)))
    */
-  set(value: number | NbtView | Condition, asCaller?: FunctionContext): this {
+  set(value: number | NbtView | Stopwatch | Condition, asCaller?: FunctionContext): this {
     if (typeof value === "number") {
       this.emitter(asCaller).emit(
         scoreLitNode("set", this, this.stored(value)),
@@ -172,7 +174,7 @@ export class Score<S extends number = number>
     }
     const asHere = this.emitter(asCaller) as FunctionContext;
     if ("emitGet" in value) {
-      const view = value as NbtView;
+      const view = value as NbtView | Stopwatch;
       asHere
         .execute()
         .storeResultScore(this)

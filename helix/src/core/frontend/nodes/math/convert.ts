@@ -4,6 +4,7 @@ import { ExprNode, opE, litE } from "../expr";
 import { fail, show } from "./errors";
 import type { Operand, Val } from "./types";
 import { cross, dot, map, nary, operand, scalar, zip } from "./vals";
+import { clamp, exp, sigmoid, tanh } from "./curves";
 
 const BIN: Record<string, "add" | "sub" | "mul" | "div" | "mod"> = {
   "+": "add",
@@ -78,6 +79,18 @@ export function convert(
           case "ceil":
             arity(1);
             return map(args[0], (expr) => opE(name, expr));
+          case "exp":
+            arity(1);
+            return exp(args[0]);
+          case "tanh":
+            arity(1);
+            return tanh(args[0]);
+          case "sigmoid":
+            arity(1);
+            return sigmoid(args[0]);
+          case "clamp":
+            arity(3);
+            return clamp(args[0], args[1], args[2], src, show(ast));
           case "pow":
             arity(2);
             return zip("pow", args[0], args[1], src, show(ast));
@@ -127,8 +140,8 @@ export function convert(
             };
           default:
             return fail(
-              `unknown function \`${name}()\` - available: min, max, abs, avg, pow, sqrt, ` +
-                `sin, cos, round, floor, ceil, len, dot, cross, len2, vec`,
+              `unknown function \`${name}()\` - available: min, max, clamp, abs, avg, pow, exp, sqrt, ` +
+                `sin, cos, tanh, sigmoid, round, floor, ceil, len, dot, cross, len2, vec`,
               src,
             );
         }
