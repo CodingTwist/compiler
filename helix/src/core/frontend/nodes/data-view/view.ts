@@ -21,6 +21,7 @@ import type { Selector } from "../selector";
 import type { Pos } from "../../../values/pos";
 import { emitInto } from "../item-slot";
 import type { StoreNumType } from "../../../commands/execute";
+import type { Clause } from "../../../commands/execute/types";
 
 /** Part of a string value, from {@link NbtView.slice}; a view can be set to it. */
 export class ViewSlice {
@@ -222,6 +223,17 @@ export class NbtView {
   toText(): this {
     this.holder().set(this.path, this.ref().slice());
     return this;
+  }
+
+  /** The `store result` clause that writes into this value, as `type` times `scale`. @internal */
+  storeClause(type: StoreNumType, scale: number): Clause {
+    const { kind, locator } = this.target;
+    const common = { mode: "result" as const, path: this.path, type, scale };
+    if (kind === "storage")
+      return { kind: "storeStorage", id: locator as Storage, ...common };
+    if (kind === "entity")
+      return { kind: "storeEntity", sel: locator as Selector, ...common };
+    return { kind: "storeBlock", pos: locator as Pos, ...common };
   }
 
   /** `execute store result` into this value, as `type` times `factor`. */

@@ -13,6 +13,9 @@ import {
   toProvider,
 } from "../../../commands/score-expr";
 import type { FunctionContext } from "../../context";
+import { emitInto } from "../item-slot";
+import { NbtView } from "../data-view/view";
+import type { StoreNumType } from "../../../commands/execute";
 import { convert } from "./convert";
 import { dot, max, min, sum } from "./reduce";
 import { fail } from "./errors";
@@ -86,8 +89,42 @@ export class MathExpr {
   /** @internal */
   constructor(readonly val: Val) {}
 
-  /** Emit `dest = <this>`. A vector formula needs a `ScoreVec3` destination. */
-  into(dest: Score | ScoreVec3, asCaller?: FunctionContext): void {
+  /**
+   * Emit `dest = <this>`. A vector formula needs a `ScoreVec3` destination.
+   *
+   * A number view takes the value straight from `/compute` on 26.3+, with no score between.
+   * `type` defaults to the view's own type, else int; `precision` is steps per unit kept,
+   * default 1 for an int and 1000 otherwise:
+   *
+   *   math`floor(abs(${shown}) * 10) % 10`.into(text.index(3));
+   *   math`max(${value}, 0)`.into(bar.scale.index(1), { type: "float" });
+   */
+  into(dest: Score | ScoreVec3, asCaller?: FunctionContext): void;
+  into(
+    dest: NbtView,
+    opts?: { type?: StoreNumType; precision?: number },
+  ): void;
+  into(
+    dest: Score | ScoreVec3 | NbtView,
+    opt?: FunctionContext | { type?: StoreNumType; precision?: number },
+  ): void {
+    if (dest instanceof NbtView) {
+      const opts = (opt ?? {}) as { type?: StoreNumType; precision?: number };
+      const type = opts.type ?? dest.num ?? "int";
+      const precision =
+        opts.precision ?? (type === "int" || type === "long" ? 1 : 1000);
+      const asAmbient = emitInto(undefined, "math``.into");
+      // The scratch score only holds the value when the formula falls back to a scoreboard chain.
+      const scratch = asAmbient.let().scaled(precision);
+      emitScoreExpr(
+        scratch,
+        this.scalar("into(view)"),
+        asAmbient,
+        dest.storeClause(type, 1 / precision),
+      );
+      return;
+    }
+    const asCaller = opt as FunctionContext | undefined;
     if (this.val.vec) {
       if (dest instanceof Score)
         throw new Error(

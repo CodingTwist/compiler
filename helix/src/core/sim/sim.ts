@@ -85,7 +85,8 @@ export class Sim {
       this.scheduled.length,
       ...this.scheduled.filter((entry) => entry.at > this.time),
     );
-    for (const entry of due) this.chain(entry.id, () => this.callCaught(entry.id));
+    for (const entry of due)
+      this.chain(entry.id, () => this.callCaught(entry.id));
   }
 
   /** Queues `id` to run `ticks` from now; `replace` drops its earlier entries first. */
@@ -202,12 +203,15 @@ export class Sim {
     this.scores.set(`${holder} ${objective}`, value);
   }
 
+  /** Un-sets `holder`'s score on `objective`, or on every objective; holder `*` means everyone. */
   resetScore(holder: string, objective?: string): void {
     for (const key of this.scores.keys()) {
       if (
-        objective
-          ? key === `${holder} ${objective}`
-          : key.startsWith(`${holder} `)
+        holder === "*" && objective
+          ? key.endsWith(` ${objective}`)
+          : objective
+            ? key === `${holder} ${objective}`
+            : key.startsWith(`${holder} `)
       )
         this.scores.delete(key);
     }
@@ -288,8 +292,10 @@ export class Sim {
       );
     const values: unknown[] = json ? JSON.parse(json).values : given!;
     for (const value of values) {
-      const member = typeof value === "string" ? value : (value as { id: string }).id;
-      for (const nested of this.tagMembers(registry, member, seen)) out.add(nested);
+      const member =
+        typeof value === "string" ? value : (value as { id: string }).id;
+      for (const nested of this.tagMembers(registry, member, seen))
+        out.add(nested);
     }
     return out;
   }

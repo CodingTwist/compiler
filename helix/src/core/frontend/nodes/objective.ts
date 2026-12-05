@@ -93,6 +93,12 @@ export class Objective {
     return this;
   }
 
+  /** `scoreboard players reset * <this>`: un-sets every holder's score but keeps the objective. */
+  resetAll(asCaller?: FunctionContext): this {
+    this.score(ScoreTarget("*")).reset(asCaller);
+    return this;
+  }
+
   /** `scoreboard objectives setdisplay <slot>`, e.g. `"sidebar"` or `"sidebar.team.green"`. */
   setDisplay(slot: string, asCaller?: FunctionContext): this {
     this.emitIn(
@@ -105,7 +111,10 @@ export class Objective {
     return this;
   }
 
-  private emitIn(asCaller: FunctionContext | undefined, node: ScoreboardNode): void {
+  private emitIn(
+    asCaller: FunctionContext | undefined,
+    node: ScoreboardNode,
+  ): void {
     const target = asCaller ?? currentContext();
     if (!target)
       throw new Error(

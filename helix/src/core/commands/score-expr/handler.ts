@@ -11,6 +11,7 @@ import { renderValue } from "../../ir/lower/render";
 import { ScoreExprNode } from "./node";
 import { toProvider } from "./provider";
 import { toScoreOps } from "./score-ops";
+import { clause } from "../execute/render";
 
 /**
  * Longest scoreboard chain used instead of `/compute` on 26.3+.
@@ -56,8 +57,12 @@ export class ScoreExprCommand extends CommandHandler<ScoreExprNode> {
   readonly type: ScoreExprNode["type"] = "score-expr";
 
   generate(node: ScoreExprNode, codegen: CodegenContext): void {
-    const { dest, expr } = node;
+    const { dest, expr, store } = node;
     const version = codegen.version;
+    const holder = `${renderValue(dest.target, version)} ${dest.objective.getName()}`;
+    const head = store
+      ? clause(store, version, codegen.datapack.name, false)
+      : `store result score ${holder}`;
     // `toScoreOps` throws for compute-only ops, so it's only called when the chain is allowed.
     const forced = !hasCompute(version) || readsSelector(expr, version);
     const chain =
@@ -66,6 +71,13 @@ export class ScoreExprCommand extends CommandHandler<ScoreExprNode> {
         : undefined;
     if (chain && (forced || chain.length <= MAX_CHAIN)) {
       for (const step of chain) codegen.dispatcher.dispatch(step, codegen);
+      if (store)
+        codegen.emit(
+          buildTokens(version, [
+            lit("execute"),
+            raw(`${head} run scoreboard players get ${holder}`),
+          ]),
+        );
       return;
     }
     // `compute` is validated alone; the `execute store ... run` head is raw because the
@@ -80,10 +92,7 @@ export class ScoreExprCommand extends CommandHandler<ScoreExprNode> {
     codegen.emit(
       buildTokens(version, [
         lit("execute"),
-        raw(
-          `store result score ${renderValue(dest.target, version)} ` +
-            `${dest.objective.getName()} run ${compute}`,
-        ),
+        raw(`${head} run ${compute}`),
       ]),
     );
   }

@@ -5,6 +5,7 @@ import { ExprNode } from "../../frontend/nodes/expr";
 import { currentContext } from "../../frontend/context/ambient";
 import type { FunctionContext } from "../../frontend/context";
 import { toStoredUnits } from "./units";
+import type { Clause } from "../execute/types";
 
 export class ScoreExprNode extends ASTNode {
   readonly type = "score-expr";
@@ -13,6 +14,8 @@ export class ScoreExprNode extends ASTNode {
     public readonly dest: Score,
     /** The formula, backend-agnostic. */
     public readonly expr: ExprNode,
+    /** Where the value is stored instead, when it's bound for NBT; `dest` is then scratch. */
+    public readonly store?: Clause,
   ) {
     super();
   }
@@ -23,11 +26,12 @@ export function emitScoreExpr(
   dest: Score,
   expr: ExprNode,
   asCaller?: FunctionContext,
+  store?: Clause,
 ): void {
   const target = asCaller ?? currentContext();
   if (!target)
     throw new Error(
       "Score arithmetic has no active context: call it inside a build()/run()/if() callback, or pass ctx explicitly.",
     );
-  target.emit(new ScoreExprNode(dest, toStoredUnits(dest, expr)));
+  target.emit(new ScoreExprNode(dest, toStoredUnits(dest, expr), store));
 }

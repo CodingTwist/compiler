@@ -135,7 +135,9 @@ a `ContextFloatProvider`leaf and a fractional literal are the three things that 
 and inserts`from_int`/`from_float` at the boundaries only, so an int-only formula renders
 exactly as before and a float one truncates once, at the destination (`toFloatProvider`is the
 variant that skips that last truncation, behind`MathExpr.provider`/`.floatProvider`for a
-non-score`/compute`destination).`Fixed`and`ScoreVec3.dot`route through it, so every pack gets`/compute`on 26.3 without opting in.
+non-score`/compute`destination). `into(view)` takes a number `NbtView` too: the node carries a
+`store` clause (`NbtView.storeClause`), so 26.3 writes `execute store result <view> ... run
+compute` with no score between, and the chain fallback stores from a `let()` scratch. `Fixed`and`ScoreVec3.dot`route through it, so every pack gets`/compute`on 26.3 without opting in.
 Temps are`#\_t<depth>`fake players on the destination's own objective - a **reserved prefix**.
   **Scaled slots:**`score.scaled(k)`/`ScoreVec3.scaled(k)`store`k`units per real unit;
  `emitScoreExpr`rewrites through`score-expr/units.ts`so formulas, literals,`set`and
