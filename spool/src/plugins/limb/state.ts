@@ -73,6 +73,8 @@ export function createState(dp: Datapack, opts: LimbOptions) {
     held: [onSelf("h0", 1), onSelf("h1", 1)],
     /** Solved bone frames, by `b<leg>_<bone>`. */
     frames: dp.storage(`${name}/frames`),
+    /** Where the locator's NBT is copied, once per poll. */
+    snapshot: dp.storage(`${name}/body`),
     /** On a body whose feet have been placed once. */
     planted: `${name}.planted`,
     /** On a body that has its bones. */

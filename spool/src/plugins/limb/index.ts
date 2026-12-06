@@ -68,7 +68,7 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
   dp.allow(
     "nbt-read",
     update,
-    "the locator's Pos and yaw, once per poll for all legs",
+    "one locator snapshot per poll, for all legs",
   );
 
   const summon = dp.createFunction("summon_bones");

@@ -10,13 +10,14 @@ const PROBE_DEPTH = 5;
 
 /**
  * Reads the executing body's position and yaw, off the locator teleported onto it.
- * Reading a mob's NBT saves the whole mob, about 0.3 ms a read; the marker's is tiny.
+ * Through one snapshot, since each entity read costs about 0.3 ms, even on a marker.
  */
 export function readBody(state: LimbState, asRoot: FunctionContext): void {
   const marker = state.locator.selector();
   marker.pos.set(Selector.self());
-  state.body.set(marker.pos, { ctx: asRoot });
-  state.yaw.set(marker.rotation.yaw, asRoot);
+  const body = marker.snapshot(state.snapshot);
+  state.body.set(body.pos, { ctx: asRoot });
+  state.yaw.set(body.rotation.yaw, asRoot);
 }
 
 /** Writes the world point at `local` (like `^ ^ ^`) from the body into `into`. */

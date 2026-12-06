@@ -595,7 +595,7 @@ rebuild the handler map per version.
   noun handle on the `Selector` (or `Pos`): `ctx.self.slot(Slot.MAINHAND)`, `.attribute(attr)`,
   `.postEffects`, `.inventory`, `.tags`, `.effects`, `.gamemode`, `.advancements`, `.team`, `.recipes`, `.xp`, `.data`
   (entity NBT; `Pos.data` for block entities, `data.as(Factory).field` for one value), `.pos`/`.motion`/`.rotation`
-  (`pos.set(Pos, turn?)` is `teleport`, `rotation.set/face` is `rotate`), `.vehicle` (`ride`), `.health`
+  (`pos.set(Pos, turn?)` is `teleport`, `rotation.set/face` is `rotate`; `sel.snapshot(storage)` copies the NBT once and gives the same `pos`/`motion`/`rotation` views on the copy, since every entity read saves all its NBT), `.vehicle` (`ride`), `.health`
   (`damage`). Use a name that can't be read as a filter; the filters that clashed are
   `inGamemode`/`onTeam`. Checks (`has`/`is`) build on a `sel.copy()`, since filters change a selector in
   place. A check with no selector filter uses an inline `Predicate` in `ifPredicate` (1.20.5+);

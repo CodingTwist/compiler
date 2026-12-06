@@ -120,3 +120,28 @@ describe("entity vector views", () => {
     ]);
   });
 });
+
+describe("entity snapshot", () => {
+  it("reads the entity once, then its views from storage", () => {
+    const store = new Storage("t:snap");
+    expect(
+      lines(() => {
+        const snap = marker().snapshot(store);
+        snap.pos.get();
+        snap.rotation.yaw.get();
+      }),
+    ).toEqual([
+      "data modify storage t:snap entity set from entity @e[limit=1,type=minecraft:marker]",
+      "execute store result score #f.0 helix.var run data get storage t:snap entity.Pos[0] 1",
+      "execute store result score #f.1 helix.var run data get storage t:snap entity.Pos[1] 1",
+      "execute store result score #f.2 helix.var run data get storage t:snap entity.Pos[2] 1",
+      "execute store result score #f.3 helix.var run data get storage t:snap entity.Rotation[0]",
+    ]);
+  });
+
+  it("refuses to teleport a snapshot", () => {
+    expect(() =>
+      lines(() => marker().snapshot(new Storage("t:snap")).pos.set(Pos.here())),
+    ).toThrow(/only entities can be teleported/);
+  });
+});

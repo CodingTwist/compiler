@@ -6,6 +6,7 @@
 //   cart.data.items().append(data.mag);
 export { NbtView, ViewSlice, type ViewSource, type ScaledSet } from "./view";
 export { Vec3View, RotationView, type Turn } from "./vectors";
+export { EntitySnapshot } from "./snapshot";
 export { ItemListView, StackView, type StoredStack } from "./items";
 export { ListView } from "./list";
 export { StorageData, type DataView, type FieldView } from "./types";

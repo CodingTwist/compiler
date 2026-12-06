@@ -22,6 +22,8 @@ import { HealthRef } from "../health";
 import { NbtHolder } from "../nbt-holder";
 import { single } from "../../../commands/base";
 import type { RotationView, Vec3View } from "../data-view/vectors";
+import { EntitySnapshot, SNAPSHOT_PATH } from "../data-view/snapshot";
+import type { Storage } from "../../../values/storage";
 import { Path } from "../../../values/paths";
 import {
   TellrawNode,
@@ -193,6 +195,22 @@ export class Selector extends SelectorFilters {
   /** This entity's facing (`Rotation`), in degrees. Turn players with `set(Pos)` or `face`. */
   get rotation(): RotationView {
     return this.anyNbt.rotation(Path.Entity.Rotation);
+  }
+
+  /**
+   * Copies this entity's NBT to `into` with one read, for reading several values from it.
+   * Every read of the entity itself saves all of its NBT again.
+   *
+   *   const body = marker.snapshot(dp.storage("spider/body"));
+   *   vec.set(body.pos);
+   *   yaw.set(body.rotation.yaw);
+   */
+  snapshot(into: Storage): EntitySnapshot {
+    new NbtHolder(undefined, { kind: "storage", locator: into }).set(
+      SNAPSHOT_PATH,
+      this.data.at(),
+    );
+    return new EntitySnapshot(into);
   }
 
   /** `title actionbar`: shows `text` above these players' hotbar. */
