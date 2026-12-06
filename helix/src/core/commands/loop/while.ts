@@ -45,6 +45,9 @@ FunctionContext.prototype.while = function (
   opts: LoopOptions = {},
 ): LoopBuilder {
   const { max, advance } = opts;
+  // The counter starts at `max`, and the loop's first check takes it as passing.
+  if (max !== undefined && max < 1)
+    throw new Error(`ctx.while: max must be at least 1, got ${max}`);
   const counter = max === undefined ? undefined : allocLocal(this.fn);
   const { step, child, loopCtx } = buildLoop(this, cond, body, {
     advance,

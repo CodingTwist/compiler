@@ -134,6 +134,8 @@ export function createState(dp: Datapack) {
     tick: dp.createFunction("tick", "tick"),
     step: dp.createFunction("step"),
     impulse: dp.createFunction("impulse"),
+    wake: dp.createFunction("wake"),
+    thaw: dp.createFunction("thaw"),
     solvePass: dp.createFunction("solve/pass"),
     pair: dp.createFunction("pair/check"),
     pairSolve: dp.createFunction("pair/solve"),

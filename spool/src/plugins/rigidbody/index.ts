@@ -22,6 +22,7 @@ import { collidePairs, definePairs } from "./pairs";
 import { checkSleep, render, RENDER_INIT } from "./render";
 import {
   defineImpulse,
+  defineWake,
   freeze,
   spawnBody,
   thaw,
@@ -50,10 +51,10 @@ export interface RigidOptions extends Partial<RigidTuning> {
 export interface RigidBodies {
   /** Summons a body at the current position. */
   spawn(asCaller: FunctionContext, opts: SpawnOptions): void;
-  /** Holds the executing body still until {@link thaw}, even while other bodies keep simulating. */
-  freeze(asBody: FunctionContext): void;
-  /** Lets a body held by {@link freeze} move again. */
-  thaw(asBody: FunctionContext): void;
+  /** Holds `bodies` still until {@link thaw}, even while other bodies keep simulating. */
+  freeze(bodies: Selector): void;
+  /** Lets the ones among `bodies` held by {@link freeze} move again. */
+  thaw(bodies: Selector): void;
   /** Applies {@link input} to the executing body. */
   impulse(asBody: FunctionContext): void;
   /** Where to write an impulse before {@link impulse}: world point and impulse vector. */
@@ -141,12 +142,13 @@ function defineRigidBodies(dp: Datapack, opts: RigidOptions): RigidBodies {
   definePass(state, state.fn.pairPass, SLOTS, tuning.passes);
   definePairs(state, tuning);
   defineImpulse(state, input);
+  defineWake(state);
   defineRay(state);
 
   return {
     spawn: (asCaller, options) => spawnBody(state, asCaller, options),
-    freeze: (asBody) => freeze(state, asBody),
-    thaw: (asBody) => thaw(state, asBody),
+    freeze: (bodies) => freeze(state, bodies),
+    thaw: (bodies) => thaw(state, bodies),
     impulse: () => state.fn.impulse.run(),
     spring: (asBody, options) =>
       spring(state, tuning.gravity, asBody, options, input),

@@ -255,8 +255,9 @@ describe("module-owned ticks", () => {
     );
     const once =
       "unless score #fake twine.ran matches 1 run function test:zzzprivate/twine/plugin/fake";
+    // The first line can't find the latch set, so it skips the check.
     expect(root).toContain(
-      `if score #za active matches 1 unless score #a off matches 1 ${once}`,
+      "if score #za active matches 1 unless score #a off matches 1 run function test:zzzprivate/twine/plugin/fake",
     );
     expect(root).toContain(
       `if score #zb active matches 1 unless score #b off matches 1 ${once}`,

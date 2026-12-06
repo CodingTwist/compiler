@@ -27,7 +27,7 @@ export function wakeBody<S extends string>(
   // A mob made by an older build gets the current model and difficulty attributes.
   // ponytail: its own NBT (equipment, base attributes) isn't redone, since a merge would also reset health.
   const refresh = mob.internal("refresh", (asMob) => {
-    mob.rig.replace(asMob, onDifficultyFn(mob));
+    mob.rig.replace(asMob, () => mob.mobs, onDifficultyFn(mob));
     mob.verObj.score(asMob.self).set(mob.version);
   });
   // One scan to reset every mob (and claim its rig), then one per player for the ones near it.

@@ -41,8 +41,13 @@ export interface Rig {
    * Swaps the executing vehicle's model for a fresh one here, then runs `mounted` as the vehicle.
    *
    * Riders that aren't part of the model, like limb bones, move to the new root.
+   * `vehicles` matches every entity that may carry the rig; it gives the scan for this one a type.
    */
-  replace(asVehicle: FunctionContext, mounted?: FunctionRef): void;
+  replace(
+    asVehicle: FunctionContext,
+    vehicles: () => Selector,
+    mounted?: FunctionRef,
+  ): void;
   /** Turns the executing vehicle's rig to its yaw. Pitch is never copied, since it tilts the model. */
   face(asVehicle: FunctionContext): void;
   /** Turns a hit on the executing vehicle's rig hitbox into damage on the vehicle. The model needs a hitbox. */

@@ -73,7 +73,7 @@ export function spawnBody(
       body.half.set(size / 2, asBody);
       body.invMass.set(options.invMass ?? 0.8, asBody);
       body.invInertia.set(options.invInertia ?? 0.2, asBody);
-      wake(state, asBody);
+      state.fn.wake.run();
       asBody.self.tags.remove("rb.new");
     },
     { at: false },
@@ -94,38 +94,44 @@ export function defineImpulse(
     math`${input.point} - ${pos}`.into(arm);
     math`${vel} + ${input.impulse} * ${im}`.into(vel);
     math`${spin} + cross(${arm}, ${input.impulse}) * ${ii}`.into(spin);
-    wake(state, asBody);
+    state.fn.wake.run();
   });
 }
 
 /** Sleep state of a frozen body: never stepped or woken, and others treat it as ground. */
 const FROZEN = 2;
 
-/** Clears the sleep flag and primes the motion sum so the body can't fall straight back asleep. */
-export function wake(state: RigidState, asBody: FunctionContext): void {
+/**
+ * Builds `wake`, which clears the sleep flag and primes the motion sum so the body can't fall
+ * straight back asleep, and `thaw`, which unfreezes the body and wakes it.
+ */
+export function defineWake(state: RigidState): void {
+  state.fn.thaw.build((asBody) => {
+    state.body.sleeping.set(0, asBody);
+    state.fn.wake.run();
+  });
   // A frozen body stays put until thawed.
-  asBody.if(
+  state.fn.wake.build((asBody) => asBody.if(
     Detect.notScore(state.body.sleeping, Range.exactly(FROZEN)),
     (asBodyUnfrozen) => {
       state.body.motion.set(0.01, asBodyUnfrozen);
       state.body.sleeping.set(0, asBodyUnfrozen);
     },
-  );
+  ));
 }
 
-/** Holds the executing body still, keeping its velocity for {@link thaw}. */
-export function freeze(state: RigidState, asBody: FunctionContext): void {
+/** Holds `bodies` still, keeping their velocity for {@link thaw}. */
+export function freeze(state: RigidState, bodies: Selector): void {
   // ponytail: a frozen body keeps its velocity, so a body resting on it feels that drift; zero it if that shows.
-  state.body.sleeping.set(FROZEN, asBody);
+  state.body.sleeping.objective.score(bodies).set(FROZEN);
 }
 
-/** Lets a frozen body move again. */
-export function thaw(state: RigidState, asBody: FunctionContext): void {
-  asBody.if(
-    Detect.score(state.body.sleeping, Range.exactly(FROZEN)),
-    (asBodyFrozen) => {
-      state.body.motion.set(0.01, asBodyFrozen);
-      state.body.sleeping.set(0, asBodyFrozen);
-    },
-  );
+/** Lets the frozen ones among `bodies` move again. */
+export function thaw(state: RigidState, bodies: Selector): void {
+  bodies
+    .score(state.body.sleeping.objective, Range.exactly(FROZEN))
+    .forEach(
+      () => state.fn.thaw.run(),
+      { at: false },
+    );
 }

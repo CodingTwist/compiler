@@ -431,7 +431,7 @@ functions whose command lines (comments ignored) match another function's, once 
 building it once where it's made. `chain-limit` (`lints/chain.ts`) flags each entry function (tag
 member, scheduled, public, or never called) whose worst case passes 65,536 commands, using the
 Sim's charges; a guarded `return run` counts as one branch, so a dispatch tree costs its heaviest
-path. A worst case where every guard passes can be unrealistic: `dp.allow` it with the reason. `hand-rolled-loop`
+path. A worst case where every guard passes can be unrealistic: `dp.allow` it with the reason. An allow on a function the entry calls counts that function as one call, so a plugin can vouch for its own loop (rigidbody's solver passes do). `hand-rolled-loop`
 (`lints/loop.ts`) flags a function calling itself behind `if`/`unless` (not helix's own `while_N/pass_N`),
 so it becomes `ctx.while`/`ctx.repeat` and helix can pick its form. **Tick-only**
 rules: `nbt-write` (only fields a command can set: item/Rotation/Pos/Tags/effects/attributes),

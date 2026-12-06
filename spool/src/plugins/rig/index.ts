@@ -117,10 +117,9 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         .on(Relation.PASSENGERS)
         .run((asRoot) => asRoot.self.tags.remove(fresh));
     },
-    replace(asVehicle, mounted) {
+    replace(asVehicle, vehicles, mounted) {
       const [host, old, cur] = [`${name}.host`, `${name}.old`, `${name}.cur`];
-      const near = Range.atMost(4);
-      const oldRoot = () => roots().tag(old).distance(near).limit(1);
+      const fresh = `${name}.new`;
       const rootOf = (asVehicle: FunctionContext) =>
         asVehicle
           .execute()
@@ -131,24 +130,39 @@ export function rig(dp: Datapack, opts: RigOptions): Rig {
         asRoot.self.tags.add(old);
         asRoot.self.vehicle.clear();
       });
-      this.summonOn(
-        asVehicle,
-        () =>
-          Selector.allEntities().tag(host).distance(Range.atMost(1)).limit(1),
-        mounted,
-      );
-      rootOf(asVehicle).run((asRoot) => asRoot.self.tags.add(cur));
+      asVehicle.summon(model.toNbt().tagged(fresh), Pos.rel(0, 0, 0));
+      roots()
+        .tag(fresh)
+        .distance(Range.atMost(1))
+        .forEach(
+          (asRoot) =>
+            asRoot.self.vehicle.set(
+              vehicles().tag(host).distance(Range.atMost(1)).limit(1),
+            ),
+          { at: false },
+        );
+      // The caller is the vehicle, so no scan is needed to run as it.
+      mounted?.run();
+      // Reached through the vehicle, since mounting may have moved it.
+      rootOf(asVehicle).run((asRoot) => {
+        asRoot.self.tags.remove(fresh);
+        asRoot.self.tags.add(cur);
+      });
       asVehicle
         .execute()
-        .as(oldRoot())
-        .on(Relation.PASSENGERS)
-        .unlessEntity(asVehicle.self.tag(group))
-        .run((asRider) => {
-          asRider.self.vehicle.clear();
-          asRider.self.vehicle.set(roots().tag(cur).limit(1));
+        .as(roots().tag(old).distance(Range.atMost(4)).limit(1))
+        .run((asOldRoot) => {
+          asOldRoot
+            .execute()
+            .on(Relation.PASSENGERS)
+            .unlessEntity(asOldRoot.self.tag(group))
+            .run((asRider) => {
+              asRider.self.vehicle.clear();
+              asRider.self.vehicle.set(roots().tag(cur).limit(1));
+            });
+          // Recursive, since hitboxes ride members that ride the root.
+          asOldRoot.self.killWithPassengers();
         });
-      // Recursive, since hitboxes ride members that ride the root.
-      oldRoot().killWithPassengers();
       rootOf(asVehicle).run((asRoot) => asRoot.self.tags.remove(cur));
       asVehicle.self.tags.remove(host);
     },

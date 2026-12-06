@@ -15,17 +15,19 @@ export function definePass(
   passes: number,
 ): void {
   const applied = state.count("applied");
+  const sweep = (asBody: FunctionContext) => {
+    applied.set(0);
+    for (let slot = 0; slot < slots; slot++)
+      asBody.if(state.contact(slot).hit.equal(1), () => state.fn.solve[slot].run());
+  };
+  // The first sweep always runs, so only the later ones check the flag.
   fn.build((asBody) => {
-    applied.set(1);
-    asBody.while(
-      applied.equal(1),
-      (asBodyApplied) => {
-        applied.set(0);
-        for (let slot = 0; slot < slots; slot++)
-          asBodyApplied.if(state.contact(slot).hit.equal(1), () => state.fn.solve[slot].run());
-      },
-      { max: passes },
+    asBody.allow(
+      "chain-limit",
+      "worst case has every contact slot hit on every pass; a body touches a few, and passes stop once impulses settle",
     );
+    sweep(asBody);
+    if (passes > 1) asBody.while(applied.equal(1), sweep, { max: passes - 1 });
   });
 }
 

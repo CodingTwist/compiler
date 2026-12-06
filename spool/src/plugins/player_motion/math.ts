@@ -20,7 +20,8 @@ export function defineMath(internals: PlayerMotionInternals): void {
   const { self, temp, fStoreRefVectors, fConvertToLocal, work, dummyScore } = internals;
 
   // --- math/global/store_reference_vectors -------------------------
-  fStoreRefVectors.build(() => {
+  fStoreRefVectors.build((asMarker) => {
+    asMarker.allow("nbt-read", "no command gives a rotation's local axes; runs once per launch");
     const vec = refVectors(temp);
     self().pos.set(Pos.local(1, 0, 0));
     vec.vec_i.set(self().pos.list);

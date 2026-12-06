@@ -165,11 +165,11 @@ describe("dp.grapple (kit)", () => {
       "tag @e[tag=grapple._aim,limit=1,type=minecraft:marker] remove grapple._aim",
     );
 
-    // A capped ctx.while: enter if the aim isn't reached, then the pass calls itself a block on.
+    // A capped ctx.while: enter if the aim isn't reached (the cap can't be spent yet), then the pass calls itself a block on.
     const aimed =
       "unless entity @e[distance=..0.6,tag=grapple._aim,limit=1,type=minecraft:marker]";
     const rope = dp.files.get("zzzplugin/grapple/rope")!;
-    expect(rope).toContain(`execute ${aimed} if score`);
+    expect(rope).toContain(`execute ${aimed} run function`);
     const pass = dp.files.get("zzzplugin/grapple/rope/while_0/pass_0")!;
     expect(pass).toContain("particle minecraft:electric_spark ~ ~ ~ 0 0 0 0 1");
     expect(pass).toContain(`execute positioned ^ ^ ^1 ${aimed} if score`);

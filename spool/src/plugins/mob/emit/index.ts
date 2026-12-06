@@ -164,9 +164,7 @@ export class Mob<S extends string = string> {
     who: () => Selector = () => this.parts.mobs,
   ): void {
     // Tag the mobs already without AI (e.g. a state that set NoAI) so thaw leaves them alone.
-    who()
-      .nbt(MobNbt({ noAI: true }))
-      .forEach((asMob) => asMob.self.tags.add(this.noAiTag), { at: false });
+    who().nbt(MobNbt({ noAI: true })).tags.add(this.noAiTag);
     who().forEach((asMob) => asMob.self.data.mergeAll(MobNbt({ noAI: true })), {
       at: false,
     });
@@ -180,9 +178,7 @@ export class Mob<S extends string = string> {
       .forEach((asMob) => asMob.self.data.mergeAll(MobNbt({ noAI: false })), {
         at: false,
       });
-    parts.mobs.forEach((asMob) => asMob.self.tags.remove(this.noAiTag), {
-      at: false,
-    });
+    parts.mobs.tags.remove(this.noAiTag);
   }
 
   private get noAiTag(): string {

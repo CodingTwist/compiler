@@ -4,7 +4,6 @@ import {
   Item,
   LootFunction,
   Marker,
-  Objective,
   Range,
   Relation,
   ScoreTarget,
@@ -132,12 +131,8 @@ export function buildEdit(
   // the item count moved, the holder has an item on the cursor (a swap keeps the count), or the
   // holder's inventory changed (a hotbar key swap keeps it too).
   // ponytail: a pick-up and drop within one tick moves an item unseen until the next change.
-  const seen = new Objective("gui.seen");
-  const inv = new Objective("gui.inv");
-  cartGroup.createFunction("seen_init", "load").build(() => {
-    seen.init();
-    inv.init();
-  });
+  const seen = cartGroup.objective("gui.seen");
+  const inv = cartGroup.objective("gui.inv");
   cartGroup.event(
     "inv_changed",
     Trigger.inventoryChanged(item),

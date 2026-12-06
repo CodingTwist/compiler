@@ -106,7 +106,8 @@ function ownCost(line: string, fnRe: RegExp): LineCost {
  * passes {@link CHAIN_LIMIT}.
  *
  * A guarded `return run` is one branch, so a dispatch tree costs its heaviest path, not every
- * leaf. Recursion isn't counted.
+ * leaf. Recursion isn't counted. A function with a `chain-limit` allow counts as one call, so a
+ * plugin can vouch for its own worst case without silencing the pack's entry function.
  */
 export function chainLimit(
   dp: Datapack,
@@ -121,7 +122,10 @@ export function chainLimit(
       pack.of(fn).map(([line]) => lineCost(line, fnRe)),
     );
 
+  const allowed = dp.allowed.get("chain-limit");
   const memo = new Map<string, number>();
+  const calleeCost = (fn: string): number =>
+    allowed?.has(fn) ? 1 : cost(fn);
   const cost = (fn: string): number => {
     const known = memo.get(fn);
     if (known !== undefined) return Number.isNaN(known) ? 0 : known;
@@ -129,7 +133,7 @@ export function chainLimit(
     let acc = 1; // the call itself
     let best = 0;
     for (const costed of lines.get(fn) ?? []) {
-      const lineSum = costed.cost + costed.calls.reduce((sum, callee) => sum + cost(callee), 0);
+      const lineSum = costed.cost + costed.calls.reduce((sum, callee) => sum + calleeCost(callee), 0);
       if (costed.exit === "always") {
         acc += lineSum;
         break;
@@ -180,6 +184,6 @@ export function chainLimit(
   }
 
   function lineTotal(costed: LineCost): number {
-    return costed.cost + costed.calls.reduce((sum, callee) => sum + cost(callee), 0);
+    return costed.cost + costed.calls.reduce((sum, callee) => sum + calleeCost(callee), 0);
   }
 }

@@ -25,7 +25,11 @@ export interface LoopParts {
   tail?: (asCaller: FunctionContext) => void;
   /** Built from the resolved condition, so a Detector is only applied once. */
   unroll?: (condition: ExpressionNode) => Unroll | undefined;
-  /** Extra condition the loop form checks, e.g. a pass counter. */
+  /**
+   * Extra condition the loop form checks, e.g. a pass counter.
+   *
+   * It must hold on entry: the self-calling form leaves it out of the first check.
+   */
   extra?: ExpressionNode;
 }
 
@@ -79,7 +83,7 @@ export function buildLoop(
     const enter = loopCtx.createChildFunction("enter");
     runInContext(child(enter), (asEnter) => asEnter.emit(pass));
     selfCall = {
-      enter: new IfElseNode(checked, enter),
+      enter: new IfElseNode(condition, enter),
       again: call(pass, chains[0]),
     };
   }

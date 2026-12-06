@@ -36,14 +36,15 @@ export function emitPluginTicks(
       continue;
     }
     ran?.set(0);
-    for (const checks of gates) {
+    for (const [index, checks] of gates.entries()) {
       let run = asServer.execute();
       // Outermost first, as the tick tree nests them.
       for (const { score, blockedAt1 } of [...checks].reverse())
         run = blockedAt1
           ? run.unlessScoreMatches(score, one)
           : run.ifScoreMatches(score, one);
-      if (ran) run = run.unlessScoreMatches(ran, one);
+      // The first line can't find the latch set, since it was just cleared.
+      if (ran && index > 0) run = run.unlessScoreMatches(ran, one);
       run.run(() => fn.run());
     }
   }

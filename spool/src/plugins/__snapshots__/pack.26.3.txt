@@ -110,7 +110,7 @@ scoreboard players set #impulse_min grapple.const -8000
 execute unless score #next_id grapple.const = #next_id grapple.const run scoreboard players set #next_id grapple.const 0
 === zzzplugin/grapple/rope
 scoreboard players set #zzzplugin/grapple/rope.0 helix.var 100
-execute unless entity @e[distance=..0.6,tag=grapple._aim,limit=1,type=minecraft:marker] if score #zzzplugin/grapple/rope.0 helix.var matches 1.. run function test:zzzplugin/grapple/rope/while_0/pass_0
+execute unless entity @e[distance=..0.6,tag=grapple._aim,limit=1,type=minecraft:marker] run function test:zzzplugin/grapple/rope/while_0/pass_0
 === zzzplugin/grapple/rope/while_0/pass_0
 particle minecraft:electric_spark ~ ~ ~ 0 0 0 0 1
 scoreboard players remove #zzzplugin/grapple/rope.0 helix.var 1

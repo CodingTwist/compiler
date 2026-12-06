@@ -65,4 +65,16 @@ describe("chain-limit", () => {
     expect(open).toEqual([]);
     expect(allowed).toHaveLength(1);
   });
+
+  it("counts a function allowed further down as one call", () => {
+    const { open } = chainLints(
+      {
+        root: "function p:zzz/heavy",
+        "zzz/heavy": Array(70).fill("function p:zzz/leaf").join("\n"),
+        "zzz/leaf": leaf,
+      },
+      ["chain-limit", "zzz/heavy", "the plugin's worst case can't happen"],
+    );
+    expect(open).toEqual([]);
+  });
 });

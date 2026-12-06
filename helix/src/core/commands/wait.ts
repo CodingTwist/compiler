@@ -8,8 +8,14 @@ import { FunctionContext } from "../frontend/context";
 import { runInContext } from "../frontend/context/ambient";
 import { Objective } from "../frontend/nodes/objective";
 import { Selector } from "../frontend/nodes/selector";
-import { FunctionId } from "../values/resource.generated";
+import { FunctionId, type EntityType } from "../values/resource.generated";
 import type { TimeValue } from "../values/time";
+
+/** Options for `ctx.wait`. */
+export interface WaitOptions {
+  /** What kind of entity waits; the wake scan skips every other kind. */
+  type?: EntityType;
+}
 
 /** Writes the functions a wait schedules, since no call reaches them; emits no line. */
 export class WaitNode extends ASTNode {
@@ -39,7 +45,11 @@ declare module "../frontend/context" {
      * wake later instead of adding a second one. Locals (`ctx.let`) don't carry over: keep per-entity state in
      * an entity score. Costs one objective and one tag per call site.
      */
-    wait(time: TimeValue, body: (asCaller: FunctionContext) => void): void;
+    wait(
+      time: TimeValue,
+      body: (asCaller: FunctionContext) => void,
+      opts?: WaitOptions,
+    ): void;
   }
 }
 
@@ -47,6 +57,7 @@ FunctionContext.prototype.wait = function (
   this: FunctionContext,
   time: TimeValue,
   body: (asCaller: FunctionContext) => void,
+  opts: WaitOptions = {},
 ): void {
   const root = this.fn.root;
   const ns = root.namespace;
@@ -62,13 +73,15 @@ FunctionContext.prototype.wait = function (
     return child;
   };
 
+  const waiting = Selector.allEntities().tag(name);
+  if (opts.type) waiting.type(opts.type);
   const wake = fn("wake", (asCaller) => {
     const now = asCaller.let();
     asCaller.execute()
       .storeResultScore(now)
       .run((asCallerStoring) => void asCallerStoring.time().queryGametime());
     asCaller.execute()
-      .as(Selector.allEntities().tag(name))
+      .as(waiting)
       .ifScore(due, "<=", now)
       .at(Selector.self())
       .run((asTarget) => {

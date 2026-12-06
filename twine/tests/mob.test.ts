@@ -56,7 +56,7 @@ describe("defineMob", () => {
         path.endsWith(`/sentinel/${name}.mcfunction`),
       )![1];
     expect(fn("disable")).toContain(
-      "execute as @e[tag=sentinel,nbt={NoAI:1b},type=minecraft:husk] run tag @s add sentinel.no_ai",
+      "tag @e[tag=sentinel,nbt={NoAI:1b},type=minecraft:husk] add sentinel.no_ai",
     );
     expect(fn("disable")).toContain(
       "execute as @e[tag=sentinel,type=minecraft:husk] run data merge entity @s {NoAI:1b}",

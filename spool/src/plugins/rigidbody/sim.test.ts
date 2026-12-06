@@ -31,18 +31,8 @@ function world(...bodies: BodyInit[]) {
         rb.spawn(asCaller, { item: Item.STONE, rotation: body.rotation }),
       ),
   );
-  dp.public("freeze").build((asCaller) =>
-    asCaller
-      .execute()
-      .as(rb.bodies())
-      .run((asBody) => rb.freeze(asBody)),
-  );
-  dp.public("thaw").build((asCaller) =>
-    asCaller
-      .execute()
-      .as(rb.bodies())
-      .run((asBody) => rb.thaw(asBody)),
-  );
+  dp.public("freeze").build(() => rb.freeze(rb.bodies()));
+  dp.public("thaw").build(() => rb.thaw(rb.bodies()));
   const sim = new Sim(buildDatapack(dp), {
     block: (x, y) =>
       y < FLOOR || x >= WALL ? "minecraft:stone" : "minecraft:air",

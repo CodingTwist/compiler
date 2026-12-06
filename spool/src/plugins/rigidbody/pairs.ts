@@ -6,7 +6,6 @@ import { defineAxes, findContacts, ownBox } from "./sat";
 import { prepareContact } from "./solve";
 import { resolvePairPenetration } from "./passes";
 import { halfExtents } from "./world";
-import { wake } from "./body";
 import type { RigidTuning } from "./tuning";
 
 const SELF_TAG = "rb.self";
@@ -80,9 +79,7 @@ export function definePairs(state: RigidState, tuning: RigidTuning): void {
       body.pos.assign(other.pos, asOtherTouching);
       body.vel.assign(other.vel, asOtherTouching);
       body.spin.assign(other.spin, asOtherTouching);
-      asOtherTouching.if(other.wake.equal(1), (asOtherWoken) =>
-        wake(state, asOtherWoken),
-      );
+      asOtherTouching.if(other.wake.equal(1), () => state.fn.wake.run());
     });
   });
 
