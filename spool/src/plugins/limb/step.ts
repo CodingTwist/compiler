@@ -1,5 +1,5 @@
 // Feet: body-frame points to world, planting, and stepping to the ground.
-import { Pos, and, math, not } from "@helix-mc/helix";
+import { Pos, and, math, not, or } from "@helix-mc/helix";
 import type { FunctionContext, FunctionRef, ScoreVec3 } from "@helix-mc/helix";
 import { groundBlocks } from "../../ground";
 import type { LimbState } from "./state";
@@ -12,8 +12,6 @@ const PROBE_DEPTH = 5;
 export function readBody(state: LimbState, asRoot: FunctionContext): void {
   state.body.set(asRoot.self.pos, { ctx: asRoot });
   state.yaw.set(asRoot.self.rotation.yaw, asRoot);
-  math`sin(${state.yaw} * ${Math.PI / 180})`.into(state.sin, asRoot);
-  math`cos(${state.yaw} * ${Math.PI / 180})`.into(state.cos, asRoot);
 }
 
 /** Writes the world point at `local` (like `^ ^ ^`) from the body into `into`. */
@@ -43,8 +41,29 @@ export function countSteps(state: LimbState, asRoot: FunctionContext): void {
   );
 }
 
+/** Writes how far the body moved since last poll into {@link LimbState.velocity}. */
+export function readVelocity(state: LimbState, asRoot: FunctionContext): void {
+  math`${state.body} - ${state.lastBody}`.into(state.velocity, asRoot);
+  state.lastBody.assign(state.body, asRoot);
+}
+
+/** Sets {@link LimbState.moved} if the body moved or turned, or a leg stepped, since last poll. Call after every leg steps. */
+export function readMoved(state: LimbState, asRoot: FunctionContext): void {
+  state.moved.set(0, asRoot);
+  asRoot.if(
+    or(
+      ...state.velocity.components.map((axis) => not(axis.equal(0))),
+      not(state.yaw.equal(state.lastYaw)),
+      ...state.stepping.map((count) => count.atLeast(1)),
+    ),
+    (asRootMoved) => void state.moved.set(1, asRootMoved),
+  );
+  state.lastYaw.assign(state.yaw, asRoot);
+}
+
 /** Puts every foot at its rest point, the first time a body is seen. */
 export function plant(state: LimbState, asRoot: FunctionContext): void {
+  state.lastBody.assign(state.body, asRoot);
   state.opts.legs.forEach((leg, legIndex) => {
     toWorld(state, asRoot, leg.rest, state.legs[legIndex].foot);
     // Set, since an unset score fails `matches 0`.
@@ -54,8 +73,8 @@ export function plant(state: LimbState, asRoot: FunctionContext): void {
 
 /**
  * `probe_<leg>`: finds the ground under the leg's rest point and starts a step there.
- * A rest point over a drop deeper than the probe starts nothing, so the foot stays put.
- * Called from {@link step}, which leaves the world rest point in `world` and the drift^2 in `scratch`.
+ * A rest point over a drop deeper than the probe, or inside a wall, starts nothing, so the foot stays put.
+ * Called from {@link step}, which leaves the world rest point in `world`.
  */
 export function buildProbe(
   state: LimbState,
@@ -66,40 +85,43 @@ export function buildProbe(
   const leg = state.legs[legIndex];
   const loc = state.locator;
   const { through, low } = groundBlocks(state.dp);
-  const reach = state.opts.overshoot ?? (state.opts.stride ?? 0.9) / 2;
-  // Past the rest point along the drift, or a walking body outruns feet that land where it was.
-  math`${state.world.x} + (${state.world.x} - ${leg.foot.x}) * ${reach} / sqrt(${state.scratch})`.into(
-    state.world.x,
-    asRoot,
-  );
-  math`${state.world.z} + (${state.world.z} - ${leg.foot.z}) * ${reach} / sqrt(${state.scratch})`.into(
-    state.world.z,
-    asRoot,
-  );
+  const stepPolls = state.opts.stepPolls ?? 3;
+  const lead = state.opts.lead ?? 1.5 * stepPolls;
+  const maxLead = 2 * (state.opts.stride ?? 0.9);
+  // Ahead by the body's motion, or a walking body outruns feet that land where it was; capped, since a teleport is motion too.
+  for (const axis of ["x", "z"] as const)
+    math`${state.world[axis]} + clamp(${state.velocity[axis]} * ${lead}, ${-maxLead}, ${maxLead})`.into(state.world[axis], asRoot);
   math`${state.body.y} + 2`.into(state.world.y, asRoot);
   loc.moveTo(asRoot, state.world);
-  for (let depth = 0; depth < PROBE_DEPTH; depth++)
-    asRoot
-      .execute()
-      .at(loc.selector())
-      .ifBlock(Pos.rel(0, -1, 0), through)
-      .run(() => void loc.selector().pos.set(Pos.rel(0, -1, 0)));
+  // Starting inside a block means a wall two or more high: out of reach, so no step.
   asRoot
     .execute()
     .at(loc.selector())
-    .unlessBlock(Pos.rel(0, -1, 0), through)
-    .run((asRootGrounded) => {
-      loc.read(asRootGrounded, leg.to);
-      math`floor(${leg.to.y})`.into(leg.to.y, asRootGrounded);
-      // Low floors put the foot on their top face, not a block up.
-      for (const [block, height] of low)
-        asRootGrounded
+    .ifBlock(Pos.here(), through)
+    .run((asRootOpen) => {
+      for (let depth = 0; depth < PROBE_DEPTH; depth++)
+        asRootOpen
           .execute()
-          .ifBlock(Pos.rel(0, -1, 0), block)
-          .run((asRootOnLow) => void leg.to.y.remove(1 - height, asRootOnLow));
-      leg.from.assign(leg.foot, asRootGrounded);
-      leg.clock.set(state.opts.stepPolls ?? 3, asRootGrounded);
-      state.stepping[group].add(1, asRootGrounded);
+          .at(loc.selector())
+          .ifBlock(Pos.rel(0, -1, 0), through)
+          .run(() => void loc.selector().pos.set(Pos.rel(0, -1, 0)));
+      asRootOpen
+        .execute()
+        .at(loc.selector())
+        .unlessBlock(Pos.rel(0, -1, 0), through)
+        .run((asRootGrounded) => {
+          loc.read(asRootGrounded, leg.to);
+          math`floor(${leg.to.y})`.into(leg.to.y, asRootGrounded);
+          // Low floors put the foot on their top face, not a block up.
+          for (const [block, height] of low)
+            asRootGrounded
+              .execute()
+              .ifBlock(Pos.rel(0, -1, 0), block)
+              .run((asRootOnLow) => void leg.to.y.remove(1 - height, asRootOnLow));
+          leg.from.assign(leg.foot, asRootGrounded);
+          leg.clock.set(stepPolls, asRootGrounded);
+          state.stepping[group].add(1, asRootGrounded);
+        });
     });
 }
 

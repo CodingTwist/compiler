@@ -28,10 +28,12 @@ export interface LimbOptions {
   /** How far a foot may drift from its rest point before it steps. Default `0.9`. */
   readonly stride?: number;
   /**
-   * How far past its rest point a foot lands, along its drift, in blocks. Default: half the stride.
-   * Keep it under the stride, or a still body's feet land on the step trigger and keep stepping.
+   * How many polls of the body's motion a foot lands ahead of its rest point. Default: one and a half times `stepPolls`, so a walking foot lands a little ahead.
+   * A still body's feet land on their rest points, so they never step again until it moves.
    */
-  readonly overshoot?: number;
+  readonly lead?: number;
+  /** The most the legs and rig turn a poll, in degrees, so a mob's snap turn doesn't sweep every foot across the body. Default: 15. */
+  readonly turnRate?: number;
   /** Polls a step takes. Default `3`. */
   readonly stepPolls?: number;
   /** How high a foot lifts mid-step. Default `0.4`. */

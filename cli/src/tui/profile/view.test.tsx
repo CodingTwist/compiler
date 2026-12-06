@@ -1,15 +1,15 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { App } from "./App.js";
+import { ProfileView } from "./view.js";
 import { data } from "./fixture.test-data.js";
 import { root } from "./model.js";
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 20));
 
-describe("profile TUI screen", () => {
+describe("profile view", () => {
   it("lists functions per tick with the change since the previous dump", () => {
     const { lastFrame } = render(
-      <App
+      <ProfileView
         data={{ now: data(6.6e6), prev: data(8.6e6) }}
         status="profile-1.json"
         state={root()}
@@ -26,7 +26,7 @@ describe("profile TUI screen", () => {
 
   it("shows the stretch you are in and Esc to leave it", async () => {
     const { lastFrame, stdin } = render(
-      <App
+      <ProfileView
         data={{ now: data(6.6e6, { stretches: true }) }}
         status=""
         state={root()}

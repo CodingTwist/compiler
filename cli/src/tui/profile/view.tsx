@@ -1,10 +1,12 @@
-// The profile TUI's screen: header, where you are, the list, and a detail pane for the selected row.
-import { Box, Text, useApp, useInput, useStdout } from "ink";
+// The profile view: header, where you are, the list, and a detail pane for the selected row.
+import { Box, Text, useApp, useInput } from "ink";
 import { useEffect, useState } from "react";
-import { share } from "../report/profile.js";
+import { keyName } from "../keys.js";
+import { fit, useSize } from "../layout.js";
+import { share } from "../../report/profile.js";
 import { here, rowsOf, type Data, type Row, type ViewState } from "./model.js";
 import { press, type Effect } from "./nav.js";
-import { Crumbs, delta, Detail, fit, heat, RowLine } from "./parts.js";
+import { Crumbs, delta, Detail, heat, RowLine } from "./parts.js";
 
 // Header (3), crumbs and column titles (2), and the detail pane (5).
 const CHROME = 3 + 2 + 5;
@@ -12,7 +14,7 @@ const CHROME = 3 + 2 + 5;
 /** Rows that fit between the header and the detail pane. */
 export const listHeight = (height: number) => Math.max(height - CHROME, 1);
 
-export interface AppProps {
+export interface ProfileViewProps {
   /** The dump on screen and the one before it, for the delta  column. */
   data: { now: Data; prev?: Data };
   status: string;
@@ -24,52 +26,18 @@ export interface AppProps {
   ) => string | void;
 }
 
-export function App({ data, status, state, onEffect }: AppProps) {
+export function ProfileView({ data, status, state, onEffect }: ProfileViewProps) {
   const { exit } = useApp();
-  const { stdout } = useStdout();
-  const [size, setSize] = useState({
-    width: stdout.columns ?? 100,
-    height: stdout.rows ?? 30,
-  });
+  const size = useSize();
   const [, redraw] = useState(0);
   const [note, setNote] = useState<string>();
-  useEffect(() => {
-    const resize = () =>
-      setSize({ width: stdout.columns ?? 100, height: stdout.rows ?? 30 });
-    stdout.on("resize", resize);
-    return () => void stdout.off("resize", resize);
-  }, [stdout]);
   // A new status (a new dump, an error) replaces the old note ("opened ...").
   useEffect(() => setNote(undefined), [data, status]);
 
   const { now: current, prev } = data;
   const page = listHeight(size.height);
   useInput((input, key) => {
-    const name = key.upArrow
-      ? "up"
-      : key.downArrow
-        ? "down"
-        : key.leftArrow
-          ? "left"
-          : key.rightArrow
-            ? "right"
-            : key.pageUp
-              ? "pageup"
-              : key.pageDown
-                ? "pagedown"
-                : key.home
-                  ? "home"
-                  : key.end
-                    ? "end"
-                    : key.return
-                      ? "return"
-                      : key.escape
-                        ? "escape"
-                        : key.backspace || key.delete
-                          ? "backspace"
-                          : key.tab
-                            ? "tab"
-                            : input;
+    const name = keyName(input, key);
     const row = rowsOf(current, state)[here(state).sel];
     const effect = press(state, name, current, page);
     if (effect === "quit") return exit();

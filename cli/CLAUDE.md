@@ -39,10 +39,13 @@ helix analyses (`dp.report()`, `dp.profileReport(dump)` return data); this packa
 `cost.ts` and `profile.ts` format those reports for a terminal, and `profile-file.ts` finds the
 mod's dumps on disk. Test the text here against report objects. Test the analysis in helix.
 
-## Profile TUI (`src/profile-tui/`)
+## TUI (`src/tui/`)
 
-Ink. `model.ts` turns a dump into rows (pure). `nav.ts` `press(state, key, ...)` is every key's effect on
-a stack of screens: Enter pushes (a stretch, a function), Esc pops, so Esc always undoes the last
-Enter; tabs only switch on a list. `App.tsx` + `parts.tsx` draw it; `index.tsx` loads dumps,
-follows new ones and opens the editor. Test keys through `press`, the screen through
-`ink-testing-library` (see `App.test.tsx`).
+Ink. `helix report` and `helix profile` open one app (`App.tsx`) on their view; `v` switches, and each
+view's state lives outside React so it is kept. `--plain`, `--strict`, pipes and more than one pack print
+instead. `report/` groups the cost report's findings by rule + TS line, the pack's own before libraries
+(`@twine/...`); `profile/` walks a /helixprof dump. Each view has `model.ts` (rows, pure), `nav.ts`
+(`press(state, key, ...)`: Enter pushes a screen, Esc pops it, tabs switch only at the top) and `view.tsx`.
+Shared: `keys.ts` (key names, cursor), `layout.ts` (size, `fit`), `open-source.ts` (the `o` key).
+`index.tsx` loads dumps, follows new ones and computes the report on first view. Test keys through
+`press`, the screen through `ink-testing-library` (see `report/report.test.tsx`).

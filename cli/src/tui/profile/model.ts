@@ -6,7 +6,7 @@ import type {
   ProfileReport,
   ProfileSpanReport,
 } from "@helix-mc/helix";
-import { describeChanges } from "../report/profile.js";
+import { describeChanges } from "../../report/profile.js";
 
 /** One row on screen. Times are per tick (or for the one worst tick). */
 export interface Row {

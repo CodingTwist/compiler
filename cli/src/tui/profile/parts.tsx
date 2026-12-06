@@ -1,6 +1,7 @@
 // The pieces of the profile TUI's screen: where you are, one list row, and the detail pane.
 import { Text, Box } from "ink";
-import { describeChanges, share, TICK_NS } from "../report/profile.js";
+import { fit } from "../layout.js";
+import { describeChanges, share, TICK_NS } from "../../report/profile.js";
 import {
   here,
   type Data,
@@ -12,8 +13,6 @@ import {
 export const ms = (ns: number) => (ns / 1e6).toFixed(3).padStart(8);
 export const heat = (ns: number) =>
   ns >= 0.1 * TICK_NS ? "red" : ns >= 0.02 * TICK_NS ? "yellow" : "green";
-export const fit = (text: string, width: number) =>
-  text.length > width ? `${text.slice(0, Math.max(width - 1, 0))}…` : text;
 export const local = (data: Data, fn: string) =>
   fn.startsWith(`${data.ns}:`) ? fn.slice(data.ns.length + 1) : fn;
 
@@ -188,6 +187,7 @@ export function Detail({
     `w ${screen.span === "worst" ? "per tick" : "worst tick"}`,
     typeof screen.span === "number" ? "[ ] stretch" : "",
     "r reload",
+    "v report",
     "q quit",
   ].filter(Boolean);
   return (

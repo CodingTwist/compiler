@@ -4,7 +4,7 @@ import type { Datapack } from "@helix-mc/helix";
 
 /** Blocks a probe falls through and something can stand in, and low floors with the height of their top face. */
 export interface GroundBlocks {
-  /** `#replaceable` plus the small plants it leaves out. */
+  /** `#replaceable`, the small plants it leaves out, and blocks with no collision box (rails, signs, torches...). */
   readonly through: Block;
   readonly low: readonly (readonly [Block, number])[];
 }
@@ -49,6 +49,26 @@ export function groundBlocks(dp: Datapack): GroundBlocks {
       Block.PEONY,
       Block.ROSE_BUSH,
       Block.PITCHER_PLANT,
+      // No collision box, so whatever stands here stands on the block below.
+      ...[
+        BLOCK_TAGS.RAILS,
+        BLOCK_TAGS.ALL_SIGNS,
+        BLOCK_TAGS.BANNERS,
+        BLOCK_TAGS.BUTTONS,
+      ].map(tag),
+      Block.TORCH,
+      Block.WALL_TORCH,
+      Block.SOUL_TORCH,
+      Block.SOUL_WALL_TORCH,
+      Block.REDSTONE_TORCH,
+      Block.REDSTONE_WALL_TORCH,
+      Block.COPPER_TORCH,
+      Block.COPPER_WALL_TORCH,
+      Block.REDSTONE_WIRE,
+      Block.LEVER,
+      Block.TRIPWIRE,
+      Block.TRIPWIRE_HOOK,
+      Block.COBWEB,
     ]);
     ground = { through, low: LOW };
     cache.set(dp.root, ground);

@@ -66,22 +66,20 @@ export function aimRotation(
     .else(() => rotation.set([0, 1, 0, 0].map(Float)));
 }
 
-/** The frames' initial value, so the stores into them keep their types. */
-export function framesInit(state: LimbState) {
-  const frame = {
+/** Sets every frame to its initial value, so the stores into them keep their types. */
+export function resetFrames(state: LimbState): void {
+  const frame = Nbt({
     transformation: {
       translation: [0, 0, 0].map(Float),
       left_rotation: [0, 0, 0, 1].map(Float),
     },
     start_interpolation: Byte(0),
-  };
-  const all: Record<string, typeof frame> = {};
+  });
   state.opts.legs.forEach((_, leg) =>
-    state.opts.bones.forEach(
-      (_, bone) => (all[state.boneKey(leg, bone)] = frame),
+    state.opts.bones.forEach((_, bone) =>
+      frames(state)[state.boneKey(leg, bone)].set(frame),
     ),
   );
-  return Nbt(all);
 }
 
 /** Stores leg `leg`'s solved bones into their frames: each starts at its joint and points at the next. */
@@ -153,18 +151,23 @@ export function summonBones(state: LimbState, asRoot: FunctionContext): void {
   asRoot.self.tags.add(state.boned);
 }
 
-/** Merges each bone's frame onto it. As the body: bones ride its rig root. */
+/**
+ * Merges each bone's frame onto it, on a body whose legs moved. As the body: bones ride its rig root.
+ * Never on a still body: a restart with no new pose replays the bone's last move on the client, so the leg twitches.
+ */
 export function poseBones(state: LimbState, asRoot: FunctionContext): void {
-  state.opts.legs.forEach((_, leg) =>
-    state.opts.bones.forEach((_, bone) =>
-      asRoot
-        .execute()
-        .on(Relation.PASSENGERS)
-        .on(Relation.PASSENGERS, asRoot.self.tag(state.boneTag(leg, bone)))
-        // ponytail: one passenger scan per bone; one dispatch per passenger if legs get many bones.
-        .run((asBone) =>
-          asBone.self.data.mergeAll(frames(state)[state.boneKey(leg, bone)]),
-        ),
+  asRoot.if(state.moved.equal(1), (asRootMoved) =>
+    state.opts.legs.forEach((_, leg) =>
+      state.opts.bones.forEach((_, bone) =>
+        asRootMoved
+          .execute()
+          .on(Relation.PASSENGERS)
+          .on(Relation.PASSENGERS, asRootMoved.self.tag(state.boneTag(leg, bone)))
+          // ponytail: one passenger scan per bone; one dispatch per passenger if legs get many bones.
+          .run((asBone) =>
+            asBone.self.data.mergeAll(frames(state)[state.boneKey(leg, bone)]),
+          ),
+      ),
     ),
   );
 }

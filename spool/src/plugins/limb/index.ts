@@ -12,10 +12,11 @@ import { Detect } from "@helix-mc/helix";
  */
 
 import type { Datapack } from "@helix-mc/helix";
-import { framesInit, poseBones, storeFrames, summonBones } from "./bone";
+import { poseBones, resetFrames, storeFrames, summonBones } from "./bone";
 import { solve } from "./solve";
 import { createState } from "./state";
-import { buildProbe, countSteps, plant, readBody, step } from "./step";
+import { faceBody, turn } from "./turn";
+import { buildProbe, countSteps, plant, readBody, readMoved, readVelocity, step } from "./step";
 import type { Limb, LimbOptions } from "./types";
 
 export { aimRotation } from "./bone";
@@ -24,9 +25,9 @@ export type { Leg, Limb, LimbOptions, Local } from "./types";
 /** Legs for `opts`, emitted into `dp`. */
 export function limb(dp: Datapack, opts: LimbOptions): Limb {
   const state = createState(dp, opts);
-  dp.createFunction("init", "load").build((asServer) => {
+  dp.createFunction("init", "load").build(() => {
     for (const objective of state.objectives) objective.init();
-    asServer.storage(state.frames).mergeAll(framesInit(state));
+    resetFrames(state);
   });
 
   const probes = opts.legs.map((_, legIndex) => {
@@ -40,19 +41,26 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
   update.build((asRoot) => {
     state.locator.ensure(asRoot);
     readBody(state, asRoot);
+    // A fresh selector each use, since Selector builders mutate in place.
+    const unplanted = () => Detect.noEntity(asRoot.self.tag(state.planted));
+    // Faces its own way from the start, rather than turning in from 0.
+    asRoot.if(unplanted(), (asRootUnplanted) => void state.facing.assign(state.yaw, asRootUnplanted));
+    turn(state, asRoot);
     asRoot.if(
-      Detect.noEntity(asRoot.self.tag(state.planted)),
+      unplanted(),
       (asRootUnplanted) => {
         plant(state, asRootUnplanted);
         asRootUnplanted.self.tags.add(state.planted);
       },
     );
+    readVelocity(state, asRoot);
     countSteps(state, asRoot);
     opts.legs.forEach((_, legIndex) => {
       step(state, asRoot, legIndex, probes[legIndex]);
       solve(state, asRoot, legIndex);
       storeFrames(state, asRoot, legIndex);
     });
+    readMoved(state, asRoot);
   });
   dp.allow(
     "nbt-read",
@@ -69,9 +77,11 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
   );
   const pose = dp.createFunction("pose");
   pose.build((asRoot) => {
-    asRoot.if(Detect.noEntity(asRoot.self.tag(state.boned)), () =>
-      summon.run(),
-    );
+    asRoot.if(Detect.noEntity(asRoot.self.tag(state.boned)), (asRootBare) => {
+      summon.run();
+      state.moved.set(1, asRootBare);
+    });
+    asRoot.if(state.moved.equal(1), (asRootMoved) => faceBody(state, asRootMoved));
     poseBones(state, asRoot);
   });
 

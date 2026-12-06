@@ -42,7 +42,8 @@ const USAGE = `usage: helix <command> [options]
 
   build [--prod]          write the datapack (and resource pack, if configured)
   dev                     build, then rebuild when files change
-  report [--strict]       per-tick cost report; --strict exits 1 on warnings/lints
+  report [--strict]       per-tick cost report; interactive in a terminal, --plain prints it;
+                          --strict prints and exits 1 on warnings/lints
                           --json prints findings with their TS source lines (for editors)
   profile [dump.json]     measured profile from the newest /helixprof dump (or the given one);
                           interactive in a terminal, follows new dumps; --plain prints it
@@ -184,8 +185,11 @@ export async function runCli(argv: string[]): Promise<number> {
       return build(await load());
     case "report": {
       if (values.json) return reportJson(values.strict);
+      const loaded = await load();
+      if (interactive(values.plain) && !values.strict && loaded.packs.length === 1)
+        return openTui(loaded, "report");
       let warned = false;
-      for (const { dp } of (await load()).packs) {
+      for (const { dp } of loaded.packs) {
         const report = dp.report();
         console.log(formatCostReport(report, { color }));
         warned =
@@ -235,6 +239,7 @@ async function profile(
   dumpFile?: string,
   plain?: boolean,
 ): Promise<number> {
+  if (interactive(plain)) return openTui(loaded, "profile", dumpFile);
   const world = worldDir(loaded);
   const found = dumpFile
     ? {
@@ -248,20 +253,27 @@ async function profile(
     );
     return 1;
   }
-  if (!plain && process.stdout.isTTY && process.stdin.isTTY) {
-    const { profileTui } = await import("./profile-tui/index.js");
-    // ponytail: first target only; the report is per pack, and targets share functions.
-    return profileTui({
-      dp: loaded.packs[0].dp,
-      root: loaded.root,
-      worldDir: world,
-      file: dumpFile,
-    });
-  }
   console.log(`${found.file}  ${dumpTime(found.file)}`);
   for (const { dp } of loaded.packs)
     console.log(formatProfileReport(dp.profileReport(found.dump), { color }));
   return 0;
+}
+
+/** True when both ends are a terminal and `--plain` wasn't asked for. */
+function interactive(plain?: boolean): boolean {
+  return !plain && !!process.stdout.isTTY && !!process.stdin.isTTY;
+}
+
+async function openTui(loaded: LoadResult, view: "report" | "profile", file?: string) {
+  const { runTui } = await import("./tui/index.js");
+  // ponytail: first pack only; packs share a world, so pick one with --pack.
+  return runTui({
+    dp: loaded.packs[0].dp,
+    root: loaded.root,
+    worldDir: worldDir(loaded),
+    view,
+    file,
+  });
 }
 
 async function validate({ packs }: LoadResult): Promise<number> {

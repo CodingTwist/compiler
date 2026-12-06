@@ -44,6 +44,16 @@ export function createState(dp: Datapack, opts: LimbOptions) {
     objectives,
     legs,
     body: vector("body"),
+    /** The body's position last poll, on the body. */
+    lastBody: selfVec("lb"),
+    /** How far the body moved since last poll. */
+    velocity: vector("v"),
+    /** The yaw the legs and rig face, turned toward the body's at `turnRate`, on the body. */
+    facing: onSelf("fy", Unit.MM),
+    /** The body's yaw last poll, on the body. */
+    lastYaw: onSelf("ly", Unit.MM),
+    /** 1 on a body whose legs changed this poll, so only those bones are posed. */
+    moved: onSelf("mv", 1),
     yaw: scalar("yaw"),
     sin: scalar("sin", Unit.TEN_THOUSANDTHS),
     cos: scalar("cos", Unit.TEN_THOUSANDTHS),

@@ -1,4 +1,5 @@
 // What each key does to the TUI's state. Pure, so tests can drive the real keys.
+import { clampCursor, moveCursor, type KeyName } from "../keys.js";
 import {
   here,
   rowsOf,
@@ -6,9 +7,6 @@ import {
   type Screen,
   type ViewState,
 } from "./model.js";
-
-/** A key, by name (`up`, `escape`, `return`, ...) or the character typed. */
-export type KeyName = string;
 
 /** What the caller must do besides redrawing. */
 export type Effect = "quit" | "open" | "reload" | undefined;
@@ -35,31 +33,13 @@ export function press(
     if (screen.fn || !tabs.includes(tab)) return;
     Object.assign(screen, { tab, sel: 0, top: 0 });
   };
+  if (moveCursor(screen, key, page)) {
+    clampCursor(screen, rows.length, page);
+    return undefined;
+  }
   switch (key) {
     case "q":
       return "quit";
-    case "up":
-    case "k":
-      screen.sel--;
-      break;
-    case "down":
-    case "j":
-      screen.sel++;
-      break;
-    case "pageup":
-      screen.sel -= page;
-      break;
-    case "pagedown":
-      screen.sel += page;
-      break;
-    case "home":
-    case "g":
-      screen.sel = 0;
-      break;
-    case "end":
-    case "G":
-      screen.sel = rows.length - 1;
-      break;
     case "return":
     case "right":
     case "l": {
@@ -119,9 +99,6 @@ export function press(
         );
       break;
   }
-  const now = here(state);
-  now.sel = Math.max(0, Math.min(now.sel, rowsOf(data, state).length - 1));
-  if (now.sel < now.top) now.top = now.sel;
-  if (now.sel >= now.top + page) now.top = now.sel - page + 1;
+  clampCursor(here(state), rowsOf(data, state).length, page);
   return undefined;
 }
