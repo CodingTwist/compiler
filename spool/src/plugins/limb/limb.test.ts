@@ -238,6 +238,8 @@ describe("limb (emitted commands, interpreted)", () => {
 
   it("poses the bones only while the legs move", () => {
     const spider = world([LEG], 0, undefined, ON_REST);
+    // As if posed once: a body with no bones counts as moved, so they get its frames.
+    spider.sim.run("tag @e[type=marker,limit=1] add spider.boned");
     spider.poll();
     spider.poll();
     // A pose with nothing new replays the bone's last move on the client.

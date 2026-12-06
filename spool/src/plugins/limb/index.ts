@@ -55,17 +55,20 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
     );
     readVelocity(state, asRoot);
     countSteps(state, asRoot);
-    opts.legs.forEach((_, legIndex) => {
-      step(state, asRoot, legIndex, probes[legIndex]);
-      solve(state, asRoot, legIndex);
-      storeFrames(state, asRoot, legIndex);
-    });
+    opts.legs.forEach((_, legIndex) => step(state, asRoot, legIndex, probes[legIndex]));
     readMoved(state, asRoot);
+    // A still body's legs solve the same as last poll.
+    asRoot.if(state.moved.equal(1), (asRootMoved) =>
+      opts.legs.forEach((_, legIndex) => {
+        solve(state, asRootMoved, legIndex);
+        storeFrames(state, asRootMoved, legIndex);
+      }),
+    );
   });
   dp.allow(
     "nbt-read",
     update,
-    "the body's Pos and yaw, once per poll for all legs",
+    "the locator's Pos and yaw, once per poll for all legs",
   );
 
   const summon = dp.createFunction("summon_bones");
@@ -77,10 +80,7 @@ export function limb(dp: Datapack, opts: LimbOptions): Limb {
   );
   const pose = dp.createFunction("pose");
   pose.build((asRoot) => {
-    asRoot.if(Detect.noEntity(asRoot.self.tag(state.boned)), (asRootBare) => {
-      summon.run();
-      state.moved.set(1, asRootBare);
-    });
+    asRoot.if(Detect.noEntity(asRoot.self.tag(state.boned)), () => summon.run());
     asRoot.if(state.moved.equal(1), (asRootMoved) => faceBody(state, asRootMoved));
     poseBones(state, asRoot);
   });

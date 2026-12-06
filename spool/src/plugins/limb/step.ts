@@ -1,5 +1,5 @@
 // Feet: body-frame points to world, planting, and stepping to the ground.
-import { Pos, and, math, not, or } from "@helix-mc/helix";
+import { Detect, Pos, Selector, and, math, not, or } from "@helix-mc/helix";
 import type { FunctionContext, FunctionRef, ScoreVec3 } from "@helix-mc/helix";
 import { groundBlocks } from "../../ground";
 import type { LimbState } from "./state";
@@ -8,10 +8,15 @@ import type { Local } from "./types";
 /** Blocks a ground probe looks down from two above the body. */
 const PROBE_DEPTH = 5;
 
-/** Reads the executing body's position and yaw. */
+/**
+ * Reads the executing body's position and yaw, off the locator teleported onto it.
+ * Reading a mob's NBT saves the whole mob, about 0.3 ms a read; the marker's is tiny.
+ */
 export function readBody(state: LimbState, asRoot: FunctionContext): void {
-  state.body.set(asRoot.self.pos, { ctx: asRoot });
-  state.yaw.set(asRoot.self.rotation.yaw, asRoot);
+  const marker = state.locator.selector();
+  marker.pos.set(Selector.self());
+  state.body.set(marker.pos, { ctx: asRoot });
+  state.yaw.set(marker.rotation.yaw, asRoot);
 }
 
 /** Writes the world point at `local` (like `^ ^ ^`) from the body into `into`. */
@@ -47,7 +52,7 @@ export function readVelocity(state: LimbState, asRoot: FunctionContext): void {
   state.lastBody.assign(state.body, asRoot);
 }
 
-/** Sets {@link LimbState.moved} if the body moved or turned, or a leg stepped, since last poll. Call after every leg steps. */
+/** Sets {@link LimbState.moved} if the body moved or turned, a leg stepped, or it has no bones yet. Call after every leg steps. */
 export function readMoved(state: LimbState, asRoot: FunctionContext): void {
   state.moved.set(0, asRoot);
   asRoot.if(
@@ -55,6 +60,8 @@ export function readMoved(state: LimbState, asRoot: FunctionContext): void {
       ...state.velocity.components.map((axis) => not(axis.equal(0))),
       not(state.yaw.equal(state.lastYaw)),
       ...state.stepping.map((count) => count.atLeast(1)),
+      // Bones about to be summoned need this body's frames, not whichever body solved last.
+      Detect.noEntity(asRoot.self.tag(state.boned)),
     ),
     (asRootMoved) => void state.moved.set(1, asRootMoved),
   );
