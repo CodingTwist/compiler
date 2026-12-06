@@ -248,6 +248,12 @@ never` team, air display block) centred on the eyes of each player holding `item
   preview that installs, a strip button, and conflict pairs (preview clears the output; the
   carried save bounces the one just put in). `carry.load` runs after the mods are filled in,
   `carry.save` before they're written back; that's where the crossbow's magazine plugs in.
+- **Worn benches:** `modBench(..., { worn: Slot.FEET })` (`worn.ts`) edits armour on the opener.
+  Opened empty by a player wearing the base item, `base` shows a locked copy (`gui_shown`) and the
+  sockets its mods; each tick the sockets are written onto the worn item. The socket items only
+  stand for those mods, so the gui's `onClose` clears them (or kills them if the barrel broke).
+  Swapping a real item onto the copy, or the wearer taking the item off, drops back to the normal
+  bench. A copy that escapes (Q, a hopper) is cleared when a player picks it up.
 - `handSwap(dp, name, { item, beforeFlip?, onTap, onChange? })`: one `itemEvent` on
   `inventory_changed`. A fresh off-hand arrival flips back through the cursor (only with the cursor
   empty and not sneaking) and runs `onTap`, which gets what `beforeFlip` returned; one that stays gets `<name>.in_off` (pass to

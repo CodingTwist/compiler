@@ -7,6 +7,7 @@ import type {
   ItemModifierRef,
   ModelRef,
 } from "@helix-mc/helix";
+import type { ItemSlot } from "@helix-mc/helix";
 import type { ButtonSlot, GuiHost, Held, SocketSlot } from "../gui";
 
 /** One mod: the item that installs it and the enchantment it installs, whatever item it goes on. */
@@ -92,6 +93,8 @@ export interface BenchOptions {
   readonly strip: number;
   /** Makes the base item, held in the off hand, open the bench as an editor for itself. */
   readonly carry?: BenchCarry;
+  /** The armour slot the base item is worn in, so the bench can edit it without it coming off. */
+  readonly worn?: ItemSlot;
 }
 
 /** The carried bench: mods sit in their sockets, and the caller can add its own slots. */

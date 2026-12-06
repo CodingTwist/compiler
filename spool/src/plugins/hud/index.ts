@@ -11,7 +11,9 @@
  *   // instead of who.sendActionbar(msg):
  *   screen.flash(asPlayer, who, Component("Magazine empty"));
  *
- * Meters and numbers show only on the tick they're set, so nothing needs hiding. Parts draw in
+ * Meters and numbers show only on the tick they're set, so nothing needs hiding; while a message is
+ * up they stay until it ends. The actionbar stays on screen for about 3s, so a meter that changes
+ * slowly can be set every few ticks instead of every tick. Parts draw in
  * the order they were registered; messages sit under the meters. Needs no install.
  */
 import { Component, Datapack, Selector, text } from "@helix-mc/helix";

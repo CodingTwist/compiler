@@ -36,7 +36,7 @@ import {
 } from "@helix-mc/helix";
 import { installKit } from "@helix-mc/spool";
 import { gui } from "@helix-mc/spool/plugins/gui";
-import { defineMods } from "@helix-mc/spool/plugins/mods";
+import { defineMods, modBench } from "@helix-mc/spool/plugins/mods";
 import { defineMob } from "@helix-mc/spool/plugins/mob";
 import { raycast } from "@helix-mc/spool/plugins/raycast";
 import { DatapackFactory, defineModule, type ModuleRef } from "@helix-mc/twine";
@@ -67,7 +67,7 @@ export const golem = defineMob(Husk({}), Display(Block.STONE))
 golem.register(dp);
 
 dp.createFunction("tick", "tick").build((asServer) => golem.tick(asServer));
-dp.public("wake").build((asCaller) => asCaller.call(golem.wake));
+dp.public("wake").build((asCaller) => golem.wake.run());
 
 dp.public("compute_float32").build(() => {
   math`${scoreOf("#a")} * 1.5`.into(scoreOf("#out"));
@@ -103,7 +103,7 @@ dp.public("chain/guarded").build((asCaller) => {
       .run(() => tally.add(1));
 });
 dp.public("chain/nested").build((asCaller) => {
-  for (let step = 0; step < 5; step++) asCaller.call(add5);
+  for (let step = 0; step < 5; step++) add5.run();
 });
 const forked = Selector.allEntities().type(EntityType.MARKER).tag("proof.fork");
 dp.public("chain/forked").build((asCaller) => {
@@ -146,7 +146,7 @@ const bench = dp.gui("bench", {
       host.slot(slots.out).modify(multishot),
     );
     // Marks whoever has it open, which the test reads back.
-    host.viewers(asCaller, (asViewer) => asViewer.tag().add(Selector.self(), "gui.viewing"));
+    host.viewers(asCaller, (asViewer) => Selector.self().tags.add("gui.viewing"));
   },
 });
 dp.public("gui/place").build((asCaller) => bench.place(asCaller));
@@ -235,6 +235,28 @@ function crossbow(): void {
     },
   });
 }
+/**
+ * A mod bench that edits the iron boots its opener wears, so they needn't come off. One mod,
+ * Spring (enchantment `proof:worn_spring`), in socket 2; base 11, output 15, strip 24.
+ */
+const wornMods = defineMods(dp, {
+  base: Item.IRON_BOOTS,
+  sockets: { spring: 2 },
+  prefix: "worn",
+  mods: [
+    { id: "spring", socket: "spring", look: "minecraft:slime_ball", name: "Spring", lore: "Test mod" },
+  ],
+});
+const wornBench = modBench(dp, wornMods, {
+  name: "worn_bench",
+  title: "Worn Bench",
+  filler: Item.BROWN_STAINED_GLASS_PANE.hideTooltip(),
+  base: 11,
+  out: 15,
+  strip: 24,
+  worn: Slot.FEET,
+});
+dp.public("gui/place_worn").build((asCaller) => wornBench.place(asCaller));
 dp.public("gui/give_mod").build((asCaller) =>
   Selector.self().inventory.give(modItem),
 );
@@ -311,7 +333,7 @@ dp.public("gui/edit_place").build((asCaller) => {
   keep.items.set(here.data.items());
   asCaller.setblock(here, Block("minecraft:barrel").state({ open: "true" }));
   here.data.items().set(keep.items);
-  asCaller.call(dp.functionRef("zzzplugin/gui/hit")!);
+  dp.functionRef("zzzplugin/gui/hit")!.run();
 });
 dp.public("gui/edit_put").build(
   () => void here.slot(Slot.container(10)).replace(editStick([3])),

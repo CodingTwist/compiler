@@ -1,10 +1,10 @@
 // Feet: body-frame points to world, planting, and stepping to the ground.
-import { BLOCK_TAGS, Block, Pos, and, math, not } from "@helix-mc/helix";
+import { Pos, and, math, not } from "@helix-mc/helix";
 import type { FunctionContext, FunctionRef, ScoreVec3 } from "@helix-mc/helix";
+import { groundBlocks } from "../../ground";
 import type { LimbState } from "./state";
 import type { Local } from "./types";
 
-const AIR = Block.tag(BLOCK_TAGS.AIR);
 /** Blocks a ground probe looks down from two above the body. */
 const PROBE_DEPTH = 5;
 
@@ -65,7 +65,8 @@ export function buildProbe(
   const { group } = state.opts.legs[legIndex];
   const leg = state.legs[legIndex];
   const loc = state.locator;
-  const reach = state.opts.overshoot ?? state.opts.stride ?? 0.9;
+  const { through, low } = groundBlocks(state.dp);
+  const reach = state.opts.overshoot ?? (state.opts.stride ?? 0.9) / 2;
   // Past the rest point along the drift, or a walking body outruns feet that land where it was.
   math`${state.world.x} + (${state.world.x} - ${leg.foot.x}) * ${reach} / sqrt(${state.scratch})`.into(
     state.world.x,
@@ -81,15 +82,21 @@ export function buildProbe(
     asRoot
       .execute()
       .at(loc.selector())
-      .ifBlock(Pos.rel(0, -1, 0), AIR)
+      .ifBlock(Pos.rel(0, -1, 0), through)
       .run(() => void loc.selector().pos.set(Pos.rel(0, -1, 0)));
   asRoot
     .execute()
     .at(loc.selector())
-    .unlessBlock(Pos.rel(0, -1, 0), AIR)
+    .unlessBlock(Pos.rel(0, -1, 0), through)
     .run((asRootGrounded) => {
       loc.read(asRootGrounded, leg.to);
       math`floor(${leg.to.y})`.into(leg.to.y, asRootGrounded);
+      // Low floors put the foot on their top face, not a block up.
+      for (const [block, height] of low)
+        asRootGrounded
+          .execute()
+          .ifBlock(Pos.rel(0, -1, 0), block)
+          .run((asRootOnLow) => void leg.to.y.remove(1 - height, asRootOnLow));
       leg.from.assign(leg.foot, asRootGrounded);
       leg.clock.set(state.opts.stepPolls ?? 3, asRootGrounded);
       state.stepping[group].add(1, asRootGrounded);

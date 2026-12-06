@@ -9,7 +9,24 @@ const FLOOR = 64;
 const BONES = [1.0, 1.2];
 const MOUNT_Y = 0.5;
 
-function world(legs: Leg[], yaw = 0) {
+/** Members for every vanilla tag the ground blocks name; only the blocks these tests place. */
+const GROUND_TAGS = {
+  "minecraft:air": ["minecraft:air"],
+  "minecraft:replaceable": ["minecraft:air", "minecraft:short_grass"],
+  "minecraft:slabs": ["minecraft:stone_slab"],
+  ...Object.fromEntries(
+    ["small_flowers", "saplings", "crops", "corals", "wool_carpets", "pressure_plates", "trapdoors", "beds"].map(
+      (name) => [`minecraft:${name}`, []],
+    ),
+  ),
+};
+
+/** Walks `legs` on the floor; `extra` places a block over it, or returns undefined. */
+function world(
+  legs: Leg[],
+  yaw = 0,
+  extra: (x: number, y: number, z: number) => string | undefined = () => undefined,
+) {
   const dp = new Datapack("test", v26_3);
   limb(dp.group("spider"), {
     name: "spider",
@@ -20,10 +37,11 @@ function world(legs: Leg[], yaw = 0) {
   });
   const sim = new Sim(buildDatapack(dp), {
     block: (x, y, z) =>
-      y < FLOOR || (y === FLOOR && x === 1 && z === 6)
+      extra(x, y, z) ??
+      (y < FLOOR || (y === FLOOR && x === 1 && z === 6)
         ? "minecraft:stone"
-        : "minecraft:air",
-    blockTags: { "minecraft:air": ["minecraft:air"] },
+        : "minecraft:air"),
+    blockTags: GROUND_TAGS,
   });
   sim.load();
   sim.run(`summon marker 0.5 ${FLOOR} 0.5 {Rotation:[${yaw}f,0f]}`);
@@ -43,6 +61,7 @@ function world(legs: Leg[], yaw = 0) {
     sim,
     poll,
     moveTo,
+    turnTo: (yaw: number) => sim.run(`data merge entity ${body} {Rotation:[${yaw}f,0f]}`),
     foot,
     joint,
     clock: (i: number) => score(`spider.l${i}c`),
@@ -112,13 +131,47 @@ describe("limb (emitted commands, interpreted)", () => {
     spider.poll();
     spider.poll();
     expect(spider.clock(0)).toBe(0);
-    // A stride past the rest point at z 3.9.
-    expect(spider.foot(0)).toEqual([1.1, FLOOR, 4.8]);
+    // Half a stride past the rest point at z 3.9.
+    expect(spider.foot(0)).toEqual([1.1, FLOOR, 4.35]);
     spider.moveTo(0.5, 4.5);
     // One poll held after landing, then three to step.
     for (let i = 0; i < 4; i++) spider.poll();
     // Onto the raised block at x=1, z=6: one block up.
-    expect(spider.foot(0)).toEqual([1.1, FLOOR + 1, 6.8]);
+    expect(spider.foot(0)).toEqual([1.1, FLOOR + 1, 6.35]);
+  });
+
+  /** Steps the test leg once, so its foot lands at x 1.1, z 4.35. */
+  const stepOnto = (extra: (x: number, y: number, z: number) => string | undefined) => {
+    const spider = world([{ hip: [0.3, 0.4, 0], rest: [0.6, 0, 1.4], group: 0 }], 0, extra);
+    spider.poll();
+    spider.moveTo(0.5, 2.5);
+    for (let i = 0; i < 3; i++) spider.poll();
+    expect(spider.sim.errors).toEqual([]);
+    return spider;
+  };
+
+  it("steps through grass onto the block below it", () => {
+    const spider = stepOnto((x, y, z) =>
+      x === 1 && y === FLOOR && z === 4 ? "minecraft:short_grass" : undefined,
+    );
+    expect(spider.foot(0)).toEqual([1.1, FLOOR, 4.35]);
+  });
+
+  it("steps onto the top face of a bottom slab", () => {
+    const spider = stepOnto((x, y, z) =>
+      x === 1 && y === FLOOR - 1 && z === 4 ? "minecraft:stone_slab[type=bottom]" : undefined,
+    );
+    expect(spider.foot(0)).toEqual([1.1, FLOOR - 0.5, 4.35]);
+  });
+
+  it("keeps its feet still once a still body's step lands", () => {
+    const spider = stepOnto(() => undefined);
+    // An idle mob looks around a little.
+    spider.turnTo(-5);
+    for (let i = 0; i < 6; i++) {
+      spider.poll();
+      expect(spider.clock(0)).toBe(0);
+    }
   });
 
   it("holds a group back while the other group steps", () => {

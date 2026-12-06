@@ -295,7 +295,7 @@ export function buildBench(
     ...meta.carry,
     ...extra,
   };
-  const { title, background, look, base, out, strip } = meta;
+  const { title, background, look, base, out, strip, worn } = meta;
   modBench(groupOf(cls), mods, {
     title,
     background,
@@ -304,6 +304,7 @@ export function buildBench(
     base,
     out,
     strip,
+    worn,
     carry: carry || undefined,
   });
 }

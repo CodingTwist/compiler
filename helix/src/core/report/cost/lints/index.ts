@@ -22,6 +22,7 @@ import { plumbing } from "./plumbing";
 import { handRolledLoop } from "./loop";
 import { leakyItem } from "./leaky-item";
 import { collectScans, nbtWrite, pollTrigger, repeatedSelector } from "./tick";
+import { fastPoll, slowPredicates } from "./fast-poll";
 import type { AddLint, FnState, LineCheck } from "./types";
 
 /** Runs every lint over the pack, splitting findings into open and `dp.allow`-ed. */
@@ -35,6 +36,7 @@ export function lint(
 ): { lints: Lint[]; allowedLints: Lint[] } {
   const allowedFor = allowLookup(dp, pack, roots);
   const facts = packFacts(pack, roots);
+  const slow = slowPredicates(dp);
 
   const lints: Lint[] = [];
   const allowedLints: Lint[] = [];
@@ -88,6 +90,7 @@ export function lint(
       nbtWrite(check);
       collectScans(check, state);
       pollTrigger(check, facts);
+      fastPoll(check, slow);
     }
 
     flushGroup(state, add);

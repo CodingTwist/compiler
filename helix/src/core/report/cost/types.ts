@@ -90,6 +90,7 @@ export type LintRule =
   | "repeated-selector"
   | "macro-score-set"
   | "poll-trigger"
+  | "fast-poll"
   | "constant-condition"
   | "group-execute"
   | "duplicate-function"

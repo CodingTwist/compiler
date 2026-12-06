@@ -79,6 +79,8 @@ export interface GuiSpec<K extends string> {
   ): void;
   /** Runs after the result is taken and the sockets are used up. */
   onTake?(asHost: FunctionContext, host: GuiHost): void;
+  /** Runs once as a placed barrel closes or breaks, before its marker goes. */
+  onClose?(asHost: FunctionContext, host: GuiHost): void;
 }
 
 /**

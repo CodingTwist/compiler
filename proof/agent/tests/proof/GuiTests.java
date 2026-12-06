@@ -450,7 +450,7 @@ public final class GuiTests {
    *
    * What `makeMockServerPlayerInLevel` does, which names every player "test-mock-player".
    */
-  private static ServerPlayer namedPlayer(GameTestHelper h, String name) {
+  static ServerPlayer namedPlayer(GameTestHelper h, String name) {
     CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
     var server = h.getLevel().getServer();
     ServerPlayer p =
@@ -546,14 +546,14 @@ public final class GuiTests {
     return null;
   }
 
-  private static List<Entity> inArea(GameTestHelper h) {
+  static List<Entity> inArea(GameTestHelper h) {
     List<Entity> out = new ArrayList<>();
     for (Entity e : h.getLevel().getAllEntities())
       if (!e.isRemoved() && h.getBounds().contains(e.position())) out.add(e);
     return out;
   }
 
-  private static void run(GameTestHelper h, String id, BlockPos at) {
+  static void run(GameTestHelper h, String id, BlockPos at) {
     var server = h.getLevel().getServer();
     var fn =
         server

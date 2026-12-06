@@ -10,7 +10,7 @@ export interface HudState {
   readonly msgTicks: Objective;
 }
 
-/** Builds the tick that draws each shown player's line, then clears it for the next tick. */
+/** Builds the tick that draws each shown player's line, then clears it unless a message is up. */
 export function buildTick(dp: Datapack, state: HudState): void {
   const home = dp.root.plugin("hud");
   const draw = home.createFunction("draw").build((asPlayer) => {
@@ -39,8 +39,11 @@ export function buildTick(dp: Datapack, state: HudState): void {
         left.remove(1);
         self.tags.add(SHOWN);
       })
-      .else(() => self.sendActionbar(line()));
-    for (const part of state.parts) part.clear();
+      .else(() => {
+        self.sendActionbar(line());
+        // Only a plain draw clears, so meters set every few ticks stay up under a message.
+        for (const part of state.parts) part.clear();
+      });
   });
   home.createFunction("tick", "tick").build((asPlayer) =>
     Selector.allPlayers()

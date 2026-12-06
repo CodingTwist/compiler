@@ -7,6 +7,7 @@ import type {
   ItemClassRef,
   ItemLike,
   ItemModel,
+  ItemSlot,
   Model,
   ModelRef,
   RecipeDef,
@@ -118,6 +119,8 @@ export interface BenchMeta extends ItemDeclaration {
   strip: number;
   /** Opens the bench from the held item. A module's `@BenchCarry` adds slots and hooks. */
   carry?: Pick<BenchCarry, "item" | "slot" | "background" | "tag">;
+  /** The armour slot `for` is worn in, so opening the bench edits the worn item without it coming off. */
+  worn?: ItemSlot;
   /** A recipe that makes the placer, given it. Registered as `<name>`. */
   recipe?: (self: Item) => RecipeDef;
 }

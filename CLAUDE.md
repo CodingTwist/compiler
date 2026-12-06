@@ -69,6 +69,14 @@ augmentation) and a `file:../<pkg>` devDependency (the local link). They consume
   entity-only events, scores and timers still need a poll; `location` is checked ~once
   a second per player (<=1s latency) and matches a box, not a radius. If `Trigger` lacks
   the event you need, add it to helix first.
+- **Poll only as fast as the thing changes.** Every tick is for inputs that can last one tick
+  (a jump press, letting go of sneak, a held key). Everything else goes on twine's cadences:
+  `@Every(ticks)` on a module method, or `opts.every` / the module's `tickEvery`. That covers
+  cooldowns (take off the period each run), HUD meters (the actionbar stays up about 3s),
+  light levels and slow refills. Leave `phase` out: twine spreads gates so they don't share a
+  tick. Example: lab `engineer/gear` splits into `tick` (inputs), `timers` (every 4) and `slow`
+  (every 20). `helix report` warns on the two common misses as `fast-poll`: a countdown taking
+  1 off every tick, and a light or weather predicate polled faster than every 10 ticks.
 - **One file, one job.** A feature with more than one job is a folder whose `index.ts` is
   the entry point: a short header saying what it is, then its exports. Behind it, files are
   named by role (`types.ts`, `analyze.ts`, `format.ts`, ...) and stay under ~150 lines. Tests

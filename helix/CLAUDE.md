@@ -436,8 +436,11 @@ path. A worst case where every guard passes can be unrealistic: `dp.allow` it wi
 so it becomes `ctx.while`/`ctx.repeat` and helix can pick its form. **Tick-only**
 rules: `nbt-write` (only fields a command can set: item/Rotation/Pos/Tags/effects/attributes),
 `repeated-selector` (positional selectors are keyed by their execute context),
-and `poll-trigger` (stat objectives polled per player, `as @a[...]` in a fixed area, and
-inventory-slot polls). Presence checks (`if/unless entity @a[...]`) and `weapon.*` are
+`poll-trigger` (stat objectives polled per player, `as @a[...]` in a fixed area, and
+inventory-slot polls), and `fast-poll` (`lints/fast-poll.ts`: a guarded countdown taking 1 off every
+tick, and an `if predicate` faster than every 10 ticks on a registered predicate that checks light
+or weather; the predicate JSON comes from `dp.predicateDefs`, so hand-written predicate files
+aren't seen). Presence checks (`if/unless entity @a[...]`) and `weapon.*` are
 deliberately left out, since no trigger replaces them. Keep it precise: a false positive means
 tightening the pattern. `dp.allow(rule, fn, why)` silences a rule for `fn` and what it calls,
 using the same walk as `allowNbtRead`, which is now `allow("nbt-read", ...)`.

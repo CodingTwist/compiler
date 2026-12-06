@@ -222,6 +222,17 @@ describe("Sim", () => {
     ).toBe(25165824);
   });
 
+  it("matches block states in if block", () => {
+    const dp = new Datapack("test", v26_3);
+    dp.tag("block", "slabs", { values: ["minecraft:stone_slab"] });
+    const sim = new Sim(buildDatapack(dp));
+    sim.run("setblock 0 64 0 stone_slab[type=bottom,waterlogged=false]");
+    sim.run("execute store result score #bottom t if block 0 64 0 #test:slabs[type=bottom]");
+    sim.run("execute store result score #top t if block 0 64 0 #test:slabs[type=top]");
+    expect(sim.score("#bottom", "t")).toBe(1);
+    expect(sim.score("#top", "t")).toBe(0);
+  });
+
   it("runs execute as/at, tags, selectors, stores and block tags", () => {
     const dp = new Datapack("test", v26_3);
     dp.tag("block", "solid", { values: ["minecraft:stone"] });

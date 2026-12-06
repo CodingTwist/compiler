@@ -138,6 +138,7 @@ function defineGui<K extends string>(
   const close = guiGroup.createFunction("close").build((asMarker) => {
     reconcile.close(asMarker);
     edit?.close(asMarker);
+    spec.onClose?.(asMarker, barrelHost);
     Selector.self().kill();
   });
   guiGroup.allowNbtRead(close, "runs once as the barrel closes");

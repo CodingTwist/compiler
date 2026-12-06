@@ -245,22 +245,27 @@ export class Sim {
     this.resetScore(entity.uuid);
   }
 
-  /** Whether the block at `pos` is `id`, or in `#tag`. */
+  /** Whether the block at `pos` is `id`, or in `#tag`, with every state `id` names. */
   blockIs(pos: V3, id: string): boolean {
     const [x, y, z] = pos.map(Math.floor);
-    const block =
+    const block = splitStates(
       this.placed.get(`${x} ${y} ${z}`) ??
-      this.options.block?.(x, y, z) ??
-      "minecraft:air";
-    return this.tagMembers("block", id).has(block);
+        this.options.block?.(x, y, z) ??
+        "minecraft:air",
+    );
+    const wanted = splitStates(id);
+    return (
+      this.tagMembers("block", wanted.name).has(block.name) &&
+      wanted.states.every((state) => block.states.includes(state))
+    );
   }
 
-  /** Places `id` (block states dropped) at a block position. */
+  /** Places `id` (block entity data dropped) at a block position. */
   setBlock(pos: V3, id: string): void {
-    const name = id.split(/[[{]/)[0];
+    const block = id.split("{")[0];
     this.placed.set(
       pos.map(Math.floor).join(" "),
-      name.includes(":") ? name : `minecraft:${name}`,
+      block.includes(":") ? block : `minecraft:${block}`,
     );
   }
 
@@ -322,4 +327,11 @@ export class Sim {
     }
     return undefined;
   }
+}
+
+/** Splits `id[k=v,...]` into its id and its `k=v` states. */
+function splitStates(id: string): { name: string; states: string[] } {
+  const [name, rest] = id.split("[");
+  const states = rest ? rest.replace("]", "").split(",").filter(Boolean) : [];
+  return { name, states };
 }

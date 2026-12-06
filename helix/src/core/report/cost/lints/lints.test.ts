@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { Datapack } from "../../../ir/datapack";
 import { analyzeCost, type LintRule } from "..";
 import { v1_21_4, v26_3 } from "../../../../versions/profiles";
+import { Predicate } from "../../../values/predicate";
 
 describe("wiki lints", () => {
   /** Analyse hand-written rendered functions; `tick` is the tick root. */
@@ -396,6 +397,49 @@ describe("wiki lints", () => {
     expect(
       rules({
         tick: "execute positioned 1 2 3 unless entity @a[distance=..6] run say nobody",
+      }),
+    ).toEqual([]);
+  });
+
+  it("fast-poll: per-tick countdowns, not slower ones or other removes", () => {
+    const countdown =
+      "execute if score @s cd matches 1.. run scoreboard players remove @s cd 1";
+    expect(rules({ tick: countdown })).toEqual(["fast-poll"]);
+    expect(
+      rules({
+        tick: "execute if score t4 clock matches 0 run function p:slow",
+        slow: countdown,
+      }),
+    ).toEqual([]);
+    expect(
+      rules({
+        tick: "execute if score @s cd matches 1.. run scoreboard players remove @s other 1",
+      }),
+    ).toEqual([]);
+    expect(rules({ tick: "scoreboard players remove @s fuel 1" })).toEqual([]);
+  });
+
+  it("fast-poll: light predicates every tick, not every 20", () => {
+    const lintsWithDark = (files: Record<string, string>) => {
+      const dp = new Datapack("p", v26_3);
+      dp.predicate(
+        "dark",
+        Predicate.entity({ location: { light: { max: 4 } } }),
+      );
+      dp.predicate("sneaking", Predicate.entity({ flags: { is_sneaking: true } }));
+      dp.files = new Map(Object.entries(files));
+      dp.tags.set("tick", new Set(["tick"]));
+      return analyzeCost(dp).lints.map((lint) => [lint.rule, lint.hint]);
+    };
+    const found = lintsWithDark({
+      tick: "execute as @a if predicate p:dark run say dark\nexecute as @a if predicate p:sneaking run say low",
+    });
+    expect(found).toHaveLength(1);
+    expect(found[0][1]).toContain("p:dark");
+    expect(
+      lintsWithDark({
+        tick: "execute if score t20 clock matches 0 run function p:slow",
+        slow: "execute as @a if predicate p:dark run say dark",
       }),
     ).toEqual([]);
   });

@@ -27,7 +27,10 @@ export interface LimbOptions {
   readonly knee?: number;
   /** How far a foot may drift from its rest point before it steps. Default `0.9`. */
   readonly stride?: number;
-  /** How far past its rest point a foot lands, along its drift, in blocks. Default: the stride. */
+  /**
+   * How far past its rest point a foot lands, along its drift, in blocks. Default: half the stride.
+   * Keep it under the stride, or a still body's feet land on the step trigger and keep stepping.
+   */
   readonly overshoot?: number;
   /** Polls a step takes. Default `3`. */
   readonly stepPolls?: number;

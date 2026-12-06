@@ -15,6 +15,7 @@ export type { KitPlugin } from "./plugin";
 export { installKit } from "./kit";
 export { inertBase, inertItem } from "./inert";
 export { hashOf } from "./hash";
+export { groundBlocks, type GroundBlocks } from "./ground";
 
 // Type for `dp.entitySet()` results. Doesn't install the plugin.
 export { EntitySet } from "./plugins/entity_set";

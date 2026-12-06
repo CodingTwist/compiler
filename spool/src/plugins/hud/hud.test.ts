@@ -44,4 +44,27 @@ describe("hud", () => {
     expect(player.tags.has("hud.on")).toBe(false);
     expect(sim.errors).toEqual([]);
   });
+
+  it("keeps a meter up while a message is", () => {
+    const dp = new Datapack("test", v26_3);
+    const screen = hud(dp);
+    const fuel = screen.meter("fuel", { texture: "test:font/fuel.png" });
+    const value = dp.objective("value");
+    dp.public("show").build((asPlayer) => {
+      value.score(asPlayer.self).set(50);
+      fuel.fill(asPlayer, value.score(asPlayer.self), 100);
+      screen.flash(asPlayer, Selector.self(), Component("hi"), 2);
+    });
+    const sim = new Sim(buildDatapack(dp));
+    sim.load();
+    const player = sim.summon("minecraft:player", [0, 70, 0]);
+    sim.run("function test:show", { self: player });
+    sim.tick();
+    expect(sim.score(player.uuid, "hud.fuel")).toBe(5);
+    sim.tick();
+    expect(sim.score(player.uuid, "hud.fuel")).toBe(5);
+    sim.tick();
+    expect(sim.score(player.uuid, "hud.fuel")).toBe(0);
+    expect(sim.errors).toEqual([]);
+  });
 });
