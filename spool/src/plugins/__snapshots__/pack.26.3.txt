@@ -56,9 +56,10 @@ scoreboard players operation $y player_motion.api.launch = #impulse_y grapple.wo
 scoreboard players operation $z player_motion.api.launch = #impulse_z grapple.work
 execute at @s run function test:zzzplugin/player_motion/launch_global_xyz
 === zzzplugin/grapple/drive
-execute store result score #pos_x grapple.work run data get entity @s Pos[0] 10
-execute store result score #pos_y grapple.work run data get entity @s Pos[1] 10
-execute store result score #pos_z grapple.work run data get entity @s Pos[2] 10
+data modify storage grapple:pos entity set from entity @s
+execute store result score #pos_x grapple.work run data get storage grapple:pos entity.Pos[0] 10
+execute store result score #pos_y grapple.work run data get storage grapple:pos entity.Pos[1] 10
+execute store result score #pos_z grapple.work run data get storage grapple:pos entity.Pos[2] 10
 scoreboard players operation #vel_x grapple.work = #pos_x grapple.work
 scoreboard players operation #vel_y grapple.work = #pos_y grapple.work
 scoreboard players operation #vel_z grapple.work = #pos_z grapple.work
@@ -122,9 +123,10 @@ execute if entity @e[tag=grapple._new,limit=1,type=minecraft:marker] run functio
 scoreboard players set #zzzplugin_grapple_web_steps raycast.work 100
 return run function test:zzzplugin/grapple/web/return_0/while_0
 === zzzplugin/grapple/start/if_0
-execute store result score #pos_x grapple.work run data get entity @s Pos[0] 10
-execute store result score #pos_y grapple.work run data get entity @s Pos[1] 10
-execute store result score #pos_z grapple.work run data get entity @s Pos[2] 10
+data modify storage grapple:pos entity set from entity @s
+execute store result score #pos_x grapple.work run data get storage grapple:pos entity.Pos[0] 10
+execute store result score #pos_y grapple.work run data get storage grapple:pos entity.Pos[1] 10
+execute store result score #pos_z grapple.work run data get storage grapple:pos entity.Pos[2] 10
 scoreboard players operation @s grapple.prev_x = #pos_x grapple.work
 scoreboard players operation @s grapple.prev_y = #pos_y grapple.work
 scoreboard players operation @s grapple.prev_z = #pos_z grapple.work
@@ -158,9 +160,10 @@ execute if block ~ ~ ~ #minecraft:air if score #zzzplugin_grapple_web_steps rayc
 return run function test:zzzplugin/grapple/web/return_0/while_0/else_0
 === zzzplugin/grapple/web/return_0/while_0/else_0
 summon minecraft:marker ~ ~ ~ {Tags:["grapple.anchor","grapple._new"]}
-execute store result score @s grapple.anchor_x run data get entity @e[distance=..1,tag=grapple._new,limit=1,type=minecraft:marker] Pos[0] 10
-execute store result score @s grapple.anchor_y run data get entity @e[distance=..1,tag=grapple._new,limit=1,type=minecraft:marker] Pos[1] 10
-execute store result score @s grapple.anchor_z run data get entity @e[distance=..1,tag=grapple._new,limit=1,type=minecraft:marker] Pos[2] 10
+data modify storage grapple:pos entity set from entity @e[distance=..1,tag=grapple._new,limit=1,type=minecraft:marker]
+execute store result score @s grapple.anchor_x run data get storage grapple:pos entity.Pos[0] 10
+execute store result score @s grapple.anchor_y run data get storage grapple:pos entity.Pos[1] 10
+execute store result score @s grapple.anchor_z run data get storage grapple:pos entity.Pos[2] 10
 === zzzplugin/grapple/web/return_0/while_0/pass_0
 scoreboard players remove #zzzplugin_grapple_web_steps raycast.work 1
 execute positioned ^ ^ ^0.5 run return run function test:zzzplugin/grapple/web/return_0/while_0

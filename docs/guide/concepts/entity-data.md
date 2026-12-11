@@ -80,6 +80,31 @@ Views are what other APIs take wherever they point at NBT:
 `view.exists()` is a condition for `asCaller.if(...)`. Raw path strings aren't public: if a
 field is missing, add it to the schema.
 
+## Read several values at once
+
+Every entity read saves all of the entity's NBT, even for one number. That takes about 0.3 ms,
+even on a marker, and more on a player. To read more than one value, copy the entity once with
+`sel.snapshot(storage)` and read the values from the copy, which costs almost nothing.
+
+```ts
+const body = Selector.self().snapshot(dp.storage("body"));
+// data modify storage <ns>:body entity set from entity @s
+const pos = body.pos.get(Unit.MM);
+// execute store result score ... run data get storage <ns>:body entity.Pos[0] 1000 (x3)
+yaw.set(body.rotation.yaw);
+```
+
+The snapshot has the same `pos`, `motion` and `rotation` views as a selector. Only reads work on it:
+teleporting or rotating a snapshot throws.
+
+::: tip
+A snapshot is a copy taken at one moment. Take a new one after the entity moves, and give each
+entity its own storage when you read two of them in turn.
+:::
+
+`helix report` warns `repeated-nbt-read` when tick code reads one entity twice with nothing in
+between that could change it.
+
 ## Missing fields or entities
 
 A missing field belongs in `helix/scripts/gen-entity-nbt.mjs`. For an unmodelled entity use

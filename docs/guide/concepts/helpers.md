@@ -67,16 +67,17 @@ dp.createFunction("place").build((asCaller) => {
 
 ## Scores and NBT
 
-| Helper                                     | Instead of                                                       | Emits                                               |
-| ------------------------------------------ | ---------------------------------------------------------------- | --------------------------------------------------- |
-| `score.countDown()`                        | `asCaller.if(cd.atLeast(1), () => cd.remove(1))`                 | `execute if score ... matches 1.. run ... remove`   |
-| `sel.pos.y.get(Unit.MM)`, `sel.pos.get(k)` | `execute store result score ... run data get entity ... <scale>` | the same, into new locals (a `ScoreVec3` for `pos`) |
-| `score.set(sel.rotation.yaw)`              | the same read into a score you already have                      | the same, at the score's scale                      |
-| `sel.motion.x.set(score, { scale? })`      | `execute store result entity ... <type> <1/scale> run ... get`   | the same, as the view's number type                 |
-| `view.set(score, type?)`                   | a store chain into storage, an entity or a block                 | the same; a scaled score is stored as a double      |
-| `StorageData<T>(storage).a.b.set(...)`     | hand-typed NBT paths                                             | `data modify ...`, with the path checked by `T`     |
-| `list.forEach((c, el) => ...)`             | copying a list and looping over its head by hand                 | a copy in `helix:each` and a `while` loop           |
-| `asCaller.let(init?)`                      | picking a fake-player holder name                                | a slot on `helix.var`                               |
+| Helper                                     | Instead of                                                       | Emits                                                                                         |
+| ------------------------------------------ | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `score.countDown()`                        | `asCaller.if(cd.atLeast(1), () => cd.remove(1))`                 | `execute if score ... matches 1.. run ... remove`                                             |
+| `sel.pos.y.get(Unit.MM)`, `sel.pos.get(k)` | `execute store result score ... run data get entity ... <scale>` | the same, into new locals (a `ScoreVec3` for `pos`)                                           |
+| `sel.snapshot(storage).pos.get(k)`         | several reads of one entity, each saving all its NBT             | one copy into storage, then storage reads ([more](./entity-data#read-several-values-at-once)) |
+| `score.set(sel.rotation.yaw)`              | the same read into a score you already have                      | the same, at the score's scale                                                                |
+| `sel.motion.x.set(score, { scale? })`      | `execute store result entity ... <type> <1/scale> run ... get`   | the same, as the view's number type                                                           |
+| `view.set(score, type?)`                   | a store chain into storage, an entity or a block                 | the same; a scaled score is stored as a double                                                |
+| `StorageData<T>(storage).a.b.set(...)`     | hand-typed NBT paths                                             | `data modify ...`, with the path checked by `T`                                               |
+| `list.forEach((c, el) => ...)`             | copying a list and looping over its head by hand                 | a copy in `helix:each` and a `while` loop                                                     |
+| `asCaller.let(init?)`                      | picking a fake-player holder name                                | a slot on `helix.var`                                                                         |
 
 ## Control flow and time
 

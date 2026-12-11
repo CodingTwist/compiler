@@ -255,6 +255,7 @@ An `allow` naming a function that no longer exists shows up as stale in the repo
 | ---------------------- | -------------------------------------------------------- |
 | `plumbing`             | a low-level verb where a game-logic one exists           |
 | `nbt-read` `nbt-write` | NBT access in a tick-reachable function                  |
+| `repeated-nbt-read`    | one entity read twice in a row; use `sel.snapshot`       |
 | `poll-trigger`         | a tick poll an advancement trigger could replace         |
 | `repeated-selector`    | the same selector checked again in one function          |
 | `fold-into-selector`   | a condition that could be a selector argument            |

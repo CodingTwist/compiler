@@ -18,7 +18,11 @@ import {
   StorageData,
   Detect,
 } from "@helix-mc/helix";
-import type { FunctionContext, ScoreVec3 } from "@helix-mc/helix";
+import type {
+  EntitySnapshot,
+  FunctionContext,
+  ScoreVec3,
+} from "@helix-mc/helix";
 
 /** The handle {@link locator} returns. */
 export interface Locator {
@@ -28,10 +32,12 @@ export interface Locator {
   ensure(asCaller: FunctionContext): void;
   /** Moves the marker to `point`, read at its scale: three storage stores and one entity write. */
   moveTo(asCaller: FunctionContext, point: ScoreVec3): void;
-  /** Moves the marker to the executing entity's eyes. */
+  /** Moves the marker to the executing entity's eyes, turned to the execution rotation so a snapshot carries the look too. */
   toEyes(asCaller: FunctionContext): void;
   /** Moves the marker to the execution position, e.g. at the end of an `execute` aim chain. */
   toHere(asCaller: FunctionContext): void;
+  /** Copies the marker into storage, so several of its values cost one entity read. */
+  snapshot(): EntitySnapshot;
   /** Reads the marker's position into `into`, at its scale. */
   read(asCaller: FunctionContext, into: ScoreVec3): void;
 }
@@ -74,9 +80,13 @@ export function locator(dp: Datapack): Locator {
       asCaller
         .execute()
         .eyes()
-        .run(() => void selector().pos.set(Pos.here())),
+        .run(
+          () =>
+            void selector().pos.set(Pos.here(), { rotation: Pos.rel(0, 0) }),
+        ),
     toHere: () => void selector().pos.set(Pos.here()),
-    read: (asCaller, into) => into.set(selector().pos, { ctx: asCaller }),
+    snapshot: () => selector().snapshot(storage),
+    read: (asCaller, into) => into.set(loc.snapshot().pos, { ctx: asCaller }),
   };
   locators.set(dp.root, loc);
   return loc;

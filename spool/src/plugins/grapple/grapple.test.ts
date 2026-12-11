@@ -72,7 +72,10 @@ describe("dp.grapple (kit)", () => {
       'summon minecraft:marker ~ ~ ~ {Tags:["grapple.anchor","grapple._new"]}',
     );
     expect(ray).toContain(
-      "store result score @s grapple.anchor_x run data get entity @e[distance=..1,tag=grapple._new,limit=1,type=minecraft:marker] Pos[0] 10",
+      "data modify storage grapple:pos entity set from entity @e[distance=..1,tag=grapple._new,limit=1,type=minecraft:marker]",
+    );
+    expect(ray).toContain(
+      "store result score @s grapple.anchor_x run data get storage grapple:pos entity.Pos[0] 10",
     );
   });
 

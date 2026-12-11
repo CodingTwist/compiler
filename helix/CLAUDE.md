@@ -435,6 +435,8 @@ path. A worst case where every guard passes can be unrealistic: `dp.allow` it wi
 (`lints/loop.ts`) flags a function calling itself behind `if`/`unless` (not helix's own `while_N/pass_N`),
 so it becomes `ctx.while`/`ctx.repeat` and helix can pick its form. **Tick-only**
 rules: `nbt-write` (only fields a command can set: item/Rotation/Pos/Tags/effects/attributes),
+`repeated-nbt-read` (`lints/repeat-read.ts`: 2+ `data get entity` of one target, keyed with the line's
+`as`/`on` clauses, before a call or any other mention of it; fix with `sel.snapshot(storage)`),
 `repeated-selector` (positional selectors are keyed by their execute context),
 `poll-trigger` (stat objectives polled per player, `as @a[...]` in a fixed area, and
 inventory-slot polls), and `fast-poll` (`lints/fast-poll.ts`: a guarded countdown taking 1 off every

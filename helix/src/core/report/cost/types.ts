@@ -82,6 +82,7 @@ export interface NbtRead {
 
 export type LintRule =
   | "nbt-read"
+  | "repeated-nbt-read"
   | "nbt-write"
   | "vacuous-execute"
   | "fold-into-selector"

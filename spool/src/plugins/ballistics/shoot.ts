@@ -4,6 +4,7 @@ import {
   ProjectileBase,
   ScoreVec3,
   Selector,
+  Storage,
   math,
 } from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
@@ -54,8 +55,9 @@ export function shoot(
 
   // The look is copied onto the projectile and read back from there: reading a player's NBT saves the whole player.
   shot.rotation.set(self.rotation);
-  const yaw = shot.rotation.yaw.get(1000);
-  const pitch = shot.rotation.pitch.get(1000);
+  const look = shot.snapshot(new Storage("ballistics:shot")).rotation;
+  const yaw = look.yaw.get(1000);
+  const pitch = look.pitch.get(1000);
   const motion = ScoreVec3.from(() => asShooter.let()).scaled(1000);
   math`vec(-sin(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}) * ${speed}, -sin(${pitch} * ${DEG}) * ${speed}, cos(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}) * ${speed})`.into(
     motion,

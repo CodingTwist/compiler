@@ -1,5 +1,11 @@
 // The limb's scores: per-leg feet on the body, scratch vectors for the solve.
-import { Objective, ScoreTarget, ScoreVec3, Selector, Unit } from "@helix-mc/helix";
+import {
+  Objective,
+  ScoreTarget,
+  ScoreVec3,
+  Selector,
+  Unit,
+} from "@helix-mc/helix";
 import type { Datapack, Score } from "@helix-mc/helix";
 import { locator } from "../locator";
 import type { LimbOptions } from "./types";
@@ -19,16 +25,16 @@ export function createState(dp: Datapack, opts: LimbOptions) {
   const onSelf = (short: string, scale: number) =>
     obj(short).score(Selector.self()).scaled(scale);
   const selfVec = (short: string) =>
-    ScoreVec3.from((axis) => obj(`${short}${axis}`).score(Selector.self())).scaled(
-      Unit.MM,
-    );
+    ScoreVec3.from((axis) =>
+      obj(`${short}${axis}`).score(Selector.self()),
+    ).scaled(Unit.MM);
   const work = obj("work");
   const scalar = (short: string, scale: number = Unit.MM): Score =>
     work.score(ScoreTarget(`#${short}`)).scaled(scale);
   const vector = (short: string) =>
-    ScoreVec3.from((axis) => work.score(ScoreTarget(`#${short}_${axis}`))).scaled(
-      Unit.MM,
-    );
+    ScoreVec3.from((axis) =>
+      work.score(ScoreTarget(`#${short}_${axis}`)),
+    ).scaled(Unit.MM);
 
   const legs = opts.legs.map((_, leg) => ({
     foot: selfVec(`l${leg}f`),
@@ -73,8 +79,6 @@ export function createState(dp: Datapack, opts: LimbOptions) {
     held: [onSelf("h0", 1), onSelf("h1", 1)],
     /** Solved bone frames, by `b<leg>_<bone>`. */
     frames: dp.storage(`${name}/frames`),
-    /** Where the locator's NBT is copied, once per poll. */
-    snapshot: dp.storage(`${name}/body`),
     /** On a body whose feet have been placed once. */
     planted: `${name}.planted`,
     /** On a body that has its bones. */

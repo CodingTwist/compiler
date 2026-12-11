@@ -34,6 +34,16 @@ export interface FnState {
   scans: Map<string, { sel: string; line: string; lines: Set<number> }>;
   /** Unbounded scans the cost analysis already lists for this function. */
   unbounded: Set<string>;
+  /** Entity NBT reads since the entity last could have changed, for `repeated-nbt-read`. */
+  reads: Map<string, ReadRun>;
+}
+
+/** Consecutive reads of one entity's NBT: the first line and how many. */
+export interface ReadRun {
+  target: string;
+  line: string;
+  i: number;
+  count: number;
 }
 
 /** Pack-wide facts the tick rules need. */

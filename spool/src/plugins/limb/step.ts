@@ -13,9 +13,8 @@ const PROBE_DEPTH = 5;
  * Through one snapshot, since each entity read costs about 0.3 ms, even on a marker.
  */
 export function readBody(state: LimbState, asRoot: FunctionContext): void {
-  const marker = state.locator.selector();
-  marker.pos.set(Selector.self());
-  const body = marker.snapshot(state.snapshot);
+  state.locator.selector().pos.set(Selector.self());
+  const body = state.locator.snapshot();
   state.body.set(body.pos, { ctx: asRoot });
   state.yaw.set(body.rotation.yaw, asRoot);
 }
@@ -27,13 +26,23 @@ export function toWorld(
   [left, up, fwd]: Local,
   into: ScoreVec3,
 ): void {
-  math`${state.body.x} + ${state.cos} * ${left} - ${state.sin} * ${fwd}`.into(into.x, asRoot);
+  math`${state.body.x} + ${state.cos} * ${left} - ${state.sin} * ${fwd}`.into(
+    into.x,
+    asRoot,
+  );
   math`${state.body.y} + ${up}`.into(into.y, asRoot);
-  math`${state.body.z} + ${state.sin} * ${left} + ${state.cos} * ${fwd}`.into(into.z, asRoot);
+  math`${state.body.z} + ${state.sin} * ${left} + ${state.cos} * ${fwd}`.into(
+    into.z,
+    asRoot,
+  );
 }
 
 /** Writes world point `point` into {@link LimbState.local}: measured from the rig's seat, on world axes. */
-function toLocal(state: LimbState, asRoot: FunctionContext, point: ScoreVec3): void {
+function toLocal(
+  state: LimbState,
+  asRoot: FunctionContext,
+  point: ScoreVec3,
+): void {
   math`${point} - ${state.body}`.into(state.local, asRoot);
   state.local.y.remove(state.opts.mountY ?? 0, asRoot);
 }
@@ -41,9 +50,15 @@ function toLocal(state: LimbState, asRoot: FunctionContext, point: ScoreVec3): v
 /** Counts each group's stepping legs and counts down their holds, for the gait gate. */
 export function countSteps(state: LimbState, asRoot: FunctionContext): void {
   state.stepping.forEach((count) => count.set(0, asRoot));
-  state.held.forEach((hold) => asRoot.if(hold.atLeast(1), (asRootCounting) => hold.remove(1, asRootCounting)));
+  state.held.forEach((hold) =>
+    asRoot.if(hold.atLeast(1), (asRootCounting) =>
+      hold.remove(1, asRootCounting),
+    ),
+  );
   state.opts.legs.forEach((leg, legIndex) =>
-    asRoot.if(state.legs[legIndex].clock.atLeast(1), (asRootCounting) => state.stepping[leg.group].add(1, asRootCounting)),
+    asRoot.if(state.legs[legIndex].clock.atLeast(1), (asRootCounting) =>
+      state.stepping[leg.group].add(1, asRootCounting),
+    ),
   );
 }
 
@@ -98,7 +113,10 @@ export function buildProbe(
   const maxLead = 2 * (state.opts.stride ?? 0.9);
   // Ahead by the body's motion, or a walking body outruns feet that land where it was; capped, since a teleport is motion too.
   for (const axis of ["x", "z"] as const)
-    math`${state.world[axis]} + clamp(${state.velocity[axis]} * ${lead}, ${-maxLead}, ${maxLead})`.into(state.world[axis], asRoot);
+    math`${state.world[axis]} + clamp(${state.velocity[axis]} * ${lead}, ${-maxLead}, ${maxLead})`.into(
+      state.world[axis],
+      asRoot,
+    );
   math`${state.body.y} + 2`.into(state.world.y, asRoot);
   loc.moveTo(asRoot, state.world);
   // Starting inside a block means a wall two or more high: out of reach, so no step.
@@ -125,7 +143,9 @@ export function buildProbe(
             asRootGrounded
               .execute()
               .ifBlock(Pos.rel(0, -1, 0), block)
-              .run((asRootOnLow) => void leg.to.y.remove(1 - height, asRootOnLow));
+              .run(
+                (asRootOnLow) => void leg.to.y.remove(1 - height, asRootOnLow),
+              );
           leg.from.assign(leg.foot, asRootGrounded);
           leg.clock.set(stepPolls, asRootGrounded);
           state.stepping[group].add(1, asRootGrounded);
@@ -161,9 +181,14 @@ export function step(
     clock.remove(1, asRootStepping);
     math`(${polls} - ${clock}) / ${polls}`.into(scratch, asRootStepping);
     math`${from} + (${to} - ${from}) * ${scratch}`.into(foot, asRootStepping);
-    math`${foot.y} + ${lift} * sin(${scratch} * ${Math.PI})`.into(foot.y, asRootStepping);
+    math`${foot.y} + ${lift} * sin(${scratch} * ${Math.PI})`.into(
+      foot.y,
+      asRootStepping,
+    );
     // Landed: sit out the next poll, or this group, checked first, would always step again first.
-    asRootStepping.if(clock.equal(0), (asRootLanded) => state.held[group].set(2, asRootLanded));
+    asRootStepping.if(clock.equal(0), (asRootLanded) =>
+      state.held[group].set(2, asRootLanded),
+    );
   });
   toLocal(state, asRoot, foot);
 }

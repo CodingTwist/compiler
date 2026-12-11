@@ -1,5 +1,5 @@
 // Per-player grapple state that survives between ticks.
-import { Objective, ScoreVec3, Selector } from "@helix-mc/helix";
+import { Objective, ScoreVec3, Selector, Storage } from "@helix-mc/helix";
 import type { FunctionContext } from "@helix-mc/helix";
 import { POS_PER_BLOCK } from "../tuning";
 import type { GrappleSelectors } from "./selectors";
@@ -45,13 +45,18 @@ export function createStateRepository(deps: StateRepositoryDeps) {
   /** This player's fixed rope length^2, the constraint gates on. */
   const ropeLenSqOf = () => ropeLenSq.score(self());
 
+  /** Where {@link readPos} copies the entity, so its three axes cost one entity read. */
+  const snapshot = new Storage("grapple:pos");
+
   /** Reads an entity's position into a vector in decimetres. */
   const readPos = (
     asCaller: FunctionContext,
     who: Selector,
     into: ScoreVec3,
   ): void => {
-    into.scaled(POS_PER_BLOCK).set(who.pos, { ctx: asCaller });
+    into
+      .scaled(POS_PER_BLOCK)
+      .set(who.snapshot(snapshot).pos, { ctx: asCaller });
   };
 
   // The objectives `grapple/init` must create, in a stable order.

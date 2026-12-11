@@ -30,12 +30,14 @@ export function createLookRay(state: RaycastState): LookRay {
     origin,
     dir,
     fill(asCaller) {
-      // Eye height changes with sneaking and swimming, so the locator finds it.
+      // Eye height changes with sneaking and swimming, so the locator finds it. The look is
+      // read off the locator too: a player read saves the whole player.
       loc.ensure(asCaller);
       loc.toEyes(asCaller);
-      loc.read(asCaller, origin);
-      yaw.set(asCaller.self.rotation.yaw, asCaller);
-      pitch.set(asCaller.self.rotation.pitch, asCaller);
+      const eyes = loc.snapshot();
+      origin.set(eyes.pos, { ctx: asCaller });
+      yaw.set(eyes.rotation.yaw, asCaller);
+      pitch.set(eyes.rotation.pitch, asCaller);
       math`vec(-sin(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}), -sin(${pitch} * ${DEG}), cos(${yaw} * ${DEG}) * cos(${pitch} * ${DEG}))`.into(
         dir,
         asCaller,

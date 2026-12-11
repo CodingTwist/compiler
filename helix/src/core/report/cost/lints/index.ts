@@ -21,6 +21,7 @@ import { chainLimit } from "./chain";
 import { plumbing } from "./plumbing";
 import { handRolledLoop } from "./loop";
 import { leakyItem } from "./leaky-item";
+import { flushReads, repeatedNbtRead } from "./repeat-read";
 import { collectScans, nbtWrite, pollTrigger, repeatedSelector } from "./tick";
 import { fastPoll, slowPredicates } from "./fast-poll";
 import type { AddLint, FnState, LineCheck } from "./types";
@@ -66,6 +67,7 @@ export function lint(
       known: new Map(),
       scans: new Map(),
       unbounded: new Set(costs.get(fn)?.unboundedScans ?? []),
+      reads: new Map(),
     };
 
     // Rule order is the order findings are listed in.
@@ -88,12 +90,14 @@ export function lint(
       leakyItem(check, dp.version, leakyBases);
       if (every === undefined) continue;
       nbtWrite(check);
+      repeatedNbtRead(check, state);
       collectScans(check, state);
       pollTrigger(check, facts);
       fastPoll(check, slow);
     }
 
     flushGroup(state, add);
+    flushReads(state, add);
     repeatedSelector(state, add);
   }
   duplicateFunctions(dp, pack, addFor);

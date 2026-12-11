@@ -137,6 +137,35 @@ describe("wiki lints", () => {
     expect(rules({ tick: "kill @e" })).toEqual([]); // reported as an unbounded scan instead
   });
 
+  it("repeated-nbt-read: the same entity read twice before anything could change it", () => {
+    const read = (axis: number, who = "@e[tag=m,limit=1]") =>
+      `execute store result score #p${axis} o run data get entity ${who} Pos[${axis}]`;
+    const repeats = (body: string[]) =>
+      lintsOf({ tick: body.join("\n") }).lints.filter(
+        (lint) => lint.rule === "repeated-nbt-read",
+      );
+    const found = repeats([read(0), read(1), read(2)]);
+    expect(found).toHaveLength(1);
+    expect(found[0].hint).toContain("3 reads of @e[tag=m,limit=1]");
+    expect(found[0].hint).toContain("sel.snapshot(storage)");
+    // A teleport or a call in between means the second read can see new values.
+    expect(repeats([read(0), "tp @e[tag=m,limit=1] ~ ~1 ~", read(1)])).toEqual([]);
+    expect(repeats([read(0), "function p:zzz/move", read(1)])).toEqual([]);
+    // `@s` is a different entity under each `as`.
+    expect(
+      repeats([
+        read(0, "@s"),
+        `execute as @e[tag=m,limit=1] run data get entity @s Pos[1]`,
+      ]),
+    ).toEqual([]);
+    // Tick code only.
+    expect(
+      lintsOf({ tick: "say hi", other: [read(0), read(1)].join("\n") }).lints.filter(
+        (lint) => lint.rule === "repeated-nbt-read",
+      ),
+    ).toEqual([]);
+  });
+
   it("constant-condition: a fake-player score set earlier in the function", () => {
     const report = lintsOf({
       tick: "say hi",
