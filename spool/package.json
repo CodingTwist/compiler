@@ -1,6 +1,6 @@
 {
   "name": "@helix-mc/spool",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Composed AST-building conveniences as an opt-in plugin system (holding, clip, entity_set, native, player_motion) layered on helix - the middle ground between the core compiler and twine",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
